@@ -1,0 +1,79 @@
+import{fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+
+export async function main(){
+    const apis = MD.apis;
+    const projectInfo = MD.projectInfo;
+    const tables = MD.tables;
+    const baseDependence = MD.projectInfo.baseDependence;
+
+    // Ejs模版文件基础路径
+    const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
+    // 代码源文件的基础路径
+    const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
+
+    if(apis != null && apis.length > 0){
+        for (const api of apis) {
+            const apiDefinitions: any[] = api.apiDefinitions;
+            const entityName = util.capFirst(api.className);
+            
+            for (let apiDefinition of apiDefinitions){
+                const base = apiDefinition.base;
+
+                if (base.status != 'UNFINISH') {
+                    let className = util.capFirst(base.className) + util.capFirst(base.methodName);
+
+                    if(base.apiType == 'CREATE' 
+                    || base.apiType == 'UPDATE'
+                    || base.apiType == 'BATCH_CREATE' 
+                    || base.apiType == 'BATCH_UPDATE'){
+                    // form
+                    await fs.writeFile(`${autoSourceBasePath}/pojo/form/${className}Form.java`,
+                        await ejs.render(
+                            await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/form/Mybatis_EntityForm.ftpl.ejs`),
+                            {apiDefinition: apiDefinition, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
+    
+                    }
+    
+                    if(base.apiType == 'EXPORT' 
+                    || base.apiType == 'SEARCH' 
+                    || base.apiType == 'COUNT_SEARCH'
+                    || base.apiType == 'FINDONE_BY_PARAM' 
+                    || base.apiType == 'DELETE_BY_PARAM' 
+                    || base.apiType == 'FINDALL'){
+                    // query
+                    await fs.writeFile(`${autoSourceBasePath}/pojo/query/${className}Query.java`,
+                        await ejs.render(
+                            await  fs.getFtplEjs(`/${autoEjsBasePath}/pojo/query/Mybatis_EntityQuery.ftpl.ejs`),
+                            {apiDefinition: apiDefinition, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
+    
+                    }
+    
+                    if(base.apiType == 'BATCH_CREATE' 
+                    || base.apiType == 'FINDONE' 
+                    || base.apiType == 'BATCH_FINDONE'
+                    || base.apiType == 'SEARCH' 
+                    || base.apiType == 'FINDONE_BY_PARAM' 
+                    || base.apiType == 'FINDALL' 
+                    || base.apiType == 'EXPORT' ){
+                    // vo
+                    await fs.writeFile(`${autoSourceBasePath}/pojo/vo/${className}VO.java`,
+                        await ejs.render(
+                            await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/vo/Mybatis_EntityVO.ftpl.ejs`),
+                            {apiDefinition: apiDefinition, entityName: entityName, tables: tables, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
+    
+                    }
+                }
+            }
+        }   
+    }
+    for (let entityMetadata of tables) {
+        let className = entityMetadata.table.className;
+        // po
+        await fs.writeFile(`${autoSourceBasePath}/pojo/po/${className}PO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/Mybatis_EntityPO.ftpl.ejs`),
+                {entityMetadata: entityMetadata, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util, fn: _fn}));
+
+    }
+}
+

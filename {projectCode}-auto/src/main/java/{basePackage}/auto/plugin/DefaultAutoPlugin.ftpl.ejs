@@ -1,0 +1,24 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+package <%= basePackage %>.auto.plugin;
+
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.stereotype.Component;
+
+ /**
+  * 默认钩子事件
+  * 
+  * @author 魔盒低代码平台
+  * @link https://gcommon-flycode.myoas.com
+  * @version <%= baseDependence.displayName %>
+  */
+@Component
+public class DefaultAutoPlugin {
+
+<%_ metadata.forEach(element => { -%>
+    @Component
+    @ConditionalOnMissingBean(value = <%= element %>Plugin.class)
+    public class Default<%= element %>Plugin implements <%= element %>Plugin {}
+
+<%_ }) -%>
+}

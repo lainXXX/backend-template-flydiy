@@ -1,0 +1,230 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+<%_ const classNameLower = util.uncapFirst(className) -%>
+<%_ const tableRelation = fn.getTableRelation(className) -%>
+<%_ const masterClassName = tableRelation.base.masterClassName -%>
+package <%- basePackage %>.auto.convert;
+
+<%_ apiDefinitions.forEach(element => { -%>
+    <%_ const base = element.base -%>
+    <%_ if (base.status == 'UNFINISH') { return true } -%>
+    <%_ const apiType = base.apiType -%>
+    <%_ const methodName = util.uncapFirst(base.methodName) -%>
+    <%_ const methodNameUpper = util.capFirst(base.methodName) -%>
+    <%_ const pojoClassName = className + methodNameUpper -%>
+    <%_ let inputParam = element.inputParams -%>
+    <%_ if(apiType == 'CREATE' 
+    || apiType == 'UPDATE' 
+    || apiType == 'BATCH_CREATE' 
+    || apiType == 'BATCH_UPDATE'){ -%>
+import <%- basePackage %>.auto.pojo.form.<%- pojoClassName %>Form;      
+        <%_ inputParam.forEach(api => { -%>
+            <%_ if(api.propertyType == 'Object' && api.relatedPropertyName != ''){ -%>
+import <%- basePackage %>.auto.pojo.form.<%- pojoClassName %>Form.<%- element.base.relatedClassName %><%- util.capFirst(methodName) %><%- util.capFirst(api.propertyName) %>Form;
+            <%_ } -%>
+        <%_ }) -%>
+    <%_ } -%>
+    <%_ let outParam = element.outParams -%>
+    <%_ if(apiType == 'FINDONE' 
+    || apiType == 'BATCH_FINDONE' 
+    || apiType == 'SEARCH' 
+    || apiType == 'FINDONE_BY_PARAM' 
+    || apiType == 'FINDALL'){ -%>
+import <%- basePackage %>.auto.pojo.vo.<%- pojoClassName %>VO;
+        <%_ outParam.forEach(api => { -%>
+            <%_ if(api.propertyType == 'Object' && api.relatedPropertyName != ''){ -%>
+import <%- basePackage %>.auto.pojo.vo.<%- pojoClassName %>VO.<%- element.base.relatedClassName %><%- util.capFirst(methodName) %><%- util.capFirst(api.propertyName) %>VO;
+            <%_ } -%>
+        <%_ }) -%>
+    <%_ } -%>
+<%_ }) -%>
+import <%- basePackage %>.auto.pojo.po.*;
+import java.util.*;
+
+/**
+ * 主从表模型POJO模型转换器
+ * 
+ * @author 魔盒低代码平台
+ * @link https://gcommon-flycode.myoas.com
+ * @version <%= baseDependence.displayName %>
+ */
+public class <%- className %>Convert {
+    <%_ apiDefinitions.forEach(item => { -%>
+        <%_ const base = item.base -%>
+        <%_ if (base.status == 'UNFINISH') { return true } -%>
+        <%_ const apiType = base.apiType -%>
+        <%_ const methodName = util.uncapFirst(base.methodName) -%>
+        <%_ const methodNameUpper = util.capFirst(base.methodName) -%>
+        <%_ const pojoClassName = className + methodNameUpper -%>
+        <%_ let inputParam = item.inputParams -%>
+        
+         <%_ if(apiType == 'CREATE' || apiType == 'BATCH_CREATE'){ -%>
+    /**
+     * Form转PO对象
+     * @param source
+     * @return
+     */
+    public static <%- util.capFirst(masterClassName) %>PO toPo(<%- pojoClassName %>Form source){
+        if(source == null){
+            return null;
+        }
+        <%- util.capFirst(masterClassName) %>PO target = new <%- util.capFirst(masterClassName) %>PO();
+        <%_ let inputParam = item.inputParams -%>
+        <%_ inputParam.forEach(element => { -%>
+            <%_ if (element.relatedPropertyName != null && element.relatedPropertyName != '' && element.propertyType != 'Object'){ -%>
+        target.set<%- util.capFirst(element.relatedPropertyName) %>(source.get<%- util.capFirst(element.propertyName) %>());
+            <%_ } -%>
+        <%_ }) -%>
+        return target;
+    }
+
+        <%_ } -%>
+        <%_ if(apiType == 'UPDATE' || apiType == 'BATCH_UPDATE'){ -%>
+    /**
+     * Form转PO对象
+     * @param source
+     * @return
+     */
+    public static <%- util.capFirst(masterClassName) %>PO toPo(<%- pojoClassName %>Form source){
+        if(source == null){
+            return null;
+        }
+        <%- util.capFirst(masterClassName) %>PO target = new <%- util.capFirst(masterClassName) %>PO();
+        <%_ let inputParam = item.inputParams -%>
+        <%_ inputParam.forEach(element => { -%>
+            <%_ if (element.relatedPropertyName != null && element.relatedPropertyName != '' && element.propertyType != 'Object'){ -%>
+                <%_ if (element.propertyType == 'String' && element.updateRule == 'nonEmpty'){ -%>
+        if(source.get<%= util.capFirst(element.propertyName) %>() != ""){
+            target.set<%- util.capFirst(element.relatedPropertyName) %>(source.get<%- util.capFirst(element.propertyName) %>());
+        }
+                <%_ } else { -%>
+        target.set<%- util.capFirst(element.relatedPropertyName) %>(source.get<%- util.capFirst(element.propertyName) %>());
+                <%_ } -%>
+            <%_ } -%>
+            <%_ if (element.propertyName == 'id' && element.relatedPropertyName == ''){ -%>
+        target.setId(source.getId());
+            <%_ } -%>
+        <%_ }) -%>
+        return target;
+    }
+
+        <%_ } -%>
+        <%_ inputParam.forEach(api => { -%>
+            <%_ if(api.propertyType == 'Object' && api.relatedPropertyName != ''){ -%>
+                <%_ if(apiType == 'CREATE' || apiType == 'BATCH_CREATE'){ -%>
+    /**
+     * Form转PO对象
+     * @param source
+     * @return
+     */
+    public static <%- util.capFirst(api.relatedPropertyName) %>PO toPo(<%- item.base.relatedClassName %><%- methodNameUpper %><%- util.capFirst(api.propertyName) %>Form source){
+        if(source == null){
+            return null;
+        }
+        <%- util.capFirst(api.relatedPropertyName) %>PO target = new <%- util.capFirst(api.relatedPropertyName) %>PO();
+            <%_ let children = api.children -%>
+            <%_ if(children != null){ -%>
+                <%_ children.forEach(element => { -%>
+                    <%_ if (element.relatedPropertyName != null && element.relatedPropertyName !=''){ -%>
+        target.set<%- util.capFirst(element.relatedPropertyName) %>(source.get<%- util.capFirst(element.propertyName) %>());
+                    <%_ } -%>
+                <%_ }) -%>
+            <%_ } -%>
+        return target;
+    }
+
+                <%_ } -%>
+        <%_ if(apiType == 'UPDATE' || apiType == 'BATCH_UPDATE'){ -%>
+    /**
+     * Form转PO对象
+     * @param source
+     * @return
+     */
+    public static <%- util.capFirst(api.relatedPropertyName) %>PO toPo(<%- item.base.relatedClassName %><%- methodNameUpper %><%- util.capFirst(api.propertyName) %>Form source){
+        if(source == null){
+            return null;
+        }
+        <%- util.capFirst(api.relatedPropertyName) %>PO target = new <%- util.capFirst(api.relatedPropertyName) %>PO();
+            <%_ let children = api.children -%>
+            <%_ if(children != null){ -%>
+                <%_ children.forEach(element => { -%>
+                    <%_ if (element.relatedPropertyName != null && element.relatedPropertyName !=''){ -%>
+                        <%_ if (element.propertyType == 'String' && element.updateRule == 'nonEmpty'){ -%>
+        if(source.get<%= util.capFirst(element.propertyName) %>() != ""){
+            target.set<%- util.capFirst(element.relatedPropertyName) %>(source.get<%- util.capFirst(element.propertyName) %>());
+        }
+                        <%_ } else { -%>
+        target.set<%- util.capFirst(element.relatedPropertyName) %>(source.get<%- util.capFirst(element.propertyName) %>());
+                        <%_ } -%>
+                    <%_ } -%>
+                    <%_ if (element.propertyName == 'id' && element.relatedPropertyName == ''){ -%>
+        target.setId(source.getId());
+                    <%_ } -%>
+                <%_ }) -%>
+            <%_ } -%>
+        return target;
+    }
+
+        <%_ } -%>
+        <%_ } -%>
+        <%_ }) -%>
+        <%_ let outParam = item.outParams -%>
+        <%_ if(apiType == 'FINDONE' 
+        || apiType == 'BATCH_FINDONE' 
+        || apiType == 'SEARCH' 
+        || apiType == 'FINDONE_BY_PARAM' 
+        || apiType == 'FINDALL'){ -%>
+    /**
+     * PO转VO对象
+     * @param <%- util.uncapFirst(masterClassName) %>PO
+     * @return
+     */
+    public static <%- pojoClassName %>VO to<%- methodNameUpper %>Vo(<%- util.capFirst(masterClassName) %>PO <%- util.uncapFirst(masterClassName) %>PO<%_ outParam.forEach(api => { -%><%_ if(api.propertyType == 'Object'  && api.relatedPropertyName != ''){ -%><%_ if(!api.array){ -%>,<%- util.capFirst(api.relatedPropertyName) %>PO <%- util.uncapFirst(api.propertyName) %>PO<%_ } else { -%>,List<<%- util.capFirst(api.relatedPropertyName) %>PO> <%- util.uncapFirst(api.propertyName) %>POs<%_ } -%><%_ } -%><%_ }) -%>){
+        if(<%- util.uncapFirst(masterClassName) %>PO == null){
+            return new <%- pojoClassName %>VO();
+        }
+        <%- pojoClassName %>VO target = new <%- pojoClassName %>VO();
+        <%_ outParam.forEach(api => { -%>
+            <%_ if (api.propertyType != 'Object'){ -%>
+                <%_ if (api.relatedPropertyName != null && api.relatedPropertyName != '' ){ -%>
+        target.set<%- util.capFirst(api.propertyName) %>(<%- util.uncapFirst(masterClassName) %>PO.get<%- util.capFirst(api.relatedPropertyName) %>());
+                <%_ } -%>
+            <%_ } else { -%>
+                <%_ if (!api.array){ -%>
+        <%- item.base.relatedClassName %><%- methodNameUpper %><%- util.capFirst(api.propertyName) %>VO <%- util.uncapFirst(api.propertyName) %> = new <%- item.base.relatedClassName %><%- methodNameUpper %><%- util.capFirst(api.propertyName) %>VO();
+        if(<%- util.uncapFirst(api.propertyName) %>PO != null){
+                    <%_ let children = api.children -%>
+                    <%_ if(children != null){ -%>
+                        <%_ children.forEach(element => { -%>
+                            <%_ if (element.relatedPropertyName != null && element.relatedPropertyName != ''){ -%>
+        <%- util.uncapFirst(api.propertyName) %>.set<%- util.capFirst(element.propertyName) %>(<%- util.uncapFirst(api.propertyName) %>PO.get<%- util.capFirst(element.relatedPropertyName) %>());
+                            <%_ } -%>
+                        <%_ }) -%>
+                    <%_ } -%>
+        }
+                <%_ } else { -%>
+        List<<%- item.base.relatedClassName %><%- methodNameUpper %><%- util.capFirst(api.propertyName) %>VO> <%- util.uncapFirst(api.propertyName) %> = new ArrayList<>();
+        if(<%- util.uncapFirst(api.propertyName) %>POs != null){
+            <%- util.uncapFirst(api.propertyName) %>POs.stream().forEach(source -> {
+                <%- item.base.relatedClassName %><%- methodNameUpper %><%- util.capFirst(api.propertyName) %>VO subTarget = new <%- item.base.relatedClassName %><%- methodNameUpper %><%- util.capFirst(api.propertyName) %>VO();
+                <%_ let children = api.children -%>
+                <%_ if(children != null){ -%>
+                    <%_ children.forEach(element => { -%>
+                        <%_ if (element.relatedPropertyName != null && element.relatedPropertyName != ''){ -%>
+                subTarget.set<%- util.capFirst(element.propertyName) %>(source.get<%- util.capFirst(element.relatedPropertyName) %>());
+                        <%_ } -%>
+                    <%_ }) -%>
+                <%_ } -%>
+                <%- util.uncapFirst(api.propertyName) %>.add(subTarget);
+            });
+        }
+                <%_ } -%>
+        target.set<%- util.capFirst(api.propertyName) %>(<%- util.uncapFirst(api.propertyName) %>);
+            <%_ } -%>
+        <%_ }) -%>
+
+        return target;
+    }
+        <%_ } -%>
+      <%_ }) -%>
+}

@@ -1,0 +1,156 @@
+<%_ const basePackage = projectInfo.basePackage -%>
+<%_ const inputParams = apiDefinition.inputParams -%>
+<%_ const base = apiDefinition.base -%>
+package <%- basePackage %>.auto.pojo.form;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.hibernate.validator.constraints.Length;
+import org.hibernate.validator.constraints.Range;
+import com.oppo.gcommon.starter.lowcode.constant.PatternConstant;
+import com.oppo.gcommon.starter.lowcode.annotation.BlankOrPattern;
+import com.oppo.gcommon.starter.lowcode.annotation.IntegerEnumPattern;
+import com.oppo.gcommon.starter.lowcode.annotation.ParameterFormatStrategy;
+import com.oppo.gcommon.starter.lowcode.annotation.StringEnumPattern;
+import javax.validation.Valid;
+import javax.validation.constraints.*;
+import java.io.Serializable;
+import java.util.*;
+
+/**
+ * Form对象
+ * 
+ * @author 魔盒低代码平台
+ * @link https://gcommon-flycode.myoas.com
+ * @version <%= baseDependence.displayName %>
+ */
+@ApiModel
+public class <%- util.capFirst(className) %>Form implements Serializable {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+    <%_ inputParams.forEach(inputParam => { -%>
+        <%_ if(inputParam.buildIn == false) { -%>
+    @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
+        <%_ } else { -%>
+    @ApiModelProperty(hidden = true)
+        <%_ } -%>
+        <%_ if (inputParam.validateRule != null && inputParam.validateRule != '') { -%>
+    <%- inputParam.validateRule %>
+        <%_ } -%>
+        <%_ if (inputParam.notNull && inputParam.propertyType == 'String' && !inputParam.array) { -%>
+    @NotBlank(message = "<%- inputParam.propertyName %>不能为空")
+        <%_ } else if (inputParam.notNull && inputParam.array) { -%>
+    @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
+        <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
+    @NotNull(message = "<%- inputParam.propertyName %>不能为空")
+        <%_ } -%>
+            <%_ if (inputParam.propertyType == 'Object') { -%>
+                <%_ if (inputParam.notNull) { return true } -%>
+                <%_ let notNullList = [] -%>
+                <%_ let childrens = inputParam.children -%>
+                <%_ childrens.forEach(children => { -%>
+                    <%_ notNullList.push(children.notNull) -%>
+                <%_ }) -%>
+                <%_ if (notNullList.includes(true)) { -%>
+    @NotNull(message = "<%- inputParam.propertyName %>不能为空")
+                <%_ } -%>
+    @Valid
+                <%_ if (inputParam.array) { -%>
+    private List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form> <%- inputParam.propertyName %>;
+                <%_ } else { -%>
+    private <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form <%- inputParam.propertyName %>;
+                <%_ } -%>
+            <%_ } else { -%>
+    private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
+            <%_ } -%>
+        
+    <%_ }) -%>
+    /** setter/getter */
+    <%_ inputParams.forEach(inputParam => { -%>
+            <%_ if (inputParam.propertyType == 'Object') { -%>
+            <%_ if (inputParam.array) { -%>
+    public List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form> get<%- util.capFirst(inputParam.propertyName) %>() {
+        return this.<%- inputParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form> <%- inputParam.propertyName %>) {
+        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+    }
+            <%_ } else { -%>
+    public <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form get<%- util.capFirst(inputParam.propertyName) %>() {
+        return this.<%- inputParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form <%- inputParam.propertyName %>) {
+        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+    }
+            <%_ } -%>
+    
+        <%_ } else { -%>
+    public <%- inputParam.propertyType %> get<%- util.capFirst(inputParam.propertyName) %>() {
+        return this.<%- inputParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.propertyType %> <%- inputParam.propertyName %>) {
+        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+    }            
+    
+        <%_ } -%>
+    <%_ }) -%>
+    /** toString() */
+    @Override
+    public String toString() {
+        return "<%- util.capFirst(className) %>Form ["
+        <%_ inputParams.forEach(inputParam =>{ -%>
+        + ", <%- inputParam.propertyName %> = " + this.<%- inputParam.propertyName %>
+        <%_ }) -%>
+        + "]";
+    }
+
+    <%_ inputParams.forEach(inputParam => { -%>
+        <%_ if(inputParam.propertyType == 'Object') { -%>
+    public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form {
+        <%_ const childrens = inputParam.children -%>
+        <%_ childrens.forEach(children => { -%>
+            <%_ if(children.buildIn == false) { -%>
+        @ApiModelProperty("<%- children.propertyDisplayName %>")
+            <%_ } else { -%>
+        @ApiModelProperty(hidden = true)
+            <%_ } -%>
+            <%_ if (children.validateRule != null && children.validateRule != '') { -%>
+        <%- children.validateRule %>
+            <%_ } -%>
+            <%_ if (children.notNull && children.propertyType == 'String') { -%>
+        @NotBlank
+            <%_ } else if (children.notNull) { -%>
+        @NotNull
+            <%_ } -%>
+        private <%- children.propertyType %> <%- children.propertyName %>;
+
+        <%_ }) -%>
+        /** setter/getter */
+        <%_ childrens.forEach(children => { -%>
+        public <%- children.propertyType %> get<%- util.capFirst(children.propertyName) %>() {
+            return this.<%- children.propertyName %>;
+        }
+
+        public void set<%- util.capFirst(children.propertyName) %>(<%- children.propertyType %> <%- children.propertyName %>) {
+            this.<%- children.propertyName %> = <%- children.propertyName %>;
+        }
+        
+        <%_ }) -%>
+        /** toString() */
+        @Override
+        public String toString() {
+            return "<%- base.relatedClassName %><%- util.capFirst(base.methodName) %>Form ["
+            <%_ childrens.forEach(children =>{ -%>
+            + ", <%- children.propertyName %> = " + this.<%- children.propertyName %>
+            <%_ }) -%>
+            + "]";
+        }
+    }
+        <%_ } -%>
+    <%_ }) -%>
+ }

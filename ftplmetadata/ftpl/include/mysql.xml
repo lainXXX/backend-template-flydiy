@@ -1,0 +1,503 @@
+    <%_ let inParams = element.apiInputParamVOList -%>
+    <%_ if (inParams != null && inParams.length > 0) { -%>
+    <%_ inParams.forEach(inParam => { -%>
+    <%_ if (inParam.type == 'TEXT' && inParam.entityAttrId != '') { -%>
+            <%_ if (inParam.searchRule == 'equals') { -%>
+    <if test="query.<%= inParam.name %> != null and query.<%= inParam.name %> != ''">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'equalsOrIsNull') { -%>
+    <if test="query.<%= inParam.name %> != null and query.<%= inParam.name %> != ''">
+        <![CDATA[ and (m.<%- inParam.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>} or m.<%- inParam.bizObjectAttr.columnCode %> is null) ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'notEquals') { -%>
+    <if test="query.<%= inParam.name %> != null and query.<%= inParam.name %> != ''">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> != #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'startsWith') { -%>
+    <if test="query.<%= inParam.name %> != null and query.<%= inParam.name %> != ''">
+        <%_ if (databaseType == 'MYSQL') { -%>
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> like concat(#{query.<%= inParam.name %>},'%') ]]>
+        <%_ } else { -%>
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> like #{query.<%= inParam.name %>} || '%' ]]>
+        <%_ } -%>
+    </if>
+            <%_ } else if (inParam.searchRule == 'endsWith') { -%>
+    <if test="query.<%= inParam.name %> != null and query.<%= inParam.name %> != ''">
+        <%_ if (databaseType == 'MYSQL') { -%>
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> like concat('%',#{query.<%= inParam.name %>}) ]]>
+        <%_ } else { -%>
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> like '%' || #{query.<%= inParam.name %>} ]]>
+        <%_ } -%>
+    </if>
+            <%_ } else if (inParam.searchRule == 'contains') { -%>
+    <if test="query.<%= inParam.name %> != null and query.<%= inParam.name %> != ''">
+        <%_ if (databaseType == 'MYSQL') { -%>
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> like concat('%',#{query.<%= inParam.name %>},'%') ]]>
+        <%_ } else { -%>
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> like '%'|| #{query.<%= inParam.name %>} || '%' ]]>
+        <%_ } -%>
+    </if>
+            <%_ } else if (inParam.isArray == true) { -%>
+                <%_ if (inParam.searchRule == 'in') { -%>
+    <if test="query.<%= inParam.name %> != null and query.<%= inParam.name %>.length > 0">
+        and m.<%- inParam.bizObjectAttr.columnCode %> in
+        <foreach collection="query.<%= inParam.name %>" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </if>
+                <%_ } else if (inParam.searchRule == 'range') { -%>
+    <if test="query.<%= inParam.name %> != null and query.<%= inParam.name %>.length == 2"> 
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> >= #{query.<%= inParam.name %>[0]} and m.<%- inParam.bizObjectAttr.columnCode %> <= #{query.<%= inParam.name %>[1]} ]]>
+    </if>
+                <%_ } -%>
+            <%_ } -%>
+        <%_ } -%>
+        <%_ if (inParam.type == 'NUMBER' && inParam.entityAttrId != '') { -%>
+            <%_ if (inParam.searchRule == 'equals') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'equalsOrIsNull') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and (m.<%- inParam.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>} or m.<%- inParam.bizObjectAttr.columnCode %> is null) ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'notEquals') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> != #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'greaterThan') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> > #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'lessThan') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> < #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'greaterOrEqualThan') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> >= #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'lessOrEqualThan') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> <= #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.isArray == true) { -%>
+                <%_ if (inParam.searchRule == 'in') { -%>
+    <if test="query.<%= inParam.name %> != null and query.<%= inParam.name %>.length > 0">
+        and m.<%- inParam.bizObjectAttr.columnCode %> in
+        <foreach collection="query.<%= inParam.name %>" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </if>
+                <%_ } else if (inParam.searchRule == 'range') { -%>
+    <if test="query.<%= inParam.name %> != null and query.<%= inParam.name %>.length == 2"> 
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> >= #{query.<%= inParam.name %>[0]} and m.<%- inParam.bizObjectAttr.columnCode %> <= #{query.<%= inParam.name %>[1]} ]]>
+    </if>
+                <%_ } -%>
+            <%_ } -%>
+        <%_ } -%>
+        <%_ if (inParam.type == 'LONG' && inParam.entityAttrId != '') { -%>
+            <%_ if (inParam.searchRule == 'equals') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'equalsOrIsNull') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and (m.<%- inParam.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>} or m.<%- inParam.bizObjectAttr.columnCode %> is null) ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'notEquals') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> != #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'greaterThan') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> > #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'lessThan') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> < #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'greaterOrEqualThan') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> >= #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'lessOrEqualThan') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> <= #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.isArray == true) { -%>
+                <%_ if (inParam.searchRule == 'in') { -%>
+    <if test="query.<%= inParam.name %> != null and query.<%= inParam.name %>.length > 0">
+        and m.<%- inParam.bizObjectAttr.columnCode %> in
+        <foreach collection="query.<%= inParam.name %>" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </if>
+                <%_ } else if (inParam.searchRule == 'range') { -%>
+    <if test="query.<%= inParam.name %> != null and query.<%= inParam.name %>.length == 2"> 
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> >= #{query.<%= inParam.name %>[0]} and m.<%- inParam.bizObjectAttr.columnCode %> <= #{query.<%= inParam.name %>[1]} ]]>
+    </if>
+                <%_ } -%>
+            <%_ } -%>
+        <%_ } -%>
+        <%_ if (inParam.type == 'FLOAT' && inParam.entityAttrId != '') { -%>
+            <%_ if (inParam.searchRule == 'equals') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'equalsOrIsNull') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and (m.<%- inParam.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>} or m.<%- inParam.bizObjectAttr.columnCode %> is null) ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'notEquals') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> != #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'greaterThan') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> > #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'lessThan') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> < #{query.<%= inParam.name %>}  ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'greaterOrEqualThan') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> >= #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'lessOrEqualThan') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> <= #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.isArray == true) { -%>
+                <%_ if (inParam.searchRule == 'in') { -%>
+    <if test="query.<%= inParam.name %> != null and query.<%= inParam.name %>.length > 0">
+        and m.<%- inParam.bizObjectAttr.columnCode %> in
+        <foreach collection="query.<%= inParam.name %>" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </if>
+                <%_ } else if (inParam.searchRule == 'range') { -%>
+    <if test="query.<%= inParam.name %> != null and query.<%= inParam.name %>.length == 2"> 
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> >= #{query.<%= inParam.name %>[0]} and m.<%- inParam.bizObjectAttr.columnCode %> <= #{query.<%= inParam.name %>[1]} ]]>
+    </if>
+                <%_ } -%>
+            <%_ } -%>
+        <%_ } -%>
+        <%_ if (inParam.type == 'DATE' && inParam.entityAttrId != '') { -%>
+            <%_ if (inParam.searchRule == 'equals') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'equalsOrIsNull') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and (m.<%- inParam.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>} or m.<%- inParam.bizObjectAttr.columnCode %> is null) ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'notEquals') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> != #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'greaterThan') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> > #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'lessThan') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> < #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'greaterOrEqualThan') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> >= #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'lessOrEqualThan') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> <= #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.isArray == true) { -%>
+                <%_ if (inParam.searchRule == 'in') { -%>
+    <if test="query.<%= inParam.name %> != null and query.<%= inParam.name %>.length > 0">
+        and m.<%- inParam.bizObjectAttr.columnCode %> in
+        <foreach collection="query.<%= inParam.name %>" item="item" index="index" open="(" close=")" separator=",">
+            #{item}
+        </foreach>
+    </if>
+                <%_ } else if (inParam.searchRule == 'range') { -%>
+    <if test="query.<%= inParam.name %> != null and query.<%= inParam.name %>.length == 2"> 
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> >= #{query.<%= inParam.name %>[0]} and m.<%- inParam.bizObjectAttr.columnCode %> <= #{query.<%= inParam.name %>[1]} ]]>
+    </if>
+                <%_ } -%>
+            <%_ } -%>
+        <%_ } -%>
+        <%_ if (inParam.type == 'BOOL' && inParam.entityAttrId != '') { -%>
+            <%_ if (inParam.searchRule == 'equals') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'equalsOrIsNull') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and (m.<%- inParam.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>} or m.<%- inParam.bizObjectAttr.columnCode %> is null) ]]>
+    </if>
+            <%_ } else if (inParam.searchRule == 'notEquals') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> != #{query.<%= inParam.name %>} ]]>
+    </if>
+            <%_ } -%>
+        <%_ } -%>
+        <%_ if (inParam.type == 'OBJECT' && inParam.entityAttrId != '') { -%>
+    <if test="query.<%= inParam.name %> != null">
+        and exists(select 1 from <%- inParam.detail.tableName %> s 
+        where m.<%- inParam.detail.masterAttr %> = s.<%- inParam.detail.slaveColumnCode %>
+        <%_ if (inParam.children != null && inParam.children.length > 0) { -%>
+        <%_ childrens = inParam.children -%>
+            <%_ childrens.forEach(children => { -%>
+            <%_ if (children.type == 'TEXT' && children.entityAttrId != '') { -%>
+                    <%_ if (children.searchRule == 'equals') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null and query.<%= inParam.name %>.<%= children.name %> != ''">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'equalsOrIsNull') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null and query.<%= inParam.name %>.<%= children.name %> != ''">
+                <![CDATA[ and (s.<%- children.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>.<%= children.name %>} or s.<%- inParam.bizObjectAttr.columnCode %> is null) ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'notEquals') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null and query.<%= inParam.name %>.<%= children.name %> != ''">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> != #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'startsWith') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null and query.<%= inParam.name %>.<%= children.name %> != ''">
+                <%_ if (databaseType == 'MYSQL') { -%>
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> like concat(#{query.<%= inParam.name %>.<%= children.name %>},'%') ]]>
+                <%_ } else { -%>
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> like #{query.<%= inParam.name %>.<%= children.name %>} || '%' ]]>
+                <%_ } -%>
+            </if>
+                    <%_ } else if (children.searchRule == 'endsWith') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null and query.<%= inParam.name %>.<%= children.name %> != ''">
+                <%_ if (databaseType == 'MYSQL') { -%>
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> like concat('%',#{query.<%= inParam.name %>.<%= children.name %>}) ]]>
+                <%_ } else { -%>
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> like '%' || #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+                <%_ } -%>
+            </if>
+                    <%_ } else if (children.searchRule == 'contains') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null and query.<%= inParam.name %>.<%= children.name %> != ''">
+                <%_ if (databaseType == 'MYSQL') { -%>
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> like concat('%',#{query.<%= inParam.name %>.<%= children.name %>},'%') ]]>
+                <%_ } else { -%>
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> like '%' || #{query.<%= inParam.name %>.<%= children.name %>} || '%' ]]>
+                <%_ } -%>
+            </if>
+                    <%_ } else if (children.isArray == true) { -%>
+                        <%_ if (children.searchRule == 'in') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null and query.<%= inParam.name %>.<%= children.name %>.length > 0">
+                and s.<%- children.bizObjectAttr.columnCode %> in
+                <foreach collection="query.<%= inParam.name %>.<%= children.name %>" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+                        <%_ } else if (children.searchRule == 'range') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null and query.<%= inParam.name %>.<%= children.name %>.length == 2"> 
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> >= #{query.<%= inParam.name %>.<%= children.name %>[0]} and s.<%- children.bizObjectAttr.columnCode %> <= #{query.<%= inParam.name %>.<%= children.name %>[1]} ]]>
+            </if>
+                        <%_ } -%>
+                    <%_ } -%>
+                <%_ } -%>
+                <%_ if (children.type == 'NUMBER' && children.entityAttrId != '') { -%>
+                    <%_ if (children.searchRule == 'equals') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'equalsOrIsNull') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and (s.<%- children.bizObjectAttr.columnCode %> = #{query.query.<%= inParam.name %>.<%= children.name %>} or s.<%- inParam.bizObjectAttr.columnCode %> is null) ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'notEquals') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> != #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'greaterThan') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> > #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'lessThan') { -%>
+            <if test="query.query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> < #{query.<%= inParam.name %>.<%= children.name %>}  ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'greaterOrEqualThan') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %>">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> >= #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'lessOrEqualThan') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> <= #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.isArray == true) { -%>
+                        <%_ if (children.searchRule == 'in') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null and query.<%= inParam.name %>.<%= children.name %>.length > 0">
+                and s.<%- children.bizObjectAttr.columnCode %> in
+                <foreach collection="query.<%= inParam.name %>.<%= children.name %>" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+                        <%_ } else if (children.searchRule == 'range') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null and query.<%= inParam.name %>.<%= children.name %>.length == 2"> 
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> >= #{query.<%= inParam.name %>.<%= children.name %>[0]} and s.<%- children.bizObjectAttr.columnCode %> <= #{query.<%= inParam.name %>.<%= children.name %>[1]} ]]>
+            </if>
+                        <%_ } -%>
+                    <%_ } -%>
+                <%_ } -%>
+                <%_ if (children.type == 'LONG' && children.entityAttrId != '') { -%>
+                    <%_ if (children.searchRule == 'equals') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'equalsOrIsNull') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and (s.<%- children.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>.<%= children.name %>} or s.<%- children.bizObjectAttr.columnCode %> is null) ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'notEquals') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> != #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'greaterThan') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> > #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'lessThan') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> < #{query.<%= inParam.name %>.<%= children.name %>}  ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'greaterOrEqualThan') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> >= #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'lessOrEqualThan') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> <= #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.isArray == true) { -%>
+                        <%_ if (children.searchRule == 'in') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null and query.<%= inParam.name %>.<%= children.name %>.length > 0">
+                and s.<%- children.bizObjectAttr.columnCode %> in
+                <foreach collection="query.<%= inParam.name %>.<%= children.name %>" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+                        <%_ } else if (children.searchRule == 'range') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null and query.<%= inParam.name %>.<%= children.name %>.length == 2"> 
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> >= #{query.<%= inParam.name %>.<%= children.name %>[0]} and s.<%- children.bizObjectAttr.columnCode %> <= #{query.<%= inParam.name %>.<%= children.name %>[1]} ]]>
+            </if>
+                        <%_ } -%>
+                    <%_ } -%>
+                <%_ } -%>
+                <%_ if (children.type == 'FLOAT' && children.entityAttrId != '') { -%>
+                    <%_ if (children.searchRule == 'equals') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'equalsOrIsNull') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and (s.<%- children.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>.<%= children.name %>} or s.<%- inParam.bizObjectAttr.columnCode %> is null) ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'notEquals') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> != #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'greaterThan') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> > #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'lessThan') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- inParam.bizObjectAttr.columnCode %> < #{query.<%= inParam.name %>.<%= children.name %>}  ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'greaterOrEqualThan') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> >= #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'lessOrEqualThan') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> <= #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.isArray == true) { -%>
+                        <%_ if (children.searchRule == 'in') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null and query.<%= inParam.name %>.<%= children.name %>.length > 0">
+                and s.<%- children.bizObjectAttr.columnCode %> in
+                <foreach collection="query.<%= inParam.name %>.<%= children.name %>" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+                        <%_ } else if (children.searchRule == 'range') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null and query.<%= inParam.name %>.<%= children.name %>.length == 2"> 
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> >= #{query.<%= inParam.name %>.<%= children.name %>[0]} and s.<%- children.bizObjectAttr.columnCode %> <= #{query.<%= inParam.name %>.<%= children.name %>[1]} ]]>
+            </if>
+                        <%_ } -%>
+                    <%_ } -%>
+                <%_ } -%>
+                <%_ if (children.type == 'DATE' && children.entityAttrId != '') { -%>
+                    <%_ if (children.searchRule == 'equals') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'equalsOrIsNull') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and (s.<%- children.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>.<%= children.name %>} or s.<%- children.bizObjectAttr.columnCode %> is null) ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'notEquals') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> != #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'greaterThan') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> > #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'lessThan') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> < #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'greaterOrEqualThan') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> >= #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'lessOrEqualThan') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> <= #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.isArray == true) { -%>
+                        <%_ if (children.searchRule == 'in') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null and query.<%= inParam.name %>.<%= children.name %>.length > 0">
+                and s.<%- children.bizObjectAttr.columnCode %> in
+                <foreach collection="query.<%= inParam.name %>.<%= children.name %>" item="item" index="index" open="(" close=")" separator=",">
+                    #{item}
+                </foreach>
+            </if>
+                        <%_ } else if (children.searchRule == 'range') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null and query.<%= inParam.name %>.<%= children.name %>.length == 2"> 
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> >= #{query.<%= inParam.name %>.<%= children.name %>[0]} and s.<%- children.bizObjectAttr.columnCode %> <= #{query.<%= inParam.name %>.<%= children.name %>[1]} ]]>
+            </if>
+                        <%_ } -%>
+                    <%_ } -%>
+                <%_ } -%>
+                <%_ if (children.type == 'BOOL' && children.entityAttrId != '') { -%>
+                    <%_ if (children.searchRule == 'equals') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'equalsOrIsNull') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and (s.<%- children.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>.<%= children.name %>} or s.<%- children.bizObjectAttr.columnCode %> is null) ]]>
+            </if>
+                    <%_ } else if (children.searchRule == 'notEquals') { -%>
+            <if test="query.<%= inParam.name %>.<%= children.name %> != null">
+                <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> != #{query.<%= inParam.name %>.<%= children.name %>} ]]>
+            </if>
+                    <%_ } -%>
+                <%_ } -%>
+                    <%_ }) -%>
+                <%_ } -%>
+        )
+    </if>
+        <%_ } -%>
+    <%_ }) -%>
+    <%_ } -%>

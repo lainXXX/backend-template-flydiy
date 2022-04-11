@@ -1,0 +1,605 @@
+        <%_ let inParams = apiDefinition.inputParams -%>
+        <%_ if (inParams != null && inParams.length > 0) { -%>
+        <%_ inParams.forEach(inParam => { -%>
+            <%_ let field = fn.getField(className, inParam.propertyName) -%>
+            <%_ if (inParam.propertyType == 'String') { -%>
+                <%_ if (inParam.searchRule == 'equals') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %> != ''">
+            <![CDATA[ and m.<%- field.columnName %> = #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'equalsOrIsNull') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %> != ''">
+            <![CDATA[ and (m.<%- field.columnName %> = #{query.<%= inParam.propertyName %>} or m.<%- field.columnName %> is null) ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'notEquals') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %> != ''">
+            <![CDATA[ and m.<%- field.columnName %> != #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'startsWith') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %> != ''">
+            <%_ if (databaseType == 'MYSQL') { -%>
+            <![CDATA[ and m.<%- field.columnName %> like concat(#{query.<%= inParam.propertyName %>},'%') ]]>
+            <%_ } else { -%>
+            <![CDATA[ and m.<%- field.columnName %> like #{query.<%= inParam.propertyName %>} || '%' ]]>
+            <%_ } -%>
+        </if>
+                <%_ } else if (inParam.searchRule == 'endsWith') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %> != ''">
+            <%_ if (databaseType == 'MYSQL') { -%>
+            <![CDATA[ and m.<%- field.columnName %> like concat('%',#{query.<%= inParam.propertyName %>}) ]]>
+            <%_ } else { -%>
+            <![CDATA[ and m.<%- field.columnName %> like '%' || #{query.<%= inParam.propertyName %>} ]]>
+            <%_ } -%>
+        </if>
+                <%_ } else if (inParam.searchRule == 'contains') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %> != ''">
+            <%_ if (databaseType == 'MYSQL') { -%>
+            <![CDATA[ and m.<%- field.columnName %> like concat('%',#{query.<%= inParam.propertyName %>},'%') ]]>
+            <%_ } else { -%>
+            <![CDATA[ and m.<%- field.columnName %> like '%'|| #{query.<%= inParam.propertyName %>} || '%' ]]>
+            <%_ } -%>
+        </if>
+                <%_ } else if (inParam.array) { -%>
+                    <%_ if (inParam.searchRule == 'in') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length > 0">
+            and m.<%- field.columnName %> in
+            <foreach collection="query.<%= inParam.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+                    <%_ } else if (inParam.searchRule == 'range') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length == 2"> 
+            <![CDATA[ and m.<%- field.columnName %> >= #{query.<%= inParam.propertyName %>[0]} and m.<%- field.columnName %> <= #{query.<%= inParam.propertyName %>[1]} ]]>
+        </if>
+                    <%_ } -%>
+                <%_ } -%>
+            <%_ } -%>
+            <%_ if (inParam.propertyType == 'Integer') { -%>
+                <%_ if (inParam.searchRule == 'equals') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> = #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'equalsOrIsNull') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and (m.<%- field.columnName %> = #{query.<%= inParam.propertyName %>} or m.<%- field.columnName %> is null) ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'notEquals') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> != #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'greaterThan') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> > #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'lessThan') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> < #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'greaterOrEqualThan') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> >= #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'lessOrEqualThan') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> <= #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.array) { -%>
+                    <%_ if (inParam.searchRule == 'in') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length > 0">
+            and m.<%- field.columnName %> in
+            <foreach collection="query.<%= inParam.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+                    <%_ } else if (inParam.searchRule == 'range') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length == 2"> 
+            <![CDATA[ and m.<%- field.columnName %> >= #{query.<%= inParam.propertyName %>[0]} and m.<%- field.columnName %> <= #{query.<%= inParam.propertyName %>[1]} ]]>
+        </if>
+                    <%_ } -%>
+                <%_ } -%>
+            <%_ } -%>
+            <%_ if (inParam.propertyType == 'Long') { -%>
+                <%_ if (inParam.searchRule == 'equals') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> = #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'equalsOrIsNull') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and (m.<%- field.columnName %> = #{query.<%= inParam.propertyName %>} or m.<%- field.columnName %> is null) ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'notEquals') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> != #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'greaterThan') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> > #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'lessThan') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> < #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'greaterOrEqualThan') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> >= #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'lessOrEqualThan') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> <= #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.array) { -%>
+                    <%_ if (inParam.searchRule == 'in') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length > 0">
+            and m.<%- field.columnName %> in
+            <foreach collection="query.<%= inParam.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+                    <%_ } else if (inParam.searchRule == 'range') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length == 2"> 
+            <![CDATA[ and m.<%- field.columnName %> >= #{query.<%= inParam.propertyName %>[0]} and m.<%- field.columnName %> <= #{query.<%= inParam.propertyName %>[1]} ]]>
+        </if>
+                    <%_ } -%>
+                <%_ } -%>
+            <%_ } -%>
+            <%_ if (inParam.propertyType == 'Double') { -%>
+                <%_ if (inParam.searchRule == 'equals') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> = #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'equalsOrIsNull') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and (m.<%- field.columnName %> = #{query.<%= inParam.propertyName %>} or m.<%- field.columnName %> is null) ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'notEquals') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> != #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'greaterThan') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> > #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'lessThan') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> < #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'greaterOrEqualThan') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> >= #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'lessOrEqualThan') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> <= #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.array) { -%>
+                    <%_ if (inParam.searchRule == 'in') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length > 0">
+            and m.<%- field.columnName %> in
+            <foreach collection="query.<%= inParam.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+                    <%_ } else if (inParam.searchRule == 'range') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length == 2"> 
+            <![CDATA[ and m.<%- field.columnName %> >= #{query.<%= inParam.propertyName %>[0]} and m.<%- field.columnName %> <= #{query.<%= inParam.propertyName %>[1]} ]]>
+        </if>
+                    <%_ } -%>
+                <%_ } -%>
+            <%_ } -%>
+            <%_ if (inParam.propertyType == 'Date') { -%>
+                <%_ if (inParam.searchRule == 'equals') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> = #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'equalsOrIsNull') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and (m.<%- field.columnName %> = #{query.<%= inParam.propertyName %>} or m.<%- field.columnName %> is null) ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'notEquals') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> != #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'greaterThan') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> > #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'lessThan') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> < #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'greaterOrEqualThan') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> >= #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'lessOrEqualThan') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> <= #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.array) { -%>
+                    <%_ if (inParam.searchRule == 'in') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length > 0">
+            and m.<%- field.columnName %> in
+            <foreach collection="query.<%= inParam.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+                    <%_ } else if (inParam.searchRule == 'range') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length == 2"> 
+            <![CDATA[ and m.<%- field.columnName %> >= #{query.<%= inParam.propertyName %>[0]} and m.<%- field.columnName %> <= #{query.<%= inParam.propertyName %>[1]} ]]>
+        </if>
+                    <%_ } -%>
+                <%_ } -%>
+            <%_ } -%>
+            <%_ if (inParam.propertyType == 'Boolean') { -%>
+                <%_ if (inParam.searchRule == 'equals') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> = #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'equalsOrIsNull') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and (m.<%- field.columnName %> = #{query.<%= inParam.propertyName %>} or m.<%- field.columnName %> is null) ]]>
+        </if>
+                <%_ } else if (inParam.searchRule == 'notEquals') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            <![CDATA[ and m.<%- field.columnName %> != #{query.<%= inParam.propertyName %>} ]]>
+        </if>
+                <%_ } -%>
+            <%_ } -%>
+            <%_ if (inParam.propertyType == 'Object') { -%>
+                <%_ let child = fn.getChild(inParam.propertyName) -%>
+                <%_ if (child == null) {return true} -%>
+                <%_ let childTable = fn.getTable(child.slaveClassName) -%>
+                <%_ let masterField = fn.getField(className, child.masterPropertyName) -%>
+                <%_ let childField = fn.getField(child.slaveClassName, child.slavePropertyName) -%>
+
+        <if test="query.<%= inParam.propertyName %> != null">
+            and exists(select 1 from <%- childTable.table.tableName %> s 
+            where m.<%- masterField.columnName %> = s.<%- childField.columnName %>
+            <%_ if (inParam.children != null && inParam.children.length > 0) { -%>
+            <%_ childrens = inParam.children -%>
+                <%_ childrens.forEach(children => { -%>
+                <%_ let childrenField = fn.getField(child.slaveClassName, children.propertyName) -%>
+                <%_ if (children.propertyType == 'String') { -%>
+                        <%_ if (children.searchRule == 'equals') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %> != ''">
+                    <![CDATA[ and s.<%- childrenField.columnName %> = #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'equalsOrIsNull') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %> != ''">
+                    <![CDATA[ and (s.<%- childrenField.columnName %> = #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} or s.<%- field.columnName %> is null) ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'notEquals') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %> != ''">
+                    <![CDATA[ and s.<%- childrenField.columnName %> != #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'startsWith') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %> != ''">
+                    <%_ if (databaseType == 'MYSQL') { -%>
+                    <![CDATA[ and s.<%- childrenField.columnName %> like concat(#{query.<%= inParam.propertyName %>.<%= children.propertyName %>},'%') ]]>
+                    <%_ } else { -%>
+                    <![CDATA[ and s.<%- childrenField.columnName %> like #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} || '%' ]]>
+                    <%_ } -%>
+                </if>
+                        <%_ } else if (children.searchRule == 'endsWith') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %> != ''">
+                    <%_ if (databaseType == 'MYSQL') { -%>
+                    <![CDATA[ and s.<%- childrenField.columnName %> like concat('%',#{query.<%= inParam.propertyName %>.<%= children.propertyName %>}) ]]>
+                    <%_ } else { -%>
+                    <![CDATA[ and s.<%- childrenField.columnName %> like '%' || #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                    <%_ } -%>
+                </if>
+                        <%_ } else if (children.searchRule == 'contains') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %> != ''">
+                    <%_ if (databaseType == 'MYSQL') { -%>
+                    <![CDATA[ and s.<%- childrenField.columnName %> like concat('%',#{query.<%= inParam.propertyName %>.<%= children.propertyName %>},'%') ]]>
+                    <%_ } else { -%>
+                    <![CDATA[ and s.<%- childrenField.columnName %> like '%' || #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} || '%' ]]>
+                    <%_ } -%>
+                </if>
+                        <%_ } else if (children.array) { -%>
+                            <%_ if (children.searchRule == 'in') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %>.length > 0">
+                    and s.<%- childrenField.columnName %> in
+                    <foreach collection="query.<%= inParam.propertyName %>.<%= children.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
+                        #{item}
+                    </foreach>
+                </if>
+                            <%_ } else if (children.searchRule == 'range') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %>.length == 2"> 
+                    <![CDATA[ and s.<%- childrenField.columnName %> >= #{query.<%= inParam.propertyName %>.<%= children.propertyName %>[0]} and s.<%- childrenField.columnName %> <= #{query.<%= inParam.propertyName %>.<%= children.propertyName %>[1]} ]]>
+                </if>
+                            <%_ } -%>
+                        <%_ } -%>
+                    <%_ } -%>
+                    <%_ if (children.propertyType == 'Integer') { -%>
+                        <%_ if (children.searchRule == 'equals') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> = #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'equalsOrIsNull') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and (s.<%- childrenField.columnName %> = #{query.query.<%= inParam.propertyName %>.<%= children.propertyName %>} or s.<%- field.columnName %> is null) ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'notEquals') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> != #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'greaterThan') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> > #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'lessThan') { -%>
+
+                <if test="query.query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> < #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'greaterOrEqualThan') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %>">
+                    <![CDATA[ and s.<%- childrenField.columnName %> >= #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'lessOrEqualThan') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> <= #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.array) { -%>
+                            <%_ if (children.searchRule == 'in') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %>.length > 0">
+                    and s.<%- childrenField.columnName %> in
+                    <foreach collection="query.<%= inParam.propertyName %>.<%= children.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
+                        #{item}
+                    </foreach>
+                </if>
+                            <%_ } else if (children.searchRule == 'range') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %>.length == 2">
+                    <![CDATA[ and s.<%- childrenField.columnName %> >= #{query.<%= inParam.propertyName %>.<%= children.propertyName %>[0]} and s.<%- childrenField.columnName %> <= #{query.<%= inParam.propertyName %>.<%= children.propertyName %>[1]} ]]>
+                </if>
+                            <%_ } -%>
+                        <%_ } -%>
+                    <%_ } -%>
+                    <%_ if (children.propertyType == 'Long') { -%>
+                        <%_ if (children.searchRule == 'equals') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> = #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'equalsOrIsNull') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and (s.<%- childrenField.columnName %> = #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} or s.<%- childrenField.columnName %> is null) ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'notEquals') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> != #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'greaterThan') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> > #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'lessThan') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> < #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'greaterOrEqualThan') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> >= #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'lessOrEqualThan') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> <= #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.array) { -%>
+                            <%_ if (children.searchRule == 'in') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %>.length > 0">
+                    and s.<%- childrenField.columnName %> in
+                    <foreach collection="query.<%= inParam.propertyName %>.<%= children.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
+                        #{item}
+                    </foreach>
+                </if>
+                            <%_ } else if (children.searchRule == 'range') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %>.length == 2">
+                    <![CDATA[ and s.<%- childrenField.columnName %> >= #{query.<%= inParam.propertyName %>.<%= children.propertyName %>[0]} and s.<%- childrenField.columnName %> <= #{query.<%= inParam.propertyName %>.<%= children.propertyName %>[1]} ]]>
+                </if>
+                            <%_ } -%>
+                        <%_ } -%>
+                    <%_ } -%>
+                    <%_ if (children.propertyType == 'Double') { -%>
+                        <%_ if (children.searchRule == 'equals') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> = #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'equalsOrIsNull') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and (s.<%- childrenField.columnName %> = #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} or s.<%- field.columnName %> is null) ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'notEquals') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> != #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'greaterThan') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> > #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'lessThan') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- field.columnName %> < #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'greaterOrEqualThan') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> >= #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'lessOrEqualThan') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> <= #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.array) { -%>
+                            <%_ if (children.searchRule == 'in') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %>.length > 0">
+                    and s.<%- childrenField.columnName %> in
+                    <foreach collection="query.<%= inParam.propertyName %>.<%= children.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
+                        #{item}
+                    </foreach>
+                </if>
+                            <%_ } else if (children.searchRule == 'range') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %>.length == 2">
+                    <![CDATA[ and s.<%- childrenField.columnName %> >= #{query.<%= inParam.propertyName %>.<%= children.propertyName %>[0]} and s.<%- childrenField.columnName %> <= #{query.<%= inParam.propertyName %>.<%= children.propertyName %>[1]} ]]>
+                </if>
+                            <%_ } -%>
+                        <%_ } -%>
+                    <%_ } -%>
+                    <%_ if (children.propertyType == 'Date' ) { -%>
+                        <%_ if (children.searchRule == 'equals') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> = #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'equalsOrIsNull') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and (s.<%- childrenField.columnName %> = #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} or s.<%- childrenField.columnName %> is null) ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'notEquals') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> != #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'greaterThan') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> > #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'lessThan') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> < #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'greaterOrEqualThan') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> >= #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'lessOrEqualThan') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> <= #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.array) { -%>
+                            <%_ if (children.searchRule == 'in') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %>.length > 0">
+                    and s.<%- childrenField.columnName %> in
+                    <foreach collection="query.<%= inParam.propertyName %>.<%= children.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
+                        #{item}
+                    </foreach>
+                </if>
+                            <%_ } else if (children.searchRule == 'range') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %>.length == 2"> 
+                    <![CDATA[ and s.<%- childrenField.columnName %> >= #{query.<%= inParam.propertyName %>.<%= children.propertyName %>[0]} and s.<%- childrenField.columnName %> <= #{query.<%= inParam.propertyName %>.<%= children.propertyName %>[1]} ]]>
+                </if>
+                            <%_ } -%>
+                        <%_ } -%>
+                    <%_ } -%>
+                    <%_ if (children.propertyType == 'Boolean' ) { -%>
+                        <%_ if (children.searchRule == 'equals') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> = #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'equalsOrIsNull') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and (s.<%- childrenField.columnName %> = #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} or s.<%- childrenField.columnName %> is null) ]]>
+                </if>
+                        <%_ } else if (children.searchRule == 'notEquals') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
+                    <![CDATA[ and s.<%- childrenField.columnName %> != #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                </if>
+                        <%_ } -%>
+                    <%_ } -%>
+                        <%_ }) -%>
+                    <%_ } -%>
+            )
+        </if>
+            <%_ } -%>
+        <%_ }) -%>
+        <%_ } -%>

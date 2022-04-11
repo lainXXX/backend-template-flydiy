@@ -1,0 +1,98 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+    <parent>
+        <groupId>com.oppo</groupId>
+        <artifactId>gcommon-dependencies</artifactId>
+        <version>1.7.1</version>
+    </parent>
+    <groupId><%= MD.projectInfo.groupName %></groupId>
+    <artifactId><%= MD.projectInfo.moduleName %>-auto</artifactId>
+    <version>0.0.1-SNAPSHOT</version>
+    <properties>
+        <java.version><%= MD.projectInfo.javaVersion %></java.version>
+        <maven.compiler.source><%= MD.projectInfo.javaVersion %></maven.compiler.source>
+        <maven.compiler.target><%= MD.projectInfo.javaVersion %></maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    </properties>
+    <dependencies>
+        <dependency>
+            <groupId>com.oppo</groupId>
+            <artifactId>gcommon-framework-core</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.oppo</groupId>
+            <artifactId>gcommon-starter-lowcode</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.oppo.tmp</groupId>
+            <artifactId>magicbox-apimarket-sdk-spring-boot-starter</artifactId>
+        </dependency>
+        <dependency>        
+            <groupId>com.oppo.ssk</groupId>        
+            <artifactId>data-desensitization</artifactId>        
+            <version>1.0.4</version>
+        </dependency>
+        <%_ if(_fn.isDependenceComponent('bpm')) { -%>
+        <dependency>
+            <groupId>com.oppo.bpm</groupId>
+            <artifactId>bpm-business-sdk-app</artifactId>
+            <version>1.0.1</version>
+        </dependency>
+        <dependency>
+            <groupId>com.oppo.bpm</groupId>
+            <artifactId>bpm-plus-sdk-spring-boot-starter</artifactId>
+            <version>1.0.2</version>
+        </dependency>
+        <%_ } -%>
+        <% if(_fn.isAdminTemplate()) { %>
+        <dependency>
+            <groupId>com.oppo</groupId>
+            <artifactId>gcommon-admin-sysmanage</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.oppo</groupId>
+            <artifactId>gcommon-admin-sysmonitor</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.oppo</groupId>
+            <artifactId>gcommon-admin-sysmanage-mapper-<%= util.toLowerCase(MD.projectInfo.databaseType) -%></artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.oppo</groupId>
+            <artifactId>gcommon-admin-sysmonitor-mapper-<%= util.toLowerCase(MD.projectInfo.databaseType) -%></artifactId>
+        </dependency>
+    <% } else { %>
+        <dependency>
+            <groupId>com.oppo</groupId>
+            <artifactId>gcommon-starter-web</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.oppo</groupId>
+            <artifactId>gcommon-starter-mybatis</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.oppo</groupId>
+            <artifactId>gcommon-starter-authentication-oauth2</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.oppo</groupId>
+            <artifactId>gcommon-starter-restdocs</artifactId>
+        </dependency>
+        <dependency>
+            <groupId>com.oppo</groupId>
+            <artifactId>gcommon-starter-excel</artifactId>
+        </dependency>
+    <% } %>
+    </dependencies>
+    <repositories>
+        <repository>
+            <id>nexus</id>
+            <name>nexus</name>
+            <url>http://nexus.os.adc.com/nexus/content/groups/public/</url>
+        </repository>
+    </repositories>
+
+</project>

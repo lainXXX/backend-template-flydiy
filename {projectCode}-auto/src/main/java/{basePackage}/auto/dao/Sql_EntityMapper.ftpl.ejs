@@ -1,0 +1,50 @@
+package <%- BASE.basePackage %>.auto.dao;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+<%_ data.forEach(function(defVO){ -%>
+<%_ if (defVO.base.status == 'UNFINISH') { return true } -%>
+import <%- BASE.basePackage %>.auto.pojo.domain.<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(defVO.base.methodName) %>DO;
+import <%- BASE.basePackage %>.auto.pojo.query.<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(defVO.base.methodName) %>Query;
+<%_ }) -%>
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+
+/**
+ * DAO层SQL接口定义
+ * 
+ * @author 魔盒低代码平台
+ * @link https://gcommon-flycode.myoas.com
+ * @version <%= baseDependence.displayName %>
+ */
+@Mapper
+public interface <%=util.capFirst(BASE.interfaceName) %>Mapper {
+
+    <%_ data.forEach(function(apiDefinitionVO){ -%>
+    <%_ if (apiDefinitionVO.base.status == 'UNFINISH') { return true } -%>
+    <%_ if(apiDefinitionVO.base.apiType == 'FINDALL'){ -%>
+    /**
+     * 全部查询
+     * @param query
+     * @return
+     */
+    List<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>DO> <%=util.uncapFirst(apiDefinitionVO.base.methodName) %>(@Param("query") <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>Query query);
+
+    <%_ } -%>
+
+    <%_ if(apiDefinitionVO.base.apiType == 'SEARCH'){ -%>
+    /**
+     * 分页查询
+     * @param page
+     * @return
+     */
+    Page<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>DO> <%=util.uncapFirst(apiDefinitionVO.base.methodName) %>(@Param("page") Page<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>DO> page, @Param("query") <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>Query query);
+    <%_ } -%>
+
+    <%_ if(apiDefinitionVO.base.apiType == 'FINDONE_BY_PARAM'){ -%>
+    <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>DO <%=util.uncapFirst(apiDefinitionVO.base.methodName) %>(@Param("query") <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>Query query);
+    <%_ } -%>
+
+    <%_ }) -%>
+}

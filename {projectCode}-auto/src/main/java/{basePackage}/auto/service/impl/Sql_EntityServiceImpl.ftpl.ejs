@@ -1,0 +1,107 @@
+package <%- BASE.basePackage %>.auto.service.impl;
+
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.oppo.gcommon.starter.mybatis.pojo.dto.PageDTO;
+import com.oppo.gcommon.starter.mybatis.pojo.vo.PageResultVO;
+import com.oppo.gcommon.starter.lowcode.support.ParameterSupport;
+
+<%_ data.forEach(function(defVO){ -%>
+<%_ if (defVO.base.status == 'UNFINISH') { return true } -%>
+import <%- BASE.basePackage %>.auto.pojo.domain.<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(defVO.base.methodName) %>DO;
+import <%- BASE.basePackage %>.auto.pojo.vo.<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(defVO.base.methodName) %>VO;
+import <%- BASE.basePackage %>.auto.pojo.query.<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(defVO.base.methodName) %>Query;
+import <%- BASE.basePackage %>.auto.plugin.<%=util.capFirst(BASE.interfaceName) %>Plugin;
+<%_ }) -%>
+import <%- BASE.basePackage %>.auto.convert.<%=util.capFirst(BASE.interfaceName) %>Convert;
+import <%- BASE.basePackage %>.auto.dao.<%=util.capFirst(BASE.interfaceName) %>Mapper;
+import <%- BASE.basePackage %>.auto.service.<%=util.capFirst(BASE.interfaceName) %>Service;
+import org.springframework.stereotype.Service;
+
+import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.Collections;
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * Service层SQL接口实现
+ * 
+ * @author 魔盒低代码平台
+ * @link https://gcommon-flycode.myoas.com
+ * @version <%= baseDependence.displayName %>
+ */
+@Service
+public class <%=util.capFirst(BASE.interfaceName) %>ServiceImpl implements <%=util.capFirst(BASE.interfaceName) %>Service {
+
+    @Resource
+    private <%=util.capFirst(BASE.interfaceName) %>Mapper <%=util.uncapFirst(BASE.interfaceName) %>Mapper;
+
+    <%_ data.forEach(function(defVO){ -%>
+    <%_ if (defVO.base.status == 'UNFINISH') { return true } -%>
+    @Resource
+    private <%=util.capFirst(BASE.interfaceName) %>Plugin <%=util.uncapFirst(BASE.interfaceName) %>Plugin;
+    <%_ }) -%>
+    <%_ data.forEach(function(apiDefinitionVO){ -%>
+    <%_ if (apiDefinitionVO.base.status == 'UNFINISH') { return true } -%>
+    
+    <%_ if(apiDefinitionVO.base.apiType == 'FINDALL'){ -%>
+    @Override
+    public List<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>VO> <%=util.uncapFirst(apiDefinitionVO.base.methodName) %>(<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>Query query) {
+        // 预留钩子事件
+        <%=util.uncapFirst(BASE.interfaceName) %>Plugin.beforeOnQuery(query, "<%=util.uncapFirst(apiDefinitionVO.base.methodName) %>");
+        // 执行查询逻辑
+        List<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>DO> list = <%=util.uncapFirst(BASE.interfaceName) %>Mapper.<%=util.uncapFirst(apiDefinitionVO.base.methodName)%>(query);
+        List<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>VO> result = new ArrayList<>();
+        if(list != null && list.size() > 0){
+           result = list.stream().map(<%=util.capFirst(BASE.interfaceName) %>Convert::to<%=util.capFirst(apiDefinitionVO.base.methodName) %>Vo).collect(Collectors.toList());
+        }
+        // 预留钩子事件
+        <%=util.uncapFirst(BASE.interfaceName) %>Plugin.afterOnQuery(result, "<%=util.uncapFirst(apiDefinitionVO.base.methodName) %>");
+        return result;
+    }
+    <%_ } -%>
+
+    <%_ if(apiDefinitionVO.base.apiType == 'SEARCH'){ -%>
+    @Override
+    public PageResultVO<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>VO> <%=util.uncapFirst(apiDefinitionVO.base.methodName) %>(<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>Query query, PageDTO pageDTO) {
+        // 预留钩子事件
+        <%=util.uncapFirst(BASE.interfaceName) %>Plugin.beforeOnQuery(query, "<%=util.uncapFirst(apiDefinitionVO.base.methodName) %>");
+        // 执行查询逻辑
+        PageResultVO<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>VO> pageResultVO = new PageResultVO<>();
+        pageResultVO.setPageIndex(pageDTO.getPageIndex());
+        pageResultVO.setPageSize(pageDTO.getPageSize());
+        Page<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>DO> page = new Page(pageDTO.getPageIndex(), pageDTO.getPageSize());
+
+        Page<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>DO> pageResult = <%=util.uncapFirst(BASE.interfaceName) %>Mapper.<%=util.uncapFirst(apiDefinitionVO.base.methodName)%>(page, query);
+        List<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>DO> results = pageResult.getRecords();
+        if (results == null || results.isEmpty()) {
+            pageResultVO.setTotal(0L);
+            pageResultVO.setRows(Collections.emptyList());
+        } else {
+            pageResultVO.setTotal(pageResult.getTotal());
+            pageResultVO.setRows(results.stream().map(<%=util.capFirst(BASE.interfaceName) %>Convert::to<%=util.capFirst(apiDefinitionVO.base.methodName) %>Vo).collect(Collectors.toList()));
+        }
+        // 预留钩子事件
+        <%=util.uncapFirst(BASE.interfaceName) %>Plugin.afterOnQuery(pageResultVO.getRows(), "<%=util.uncapFirst(apiDefinitionVO.base.methodName) %>");
+        return pageResultVO;
+    }
+    <%_ } -%>
+
+    <%_ if(apiDefinitionVO.base.apiType == 'FINDONE_BY_PARAM'){ -%>
+    @Override
+    public <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>VO <%=util.uncapFirst(apiDefinitionVO.base.methodName) %>(<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>Query query) {
+        // 预留钩子事件
+        <%=util.uncapFirst(BASE.interfaceName) %>Plugin.beforeOnQuery(query, "<%=util.uncapFirst(apiDefinitionVO.base.methodName) %>");
+        // 执行查询逻辑
+        <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>DO listOneDO = <%=util.uncapFirst(BASE.interfaceName) %>Mapper.<%=util.uncapFirst(apiDefinitionVO.base.methodName)%>(query);
+        if(listOneDO == null){
+            return new <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>VO();
+        }
+        <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>VO listOneVO = <%=util.capFirst(BASE.interfaceName) %>Convert.to<%=util.capFirst(apiDefinitionVO.base.methodName) %>Vo(listOneDO);
+        // 预留钩子事件
+        <%=util.uncapFirst(BASE.interfaceName) %>Plugin.afterOnQuery(listOneVO, "<%=util.uncapFirst(apiDefinitionVO.base.methodName) %>");
+        return listOneVO;
+    }
+    <%_ } -%>
+    <%_ }) -%>
+}

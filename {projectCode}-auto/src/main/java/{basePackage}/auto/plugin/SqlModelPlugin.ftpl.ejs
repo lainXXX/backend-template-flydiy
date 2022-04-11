@@ -1,0 +1,61 @@
+package <%- BASE.basePackage %>.auto.plugin;
+
+<%_ data.forEach(apiDef => { -%>
+<%_ if (apiDef.base.status == 'UNFINISH') { return true } -%>
+import <%- BASE.basePackage %>.auto.pojo.query.<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDef.base.methodName) %>Query;
+import <%- BASE.basePackage %>.auto.pojo.vo.<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDef.base.methodName) %>VO;
+<%_ }) -%>
+
+import java.util.List;
+
+/**
+ * SQL模型预留的钩子事件
+ * 
+ * @author 魔盒低代码平台
+ * @link https://gcommon-flycode.myoas.com
+ * @version <%= baseDependence.displayName %>
+ */
+public interface <%=util.capFirst(BASE.interfaceName) %>Plugin {
+
+    <%_ data.forEach(apiDef => { -%>
+    <%_ if (apiDef.base.status == 'UNFINISH') { return true } -%>
+    <%_ if(apiDef.base.apiType == 'FINDALL' || apiDef.base.apiType == 'SEARCH'){ -%>
+    /**
+     * 查询数据之前的操作
+     *
+     * @param query
+     * @param methodName
+     */
+    default void beforeOnQuery(<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDef.base.methodName) %>Query query, String methodName) {
+    }
+
+    /**
+     * 查询数据之后的操作
+     * @param list
+     * @param methodName
+     */
+    default void afterOnQuery(List<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDef.base.methodName) %>VO> list, String methodName) {
+    }
+    <%_ } -%>
+
+    <%_ if(apiDef.base.apiType == 'FINDONE_BY_PARAM'){ -%>
+    /**
+     * 查询数据之前的操作
+     *
+     * @param query
+     * @param methodName
+     */
+    default void beforeOnQuery(<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDef.base.methodName) %>Query query, String methodName) {
+    }
+
+    /**
+     * 查询数据之后的操作
+     * @param list
+     * @param methodName
+     */
+    default void afterOnQuery(<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDef.base.methodName) %>VO list, String methodName) {
+    }
+
+    <%_ } -%>
+    <%_ }) -%>
+}

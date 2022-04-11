@@ -1,0 +1,82 @@
+<%_ const fields = entityMetadata.fields -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+<%_ const databaseType = projectInfo.databaseType -%>
+<%_ const table = entityMetadata.table -%>
+<%_ const primaryKeyField = fn.getPrimaryKey(table.className) -%>
+
+package <%- basePackage %>.auto.pojo.po;
+
+import com.baomidou.mybatisplus.annotation.*;
+
+import java.io.Serializable;
+import java.util.*;
+
+/**
+ * <%- className %>PO对象
+ * 
+ * @author 魔盒低代码平台
+ * @link https://gcommon-flycode.myoas.com
+ * @version <%= baseDependence.displayName %>
+ */
+@TableName("<%- table.tableName %>")
+<%_ if (databaseType == 'ORACLE' && primaryKeyField.primaryKeyGenerationType == 'IDENTITY') { -%>
+    <%_ if (util.startsWith(table.tableName, 't_') || util.startsWith(table.tableName, 'T_')) { -%>
+        <%_ let tableCode = util.toUpperCase(table.tableName) -%>
+        <%_ let seq = util.uncapFirst(tableCode) -%>
+@KeySequence(value = "<%- util.toUpperCase(seq.replace(/t_/, 'SEQ_')) %>")
+    <%_ } else { -%>
+@KeySequence(value = "<%- 'SEQ_' + util.toUpperCase(table.tableName) %>")
+    <%_ } -%>
+<%_ } -%>
+public class <%- className %>PO implements Serializable {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+    /** Data members */
+    <%_ fields.forEach(field =>{ -%>
+        <%_ if(field.primaryKey){ -%>
+            <%_ if (field.primaryKeyGenerationType == 'IDENTITY') { -%>
+                <%_ if (databaseType == 'ORACLE') { -%>
+    @TableId(type = IdType.INPUT, value = "<%- field.columnName %>")
+                            <%_ } else { -%>
+    @TableId(type = IdType.AUTO, value = "<%- field.columnName %>")
+                            <%_ } -%>
+            <%_ } else if (field.primaryKeyGenerationType == 'UUID') { -%>
+    @TableId(type = IdType.ASSIGN_UUID, value = "<%- field.columnName %>")
+            <%_ } else if (field.primaryKeyGenerationType == 'SNOWFLAKE') { -%>
+    @TableId(type = IdType.ASSIGN_ID, value = "<%- field.columnName %>")
+            <%_ } else { -%>
+    @TableId(type = IdType.INPUT, value = "<%- field.columnName %>")
+            <%_ } -%>
+    private <%- field.propertyType %> <%- field.propertyName %>;
+
+        <%_ } else { -%>
+    @TableField(value = "<%- field.columnName %>")
+    private <%- field.propertyType %> <%- field.propertyName %>;
+    
+    <%_ } -%>
+    <%_ }) -%>
+    <%_  -%>
+    /** setter/getter */
+    <%_ fields.forEach(field =>{ -%>
+    public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
+        return this.<%- field.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
+        this.<%- field.propertyName %> = <%- field.propertyName %>;
+    }
+    
+    <%_ }) -%>
+    <%_  -%>
+    /** toString() */
+    @Override
+    public String toString() {
+        return "<%- className %>PO ["
+        <%_ fields.forEach(field =>{ -%>
+        + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
+        <%_ }) -%>
+        + "]";
+    }
+}

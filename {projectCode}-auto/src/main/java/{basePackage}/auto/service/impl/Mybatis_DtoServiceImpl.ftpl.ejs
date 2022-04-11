@@ -1,0 +1,624 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+<%_ const classNameLower = util.uncapFirst(className) -%>
+<%_ const masterClassName = tableRelation.base.masterClassName -%>
+<%_ const masterClassNameLower = util.uncapFirst(masterClassName) -%>
+<%_ const apiDefinitions = api.apiDefinitions -%>
+package <%= basePackage %>.auto.service.impl;
+
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import com.google.common.collect.Lists;
+import javax.annotation.Resource;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import com.baomidou.mybatisplus.annotation.TableName;
+import com.oppo.gcommon.starter.mybatis.pojo.dto.PageDTO;
+import com.oppo.gcommon.starter.lowcode.support.ParameterSupport;
+import com.oppo.gcommon.starter.mybatis.service.BaseServiceImpl;
+import com.oppo.gcommon.starter.lowcode.exception.ValidatorErrorCodeEnum;
+import com.oppo.gcommon.starter.lowcode.exception.ValidatorException;
+import com.oppo.gcommon.starter.lowcode.domain.LogicDeleteEntity;
+import <%= basePackage %>.auto.service.<%- util.capFirst(className) %>Service;
+import <%= basePackage %>.auto.plugin.*;
+import <%= basePackage %>.auto.convert.*;
+<%_ apiDefinitions.forEach(apiDefinition => { -%>
+    <%_ const pojoName = apiDefinition.base.className + util.capFirst(apiDefinition.base.methodName) -%>
+    <%_ const apiType = apiDefinition.base.apiType -%>
+  <%_ if(apiType == 'CREATE' 
+  || apiType == 'UPDATE' 
+  || apiType == 'BATCH_CREATE' 
+  || apiType == 'BATCH_UPDATE'){ -%>
+import <%= basePackage %>.auto.pojo.form.<%= pojoName %>Form;
+  <%_ } -%>
+  <%_ if(apiType == 'EXPORT' 
+  || apiType == 'SEARCH' 
+  || apiType == 'FINDONE_BY_PARAM' 
+  || apiType == 'DELETE_BY_PARAM' 
+  || apiType == 'FINDALL' 
+  || apiType == 'COUNT_SEARCH'){ -%>
+import <%= basePackage %>.auto.pojo.query.<%= pojoName %>Query;
+  <%_ } -%>
+  <%_ if(apiType == 'BATCH_CREATE' 
+  || apiType == 'FINDONE' 
+  || apiType == 'BATCH_FINDONE' 
+  || apiType == 'SEARCH' 
+  || apiType == 'FINDONE_BY_PARAM' 
+  || apiType == 'FINDALL' ){ -%>
+import <%= basePackage %>.auto.pojo.vo.<%= pojoName %>VO;
+  <%_ } -%>
+<%_ }) -%>
+import <%= basePackage %>.auto.dao.<%= masterClassName %>Mapper;
+import <%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO;
+<%_ let importName = null -%>
+<%_ let childrens = fn.getChildren(className) -%>
+<%_ childrens.forEach(children => { -%>
+    <%_ if (importName == children.slaveClassName) { return true} -%>
+import <%= basePackage %>.auto.dao.<%= util.capFirst(children.slaveClassName) -%>Mapper;
+import <%= basePackage %>.auto.pojo.po.<%= util.capFirst(children.slaveClassName) -%>PO;
+<%_ importName = children.slaveClassName -%>
+<%_ }) -%>
+import com.oppo.gcommon.starter.base.exception.ServiceException;
+import org.apache.commons.collections4.CollectionUtils;
+import com.oppo.gcommon.starter.mybatis.pojo.vo.PageResultVO;
+
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * Service层主从表接口定义
+ * 
+ * @author 魔盒低代码平台
+ * @link https://gcommon-flycode.myoas.com
+ * @version <%= baseDependence.displayName %>
+ */
+@Service
+public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= masterClassName %>Mapper, <%= masterClassName %>PO>
+        implements <%= className %>Service {
+
+    <%_ let resouceName = null -%>
+    <%_ childrens.forEach(children => { -%>
+        <%_ if (resouceName == children.slaveClassName) {return true} -%>
+    @Resource
+    private <%= children.slaveClassName %>Mapper <%= util.uncapFirst(children.slaveClassName) %>Mapper;
+
+    <%_ resouceName = children.slaveClassName -%>
+    <%_ }) -%>
+    @Resource
+    private <%= className %>Plugin <%= classNameLower %>Plugin;
+    <%_ let isDelete = false -%>
+    <%_ let isLogicDelete = false -%>
+    <%_ apiDefinitions.forEach(apiDefinition => { -%>
+        <%_ const apiType = apiDefinition.base.apiType -%>
+        <%_ const maxPageSize = apiDefinition.base.maxPageSize -%>
+        <%_ const maxRemoveSize = apiDefinition.base.maxRemoveSize -%>
+        <%_ if (apiDefinition.base.status == 'UNFINISH') { return true } -%>
+        <%_ const pojoName = apiDefinition.base.className + util.capFirst(apiDefinition.base.methodName) -%>
+        <%_ const pojoNameLower = util.uncapFirst(pojoName) -%>
+        <%_ const methodName = apiDefinition.base.methodName -%>
+        <%_ const inputParams = apiDefinition.inputParams -%>
+        <%_ const outParams = apiDefinition.outParams -%>
+        <%_ if (apiType == 'DELETE' || apiType == 'BATCH_DELETE' || apiType == 'DELETE_BY_PARAM') { -%>
+        <%_ isDelete = true -%>
+        <%_ } -%>
+        <%_ if (apiType == 'DELETE_LOGIC' || apiType == 'BATCH_DELETE_LOGIC') { -%>
+        <%_ isLogicDelete = true -%>
+        <%_ } -%>
+        <%_ if (apiType == 'CREATE' || apiType == 'BATCH_CREATE') { -%>
+    @Override
+    @Transactional
+    public <%- idType %> <%= methodName %>(<%= pojoName %>Form form) {
+        <%= classNameLower %>Plugin.beforeOnCreate(form, "<%= methodName %>");
+        <%_ let existSavedMasterField = false -%>
+        <%_ inputParams.forEach(inputParam => { -%>
+            <%_ if (inputParam.propertyType == 'Object') { return true }-%>
+            <%_ field = fn.getField(masterClassName, inputParam.propertyName) -%>
+            <%_ if (field == null) {return true} -%>
+            <%_ if (!field.primaryKey) { existSavedMasterField = true } -%>
+            <%_ if (!field.unique || field.primaryKey) { return true } -%>
+            <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+            <%_ const uniqueValue = 'form.get' + uniqueName + '()' -%>
+        // 验证唯一性字段是否重复
+        if (<%= uniqueValue %> != null) {
+            <%= masterClassName %>PO savedPo = baseMapper.getUnique<%= masterClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
+            if (savedPo != null) {
+                throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_IS_EXIST, "<%= masterClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
+            }
+        }
+        <%_ }) -%>
+        <%= masterClassName %>PO masterRecord = <%= className %>Convert.toPo(form);
+        <%_ if(existSavedMasterField) { -%><%# 验证是否除主键外需要保存的字段 -%>
+        baseMapper.insert(masterRecord);
+        <%_ inputParams.forEach(inputParam => { -%>
+            <%_ if (inputParam.propertyType != 'Object') { return true } -%>
+            <%_ let child = fn.getChild(inputParam.propertyName) -%>
+            <%_ const slaveClassName = child.slaveClassName -%>
+            <%_ if(child.relationType != 'LIST_REF') { return true } -%>
+        if(form.get<%= util.capFirst(inputParam.propertyName) %>() != null) {
+            <%_ let existSavedSlaveField = false -%>
+            <%_ if (!inputParam.array) { -%><%# 一对一的主从关系 -%>
+            <%_ inputParam.children.forEach(inputChildParam => { -%>
+                <%_ if (inputChildParam.propertyType == 'Object') { return true } -%>
+                <%_ let field = fn.getField(slaveClassName, inputChildParam.propertyName) -%>
+                <%_ if (field == null) {return true} -%>
+                <%_ if (!field.primaryKey) { existSavedSlaveField = true } -%>
+                <%_ if (!field.unique || field.primaryKey) { return true } -%>
+                <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+                <%_ const uniqueValue = 'form.get' + util.capFirst(inputParam.propertyName)+ '().get' + uniqueName + '()' -%>
+            // 验证唯一性字段是否重复
+            if (<%= uniqueValue %> != null) {
+                <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
+                if (savedPo != null) {
+                    throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_IS_EXIST, "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
+                }
+            }
+            <%_ }) -%>
+            <%_ if(existSavedSlaveField) { -%>
+            <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(form.get<%= util.capFirst(inputParam.propertyName) %>());
+            slavePO.set<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
+            <%= util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
+            <%_ } -%>
+            <%_ } else { %><%# 一对多的主从关系 -%>
+            form.get<%= util.capFirst(inputParam.propertyName) %>().stream().forEach(slaveForm -> {
+                <%_ inputParam.children.forEach(inputChildParam => { -%>
+                    <%_ if (inputChildParam.propertyType == 'Object') { return true } -%>
+                    <%_ let field = fn.getField(slaveClassName, inputChildParam.propertyName) -%>
+                    <%_ if (field == null) {return true} -%>
+                    <%_ if (!field.primaryKey) { existSavedSlaveField = true } -%>
+                    <%_ if (!field.unique || field.primaryKey) { return true } -%>
+                    <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+                    <%_ const uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
+                // 验证唯一性字段是否重复
+                if (<%= uniqueValue %> != null) {
+                    <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
+                    if (savedPo != null) {
+                        throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_IS_EXIST, "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
+                    }
+                }
+                <%_ }) -%>
+                <%_ if(existSavedSlaveField) { -%>
+                <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(slaveForm);
+                slavePO.set<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
+                <%= util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
+                <%_ } -%>
+            });
+            <%_ } -%>
+        }
+        <%_ }) -%>
+        <%_ } -%>
+        <%= classNameLower %>Plugin.afterOnCreate(form, "<%= methodName %>");
+        return masterRecord.getId();
+    }
+
+        <%_ } -%>
+        <%_ if (apiType == 'UPDATE' || apiType == 'BATCH_UPDATE') { -%>
+    @Override
+    @Transactional
+    public boolean <%= methodName %>(<%= pojoName %>Form form) {
+        <%= classNameLower %>Plugin.beforeOnUpdate(form, "<%= methodName %>");
+        <%_ let existSavedMasterField = false -%>
+        <%_ inputParams.forEach(inputParam => { -%>
+            <%_ if (inputParam.propertyType == 'Object') { return true } -%>
+            <%_ field = fn.getField(masterClassName, inputParam.propertyName) -%>
+            <%_ if (field == null) {return true} -%>
+            <%_ if (!field.primaryKey) { existSavedMasterField = true } -%>
+            <%_ if (!field.unique || field.primaryKey) { return true } -%>
+            <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+            <%_ const uniqueValue = 'form.get' + uniqueName + '()' -%>
+        // 验证唯一性字段是否重复
+        if (<%= uniqueValue %> != null) {
+            <%= masterClassName %>PO existPo = baseMapper.getUnique<%= masterClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
+            if (existPo != null && existPo.getId() != form.getId()) {
+                throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_IS_EXIST, "<%= masterClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
+            }
+        }
+        <%_ }) -%>
+        boolean success = false;
+        <%_ if(existSavedMasterField) { -%><%# 验证是否除主键外需要保存的字段 -%>
+        // 更新主表
+        <%= masterClassName %>PO masterRecord = <%= className %>Convert.toPo(form);
+        success = baseMapper.updateByPrimaryKeySelective(masterRecord) > 0;
+        <%_ inputParams.forEach(inputParam => { -%>
+            <%_ if (inputParam.propertyType != 'Object') { return true } -%>
+            <%_ let child = fn.getChild(inputParam.propertyName) -%>
+            <%_ const slaveClassName = child.slaveClassName -%>
+            <%_ if(child.relationType != 'LIST_REF') { return true } -%>
+        // 更新从表
+        if(form.get<%= util.capFirst(inputParam.propertyName) %>() != null) {
+            <%_ let existSavedSlaveField = false -%>
+            <%_ if (!inputParam.array) { -%><%# 一对一的主从关系 -%>
+            <%_ inputParam.children.forEach(inputChildParam => { -%>
+                <%_ if (inputChildParam.propertyType == 'Object') { return true } -%>
+                <%_ let field = fn.getField(slaveClassName, inputChildParam.propertyName) -%>
+                <%_ if (field == null) {return true} -%>
+                <%_ if (!field.primaryKey) { existSavedSlaveField = true } -%>
+                <%_ if (!field.unique || field.primaryKey) { return true } -%>
+                <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+                <%_ const uniqueValue = 'form.get' + util.capFirst(inputParam.propertyName) + '().get' + uniqueName + '()' -%>
+            // 验证唯一性字段是否重复
+            if (<%= uniqueValue %> != null) {
+                <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
+                if (savedPo != null && savedPo.getId() != form.get<%= util.capFirst(inputParam.propertyName) %>().getId()) {
+                    throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_IS_EXIST, "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
+                }
+            }
+            <%_ }) -%>
+            <%_ if(existSavedSlaveField) { -%>
+            <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(form.get<%= util.capFirst(inputParam.propertyName) %>());
+            slavePO.set<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
+            // 如果没有ID，则执行新增操作，否则更新
+            if(slavePO.getId() == null){
+                <%= util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
+            }else{
+                <%= util.uncapFirst(slaveClassName) %>Mapper.updateByPrimaryKeySelective(slavePO);
+            }
+            <%_ } -%>
+            <%_ } else { %><%# 一对多的主从关系 -%>
+            List<<%- idType %>> currentNeedSavedIds = new ArrayList<>();
+            form.get<%= util.capFirst(inputParam.propertyName) %>().stream().forEach(slaveForm -> {
+                <%_ let isContainerId = false %> 
+                <%_ inputParam.children.forEach(inputChildParam => { -%>
+                    <%_ let field = fn.getField(slaveClassName, inputChildParam.propertyName) -%>
+                    <%_ if (field == null) {return true} -%>
+                    <%_ if (field.primaryKey) { isContainerId = true } _%>
+                <%_ }) -%>
+                <%_ inputParam.children.forEach(inputChildParam => { -%>
+                    <%_ if (inputChildParam.type == 'Object') { return true }-%>
+                    <%_ let field = fn.getField(slaveClassName, inputChildParam.propertyName) -%>
+                    <%_ if (field == null) {return true} -%>
+                    <%_ if (!field.primaryKey) { existSavedSlaveField = true } -%>
+                    <%_ if (!field.unique || field.primaryKey) { return true } -%>
+                    <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+                    <%_ const uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
+                // 验证唯一性字段是否重复
+                if (<%= uniqueValue %> != null) {
+                    <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
+                    <%_ if(isContainerId) { %>
+                    if (savedPo != null && savedPo.getId() != slaveForm.getId()) {
+                    <%_ } else { -%>
+                    if (savedPo != null) {
+                    <%_ } -%>
+                        throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_IS_EXIST, "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
+                    }
+                }
+                <%_ }) -%>
+                <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(slaveForm);
+                <%_ if(existSavedSlaveField) { -%>
+                // 如果没有ID，则执行新增操作，否则更新
+                if(slavePO.getId() == null){
+                    <%= util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
+                } else {
+                    slavePO.set<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
+                    <%= util.uncapFirst(slaveClassName) %>Mapper.updateByPrimaryKeySelective(slavePO);
+                }
+                <%_ } -%>
+                currentNeedSavedIds.add(slavePO.getId());
+            });
+            // 获取被移除的从实体
+            List<<%= slaveClassName %>PO> savedPOs = <%= util.uncapFirst(slaveClassName) %>Mapper.get<%= slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
+            savedPOs.forEach(po -> {
+                if(!currentNeedSavedIds.contains(po.getId())){
+                    <%= util.uncapFirst(slaveClassName) %>Mapper.deleteById(po.getId());
+                }
+            });
+            <%_ } -%>
+        }
+        <%_ }) -%>
+        <%_ } -%>
+        <%= classNameLower %>Plugin.afterOnUpdate(form, "<%= methodName %>");
+        return success;
+    }
+
+        <%_ } -%>
+        <%_ if (apiType == 'BATCH_CREATE') { -%>
+    @Override
+    @Transactional
+    public List<<%- idType %>> <%= methodName %>(List<<%= pojoName %>Form> forms) {
+        List<<%- idType %>> ids = new ArrayList<<%- idType %>>();
+        forms.forEach(form -> {
+            ids.add(<%= methodName %>(form));
+        });
+        return ids;
+    }
+
+        <%_ } -%>
+        <%_ if (apiType == 'BATCH_UPDATE') { -%>
+    @Override
+    @Transactional
+    public boolean <%= methodName %>(List<<%= pojoName %>Form> forms) {
+        if (forms == null || forms.size() == 0) {
+            return false;
+        }
+        forms.forEach(form -> {
+            <%= methodName %>(form);
+        });
+        return true;
+    }
+
+        <%_ } -%>
+        <%_ if (apiType == 'BATCH_DELETE' ) { -%>
+    @Override
+    @Transactional
+    public boolean <%= methodName %>(List<<%- idType %>> ids) {
+        if (ids.size() > <%= maxRemoveSize %>) {
+            throw new ValidatorException(ValidatorErrorCodeEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, <%= maxRemoveSize %>);
+        }
+        ids.forEach(id -> {
+            delete<%= className %>ById(id);
+        });
+        return true;
+    }
+
+        <%_ } -%>
+        <%_ if (apiType == 'BATCH_DELETE_LOGIC' ) { -%>
+    @Override
+    @Transactional
+    public boolean <%= methodName %>(List<<%- idType %>> ids) {
+        if (ids.size() > <%= maxRemoveSize %>) {
+            throw new ValidatorException(ValidatorErrorCodeEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, <%= maxRemoveSize %>);
+        }
+        ids.forEach(id -> {
+            logicDelete<%= className %>ById(id);
+        });
+        return true;
+    }
+
+        <%_ } -%>
+        <%_ if (apiType == 'FINDONE') { -%>
+    @Override
+    public <%= pojoName %>VO <%= methodName %>(<%- idType %> id) {
+        <%= masterClassName %>PO record = baseMapper.selectById(id);
+        if(record == null){
+            return new <%= pojoName %>VO();
+        }
+        <%_ let convertParamStr = "record" -%>
+        <%_ outParams.forEach(outParam => { -%>
+        <%_ if(outParam.propertyType != 'Object') { return true } -%>
+        <%_ let child = fn.getChild(outParam.propertyName) -%>
+        <%_ if(child.relationType == 'LIST_REF') { -%>
+        List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%- util.uncapFirst(child.slaveClassName) %>Mapper.get<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(record.get<%= util.capFirst(child.masterPropertyName) %>());
+            <%_ if(outParam.array) { -%>
+                <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs" -%>
+            <%_ } else { -%>
+                <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs.size() > 0 ? " + outParam.propertyName + "POs.get(0) : null" -%>
+            <%_ } -%>
+            <%_ } else { -%>
+        <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO= <%- util.uncapFirst(child.slaveClassName) %>Mapper.selectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
+                <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "PO" -%>
+            <%_ } -%>
+        <%_ }) -%>
+        <%= pojoName %>VO result = <%= className %>Convert.to<%= util.capFirst(methodName) %>Vo(<%- convertParamStr %>);
+        // 执行预留后置事件
+        <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>");
+        return result;
+    }
+
+        <%_ } -%>
+        <%_ if (apiType == 'BATCH_FINDONE') { -%>
+    @Override
+    public List<<%= pojoName %>VO> <%= methodName %>(List<<%- idType %>> ids) {
+        List<<%= masterClassName %>PO> records = baseMapper.selectBatchIds(ids);
+        List<<%= pojoName %>VO> results = new ArrayList();
+        records.forEach(record -> {
+            <%_ let convertParamStr = "record" -%>
+            <%_ outParams.forEach(outParam => { -%>   
+            <%_ if(outParam.propertyType != 'Object') { return true } -%>
+            <%_ let child = fn.getChild(outParam.propertyName) -%>
+            <%_ if(child.relationType == 'LIST_REF') { -%>
+            List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%- util.uncapFirst(child.slaveClassName) %>Mapper.get<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(record.get<%= util.capFirst(child.masterPropertyName) %>());
+                <%_ if(outParam.array) { -%>
+                    <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs" -%>
+                <%_ } else { -%>
+                    <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs.size() > 0 ? " + outParam.propertyName + "POs.get(0) : null" -%>
+                <%_ } -%>
+                <%_ } else { -%>
+             <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%- util.uncapFirst(child.slaveClassName) %>Mapper.selectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
+                    <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "PO" -%>
+                <%_ } -%>
+            <%_ }) -%>
+            <%= pojoName %>VO result = <%= className %>Convert.to<%= util.capFirst(methodName) %>Vo(<%- convertParamStr %>);
+            results.add(result);
+        });
+        return results;
+    }
+
+        <%_ } -%>
+        <%_ if (apiType == 'SEARCH') { -%>
+    @Override
+    public PageResultVO<<%= pojoName %>VO> <%= methodName %>(<%= pojoName %>Query query, PageDTO pageDTO) {
+        if (pageDTO.getPageSize() > <%= maxPageSize %>) {
+            throw new ValidatorException(ValidatorErrorCodeEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, <%= maxPageSize %>);
+        }
+        // 预留钩子事件
+        <%= classNameLower %>Plugin.beforeOnQuery(query,"<%= methodName %>");
+        // 执行查询逻辑
+        PageResultVO<<%= pojoName %>VO> pageResultVO = new PageResultVO<>();
+        pageResultVO.setPageIndex(pageDTO.getPageIndex());
+        pageResultVO.setPageSize(pageDTO.getPageSize());
+        Page<<%= masterClassName %>PO> page = new Page(pageDTO.getPageIndex(), pageDTO.getPageSize());
+        IPage<<%= masterClassName %>PO> pageResult = baseMapper.<%= util.uncapFirst(pojoName) %>(query, page);
+        List<<%= masterClassName %>PO> records = pageResult.getRecords();
+        if (records == null || records.isEmpty()) {
+            pageResultVO.setTotal(0L);
+            pageResultVO.setRows(Collections.emptyList());
+        } else {
+            pageResultVO.setTotal(pageResult.getTotal());
+            List<<%= pojoName %>VO> results = new ArrayList();
+            records.forEach(record -> {
+                <%_ let convertParamStr = "record" -%>
+                <%_ outParams.forEach(outParam => { -%>
+                <%_ if(outParam.propertyType != 'Object') { return true } -%>
+                <%_ let child = fn.getChild(outParam.propertyName) -%>
+                <%_ if(child.relationType == 'LIST_REF') { -%>
+                List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%- util.uncapFirst(child.slaveClassName) %>Mapper.get<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(record.get<%= util.capFirst(child.masterPropertyName) %>());
+                <%_ if(outParam.array) { -%>
+                    <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs" -%>
+                <%_ } else { -%>
+                    <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs.size() > 0 ? " + outParam.propertyName + "POs.get(0) : null" -%>
+                <%_ } -%>
+                <%_ } else { -%>
+                <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%- util.uncapFirst(child.slaveClassName) %>Mapper.selectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
+                    <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "PO" -%>
+                <%_ } -%>
+            <%_ }) -%>
+                <%= pojoName %>VO result = <%= className %>Convert.to<%= util.capFirst(methodName) %>Vo(<%- convertParamStr %>);
+                results.add(result);
+                <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>");
+            });
+            pageResultVO.setRows(results);
+        }
+        return pageResultVO;
+    }
+
+        <%_ } -%>
+        <%_ if (apiType == 'COUNT_SEARCH') { -%>
+    @Override
+    public Long <%= methodName %>(<%= pojoName %>Query query) {
+        // 预留钩子事件
+        <%= classNameLower %>Plugin.beforeOnQuery(query,"<%= methodName %>");
+        Long result = baseMapper.<%= util.uncapFirst(pojoName) %>(query);
+        return result;
+    }
+
+        <%_ } -%>
+        <%_ if (apiType == 'DELETE_BY_PARAM') { -%>
+    @Override
+    @Transactional
+    public Integer <%= methodName %>(<%= pojoName %>Query query){
+        // 查询数据
+        List<<%= masterClassName %>PO> records = baseMapper.<%= util.uncapFirst(pojoName) %>(query);
+        if(records.size() == 0){
+            return 0;
+        }
+        if (records.size() > <%= maxRemoveSize %>) {
+            throw new ValidatorException(ValidatorErrorCodeEnum.OUT_PARAMETER_IS_MULTIPLE_WHEN_SELECT_ONE);
+        }
+
+        records.stream().forEach(record -> {
+            delete<%= className %>ById(record.getId());
+        });
+        return records.size();
+    }
+
+        <%_ } -%>
+        <%_ if (apiType == 'FINDONE_BY_PARAM') { -%>
+    @Override
+    public <%= pojoName %>VO <%= methodName %>(<%= pojoName %>Query query){
+        // 预留钩子事件
+        <%= classNameLower %>Plugin.beforeOnQuery(query,"<%= methodName %>");
+        // 查询数据
+        List<<%= masterClassName %>PO> records = baseMapper.<%= util.uncapFirst(pojoName) %>(query);
+        if(records.size() == 0){
+            return new <%= pojoName %>VO();
+        }
+        if (records.size() > 1) {
+            throw new ValidatorException(ValidatorErrorCodeEnum.OUT_PARAMETER_IS_MULTIPLE_WHEN_SELECT_ONE);
+        }
+        <%= masterClassName %>PO record = records.get(0);
+        <%_ let convertParamStr = "record" -%>
+        <%_ outParams.forEach(outParam => { -%>
+        <%_ if(outParam.propertyType != 'Object') { return true } -%>
+        <%_ let child = fn.getChild(outParam.propertyName) -%>
+        <%_ if(child.relationType == 'LIST_REF') { -%>
+        List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%- util.uncapFirst(child.slaveClassName) %>Mapper.get<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(record.get<%= util.capFirst(child.masterPropertyName) %>());
+            <%_ if(outParam.array) { -%>
+                <%_  convertParamStr = convertParamStr + "," + outParam.propertyName + "POs" -%>
+            <%_ } else { -%>
+                <%_  convertParamStr = convertParamStr + "," + outParam.propertyName + "POs.size() > 0 ? " + outParam.propertyName + "POs.get(0) : null" -%>
+            <%_ } -%>
+            <%_ } else { -%>
+        <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%- util.uncapFirst(child.slaveClassName) %>Mapper.selectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
+                <%_  convertParamStr = convertParamStr + "," + outParam.propertyName + "PO" -%>
+            <%_ } -%>
+        <%_ }) -%>
+        <%= pojoName %>VO result = <%= className %>Convert.to<%= util.capFirst(methodName) %>Vo(<%- convertParamStr %>);
+        // 执行预留后置事件
+        <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>");
+        return result;
+    }
+
+        <%_ } -%>
+        <%_ if (apiType == 'FINDALL') { -%>
+    @Override
+    public List<<%= pojoName %>VO> <%= methodName %>(<%= pojoName %>Query query) {
+        // 预留钩子事件
+        <%= classNameLower %>Plugin.beforeOnQuery(query,"<%= methodName %>");
+        // 执行查询逻辑
+        List<<%= pojoName %>VO> results = new ArrayList<>();
+        List<<%= masterClassName %>PO> records = baseMapper.<%= util.uncapFirst(pojoName) %>(query);
+        records.forEach(record -> {
+            <%_ let convertParamStr = "record" -%>
+            <%_ outParams.forEach(outParam => { -%>
+                <%_ if(outParam.propertyType != 'Object') { return true } -%>
+                <%_ let child = fn.getChild(outParam.propertyName) -%>
+                <%_ if(child.relationType == 'LIST_REF') { -%>
+            List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%- util.uncapFirst(child.slaveClassName) %>Mapper.get<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(record.get<%= util.capFirst(child.masterPropertyName) %>());
+                    <%_ if(outParam.array) { -%>
+                        <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs" -%>
+                    <%_ } else { -%>
+                        <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs.size() > 0 ? " + outParam.propertyName + "POs.get(0) : null" -%>
+                    <%_ } -%>
+                    <%_ } else { -%>
+            <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%- util.uncapFirst(child.slaveClassName) %>Mapper.selectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
+                        <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "PO" -%>
+                    <%_ } -%>
+            <%_ }) -%>
+            <%= pojoName %>VO result = <%= className %>Convert.to<%= util.capFirst(methodName) %>Vo(<%- convertParamStr %>);
+            results.add(result);
+        });
+        return results;
+    }
+
+        <%_ } -%>
+    <%_ }) -%>
+    <%_ if(isDelete) { -%>
+    @Override
+    @Transactional
+    public boolean delete<%= className %>ById(<%- idType %> id) {
+        <%= masterClassName %>PO masterRecord = baseMapper.selectById(id);
+        if (masterRecord == null) {
+            return false;
+        }
+        <%= classNameLower %>Plugin.beforeOnDelete(masterRecord, "delete<%= className %>ById");
+        baseMapper.deleteById(id);
+        <%_ let tableRelation = fn.getTableRelation(className) -%>
+        <%_ let childrens = tableRelation.children -%>
+        <%_ childrens.forEach(child => { -%>
+            <%_ if(child.relationType != 'LIST_REF') { return true } -%>
+        <%= util.uncapFirst(child.slaveClassName) %>Mapper.deleteBy<%= util.capFirst(child.slavePropertyName) %>(id);
+        <%_ }) -%>
+        <%= classNameLower %>Plugin.afterOnDelete(masterRecord, "delete<%= className %>ById");
+        return true;
+    }
+
+    <%_ } -%>
+    <%_ if (isLogicDelete) { -%>
+    @Override
+    @Transactional
+    public boolean logicDelete<%= className %>ById(<%- idType %> id) {
+        // 验证数据是否存在
+        <%= masterClassName %>PO record = baseMapper.selectById(id);
+        if(record == null){
+            return false;
+        }
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.beforeOnDelete(record, "logicDelete<%= className %>ById");
+        // 删除数据
+        String tableName = record.getClass().getAnnotation(TableName.class).value();
+        LogicDeleteEntity logicDeleteEntity = new LogicDeleteEntity(tableName);
+        baseMapper.logicDeleteById(id, logicDeleteEntity.getLogicFieldName(), logicDeleteEntity.getLogicFieldValue());
+        <%_ let tableRelation = fn.getTableRelation(className) -%>
+        <%_ let childrens = tableRelation.children -%>
+        <%_ childrens.forEach(child => { -%>
+        <%_ if(child.relationType != 'LIST_REF') { return true } -%>
+        LogicDeleteEntity logicDelete<%= child.slaveClassName %>Entity = new LogicDeleteEntity(<%= child.slaveClassName %>PO.class.getAnnotation(TableName.class).value());
+        <%= util.uncapFirst(child.slaveClassName) %>Mapper.logicDeleteBy<%= util.capFirst(child.slavePropertyName) %>(id, logicDelete<%= child.slaveClassName %>Entity.getLogicFieldName(), logicDelete<%= child.slaveClassName %>Entity.getLogicFieldValue());
+        <%_ }) -%>
+        // 执行预留后置事件
+        <%= classNameLower %>Plugin.afterOnDelete(record, "logicDelete<%= className %>ById");
+        return true;
+    }
+
+    <%_ } -%>
+}

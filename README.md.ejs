@@ -1,0 +1,206 @@
+ # G-Common后端开发模版
+
+ ## 目录结构
+
+ - <%= MD.projectInfo.moduleName %>-auto: 自动生成模块。用于存放平台自动生成的源代码，每次通过平台提交代码后都会全部覆盖里面的文件，```开发人员不可手动修改！！！```
+
+ - <%= MD.projectInfo.moduleName %>-ext：系统扩展模块。用于存放开发人员手工定制开发的源代码。初始化工程时会自动生成，二次更新时不会覆盖
+
+ - <%= MD.projectInfo.moduleName %>-start：系统启动模块。用于存放项目的启动类/工程配置等。初始化工程时会自动生成，二次更新时不会覆盖
+
+ - 其他根目录文件：用于存放项目相构建/部署相关的文件。初始化工程时会自动生成，二次更新时不会覆盖
+
+## 接口规范
+
+平台开发的接口整体规范如下：
+1. 遵循Restful风格，统一返回Json数据
+  - 成功响应格式示例：{ code: '0', data: 业务数据 }
+  - 失败响应格式示例：{ code: 'A100', msg: '前端错误提示', cause: { 错误堆栈信息 } }
+
+2. 分页参数统一通过**queryString**进行传递
+- 格式：url?pageIndex=1&pageSize=10
+
+3. POST请求的参数统一用Body传递，除了分页参数外
+
+### 创建数据
+- 请求地址：POST /url
+- 入参（请求参数）: Body:{ "param1": "value1", "param2": "value2" }
+- 出参（返回结果）: Body:{ code: "0", data: 主键ID }
+
+### 更新数据
+- 请求地址：PUT /url
+- 入参（请求参数）: Body:{"id": "1", "param1": "value1", "param2": "value2" }
+- 出参（返回结果）: Body:{ code: "0", data: true/false }
+
+### 删除数据
+- 请求地址：DELETE /url/{id}
+- 入参（请求参数）: 无
+- 出参（返回结果）: Body:{ code: "0", data: true/false }
+
+### 根据主键ID查询数据
+- 请求地址：GET /url/{id}
+- 入参（请求参数）: 无
+- 出参（返回结果）: Body:{ code: "0", data: { 数据项 } }
+
+### 分页查询数据
+- 请求地址：POST /url?pageIndex=1&pageSize=10
+- 入参（请求参数）: Body:{ "param1": "value1", "param2": "value2" }
+- 出参（返回结果）: Body:{ code: "0", data: { total: 总数, rows: { [ { 数据项1 },{ 数据项2 } ] } }
+
+### 不分页查询数据
+- 请求地址：POST /url
+- 入参（请求参数）: Body:{ "param1": "value1", "param2": "value2" }
+- 出参（返回结果）: Body:{ code: "0", data: [ { 数据项1 },{ 数据项2 } ] }
+
+## 自定义预留处理器
+
+自动生成的源代码在Service层都会预留一个钩子函数进行服务扩展，这些钩子接口都定义在<%= MD.projectInfo.moduleName %>-auto模块的plugin包下，针对每种接口类型，每个钩子接口至少预留两个处理器，前置处理器和后置处理器
+
+### 处理器的定义
+
+```java
+public interface XXXPlugin {
+
+    /**
+     * 查询数据之前的操作
+     *
+     * @param query
+     * @param methodName
+     */
+    default void beforeOnQuery(XXXQuery query, String methodName) {
+    }
+
+    /**
+     * 查询数据之后的操作
+     * @param list
+     * @param methodName
+     */
+    default void afterOnQuery(List<XXXVO> list, String methodName) {
+    }
+
+
+    /**
+     * 创建数据时保存数据库之前的操作
+     *
+     * @param form
+     * @param methodName
+     */
+    default void beforeOnCreate(XXXCreateForm form, String methodName) {
+    }
+
+    /**
+     * 创建数据时保存到数据库之后的操作
+     *
+     * @param po
+     * @param methodName
+     */
+    default void afterOnCreate(XXXPO po, String methodName) {
+    }
+
+    /**
+     * 更新数据时保存到数据库之前的操作
+     *
+     * @param form
+     * @param methodName
+     */
+    default void beforeOnUpdate(XXXUpdateForm form, String methodName) {
+    }
+
+    /**
+     * 更新数据时保存到数据库之后的操作
+     *
+     * @param po
+     * @param methodName
+     */
+    default void afterOnUpdate(XXXPO po, String methodName) {
+    }
+
+    /**
+     * 删除数据前的操作
+     *
+     * @param po
+     * @param methodName
+     */
+    default void beforeOnDelete(XXXPO po, String methodName) {
+    }
+
+    /**
+     * 删除数据后的操作
+     *
+     * @param po
+     * @param methodName
+     */
+    default void afterOnDelete(XXXPO po, String methodName){
+    }
+}
+```
+
+### 处理器的开发
+
+1. 在<%= MD.projectInfo.moduleName %>-ext扩展模块中的plugin包下，创建一个处理器类
+2. 添加**Component**注解
+3. 实现对应的钩子接口
+4. 编写实现的处理器逻辑
+
+```java
+@Component
+public class XXXExtPlugin implements XXXPlugin {
+    @Override
+    public void beforeOnCreate(DemoUserCreateForm form, String methodName) {
+        // TODO 保存数据之前的前置操作,比如添加自己的验证规则/设置主键ID的生成策略（当主键）
+    }
+
+    @Override
+    public void afterOnCreate(DemoUserPO po, String methodName) {
+        // TODO 保存数据之后的后置操作
+    }
+}
+```
+
+## 本地启动
+
+配置文件默认会使用application-local.yml，不需要做额外的配置就可以启动工程。文件里面包括的功能：
+1. 配置H2数据库，跟随系统一起启动，```线上环境需要申请Mysql或Oracle```
+2. 身份认证用Debug模式启动，用gcommon-admin身份实现自动登录，```线上环境需要申请4A权限```
+3. 默认用gcommon开发环境账号配置API集市，```线上环境需要申请API集市的相应接口权限```
+
+
+### Maven工程启动
+
+直接运行<%= MD.projectInfo.moduleName %>-start下的StartupApplication类启动
+
+### Gradle工程启动
+
+1. 通过<%= MD.projectInfo.moduleName %>-start下的StartupApplication类启动
+  - 根目录运行gradle build
+  - 运行StartupApplication类
+
+2. 通过gradle命令启动
+  - cd <%= MD.projectInfo.moduleName %>-start
+  - gradle启动命令：gradle bootRun
+
+本地启动成功后，通过浏览器可以访问下面的链接
+
+- swagger文档地址： http://localhost:8080/restdocs/swagger-ui/
+- H2数据控制台地址：http://localhost:8080/h2-console
+
+
+## OPPO云部署
+
+工程默认会生成oppo云部署所需要的启动和停止脚本。同时，会将生成的jar包自动打包为OPPO云需要的zip文件
+
+### 初始化数据
+
+- 脚本文件路径：<%= MD.projectInfo.moduleName %>-auto/src/main/resources/db
+- 首次部署时，如果选择的是管理后台模版，需要将平台依赖的表结构和数据初始化到当前的业务数据库，文件为schema-gcommon-admin.sql和data-gcommon-admin.sql
+- 平台每次提交代码时，会将数据表模型中的DDL语句自动生成到脚本目录schema-auto.sql中，里面会包括每次的表结构变更，开发人员按需执行里面的DDL语句
+
+### Gradle工程
+- 命令： gradle clean build -x test
+- 文件路径：<%= MD.projectInfo.moduleName %>-start/build/distributions/dist.zip
+
+### Maven工程
+- 命令： mvn clean package -DskipTests
+- 文件路径：<%= MD.projectInfo.moduleName %>-start/target/dist.zip
+
+

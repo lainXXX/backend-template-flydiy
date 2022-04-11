@@ -1,0 +1,60 @@
+import{fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+
+export async function main(){
+    const apis: any[] = MD.apis;
+    const projectInfo = MD.projectInfo;
+    const tables = MD.tables;
+    const dtos = MD.dto;
+    const baseDependence = MD.projectInfo.baseDependence;
+
+    // Ejs模版文件基础路径
+    const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
+    // 代码源文件的基础路径
+    const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
+
+
+    if(apis == null || apis.length == 0){
+        return;
+    }
+
+    let allPlugins: any[] = [];
+    let usedApiMetadata = null;
+    let masterClass = null;
+    let className = null;
+
+    for (const apiData of apis) {
+        className = apiData.className;
+        if(apiData.moduleType == 'ENTITY'){
+            usedApiMetadata = apiData;
+             // Mybatis_EntityPlugin
+             await fs.writeFile(`${autoSourceBasePath}/plugin/${className}Plugin.java`,await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/Mybatis_EntityPlugin.ftpl.ejs`),
+                { metadata: usedApiMetadata, projectInfo: projectInfo, className:className, baseDependence: baseDependence, util: util, fn: _fn}));
+
+            allPlugins.push(className);
+        }
+
+        if(apiData.moduleType == 'DTO') {
+            usedApiMetadata = apiData;
+            let dtoMeta = _fn.getTableRelation(apiData.className);
+            if (dtoMeta != null) {
+                masterClass = dtoMeta.base.masterClassName;
+                // Mybatis_DTOPlugin
+                await fs.writeFile(`${autoSourceBasePath}/plugin/${className}Plugin.java`,await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/Mybatis_DTOPlugin.ftpl.ejs`),
+                    {dtoMetadata:usedApiMetadata, projectInfo: projectInfo, className:className, baseDependence: baseDependence, util: util, masterClass: masterClass, fn: _fn}));
+
+                allPlugins.push(className); 
+            }
+        }
+
+        if(apiData.moduleType == 'SQL') {
+            allPlugins.push(className);
+        }
+    }
+
+    // DefaultAutoEntityPlugin
+    await fs.writeFile(`${autoSourceBasePath}/plugin/DefaultAutoPlugin.java`,await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/DefaultAutoPlugin.ftpl.ejs`),
+        { metadata: allPlugins, projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn}));
+}

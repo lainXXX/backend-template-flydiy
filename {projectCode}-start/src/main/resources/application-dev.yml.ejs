@@ -1,0 +1,58 @@
+# spring配置
+spring:
+  # redis 配置
+  redis:
+    host: localhost
+    port: 6379
+  # 数据库配置
+  datasource:
+    hikari:
+      max-lifetime: 1800000
+      idle-timeout: 180000
+      minimum-idle: 0
+      maximum-pool-size: 20
+<%_ if (MD.projectInfo.databaseType == 'MYSQL') { -%>
+    driver-class-name: com.mysql.cj.jdbc.Driver
+    url: jdbc:mysql://127.0.0.1:3306/testdb?serverTimezone=Asia/Shanghai
+    username: root
+    password: 123456
+<%_ } else if (MD.projectInfo.databaseType == 'ORACLE') { -%>
+    driver-class-name: oracle.jdbc.driver.OracleDriver
+    url: jdbc:oracle:thin:@127.0.0.1:1521:testdb
+    username: root
+    password: 123456
+<%_ } else if (MD.projectInfo.databaseType == 'SQLSERVER') { -%>
+    driver-class-name: com.microsoft.sqlserver.jdbc.SQLServerDriver
+    url: jdbc:sqlserver://127.0.0.1:1433;DatabaseName=testdb
+    username: sa
+    password: 123456
+<%_ } -%>
+    
+mybatis-plus:
+  configuration:
+    log-impl: org.apache.ibatis.logging.nologging.NoLoggingImpl
+
+gcommon:
+  sso:
+    oauth2:
+      baseUrl: https://test-4a.wanyol.com/siam
+      appId: <%= MD.projectInfo.moduleName %>
+      appSecret: 替换密钥
+      redirect-url: 替换域名/api/v1/sso/callback
+      redirect-url-with-token: true
+<% if(_fn.isAdminTemplate()) { %>
+# API集市配置
+magicbox:
+  apimarket:
+    credential:
+      app-id: <%= MD.projectInfo.moduleName %>
+      app-secret: 替换密钥
+    request-config:
+      urlPrefix: https://apimarket-sandbox.myoas.com
+<%_ } -%>
+<%_ if(_fn.isDependenceComponent('bpm')) { -%>
+bpm:
+  credential:
+    host: t-mo-paas.wanyol.com
+    common_host: bpm-common-test.wanyol.com
+<%_ } -%>

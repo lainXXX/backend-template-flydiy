@@ -1,0 +1,49 @@
+package <%- BASE.basePackage %>.auto.pojo.vo;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+
+import java.io.Serializable;
+import java.util.Date;
+
+/**
+ * VO对象
+ * 
+ * @author 魔盒低代码平台
+ * @link https://gcommon-flycode.myoas.com
+ * @version <%= baseDependence.displayName %>
+ */
+@ApiModel
+public class <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(data.base.methodName) %>VO implements Serializable {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+    <%_ data.outParams.forEach(function(column){ -%>
+    @ApiModelProperty("<%=util.uncapFirst(column.propertyName) %>")
+    private <%=column.propertyType %> <%=util.toCamelCase(column.propertyName, false) %>;
+
+     <%_ }) -%>
+
+    /** setter/getter */
+    <%_ data.outParams.forEach(function(column){ -%>
+    public void set<%=util.toCamelCase(column.propertyName) %>(<%=column.propertyType %> <%=util.toCamelCase(column.propertyName, false) %>) {
+        this.<%=util.toCamelCase(column.propertyName, false) %> = <%=util.toCamelCase(column.propertyName, false) %>;
+    }
+
+    public <%=util.capFirst(column.propertyType)%> get<%=util.toCamelCase(column.propertyName) %>() {
+        return this.<%=util.toCamelCase(column.propertyName, false) %>;
+    }
+
+    <%_ }) -%>
+
+    /** toString() */
+    @Override
+    public String toString() {
+        return "<%=util.capFirst(BASE.interfaceName) %>VO ["
+            <%_ for(var i=0;i<data.outParams.length;i++){ -%>
+           + "<%=util.toCamelCase(data.outParams[i].propertyName, false) %>=" + this.<%=util.toCamelCase(data.outParams[i].propertyName, false) %> + ", "
+            <%_ } -%>
+           + "]";
+    }
+}

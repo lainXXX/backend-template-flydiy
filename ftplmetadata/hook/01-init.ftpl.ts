@@ -1,0 +1,181 @@
+import { fs, path, MD, env, ejs, _alias, _fn, util } from '@flydiy/sandbox';
+
+export async function preHandle(): Promise<void> {
+  const projectType: string = MD.projectInfo.projectType;
+  const basePackage: string = MD.projectInfo.basePackage ;
+  const databaseType: string = MD.projectInfo.databaseType;
+  const packageType: string = MD.projectInfo.packageType;
+  const moduleName: string = MD.projectInfo.moduleName;
+  const versionName: string = MD.projectInfo.baseDependence.name;
+  const components: any[] = MD.projectInfo.components;
+
+  if(MD.debug == true){
+    await fs.addAlias('debug', 'true');
+  }
+  
+  //----------------- 定义全局变量 ----------------
+  await fs.addAlias('jar', packageType);
+  await fs.addAlias('projectCode',moduleName);
+  if (projectType == 'gradle') {
+    await fs.addAlias('gradle', 'true');
+  } else {
+    await fs.addAlias('maven', 'true');
+  }
+  if (packageType == 'jar' && projectType == 'maven') {
+    await fs.addAlias('jar', 'true');
+  }
+  
+  if(versionName == 'server-gcommon-admin') {
+    if(databaseType == 'ORACLE') {
+      await fs.addAlias('oracle', 'true');
+    } else if(databaseType == 'MYSQL') {
+      await fs.addAlias('mysql', 'true');
+    } else if(databaseType == 'SQLSERVER') {
+      await fs.addAlias('sqlserver', 'true');
+    }
+  }
+
+  await fs.addAlias('basePackage',basePackage.replace(/[.]/g, '/'));
+  console.info('preHandle.alias--->', fs.alias);
+
+  //----------------- 定义全局方法 ----------------
+
+  // 根据类名获取表信息
+  fs.addFn('getTable', function (className) {
+    for (const table of MD.tables) {
+      if(table.table.className === className){
+        return table;
+      }
+    }
+    return null;
+  });
+
+  // 根据类名获取API信息
+  fs.addFn('getApi', function (className) {
+    for (const api of MD.apis) {
+      if(api.base.className === className){
+        return api;
+      }
+    }
+    return null;
+  });
+
+  // 根据主实体类名获取主从表信息
+  fs.addFn('getTableRelation', function (masterClassName) {
+    for (const tableRelation of MD.tableRelations) {
+      if(tableRelation.base.masterClassName === masterClassName){
+        return tableRelation;
+      }
+    }
+    return null;
+  });
+
+   // 根据类名和属性名获取字段信息
+   fs.addFn('getField', function (className, propertyName) {
+    for (const table of MD.tables) {
+      if(table.table.className === className) {
+        for (const field of table.fields) {
+          if(field.propertyName === propertyName){
+              return field;
+          }
+        }
+      }
+    }
+    return null;
+  });
+
+  // 根据主从表模型类名获取主从表信息
+  fs.addFn('getTableRelation', function (className) {
+    for (const tableRelation of MD.tableRelations) {
+      if(tableRelation.base.className === className){
+        return tableRelation;
+      }
+    }
+    return null;
+  });
+
+   // 根据类名获取主从表关系
+   fs.addFn('getTableRelationType', function (masterClassName, masterPropertyName, slavePropertyName) {
+    for (const tableRelation of MD.tableRelations) {
+      if(tableRelation.base.masterClassName === masterClassName) {
+        for (const child of tableRelation.children) {
+          if(child.masterPropertyName == masterPropertyName && child.slavePropertyName == slavePropertyName){
+            return child.relationType;
+          }
+        }
+      }
+    }
+    return null;
+  });
+  // 根据主从表模型类名获取主从表子表信息
+  fs.addFn('getChildren', function (className) {
+    for (const tableRelation of MD.tableRelations) {
+      if(tableRelation.base.className === className) {
+        return tableRelation.children;
+      }
+    }
+    return null;
+  });
+
+  // 根据子表的Java属性名获取主从表子表信息
+  fs.addFn('getChild', function (relationName) {
+    for (const tableRelation of MD.tableRelations) {
+      for (const child of tableRelation.children) {
+        if (child.relationName == relationName) {
+          return child;
+        }
+      }
+    }
+    return null;
+  });
+ 
+  // 根据类名获取主键Key
+  fs.addFn('getPrimaryKey', function (className) {
+    for (const item of MD.tables) {
+      if(item.table.className === className){
+        for (const field of item.fields) {
+          if(field.primaryKey){
+            return field;
+          }
+        }
+      }
+    }
+    return null;
+  });
+
+  // 判断属性是否主键Key
+  fs.addFn('isPrimaryKey', function (className, propertyName) {
+    for (const item of MD.tables) {
+      if(item.table.className === className){
+        for (const field of item.fields) {
+          if(field.primaryKey && field.propertyName == propertyName){
+            return true;
+          }
+        }
+      }
+    }
+    return false;
+  });
+
+  // 是否管理后台模版
+  fs.addFn('isAdminTemplate', function () {
+    return MD.projectInfo.baseDependence.name == 'server-gcommon-admin';
+  });
+
+  // 是否依赖组件
+  fs.addFn('isDependenceComponent', function (componentName) {
+    if(components == null || components.length <= 0) { 
+      return false;
+    }
+    for(const component of components){
+      if(component.name == componentName){
+        return true;
+      }
+    }
+    return false;
+  });
+}
+
+export async function postHandle(): Promise<void> {
+  // console.info('postHandle.metadata--->', alias);
+}
