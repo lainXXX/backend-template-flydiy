@@ -283,13 +283,19 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= className %
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnDelete(query, "<%= methodName %>");
         // 删除数据
-        int deleteCount = baseMapper.<%= methodName %>(query);
-        if (deleteCount > <%= maxRemoveSize %>) {
+        List<<%= className %>PO> records = baseMapper.<%= methodName %>(query);
+        if (records.size() == 0){
+            return 0;
+        }
+        if (records.size() > <%= maxRemoveSize %>) {
             throw new ValidatorException(ValidatorErrorCodeEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, <%= maxRemoveSize %>);
         }
+        records.forEach(record ->{
+            delete<%= className %>ById(record.getId());
+        });
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnDelete(query, "<%= methodName %>");
-        return deleteCount;
+        return records.size();
     }
 
     <%_ } -%>

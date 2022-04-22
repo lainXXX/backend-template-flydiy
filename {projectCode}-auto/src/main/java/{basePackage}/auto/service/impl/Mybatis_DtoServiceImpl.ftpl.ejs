@@ -209,7 +209,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= masterClass
         // 验证唯一性字段是否重复
         if (<%= uniqueValue %> != null) {
             <%= masterClassName %>PO existPo = baseMapper.getUnique<%= masterClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
-            if (existPo != null && existPo.getId() != form.getId()) {
+            if (existPo != null && !existPo.getId().equals(form.getId())) {
                 throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_IS_EXIST, "<%= masterClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
             }
         }
@@ -239,7 +239,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= masterClass
             // 验证唯一性字段是否重复
             if (<%= uniqueValue %> != null) {
                 <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
-                if (savedPo != null && savedPo.getId() != form.get<%= util.capFirst(inputParam.propertyName) %>().getId()) {
+                if (savedPo != null && !savedPo.getId().equals(form.get<%= util.capFirst(inputParam.propertyName) %>().getId())) {
                     throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_IS_EXIST, "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
                 }
             }
@@ -255,7 +255,10 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= masterClass
             }
             <%_ } -%>
             <%_ } else { %><%# 一对多的主从关系 -%>
-            List<<%- idType %>> currentNeedSavedIds = new ArrayList<>();
+            <%_ let childName = util.capFirst(inputParam.propertyName) -%>
+            <%_ let field = fn.getPrimaryKey(childName) -%>
+            <%_ childIdType = field.propertyType -%>
+            List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
             form.get<%= util.capFirst(inputParam.propertyName) %>().stream().forEach(slaveForm -> {
                 <%_ let isContainerId = false %> 
                 <%_ inputParam.children.forEach(inputChildParam => { -%>
@@ -271,7 +274,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= masterClass
                     <%_ if (!field.unique || field.primaryKey) { return true } -%>
                     <%_ const uniqueName = util.capFirst(field.propertyName) -%>
                     <%_ const uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
-                // 验证唯一性字段是否重复
+                //
                 if (<%= uniqueValue %> != null) {
                     <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
                     <%_ if(isContainerId) { %>
