@@ -315,7 +315,7 @@
                         <%_ } else if (children.searchRule == 'equalsOrIsNull') { -%>
 
                 <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %> != ''">
-                    <![CDATA[ and (s.<%- childrenField.columnName %> = #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} or s.<%- field.columnName %> is null) ]]>
+                    <![CDATA[ and (s.<%- childrenField.columnName %> = #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} or s.<%- childrenField.columnName %> is null) ]]>
                 </if>
                         <%_ } else if (children.searchRule == 'notEquals') { -%>
 
@@ -375,7 +375,7 @@
                         <%_ } else if (children.searchRule == 'equalsOrIsNull') { -%>
 
                 <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
-                    <![CDATA[ and (s.<%- childrenField.columnName %> = #{query.query.<%= inParam.propertyName %>.<%= children.propertyName %>} or s.<%- field.columnName %> is null) ]]>
+                    <![CDATA[ and (s.<%- childrenField.columnName %> = #{query.query.<%= inParam.propertyName %>.<%= children.propertyName %>} or s.<%- childrenField.columnName %> is null) ]]>
                 </if>
                         <%_ } else if (children.searchRule == 'notEquals') { -%>
 
@@ -481,7 +481,7 @@
                         <%_ } else if (children.searchRule == 'equalsOrIsNull') { -%>
 
                 <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
-                    <![CDATA[ and (s.<%- childrenField.columnName %> = #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} or s.<%- field.columnName %> is null) ]]>
+                    <![CDATA[ and (s.<%- childrenField.columnName %> = #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} or s.<%- childrenField.columnName %> is null) ]]>
                 </if>
                         <%_ } else if (children.searchRule == 'notEquals') { -%>
 
@@ -496,7 +496,7 @@
                         <%_ } else if (children.searchRule == 'lessThan') { -%>
 
                 <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null">
-                    <![CDATA[ and s.<%- field.columnName %> < #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
+                    <![CDATA[ and s.<%- childrenField.columnName %> < #{query.<%= inParam.propertyName %>.<%= children.propertyName %>} ]]>
                 </if>
                         <%_ } else if (children.searchRule == 'greaterOrEqualThan') { -%>
 
