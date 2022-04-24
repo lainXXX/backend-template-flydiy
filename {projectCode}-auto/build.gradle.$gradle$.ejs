@@ -7,27 +7,15 @@ plugins {
 }
 
 dependencies {
-  api platform("com.oppo:gcommon-dependencies:$gcommonVersion")
-  api 'com.oppo:gcommon-framework-core'
-  api 'com.oppo:gcommon-starter-lowcode'
-  api 'com.oppo.tmp:magicbox-apimarket-sdk-spring-boot-starter'
-  api 'com.oppo.ssk:data-desensitization:1.0.4'
-<%_ if(_fn.isDependenceComponent('bpm')) { -%>
-  api 'com.oppo.bpm:bpm-business-sdk-app:1.0.1'
-  api 'com.oppo.bpm:bpm-plus-sdk-spring-boot-starter:1.0.2'
-<%_ } -%>
-<% if(_fn.isAdminTemplate()) { %>
-  api 'com.oppo:gcommon-admin-sysmanage'
-  api 'com.oppo:gcommon-admin-sysmonitor'
-  api 'com.oppo:gcommon-admin-sysmanage-mapper-<%= util.toLowerCase(MD.projectInfo.databaseType) -%>'
-  api 'com.oppo:gcommon-admin-sysmonitor-mapper-<%= util.toLowerCase(MD.projectInfo.databaseType) -%>'
-<%_ } else { -%>
-  api 'com.oppo:gcommon-starter-web'
-  api 'com.oppo:gcommon-starter-mybatis'
-  api 'com.oppo:gcommon-starter-authentication-oauth2'
-  api 'com.oppo:gcommon-starter-restdocs'
-  api 'com.oppo:gcommon-starter-excel'
-<%_ } %>
+  api platform("cn.flydiy.flycloud:flycloud-dependencies:$flydiyVersion")
+  api 'org.springframework.boot:spring-boot-starter'
+  api 'org.springframework.boot:spring-boot-starter-web'
+  api 'org.springframework.boot:spring-boot-starter-tomcat'
+  api 'cn.flydiy.flycloud:flycloud-orm-common'
+  api 'cn.flydiy.flycloud:flycloud-orm-mybatis'
+  api 'org.hibernate:hibernate-validator:7.0.2.Final'
+  api 'io.swagger:swagger-annotations:1.6.2'
+  api 'org.springframework:spring-tx:5.2.4.RELEASE'
 }
 
 bootJar {

@@ -15,11 +15,11 @@
 <%_ } -%>
 package <%= basePackage %>.auto.web;
 
-import com.oppo.gcommon.starter.base.annotation.GCommonAPI;
-import com.oppo.gcommon.starter.base.annotation.GCommonLog;
-import com.oppo.gcommon.starter.base.annotation.UserAuthorization;
-import com.oppo.gcommon.starter.mybatis.pojo.dto.PageDTO;
-import com.oppo.gcommon.starter.mybatis.pojo.vo.PageResultVO;
+import cn.flydiy.cloud.data.pojo.dto.PageDTO;
+import cn.flydiy.cloud.data.pojo.vo.PageResultVO;
+import cn.flydiy.cloud.data.support.ParameterSupport;
+import cn.flydiy.cloud.data.annotation.GCommonLog;
+import cn.flydiy.cloud.data.annotation.UserAuthorization;
 <%# 不同的方法类型按需引入不同的包，只有状态为已完成的API才会生成代码，UNFINISH:未完成 FINISH:已完 -%>
 <%_ api.apiDefinitions.forEach(apiDefinition => { -%>
   <%_ const base = apiDefinition.base -%>
@@ -49,16 +49,12 @@ import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
   <%_ if(apiType == 'EXPORT'){ -%>
 import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
 import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
-import com.oppo.gcommon.starter.excel.core.ExcelTemplate;
-import com.oppo.gcommon.starter.excel.entity.Title;
-import com.oppo.gcommon.starter.lowcode.exception.ValidatorErrorCodeEnum;
-import com.oppo.gcommon.starter.lowcode.exception.ValidatorException;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
   <%_ } -%>
 <%_ }) -%>
 import <%= basePackage %>.auto.service.<%= className %>Service;
-import com.oppo.gcommon.starter.lowcode.support.ParameterSupport;
+import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiModelProperty;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
@@ -74,9 +70,9 @@ import java.util.*;
  * @link https://gcommon-flycode.myoas.com
  * @version <%= baseDependence.displayName %>
  */
-@GCommonAPI(tag = "<%= controllerDisplayName %>")
+@Api(tags = "<%= controllerDisplayName %>")
 @GCommonLog
-@UserAuthorization
+@RestController
 public class <%= className %>Controller {
 
     @Resource

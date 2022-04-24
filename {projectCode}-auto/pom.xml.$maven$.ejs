@@ -3,9 +3,9 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
     <parent>
-        <groupId>com.oppo</groupId>
-        <artifactId>gcommon-dependencies</artifactId>
-        <version>1.7.1</version>
+        <groupId>cn.flydiy.flycloud</groupId>
+        <artifactId>flycloud-dependencies</artifactId>
+        <version>2.1.0-FLYCLOUD-2022.2.0-SNAPSHOT</version>
     </parent>
     <groupId><%= MD.projectInfo.groupName %></groupId>
     <artifactId><%= MD.projectInfo.moduleName %>-auto</artifactId>
@@ -19,79 +19,48 @@
     </properties>
     <dependencies>
         <dependency>
-            <groupId>com.oppo</groupId>
-            <artifactId>gcommon-framework-core</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.oppo</groupId>
-            <artifactId>gcommon-starter-lowcode</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-web</artifactId>
         </dependency>
         <dependency>
-            <groupId>com.oppo.tmp</groupId>
-            <artifactId>magicbox-apimarket-sdk-spring-boot-starter</artifactId>
-        </dependency>
-        <dependency>        
-            <groupId>com.oppo.ssk</groupId>        
-            <artifactId>data-desensitization</artifactId>        
-            <version>1.0.4</version>
-        </dependency>
-        <%_ if(_fn.isDependenceComponent('bpm')) { -%>
-        <dependency>
-            <groupId>com.oppo.bpm</groupId>
-            <artifactId>bpm-business-sdk-app</artifactId>
-            <version>1.0.1</version>
+            <groupId>cn.flydiy.flycloud</groupId>
+            <artifactId>flycloud-orm-common</artifactId>
+            <version>2.1.0-FLYCLOUD-2022.2.0-SNAPSHOT</version>
         </dependency>
         <dependency>
-            <groupId>com.oppo.bpm</groupId>
-            <artifactId>bpm-plus-sdk-spring-boot-starter</artifactId>
-            <version>1.0.2</version>
-        </dependency>
-        <%_ } -%>
-        <% if(_fn.isAdminTemplate()) { %>
-        <dependency>
-            <groupId>com.oppo</groupId>
-            <artifactId>gcommon-admin-sysmanage</artifactId>
+            <groupId>cn.flydiy.flycloud</groupId>
+            <artifactId>flycloud-orm-mybatis</artifactId>
+            <version>2.1.0-FLYCLOUD-2022.2.0-SNAPSHOT</version>
         </dependency>
         <dependency>
-            <groupId>com.oppo</groupId>
-            <artifactId>gcommon-admin-sysmonitor</artifactId>
+            <groupId>org.hibernate</groupId>
+            <artifactId>hibernate-validator</artifactId>
+            <version>7.0.2.Final</version>
         </dependency>
         <dependency>
-            <groupId>com.oppo</groupId>
-            <artifactId>gcommon-admin-sysmanage-mapper-<%= util.toLowerCase(MD.projectInfo.databaseType) -%></artifactId>
+            <groupId>io.swagger</groupId>
+            <artifactId>swagger-annotations</artifactId>
+            <version>1.6.2</version>
         </dependency>
         <dependency>
-            <groupId>com.oppo</groupId>
-            <artifactId>gcommon-admin-sysmonitor-mapper-<%= util.toLowerCase(MD.projectInfo.databaseType) -%></artifactId>
-        </dependency>
-    <% } else { %>
-        <dependency>
-            <groupId>com.oppo</groupId>
-            <artifactId>gcommon-starter-web</artifactId>
+            <groupId>org.springframework</groupId>
+            <artifactId>spring-tx</artifactId>
+            <version>5.2.4.RELEASE</version>
         </dependency>
         <dependency>
-            <groupId>com.oppo</groupId>
-            <artifactId>gcommon-starter-mybatis</artifactId>
+            <groupId>org.springframework.boot</groupId>
+            <artifactId>spring-boot-starter-tomcat</artifactId>
         </dependency>
-        <dependency>
-            <groupId>com.oppo</groupId>
-            <artifactId>gcommon-starter-authentication-oauth2</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.oppo</groupId>
-            <artifactId>gcommon-starter-restdocs</artifactId>
-        </dependency>
-        <dependency>
-            <groupId>com.oppo</groupId>
-            <artifactId>gcommon-starter-excel</artifactId>
-        </dependency>
-    <% } %>
     </dependencies>
     <repositories>
         <repository>
             <id>nexus</id>
             <name>nexus</name>
-            <url>http://nexus.os.adc.com/nexus/content/groups/public/</url>
+            <url>https://nexus.flydiysz.cn:8887/repository/maven-public</url>
         </repository>
     </repositories>
 
