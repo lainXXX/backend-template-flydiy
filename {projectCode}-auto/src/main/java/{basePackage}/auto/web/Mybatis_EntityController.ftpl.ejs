@@ -15,6 +15,7 @@
 <%_ } -%>
 package <%= basePackage %>.auto.web;
 
+import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
 import cn.flydiy.cloud.data.pojo.dto.PageDTO;
 import cn.flydiy.cloud.data.pojo.vo.PageResultVO;
 import cn.flydiy.cloud.data.support.ParameterSupport;
@@ -188,19 +189,11 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
         // 调用Service
         List<<%= pojoClassName %>VO> results = <%= classNameLower %>Service.<%= methodName %>(query);
-        // 整理表头
-        List<Title> titles = new ArrayList<Title>();
-        for(Field f : <%= pojoClassName %>VO.class.getDeclaredFields()) {
-            String title = f.getName();
-            if (f.getAnnotation(ApiModelProperty.class) != null) {
-                title = f.getAnnotation(ApiModelProperty.class).value();
-            }
-            titles.add(new Title.Builder(title, f.getName()).build());
-        }
+
         // 格式化出参
         ParameterSupport.formatParameter(results);
         // 导出
-        excelTemplate.exportExcel(request, response,"<%= methodDisplayName %>", titles, results, <%= pojoClassName %>VO.class);
+        excelTemplate.exportExcel(response,"<%= methodDisplayName %>", results, <%= pojoClassName %>VO.class);
     }
 
     <%_ } else if (apiType == 'SEARCH') { -%>
