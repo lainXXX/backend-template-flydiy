@@ -68,11 +68,14 @@ export async function main(){
     }
     for (let entityMetadata of tables) {
         let className = entityMetadata.table.className;
+        // 获取主键类型
+        let field = _fn.getPrimaryKey(className);
+        let idType = field.propertyType;
         // po
         await fs.writeFile(`${autoSourceBasePath}/pojo/po/${className}PO.java`,
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/Mybatis_EntityPO.ftpl.ejs`),
-                {entityMetadata: entityMetadata, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util, fn: _fn}));
+                {entityMetadata: entityMetadata, projectInfo: projectInfo, baseDependence: baseDependence, className: className,idType: idType, util: util, fn: _fn}));
 
     }
 }
