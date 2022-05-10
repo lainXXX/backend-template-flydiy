@@ -14,12 +14,12 @@ import javax.annotation.Resource;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.annotation.TableName;
-import cn.flydiy.cloud.data.pojo.dto.PageDTO;
-import cn.flydiy.cloud.data.pojo.vo.PageResultVO;
-import cn.flydiy.cloud.data.service.impl.BaseServiceImpl;
-import cn.flydiy.cloud.data.entity.LogicDeleteEntity;
-import cn.flydiy.cloud.data.exception.ValidatorErrorCodeEnum;
-import cn.flydiy.cloud.data.exception.ValidatorException;
+import cn.flydiy.cloud.data.mybatis.pojo.domain.LogicDeleteEntity;
+import cn.flydiy.cloud.base.request.PageQuery;
+import cn.flydiy.cloud.base.response.data.PageData;
+import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
+import cn.flydiy.cloud.plugin.validator.exception.ValidatorErrorCodeEnum;
+import cn.flydiy.cloud.plugin.validator.exception.ValidatorException;
 import <%= basePackage %>.auto.service.<%- util.capFirst(className) %>Service;
 import <%= basePackage %>.auto.plugin.*;
 import <%= basePackage %>.auto.convert.*;
@@ -72,7 +72,7 @@ import java.util.stream.Collectors;
  * @version <%= baseDependence.displayName %>
  */
 @Service
-public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= masterClassName %>Mapper, <%= masterClassName %>PO>
+public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClassName %>PO,<%- idType %>,<%= masterClassName %>Mapper>
         implements <%= className %>Service {
 
     <%_ let resouceName = null -%>
@@ -119,7 +119,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= masterClass
             <%_ const uniqueValue = 'form.get' + uniqueName + '()' -%>
         // 验证唯一性字段是否重复
         if (<%= uniqueValue %> != null) {
-            <%= masterClassName %>PO savedPo = baseMapper.getUnique<%= masterClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
+            <%= masterClassName %>PO savedPo = mapper.getUnique<%= masterClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
             if (savedPo != null) {
                 throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_IS_EXIST, "<%= masterClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
             }
@@ -127,7 +127,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= masterClass
         <%_ }) -%>
         <%= masterClassName %>PO masterRecord = <%= className %>Convert.toPo(form);
         <%_ if(existSavedMasterField) { -%><%# 验证是否除主键外需要保存的字段 -%>
-        baseMapper.insert(masterRecord);
+        mapper.insert(masterRecord);
         <%_ inputParams.forEach(inputParam => { -%>
             <%_ if (inputParam.propertyType != 'Object') { return true } -%>
             <%_ let child = fn.getChild(inputParam.propertyName) -%>
@@ -206,7 +206,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= masterClass
             <%_ const uniqueValue = 'form.get' + uniqueName + '()' -%>
         // 验证唯一性字段是否重复
         if (<%= uniqueValue %> != null) {
-            <%= masterClassName %>PO existPo = baseMapper.getUnique<%= masterClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
+            <%= masterClassName %>PO existPo = mapper.getUnique<%= masterClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
             if (existPo != null && !existPo.getId().equals(form.getId())) {
                 throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_IS_EXIST, "<%= masterClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
             }
@@ -216,7 +216,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= masterClass
         <%_ if(existSavedMasterField) { -%><%# 验证是否除主键外需要保存的字段 -%>
         // 更新主表
         <%= masterClassName %>PO masterRecord = <%= className %>Convert.toPo(form);
-        success = baseMapper.updateByPrimaryKeySelective(masterRecord) > 0;
+        success = mapper.updateByPrimaryKeySelective(masterRecord) > 0;
         <%_ inputParams.forEach(inputParam => { -%>
             <%_ if (inputParam.propertyType != 'Object') { return true } -%>
             <%_ let child = fn.getChild(inputParam.propertyName) -%>
@@ -369,7 +369,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= masterClass
         <%_ if (apiType == 'FINDONE') { -%>
     @Override
     public <%= pojoName %>VO <%= methodName %>(<%- idType %> id) {
-        <%= masterClassName %>PO record = baseMapper.selectById(id);
+        <%= masterClassName %>PO record = mapper.selectById(id);
         if(record == null){
             return new <%= pojoName %>VO();
         }
@@ -399,7 +399,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= masterClass
         <%_ if (apiType == 'BATCH_FINDONE') { -%>
     @Override
     public List<<%= pojoName %>VO> <%= methodName %>(List<<%- idType %>> ids) {
-        List<<%= masterClassName %>PO> records = baseMapper.selectBatchIds(ids);
+        List<<%= masterClassName %>PO> records = mapper.selectBatchIds(ids);
         List<<%= pojoName %>VO> results = new ArrayList();
         records.forEach(record -> {
             <%_ let convertParamStr = "record" -%>
@@ -427,18 +427,18 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= masterClass
         <%_ } -%>
         <%_ if (apiType == 'SEARCH') { -%>
     @Override
-    public PageResultVO<<%= pojoName %>VO> <%= methodName %>(<%= pojoName %>Query query, PageDTO pageDTO) {
+    public PageData<<%= pojoName %>VO> <%= methodName %>(<%= pojoName %>Query query, PageQuery pageDTO) {
         if (pageDTO.getPageSize() > <%= maxPageSize %>) {
             throw new ValidatorException(ValidatorErrorCodeEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, <%= maxPageSize %>);
         }
         // 预留钩子事件
         <%= classNameLower %>Plugin.beforeOnQuery(query,"<%= methodName %>");
         // 执行查询逻辑
-        PageResultVO<<%= pojoName %>VO> pageResultVO = new PageResultVO<>();
+        PageData<<%= pojoName %>VO> pageResultVO = new PageData<>();
         pageResultVO.setPageIndex(pageDTO.getPageIndex());
         pageResultVO.setPageSize(pageDTO.getPageSize());
         Page<<%= masterClassName %>PO> page = new Page(pageDTO.getPageIndex(), pageDTO.getPageSize());
-        IPage<<%= masterClassName %>PO> pageResult = baseMapper.<%= util.uncapFirst(pojoName) %>(query, page);
+        IPage<<%= masterClassName %>PO> pageResult = mapper.<%= util.uncapFirst(pojoName) %>(query, page);
         List<<%= masterClassName %>PO> records = pageResult.getRecords();
         if (records == null || records.isEmpty()) {
             pageResultVO.setTotal(0L);
@@ -478,7 +478,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= masterClass
     public Long <%= methodName %>(<%= pojoName %>Query query) {
         // 预留钩子事件
         <%= classNameLower %>Plugin.beforeOnQuery(query,"<%= methodName %>");
-        Long result = baseMapper.<%= util.uncapFirst(pojoName) %>(query);
+        Long result = mapper.<%= util.uncapFirst(pojoName) %>(query);
         return result;
     }
 
@@ -488,7 +488,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= masterClass
     @Transactional
     public Integer <%= methodName %>(<%= pojoName %>Query query){
         // 查询数据
-        List<<%= masterClassName %>PO> records = baseMapper.<%= util.uncapFirst(pojoName) %>(query);
+        List<<%= masterClassName %>PO> records = mapper.<%= util.uncapFirst(pojoName) %>(query);
         if(records.size() == 0){
             return 0;
         }
@@ -509,7 +509,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= masterClass
         // 预留钩子事件
         <%= classNameLower %>Plugin.beforeOnQuery(query,"<%= methodName %>");
         // 查询数据
-        List<<%= masterClassName %>PO> records = baseMapper.<%= util.uncapFirst(pojoName) %>(query);
+        List<<%= masterClassName %>PO> records = mapper.<%= util.uncapFirst(pojoName) %>(query);
         if(records.size() == 0){
             return new <%= pojoName %>VO();
         }
@@ -547,7 +547,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= masterClass
         <%= classNameLower %>Plugin.beforeOnQuery(query,"<%= methodName %>");
         // 执行查询逻辑
         List<<%= pojoName %>VO> results = new ArrayList<>();
-        List<<%= masterClassName %>PO> records = baseMapper.<%= util.uncapFirst(pojoName) %>(query);
+        List<<%= masterClassName %>PO> records = mapper.<%= util.uncapFirst(pojoName) %>(query);
         records.forEach(record -> {
             <%_ let convertParamStr = "record" -%>
             <%_ outParams.forEach(outParam => { -%>
@@ -577,12 +577,12 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= masterClass
     @Override
     @Transactional
     public boolean delete<%= className %>ById(<%- idType %> id) {
-        <%= masterClassName %>PO masterRecord = baseMapper.selectById(id);
+        <%= masterClassName %>PO masterRecord = mapper.selectById(id);
         if (masterRecord == null) {
             return false;
         }
         <%= classNameLower %>Plugin.beforeOnDelete(masterRecord, "delete<%= className %>ById");
-        baseMapper.deleteById(id);
+        mapper.deleteById(id);
         <%_ let tableRelation = fn.getTableRelation(className) -%>
         <%_ let childrens = tableRelation.children -%>
         <%_ childrens.forEach(child => { -%>
@@ -599,7 +599,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= masterClass
     @Transactional
     public boolean logicDelete<%= className %>ById(<%- idType %> id) {
         // 验证数据是否存在
-        <%= masterClassName %>PO record = baseMapper.selectById(id);
+        <%= masterClassName %>PO record = mapper.selectById(id);
         if(record == null){
             return false;
         }
@@ -608,7 +608,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= masterClass
         // 删除数据
         String tableName = record.getClass().getAnnotation(TableName.class).value();
         LogicDeleteEntity logicDeleteEntity = new LogicDeleteEntity(tableName);
-        baseMapper.logicDeleteById(id, logicDeleteEntity.getLogicFieldName(), logicDeleteEntity.getLogicFieldValue());
+        mapper.logicDeleteById(id, logicDeleteEntity.getLogicFieldName(), logicDeleteEntity.getLogicFieldValue());
         <%_ let tableRelation = fn.getTableRelation(className) -%>
         <%_ let childrens = tableRelation.children -%>
         <%_ childrens.forEach(child => { -%>

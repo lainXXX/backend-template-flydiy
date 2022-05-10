@@ -15,12 +15,10 @@
 <%_ } -%>
 package <%= basePackage %>.auto.web;
 
+import cn.flydiy.cloud.base.request.PageQuery;
+import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
-import cn.flydiy.cloud.data.pojo.dto.PageDTO;
-import cn.flydiy.cloud.data.pojo.vo.PageResultVO;
-import cn.flydiy.cloud.data.support.ParameterSupport;
-import cn.flydiy.cloud.data.annotation.GCommonLog;
-import cn.flydiy.cloud.data.annotation.UserAuthorization;
+import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
 <%# 不同的方法类型按需引入不同的包，只有状态为已完成的API才会生成代码，UNFINISH:未完成 FINISH:已完 -%>
 <%_ api.apiDefinitions.forEach(apiDefinition => { -%>
   <%_ const base = apiDefinition.base -%>
@@ -72,7 +70,6 @@ import java.util.*;
  * @version <%= baseDependence.displayName %>
  */
 @Api(tags = "<%= controllerDisplayName %>")
-@GCommonLog
 @RestController
 public class <%= className %>Controller {
 
@@ -197,13 +194,13 @@ public class <%= className %>Controller {
     }
 
     <%_ } else if (apiType == 'SEARCH') { -%>
-    public PageResultVO<<%= pojoClassName %>VO> <%= methodName %>(PageDTO pageDTO, @RequestBody <%= pojoClassName %>Query query) {
+    public PageData<<%= pojoClassName %>VO> <%= methodName %>(PageQuery pageDTO, @RequestBody <%= pojoClassName %>Query query) {
         // 验证入参
         ParameterSupport.validateParameter(query);
         // 格式化入参
         ParameterSupport.formatParameter(query);
         // 调用Service
-        PageResultVO<<%= pojoClassName %>VO> pageResult = <%= classNameLower %>Service.<%= methodName %>(query, pageDTO);
+        PageData<<%= pojoClassName %>VO> pageResult = <%= classNameLower %>Service.<%= methodName %>(query, pageDTO);
         // 格式化出参
         pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
         return pageResult;

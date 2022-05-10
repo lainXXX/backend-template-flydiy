@@ -7,13 +7,18 @@ plugins {
 }
 
 dependencies {
-  api platform("cn.flydiy.flycloud:flycloud-dependencies:$flydiyVersion")
-  api 'org.springframework.boot:spring-boot-starter'
-  api 'org.springframework.boot:spring-boot-starter-web'
-  api 'org.springframework.boot:spring-boot-starter-tomcat'
-  api 'cn.flydiy.flycloud:flycloud-orm-mybatis'
-  api 'cn.flydiy.flycloud:flycloud-plugin-poi'
-  api 'org.hibernate:hibernate-validator'
+  api platform("cn.flydiy.cloud:flycloud-dependencies:$flydiyVersion")
+  api 'cn.flydiy.cloud:flycloud-base'
+  api 'cn.flydiy.cloud:flycloud-common'
+  api 'cn.flydiy.cloud:flycloud-core'
+  api 'cn.flydiy.cloud:flycloud-web'
+  api 'cn.flydiy.cloud:flycloud-plugin-data-mybatis-starter'
+  api 'cn.flydiy.cloud:flycloud-plugin-poi-starter'
+  api 'cn.flydiy.cloud:flycloud-plugin-validator-starter'
+  api ('org.springframework.boot:spring-boot-starter-web') {
+    exclude group:'org.springframework.boot',module:'spring-boot-starter-tomcat'
+  }
+  api 'org.springframework.boot:spring-boot-starter-undertow'
   api 'io.swagger:swagger-annotations'
 }
 
