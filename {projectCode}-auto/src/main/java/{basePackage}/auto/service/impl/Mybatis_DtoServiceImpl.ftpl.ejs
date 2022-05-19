@@ -18,7 +18,7 @@ import cn.flydiy.cloud.data.mybatis.pojo.domain.LogicDeleteEntity;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
-import cn.flydiy.cloud.plugin.validator.exception.ValidatorErrorCodeEnum;
+import cn.flydiy.cloud.plugin.validator.exception.enums.ValidatorExceptionEnum;
 import cn.flydiy.cloud.plugin.validator.exception.ValidatorException;
 import <%= basePackage %>.auto.service.<%- util.capFirst(className) %>Service;
 import <%= basePackage %>.auto.plugin.*;
@@ -121,7 +121,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         if (<%= uniqueValue %> != null) {
             <%= masterClassName %>PO savedPo = mapper.getUnique<%= masterClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
             if (savedPo != null) {
-                throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_IS_EXIST, "<%= masterClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
+                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "<%= masterClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
             }
         }
         <%_ }) -%>
@@ -148,7 +148,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             if (<%= uniqueValue %> != null) {
                 <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
                 if (savedPo != null) {
-                    throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_IS_EXIST, "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
+                    throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
                 }
             }
             <%_ }) -%>
@@ -171,7 +171,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                 if (<%= uniqueValue %> != null) {
                     <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
                     if (savedPo != null) {
-                        throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_IS_EXIST, "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
+                        throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
                     }
                 }
                 <%_ }) -%>
@@ -208,7 +208,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         if (<%= uniqueValue %> != null) {
             <%= masterClassName %>PO existPo = mapper.getUnique<%= masterClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
             if (existPo != null && !existPo.getId().equals(form.getId())) {
-                throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_IS_EXIST, "<%= masterClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
+                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "<%= masterClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
             }
         }
         <%_ }) -%>
@@ -238,7 +238,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             if (<%= uniqueValue %> != null) {
                 <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
                 if (savedPo != null && !savedPo.getId().equals(form.get<%= util.capFirst(inputParam.propertyName) %>().getId())) {
-                    throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_IS_EXIST, "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
+                    throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
                 }
             }
             <%_ }) -%>
@@ -280,7 +280,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                     <%_ } else { -%>
                     if (savedPo != null) {
                     <%_ } -%>
-                        throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_IS_EXIST, "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
+                        throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>);
                     }
                 }
                 <%_ }) -%>
@@ -343,7 +343,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
     @Transactional
     public boolean <%= methodName %>(List<<%- idType %>> ids) {
         if (ids.size() > <%= maxRemoveSize %>) {
-            throw new ValidatorException(ValidatorErrorCodeEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, <%= maxRemoveSize %>);
+            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, <%= maxRemoveSize %>);
         }
         ids.forEach(id -> {
             delete<%= className %>ById(id);
@@ -357,7 +357,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
     @Transactional
     public boolean <%= methodName %>(List<<%- idType %>> ids) {
         if (ids.size() > <%= maxRemoveSize %>) {
-            throw new ValidatorException(ValidatorErrorCodeEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, <%= maxRemoveSize %>);
+            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, <%= maxRemoveSize %>);
         }
         ids.forEach(id -> {
             logicDelete<%= className %>ById(id);
@@ -429,7 +429,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
     @Override
     public PageData<<%= pojoName %>VO> <%= methodName %>(<%= pojoName %>Query query, PageQuery pageDTO) {
         if (pageDTO.getPageSize() > <%= maxPageSize %>) {
-            throw new ValidatorException(ValidatorErrorCodeEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, <%= maxPageSize %>);
+            throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, <%= maxPageSize %>);
         }
         // 预留钩子事件
         <%= classNameLower %>Plugin.beforeOnQuery(query,"<%= methodName %>");
@@ -493,7 +493,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             return 0;
         }
         if (records.size() > <%= maxRemoveSize %>) {
-            throw new ValidatorException(ValidatorErrorCodeEnum.OUT_PARAMETER_IS_MULTIPLE_WHEN_SELECT_ONE);
+            throw new ValidatorException(ValidatorExceptionEnum.OUT_PARAMETER_IS_MULTIPLE_WHEN_SELECT_ONE);
         }
 
         records.stream().forEach(record -> {
@@ -514,7 +514,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             return new <%= pojoName %>VO();
         }
         if (records.size() > 1) {
-            throw new ValidatorException(ValidatorErrorCodeEnum.OUT_PARAMETER_IS_MULTIPLE_WHEN_SELECT_ONE);
+            throw new ValidatorException(ValidatorExceptionEnum.OUT_PARAMETER_IS_MULTIPLE_WHEN_SELECT_ONE);
         }
         <%= masterClassName %>PO record = records.get(0);
         <%_ let convertParamStr = "record" -%>
