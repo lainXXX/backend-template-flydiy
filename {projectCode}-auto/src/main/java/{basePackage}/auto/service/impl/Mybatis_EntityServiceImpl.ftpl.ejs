@@ -105,7 +105,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         if (<%= uniqueValue %> != null) {
             <%= className %>PO exists<%= className %>By<%= uniqueName %> = mapper.getUnique<%= className %>By<%= uniqueName %>(<%= uniqueValue %>);
             if (exists<%= className %>By<%= uniqueName %> != null) {
-                throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_IS_EXIST, "<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>);
+                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>);
             }
         }
             <%_ } -%>
@@ -124,7 +124,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
     @Transactional
     public boolean <%= methodName %>(<%= pojoClassName %>Form form) {
         if (form.getId() == null) {
-            throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
+            throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
         }
         <%= className %>PO record = <%= className %>Convert.toPo(form);
         // 执行预留前置事件
@@ -141,7 +141,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         if (<%= uniqueValue %> != null) {
             <%= className %>PO exists<%= className %>By<%= uniqueName %> = mapper.getUnique<%= className %>By<%= uniqueName %>(<%= uniqueValue %>);
             if (exists<%= className %>By<%= uniqueName %> != null && form.getId() != exists<%= className %>By<%= uniqueName %>.getId()) {
-                throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_IS_EXIST, "<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>);
+                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>);
             }
         }
         <%_ }) -%>
@@ -187,7 +187,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
     @Transactional
     public boolean <%= methodName %>(List<<%- idType %>> ids) {
         if (ids.size() > <%= maxRemoveSize %>) {
-            throw new ValidatorException(ValidatorErrorCodeEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, <%= maxRemoveSize %>);
+            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, <%= maxRemoveSize %>);
         }
         ids.forEach(id -> {
             delete<%= className %>ById(id);
@@ -201,7 +201,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
     @Transactional
     public boolean <%= methodName %>(List<<%- idType %>> ids) {
         if (ids.size() > <%= maxRemoveSize %>) {
-            throw new ValidatorException(ValidatorErrorCodeEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, <%= maxRemoveSize %>);
+            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, <%= maxRemoveSize %>);
         }
         ids.forEach(id -> {
             logicDelete<%= className %>ById(id);
@@ -243,7 +243,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
     @Override
     public PageData<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Query query, PageQuery pageDTO) {
         if (pageDTO.getPageSize() > <%= maxPageSize %>) {
-            throw new ValidatorException(ValidatorErrorCodeEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, <%= maxPageSize %>);
+            throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, <%= maxPageSize %>);
         }
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>");
@@ -289,7 +289,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
             return 0;
         }
         if (records.size() > <%= maxRemoveSize %>) {
-            throw new ValidatorException(ValidatorErrorCodeEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, <%= maxRemoveSize %>);
+            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, <%= maxRemoveSize %>);
         }
         records.forEach(record ->{
             delete<%= className %>ById(record.getId());
@@ -311,7 +311,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
             return new <%= pojoClassName %>VO();
         }
         if (records.size() > 1) {
-            throw new ValidatorException(ValidatorErrorCodeEnum.OUT_PARAMETER_IS_MULTIPLE_WHEN_SELECT_ONE);
+            throw new ValidatorException(ValidatorExceptionEnum.OUT_PARAMETER_IS_MULTIPLE_WHEN_SELECT_ONE);
         }
         <%= className %>PO record = records.get(0);
         // 执行预留后置事件
