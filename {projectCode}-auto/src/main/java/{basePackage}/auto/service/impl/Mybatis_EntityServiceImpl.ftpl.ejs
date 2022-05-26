@@ -140,7 +140,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         // 验证唯一性字段是否重复
         if (<%= uniqueValue %> != null) {
             <%= className %>PO exists<%= className %>By<%= uniqueName %> = mapper.getUnique<%= className %>By<%= uniqueName %>(<%= uniqueValue %>);
-            if (exists<%= className %>By<%= uniqueName %> != null && form.getId() != exists<%= className %>By<%= uniqueName %>.getId()) {
+            if (exists<%= className %>By<%= uniqueName %> != null && !form.getId().equals(exists<%= className %>By<%= uniqueName %>.getId())) {
                 throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>);
             }
         }
