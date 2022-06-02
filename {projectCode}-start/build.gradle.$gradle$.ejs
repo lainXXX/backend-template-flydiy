@@ -1,50 +1,49 @@
 plugins {
-  id 'java'
-  id 'distribution'
-  id 'org.springframework.boot' version "$springBootVersion"
-  id 'io.spring.dependency-management' version "1.0.11.RELEASE"
-  <% if(MD.projectInfo.packageType == 'web') { %>
-  id 'war'
-  <% } %>
+    id 'java'
+    id 'distribution'
+    id 'org.springframework.boot' version "$springBootVersion"
+    id 'io.spring.dependency-management' version "1.0.11.RELEASE"
+    <% if(MD.projectInfo.packageType == 'web') { %>
+    id 'war'
+    <% } %>
 }
 
 dependencies {
-  implementation project(':<%= MD.projectInfo.moduleName %>-auto')
-  implementation project(':<%= MD.projectInfo.moduleName %>-ext')
-  testImplementation 'org.springframework.boot:spring-boot-starter-test'
-  <%_ if (MD.projectInfo.databaseType == 'MYSQL') { -%>
-  runtime 'mysql:mysql-connector-java'
-  <%_ } else if (MD.projectInfo.databaseType == 'ORACLE') {-%>
-  runtime 'com.oracle.database.jdbc:ojdbc8:21.1.0.0'
-  <%_ } else if (MD.projectInfo.databaseType == 'SQLSERVER') { -%>
-  runtime 'com.microsoft.sqlserver:mssql-jdbc:9.2.1.jre8'
-  <%_ } -%> 
-  runtime 'com.h2database:h2'
+    implementation project(':<%= MD.projectInfo.moduleName %>-auto')
+    implementation project(':<%= MD.projectInfo.moduleName %>-ext')
+    testImplementation 'org.springframework.boot:spring-boot-starter-test'
+    <%_ if (MD.projectInfo.databaseType == 'MYSQL') { -%>
+    runtime 'mysql:mysql-connector-java'
+    <%_ } else if (MD.projectInfo.databaseType == 'ORACLE') {-%>
+    runtime 'com.oracle.database.jdbc:ojdbc8:21.1.0.0'
+    <%_ } else if (MD.projectInfo.databaseType == 'SQLSERVER') { -%>
+    runtime 'com.microsoft.sqlserver:mssql-jdbc:9.2.1.jre8'
+    <%_ } -%>
+    runtime 'com.h2database:h2'
 }
 
 <% if(MD.projectInfo.packageType == 'jar') { %>
 bootJar {
-  archiveFileName = "app.jar"
+    archiveFileName = "app.jar"
 }
 <% } %>
 
 bootRun {
-  environment "APP_LOG_APPENDER", "CONSOLE"
-  mainClass = '<%= MD.projectInfo.basePackage %>.StartupApplication'
+    environment "APP_LOG_APPENDER", "CONSOLE"
+    mainClass = '<%= MD.projectInfo.basePackage %>.StartupApplication'
 }
 
 distZip {
-  archiveFileName = "dist.zip"
-  from(bootJar.outputs.files) {
-    into "/"
-  }
-  // 从根目录scripts拷贝到zip里的bin目录
-  from("../scripts") {
-    into "bin"
-  }
+    archiveFileName = "dist.zip"
+    from(bootJar.outputs.files) {
+        into "/"
+    }
+    // 从根目录scripts拷贝到zip里的bin目录
+    from("../scripts") {
+        into "bin"
+    }
 }
 
-
 tasks.withType(JavaCompile){
-  options.encoding = "UTF-8"
+    options.encoding = "UTF-8"
 }
