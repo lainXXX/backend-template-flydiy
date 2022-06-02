@@ -73,14 +73,12 @@ mvn_build:
     paths:
       - .mavenrepo/
   only:
-    - master
-    - develop
-    - /^release\/.*$/
-    - /^hotfix\/.*$/
+    - api
+    - web
 
 ###########################################################Publish##################################################################
 
-mvn_dev_publish:
+mvn_publish:
   stage: Publish
   image:
     name: $CI_REGISTRY/flydiy-base/gcr.io/kaniko-project/executor:debug
@@ -95,47 +93,12 @@ mvn_dev_publish:
     - ls -al
     - /kaniko/executor --insecure --insecure-pull --context . --dockerfile ./Dockerfile  --destination="$DEV_CI_REGISTRY/$HARBOR_NAMESPACE/$PROJECT_NAME:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
   only:
-    - develop
-
-mvn_test_publish:
-  stage: Publish
-  image:
-    name: $CI_REGISTRY/flydiy-base/gcr.io/kaniko-project/executor:debug
-    entrypoint: [""]
-  dependencies:
-    - mvn_build
-  script:
-    - mkdir -p /kaniko/.docker
-    - echo "{\"auths\":{\"$TEST_CI_REGISTRY\":{\"username\":\"$TEST_CI_REGISTRY_USER\",\"password\":\"$TEST_CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
-    - ls -al
-    - cat EXECUTE_TIME.txt
-    - EXECUTE_TIME=$(cat EXECUTE_TIME.txt)
-    - /kaniko/executor --insecure --insecure-pull --context . --dockerfile ./Dockerfile  --destination="$TEST_CI_REGISTRY/$HARBOR_NAMESPACE/$PROJECT_NAME:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
-  only:
-    - /^release\/.*$/
-
-mvn_prod_publish:
-  stage: Publish
-  image:
-    name: $CI_REGISTRY/flydiy-base/gcr.io/kaniko-project/executor:debug
-    entrypoint: [""]
-  dependencies:
-    - mvn_build
-  script:
-    - mkdir -p /kaniko/.docker
-    - echo "{\"auths\":{\"$PROD_CI_REGISTRY\":{\"username\":\"$PROD_CI_REGISTRY_USER\",\"password\":\"$PROD_CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
-    - ls -al
-    - cat EXECUTE_TIME.txt
-    - EXECUTE_TIME=$(cat EXECUTE_TIME.txt)
-    - /kaniko/executor --insecure --insecure-pull --context . --dockerfile ./Dockerfile  --destination="$PROD_CI_REGISTRY/$HARBOR_NAMESPACE/$PROJECT_NAME:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
-  only:
-    - master
-    - /^hotfix\/.*$/
+    - api
+    - web
 
 ###########################################################Deploy##################################################################
 
-# dev环境自动滚动升级
-mvn_dev_deploy:
+mvn_deploy:
   stage: Deploy
   image: $CI_REGISTRY/rancher/pipeline-tools:v0.1.14
   dependencies:
@@ -149,43 +112,9 @@ mvn_dev_deploy:
     - export CICD_HARBOR_NAMESPACE="$HARBOR_NAMESPACE"
     - export CICD_PROJECT_NAME="$PROJECT_NAME"
     - export CICD_GIT_COMMIT=$CI_COMMIT_SHORT_SHA
-    - envsubst < deployment-dev.yaml | kubectl apply -f -
+    - envsubst < deployment.yaml | kubectl apply -f -
   only:
-    - develop
+    - api
+    - web
 
-mvn_test_deploy:
-  stage: Deploy
-  image: $CI_REGISTRY/rancher/pipeline-tools:v0.1.14
-  dependencies:
-    - mvn_build
-  script:
-    - cat EXECUTE_TIME.txt
-    - export CICD_EXECUTE_TIME=$(cat EXECUTE_TIME.txt)
-    - mkdir -p /etc/deploy/.k8s/
-    - echo $TEST_CI_KUBE_CONFIG | base64 -d > /etc/deploy/.k8s/config
-    - export KUBECONFIG=/etc/deploy/.k8s/config
-    - export CICD_HARBOR_NAMESPACE="$HARBOR_NAMESPACE"
-    - export CICD_PROJECT_NAME="$PROJECT_NAME"
-    - export CICD_GIT_COMMIT=$CI_COMMIT_SHORT_SHA
-    - envsubst < deployment-test.yaml | kubectl apply -f -
-  only:
-    - /^release\/.*$/
-
-mvn_prod_deploy:
-  stage: Deploy
-  image: $CI_REGISTRY/rancher/pipeline-tools:v0.1.14
-  dependencies:
-    - mvn_build
-  script:
-    - cat EXECUTE_TIME.txt
-    - export CICD_EXECUTE_TIME=$(cat EXECUTE_TIME.txt)
-    - mkdir -p /etc/deploy/.k8s/
-    - echo $PROD_CI_KUBE_CONFIG | base64 -d > /etc/deploy/.k8s/config
-    - export KUBECONFIG=/etc/deploy/.k8s/config
-    - export CICD_HARBOR_NAMESPACE="$HARBOR_NAMESPACE"
-    - export CICD_PROJECT_NAME="$PROJECT_NAME"
-    - export CICD_GIT_COMMIT=$CI_COMMIT_SHORT_SHA
-    - envsubst < deployment-prod.yaml | kubectl apply -f -
-  only:
-    - master
 

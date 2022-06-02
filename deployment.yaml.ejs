@@ -135,7 +135,7 @@ spec:
             - containerPort: 8080
           env:
             - name: JAVA_OPTS
-              value: -Dspring.profiles.active=prod -Dserver.port=8080 -Xmx500m -Dskywalking.agent.service_name=attachment -Dskywalking.collector.backend_service=192.168.0.147:11800 -Dskywalking.trace.ignore_path=/v2/open/health,/management/prometheus -Dskywalking.plugin.springtransaction.simplify_transaction_definition_name=true -Dskywalking.plugin.springmvc.collect_http_params=false  -Dskywalking.plugin.mysql.trace_sql_parameters=false -javaagent:/soft/agent/skywalking-agent.jar
+              value: -Dspring.profiles.active=prod -Dserver.port=8080 -Xmx500m -Dskywalking.agent.service_name=<%= MD.projectInfo.moduleName %> -Dskywalking.collector.backend_service=192.168.0.147:11800 -Dskywalking.trace.ignore_path=/v2/open/health,/management/prometheus -Dskywalking.plugin.springtransaction.simplify_transaction_definition_name=true -Dskywalking.plugin.springmvc.collect_http_params=false  -Dskywalking.plugin.mysql.trace_sql_parameters=false -javaagent:/soft/agent/skywalking-agent.jar
           resources:
             limits:
               cpu: "2"
