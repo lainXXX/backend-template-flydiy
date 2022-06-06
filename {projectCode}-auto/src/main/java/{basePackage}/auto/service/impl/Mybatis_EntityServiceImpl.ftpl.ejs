@@ -12,6 +12,7 @@ import cn.flydiy.cloud.data.mybatis.pojo.domain.LogicDeleteEntity;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.annotation.TableName;
+import cn.hutool.core.bean.BeanUtil;
 import <%= basePackage %>.auto.convert.<%= className %>Convert;
 import <%= basePackage %>.auto.dao.<%= className %>Mapper;
 import <%= basePackage %>.auto.plugin.<%= className %>Plugin;
@@ -123,7 +124,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
     @Override
     @Transactional
     public boolean <%= methodName %>(<%= pojoClassName %>Form form) {
-        if (form.getId() == null) {
+        Object id = BeanUtil.getFieldValue(form, "id");
+        if (id == null) {
             throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
         }
         <%= className %>PO record = <%= className %>Convert.toPo(form);
