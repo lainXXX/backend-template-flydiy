@@ -43,7 +43,7 @@ public class <%=util.capFirst(BASE.interfaceName) %>ServiceImpl implements <%=ut
     <%_ data.forEach(function(apiDefinitionVO){ -%>
     <%_ if (apiDefinitionVO.base.status == 'UNFINISH') { return true } -%>
     
-    <%_ if(apiDefinitionVO.base.apiType == 'FINDALL'  || apiType == 'EXPORT'){ -%>
+    <%_ if(apiDefinitionVO.base.apiType == 'FINDALL'  || apiDefinitionVO.base.apiType == 'EXPORT'){ -%>
     @Override
     public List<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>VO> <%=util.uncapFirst(apiDefinitionVO.base.methodName) %>(<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>Query query) {
         // 预留钩子事件
