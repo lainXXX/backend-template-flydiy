@@ -1,7 +1,7 @@
-# 定义常量standard-auto-test
+# 定义常量
 variables:
   # DEV环境常量
-  DEV_CI_REGISTRY: 172.16.0.16:8888
+  DEV_CI_REGISTRY: 192.168.0.25:8888
   DEV_CI_REGISTRY_USER: admin
   # TEST环境常量
   TEST_CI_REGISTRY: 192.168.0.19:8889
@@ -16,7 +16,7 @@ variables:
   MIRROR_URL: https://nexus.flydiysz.cn:8887/repository/maven-public/
 
   # harbor命名空间
-  HARBOR_NAMESPACE: standard-auto-test
+  HARBOR_NAMESPACE: standard-auto-dev
   # 项目名称
   PROJECT_NAME: <%= MD.projectInfo.moduleName %>
 
@@ -32,7 +32,7 @@ stages:
 # mavan 编译，目前选择仅监听master、develop、release、hotfix分支
 mvn_build:
   stage: Build
-  image: $CI_REGISTRY/flydiy-base/flydiy-maven-3.6.0-jdk-8-alpine:20190927.02
+  image: $CI_REGISTRY/flydiy-base/flydiy-maven-3.6.0-jdk-8-alpine:1.2
   script:
     - |
       echo `date +%Y%m%d` > EXECUTE_TIME.txt
