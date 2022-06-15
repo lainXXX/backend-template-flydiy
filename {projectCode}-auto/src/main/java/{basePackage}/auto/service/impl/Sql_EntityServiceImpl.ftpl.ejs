@@ -1,9 +1,8 @@
 package <%- BASE.basePackage %>.auto.service.impl;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.oppo.gcommon.starter.mybatis.pojo.dto.PageDTO;
-import com.oppo.gcommon.starter.mybatis.pojo.vo.PageResultVO;
-import com.oppo.gcommon.starter.lowcode.support.ParameterSupport;
+import cn.flydiy.cloud.base.request.PageQuery;
+import cn.flydiy.cloud.base.response.data.PageData;
 
 <%_ data.forEach(function(defVO){ -%>
 <%_ if (defVO.base.status == 'UNFINISH') { return true } -%>
@@ -44,7 +43,7 @@ public class <%=util.capFirst(BASE.interfaceName) %>ServiceImpl implements <%=ut
     <%_ data.forEach(function(apiDefinitionVO){ -%>
     <%_ if (apiDefinitionVO.base.status == 'UNFINISH') { return true } -%>
     
-    <%_ if(apiDefinitionVO.base.apiType == 'FINDALL'){ -%>
+    <%_ if(apiDefinitionVO.base.apiType == 'FINDALL'  || apiDefinitionVO.base.apiType == 'EXPORT'){ -%>
     @Override
     public List<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>VO> <%=util.uncapFirst(apiDefinitionVO.base.methodName) %>(<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>Query query) {
         // 预留钩子事件
@@ -63,27 +62,27 @@ public class <%=util.capFirst(BASE.interfaceName) %>ServiceImpl implements <%=ut
 
     <%_ if(apiDefinitionVO.base.apiType == 'SEARCH'){ -%>
     @Override
-    public PageResultVO<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>VO> <%=util.uncapFirst(apiDefinitionVO.base.methodName) %>(<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>Query query, PageDTO pageDTO) {
+    public PageData<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>VO> <%=util.uncapFirst(apiDefinitionVO.base.methodName) %>(<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>Query query, PageQuery pageDTO) {
         // 预留钩子事件
         <%=util.uncapFirst(BASE.interfaceName) %>Plugin.beforeOnQuery(query, "<%=util.uncapFirst(apiDefinitionVO.base.methodName) %>");
         // 执行查询逻辑
-        PageResultVO<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>VO> pageResultVO = new PageResultVO<>();
-        pageResultVO.setPageIndex(pageDTO.getPageIndex());
-        pageResultVO.setPageSize(pageDTO.getPageSize());
+        PageData<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>VO> PageData = new PageData<>();
+        PageData.setPageIndex(pageDTO.getPageIndex());
+        PageData.setPageSize(pageDTO.getPageSize());
         Page<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>DO> page = new Page(pageDTO.getPageIndex(), pageDTO.getPageSize());
 
         Page<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>DO> pageResult = <%=util.uncapFirst(BASE.interfaceName) %>Mapper.<%=util.uncapFirst(apiDefinitionVO.base.methodName)%>(page, query);
         List<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>DO> results = pageResult.getRecords();
         if (results == null || results.isEmpty()) {
-            pageResultVO.setTotal(0L);
-            pageResultVO.setRows(Collections.emptyList());
+            PageData.setTotal(0L);
+            PageData.setRows(Collections.emptyList());
         } else {
-            pageResultVO.setTotal(pageResult.getTotal());
-            pageResultVO.setRows(results.stream().map(<%=util.capFirst(BASE.interfaceName) %>Convert::to<%=util.capFirst(apiDefinitionVO.base.methodName) %>Vo).collect(Collectors.toList()));
+            PageData.setTotal(pageResult.getTotal());
+            PageData.setRows(results.stream().map(<%=util.capFirst(BASE.interfaceName) %>Convert::to<%=util.capFirst(apiDefinitionVO.base.methodName) %>Vo).collect(Collectors.toList()));
         }
         // 预留钩子事件
-        <%=util.uncapFirst(BASE.interfaceName) %>Plugin.afterOnQuery(pageResultVO.getRows(), "<%=util.uncapFirst(apiDefinitionVO.base.methodName) %>");
-        return pageResultVO;
+        <%=util.uncapFirst(BASE.interfaceName) %>Plugin.afterOnQuery(PageData.getRows(), "<%=util.uncapFirst(apiDefinitionVO.base.methodName) %>");
+        return PageData;
     }
     <%_ } -%>
 
