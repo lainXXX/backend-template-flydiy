@@ -45,6 +45,18 @@ public class <%- util.capFirst(className) %>VO implements Serializable {
                 <%_ }) -%>
             <%_ } -%>
         <%_ }) -%>
+
+        <%_ if (moduleType == 'SQL') { -%>
+            <%_ outParams.forEach(outParam => { -%>
+                <%_ if (outParam.propertyType == 'Date') { -%>
+    @Excel(name = "<%- outParam.propertyName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
+                <%_ } else { -%>
+    @Excel(name = "<%- outParam.propertyName %>")
+                <%_ } -%>
+    private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
+            <%_ }) -%>
+        <%_ } -%>
+
     <%_ } else { -%>
     <%_ outParams.forEach(outParam => { -%>
         <%_ if (outParam.returnRule != null && outParam.returnRule != '') { -%>
@@ -80,6 +92,20 @@ public class <%- util.capFirst(className) %>VO implements Serializable {
                 <%_ }) -%>
             <%_ } -%>
         <%_ }) -%>
+
+        <%_ if (moduleType == 'SQL') { -%>
+                <%_ outParams.forEach(outParam => { -%>
+    public <%- outParam.propertyType %> get<%- util.capFirst(outParam.propertyName) %>() {
+        return this.<%- outParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(outParam.propertyName) %>(<%- outParam.propertyType %> <%- outParam.propertyName %>) {
+        this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
+    }
+
+                <%_ }) -%>
+        <%_ } -%>
+
     <%_ } else { -%>
     <%_ outParams.forEach(outParam => { -%>
         <%_ if (outParam.propertyType== 'Object') { -%>
@@ -125,6 +151,11 @@ public class <%- util.capFirst(className) %>VO implements Serializable {
                     <%_ }) -%>
                 <%_ } -%>
             <%_ }) -%>
+            <%_ if (moduleType == 'SQL') { -%>
+                    <%_ outParams.forEach(outParam => { -%>
+        + ", <%- outParam.propertyName %> = " + this.<%- outParam.propertyName %>
+                    <%_ }) -%>
+            <%_ } -%>
         <%_ } else { -%>
         <%_ outParams.forEach(outParam =>{ -%>
         + ", <%- util.toCamelCase(outParam.propertyName, false) %> = " + this.<%- util.toCamelCase(outParam.propertyName, false) %>
