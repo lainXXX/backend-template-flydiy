@@ -89,6 +89,18 @@
            <groupId>org.springframework.boot</groupId>
            <artifactId>spring-boot-starter-undertow</artifactId>
        </dependency>
+       <%_ let conponentDependency = MD.projectInfo.components -%>
+       <%_ if(conponentDependency != null && conponentDependency.length > 0) { -%>
+           <%_ conponentDependency.forEach(dep => { -%>
+       <dependency>
+           <groupId><%= dep.groupId %></groupId>
+           <artifactId><%= dep.artifactId %></artifactId>
+           <%_ if(dep.version != null && dep.length > 0){ -%>
+           <version><%= dep.version %></version>
+           <%_ } -%>
+       </dependency>
+           <%_ }) -%>
+       <%_ } -%>
     </dependencies>
 
     <repositories>
