@@ -16,6 +16,9 @@ import javax.validation.Valid;
 import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
+<%_ if (base.apiType == 'EXPORT') { -%>
+import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
+<%_ } -%>
 
 /**
  * Query对象
@@ -29,6 +32,10 @@ public class <%- util.capFirst(className) %>Query implements Serializable {
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
+
+    <%_ if (base.apiType == 'EXPORT') { -%>
+    private List<ColHeader> titleList;
+    <%_ } -%>
 
     <%_ inputParams.forEach(inputParam => { -%>
         <%_ if(inputParam.buildIn == false) { -%>
@@ -69,6 +76,15 @@ public class <%- util.capFirst(className) %>Query implements Serializable {
         
     <%_ }) -%>
     /** setter/getter */
+    <%_ if (base.apiType == 'EXPORT') { -%>
+    public List<ColHeader> getTitleList() {
+        return titleList;
+    }
+
+    public void setTitleList(List<ColHeader> titleList) {
+        this.titleList = titleList;
+    }
+    <%_ } -%>
     <%_ inputParams.forEach(inputParam => { -%>
             <%_ if (inputParam.propertyType == 'Object') { -%>
     public <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Query get<%- util.capFirst(inputParam.propertyName) %>() {
