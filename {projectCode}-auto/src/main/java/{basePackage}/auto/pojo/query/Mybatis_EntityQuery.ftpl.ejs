@@ -11,6 +11,7 @@ import cn.flydiy.cloud.plugin.validator.annotation.BlankOrPattern;
 import cn.flydiy.cloud.plugin.validator.annotation.IntegerEnumPattern;
 import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
 import cn.flydiy.cloud.plugin.validator.annotation.StringEnumPattern;
+import cn.flydiy.cloud.base.data.pojo.query.QUERY;
 import org.hibernate.validator.constraints.Range;
 import javax.validation.Valid;
 import javax.validation.constraints.*;
@@ -28,7 +29,7 @@ import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
  * @version <%= baseDependence.displayName %>
  */
 @ApiModel
-public class <%- util.capFirst(className) %>Query implements Serializable {
+public class <%- util.capFirst(className) %>Query extends QUERY implements Serializable {
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
@@ -128,7 +129,7 @@ public class <%- util.capFirst(className) %>Query implements Serializable {
 
     <%_ inputParams.forEach(inputParam => { -%>
         <%_ if(inputParam.propertyType == 'Object') { -%>
-    public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Query {
+    public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Query extends QUERY {
         <%_ const childrens = inputParam.children -%>
         <%_ childrens.forEach(children => { -%>
             <%_ if(children.buildIn == false) { -%>
