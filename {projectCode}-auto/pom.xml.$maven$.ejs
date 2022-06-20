@@ -21,74 +21,28 @@
     </properties>
 
     <dependencies>
-       <dependency>
-           <groupId>cn.flydiy.cloud</groupId>
-           <artifactId>flycloud-base</artifactId>
-       </dependency>
-       <dependency>
-           <groupId>cn.flydiy.cloud</groupId>
-           <artifactId>flycloud-common</artifactId>
-       </dependency>
-       <dependency>
-           <groupId>cn.flydiy.cloud</groupId>
-           <artifactId>flycloud-core</artifactId>
-       </dependency>
-       <dependency>
-           <groupId>cn.flydiy.cloud</groupId>
-           <artifactId>flycloud-web</artifactId>
-       </dependency>
-       <dependency>
-           <groupId>cn.flydiy.cloud</groupId>
-           <artifactId>flycloud-security</artifactId>
-       </dependency>
-       <dependency>
-           <groupId>cn.flydiy.cloud</groupId>
-           <artifactId>flycloud-log</artifactId>
-       </dependency>
-
-       <dependency>
-           <groupId>cn.flydiy.cloud</groupId>
-           <artifactId>flycloud-plugin-data-mybatis-starter</artifactId>
-       </dependency>
-       <dependency>
-           <groupId>cn.flydiy.cloud</groupId>
-           <artifactId>flycloud-plugin-data-druid-starter</artifactId>
-       </dependency>
-       <dependency>
-           <groupId>cn.flydiy.cloud</groupId>
-           <artifactId>flycloud-plugin-poi-starter</artifactId>
-       </dependency>
-       <dependency>
-           <groupId>cn.flydiy.cloud</groupId>
-           <artifactId>flycloud-plugin-validator-starter</artifactId>
-       </dependency>
-        <dependency>
-           <groupId>cn.flydiy.cloud</groupId>
-           <artifactId>flycloud-plugin-register-center-nacos-starter</artifactId>
-       </dependency>
-       <dependency>
-           <groupId>cn.flydiy.cloud</groupId>
-           <artifactId>flycloud-plugin-api-doc-knife4j-starter</artifactId>
-       </dependency>
-       <dependency>
-           <groupId>cn.flydiy.cloud</groupId>
-           <artifactId>flycloud-plugin-authcenter-starter</artifactId>
-       </dependency>
-
-       <dependency>
-           <groupId>org.springframework.boot</groupId>
-           <artifactId>spring-boot-starter-web</artifactId>
-           <exclusions>
-               <exclusion>
-                   <groupId>org.springframework.boot</groupId>
-                   <artifactId>spring-boot-starter-tomcat</artifactId>
-               </exclusion>
-           </exclusions>
-       </dependency>
-       <dependency>
-           <groupId>org.springframework.boot</groupId>
-           <artifactId>spring-boot-starter-undertow</artifactId>
-       </dependency>
+       <%_ let conponentDependency = MD.projectInfo.components -%>
+              <%_ if(conponentDependency != null && conponentDependency.length > 0) { -%>
+                  <%_ conponentDependency.forEach(dep => { -%>
+              <dependency>
+                  <groupId><%= dep.groupId %></groupId>
+                  <artifactId><%= dep.artifactId %></artifactId>
+                  <%_ if(dep.version != null && dep.length > 0){ -%>
+                  <version><%= dep.version %></version>
+                  <%_ } -%>
+                  <%_ if(dep.exclusions != null && exclusions.length > 0) { -%>
+                   <exclusions>
+                      <%_ dep.exclusions.forEach(exc => { -%>
+                          <exclusion>
+                              <groupId><%= exc.groupId %></groupId>
+                              <artifactId><%= exc.artifactId %></artifactId>
+                          </exclusion>
+                      <%_ }) -%>
+                   </exclusions>
+                  <%_ }-%>
+              </dependency>
+                  <%_ }) -%>
+              <%_ } -%>
     </dependencies>
 
     <repositories>
