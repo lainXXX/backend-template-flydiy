@@ -53,9 +53,16 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
     private <%- field.propertyType %> <%- field.propertyName %>;
 
         <%_ } else { -%>
+        <%_ if (field.columnName == 'created_by' || field.columnName == 'created_date') { -%>
+    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
+    private <%- field.propertyType %> <%- field.propertyName %>;
+        <%_ } else if (field.columnName == 'last_modified_by' || field.columnName == 'last_modified_date') { -%>
+    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT_UPDATE)
+    private <%- field.propertyType %> <%- field.propertyName %>;
+        <%_ } else { -%>
     @TableField(value = "<%- field.columnName %>")
     private <%- field.propertyType %> <%- field.propertyName %>;
-    
+        <%_ } -%>
     <%_ } -%>
     <%_ }) -%>
     <%_  -%>
