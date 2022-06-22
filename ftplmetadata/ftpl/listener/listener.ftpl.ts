@@ -31,8 +31,8 @@ export async function main(){
 
             // Workflowlistener
             await fs.writeFile(`${autoSourceBasePath}/listener/${className}WorkflowListener.java`,await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/service/Workflow_Listener.ftpl.ejs`),
-                { workKey: workKey, workName: workName, className: className, baseDependence: baseDependence, util: util,}));
+                await fs.getFtplEjs(`/${autoEjsBasePath}/listener/Workflow_Listener.ftpl.ejs`),
+                { projectInfo: projectInfo,workKey: workKey, workName: workName, className: className, baseDependence: baseDependence, util: util,}));
 
         }
 
