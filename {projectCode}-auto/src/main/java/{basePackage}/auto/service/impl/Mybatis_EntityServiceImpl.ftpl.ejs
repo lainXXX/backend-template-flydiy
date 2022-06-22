@@ -3,6 +3,10 @@
 <%_ const classNameLower = util.uncapFirst(className) -%>
 package <%= basePackage %>.auto.service.impl;
 
+import cn.flydiy.cloud.base.exception.plugin.WorkflowException;
+import java.util.Map;
+import java.util.HashMap;
+import java.io.Serializable;
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
 import cn.flydiy.cloud.base.request.PageQuery;
@@ -372,8 +376,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         User user = SecurityUtils.getLoginUser().get();
         Map variables = BeanUtil.beanToMap(record);
         variables.put("creator", user.getUsername());
-        variables.put("workKey","workKey");
-        variables.put("tenantId","tenantId");
+        variables.put("workKey","<%= api.workKey %>");
+        variables.put("tenantId","<%= api.workTenantId %>");
         workflowFeignClient.startFlow(variables);
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnCreate(record, "<%= methodName %>");
@@ -381,7 +385,26 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
     }
 
     <%_ } -%>
+
   <%_ }) -%>
+
+  <%_ if (api.workKey && api.workName && api.workTenantId) { -%>
+    @Override
+    public boolean workflowChangeStateById(Map<String, Object> map, String state) {
+        //从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
+        Serializable id = (Serializable)map.get("businesskey");
+        if (id == null) {
+            throw new WorkflowException("businesskey不允许为空");
+        }
+
+        //获取实体对象
+        <%= className %>PO record = mapper.selectById(id);
+        //更新实体对象的流程状态
+        record.setFlowState(state);
+        return this.updateById(record);
+    }
+    <%_ } -%>
+
   <%_ if (isDelete) { -%>
     @Override
     @Transactional

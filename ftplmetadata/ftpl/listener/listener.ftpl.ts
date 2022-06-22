@@ -1,0 +1,41 @@
+import{fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+
+export async function main(){
+
+    const apis = MD.apis;
+    const projectInfo = MD.projectInfo;
+    const tableRelations = MD.tableRelations;
+    const tables = MD.tables;
+    const baseDependence = MD.projectInfo.baseDependence;
+
+    // Ejs模版文件基础路径
+    const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
+    // 代码源文件的基础路径
+    const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
+
+    if(apis == null || apis.length == 0){
+        return;
+    }
+
+    for (const api of apis) {
+        if (api.moduleType == 'ENTITY') {
+
+            // 类名
+            let className = api.className;
+
+            // 流程键
+            let workKey = api.workKey;
+
+            // 流程键
+            let workName = api.workName;
+
+            // Workflowlistener
+            await fs.writeFile(`${autoSourceBasePath}/listener/${className}WorkflowListener.java`,await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/listener/Workflow_Listener.ftpl.ejs`),
+                { projectInfo: projectInfo,workKey: workKey, workName: workName, className: className, baseDependence: baseDependence, util: util,}));
+
+        }
+
+    }
+
+}

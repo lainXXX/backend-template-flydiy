@@ -1,0 +1,101 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+package <%= basePackage %>.auto.listener;
+
+import cn.flydiy.cloud.web.utils.SpringContext;
+import cn.flydiy.cloud.plugin.workflow.constant.WorkflowStateConstant;
+import cn.flydiy.cloud.plugin.workflow.listener.AbstractWorkflowTaskEventListener;
+
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.stereotype.Component;
+import cn.flydiy.cloud.plugin.workflow.annotation.Workflow;
+import java.util.Map;
+import <%= basePackage %>.auto.service.*;
+
+/**
+ * 默认流程事件监听器
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+@Component
+@ConditionalOnMissingBean(value = <%= className %>WorkflowListener.class)
+@Workflow(workKey = "<%= workKey %>", workName = "<%= workName %>", order = 0)
+public class <%= className %>WorkflowListener extends AbstractWorkflowTaskEventListener {
+
+    /**
+     * 审核方法
+     * @param map
+     * @return
+     */
+    @Override
+    public boolean approve(Map<String, Object> map) {
+        return SpringContext.getBean(<%= className %>Service.class).workflowChangeStateById(map, WorkflowStateConstant.PAUTH);
+    }
+
+    /**
+     * 最后一步审核方法
+     * @param map
+     * @return
+     */
+    @Override
+    public boolean lastApprove(Map<String, Object> map) {
+        return SpringContext.getBean(<%= className %>Service.class).workflowChangeStateById(map, WorkflowStateConstant.FINISH);
+    }
+
+    /**
+     * 返回方法
+     * @param map
+     * @return
+     */
+    @Override
+    public boolean back(Map<String, Object> map) {
+        return SpringContext.getBean(<%= className %>Service.class).workflowChangeStateById(map, WorkflowStateConstant.BACK);
+    }
+
+    /**
+     * 拒绝方法
+     * @param map
+     * @return
+     */
+    @Override
+    public boolean refuse(Map<String, Object> map) {
+        return SpringContext.getBean(<%= className %>Service.class).workflowChangeStateById(map, WorkflowStateConstant.REFUSE);
+    }
+
+    @Override
+    public boolean turnOther(Map<String, Object> map) {
+        return true;
+    }
+
+    @Override
+    public boolean entrust(Map<String, Object> map) {
+        return true;
+    }
+
+    @Override
+    public boolean backUp(Map<String, Object> map) {
+        return true;
+    }
+
+    @Override
+    public boolean suspend(Map<String, Object> map) {
+        return true;
+    }
+
+    @Override
+    public boolean activate(Map<String, Object> map) {
+        return true;
+    }
+
+    @Override
+    public boolean backAny(Map<String, Object> map) {
+        return true;
+    }
+
+    @Override
+    public boolean backApply(Map<String, Object> map) {
+        return true;
+    }
+}
