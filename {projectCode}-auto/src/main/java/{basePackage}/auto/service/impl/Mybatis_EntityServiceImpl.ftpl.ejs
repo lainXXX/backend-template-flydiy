@@ -375,8 +375,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         User user = SecurityUtils.getLoginUser().get();
         Map variables = BeanUtil.beanToMap(record);
         variables.put("creator", user.getUsername());
-        variables.put("workKey","workKey");
-        variables.put("tenantId","tenantId");
+        variables.put("workKey",<%= api.workKey %>);
+        variables.put("tenantId",<%= api.workTenantId %>);
         workflowFeignClient.startFlow(variables);
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnCreate(record, "<%= methodName %>");
