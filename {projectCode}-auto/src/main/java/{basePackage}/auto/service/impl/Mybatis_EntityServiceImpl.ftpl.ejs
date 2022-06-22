@@ -3,6 +3,9 @@
 <%_ const classNameLower = util.uncapFirst(className) -%>
 package <%= basePackage %>.auto.service.impl;
 
+import cn.flydiy.cloud.base.exception.plugin.WorkflowException;
+import java.util.Map;
+import java.util.HashMap;
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
 import cn.flydiy.cloud.base.request.PageQuery;
@@ -381,6 +384,25 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
     }
 
     <%_ } -%>
+
+    <%_ if (api.workKey && api.workName && api.workTenantId) { -%>
+    @Override
+    public boolean workflowChangeStateById(Map<String, Object> map, String state) {
+        //从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
+        <%- idType %> id = (<%- idType %>)map.get("businesskey");
+        log.debug("REST request to workflowChangeStateById id : {}", businesskey);
+        if (businesskey == null) {
+            throw new WorkflowException("businesskey不允许为空");
+        }
+
+        //获取实体对象
+        <%= className %>PO record = this.getById(id);
+        //更新实体对象的流程状态
+        record.setAUTH_STATE(activitiState);
+        this.updateById(entity);
+    }
+    <%_ } -%>
+
   <%_ }) -%>
   <%_ if (isDelete) { -%>
     @Override
