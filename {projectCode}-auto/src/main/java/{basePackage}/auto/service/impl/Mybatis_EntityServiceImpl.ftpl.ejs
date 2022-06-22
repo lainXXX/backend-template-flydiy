@@ -375,8 +375,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         User user = SecurityUtils.getLoginUser().get();
         Map variables = BeanUtil.beanToMap(record);
         variables.put("creator", user.getUsername());
-        variables.put("workKey",<%= api.workKey %>);
-        variables.put("tenantId",<%= api.workTenantId %>);
+        variables.put("workKey","<%= api.workKey %>");
+        variables.put("tenantId","<%= api.workTenantId %>");
         workflowFeignClient.startFlow(variables);
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnCreate(record, "<%= methodName %>");
@@ -385,25 +385,25 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
 
     <%_ } -%>
 
-    <%_ if (api.workKey && api.workName && api.workTenantId) { -%>
+  <%_ }) -%>
+
+  <%_ if (api.workKey && api.workName && api.workTenantId) { -%>
     @Override
     public boolean workflowChangeStateById(Map<String, Object> map, String state) {
         //从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
-        <%- idType %> id = (<%- idType %>)map.get("businesskey");
-        log.debug("REST request to workflowChangeStateById id : {}", businesskey);
-        if (businesskey == null) {
+        Serializable id = (Serializable)map.get("businesskey");
+        if (id == null) {
             throw new WorkflowException("businesskey不允许为空");
         }
 
         //获取实体对象
         <%= className %>PO record = this.getById(id);
         //更新实体对象的流程状态
-        record.setAUTH_STATE(activitiState);
-        this.updateById(entity);
+        record.setFlowState(state);
+        return this.updateById(record);
     }
     <%_ } -%>
 
-  <%_ }) -%>
   <%_ if (isDelete) { -%>
     @Override
     @Transactional
