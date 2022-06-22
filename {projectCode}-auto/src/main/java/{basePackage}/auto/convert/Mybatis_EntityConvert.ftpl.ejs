@@ -10,7 +10,8 @@ package <%= basePackage %>.auto.convert;
     <%_ if(apiType == 'CREATE'
     || apiType == 'UPDATE'
     || apiType == 'BATCH_CREATE'
-    || apiType == 'BATCH_UPDATE'){ -%>
+    || apiType == 'BATCH_UPDATE'
+    || apiType == 'START_WORK_FLOW'){ -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
     <%_ } -%>
     <%_ if(apiType == 'EXPORT'
@@ -127,6 +128,25 @@ public class <%= className %>Convert {
             target.set<%= util.capFirst(item.propertyName) %>(source.get<%= util.capFirst(item.propertyName) %>());
             <%_ }) -%>
        <%_ } -%>
+        return target;
+    }
+    <%_ } -%>
+    <%_ if(apiType == 'START_WORK_FLOW'){ -%>
+    /**
+     * Form转PO对象
+     * @param source
+     * @return
+     */
+    public static <%= className %>PO toPo(<%= pojoClassName %>Form source){
+        <%= className %>PO target = new <%= className %>PO();
+        if(source == null){
+            return target;
+        }
+        <%_ element.inputParams.forEach(item => { -%>
+            <%_ if (item.relatedPropertyName != null && item.relatedPropertyName != '' && item.type != 'Object'){ -%>
+        target.set<%= util.capFirst(item.relatedPropertyName) %>(source.get<%= util.capFirst(item.propertyName) %>());
+            <%_ } -%>
+        <%_ }) -%>
         return target;
     }
     <%_ } -%>

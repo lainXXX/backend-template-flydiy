@@ -24,7 +24,8 @@ import <%= basePackage %>.auto.dao.<%= util.capFirst(tableRelation.base.masterCl
   <%_ if(apiType == 'CREATE' 
   || apiType == 'UPDATE' 
   || apiType == 'BATCH_CREATE' 
-  || apiType == 'BATCH_UPDATE'){ -%>
+  || apiType == 'BATCH_UPDATE'
+  || apiType == 'START_WORK_FLOW'){ -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
   <%_ } -%>
   <%_ if(apiType == 'EXPORT' 
@@ -224,6 +225,16 @@ public interface <%= className %>Service {
      * @return 数据实体集合
      */
     List<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Query query);
+    <%_ } -%>
+
+    <%_ if (apiType == 'START_WORK_FLOW') { -%>
+    /**
+     * <%= methodDisplayName %>
+     *
+     * @param form
+     * @return 数据实体id
+     */
+    <%- idType %> <%= methodName %>(<%= pojoClassName %>Form form);
     <%_ } -%>
     <%_ }) -%>
 
