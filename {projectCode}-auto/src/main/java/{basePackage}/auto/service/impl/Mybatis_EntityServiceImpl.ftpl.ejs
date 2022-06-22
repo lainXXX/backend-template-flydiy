@@ -3,6 +3,8 @@
 <%_ const classNameLower = util.uncapFirst(className) -%>
 package <%= basePackage %>.auto.service.impl;
 
+import cn.flydiy.cloud.base.context.User;
+import cn.flydiy.cloud.common.utils.SecurityUtils;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
@@ -18,6 +20,7 @@ import <%= basePackage %>.auto.dao.<%= className %>Mapper;
 import <%= basePackage %>.auto.plugin.<%= className %>Plugin;
 import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
 import <%= basePackage %>.auto.service.<%= className %>Service;
+<%_ let hasWorkFlow = false -%>
 <%_ api.apiDefinitions.forEach(apiDefinition => { -%>
     <%_ const base = apiDefinition.base -%>
     <%_ if (base.status == 'UNFINISH') { return true } -%>
@@ -26,7 +29,8 @@ import <%= basePackage %>.auto.service.<%= className %>Service;
     <%_ if(apiType == 'CREATE' 
     || apiType == 'UPDATE' 
     || apiType == 'BATCH_CREATE' 
-    || apiType == 'BATCH_UPDATE'){ -%>
+    || apiType == 'BATCH_UPDATE'
+    || apiType == 'START_WORK_FLOW'){ -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
     <%_ } -%>
     <%_ if(apiType == 'EXPORT' 
@@ -46,8 +50,13 @@ import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
     || apiType == 'FINDALL' ){ -%>
 import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
     <%_ } -%>
+    <%_ if(apiType == 'START_WORK_FLOW' ){ -%>
+        <%_ hasWorkFlow = true -%>
+    <%_ } -%>
 <%_ }) -%>
-
+<%_ if(hasWorkFlow) { -%>
+import cn.flydiy.cloud.plugin.workflow.feign.WorkflowFeignClient;
+<%_ } -%>
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -68,6 +77,13 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
 
     @Resource
     private <%= className %>Plugin <%= classNameLower %>Plugin;
+
+    <%_ if(hasWorkFlow) { -%>
+    @Resource
+    private WorkflowFeignClient workflowFeignClient;
+
+    private static final String FLOW_STATE_START = "PAUTH";
+    <%_ } -%>
 
   <%_ let isDelete = false -%>
   <%_ let isLogicDelete = false -%>
@@ -338,6 +354,30 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
             <%= classNameLower %>Plugin.afterOnQuery(record, "<%= methodName %>");
             return <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
             }).collect(Collectors.toList());
+    }
+
+    <%_ } -%>
+
+    <%_ if (apiType == 'START_WORK_FLOW') { -%>
+    @Override
+    @Transactional
+    public <%- idType %> <%= methodName %>(<%= pojoClassName %>Form form) {
+        <%= className %>PO record = <%= className %>Convert.toPo(form);
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.beforeOnCreate(record, "<%= methodName %>");
+        record.setFlowState(FLOW_STATE_START);
+        mapper.insert(record);
+
+        //获取当前登录用户信息
+        User user = SecurityUtils.getLoginUser().get();
+        Map variables = BeanUtil.beanToMap(record);
+        variables.put("creator", user.getUsername());
+        variables.put("workKey","workKey");
+        variables.put("tenantId","tenantId");
+        workflowFeignClient.startFlow(variables);
+        // 执行预留后置事件
+        <%= classNameLower %>Plugin.afterOnCreate(record, "<%= methodName %>");
+        return record.getId();
     }
 
     <%_ } -%>
