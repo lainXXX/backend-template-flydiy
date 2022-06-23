@@ -382,7 +382,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         Map variables = BeanUtil.beanToMap(record);
         variables.put("creator", user.getUsername());
         map.put("variables", variables);
-        workflowFeignClient.startFlow(variables);
+        workflowFeignClient.startFlow(map);
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnCreate(record, "<%= methodName %>");
         return record.getId();
