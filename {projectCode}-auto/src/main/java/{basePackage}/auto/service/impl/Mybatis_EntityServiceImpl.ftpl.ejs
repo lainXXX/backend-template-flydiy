@@ -378,6 +378,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         variables.put("creator", user.getUsername());
         variables.put("workKey","<%= api.workKey %>");
         variables.put("tenantId","<%= api.workTenantId %>");
+        variables.put("businesskey",record.getId());
         workflowFeignClient.startFlow(variables);
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnCreate(record, "<%= methodName %>");
