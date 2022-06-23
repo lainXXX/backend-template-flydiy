@@ -17,6 +17,8 @@ export async function main(){
         return;
     }
 
+    let allListeners: any[] = [];
+
     for (const api of apis) {
         if (api.moduleType == 'ENTITY') {
 
@@ -26,16 +28,22 @@ export async function main(){
             // 流程键
             let workKey = api.workKey;
 
-            // 流程键
+            // 流程名称
             let workName = api.workName;
 
             // Workflowlistener
             await fs.writeFile(`${autoSourceBasePath}/listener/${className}WorkflowListener.java`,await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/listener/Workflow_Listener.ftpl.ejs`),
-                { projectInfo: projectInfo,workKey: workKey, workName: workName, className: className, baseDependence: baseDependence, util: util,}));
+                { projectInfo: projectInfo, workKey: workKey, workName: workName, className: className, baseDependence: baseDependence, util: util,}));
 
+            allListeners.push(className);
         }
 
     }
+
+    // DefaultAutoWorkflowListener
+    await fs.writeFile(`${autoSourceBasePath}/listener/DefaultAutoWorkflowListener.java`,await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/listener/DefaultAutoWorkflowListener.ftpl.ejs`),
+        { metadata: allListeners, projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn}));
 
 }
