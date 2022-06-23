@@ -2,6 +2,7 @@
 <%_ const basePackage = projectInfo.basePackage -%>
 package <%= basePackage %>.auto.listener;
 
+import cn.flydiy.cloud.plugin.workflow.hook.IWorkflowOpertionHook;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Bean;
@@ -18,8 +19,8 @@ public class DefaultAutoWorkflowListener {
 
 <%_ metadata.forEach(element => { -%>
     @Bean
-    @ConditionalOnMissingBean(value = <%= element %>WorkflowListener.class)
-    public <%= element %>WorkflowListener <%= util.uncapFirst(element) %>WorkflowListener() {
+    @ConditionalOnMissingBean
+    public IWorkflowOpertionHook <%= util.uncapFirst(element) %>WorkflowListener() {
         return new <%= element %>WorkflowListener();
     }
 
