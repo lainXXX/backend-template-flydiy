@@ -372,13 +372,16 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         record.setFlowState(FLOW_STATE_START);
         mapper.insert(record);
 
-        //获取当前登录用户信息
+        // 获取当前登录用户信息
         User user = SecurityUtils.getLoginUser().get();
+        Map map = new HashMap();
+        map.put("workKey", "<%= api.workKey %>");
+        map.put("tenantId", "<%= api.workTenantId %>");
+        map.put("businessKey", record.getId());
+
         Map variables = BeanUtil.beanToMap(record);
         variables.put("creator", user.getUsername());
-        variables.put("workKey","<%= api.workKey %>");
-        variables.put("tenantId","<%= api.workTenantId %>");
-        variables.put("businesskey",record.getId());
+        map.put("variables", variables);
         workflowFeignClient.startFlow(variables);
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnCreate(record, "<%= methodName %>");
