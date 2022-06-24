@@ -31,19 +31,24 @@ export async function main(){
             // 流程名称
             let workName = api.workName;
 
-            // Workflowlistener
-            await fs.writeFile(`${autoSourceBasePath}/listener/${className}WorkflowListener.java`,await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/listener/Workflow_Listener.ftpl.ejs`),
-                { projectInfo: projectInfo, workKey: workKey, workName: workName, className: className, baseDependence: baseDependence, util: util,}));
+            let workTenantId = api.workTenantId;
 
-            allListeners.push(className);
+            if(workKey && workName && workTenantId){
+                // Workflowlistener
+                await fs.writeFile(`${autoSourceBasePath}/listener/${className}WorkflowListener.java`,await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/listener/Workflow_Listener.ftpl.ejs`),
+                    { projectInfo: projectInfo, workKey: workKey, workName: workName, className: className, baseDependence: baseDependence, util: util,}));
+                allListeners.push(className);
+            }
         }
 
     }
 
     // DefaultAutoWorkflowListener
-    await fs.writeFile(`${autoSourceBasePath}/listener/DefaultAutoWorkflowListener.java`,await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/listener/DefaultAutoWorkflowListener.ftpl.ejs`),
-        { metadata: allListeners, projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn}));
+    if(allListeners != null && allListeners.length > 0){
+        await fs.writeFile(`${autoSourceBasePath}/listener/DefaultAutoWorkflowListener.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/listener/DefaultAutoWorkflowListener.ftpl.ejs`),
+            { metadata: allListeners, projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn}));
 
+    }
 }
