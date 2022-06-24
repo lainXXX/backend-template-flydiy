@@ -3,7 +3,6 @@
 <%_ const classNameLower = util.uncapFirst(className) -%>
 package <%= basePackage %>.auto.service.impl;
 
-import cn.flydiy.cloud.base.exception.plugin.WorkflowException;
 import java.util.Map;
 import java.util.HashMap;
 import java.io.Serializable;
@@ -398,7 +397,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         //从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
         Serializable id = (Serializable)map.get("businessKey");
         if (id == null) {
-            throw new WorkflowException("businessKey不允许为空");
+            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"businessKey不允许为空"});
         }
 
         //获取实体对象
