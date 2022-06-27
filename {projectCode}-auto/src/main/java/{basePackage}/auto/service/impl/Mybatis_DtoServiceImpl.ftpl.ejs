@@ -285,12 +285,12 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                 }
                 <%_ }) -%>
                 <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(slaveForm);
+                slavePO.set<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
                 <%_ if(existSavedSlaveField) { -%>
                 // 如果没有ID，则执行新增操作，否则更新
                 if(slavePO.getId() == null){
                     <%= util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
                 } else {
-                    slavePO.set<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
                     <%= util.uncapFirst(slaveClassName) %>Mapper.updateByPrimaryKeySelective(slavePO);
                 }
                 <%_ } -%>
