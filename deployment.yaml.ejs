@@ -1,7 +1,7 @@
 apiVersion: v1
 kind: Namespace
 metadata:
-  name: standard-auto-prod
+  name: standard-auto-demo
 ---
 apiVersion: v1
 kind: Service
@@ -9,7 +9,7 @@ metadata:
   labels:
     app: <%= MD.projectInfo.moduleName %>
   name: <%= MD.projectInfo.moduleName %>
-  namespace: standard-auto-prod
+  namespace: standard-auto-demo
 spec:
   ports:
     - name: tcp-8080
@@ -23,19 +23,19 @@ apiVersion: v1
 kind: ConfigMap
 metadata:
   name: <%= MD.projectInfo.moduleName %>
-  namespace: standard-auto-prod
+  namespace: standard-auto-demo
 data:
   bootstrap.properties: |-
     # 兼容旧版配置加载方式
     spring.config.use-legacy-processing=true
 
     # Nacos config for discovery
-    middleware.nacos.host=nacos-headless.ns-nacos:8848
+    middleware.nacos.host=nacos-headless.nsfly-nacos:8848
     spring.cloud.nacos.discovery.server-addr=${middleware.nacos.host}
     spring.cloud.nacos.discovery.namespace=standard
     spring.cloud.nacos.discovery.metadata.group=nts-foundation-group
     spring.cloud.nacos.discovery.metadata.version=1.1
-    spring.cloud.nacos.discovery.metadata.region=prod
+    spring.cloud.nacos.discovery.metadata.region=demo
     spring.cloud.nacos.config.enabled=false
 
     # Nacos config for rule
@@ -62,8 +62,8 @@ data:
     lowcode.app.host.nts-foundation-workflow=http://nts-backend-gateway.standard:8080/api/esb/nts-foundation-workflow/
     lowcode.app.host.nts-foundation-authcenter=
     lowcode.idm.check-rawusername=false
-    lowcode.security.jwt.secret=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEAj5gBo95Q4oEsjUMi1Ve8ccZlrioQkEv3Y9nQlbU723B7Z6pvgndFYH6pWimdQktcgUPuRQ2SbaWnuIXDFTeP/C/ibKV/gN3R86MuueskdkSti8Q5W+EnKcRwR4kL1Kg9rffoWy/E0XVCvNT7IZ8vC3GRSQhpL18pHph96c5bQ4gkwt5qp5att+EyQliSdWF/nroV2XcTF2+Umw/c3bIuwL097KqDc8cHcEvk01R76ROgGwH9illEHg8d8xPAyKdz8AYvCXS+5C/GdKADdCg3gV1yThDDvJqhZCkKCvSeIMvdjPQRUjMBwmTWdmq8OCN3ltky1tHI/5jvQIvuskcV+wIDAQAB
-    lowcode.apptoken=autoappBcOyKTYF5XSyymfFiWBKJkOGvlAAAA
+    lowcode.security.jwt.secret=MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA1mtW3MRshKPxdS7D5I7NI+BkQyG8dOLaAEoT0+JoOjsHnV6x8qt4pJJHefsUTKG9jR3DSwccOYwlC0WRlwFG3ZLqrjs3eND10Tkk6LqVT4EKzAoGPVuon1jrKFp0NoYUErpn0Hu7SCLWmJH1+h8sFHby4/hjPpmDGuBMwobkBSkwbcF6TPhfwefcwN/za2X0zXFmQpta2fb0zQXqdMkpbsdV0o9VCwViOwwFCWoqwRI1xc+qQAPA3NMxAmsy7f4tmNmjXkYcqLZ+BBqXQjhVKyvc/nw+kGT4rvMDciouljVTVpO2T+qtzCVm2VQ84kC5NKwxcqJHm3K39y+/JFzbWQIDAQAB
+    lowcode.apptoken=autoappAA3BcOyKTYF5XSyymfFiWBKJkOGvlAAAAX
     lowcode.registry.host=http://nts-servicemarket-registry.standard:8080
     lowcode.gateway.host=http://nts-backend-gateway.standard:8080
     ## 添加堆栈信息给前端##开发环境和测试环境开启，生产环境去掉
@@ -95,13 +95,13 @@ data:
     spring.redis.host=app-redis-auto.nsfly-redis-auto
     spring.redis.port=6379
     spring.redis.password=CVzxSThuc26W
-    spring.redis.database=0
+    spring.redis.database=1
 
     # mybatis配置
     mybatis-plus.configuration.log-impl=org.apache.ibatis.logging.nologging.NoLoggingImpl
 
     #文件上传路径目标目录
-    server.uploadfile.path=/opt/data/uploadfile/autoapp/testbb
+    server.uploadfile.path=/opt/data/uploadfile/autoapp/<%= moduleNameReplace %>
 
     # 日记级别配置
     logging.level.cn.flydiy=info
@@ -115,7 +115,7 @@ metadata:
     app: <%= MD.projectInfo.moduleName %>
     version: v1
   name: <%= MD.projectInfo.moduleName %>
-  namespace: standard-auto-prod
+  namespace: standard-auto-demo
 spec:
   replicas: 1
   selector:
@@ -135,13 +135,13 @@ spec:
     spec:
       containers:
         - name: <%= MD.projectInfo.moduleName %>
-          image: 192.168.0.153:8883/${CICD_HARBOR_NAMESPACE}/${CICD_PROJECT_NAME}:${CICD_EXECUTE_TIME}-${CICD_GIT_COMMIT}
+          image: 172.16.0.35:8883/${CICD_HARBOR_NAMESPACE}/${CICD_PROJECT_NAME}:${CICD_EXECUTE_TIME}-${CICD_GIT_COMMIT}
           imagePullPolicy: Always
           ports:
             - containerPort: 8080
           env:
             - name: JAVA_OPTS
-              value: -Dspring.profiles.active=prod -Dserver.port=8080 -Xmx500m -Dskywalking.agent.service_name=<%= MD.projectInfo.moduleName %> -Dskywalking.collector.backend_service=192.168.0.151:11800 -Dskywalking.trace.ignore_path=/v2/open/health,/management/prometheus -Dskywalking.plugin.springtransaction.simplify_transaction_definition_name=true -Dskywalking.plugin.springmvc.collect_http_params=false  -Dskywalking.plugin.mysql.trace_sql_parameters=false -javaagent:/soft/agent/skywalking-agent.jar
+              value: -Dspring.profiles.active=prod -Dserver.port=8080 -Xmx500m -Dskywalking.agent.service_name=<%= MD.projectInfo.moduleName %> -Dskywalking.collector.backend_service=apm2-oap.nsfly-apm2:11800 -Dskywalking.trace.ignore_path=/v2/open/health,/management/prometheus -Dskywalking.plugin.springtransaction.simplify_transaction_definition_name=true -Dskywalking.plugin.springmvc.collect_http_params=false  -Dskywalking.plugin.mysql.trace_sql_parameters=false -javaagent:/soft/agent/skywalking-agent.jar
           resources:
             limits:
               cpu: "2"
