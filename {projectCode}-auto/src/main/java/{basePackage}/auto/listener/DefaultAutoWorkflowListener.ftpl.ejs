@@ -1,0 +1,28 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+package <%= basePackage %>.auto.listener;
+
+import cn.flydiy.cloud.plugin.workflow.hook.IWorkflowOpertionHook;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.context.annotation.Bean;
+
+ /**
+  * 默认流程事件
+  * 
+  * @author 飞速低代码平台
+  * @link
+  * @version <%= baseDependence.displayName %>
+  */
+@Configuration
+public class DefaultAutoWorkflowListener {
+
+<%_ metadata.forEach(element => { -%>
+    @Bean
+    @ConditionalOnMissingBean
+    public IWorkflowOpertionHook <%= util.uncapFirst(element) %>WorkflowListener() {
+        return new <%= element %>WorkflowListener();
+    }
+
+<%_ }) -%>
+}
