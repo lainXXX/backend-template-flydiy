@@ -6,29 +6,37 @@ package <%- basePackage %>.auto.pojo.query;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import org.hibernate.validator.constraints.Length;
+import cn.flydiy.cloud.plugin.validator.constant.PatternConstant;
+import cn.flydiy.cloud.plugin.validator.annotation.BlankOrPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.IntegerEnumPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
+import cn.flydiy.cloud.plugin.validator.annotation.StringEnumPattern;
+import cn.flydiy.cloud.base.data.pojo.query.QUERY;
 import org.hibernate.validator.constraints.Range;
-import com.oppo.gcommon.starter.lowcode.constant.PatternConstant;
-import com.oppo.gcommon.starter.lowcode.annotation.BlankOrPattern;
-import com.oppo.gcommon.starter.lowcode.annotation.IntegerEnumPattern;
-import com.oppo.gcommon.starter.lowcode.annotation.ParameterFormatStrategy;
-import com.oppo.gcommon.starter.lowcode.annotation.StringEnumPattern;
 import javax.validation.Valid;
 import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
+<%_ if (base.apiType == 'EXPORT') { -%>
+import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
+<%_ } -%>
 
 /**
  * Query对象
  * 
- * @author 魔盒低代码平台
- * @link https://gcommon-flycode.myoas.com
+ * @author 飞速低代码平台
+ * @link
  * @version <%= baseDependence.displayName %>
  */
 @ApiModel
-public class <%- util.capFirst(className) %>Query implements Serializable {
+public class <%- util.capFirst(className) %>Query extends QUERY implements Serializable {
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
+
+    <%_ if (base.apiType == 'EXPORT') { -%>
+    private List<ColHeader> titleList;
+    <%_ } -%>
 
     <%_ inputParams.forEach(inputParam => { -%>
         <%_ if(inputParam.buildIn == false) { -%>
@@ -57,7 +65,7 @@ public class <%- util.capFirst(className) %>Query implements Serializable {
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
                 <%_ } -%>
     @Valid
-    private <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Query <%- inputParam.propertyName %>;
+    private <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Query <%- inputParam.propertyName %> = new <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Query();
     
             <%_ } else { -%>
                 <%_ if (inputParam.array) { -%>
@@ -69,6 +77,15 @@ public class <%- util.capFirst(className) %>Query implements Serializable {
         
     <%_ }) -%>
     /** setter/getter */
+    <%_ if (base.apiType == 'EXPORT') { -%>
+    public List<ColHeader> getTitleList() {
+        return titleList;
+    }
+
+    public void setTitleList(List<ColHeader> titleList) {
+        this.titleList = titleList;
+    }
+    <%_ } -%>
     <%_ inputParams.forEach(inputParam => { -%>
             <%_ if (inputParam.propertyType == 'Object') { -%>
     public <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Query get<%- util.capFirst(inputParam.propertyName) %>() {
@@ -112,7 +129,7 @@ public class <%- util.capFirst(className) %>Query implements Serializable {
 
     <%_ inputParams.forEach(inputParam => { -%>
         <%_ if(inputParam.propertyType == 'Object') { -%>
-    public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Query {
+    public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Query extends QUERY {
         <%_ const childrens = inputParam.children -%>
         <%_ childrens.forEach(children => { -%>
             <%_ if(children.buildIn == false) { -%>

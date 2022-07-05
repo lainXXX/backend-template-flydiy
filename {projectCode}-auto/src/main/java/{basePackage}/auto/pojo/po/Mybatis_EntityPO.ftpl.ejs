@@ -6,6 +6,7 @@
 
 package <%- basePackage %>.auto.pojo.po;
 
+import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
 import com.baomidou.mybatisplus.annotation.*;
 
 import java.io.Serializable;
@@ -14,8 +15,8 @@ import java.util.*;
 /**
  * <%- className %>PO对象
  * 
- * @author 魔盒低代码平台
- * @link https://gcommon-flycode.myoas.com
+ * @author 飞速低代码平台
+ * @link
  * @version <%= baseDependence.displayName %>
  */
 @TableName("<%- table.tableName %>")
@@ -28,7 +29,7 @@ import java.util.*;
 @KeySequence(value = "<%- 'SEQ_' + util.toUpperCase(table.tableName) %>")
     <%_ } -%>
 <%_ } -%>
-public class <%- className %>PO implements Serializable {
+public class <%- className %>PO extends BasePO<<%- idType %>> {
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
@@ -52,9 +53,16 @@ public class <%- className %>PO implements Serializable {
     private <%- field.propertyType %> <%- field.propertyName %>;
 
         <%_ } else { -%>
+        <%_ if (field.columnName == 'created_by' || field.columnName == 'created_date') { -%>
+    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
+    private <%- field.propertyType %> <%- field.propertyName %>;
+        <%_ } else if (field.columnName == 'last_modified_by' || field.columnName == 'last_modified_date') { -%>
+    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT_UPDATE)
+    private <%- field.propertyType %> <%- field.propertyName %>;
+        <%_ } else { -%>
     @TableField(value = "<%- field.columnName %>")
     private <%- field.propertyType %> <%- field.propertyName %>;
-    
+        <%_ } -%>
     <%_ } -%>
     <%_ }) -%>
     <%_  -%>

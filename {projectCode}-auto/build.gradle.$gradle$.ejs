@@ -1,39 +1,37 @@
-
 plugins {
-  id "org.springframework.boot" version "$springBootVersion"
-  id "io.spring.dependency-management" version "1.0.11.RELEASE"
-  id 'java'
-  id 'java-library'
+    id "org.springframework.boot" version "$springBootVersion"
+    id "io.spring.dependency-management" version "1.0.11.RELEASE"
+    id 'java'
+    id 'java-library'
 }
 
 dependencies {
-  api platform("com.oppo:gcommon-dependencies:$gcommonVersion")
-  api 'com.oppo:gcommon-framework-core'
-  api 'com.oppo:gcommon-starter-lowcode'
-  api 'com.oppo.tmp:magicbox-apimarket-sdk-spring-boot-starter'
-  api 'com.oppo.ssk:data-desensitization:1.0.4'
-<%_ if(_fn.isDependenceComponent('bpm')) { -%>
-  api 'com.oppo.bpm:bpm-business-sdk-app:1.0.1'
-  api 'com.oppo.bpm:bpm-plus-sdk-spring-boot-starter:1.0.2'
-<%_ } -%>
-<% if(_fn.isAdminTemplate()) { %>
-  api 'com.oppo:gcommon-admin-sysmanage'
-  api 'com.oppo:gcommon-admin-sysmonitor'
-  api 'com.oppo:gcommon-admin-sysmanage-mapper-<%= util.toLowerCase(MD.projectInfo.databaseType) -%>'
-  api 'com.oppo:gcommon-admin-sysmonitor-mapper-<%= util.toLowerCase(MD.projectInfo.databaseType) -%>'
-<%_ } else { -%>
-  api 'com.oppo:gcommon-starter-web'
-  api 'com.oppo:gcommon-starter-mybatis'
-  api 'com.oppo:gcommon-starter-authentication-oauth2'
-  api 'com.oppo:gcommon-starter-restdocs'
-  api 'com.oppo:gcommon-starter-excel'
-<%_ } %>
+    api platform("cn.flydiy.cloud:flycloud-dependencies:$flydiyVersion")
+    api 'cn.flydiy.cloud:flycloud-base'
+    api 'cn.flydiy.cloud:flycloud-common'
+    api 'cn.flydiy.cloud:flycloud-core'
+    api 'cn.flydiy.cloud:flycloud-web'
+    api 'cn.flydiy.cloud:flycloud-security'
+    api 'cn.flydiy.cloud:flycloud-log'
+
+    api 'cn.flydiy.cloud:flycloud-plugin-data-mybatis-starter'
+    api 'cn.flydiy.cloud:flycloud-plugin-data-druid-starter'
+    api 'cn.flydiy.cloud:flycloud-plugin-poi-starter'
+    api 'cn.flydiy.cloud:flycloud-plugin-validator-starter'
+    api 'cn.flydiy.cloud:flycloud-plugin-authcenter-starter'
+    api 'cn.flydiy.cloud:flycloud-plugin-api-doc-knife4j-starter'
+
+    api ('org.springframework.boot:spring-boot-starter-web') {
+        exclude group:'org.springframework.boot',module:'spring-boot-starter-tomcat'
+    }
+    api 'org.springframework.boot:spring-boot-starter-undertow'
 }
 
 bootJar {
-  enabled = false
+    enabled = false
 }
+
 jar {
-  enabled = true
-  archiveFileName = "<%= MD.projectInfo.moduleName %>-auto"
+    enabled = true
+    archiveFileName = "<%= MD.projectInfo.moduleName %>-auto"
 }

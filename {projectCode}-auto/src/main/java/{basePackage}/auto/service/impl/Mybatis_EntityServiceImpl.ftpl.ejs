@@ -3,19 +3,27 @@
 <%_ const classNameLower = util.uncapFirst(className) -%>
 package <%= basePackage %>.auto.service.impl;
 
-import com.oppo.gcommon.starter.mybatis.pojo.vo.PageResultVO;
-import com.oppo.gcommon.starter.mybatis.pojo.dto.PageDTO;
-import com.oppo.gcommon.starter.mybatis.service.BaseServiceImpl;
-import com.oppo.gcommon.starter.lowcode.domain.LogicDeleteEntity;
-import com.oppo.gcommon.starter.lowcode.exception.ValidatorErrorCodeEnum;
-import com.oppo.gcommon.starter.lowcode.exception.ValidatorException;
+import java.util.Map;
+import java.util.HashMap;
+import java.io.Serializable;
+import cn.flydiy.cloud.base.context.User;
+import cn.flydiy.cloud.common.utils.SecurityUtils;
+import cn.flydiy.cloud.base.request.PageQuery;
+import cn.flydiy.cloud.base.response.data.PageData;
+import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
+import cn.flydiy.cloud.base.exception.plugin.ValidatorException;
+import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
+import cn.flydiy.cloud.data.mybatis.pojo.domain.LogicDeleteEntity;
 import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.annotation.TableName;
+import cn.hutool.core.bean.BeanUtil;
 import <%= basePackage %>.auto.convert.<%= className %>Convert;
 import <%= basePackage %>.auto.dao.<%= className %>Mapper;
 import <%= basePackage %>.auto.plugin.<%= className %>Plugin;
 import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
 import <%= basePackage %>.auto.service.<%= className %>Service;
+<%_ let hasWorkFlow = false -%>
 <%_ api.apiDefinitions.forEach(apiDefinition => { -%>
     <%_ const base = apiDefinition.base -%>
     <%_ if (base.status == 'UNFINISH') { return true } -%>
@@ -24,7 +32,8 @@ import <%= basePackage %>.auto.service.<%= className %>Service;
     <%_ if(apiType == 'CREATE' 
     || apiType == 'UPDATE' 
     || apiType == 'BATCH_CREATE' 
-    || apiType == 'BATCH_UPDATE'){ -%>
+    || apiType == 'BATCH_UPDATE'
+    || apiType == 'START_WORK_FLOW'){ -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
     <%_ } -%>
     <%_ if(apiType == 'EXPORT' 
@@ -44,8 +53,13 @@ import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
     || apiType == 'FINDALL' ){ -%>
 import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
     <%_ } -%>
+    <%_ if(apiType == 'START_WORK_FLOW' ){ -%>
+        <%_ hasWorkFlow = true -%>
+    <%_ } -%>
 <%_ }) -%>
-
+<%_ if(hasWorkFlow) { -%>
+import cn.flydiy.cloud.plugin.workflow.feign.WorkflowFeignClient;
+<%_ } -%>
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
@@ -56,16 +70,23 @@ import java.util.stream.Collectors;
 /**
  * Service层数据表接口实现
  * 
- * @author 魔盒低代码平台
- * @link https://gcommon-flycode.myoas.com
+ * @author 飞速低代码平台
+ * @link
  * @version <%= baseDependence.displayName %>
  */
 @Service
-public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= className %>Mapper, <%= className %>PO>
+public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %>PO,<%- idType %>,<%= className %>Mapper>
     implements <%= className %>Service {
 
     @Resource
     private <%= className %>Plugin <%= classNameLower %>Plugin;
+
+    <%_ if(hasWorkFlow) { -%>
+    @Resource
+    private WorkflowFeignClient workflowFeignClient;
+
+    private static final String FLOW_STATE_START = "PAUTH";
+    <%_ } -%>
 
   <%_ let isDelete = false -%>
   <%_ let isLogicDelete = false -%>
@@ -102,15 +123,15 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= className %
             <%_ const uniqueValue = 'record.get' + uniqueName + '()' -%>
         // 验证唯一性字段是否重复
         if (<%= uniqueValue %> != null) {
-            <%= className %>PO exists<%= className %>By<%= uniqueName %> = baseMapper.getUnique<%= className %>By<%= uniqueName %>(<%= uniqueValue %>);
+            <%= className %>PO exists<%= className %>By<%= uniqueName %> = mapper.getUnique<%= className %>By<%= uniqueName %>(<%= uniqueValue %>);
             if (exists<%= className %>By<%= uniqueName %> != null) {
-                throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_IS_EXIST, "<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>);
+                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>});
             }
         }
             <%_ } -%>
         <%_ }) -%>
         <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
-        baseMapper.insert(record);
+        mapper.insert(record);
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnCreate(record, "<%= methodName %>");
         <%_ } -%>
@@ -122,8 +143,9 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= className %
     @Override
     @Transactional
     public boolean <%= methodName %>(<%= pojoClassName %>Form form) {
-        if (form.getId() == null) {
-            throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
+        Object id = BeanUtil.getFieldValue(form, "id");
+        if (id == null) {
+            throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
         }
         <%= className %>PO record = <%= className %>Convert.toPo(form);
         // 执行预留前置事件
@@ -138,15 +160,15 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= className %
             <%_ const uniqueValue = 'record.get' + uniqueName + '()' %>
         // 验证唯一性字段是否重复
         if (<%= uniqueValue %> != null) {
-            <%= className %>PO exists<%= className %>By<%= uniqueName %> = baseMapper.getUnique<%= className %>By<%= uniqueName %>(<%= uniqueValue %>);
-            if (exists<%= className %>By<%= uniqueName %> != null && form.getId() != exists<%= className %>By<%= uniqueName %>.getId()) {
-                throw new ValidatorException(ValidatorErrorCodeEnum.IN_PARAMETER_IS_EXIST, "<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>);
+            <%= className %>PO exists<%= className %>By<%= uniqueName %> = mapper.getUnique<%= className %>By<%= uniqueName %>(<%= uniqueValue %>);
+            if (exists<%= className %>By<%= uniqueName %> != null && !form.getId().equals(exists<%= className %>By<%= uniqueName %>.getId())) {
+                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>});
             }
         }
         <%_ }) -%>
         boolean success = false;
         <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
-        int updateFlage = baseMapper.updateByPrimaryKeySelective(record);
+        int updateFlage = mapper.updateByPrimaryKeySelective(record);
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnUpdate(record, "<%= methodName %>");
         success = updateFlage > 0;
@@ -186,7 +208,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= className %
     @Transactional
     public boolean <%= methodName %>(List<<%- idType %>> ids) {
         if (ids.size() > <%= maxRemoveSize %>) {
-            throw new ValidatorException(ValidatorErrorCodeEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, <%= maxRemoveSize %>);
+            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{<%= maxRemoveSize %>});
         }
         ids.forEach(id -> {
             delete<%= className %>ById(id);
@@ -200,7 +222,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= className %
     @Transactional
     public boolean <%= methodName %>(List<<%- idType %>> ids) {
         if (ids.size() > <%= maxRemoveSize %>) {
-            throw new ValidatorException(ValidatorErrorCodeEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, <%= maxRemoveSize %>);
+            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{<%= maxRemoveSize %>});
         }
         ids.forEach(id -> {
             logicDelete<%= className %>ById(id);
@@ -212,7 +234,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= className %
     <%_ if (apiType == 'FINDONE') { -%>
     @Override
     public <%= pojoClassName %>VO <%= methodName %>(<%- idType %> id) {
-        <%= className %>PO record = baseMapper.selectById(id);
+        <%= className %>PO record = mapper.selectById(id);
         if (record == null) {
             return new <%= pojoClassName %>VO();
         }
@@ -226,7 +248,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= className %
     @Override
     public List<<%= pojoClassName %>VO> <%= methodName %>(List<<%- idType %>> ids) {
         List<<%= pojoClassName %>VO> results = new ArrayList<<%= pojoClassName %>VO>();
-        List<<%= className %>PO> records = baseMapper.selectBatchIds(ids);
+        List<<%= className %>PO> records = mapper.selectBatchIds(ids);
         records.forEach (record -> {
             // 执行预留后置事件
             <%= classNameLower %>Plugin.afterOnQuery(record, "<%= methodName %>");
@@ -240,18 +262,18 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= className %
     <%_ } -%>
     <%_ if (apiType == 'SEARCH') { -%>
     @Override
-    public PageResultVO<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Query query, PageDTO pageDTO) {
+    public PageData<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Query query, PageQuery pageDTO) {
         if (pageDTO.getPageSize() > <%= maxPageSize %>) {
-            throw new ValidatorException(ValidatorErrorCodeEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, <%= maxPageSize %>);
+            throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{<%= maxPageSize %>});
         }
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>");
         // 分页查询数据
-        PageResultVO<<%= pojoClassName %>VO> pageResultVO = new PageResultVO<<%= pojoClassName %>VO>();
+        PageData<<%= pojoClassName %>VO> pageResultVO = new PageData<<%= pojoClassName %>VO>();
         pageResultVO.setPageIndex(pageDTO.getPageIndex());
         pageResultVO.setPageSize(pageDTO.getPageSize());
-        IPage<<%= className %>PO> page = super.getPage(pageDTO);
-        IPage<<%= className %>PO> pageResult = baseMapper.<%= methodName %>(query, page);
+        IPage<<%= className %>PO> page = new Page(pageDTO.getPageIndex(), pageDTO.getPageSize());
+        IPage<<%= className %>PO> pageResult = mapper.<%= methodName %>(query, page);
         List<<%= className %>PO> records = pageResult.getRecords();
         if (records == null || records.isEmpty()) {
             pageResultVO.setTotal(0L);
@@ -272,7 +294,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= className %
     public Long <%= methodName %>(<%= pojoClassName %>Query query) {
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>");
-        return baseMapper.<%= methodName %>(query);
+        return mapper.<%= methodName %>(query);
     }
 
     <%_ } -%>
@@ -283,13 +305,19 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= className %
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnDelete(query, "<%= methodName %>");
         // 删除数据
-        int deleteCount = baseMapper.<%= methodName %>(query);
-        if (deleteCount > <%= maxRemoveSize %>) {
-            throw new ValidatorException(ValidatorErrorCodeEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, <%= maxRemoveSize %>);
+        List<<%= className %>PO> records = mapper.<%= methodName %>(query);
+        if (records.size() == 0){
+            return 0;
         }
+        if (records.size() > <%= maxRemoveSize %>) {
+            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{<%= maxRemoveSize %>});
+        }
+        records.forEach(record ->{
+            delete<%= className %>ById(record.getId());
+        });
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnDelete(query, "<%= methodName %>");
-        return deleteCount;
+        return records.size();
     }
 
     <%_ } -%>
@@ -299,12 +327,12 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= className %
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>");
         // 查询数据
-        List<<%= className %>PO> records = baseMapper.<%= methodName %>(query);
+        List<<%= className %>PO> records = mapper.<%= methodName %>(query);
         if (records.size() == 0){
             return new <%= pojoClassName %>VO();
         }
         if (records.size() > 1) {
-            throw new ValidatorException(ValidatorErrorCodeEnum.OUT_PARAMETER_IS_MULTIPLE_WHEN_SELECT_ONE);
+            throw new ValidatorException(ValidatorExceptionEnum.OUT_PARAMETER_IS_MULTIPLE_WHEN_SELECT_ONE);
         }
         <%= className %>PO record = records.get(0);
         // 执行预留后置事件
@@ -320,7 +348,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= className %
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>");
         // 查询数据
-        List<<%= className %>PO> records = baseMapper.<%= methodName %>(query);
+        List<<%= className %>PO> records = mapper.<%= methodName %>(query);
         if(records == null || records.size() == 0){
             return new ArrayList<>();
         }
@@ -332,19 +360,66 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= className %
     }
 
     <%_ } -%>
+
+    <%_ if (apiType == 'START_WORK_FLOW') { -%>
+    @Override
+    @Transactional
+    public <%- idType %> <%= methodName %>(<%= pojoClassName %>Form form) {
+        <%= className %>PO record = <%= className %>Convert.toPo(form);
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.beforeOnCreate(record, "<%= methodName %>");
+        record.setFlowState(FLOW_STATE_START);
+        mapper.insert(record);
+
+        // 获取当前登录用户信息
+        User user = SecurityUtils.getLoginUser().get();
+        Map map = new HashMap();
+        map.put("workKey", "<%= api.workKey %>");
+        map.put("tenantId", "<%= api.workTenantId %>");
+        map.put("businessKey", record.getId());
+
+        Map variables = BeanUtil.beanToMap(record);
+        variables.put("creator", user.getUsername());
+        map.put("variables", variables);
+        workflowFeignClient.startFlow(map);
+        // 执行预留后置事件
+        <%= classNameLower %>Plugin.afterOnCreate(record, "<%= methodName %>");
+        return record.getId();
+    }
+
+    <%_ } -%>
+
   <%_ }) -%>
+
+  <%_ if (api.workKey && api.workName && api.workTenantId) { -%>
+    @Override
+    public boolean workflowChangeStateById(Map<String, Object> map, String state) {
+        //从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
+        Serializable id = (Serializable)map.get("businessKey");
+        if (id == null) {
+            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"businessKey不允许为空"});
+        }
+
+        //获取实体对象
+        <%= className %>PO record = mapper.selectById(id);
+        //更新实体对象的流程状态
+        record.setFlowState(state);
+        return this.updateById(record);
+    }
+    <%_ } -%>
+
   <%_ if (isDelete) { -%>
     @Override
     @Transactional
     public boolean delete<%= className %>ById(<%- idType %> id) {
         // 验证数据是否存在
-        <%= className %>PO record = baseMapper.selectById(id);
+        <%= className %>PO record = mapper.selectById(id);
         if(record == null){
             return false;
         }
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnDelete(record, "delete<%= className %>ById");
-        baseMapper.deleteById(id);
+        mapper.deleteById(id);
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnDelete(record, "delete<%= className %>ById");
         return true;
@@ -356,7 +431,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= className %
     @Transactional
     public boolean logicDelete<%= className %>ById(<%- idType %> id) {
         // 验证数据是否存在
-        <%= className %>PO record = baseMapper.selectById(id);
+        <%= className %>PO record = mapper.selectById(id);
         if(record == null){
             return false;
         }
@@ -364,7 +439,7 @@ public class <%= className %>ServiceImpl extends BaseServiceImpl<<%= className %
         <%= classNameLower %>Plugin.beforeOnDelete(record, "logicDelete<%= className %>ById");
         String tableName = record.getClass().getAnnotation(TableName.class).value();
         LogicDeleteEntity logicDeleteEntity = new LogicDeleteEntity(tableName);
-        baseMapper.logicDeleteById(id, logicDeleteEntity.getLogicFieldName(), logicDeleteEntity.getLogicFieldValue());
+        mapper.logicDeleteById(id, logicDeleteEntity.getLogicFieldName(), logicDeleteEntity.getLogicFieldValue());
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnDelete(record, "logicDelete<%= className %>ById");
         return true;

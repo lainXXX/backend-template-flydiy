@@ -15,7 +15,8 @@ export async function main(){
         for (const api of apis) {
             const apiDefinitions: any[] = api.apiDefinitions;
             const entityName = util.capFirst(api.className);
-            
+            const moduleType = api.moduleType
+
             for (let apiDefinition of apiDefinitions){
                 const base = apiDefinition.base;
 
@@ -25,7 +26,8 @@ export async function main(){
                     if(base.apiType == 'CREATE' 
                     || base.apiType == 'UPDATE'
                     || base.apiType == 'BATCH_CREATE' 
-                    || base.apiType == 'BATCH_UPDATE'){
+                    || base.apiType == 'BATCH_UPDATE'
+                    || base.apiType == 'START_WORK_FLOW'){
                     // form
                     await fs.writeFile(`${autoSourceBasePath}/pojo/form/${className}Form.java`,
                         await ejs.render(
@@ -59,7 +61,7 @@ export async function main(){
                     await fs.writeFile(`${autoSourceBasePath}/pojo/vo/${className}VO.java`,
                         await ejs.render(
                             await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/vo/Mybatis_EntityVO.ftpl.ejs`),
-                            {apiDefinition: apiDefinition, entityName: entityName, tables: tables, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
+                            {apiDefinition: apiDefinition, entityName: entityName,moduleType: moduleType, tables: tables, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
     
                     }
                 }
@@ -68,11 +70,14 @@ export async function main(){
     }
     for (let entityMetadata of tables) {
         let className = entityMetadata.table.className;
+        // 获取主键类型
+        let field = _fn.getPrimaryKey(className);
+        let idType = field.propertyType;
         // po
         await fs.writeFile(`${autoSourceBasePath}/pojo/po/${className}PO.java`,
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/Mybatis_EntityPO.ftpl.ejs`),
-                {entityMetadata: entityMetadata, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util, fn: _fn}));
+                {entityMetadata: entityMetadata, projectInfo: projectInfo, baseDependence: baseDependence, className: className,idType: idType, util: util, fn: _fn}));
 
     }
 }
