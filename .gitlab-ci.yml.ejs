@@ -1,0 +1,120 @@
+# 定义常量
+variables:
+  # DEV环境常量
+  DEV_CI_REGISTRY: 192.168.0.25:8888
+  DEV_CI_REGISTRY_USER: admin
+  # TEST环境常量
+  TEST_CI_REGISTRY: 192.168.0.19:8889
+  TEST_CI_REGISTRY_USER: admin
+  # PROD环境常量
+  PROD_CI_REGISTRY: 192.168.0.153:8883
+  PROD_CI_REGISTRY_USER: admin
+
+  # 基础镜像库
+  CI_REGISTRY: $DEV_CI_REGISTRY
+  # maven私服地址
+  MIRROR_URL: https://nexus.flydiysz.cn:8887/repository/maven-public/
+
+  # harbor命名空间
+  HARBOR_NAMESPACE: standard-auto-dev
+  # 项目名称
+  PROJECT_NAME: <%= MD.projectInfo.moduleName %>
+
+  CACHE_PROJECT_CODE: <%= MD.projectInfo.moduleName %>
+  CACHE_BASE_VERSION: 1.2.0-FLYCLOUD-Greenwich-SNAPSHOT
+
+# 定义阶段
+stages:
+  - Build
+  - Publish
+  - Deploy
+
+# mavan 编译，目前选择仅监听master、develop、release、hotfix分支
+mvn_build:
+  stage: Build
+  image: $CI_REGISTRY/flydiy-base/flydiy-maven-3.6.0-jdk-8-alpine:1.2
+  script:
+    - |
+      echo `date +%Y%m%d` > EXECUTE_TIME.txt
+
+      ls -al ./
+
+      #local_repo=/mavenrepo
+      local_repo=$PWD/.mavenrepo
+
+      echo $local_repo
+
+      ## settings文件配置
+      envsubst '${MIRROR_URL}' < /settings.xml.tmpl > /usr/share/maven/ref/settings.xml
+
+      mkdir -p  $local_repo
+      ls -al $local_repo |wc -l
+
+      echo "start do maven build"
+
+      mvn -s /usr/share/maven/ref/settings.xml -Dmaven.repo.local=$local_repo -q -U --batch-mode   clean compile -Dmaven.test.skip=true package
+
+      echo "end do maven build"
+
+      mkdir target
+
+      mv <%= MD.projectInfo.moduleName %>-start/target/*.jar target/
+
+      ls -l target
+
+      echo "$(<EXECUTE_TIME.txt)"
+
+  artifacts:
+    paths:
+      - target/*.jar
+      - EXECUTE_TIME.txt
+  cache:
+    key: "$CI_JOB_NAME"
+    paths:
+      - .mavenrepo/
+  only:
+    - api
+    - web
+
+###########################################################Publish##################################################################
+
+mvn_publish:
+  stage: Publish
+  image:
+    name: $CI_REGISTRY/flydiy-base/gcr.io/kaniko-project/executor:debug
+    entrypoint: [""]
+  dependencies:
+    - mvn_build
+  script:
+    - mkdir -p /kaniko/.docker
+    - echo "{\"auths\":{\"$DEV_CI_REGISTRY\":{\"username\":\"$DEV_CI_REGISTRY_USER\",\"password\":\"$DEV_CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
+    - cat EXECUTE_TIME.txt
+    - EXECUTE_TIME=$(cat EXECUTE_TIME.txt)
+    - ls -al
+    - /kaniko/executor --insecure --insecure-pull --context . --dockerfile ./Dockerfile  --destination="$DEV_CI_REGISTRY/$HARBOR_NAMESPACE/$PROJECT_NAME:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
+  only:
+    - api
+    - web
+
+###########################################################Deploy##################################################################
+
+mvn_deploy:
+  stage: Deploy
+  image: $CI_REGISTRY/rancher/pipeline-tools:v0.1.14
+  dependencies:
+    - mvn_build
+  script:
+    - cat EXECUTE_TIME.txt
+    - export CICD_EXECUTE_TIME=$(cat EXECUTE_TIME.txt)
+    - mkdir -p /etc/deploy/.k8s/
+    - echo $DEV_CI_KUBE_CONFIG | base64 -d > /etc/deploy/.k8s/config
+    - export KUBECONFIG=/etc/deploy/.k8s/config
+    - export CICD_HARBOR_NAMESPACE="$HARBOR_NAMESPACE"
+    - export CICD_PROJECT_NAME="$PROJECT_NAME"
+    - export CICD_GIT_COMMIT=$CI_COMMIT_SHORT_SHA
+    - envsubst < deployment.yaml | kubectl apply -f -
+  only:
+    - api
+    - web
+
+
