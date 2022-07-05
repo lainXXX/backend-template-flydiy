@@ -15,7 +15,8 @@ export async function main(){
         for (const api of apis) {
             const apiDefinitions: any[] = api.apiDefinitions;
             const entityName = util.capFirst(api.className);
-            
+            const moduleType = api.moduleType
+
             for (let apiDefinition of apiDefinitions){
                 const base = apiDefinition.base;
 
@@ -25,7 +26,8 @@ export async function main(){
                     if(base.apiType == 'CREATE' 
                     || base.apiType == 'UPDATE'
                     || base.apiType == 'BATCH_CREATE' 
-                    || base.apiType == 'BATCH_UPDATE'){
+                    || base.apiType == 'BATCH_UPDATE'
+                    || base.apiType == 'START_WORK_FLOW'){
                     // form
                     await fs.writeFile(`${autoSourceBasePath}/pojo/form/${className}Form.java`,
                         await ejs.render(
@@ -59,7 +61,7 @@ export async function main(){
                     await fs.writeFile(`${autoSourceBasePath}/pojo/vo/${className}VO.java`,
                         await ejs.render(
                             await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/vo/Mybatis_EntityVO.ftpl.ejs`),
-                            {apiDefinition: apiDefinition, entityName: entityName, tables: tables, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
+                            {apiDefinition: apiDefinition, entityName: entityName,moduleType: moduleType, tables: tables, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
     
                     }
                 }

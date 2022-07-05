@@ -23,13 +23,14 @@ import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
 <%# 不同的方法类型按需引入不同的包，只有状态为已完成的API才会生成代码，UNFINISH:未完成 FINISH:已完 -%>
 <%_ api.apiDefinitions.forEach(apiDefinition => { -%>
   <%_ const base = apiDefinition.base -%>
-  <%_ if (base.status == 'UNFINISH') { return true } -%>
+  <%_ if (base.status == 'UNFINISH' || apiDefinition.exposeApi == false) { return true } -%>
   <%_ const pojoClassName = className + util.capFirst(base.methodName) -%>
   <%_ const apiType = base.apiType -%>
   <%_ if(apiType == 'CREATE' 
   || apiType == 'UPDATE' 
   || apiType == 'BATCH_CREATE' 
-  || apiType == 'BATCH_UPDATE'){ -%>
+  || apiType == 'BATCH_UPDATE'
+  || apiType == 'START_WORK_FLOW'){ -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
   <%_ } -%>
   <%_ if(apiType == 'SEARCH' 
@@ -79,7 +80,7 @@ public class <%= className %>Controller {
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_ api.apiDefinitions.forEach(apiDefinition => { -%>
     <%_ const base = apiDefinition.base -%>
-    <%_ if (base.status == 'UNFINISH') { return true } -%>
+    <%_ if (base.status == 'UNFINISH' || apiDefinition.exposeApi == false) { return true } -%>
     <%_ const methodName = util.uncapFirst(base.methodName) -%>
     <%_ const methodDisplayName = util.capFirst(base.methodDisplayName) -%>
     <%_ const methodNameUpper = util.capFirst(base.methodName) -%>
@@ -191,7 +192,7 @@ public class <%= className %>Controller {
         // 格式化出参
         ParameterSupport.formatParameter(results);
         // 导出
-        excelTemplate.exportExcel(response,"<%= methodDisplayName %>", results, <%= pojoClassName %>VO.class);
+        excelTemplate.exportExcel(response,"<%= methodDisplayName %>",query.getTitleList(), results, <%= pojoClassName %>VO.class);
     }
 
     <%_ } else if (apiType == 'SEARCH') { -%>
@@ -263,6 +264,18 @@ public class <%= className %>Controller {
     public ResponseInfo<Boolean> <%= methodName %>(@RequestBody List<<%- idType %>> ids) {
         // 调用Service
         return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.<%= methodName %>(ids));
+    }
+
+    <%_ } else if (apiType == 'START_WORK_FLOW') { -%>
+    public ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody <%= pojoClassName %>Form form) {
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+        // 验证表单是否完整
+        ParameterSupport.validateForm(form);
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+        // 调用Service
+        return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
     }
     
     <%_ } -%>

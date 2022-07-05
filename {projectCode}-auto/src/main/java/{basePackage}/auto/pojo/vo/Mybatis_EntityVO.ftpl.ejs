@@ -8,6 +8,7 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import org.hibernate.validator.constraints.Length;
 import org.hibernate.validator.constraints.Range;
+import cn.flydiy.cloud.base.data.pojo.vo.VO;
 import cn.flydiy.cloud.plugin.validator.constant.PatternConstant;
 import cn.flydiy.cloud.plugin.validator.annotation.BlankOrPattern;
 import cn.flydiy.cloud.plugin.validator.annotation.IntegerEnumPattern;
@@ -26,7 +27,7 @@ import java.util.*;
  * @version <%= baseDependence.displayName %>
  */
 @ApiModel
-public class <%- util.capFirst(className) %>VO implements Serializable {
+public class <%- util.capFirst(className) %>VO extends VO implements Serializable {
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
@@ -45,6 +46,18 @@ public class <%- util.capFirst(className) %>VO implements Serializable {
                 <%_ }) -%>
             <%_ } -%>
         <%_ }) -%>
+
+        <%_ if (moduleType == 'SQL') { -%>
+            <%_ outParams.forEach(outParam => { -%>
+                <%_ if (outParam.propertyType == 'Date') { -%>
+    @Excel(name = "<%- outParam.propertyName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
+                <%_ } else { -%>
+    @Excel(name = "<%- outParam.propertyName %>")
+                <%_ } -%>
+    private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
+            <%_ }) -%>
+        <%_ } -%>
+
     <%_ } else { -%>
     <%_ outParams.forEach(outParam => { -%>
         <%_ if (outParam.returnRule != null && outParam.returnRule != '') { -%>
@@ -80,6 +93,20 @@ public class <%- util.capFirst(className) %>VO implements Serializable {
                 <%_ }) -%>
             <%_ } -%>
         <%_ }) -%>
+
+        <%_ if (moduleType == 'SQL') { -%>
+                <%_ outParams.forEach(outParam => { -%>
+    public <%- outParam.propertyType %> get<%- util.capFirst(outParam.propertyName) %>() {
+        return this.<%- outParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(outParam.propertyName) %>(<%- outParam.propertyType %> <%- outParam.propertyName %>) {
+        this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
+    }
+
+                <%_ }) -%>
+        <%_ } -%>
+
     <%_ } else { -%>
     <%_ outParams.forEach(outParam => { -%>
         <%_ if (outParam.propertyType== 'Object') { -%>
@@ -125,6 +152,11 @@ public class <%- util.capFirst(className) %>VO implements Serializable {
                     <%_ }) -%>
                 <%_ } -%>
             <%_ }) -%>
+            <%_ if (moduleType == 'SQL') { -%>
+                    <%_ outParams.forEach(outParam => { -%>
+        + ", <%- outParam.propertyName %> = " + this.<%- outParam.propertyName %>
+                    <%_ }) -%>
+            <%_ } -%>
         <%_ } else { -%>
         <%_ outParams.forEach(outParam =>{ -%>
         + ", <%- util.toCamelCase(outParam.propertyName, false) %> = " + this.<%- util.toCamelCase(outParam.propertyName, false) %>
@@ -135,7 +167,7 @@ public class <%- util.capFirst(className) %>VO implements Serializable {
 
     <%_ outParams.forEach(outParam => { -%>
         <%_ if(outParam.propertyType== 'Object') { -%>
-    public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO {
+    public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO extends VO {
         <%_ const childrens = outParam.children -%>
         <%_ childrens.forEach(children => { -%>
             <%_ if (children.returnRule != null && children.returnRule != '') { -%>
