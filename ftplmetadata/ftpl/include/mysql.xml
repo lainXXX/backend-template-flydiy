@@ -1,7 +1,7 @@
     <%_ let inParams = element.apiInputParamVOList -%>
     <%_ if (inParams != null && inParams.length > 0) { -%>
     <%_ inParams.forEach(inParam => { -%>
-    <%_ if (inParam.type == 'TEXT' && inParam.entityAttrId != '') { -%>
+    <%_ if ((inParam.type == 'TEXT' || inParam.type == 'NORMALTEXT' || inParam.type == 'LONGTEXT') && inParam.entityAttrId != '') { -%>
             <%_ if (inParam.searchRule == 'equals') { -%>
     <if test="query.<%= inParam.name %> != null and query.<%= inParam.name %> != ''">
         <![CDATA[ and m.<%- inParam.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>} ]]>
@@ -251,7 +251,7 @@
         <%_ if (inParam.children != null && inParam.children.length > 0) { -%>
         <%_ childrens = inParam.children -%>
             <%_ childrens.forEach(children => { -%>
-            <%_ if (children.type == 'TEXT' && children.entityAttrId != '') { -%>
+            <%_ if ((children.type == 'TEXT' || children.type == 'NORMALTEXT' || children.type == 'LONGTEXT') && children.entityAttrId != '') { -%>
                     <%_ if (children.searchRule == 'equals') { -%>
             <if test="query.<%= inParam.name %>.<%= children.name %> != null and query.<%= inParam.name %>.<%= children.name %> != ''">
                 <![CDATA[ and s.<%- children.bizObjectAttr.columnCode %> = #{query.<%= inParam.name %>.<%= children.name %>} ]]>
