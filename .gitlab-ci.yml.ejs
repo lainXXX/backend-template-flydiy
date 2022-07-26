@@ -91,6 +91,9 @@ mvn_publish:
     - cat EXECUTE_TIME.txt
     - EXECUTE_TIME=$(cat EXECUTE_TIME.txt)
     - ls -al
+    - touch 'Dockerfile'
+    - echo -e "$dockerfileContent" > Dockerfile
+    - ls -al
     - /kaniko/executor --insecure --insecure-pull --context . --dockerfile ./Dockerfile  --destination="$DEV_CI_REGISTRY/$HARBOR_NAMESPACE/$PROJECT_NAME:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
   only:
     - api
@@ -112,6 +115,9 @@ mvn_deploy:
     - export CICD_HARBOR_NAMESPACE="$HARBOR_NAMESPACE"
     - export CICD_PROJECT_NAME="$PROJECT_NAME"
     - export CICD_GIT_COMMIT=$CI_COMMIT_SHORT_SHA
+    - touch 'deployment.yaml'
+    - echo -e "$deploymentContent" > deployment.yaml
+    - ls -al
     - envsubst < deployment.yaml | kubectl apply -f -
   only:
     - api
