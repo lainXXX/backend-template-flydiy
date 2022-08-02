@@ -35,20 +35,35 @@
     <%_ const apiType = apiDefinition.base.apiType -%>
     <%_ if (apiType == 'COUNT_SEARCH') { -%>
 
+    <%_ if (entityMetadata.table.logicEnable) { -%>
+    <%_ let capFirstMethodName = util.capFirst(methodName) -%>
+    <select id="logic<%= capFirstMethodName %>" resultType="java.lang.Long">
+    <%_ } else { -%>
     <select id="<%= methodName %>" resultType="java.lang.Long">
+    <%_ } -%>
         select count(1) 
         from <%= tableName %> m
         where 1=1
+        <%_ if (entityMetadata.table.logicEnable) { -%>
+        AND m.<%= entityMetadata.table.logicField.columnName %> = '<%= entityMetadata.table.logicField.logicValue %>'
+        <%_ } -%>
         <%_ if (apiDefinition.inputParams != null && apiDefinition.inputParams.length >0 ) { -%>
         <%- include(selectParamsPath, {className: className, apiDefinition: apiDefinition, databaseType: databaseType, fn: fn}); -%>
         <%_ } -%>
     </select>
     <%_ } else if (apiType == 'SEARCH' || apiType == 'FINDONE_BY_PARAM' || apiType == 'DELETE_BY_PARAM' || apiType == 'FINDALL' || apiType == 'EXPORT') { -%>
-
+    <%_ if (entityMetadata.table.logicEnable) { -%>
+    <%_ let capFirstMethodName = util.capFirst(methodName) -%>
+    <select id="logic<%= capFirstMethodName %>" resultType="<%= basePackage %>.auto.pojo.po.<%= className %>PO">
+    <%_ } else { -%>
     <select id="<%= methodName %>" resultType="<%= basePackage %>.auto.pojo.po.<%= className %>PO">
+    <%_ } -%>
         select <include refid="Base_Column_List" />
         from <%= tableName %> m
         where 1=1
+        <%_ if (entityMetadata.table.logicEnable) { -%>
+        AND m.<%= entityMetadata.table.logicField.columnName %> = '<%= entityMetadata.table.logicField.logicValue %>'
+        <%_ } -%>
         <%_ if (apiDefinition.inputParams != null && apiDefinition.inputParams.length >0 ) { -%>
         <%- include(selectParamsPath, {className: className, apiDefinition: apiDefinition, databaseType: databaseType, fn: fn}); -%>
         <%_ } -%>
