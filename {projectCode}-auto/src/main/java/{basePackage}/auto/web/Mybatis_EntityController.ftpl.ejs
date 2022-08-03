@@ -254,18 +254,6 @@ public class <%= className %>Controller {
         return ResponseInfo.<List<<%= pojoClassName %>VO>>success().data(results);
     }
 
-    <%_ } else if (apiType == 'DELETE_LOGIC') { -%>
-    public ResponseInfo<Boolean> <%= methodName %>(@PathVariable <%- idType %> id) {
-        // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.logicDelete<%= className %>ById(id));
-    }
-
-    <%_ } else if (apiType == 'BATCH_DELETE_LOGIC') { -%>
-    public ResponseInfo<Boolean> <%= methodName %>(@RequestBody List<<%- idType %>> ids) {
-        // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.<%= methodName %>(ids));
-    }
-
     <%_ } else if (apiType == 'START_WORK_FLOW') { -%>
     public ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody <%= pojoClassName %>Form form) {
         // 验证入参

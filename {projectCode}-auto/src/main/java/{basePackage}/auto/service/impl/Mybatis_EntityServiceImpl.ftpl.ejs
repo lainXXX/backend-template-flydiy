@@ -217,20 +217,6 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
     }
 
     <%_ } -%>
-    <%_ if (apiType == 'BATCH_DELETE_LOGIC') { -%>
-    @Override
-    @Transactional
-    public boolean <%= methodName %>(List<<%- idType %>> ids) {
-        if (ids.size() > <%= maxRemoveSize %>) {
-            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{<%= maxRemoveSize %>});
-        }
-        ids.forEach(id -> {
-            logicDelete<%= className %>ById(id);
-        });
-        return true;
-    }
-
-    <%_ } -%>
     <%_ if (apiType == 'FINDONE') { -%>
     @Override
     public <%= pojoClassName %>VO <%= methodName %>(<%- idType %> id) {
