@@ -81,7 +81,6 @@ public interface <%= className %>Service extends CrudService<<%= util.capFirst(t
 public interface <%= className %>Service {
 <%_ } -%>
 <%_ let isDelete = false -%>
-<%_ let isLogicDelete = false -%>
 <%_ api.apiDefinitions.forEach(apiDefinition => { -%>
     <%_ const base = apiDefinition.base -%>
     <%_ if (base.status == 'UNFINISH') { return true }-%>
@@ -92,9 +91,6 @@ public interface <%= className %>Service {
     <%_ const apiType = base.apiType -%>
     <%_ if (apiType == 'DELETE' || apiType == 'BATCH_DELETE' || apiType == 'DELETE_BY_PARAM') { -%>
     <%_ isDelete = true -%>
-    <%_ } -%>
-    <%_ if (apiType == 'DELETE_LOGIC' || apiType == 'BATCH_DELETE_LOGIC') { -%>
-    <%_ isLogicDelete = true -%>
     <%_ } -%>
 
     <%_ if (apiType == 'CREATE' || apiType == 'BATCH_CREATE') { -%>
@@ -138,16 +134,6 @@ public interface <%= className %>Service {
 
     <%_ } -%>
     <%_ if (apiType == 'BATCH_DELETE') { -%>
-    /**
-     * <%= methodDisplayName %>
-     *
-     * @param ids
-     * @return 是否成功
-     */
-    boolean <%= methodName %>(List<<%- idType %>> ids);
-
-    <%_ } -%>
-    <%_ if (apiType == 'BATCH_DELETE_LOGIC') { -%>
     /**
      * <%= methodDisplayName %>
      *
@@ -251,22 +237,12 @@ public interface <%= className %>Service {
     <%_ } -%>
     <%_ if (isDelete) { -%>
     /**
-     * 根据ID物理删除数据
+     * 根据ID删除数据
      *
      * @param id
      * @return 是否成功
      */
     boolean delete<%= className %>ById(<%- idType %> id);
-
-    <%_ } -%>
-    <%_ if (isLogicDelete) { -%>
-    /**
-     * 根据ID逻辑删除数据
-     *
-     * @param id
-     * @return 是否成功
-     */
-    boolean logicDelete<%= className %>ById(<%- idType %> id);
 
     <%_ } -%>
 
