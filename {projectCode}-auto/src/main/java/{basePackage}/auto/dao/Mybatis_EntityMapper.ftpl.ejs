@@ -111,16 +111,6 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
 <%_ }) -%>
 
     /**
-     * 逻辑删除数据
-     *
-     * @param id
-     * @param logicFieldName
-     * @param logicFieldValue
-     * @return 删除记录数
-     */
-    int logicDeleteById(Long id, String logicFieldName, String logicFieldValue);
-
-    /**
      * 更新数据
      *
      * @param record
@@ -161,17 +151,12 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
      * @param <%= detail.slavePropertyName %>
      * @return 数据实体集合
      */
+    <%_ const slaveTableInfo = fn.getTable(detail.slaveClassName) -%>
+    <%_ if (slaveTableInfo.table.logicEnable) { -%>
+    int logicDeleteBy<%= util.capFirst(detail.slavePropertyName) %>(<%= slaveField.propertyType %> <%= detail.slavePropertyName %>);
+    <%_ } else { -%>
     int deleteBy<%= util.capFirst(detail.slavePropertyName) %>(<%= slaveField.propertyType %> <%= detail.slavePropertyName %>);
-
-    /**
-     * 根据<%= detail.slavePropertyName %>逻辑删除数据
-     *
-     * @param <%= detail.slavePropertyName %>
-     * @param logicFieldName
-     * @param logicFieldValue
-     * @return 数据实体集合
-     */
-    int logicDeleteBy<%= util.capFirst(detail.slavePropertyName) %>(<%= slaveField.propertyType %> <%= detail.slavePropertyName %>, String logicFieldName, String logicFieldValue);
+    <%_ } -%>
     <%_ flag = detail.slaveClassName -%>
     <%_ }) -%>
 <%_ }) -%>

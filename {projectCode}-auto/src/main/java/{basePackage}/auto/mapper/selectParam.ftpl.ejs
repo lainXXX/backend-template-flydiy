@@ -302,6 +302,9 @@
         <if test="@cn.hutool.core.bean.BeanUtil@isNotEmpty(query.<%= inParam.propertyName %>,null)">
             and exists(select 1 from <%- childTable.table.tableName %> s 
             where m.<%- masterField.columnName %> = s.<%- childField.columnName %>
+            <%_ if (childTable.table.logicEnable) { -%>
+            and s.<%= childTable.table.logicField.columnName %> = '<%= childTable.table.logicField.logicValue %>'
+            <%_ } -%>
             <%_ if (inParam.children != null && inParam.children.length > 0) { -%>
             <%_ childrens = inParam.children -%>
                 <%_ childrens.forEach(children => { -%>
