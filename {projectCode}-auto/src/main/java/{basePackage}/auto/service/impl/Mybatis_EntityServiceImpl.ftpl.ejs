@@ -269,7 +269,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         IPage<<%= className %>PO> page = new Page(pageDTO.getPageIndex(), pageDTO.getPageSize());
         <%_ if (api.logicEnable) { -%>
         <%_ let capFirstMethodName = util.capFirst(methodName) -%>
-        IPage<<%= className %>PO> pageResult = mapper.logic<%= capFirstMethodName %>(page, query);
+        IPage<<%= className %>PO> pageResult = mapper.logic<%= capFirstMethodName %>(query,page);
         <%_ } else { -%>
         IPage<<%= className %>PO> pageResult = mapper.<%= methodName %>(query, page);
         <%_ } -%>
@@ -395,7 +395,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         }
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnDelete(record, "delete<%= className %>ById");
+        <%_ if (api.logicEnable) { -%>
+        mapper.logicDeleteById(id);
+        <%_ } else { -%>
         mapper.deleteById(id);
+        <%_ } -%>
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnDelete(record, "delete<%= className %>ById");
         return true;

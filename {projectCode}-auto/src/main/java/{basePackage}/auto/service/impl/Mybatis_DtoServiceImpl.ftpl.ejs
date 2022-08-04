@@ -3,6 +3,7 @@
 <%_ const classNameLower = util.uncapFirst(className) -%>
 <%_ const masterClassName = tableRelation.base.masterClassName -%>
 <%_ const masterClassNameLower = util.uncapFirst(masterClassName) -%>
+<%_ const masterTableInfo = fn.getTable(masterClassName) -%>
 <%_ const apiDefinitions = api.apiDefinitions -%>
 package <%= basePackage %>.auto.service.impl;
 
@@ -96,6 +97,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         <%_ const methodName = apiDefinition.base.methodName -%>
         <%_ const inputParams = apiDefinition.inputParams -%>
         <%_ const outParams = apiDefinition.outParams -%>
+        <%_ const tableRelation = fn.getTableRelation(apiDefinition.className) -%>
         <%_ if (apiType == 'DELETE' || apiType == 'BATCH_DELETE' || apiType == 'DELETE_BY_PARAM') { -%>
         <%_ isDelete = true -%>
         <%_ } -%>
@@ -212,7 +214,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         <%_ if(existSavedMasterField) { -%><%# 验证是否除主键外需要保存的字段 -%>
         // 更新主表
         <%= masterClassName %>PO masterRecord = <%= className %>Convert.toPo(form);
-        <%_ if (api.logicEnable) { -%>
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
         int updateFlag = mapper.logicUpdateById(masterRecord);
         <%_ } else { -%>
         int updateFlag = mapper.updateByPrimaryKeySelective(masterRecord);
@@ -222,6 +224,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             <%_ if (inputParam.propertyType != 'Object') { return true } -%>
             <%_ let child = fn.getChild(inputParam.propertyName) -%>
             <%_ const slaveClassName = child.slaveClassName -%>
+            <%_ const slaveTableInfo = fn.getTable(slaveClassName) -%>
             <%_ if(child.relationType != 'LIST_REF') { return true } -%>
         // 更新从表
         if(form.get<%= util.capFirst(inputParam.propertyName) %>() != null) {
@@ -250,7 +253,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             if(slavePO.getId() == null){
                 <%= util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
             }else{
-                <%_ if (api.logicEnable) { -%>
+                <%_ if (slaveTableInfo.table.logicEnable) { -%>
                 <%= util.uncapFirst(slaveClassName) %>Mapper.logicUpdateById(slavePO);
                 <%_ } else { -%>
                 <%= util.uncapFirst(slaveClassName) %>Mapper.updateByPrimaryKeySelective(slavePO);
@@ -296,7 +299,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                 if(slavePO.getId() == null){
                     <%= util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
                 } else {
-                    <%_ if (api.logicEnable) { -%>
+                    <%_ if (slaveTableInfo.table.logicEnable) { -%>
                     <%= util.uncapFirst(slaveClassName) %>Mapper.logicUpdateById(slavePO);
                     <%_ } else { -%>
                     <%= util.uncapFirst(slaveClassName) %>Mapper.updateByPrimaryKeySelective(slavePO);
@@ -309,7 +312,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             List<<%= slaveClassName %>PO> savedPOs = <%= util.uncapFirst(slaveClassName) %>Mapper.get<%= slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
             savedPOs.forEach(po -> {
                 if(!currentNeedSavedIds.contains(po.getId())){
-                    <%_ if (api.logicEnable) { -%>
+                    <%_ if (slaveTableInfo.table.logicEnable) { -%>
                     <%= util.uncapFirst(slaveClassName) %>Mapper.logicDeleteById(po.getId());
                     <%_ } else { -%>
                     <%= util.uncapFirst(slaveClassName) %>Mapper.deleteById(po.getId());
@@ -368,7 +371,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         <%_ if (apiType == 'FINDONE') { -%>
     @Override
     public <%= pojoName %>VO <%= methodName %>(<%- idType %> id) {
-        <%_ if (api.logicEnable) { -%>
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
         <%= masterClassName %>PO record = mapper.logicSelectById(id);
         <%_ } else { -%>
         <%= masterClassName %>PO record = mapper.selectById(id);
@@ -380,6 +383,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         <%_ outParams.forEach(outParam => { -%>
         <%_ if(outParam.propertyType != 'Object') { return true } -%>
         <%_ let child = fn.getChild(outParam.propertyName) -%>
+        <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
         <%_ if(child.relationType == 'LIST_REF') { -%>
         List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%- util.uncapFirst(child.slaveClassName) %>Mapper.get<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(record.get<%= util.capFirst(child.masterPropertyName) %>());
             <%_ if(outParam.array) { -%>
@@ -388,7 +392,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                 <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs.size() > 0 ? " + outParam.propertyName + "POs.get(0) : null" -%>
             <%_ } -%>
             <%_ } else { -%>
-                <%_ if (api.logicEnable) { -%>
+                <%_ if (slaveTableInfo.table.logicEnable) { -%>
         <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO= <%- util.uncapFirst(child.slaveClassName) %>Mapper.logicSelectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
                 <%_ } else { -%>
         <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO= <%- util.uncapFirst(child.slaveClassName) %>Mapper.selectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
@@ -406,7 +410,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         <%_ if (apiType == 'BATCH_FINDONE') { -%>
     @Override
     public List<<%= pojoName %>VO> <%= methodName %>(List<<%- idType %>> ids) {
-        <%_ if (api.logicEnable) { -%>
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
         List<<%= masterClassName %>PO> records = mapper.logicSelectBatchIds(ids);
         <%_ } else { -%>
         List<<%= masterClassName %>PO> records = mapper.selectBatchIds(ids);
@@ -417,6 +421,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             <%_ outParams.forEach(outParam => { -%>   
             <%_ if(outParam.propertyType != 'Object') { return true } -%>
             <%_ let child = fn.getChild(outParam.propertyName) -%>
+            <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
             <%_ if(child.relationType == 'LIST_REF') { -%>
             List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%- util.uncapFirst(child.slaveClassName) %>Mapper.get<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(record.get<%= util.capFirst(child.masterPropertyName) %>());
                 <%_ if(outParam.array) { -%>
@@ -425,7 +430,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                     <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs.size() > 0 ? " + outParam.propertyName + "POs.get(0) : null" -%>
                 <%_ } -%>
                 <%_ } else { -%>
-             <%_ if (api.logicEnable) { -%>
+             <%_ if (slaveTableInfo.table.logicEnable) { -%>
              <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%- util.uncapFirst(child.slaveClassName) %>Mapper.logicSelectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
              <%_ } else { -%>
              <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%- util.uncapFirst(child.slaveClassName) %>Mapper.selectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
@@ -453,7 +458,12 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         pageResultVO.setPageIndex(pageDTO.getPageIndex());
         pageResultVO.setPageSize(pageDTO.getPageSize());
         Page<<%= masterClassName %>PO> page = new Page(pageDTO.getPageIndex(), pageDTO.getPageSize());
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        IPage<<%= masterClassName %>PO> pageResult = mapper.logic<%= util.capFirst(pojoName) %>(query, page);
+        <%_ } else { -%>
         IPage<<%= masterClassName %>PO> pageResult = mapper.<%= util.uncapFirst(pojoName) %>(query, page);
+        <%_ } -%>
+
         List<<%= masterClassName %>PO> records = pageResult.getRecords();
         if (records == null || records.isEmpty()) {
             pageResultVO.setTotal(0L);
@@ -466,6 +476,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                 <%_ outParams.forEach(outParam => { -%>
                 <%_ if(outParam.propertyType != 'Object') { return true } -%>
                 <%_ let child = fn.getChild(outParam.propertyName) -%>
+                <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
                 <%_ if(child.relationType == 'LIST_REF') { -%>
                 List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%- util.uncapFirst(child.slaveClassName) %>Mapper.get<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(record.get<%= util.capFirst(child.masterPropertyName) %>());
                 <%_ if(outParam.array) { -%>
@@ -474,7 +485,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                     <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs.size() > 0 ? " + outParam.propertyName + "POs.get(0) : null" -%>
                 <%_ } -%>
                 <%_ } else { -%>
-                    <%_ if (api.logicEnable) { -%>
+                    <%_ if (slaveTableInfo.table.logicEnable) { -%>
                 <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%- util.uncapFirst(child.slaveClassName) %>Mapper.logicSelectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
                     <%_ } else { -%>
                 <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%- util.uncapFirst(child.slaveClassName) %>Mapper.selectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
@@ -497,7 +508,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
     public Long <%= methodName %>(<%= pojoName %>Query query) {
         // 预留钩子事件
         <%= classNameLower %>Plugin.beforeOnQuery(query,"<%= methodName %>");
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        Long result = mapper.logic<%= util.capFirst(pojoName) %>(query);
+        <%_ } else { -%>
         Long result = mapper.<%= util.uncapFirst(pojoName) %>(query);
+        <%_ } -%>
         return result;
     }
 
@@ -507,7 +522,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
     @Transactional
     public Integer <%= methodName %>(<%= pojoName %>Query query){
         // 查询数据
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        List<<%= masterClassName %>PO> records = mapper.logic<%= util.capFirst(pojoName) %>(query);
+        <%_ } else { -%>
         List<<%= masterClassName %>PO> records = mapper.<%= util.uncapFirst(pojoName) %>(query);
+        <%_ } -%>
         if(records.size() == 0){
             return 0;
         }
@@ -528,7 +547,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         // 预留钩子事件
         <%= classNameLower %>Plugin.beforeOnQuery(query,"<%= methodName %>");
         // 查询数据
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        List<<%= masterClassName %>PO> records = mapper.logic<%= util.capFirst(pojoName) %>(query);
+        <%_ } else { -%>
         List<<%= masterClassName %>PO> records = mapper.<%= util.uncapFirst(pojoName) %>(query);
+        <%_ } -%>
         if(records.size() == 0){
             return new <%= pojoName %>VO();
         }
@@ -540,6 +563,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         <%_ outParams.forEach(outParam => { -%>
         <%_ if(outParam.propertyType != 'Object') { return true } -%>
         <%_ let child = fn.getChild(outParam.propertyName) -%>
+        <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
         <%_ if(child.relationType == 'LIST_REF') { -%>
         List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%- util.uncapFirst(child.slaveClassName) %>Mapper.get<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(record.get<%= util.capFirst(child.masterPropertyName) %>());
             <%_ if(outParam.array) { -%>
@@ -548,7 +572,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                 <%_  convertParamStr = convertParamStr + "," + outParam.propertyName + "POs.size() > 0 ? " + outParam.propertyName + "POs.get(0) : null" -%>
             <%_ } -%>
             <%_ } else { -%>
-                <%_ if (api.logicEnable) { -%>
+                <%_ if (slaveTableInfo.table.logicEnable) { -%>
         <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%- util.uncapFirst(child.slaveClassName) %>Mapper.logicSelectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
                 <%_ } else { -%>
         <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%- util.uncapFirst(child.slaveClassName) %>Mapper.selectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
@@ -570,12 +594,17 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         <%= classNameLower %>Plugin.beforeOnQuery(query,"<%= methodName %>");
         // 执行查询逻辑
         List<<%= pojoName %>VO> results = new ArrayList<>();
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        List<<%= masterClassName %>PO> records = mapper.logic<%= util.capFirst(pojoName) %>(query);
+        <%_ } else { -%>
         List<<%= masterClassName %>PO> records = mapper.<%= util.uncapFirst(pojoName) %>(query);
+        <%_ } -%>
         records.forEach(record -> {
             <%_ let convertParamStr = "record" -%>
             <%_ outParams.forEach(outParam => { -%>
                 <%_ if(outParam.propertyType != 'Object') { return true } -%>
                 <%_ let child = fn.getChild(outParam.propertyName) -%>
+                <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
                 <%_ if(child.relationType == 'LIST_REF') { -%>
             List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%- util.uncapFirst(child.slaveClassName) %>Mapper.get<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(record.get<%= util.capFirst(child.masterPropertyName) %>());
                     <%_ if(outParam.array) { -%>
@@ -584,7 +613,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                         <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs.size() > 0 ? " + outParam.propertyName + "POs.get(0) : null" -%>
                     <%_ } -%>
                     <%_ } else { -%>
-                        <%_ if (api.logicEnable) { -%>
+                        <%_ if (slaveTableInfo.table.logicEnable) { -%>
             <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%- util.uncapFirst(child.slaveClassName) %>Mapper.logicSelectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
                         <%_ } else { -%>
             <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%- util.uncapFirst(child.slaveClassName) %>Mapper.selectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
@@ -604,7 +633,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
     @Override
     @Transactional
     public boolean delete<%= className %>ById(<%- idType %> id) {
-        <%_ if (api.logicEnable) { -%>
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
         <%= masterClassName %>PO masterRecord = mapper.logicSelectById(id);
         <%_ } else { -%>
         <%= masterClassName %>PO masterRecord = mapper.selectById(id);
@@ -613,7 +642,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             return false;
         }
         <%= classNameLower %>Plugin.beforeOnDelete(masterRecord, "delete<%= className %>ById");
-        <%_ if (api.logicEnable) { -%>
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
         mapper.logicDeleteById(id);
         <%_ } else { -%>
         mapper.deleteById(id);
@@ -622,7 +651,12 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         <%_ let childrens = tableRelation.children -%>
         <%_ childrens.forEach(child => { -%>
             <%_ if(child.relationType != 'LIST_REF') { return true } -%>
+            <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
+                <%_ if (slaveTableInfo.table.logicEnable) { -%>
+        <%= util.uncapFirst(child.slaveClassName) %>Mapper.logicDeleteBy<%= util.capFirst(child.slavePropertyName) %>(id);
+                <%_ } else { -%>
         <%= util.uncapFirst(child.slaveClassName) %>Mapper.deleteBy<%= util.capFirst(child.slavePropertyName) %>(id);
+                <%_ } -%>
         <%_ }) -%>
         <%= classNameLower %>Plugin.afterOnDelete(masterRecord, "delete<%= className %>ById");
         return true;
