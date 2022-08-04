@@ -62,6 +62,9 @@ import cn.flydiy.cloud.plugin.workflow.feign.WorkflowFeignClient;
 <%_ } -%>
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.apache.commons.collections4.CollectionUtils;
 
 import javax.annotation.Resource;
 import java.util.*;
@@ -115,10 +118,20 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
             <%_ const uniqueValue = 'record.get' + uniqueName + '()' -%>
         // 验证唯一性字段是否重复
         if (<%= uniqueValue %> != null) {
+            <%_ if (api.logicEnable) { -%>
+            LambdaQueryWrapper<<%= className %>PO> wrapper = Wrappers.lambdaQuery();
+            wrapper.eq(<%= className %>PO::get<%= uniqueName %>,<%= uniqueValue %>);
+            List<<%= className %>PO> existsUserByUserName = mapper.logicSelectList(wrapper);
+            if (CollectionUtils.isNotEmpty(existsUserByUserName)) {
+                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>});
+            }
+            <%_ } else { -%>
             <%= className %>PO exists<%= className %>By<%= uniqueName %> = mapper.getUnique<%= className %>By<%= uniqueName %>(<%= uniqueValue %>);
             if (exists<%= className %>By<%= uniqueName %> != null) {
                 throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>});
             }
+            <%_ } -%>
+
         }
             <%_ } -%>
         <%_ }) -%>
@@ -152,10 +165,21 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
             <%_ const uniqueValue = 'record.get' + uniqueName + '()' %>
         // 验证唯一性字段是否重复
         if (<%= uniqueValue %> != null) {
+            <%_ if (api.logicEnable) { -%>
+            LambdaQueryWrapper<<%= className %>PO> wrapper = Wrappers.lambdaQuery();
+            wrapper.eq(<%= className %>PO::get<%= uniqueName %>,<%= uniqueValue %>);
+            wrapper.ne(<%= className %>PO::getId,record.getId());
+            List<<%= className %>PO> existsUserByUserName = mapper.logicSelectList(wrapper);
+            if (CollectionUtils.isNotEmpty(existsUserByUserName)) {
+                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>});
+            }
+            <%_ } else { -%>
             <%= className %>PO exists<%= className %>By<%= uniqueName %> = mapper.getUnique<%= className %>By<%= uniqueName %>(<%= uniqueValue %>);
             if (exists<%= className %>By<%= uniqueName %> != null && !form.getId().equals(exists<%= className %>By<%= uniqueName %>.getId())) {
                 throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>});
             }
+            <%_ } -%>
+
         }
         <%_ }) -%>
         boolean success = false;
