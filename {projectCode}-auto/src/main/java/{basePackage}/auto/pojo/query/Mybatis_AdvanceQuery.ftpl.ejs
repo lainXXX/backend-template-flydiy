@@ -1,0 +1,82 @@
+<%_ const basePackage = projectInfo.basePackage -%>
+<%_ const inputParams = apiDefinition.inputParams -%>
+<%_ const base = apiDefinition.base -%>
+package <%- basePackage %>.auto.pojo.criteria;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.hibernate.validator.constraints.Length;
+import cn.flydiy.cloud.base.data.pojo.criteria.BaseCriteria;
+import cn.flydiy.cloud.base.data.pojo.criteria.filter.*;
+import org.hibernate.validator.constraints.Range;
+import javax.validation.Valid;
+import javax.validation.constraints.*;
+import java.io.Serializable;
+import java.util.*;
+
+
+/**
+ * Criteria对象
+ * 
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+@ApiModel
+public class <%- util.capFirst(className) %>Criteria extends BaseCriteria {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+    <%_let table = fn.getTable(apiDefinition.base.className); -%>
+    <%_ if (table != null) { -%>
+        <%_ table.fields.forEach(item => { -%>
+    private <%= util.capFirst(item.propertyType) %>Filter <%= util.uncapFirst(item.propertyName) %>;
+        <%_ }) -%>
+    <%_ } -%>
+
+    private List<<%- util.capFirst(className) %>Criteria> _OR_;
+
+    private List<<%- util.capFirst(className) %>Criteria> _AND_;
+
+    /** setter/getter */
+    <%_ if (table != null) { -%>
+        <%_ table.fields.forEach(item => { -%>
+    public <%- util.capFirst(item.propertyType) %>Filter get<%- util.capFirst(item.propertyName) %>() {
+        return this.<%- item.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(item.propertyName) %>(<%- util.capFirst(item.propertyType) %>Filter <%- item.propertyName %>) {
+        this.<%- item.propertyName %> = <%- item.propertyName %>;
+    }
+        <%_ }) -%>
+    <%_ } -%>
+
+    public List<<%- util.capFirst(className) %>Criteria> get_OR_() {
+        return _OR_;
+    }
+
+    public void set_OR_(List<<%- util.capFirst(className) %>Criteria> _OR_) {
+        this._OR_ = _OR_;
+    }
+
+    public List<<%- util.capFirst(className) %>Criteria> get_AND_() {
+        return _AND_;
+    }
+
+    public void set_AND_(List<<%- util.capFirst(className) %>Criteria> _AND_) {
+        this._AND_ = _AND_;
+    }
+
+    /** toString() */
+    @Override
+    public String toString() {
+        return "<%- util.capFirst(className) %>Criteria ["
+         <%_ if (table != null) { -%>
+            <%_ table.fields.forEach(item => { -%>
+            + ", <%- util.toCamelCase(item.propertyName, false) %> = " + this.<%- util.toCamelCase(item.propertyName, false) %>
+            <%_ }) -%>
+        <%_ } -%>
+        + "]";
+    }
+ }

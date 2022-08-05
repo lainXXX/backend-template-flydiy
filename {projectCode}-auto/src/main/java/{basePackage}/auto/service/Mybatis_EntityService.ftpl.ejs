@@ -43,8 +43,18 @@ import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
   || apiType == 'BATCH_FINDONE' 
   || apiType == 'SEARCH' 
   || apiType == 'FINDONE_BY_PARAM' 
-  || apiType == 'FINDALL' ){ -%>
+  || apiType == 'FINDALL'
+  || apiType == 'ADVANCE_SEARCH'
+  || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+  || apiType == 'ADVANCE_FINDALL'
+  || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
 import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
+    <%_ } -%>
+  <%_ if(apiType == 'ADVANCE_SEARCH'
+  || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+  || apiType == 'ADVANCE_FINDALL'
+  || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
+import <%= basePackage %>.auto.pojo.criteria.<%= pojoClassName %>Criteria;
     <%_ } -%>
 <%_ }) -%>
 <%_ if (api.moduleType == 'ENTITY') { -%>
@@ -212,6 +222,47 @@ public interface <%= className %>Service {
      * @return 数据实体集合
      */
     List<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Query query);
+
+    <%_ } -%>
+    <%_ if (apiType == 'ADVANCE_SEARCH') { -%>
+    /**
+     * <%= methodDisplayName %>
+     *
+     * @param query
+     * @param pageDTO
+     * @return 数据实体集合
+     */
+    PageData<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Criteria query, PageQuery pageDTO);
+
+    <%_ } -%>
+    <%_ if (apiType == 'ADVANCE_FINDONE_BY_PARAM') { -%>
+    /**
+     * <%= methodDisplayName %>
+     *
+     * @param query
+     * @return 数据实体
+     */
+    <%= pojoClassName %>VO <%= methodName %>(<%= pojoClassName %>Criteria query);
+
+    <%_ } -%>
+    <%_ if (apiType == 'ADVANCE_FINDALL') { -%>
+    /**
+     * <%= methodDisplayName %>
+     *
+     * @param query
+     * @return 数据实体集合
+     */
+    List<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Criteria query);
+
+    <%_ } -%>
+    <%_ if (apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+    /**
+     * <%= methodDisplayName %>
+     *
+     * @param query
+     * @return 数量
+     */
+    Long <%= methodName %>(<%= pojoClassName %>Criteria query);
 
     <%_ } -%>
     <%_ if (apiType == 'START_WORK_FLOW') { -%>

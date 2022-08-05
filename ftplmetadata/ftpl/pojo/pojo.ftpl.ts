@@ -56,13 +56,28 @@ export async function main(){
                     || base.apiType == 'SEARCH' 
                     || base.apiType == 'FINDONE_BY_PARAM' 
                     || base.apiType == 'FINDALL' 
-                    || base.apiType == 'EXPORT' ){
+                    || base.apiType == 'EXPORT'
+                    || base.apiType == 'ADVANCE_SEARCH'
+                    || base.apiType == 'ADVANCE_FINDONE_BY_PARAM'
+                    || base.apiType == 'ADVANCE_FINDALL'
+                    || base.apiType == 'ADVANCE_COUNT_SEARCH'){
                     // vo
                     await fs.writeFile(`${autoSourceBasePath}/pojo/vo/${className}VO.java`,
                         await ejs.render(
                             await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/vo/Mybatis_EntityVO.ftpl.ejs`),
                             {apiDefinition: apiDefinition, entityName: entityName,moduleType: moduleType, tables: tables, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
     
+                    }
+
+                    if(base.apiType == 'ADVANCE_SEARCH'
+                    || base.apiType == 'ADVANCE_FINDONE_BY_PARAM'
+                    || base.apiType == 'ADVANCE_FINDALL'
+                    || base.apiType == 'ADVANCE_COUNT_SEARCH'){
+                    await fs.writeFile(`${autoSourceBasePath}/pojo/criteria/${className}Criteria.java`,
+                        await ejs.render(
+                            await  fs.getFtplEjs(`/${autoEjsBasePath}/pojo/query/Mybatis_AdvanceQuery.ftpl.ejs`),
+                            {apiDefinition: apiDefinition, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util, fn: _fn}));
+
                     }
                 }
             }

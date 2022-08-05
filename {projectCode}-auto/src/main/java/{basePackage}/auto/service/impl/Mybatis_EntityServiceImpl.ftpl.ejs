@@ -50,8 +50,18 @@ import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
     || apiType == 'BATCH_FINDONE' 
     || apiType == 'SEARCH' 
     || apiType == 'FINDONE_BY_PARAM' 
-    || apiType == 'FINDALL' ){ -%>
+    || apiType == 'FINDALL'
+    || apiType == 'ADVANCE_SEARCH'
+    || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+    || apiType == 'ADVANCE_FINDALL'
+    || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
 import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
+    <%_ } -%>
+    <%_ if(apiType == 'ADVANCE_SEARCH'
+    || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+    || apiType == 'ADVANCE_FINDALL'
+    || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
+import <%= basePackage %>.auto.pojo.criteria.<%= pojoClassName %>Criteria;
     <%_ } -%>
     <%_ if(apiType == 'START_WORK_FLOW' ){ -%>
         <%_ hasWorkFlow = true -%>
@@ -427,6 +437,77 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnDelete(record, "delete<%= className %>ById");
         return true;
+    }
+
+    <%_ } -%>
+    <%_ if (apiType == 'ADVANCE_SEARCH') { -%>
+    @Override
+    public PageData<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Criteria query, PageQuery pageDTO) {
+        if (pageDTO.getPageSize() > <%= maxPageSize %>) {
+            throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{<%= maxPageSize %>});
+        }
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>");
+        // 分页查询数据
+        PageData<<%= pojoClassName %>VO> pageResultVO = new PageData<<%= pojoClassName %>VO>();
+        pageResultVO.setPageIndex(pageDTO.getPageIndex());
+        pageResultVO.setPageSize(pageDTO.getPageSize());
+        IPage<<%= className %>PO> page = new Page(pageDTO.getPageIndex(), pageDTO.getPageSize());
+        IPage<<%= className %>PO> pageResult = page(pageDTO, query);
+        List<<%= className %>PO> records = pageResult.getRecords();
+        if (records == null || records.isEmpty()) {
+            pageResultVO.setTotal(0L);
+            pageResultVO.setRows(Collections.emptyList());
+        } else {
+            pageResultVO.setTotal(pageResult.getTotal());
+            pageResultVO.setRows(records.stream().map(record -> {
+                <%= classNameLower %>Plugin.afterOnQuery(record, "<%= methodName %>");
+                return <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+            }).collect(Collectors.toList()));
+        }
+        return pageResultVO;
+    }
+
+    <%_ } -%>
+    <%_ if (apiType == 'ADVANCE_FINDONE_BY_PARAM') { -%>
+    @Override
+    public <%= pojoClassName %>VO <%= methodName %>(<%= pojoClassName %>Criteria query) {
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>");
+        // 查询数据
+        <%= className %>PO record = getOne(query);
+        // 执行预留后置事件
+        <%= classNameLower %>Plugin.afterOnQuery(record, "<%= methodName %>");
+        // 转换数据
+        return <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+    }
+
+    <%_ } -%>
+    <%_ if (apiType == 'ADVANCE_FINDALL') { -%>
+    @Override
+    public List<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Criteria query) {
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>");
+        // 查询数据
+        List<<%= className %>PO> records = list(query);
+        if(records == null || records.size() == 0){
+            return new ArrayList<>();
+        }
+        // 转换数据
+        return records.stream().map(record -> {
+            <%= classNameLower %>Plugin.afterOnQuery(record, "<%= methodName %>");
+            return <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+            }).collect(Collectors.toList());
+    }
+
+    <%_ } -%>
+    <%_ if (apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+    @Override
+    public Long <%= methodName %>(<%= pojoClassName %>Criteria query) {
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>");
+
+        return count(query);
     }
 
     <%_ } -%>
