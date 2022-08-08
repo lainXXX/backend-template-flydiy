@@ -7,10 +7,10 @@ stages:
 # mavan 编译，目前选择仅监听master、develop、release、hotfix分支
 mvn_build:
   stage: Build
-  image: $DEV_CI_REGISTRY/flydiy-base/flydiy-maven-3.6.0-jdk-8-alpine:1.2
+  image: $CI_REGISTRY/flydiy-base/flydiy-maven-3.6.0-jdk-8-alpine:1.2
   script:
     - |
-      echo `date +%Y%m%d%H%M%S` > EXECUTE_TIME.txt
+      echo `date +%Y%m%d_%H%M%S` > EXECUTE_TIME.txt
 
       ls -al ./
 
@@ -56,20 +56,20 @@ mvn_build:
 mvn_publish:
   stage: Publish
   image:
-    name: $DEV_CI_REGISTRY/flydiy-base/gcr.io/kaniko-project/executor:debug
+    name: $CI_REGISTRY/flydiy-base/gcr.io/kaniko-project/executor:debug
     entrypoint: [""]
   dependencies:
     - mvn_build
   script:
     - mkdir -p /kaniko/.docker
-    - echo "{\"auths\":{\"$DEV_CI_REGISTRY\":{\"username\":\"$DEV_CI_REGISTRY_USER\",\"password\":\"$DEV_CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
+    - echo "{\"auths\":{\"$DEV_CI_REGISTRY_PUSH\":{\"username\":\"$DEV_CI_REGISTRY_USER\",\"password\":\"$DEV_CI_REGISTRY_PASSWORD\"}}}" > /kaniko/.docker/config.json
     - cat EXECUTE_TIME.txt
     - EXECUTE_TIME=$(cat EXECUTE_TIME.txt)
     - touch Dockerfile
     - echo -e "$dockerfileContent" > Dockerfile
     - ls -al
     - cat Dockerfile
-    - /kaniko/executor --insecure --insecure-pull --context . --dockerfile ./Dockerfile  --destination="$DEV_CI_REGISTRY/$HARBOR_NAMESPACE/$PROJECT_NAME:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
+    - /kaniko/executor --insecure --insecure-pull --context . --dockerfile ./Dockerfile  --destination="$DEV_CI_REGISTRY_PUSH/$HARBOR_NAMESPACE/$PROJECT_NAME:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
   only:
     - api
     - web
@@ -78,7 +78,7 @@ mvn_publish:
 
 mvn_deploy:
   stage: Deploy
-  image: $DEV_CI_REGISTRY/rancher/pipeline-tools:v0.1.14
+  image: $CI_REGISTRY/rancher/pipeline-tools:v0.1.14
   dependencies:
     - mvn_build
   script:

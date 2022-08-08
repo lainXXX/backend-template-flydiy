@@ -13,8 +13,12 @@ export async function main(){
     let className = null;
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
+    // Ejs模版文件基础路径Fegin包
+    const autoEjsApiBasePath = '{projectCode}-auto-fegin/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
     const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
+    // 代码源文件的基础路径Fegin包
+    const autoSourceApiBasePath = `${fs.getAlias("projectCode")}-auto-fegin/src/main/java/${fs.getAlias("basePackage")}/auto`;
 
     // entityController
     if(apis != null && apis.length > 0){
@@ -36,6 +40,10 @@ export async function main(){
             className = api.className;
             await fs.writeFile(`${autoSourceBasePath}/web/${className}Controller.java`,await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/web/Mybatis_EntityController.ftpl.ejs`),
+                { api: api, projectInfo: projectInfo, baseDependence: baseDependence, className: className, idType: idType, util: util, fn: _fn}));
+
+            await fs.writeFile(`${autoSourceApiBasePath}/api/${className}Interface.java`,await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/Mybatis_FeginInterface.ftpl.ejs`),
                 { api: api, projectInfo: projectInfo, baseDependence: baseDependence, className: className, idType: idType, util: util, fn: _fn}));
         }
     }

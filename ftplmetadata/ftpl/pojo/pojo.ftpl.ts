@@ -8,8 +8,12 @@ export async function main(){
 
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
+    // Ejs模版文件基础路径Fegin包
+    const autoEjsApiBasePath = '{projectCode}-auto-fegin/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
     const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
+    // 代码源文件的基础路径Fegin包
+    const autoSourceApiBasePath = `${fs.getAlias("projectCode")}-auto-fegin/src/main/java/${fs.getAlias("basePackage")}/auto`;
 
     if(apis != null && apis.length > 0){
         for (const api of apis) {
@@ -29,9 +33,9 @@ export async function main(){
                     || base.apiType == 'BATCH_UPDATE'
                     || base.apiType == 'START_WORK_FLOW'){
                     // form
-                    await fs.writeFile(`${autoSourceBasePath}/pojo/form/${className}Form.java`,
+                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/${className}Form.java`,
                         await ejs.render(
-                            await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/form/Mybatis_EntityForm.ftpl.ejs`),
+                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/Mybatis_EntityForm.ftpl.ejs`),
                             {apiDefinition: apiDefinition, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
     
                     }
@@ -43,9 +47,9 @@ export async function main(){
                     || base.apiType == 'DELETE_BY_PARAM' 
                     || base.apiType == 'FINDALL'){
                     // query
-                    await fs.writeFile(`${autoSourceBasePath}/pojo/query/${className}Query.java`,
+                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/${className}Query.java`,
                         await ejs.render(
-                            await  fs.getFtplEjs(`/${autoEjsBasePath}/pojo/query/Mybatis_EntityQuery.ftpl.ejs`),
+                            await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Mybatis_EntityQuery.ftpl.ejs`),
                             {apiDefinition: apiDefinition, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
     
                     }
@@ -56,13 +60,28 @@ export async function main(){
                     || base.apiType == 'SEARCH' 
                     || base.apiType == 'FINDONE_BY_PARAM' 
                     || base.apiType == 'FINDALL' 
-                    || base.apiType == 'EXPORT' ){
+                    || base.apiType == 'EXPORT'
+                    || base.apiType == 'ADVANCE_SEARCH'
+                    || base.apiType == 'ADVANCE_FINDONE_BY_PARAM'
+                    || base.apiType == 'ADVANCE_FINDALL'
+                    || base.apiType == 'ADVANCE_COUNT_SEARCH'){
                     // vo
-                    await fs.writeFile(`${autoSourceBasePath}/pojo/vo/${className}VO.java`,
+                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/${className}VO.java`,
                         await ejs.render(
-                            await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/vo/Mybatis_EntityVO.ftpl.ejs`),
+                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/Mybatis_EntityVO.ftpl.ejs`),
                             {apiDefinition: apiDefinition, entityName: entityName,moduleType: moduleType, tables: tables, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
     
+                    }
+
+                    if(base.apiType == 'ADVANCE_SEARCH'
+                    || base.apiType == 'ADVANCE_FINDONE_BY_PARAM'
+                    || base.apiType == 'ADVANCE_FINDALL'
+                    || base.apiType == 'ADVANCE_COUNT_SEARCH'){
+                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${className}Criteria.java`,
+                        await ejs.render(
+                            await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Mybatis_AdvanceQuery.ftpl.ejs`),
+                            {apiDefinition: apiDefinition, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util, fn: _fn}));
+
                     }
                 }
             }

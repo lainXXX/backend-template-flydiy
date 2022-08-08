@@ -59,7 +59,8 @@ async function renderServiceImpl(obj :any){
 async function renderMapper(obj :any){
     fs.writeFile(projectCode+'-auto/src/main/java/'+basePackageReplace+'/auto/dao/' + util.capFirst(BASE.interfaceName) + 'Mapper.java', 
     await ejs.render(
-        fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/dao/Sql_EntityMapper.ftpl.ejs'), {data: obj, BASE: BASE, baseDependence: baseDependence, util: util}));
+        fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/dao/Sql_EntityMapper.ftpl.ejs'),
+        {data: obj, BASE: BASE, baseDependence: baseDependence, util: util}));
 }
 
 async function renderMapperXml(obj :any){
@@ -88,7 +89,8 @@ async function renderMapperXml(obj :any){
 
     fs.writeFile(projectCode+'-auto/src/main/resources/mapper/auto/' + util.capFirst(BASE.interfaceName) + 'Mapper.xml', await ejs.render(
     
-    fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/mapper/Sql_EntityMapperXml.ftpl.ejs'), {data: obj, BASE: BASE, sqlReplaceArr: sqlReplaceArr, baseDependence: baseDependence ,util: util}));
+    fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/mapper/Sql_EntityMapperXml.ftpl.ejs'),
+        {data: obj, BASE: BASE, sqlReplaceArr: sqlReplaceArr, baseDependence: baseDependence ,util: util}));
 }
 
 

@@ -21,28 +21,33 @@
     </properties>
 
     <dependencies>
-       <%_ let conponentDependency = MD.projectInfo.components -%>
-              <%_ if(conponentDependency != null && conponentDependency.length > 0) { -%>
-                  <%_ conponentDependency.forEach(dep => { -%>
-              <dependency>
-                  <groupId><%= dep.groupId %></groupId>
-                  <artifactId><%= dep.artifactId %></artifactId>
-                  <%_ if(dep.version != null && dep.length > 0){ -%>
-                  <version><%= dep.version %></version>
-                  <%_ } -%>
-                  <%_ if(dep.exclusions != null && dep.exclusions.length > 0) { -%>
-                   <exclusions>
-                      <%_ dep.exclusions.forEach(exc => { -%>
-                          <exclusion>
-                              <groupId><%= exc.groupId %></groupId>
-                              <artifactId><%= exc.artifactId %></artifactId>
-                          </exclusion>
-                      <%_ }) -%>
-                   </exclusions>
-                  <%_ }-%>
-              </dependency>
-                  <%_ }) -%>
-              <%_ } -%>
+        <dependency>
+          <groupId><%= MD.projectInfo.groupName %></groupId>
+          <artifactId><%= MD.projectInfo.moduleName %>-auto-fegin</artifactId>
+          <version>${project.version}</version>
+        </dependency>
+        <%_ let conponentDependency = MD.projectInfo.components -%>
+        <%_ if(conponentDependency != null && conponentDependency.length > 0) { -%>
+            <%_ conponentDependency.forEach(dep => { -%>
+        <dependency>
+            <groupId><%= dep.groupId %></groupId>
+            <artifactId><%= dep.artifactId %></artifactId>
+                <%_ if(dep.version != null && dep.length > 0){ -%>
+            <version><%= dep.version %></version>
+                <%_ } -%>
+                <%_ if(dep.exclusions != null && dep.exclusions.length > 0) { -%>
+            <exclusions>
+                    <%_ dep.exclusions.forEach(exc => { -%>
+                <exclusion>
+                    <groupId><%= exc.groupId %></groupId>
+                    <artifactId><%= exc.artifactId %></artifactId>
+                </exclusion>
+                    <%_ }) -%>
+            </exclusions>
+                <%_ }-%>
+        </dependency>
+            <%_ }) -%>
+        <%_ } -%>
     </dependencies>
 
     <repositories>

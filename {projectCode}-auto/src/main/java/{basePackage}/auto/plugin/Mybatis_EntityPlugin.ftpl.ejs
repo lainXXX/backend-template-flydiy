@@ -23,6 +23,12 @@ import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
     || apiType == 'FINDONE') { -%>
 import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
     <%_ } -%>
+    <%_ if (apiType == 'ADVANCE_SEARCH'
+    || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+    || apiType == 'ADVANCE_FINDALL'
+    || apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+import <%= basePackage %>.auto.pojo.criteria.<%= pojoClassName %>Criteria;
+    <%_ } -%>
 <%_ }) -%>
 
  /**
@@ -124,6 +130,19 @@ public interface <%= className %>Plugin {
      * @param methodName
      */
     default void afterOnDelete(<%= pojoClassName %>Query query, String methodName) { }
+    <%_ } -%>
+
+    <%_ if (apiType == 'ADVANCE_SEARCH'
+    || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+    || apiType == 'ADVANCE_FINDALL'
+    || apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+    /**
+     * 查询数据之前的操作
+     *
+     * @param query
+     * @param methodName
+     */
+    default void beforeOnQuery(<%= pojoClassName %>Criteria query, String methodName) { }
     <%_ } -%>
 <%_ }) -%>
 }
