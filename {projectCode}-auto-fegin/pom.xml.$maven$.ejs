@@ -1,0 +1,61 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<project xmlns="http://maven.apache.org/POM/4.0.0" xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+         xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
+    <modelVersion>4.0.0</modelVersion>
+
+    <parent>
+        <groupId><%= MD.projectInfo.groupName %></groupId>
+        <artifactId><%= MD.projectInfo.moduleName %></artifactId>
+        <version>0.0.1-SNAPSHOT</version>
+        <relativePath>../pom.xml</relativePath>
+    </parent>
+
+    <artifactId><%= MD.projectInfo.moduleName %>-auto-fegin</artifactId>
+
+    <properties>
+        <java.version><%= MD.projectInfo.javaVersion %></java.version>
+        <maven.compiler.source><%= MD.projectInfo.javaVersion %></maven.compiler.source>
+        <maven.compiler.target><%= MD.projectInfo.javaVersion %></maven.compiler.target>
+        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
+        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+    </properties>
+
+    <dependencies>
+        <dependency>
+          <groupId><%= MD.projectInfo.groupName %></groupId>
+          <artifactId><%= MD.projectInfo.moduleName %>-auto-fegin</artifactId>
+          <version>${project.version}</version>
+        </dependency>
+        <%_ let conponentDependency = MD.projectInfo.components -%>
+        <%_ if(conponentDependency != null && conponentDependency.length > 0) { -%>
+            <%_ conponentDependency.forEach(dep => { -%>
+        <dependency>
+            <groupId><%= dep.groupId %></groupId>
+            <artifactId><%= dep.artifactId %></artifactId>
+                <%_ if(dep.version != null && dep.length > 0){ -%>
+            <version><%= dep.version %></version>
+                <%_ } -%>
+                <%_ if(dep.exclusions != null && dep.exclusions.length > 0) { -%>
+            <exclusions>
+                    <%_ dep.exclusions.forEach(exc => { -%>
+                <exclusion>
+                    <groupId><%= exc.groupId %></groupId>
+                    <artifactId><%= exc.artifactId %></artifactId>
+                </exclusion>
+                    <%_ }) -%>
+            </exclusions>
+                <%_ }-%>
+        </dependency>
+            <%_ }) -%>
+        <%_ } -%>
+    </dependencies>
+
+    <repositories>
+        <repository>
+            <id>nexus</id>
+            <name>nexus</name>
+            <url>https://nexus.flydiysz.cn:8887/repository/maven-public</url>
+        </repository>
+    </repositories>
+
+</project>
