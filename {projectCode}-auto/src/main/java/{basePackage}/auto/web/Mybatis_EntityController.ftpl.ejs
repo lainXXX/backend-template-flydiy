@@ -168,7 +168,7 @@ public class <%= className %>Controller implements <%= className %>Interface {
     }
 
     <%_ } else if (apiType == 'DELETE') { -%>
-    public ResponseInfo<Boolean> <%= methodName %>(@PathVariable <%- idType %> id) {
+    public ResponseInfo<Boolean> <%= methodName %>(@PathVariable("id") <%- idType %> id) {
         // 调用Service
         return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.delete<%= className %>ById(id));
     }
@@ -180,7 +180,7 @@ public class <%= className %>Controller implements <%= className %>Interface {
     }
 
     <%_ } else if (apiType == 'FINDONE') { -%>
-    public ResponseInfo<<%= pojoClassName %>VO> <%= methodName %>(@PathVariable <%- idType %> id) {
+    public ResponseInfo<<%= pojoClassName %>VO> <%= methodName %>(@PathVariable("id") <%- idType %> id) {
         // 调用Service
         <%= pojoClassName %>VO result = <%= classNameLower %>Service.<%= methodName %>(id);
         // 格式化出参

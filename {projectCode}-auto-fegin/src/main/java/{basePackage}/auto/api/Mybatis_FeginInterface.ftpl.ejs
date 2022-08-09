@@ -77,8 +77,7 @@ import java.util.*;
  * @version <%= baseDependence.displayName %>
  */
 @Api(tags = "<%= controllerDisplayName %>")
-@FeignClient(value = "${spring.application.name}")
-@RestController
+@FeignClient(value = "${feign.app.<%= projectInfo.moduleName %>:<%= projectInfo.moduleName %>}")
 public interface <%= className %>Interface {
 
 <%# 遍历接口定义，生成对应的控制器方法 %>
@@ -115,13 +114,13 @@ public interface <%= className %>Interface {
     ResponseInfo<Boolean> <%= methodName %>(@RequestBody List<<%= pojoClassName %>Form> forms);
 
     <%_ } else if (apiType == 'DELETE') { -%>
-    ResponseInfo<Boolean> <%= methodName %>(@PathVariable <%- idType %> id);
+    ResponseInfo<Boolean> <%= methodName %>(@PathVariable("id") <%- idType %> id);
 
     <%_ } else if (apiType == 'BATCH_DELETE') { -%>
     ResponseInfo<Boolean> <%= methodName %>(@RequestBody List<<%- idType %>> ids);
 
     <%_ } else if (apiType == 'FINDONE') { -%>
-    ResponseInfo<<%= pojoClassName %>VO> <%= methodName %>(@PathVariable <%- idType %> id);
+    ResponseInfo<<%= pojoClassName %>VO> <%= methodName %>(@PathVariable("id") <%- idType %> id);
     
     <%_ } else if (apiType == 'BATCH_FINDONE') { -%>
     ResponseInfo<List<<%= pojoClassName %>VO>> <%= methodName %>(@RequestBody List<<%- idType %>> ids);
