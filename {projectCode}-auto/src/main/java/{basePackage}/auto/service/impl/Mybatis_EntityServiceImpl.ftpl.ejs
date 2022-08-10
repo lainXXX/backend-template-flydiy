@@ -418,32 +418,6 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
     }
 
     <%_ } -%>
-    <%_ if (isDelete) { -%>
-    @Override
-    @Transactional
-    public boolean delete<%= className %>ById(<%- idType %> id) {
-        // 验证数据是否存在
-        <%_ if (api.logicEnable) { -%>
-        <%= className %>PO record = mapper.logicSelectById(id);
-        <%_ } else { -%>
-        <%= className %>PO record = mapper.selectById(id);
-        <%_ } -%>
-        if(record == null){
-            return false;
-        }
-        // 执行预留前置事件
-        <%= classNameLower %>Plugin.beforeOnDelete(record, "delete<%= className %>ById");
-        <%_ if (api.logicEnable) { -%>
-        mapper.logicDeleteById(id);
-        <%_ } else { -%>
-        mapper.deleteById(id);
-        <%_ } -%>
-        // 执行预留后置事件
-        <%= classNameLower %>Plugin.afterOnDelete(record, "delete<%= className %>ById");
-        return true;
-    }
-
-    <%_ } -%>
     <%_ if (apiType == 'ADVANCE_SEARCH') { -%>
     @Override
     public PageData<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Criteria query, PageQuery pageDTO) {
@@ -564,6 +538,32 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         <%_ } else { -%>
         return this.updateById(record);
         <%_ } -%>
+    }
+
+    <%_ } -%>
+    <%_ if (isDelete) { -%>
+    @Override
+    @Transactional
+    public boolean delete<%= className %>ById(<%- idType %> id) {
+        // 验证数据是否存在
+        <%_ if (api.logicEnable) { -%>
+        <%= className %>PO record = mapper.logicSelectById(id);
+        <%_ } else { -%>
+        <%= className %>PO record = mapper.selectById(id);
+        <%_ } -%>
+        if(record == null){
+            return false;
+        }
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.beforeOnDelete(record, "delete<%= className %>ById");
+        <%_ if (api.logicEnable) { -%>
+        mapper.logicDeleteById(id);
+        <%_ } else { -%>
+        mapper.deleteById(id);
+        <%_ } -%>
+        // 执行预留后置事件
+        <%= classNameLower %>Plugin.afterOnDelete(record, "delete<%= className %>ById");
+        return true;
     }
 
     <%_ } -%>
