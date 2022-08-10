@@ -33,9 +33,9 @@ export async function main(){
 }
 
 async function renderDO(obj :any){
-    fs.writeFile(projectCode+'-auto-api/src/main/java/'+basePackageReplace+'/auto/pojo/domain/' + util.capFirst(BASE.interfaceName)+ util.capFirst(obj.base.methodName) + 'DO.java',
+    fs.writeFile(projectCode+'-auto-fegin/src/main/java/'+basePackageReplace+'/auto/pojo/domain/' + util.capFirst(BASE.interfaceName)+ util.capFirst(obj.base.methodName) + 'DO.java',
     await ejs.render(
-        fs.getFtplEjs('/{projectCode}-auto-api/src/main/java/{basePackage}/auto/pojo/domain/SqlModelDO.ftpl.ejs'), {data: obj, BASE: BASE,baseDependence: baseDependence,util: util}));
+        fs.getFtplEjs('/{projectCode}-auto-fegin/src/main/java/{basePackage}/auto/pojo/domain/SqlModelDO.ftpl.ejs'), {data: obj, BASE: BASE,baseDependence: baseDependence,util: util}));
 }
 
 async function renderPlugin(obj :any){
