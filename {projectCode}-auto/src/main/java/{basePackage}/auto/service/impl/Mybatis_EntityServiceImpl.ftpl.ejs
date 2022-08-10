@@ -101,6 +101,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
     private static final String FLOW_STATE_START = "PAUTH";
     <%_ } -%>
 
+  <%_ let isDelete = false -%>
   <%_ api.apiDefinitions.forEach(apiDefinition => { -%>
     <%_ const base = apiDefinition.base -%>
     <%_ if (base.status == 'UNFINISH') { return true } -%>
@@ -109,6 +110,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
     <%_ const methodNameUpper = util.capFirst(base.methodName) -%>
     <%_ const pojoClassName = className + methodNameUpper -%>
     <%_ const apiType = base.apiType -%>
+    <%_ if (apiType == 'DELETE' || apiType == 'BATCH_DELETE' || apiType == 'DELETE_BY_PARAM') { -%>
+    <%_ isDelete = true -%>
+    <%_ } -%>
     <%_ const maxPageSize = base.maxPageSize -%>
     <%_ const maxRemoveSize = base.maxRemoveSize -%>
     <%_ if (apiType == 'CREATE' || apiType == 'BATCH_CREATE') { -%>
@@ -414,7 +418,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
     }
 
     <%_ } -%>
-    <%_ if (apiType == 'DELETE') { -%>
+    <%_ if (isDelete) { -%>
     @Override
     @Transactional
     public boolean delete<%= className %>ById(<%- idType %> id) {
