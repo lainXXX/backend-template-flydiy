@@ -15,6 +15,7 @@
 <%_ } -%>
 package <%= basePackage %>.auto.api;
 
+import cn.flydiy.cloud.base.constant.Constant;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.base.response.ResponseInfo;
@@ -63,6 +64,7 @@ import javax.servlet.http.HttpServletResponse;
   <%_ } -%>
 <%_ }) -%>
 import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.cloud.openfeign.SpringQueryMap;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiModelProperty;
 import io.swagger.annotations.ApiOperation;
@@ -78,7 +80,7 @@ import java.util.*;
  */
 @Api(tags = "<%= controllerDisplayName %>")
 @FeignClient(value = "${feign.app.<%= projectInfo.moduleName %>:<%= projectInfo.moduleName %>}")
-public interface <%= className %>Interface {
+public interface <%= className %>FeignClient {
 
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_ api.apiDefinitions.forEach(apiDefinition => { -%>
@@ -93,13 +95,13 @@ public interface <%= className %>Interface {
     <%_ const url = base.url -%>
     @ApiOperation("<%= methodDisplayName %>")
     <%_ if (httpType == 'POST') { -%>
-    @PostMapping("<%- url %>")
+    @PostMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
     <%_ } else if (httpType == 'GET') { -%>
-    @GetMapping("<%- url %>")
+    @GetMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
     <%_ } else if (httpType == 'DELETE') { -%>
-    @DeleteMapping("<%- url %>")
+    @DeleteMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
     <%_ } else if (httpType == 'PUT') { -%>
-    @PutMapping("<%- url %>")
+    @PutMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
     <%_ } -%>
     <%_ if (apiType == 'CREATE') { -%>
     ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody <%= pojoClassName %>Form form);
@@ -129,7 +131,7 @@ public interface <%= className %>Interface {
     void <%= methodName %>(@RequestBody <%= pojoClassName %>Query query, HttpServletRequest request, HttpServletResponse response);
 
     <%_ } else if (apiType == 'SEARCH') { -%>
-    ResponseInfo<PageData<<%= pojoClassName %>VO>> <%= methodName %>(PageQuery pageDTO, @RequestBody <%= pojoClassName %>Query query);
+    ResponseInfo<PageData<<%= pojoClassName %>VO>> <%= methodName %>(@SpringQueryMap PageQuery pageDTO, @RequestBody <%= pojoClassName %>Query query);
 
     <%_ } else if (apiType == 'COUNT_SEARCH') { -%>
     ResponseInfo<Long> <%= methodName %>(@RequestBody <%= pojoClassName %>Query query);
@@ -147,7 +149,7 @@ public interface <%= className %>Interface {
     ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody <%= pojoClassName %>Form form);
 
     <%_ } else if (apiType == 'ADVANCE_SEARCH') { -%>
-    ResponseInfo<PageData<<%= pojoClassName %>VO>> <%= methodName %>(PageQuery pageDTO, @RequestBody <%= pojoClassName %>Criteria query);
+    ResponseInfo<PageData<<%= pojoClassName %>VO>> <%= methodName %>(@SpringQueryMap PageQuery pageDTO, @RequestBody <%= pojoClassName %>Criteria query);
 
     <%_ } else if (apiType == 'ADVANCE_FINDONE_BY_PARAM') { -%>
     ResponseInfo<<%= pojoClassName %>VO> <%= methodName %>(@RequestBody <%= pojoClassName %>Criteria query);
