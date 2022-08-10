@@ -14,11 +14,11 @@ export async function main(){
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // Ejs模版文件基础路径Fegin包
-    const autoEjsApiBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
+    const autoEjsApiBasePath = '{projectCode}-auto-fegin/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
     const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
     // 代码源文件的基础路径Fegin包
-    const autoSourceApiBasePath = `${fs.getAlias("projectCode")}-auto-api/src/main/java/${fs.getAlias("basePackage")}/auto`;
+    const autoSourceApiBasePath = `${fs.getAlias("projectCode")}-auto-fegin/src/main/java/${fs.getAlias("basePackage")}/auto`;
 
     // entityController
     if(apis != null && apis.length > 0){
