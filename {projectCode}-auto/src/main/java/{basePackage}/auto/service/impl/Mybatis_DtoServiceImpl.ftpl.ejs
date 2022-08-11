@@ -493,7 +493,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                 Map<<%= refField.propertyType %>, <%- util.capFirst(child.slaveClassName) %>PO> <%- util.uncapFirst(outParam.propertyName) %>POMap = MasterRefUtil.<<%= refField.propertyType %>, <%- util.capFirst(child.slaveClassName) %>PO, <%- util.capFirst(masterClassName) %>PO>getObjectRefMap(masterRecords,<%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterPropertyName) %>, <%- util.uncapFirst(child.slaveClassName) %>Mapper, <%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
                     <%_ } -%>
                 <%_ }) -%>
-                for (DeptInfoPO record: masterRecords){
+                for (<%= masterClassName %>PO record: masterRecords){
                     <%_ let convertParamStr = "record" -%>
                     <%_ outParams.forEach(outParam => { -%>
                     <%_ if(outParam.propertyType != 'Object') { return true } -%>
@@ -635,7 +635,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             Map<<%= refField.propertyType %>, <%- util.capFirst(child.slaveClassName) %>PO> <%- util.uncapFirst(outParam.propertyName) %>POMap = MasterRefUtil.<<%= refField.propertyType %>, <%- util.capFirst(child.slaveClassName) %>PO, <%- util.capFirst(masterClassName) %>PO>getObjectRefMap(masterRecords,<%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterPropertyName) %>, <%- util.uncapFirst(child.slaveClassName) %>Mapper, <%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
                 <%_ } -%>
             <%_ }) -%>
-            for (DeptInfoPO record: masterRecords){
+            for (<%= masterClassName %>PO record: masterRecords){
                 <%_ let convertParamStr = "record" -%>
                 <%_ outParams.forEach(outParam => { -%>
                 <%_ if(outParam.propertyType != 'Object') { return true } -%>
