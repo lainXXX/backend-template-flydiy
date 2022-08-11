@@ -1,0 +1,44 @@
+package <%- MD.projectInfo.basePackage %>.auto.util;
+
+import cn.flydiy.cloud.data.mybatis.mapper.BaseMapper;
+import cn.hutool.core.collection.CollUtil;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+public class MasterRefUtil {
+
+    public static <F,T,M> Map<F, T> getObjectRefMap(List<M> masterRecords, SFunction<? super M,F> masterField, BaseMapper<T> refMapper, SFunction<T,F> refField, Boolean logicEnabled) {
+        List<F> refIds = masterRecords.stream().<F>map(masterField).distinct().collect(Collectors.toList());
+        List<T> list;
+        if(logicEnabled) {
+            list = refMapper.logicSelectList(Wrappers.<T>lambdaQuery().in(refField, refIds));
+        }else {
+            list = refMapper.selectList(Wrappers.<T>lambdaQuery().in(refField, refIds));
+        }
+        Map<F, T> map = new HashMap<>();
+        if(CollUtil.isNotEmpty(list)) {
+            map = list.stream().collect(Collectors.toMap(refField,t -> t));
+        }
+        return map;
+    }
+
+    public static <F,T> Map<F, List<T>> getListRefMap(List<F> masterIds, BaseMapper<T> refMapper, SFunction<T,F> refField, Boolean logicEnabled) {
+        Map<F, List<T>> map = new HashMap<>();
+        List<T> list;
+        if(logicEnabled){
+            list = refMapper.logicSelectList(Wrappers.<T>lambdaQuery().in(refField, masterIds));
+        }else {
+            list = refMapper.selectList(Wrappers.<T>lambdaQuery().in(refField, masterIds));
+        }
+        if(CollUtil.isNotEmpty(list)) {
+            map = list.stream().collect(Collectors.groupingBy(refField));
+        }
+        return map;
+    }
+
+}
