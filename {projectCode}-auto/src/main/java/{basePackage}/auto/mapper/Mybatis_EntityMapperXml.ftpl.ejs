@@ -35,20 +35,35 @@
     <%_ const apiType = apiDefinition.base.apiType -%>
     <%_ if (apiType == 'COUNT_SEARCH') { -%>
 
+    <%_ if (entityMetadata.table.logicEnable) { -%>
+    <%_ let capFirstMethodName = util.capFirst(methodName) -%>
+    <select id="logic<%= capFirstMethodName %>" resultType="java.lang.Long">
+    <%_ } else { -%>
     <select id="<%= methodName %>" resultType="java.lang.Long">
+    <%_ } -%>
         select count(1) 
         from <%= tableName %> m
         where 1=1
+        <%_ if (entityMetadata.table.logicEnable) { -%>
+        AND m.<%= entityMetadata.table.logicField.columnName %> = '<%= entityMetadata.table.logicField.logicValue %>'
+        <%_ } -%>
         <%_ if (apiDefinition.inputParams != null && apiDefinition.inputParams.length >0 ) { -%>
         <%- include(selectParamsPath, {className: className, apiDefinition: apiDefinition, databaseType: databaseType, fn: fn}); -%>
         <%_ } -%>
     </select>
     <%_ } else if (apiType == 'SEARCH' || apiType == 'FINDONE_BY_PARAM' || apiType == 'DELETE_BY_PARAM' || apiType == 'FINDALL' || apiType == 'EXPORT') { -%>
-
+    <%_ if (entityMetadata.table.logicEnable) { -%>
+    <%_ let capFirstMethodName = util.capFirst(methodName) -%>
+    <select id="logic<%= capFirstMethodName %>" resultType="<%= basePackage %>.auto.pojo.po.<%= className %>PO">
+    <%_ } else { -%>
     <select id="<%= methodName %>" resultType="<%= basePackage %>.auto.pojo.po.<%= className %>PO">
+    <%_ } -%>
         select <include refid="Base_Column_List" />
         from <%= tableName %> m
         where 1=1
+        <%_ if (entityMetadata.table.logicEnable) { -%>
+        AND m.<%= entityMetadata.table.logicField.columnName %> = '<%= entityMetadata.table.logicField.logicValue %>'
+        <%_ } -%>
         <%_ if (apiDefinition.inputParams != null && apiDefinition.inputParams.length >0 ) { -%>
         <%- include(selectParamsPath, {className: className, apiDefinition: apiDefinition, databaseType: databaseType, fn: fn}); -%>
         <%_ } -%>
@@ -73,12 +88,6 @@
     <%_ }) -%>
 <%_ }) -%>
 
-    <update id="logicDeleteById">
-        update <%= entityMetadata.table.tableName %>
-        set ${logicFieldName} = #{logicFieldValue}
-        where id = #{id}
-    </update>
-
     <update id="updateByPrimaryKeySelective">
         update <%= entityMetadata.table.tableName %>
         <set >
@@ -99,6 +108,9 @@
         select <include refid="Base_Column_List" />
         from <%= entityMetadata.table.tableName %>
         where <%- field.columnName %> = #{<%- field.propertyName %>}
+        <%_ if (entityMetadata.table.logicEnable) { -%>
+        and <%= entityMetadata.table.logicField.columnName %> = '<%= entityMetadata.table.logicField.logicValue %>'
+        <%_ } -%>
     </select>
      <%_ }) -%>
     <%# 生成作为从表根据主表ID查询/删除数据 -%>
@@ -117,19 +129,26 @@
         select <include refid="Base_Column_List" />
         from <%= slaveTable.table.tableName %>
         where <%= columnName %> = #{<%- detail.slavePropertyName %>}
+        <%_ if (slaveTable.table.logicEnable) { -%>
+        and <%= slaveTable.table.logicField.columnName %> = '<%= slaveTable.table.logicField.logicValue %>'
+        <%_ } -%>
     </select>
 
+    <%_ if (slaveTable.table.logicEnable) { -%>
+    <update id="logicDeleteBy<%= util.capFirst(detail.slavePropertyName) %>">
+        update <%= slaveTable.table.tableName %>
+        set <%= slaveTable.table.logicField.columnName %> = '<%= slaveTable.table.logicField.logicDelval %>'
+        where <%= columnName %> = #{<%- detail.slavePropertyName %>}
+    </update>
+    <%_ } else { -%>
     <delete id="deleteBy<%= util.capFirst(detail.slavePropertyName) %>">
         delete
         from <%= slaveTable.table.tableName %>
         where <%= columnName %> = #{<%- detail.slavePropertyName %>}
     </delete>
+    <%_ } -%>
 
-    <update id="logicDeleteBy<%= util.capFirst(detail.slavePropertyName) %>">
-        update <%= slaveTable.table.tableName %>
-        set ${logicFieldName} = #{logicFieldValue}
-        where <%= columnName %> = #{<%- detail.slavePropertyName %>}
-    </update>
+
     <%_ flag = detail.clazzName -%>
         <%_ }) -%>
     <%_ }) -%>

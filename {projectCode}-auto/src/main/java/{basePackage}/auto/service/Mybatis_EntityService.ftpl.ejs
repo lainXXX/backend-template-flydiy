@@ -43,8 +43,18 @@ import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
   || apiType == 'BATCH_FINDONE' 
   || apiType == 'SEARCH' 
   || apiType == 'FINDONE_BY_PARAM' 
-  || apiType == 'FINDALL' ){ -%>
+  || apiType == 'FINDALL'
+  || apiType == 'ADVANCE_SEARCH'
+  || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+  || apiType == 'ADVANCE_FINDALL'
+  || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
 import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
+    <%_ } -%>
+  <%_ if(apiType == 'ADVANCE_SEARCH'
+  || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+  || apiType == 'ADVANCE_FINDALL'
+  || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
+import <%= basePackage %>.auto.pojo.criteria.<%= pojoClassName %>Criteria;
     <%_ } -%>
 <%_ }) -%>
 <%_ if (api.moduleType == 'ENTITY') { -%>
@@ -81,7 +91,6 @@ public interface <%= className %>Service extends CrudService<<%= util.capFirst(t
 public interface <%= className %>Service {
 <%_ } -%>
 <%_ let isDelete = false -%>
-<%_ let isLogicDelete = false -%>
 <%_ api.apiDefinitions.forEach(apiDefinition => { -%>
     <%_ const base = apiDefinition.base -%>
     <%_ if (base.status == 'UNFINISH') { return true }-%>
@@ -92,9 +101,6 @@ public interface <%= className %>Service {
     <%_ const apiType = base.apiType -%>
     <%_ if (apiType == 'DELETE' || apiType == 'BATCH_DELETE' || apiType == 'DELETE_BY_PARAM') { -%>
     <%_ isDelete = true -%>
-    <%_ } -%>
-    <%_ if (apiType == 'DELETE_LOGIC' || apiType == 'BATCH_DELETE_LOGIC') { -%>
-    <%_ isLogicDelete = true -%>
     <%_ } -%>
 
     <%_ if (apiType == 'CREATE' || apiType == 'BATCH_CREATE') { -%>
@@ -138,16 +144,6 @@ public interface <%= className %>Service {
 
     <%_ } -%>
     <%_ if (apiType == 'BATCH_DELETE') { -%>
-    /**
-     * <%= methodDisplayName %>
-     *
-     * @param ids
-     * @return 是否成功
-     */
-    boolean <%= methodName %>(List<<%- idType %>> ids);
-
-    <%_ } -%>
-    <%_ if (apiType == 'BATCH_DELETE_LOGIC') { -%>
     /**
      * <%= methodDisplayName %>
      *
@@ -228,6 +224,47 @@ public interface <%= className %>Service {
     List<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Query query);
 
     <%_ } -%>
+    <%_ if (apiType == 'ADVANCE_SEARCH') { -%>
+    /**
+     * <%= methodDisplayName %>
+     *
+     * @param query
+     * @param pageDTO
+     * @return 数据实体集合
+     */
+    PageData<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Criteria query, PageQuery pageDTO);
+
+    <%_ } -%>
+    <%_ if (apiType == 'ADVANCE_FINDONE_BY_PARAM') { -%>
+    /**
+     * <%= methodDisplayName %>
+     *
+     * @param query
+     * @return 数据实体
+     */
+    <%= pojoClassName %>VO <%= methodName %>(<%= pojoClassName %>Criteria query);
+
+    <%_ } -%>
+    <%_ if (apiType == 'ADVANCE_FINDALL') { -%>
+    /**
+     * <%= methodDisplayName %>
+     *
+     * @param query
+     * @return 数据实体集合
+     */
+    List<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Criteria query);
+
+    <%_ } -%>
+    <%_ if (apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+    /**
+     * <%= methodDisplayName %>
+     *
+     * @param query
+     * @return 数量
+     */
+    Long <%= methodName %>(<%= pojoClassName %>Criteria query);
+
+    <%_ } -%>
     <%_ if (apiType == 'START_WORK_FLOW') { -%>
     /**
      * <%= methodDisplayName %>
@@ -251,22 +288,12 @@ public interface <%= className %>Service {
     <%_ } -%>
     <%_ if (isDelete) { -%>
     /**
-     * 根据ID物理删除数据
+     * 根据ID删除数据
      *
      * @param id
      * @return 是否成功
      */
     boolean delete<%= className %>ById(<%- idType %> id);
-
-    <%_ } -%>
-    <%_ if (isLogicDelete) { -%>
-    /**
-     * 根据ID逻辑删除数据
-     *
-     * @param id
-     * @return 是否成功
-     */
-    boolean logicDelete<%= className %>ById(<%- idType %> id);
 
     <%_ } -%>
 

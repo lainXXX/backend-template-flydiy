@@ -67,7 +67,12 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
      * @param page
      * @return 数据实体集合
      */
+    <%_ if (entityMetadata.table.logicEnable) { -%>
+    <%_ let capFirstMethodName = util.capFirst(methodName) -%>
+    IPage<<%= className %>PO> logic<%= capFirstMethodName %>(@Param("query")<%= pojoClassName %>Query query, IPage<<%= className %>PO> page);
+    <%_ } else { -%>
     IPage<<%= className %>PO> <%= methodName %>(@Param("query")<%= pojoClassName %>Query query, IPage<<%= className %>PO> page);
+    <%_ } -%>
     <%_ } else if (apiType == 'COUNT_SEARCH') { -%>
 <%_ -%>
 
@@ -77,7 +82,12 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
      * @param query
      * @return 记录数
      */
+    <%_ if (entityMetadata.table.logicEnable) { -%>
+    <%_ let capFirstMethodName = util.capFirst(methodName) -%>
+    Long logic<%= capFirstMethodName %>(@Param("query")<%= pojoClassName %>Query query);
+    <%_ } else { -%>
     Long <%= methodName %>(@Param("query")<%= pojoClassName %>Query query);
+    <%_ } -%>
     <%_ } else if (apiType == 'FINDONE_BY_PARAM' 
     || apiType == 'FINDALL' 
     || apiType == 'EXPORT'
@@ -90,20 +100,15 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
      * @param query
      * @return 数据实体集合
      */
+    <%_ if (entityMetadata.table.logicEnable) { -%>
+    <%_ let capFirstMethodName = util.capFirst(methodName) -%>
+    List<<%= className %>PO> logic<%= capFirstMethodName %>(@Param("query")<%= pojoClassName %>Query query);
+    <%_ } else { -%>
     List<<%= className %>PO> <%= methodName %>(@Param("query")<%= pojoClassName %>Query query);
+    <%_ } -%>
         <%_ } -%>
     <%_ }) -%>
 <%_ }) -%>
-
-    /**
-     * 逻辑删除数据
-     *
-     * @param id
-     * @param logicFieldName
-     * @param logicFieldValue
-     * @return 删除记录数
-     */
-    int logicDeleteById(Long id, String logicFieldName, String logicFieldValue);
 
     /**
      * 更新数据
@@ -146,17 +151,12 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
      * @param <%= detail.slavePropertyName %>
      * @return 数据实体集合
      */
+    <%_ const slaveTableInfo = fn.getTable(detail.slaveClassName) -%>
+    <%_ if (slaveTableInfo.table.logicEnable) { -%>
+    int logicDeleteBy<%= util.capFirst(detail.slavePropertyName) %>(<%= slaveField.propertyType %> <%= detail.slavePropertyName %>);
+    <%_ } else { -%>
     int deleteBy<%= util.capFirst(detail.slavePropertyName) %>(<%= slaveField.propertyType %> <%= detail.slavePropertyName %>);
-
-    /**
-     * 根据<%= detail.slavePropertyName %>逻辑删除数据
-     *
-     * @param <%= detail.slavePropertyName %>
-     * @param logicFieldName
-     * @param logicFieldValue
-     * @return 数据实体集合
-     */
-    int logicDeleteBy<%= util.capFirst(detail.slavePropertyName) %>(<%= slaveField.propertyType %> <%= detail.slavePropertyName %>, String logicFieldName, String logicFieldValue);
+    <%_ } -%>
     <%_ flag = detail.slaveClassName -%>
     <%_ }) -%>
 <%_ }) -%>

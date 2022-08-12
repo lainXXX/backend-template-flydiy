@@ -15,6 +15,7 @@
 <%_ } -%>
 package <%= basePackage %>.auto.web;
 
+import cn.flydiy.cloud.base.constant.Constant;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.base.response.ResponseInfo;
@@ -44,9 +45,19 @@ import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
   || apiType == 'FINDONE' 
   || apiType == 'BATCH_FINDONE' 
   || apiType == 'FINDONE_BY_PARAM' 
-  || apiType == 'FINDALL'){ -%>
+  || apiType == 'FINDALL'
+  || apiType == 'ADVANCE_SEARCH'
+  || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+  || apiType == 'ADVANCE_FINDALL'
+  || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
 import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
   <%_ } -%>
+  <%_ if(apiType == 'ADVANCE_SEARCH'
+  || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+  || apiType == 'ADVANCE_FINDALL'
+  || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
+import <%= basePackage %>.auto.pojo.criteria.<%= pojoClassName %>Criteria;
+    <%_ } -%>
   <%_ if(apiType == 'EXPORT'){ -%>
 import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
 import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
@@ -59,6 +70,9 @@ import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiModelProperty;
 import io.swagger.annotations.ApiOperation;
 import org.springframework.web.bind.annotation.*;
+import cn.flydiy.cloud.log.annotation.WebLog;
+import cn.flydiy.cloud.log.enums.Body;
+import cn.flydiy.cloud.log.enums.Level;
 
 import javax.annotation.Resource;
 import java.lang.reflect.Field;
@@ -92,15 +106,18 @@ public class <%= className %>Controller {
     @Resource
     private ExcelTemplate excelTemplate;
     <%_ } -%>
+    <%_ if(base.enableLog){ -%>
+    @WebLog(value = "<%= base.logDescription %>", level = Level.<%= base.logLevel %>, body = Body.JSON, inPrint = <%= base.recordInput %>, outPrint = <%= base.recordOutput %>)
+    <%_ } -%>
     @ApiOperation("<%= methodDisplayName %>")
     <%_ if (httpType == 'POST') { -%>
-    @PostMapping("<%- url %>")
+    @PostMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
     <%_ } else if (httpType == 'GET') { -%>
-    @GetMapping("<%- url %>")
+    @GetMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
     <%_ } else if (httpType == 'DELETE') { -%>
-    @DeleteMapping("<%- url %>")
+    @DeleteMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
     <%_ } else if (httpType == 'PUT') { -%>
-    @PutMapping("<%- url %>")
+    @PutMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
     <%_ } -%>
     <%_ if (apiType == 'CREATE') { -%>
     public ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody <%= pojoClassName %>Form form) {
@@ -151,7 +168,7 @@ public class <%= className %>Controller {
     }
 
     <%_ } else if (apiType == 'DELETE') { -%>
-    public ResponseInfo<Boolean> <%= methodName %>(@PathVariable <%- idType %> id) {
+    public ResponseInfo<Boolean> <%= methodName %>(@PathVariable("id") <%- idType %> id) {
         // 调用Service
         return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.delete<%= className %>ById(id));
     }
@@ -163,7 +180,7 @@ public class <%= className %>Controller {
     }
 
     <%_ } else if (apiType == 'FINDONE') { -%>
-    public ResponseInfo<<%= pojoClassName %>VO> <%= methodName %>(@PathVariable <%- idType %> id) {
+    public ResponseInfo<<%= pojoClassName %>VO> <%= methodName %>(@PathVariable("id") <%- idType %> id) {
         // 调用Service
         <%= pojoClassName %>VO result = <%= classNameLower %>Service.<%= methodName %>(id);
         // 格式化出参
@@ -254,18 +271,6 @@ public class <%= className %>Controller {
         return ResponseInfo.<List<<%= pojoClassName %>VO>>success().data(results);
     }
 
-    <%_ } else if (apiType == 'DELETE_LOGIC') { -%>
-    public ResponseInfo<Boolean> <%= methodName %>(@PathVariable <%- idType %> id) {
-        // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.logicDelete<%= className %>ById(id));
-    }
-
-    <%_ } else if (apiType == 'BATCH_DELETE_LOGIC') { -%>
-    public ResponseInfo<Boolean> <%= methodName %>(@RequestBody List<<%- idType %>> ids) {
-        // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.<%= methodName %>(ids));
-    }
-
     <%_ } else if (apiType == 'START_WORK_FLOW') { -%>
     public ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody <%= pojoClassName %>Form form) {
         // 验证入参
@@ -276,6 +281,55 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(form);
         // 调用Service
         return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
+    }
+
+    <%_ } else if (apiType == 'ADVANCE_SEARCH') { -%>
+    public ResponseInfo<PageData<<%= pojoClassName %>VO>> <%= methodName %>(PageQuery pageDTO, @RequestBody <%= pojoClassName %>Criteria query) {
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+        // 调用Service
+        PageData<<%= pojoClassName %>VO> pageResult = <%= classNameLower %>Service.<%= methodName %>(query, pageDTO);
+        // 格式化出参
+        pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
+        return ResponseInfo.<PageData<<%= pojoClassName %>VO>>success().data(pageResult);
+    }
+
+    <%_ } else if (apiType == 'ADVANCE_FINDONE_BY_PARAM') { -%>
+    public ResponseInfo<<%= pojoClassName %>VO> <%= methodName %>(@RequestBody <%= pojoClassName %>Criteria query) {
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+        // 调用Service
+        <%= pojoClassName %>VO result = <%= classNameLower %>Service.<%= methodName %>(query);
+        // 格式化出参
+        ParameterSupport.formatParameter(result);
+        return ResponseInfo.<<%= pojoClassName %>VO>success().data(result);
+    }
+
+    <%_ } else if (apiType == 'ADVANCE_FINDALL') { -%>
+    public ResponseInfo<List<<%= pojoClassName %>VO>> <%= methodName %>(@RequestBody <%= pojoClassName %>Criteria query) {
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+        // 调用Service
+        List<<%= pojoClassName %>VO> results = <%= classNameLower %>Service.<%= methodName %>(query);
+        // 格式化出参
+        results.stream().forEach(data -> ParameterSupport.formatParameter(data));
+        return ResponseInfo.<List<<%= pojoClassName %>VO>>success().data(results);
+    }
+
+    <%_ } else if (apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+    public ResponseInfo<Long> <%= methodName %>(@RequestBody <%= pojoClassName %>Criteria query) {
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+        // 调用Service
+        return ResponseInfo.<Long>success().data(<%= classNameLower %>Service.<%= methodName %>(query));
     }
     
     <%_ } -%>
