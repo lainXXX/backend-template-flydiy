@@ -10,17 +10,21 @@ package <%= basePackage %>.auto.service.impl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
+import cn.hutool.core.collection.ListUtil;
+import cn.hutool.core.collection.CollUtil;
 import com.google.common.collect.Lists;
 import javax.annotation.Resource;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import com.baomidou.mybatisplus.annotation.TableName;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import cn.flydiy.cloud.data.mybatis.pojo.domain.LogicDeleteEntity;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
 import cn.flydiy.cloud.base.exception.plugin.ValidatorException;
 import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
+import <%= basePackage %>.auto.util.MasterRefUtil;
 import <%= basePackage %>.auto.service.<%- util.capFirst(className) %>Service;
 import <%= basePackage %>.auto.plugin.*;
 import <%= basePackage %>.auto.convert.*;
@@ -471,31 +475,45 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         } else {
             pageResultVO.setTotal(pageResult.getTotal());
             List<<%= pojoName %>VO> results = new ArrayList();
-            records.forEach(record -> {
-                <%_ let convertParamStr = "record" -%>
+            List<List<<%= masterClassName %>PO>> masterSplitList = ListUtil.split(records, 200);
+            masterSplitList.forEach(masterRecords -> {
+                <%_ let hasGenerateMasterIds = false -%>
                 <%_ outParams.forEach(outParam => { -%>
-                <%_ if(outParam.propertyType != 'Object') { return true } -%>
-                <%_ let child = fn.getChild(outParam.propertyName) -%>
-                <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
-                <%_ if(child.relationType == 'LIST_REF') { -%>
-                List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%- util.uncapFirst(child.slaveClassName) %>Mapper.get<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(record.get<%= util.capFirst(child.masterPropertyName) %>());
-                <%_ if(outParam.array) { -%>
-                    <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs" -%>
-                <%_ } else { -%>
-                    <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs.size() > 0 ? " + outParam.propertyName + "POs.get(0) : null" -%>
-                <%_ } -%>
-                <%_ } else { -%>
-                    <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%- util.uncapFirst(child.slaveClassName) %>Mapper.logicSelectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
-                    <%_ } else { -%>
-                <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%- util.uncapFirst(child.slaveClassName) %>Mapper.selectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
+                    <%_ if(outParam.propertyType != 'Object') { return true } -%>
+                    <%_ let child = fn.getChild(outParam.propertyName) -%>
+                    <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
+                    <%_ const refField = fn.getField(child.slaveClassName,child.slavePropertyName) -%>
+                    <%_ if(child.relationType == 'LIST_REF') { -%>
+                        <%_ if(hasGenerateMasterIds == false) { -%>
+                List<<%- idType %>> masterIds = masterRecords.stream().map(<%= masterClassName %>PO::getId).collect(Collectors.toList());
+                        <%_ hasGenerateMasterIds = true -%>
                     <%_ } -%>
-                    <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "PO" -%>
-                <%_ } -%>
-            <%_ }) -%>
-                <%= pojoName %>VO result = <%= className %>Convert.to<%= util.capFirst(methodName) %>Vo(<%- convertParamStr %>);
-                results.add(result);
-                <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>");
+                Map<<%= refField.propertyType %>, List<<%- util.capFirst(child.slaveClassName) %>PO>> <%- util.uncapFirst(outParam.propertyName) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(child.slaveClassName) %>PO>getListRefMap(masterIds,<%- util.uncapFirst(child.slaveClassName) %>Mapper,<%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+                    <%_ } else { -%>
+                Map<<%= refField.propertyType %>, <%- util.capFirst(child.slaveClassName) %>PO> <%- util.uncapFirst(outParam.propertyName) %>POMap = MasterRefUtil.<<%= refField.propertyType %>, <%- util.capFirst(child.slaveClassName) %>PO, <%- util.capFirst(masterClassName) %>PO>getObjectRefMap(masterRecords,<%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterPropertyName) %>, <%- util.uncapFirst(child.slaveClassName) %>Mapper, <%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+                    <%_ } -%>
+                <%_ }) -%>
+                for (<%= masterClassName %>PO record: masterRecords){
+                    <%_ let convertParamStr = "record" -%>
+                    <%_ outParams.forEach(outParam => { -%>
+                    <%_ if(outParam.propertyType != 'Object') { return true } -%>
+                    <%_ let child = fn.getChild(outParam.propertyName) -%>
+                    <%_ if(child.relationType == 'LIST_REF') { -%>
+                    List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%= outParam.propertyName %>POsMap.get(record.get<%- util.capFirst(child.masterPropertyName) %>());
+                    <%_ if(outParam.array) { -%>
+                        <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs" -%>
+                    <%_ } else { -%>
+                        <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs.size() > 0 ? " + outParam.propertyName + "POs.get(0) : null" -%>
+                    <%_ } -%>
+                    <%_ } else { -%>
+                    <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%= outParam.propertyName %>POMap.get(record.get<%- util.capFirst(child.masterPropertyName) %>());
+                        <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "PO" -%>
+                    <%_ } -%>
+                    <%_ }) -%>
+                    <%= pojoName %>VO result = <%= className %>Convert.to<%= util.capFirst(methodName) %>Vo(<%- convertParamStr %>);
+                    results.add(result);
+                    <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>");
+                }
             });
             pageResultVO.setRows(results);
         }
@@ -599,30 +617,45 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         <%_ } else { -%>
         List<<%= masterClassName %>PO> records = mapper.<%= util.uncapFirst(pojoName) %>(query);
         <%_ } -%>
-        records.forEach(record -> {
-            <%_ let convertParamStr = "record" -%>
+        List<List<<%= masterClassName %>PO>> masterSplitList = ListUtil.split(records, 200);
+        masterSplitList.forEach(masterRecords -> {
+            <%_ let hasGenerateMasterIds = false -%>
             <%_ outParams.forEach(outParam => { -%>
                 <%_ if(outParam.propertyType != 'Object') { return true } -%>
                 <%_ let child = fn.getChild(outParam.propertyName) -%>
                 <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
+                <%_ const refField = fn.getField(child.slaveClassName,child.slavePropertyName) -%>
                 <%_ if(child.relationType == 'LIST_REF') { -%>
-            List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%- util.uncapFirst(child.slaveClassName) %>Mapper.get<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(record.get<%= util.capFirst(child.masterPropertyName) %>());
-                    <%_ if(outParam.array) { -%>
-                        <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs" -%>
-                    <%_ } else { -%>
-                        <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs.size() > 0 ? " + outParam.propertyName + "POs.get(0) : null" -%>
+                    <%_ if(hasGenerateMasterIds == false) { -%>
+            List<<%- idType %>> masterIds = masterRecords.stream().map(<%= masterClassName %>PO::getId).collect(Collectors.toList());
+                        <%_ hasGenerateMasterIds = true -%>
                     <%_ } -%>
-                    <%_ } else { -%>
-                        <%_ if (slaveTableInfo.table.logicEnable) { -%>
-            <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%- util.uncapFirst(child.slaveClassName) %>Mapper.logicSelectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
-                        <%_ } else { -%>
-            <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%- util.uncapFirst(child.slaveClassName) %>Mapper.selectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
-                        <%_ } -%>
-                        <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "PO" -%>
-                    <%_ } -%>
+            Map<<%= refField.propertyType %>, List<<%- util.capFirst(child.slaveClassName) %>PO>> <%- util.uncapFirst(outParam.propertyName) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(child.slaveClassName) %>PO>getListRefMap(masterIds,<%- util.uncapFirst(child.slaveClassName) %>Mapper,<%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+                <%_ } else { -%>
+            Map<<%= refField.propertyType %>, <%- util.capFirst(child.slaveClassName) %>PO> <%- util.uncapFirst(outParam.propertyName) %>POMap = MasterRefUtil.<<%= refField.propertyType %>, <%- util.capFirst(child.slaveClassName) %>PO, <%- util.capFirst(masterClassName) %>PO>getObjectRefMap(masterRecords,<%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterPropertyName) %>, <%- util.uncapFirst(child.slaveClassName) %>Mapper, <%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+                <%_ } -%>
             <%_ }) -%>
-            <%= pojoName %>VO result = <%= className %>Convert.to<%= util.capFirst(methodName) %>Vo(<%- convertParamStr %>);
-            results.add(result);
+            for (<%= masterClassName %>PO record: masterRecords){
+                <%_ let convertParamStr = "record" -%>
+                <%_ outParams.forEach(outParam => { -%>
+                <%_ if(outParam.propertyType != 'Object') { return true } -%>
+                <%_ let child = fn.getChild(outParam.propertyName) -%>
+                <%_ if(child.relationType == 'LIST_REF') { -%>
+                List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%= outParam.propertyName %>POsMap.get(record.get<%- util.capFirst(child.masterPropertyName) %>());
+                <%_ if(outParam.array) { -%>
+                    <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs" -%>
+                <%_ } else { -%>
+                    <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs.size() > 0 ? " + outParam.propertyName + "POs.get(0) : null" -%>
+                <%_ } -%>
+                <%_ } else { -%>
+                <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%= outParam.propertyName %>POMap.get(record.get<%- util.capFirst(child.masterPropertyName) %>());
+                    <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "PO" -%>
+                <%_ } -%>
+                <%_ }) -%>
+                <%= pojoName %>VO result = <%= className %>Convert.to<%= util.capFirst(methodName) %>Vo(<%- convertParamStr %>);
+                results.add(result);
+                <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>");
+            }
         });
         return results;
     }
