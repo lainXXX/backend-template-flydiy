@@ -118,11 +118,13 @@ export async function preHandle(): Promise<void> {
   });
 
   // 根据子表的Java属性名获取主从表子表信息
-  fs.addFn('getChild', function (relationName) {
+  fs.addFn('getChild', function (className, relationName) {
     for (const tableRelation of MD.tableRelations) {
-      for (const child of tableRelation.children) {
-        if (child.relationName == relationName) {
-          return child;
+      if(tableRelation.base.className == className) {
+        for (const child of tableRelation.children) {
+          if (child.relationName == relationName) {
+            return child;
+          }
         }
       }
     }
