@@ -25,9 +25,12 @@ mvn_build:
       mkdir -p  $local_repo
       ls -al $local_repo |wc -l
 
+      # 输出一下settings文件的具体内容
+      cat /usr/share/maven/ref/settings.xml
+
       echo "start do maven build"
 
-      mvn -s /usr/share/maven/ref/settings.xml -Dmaven.repo.local=$local_repo -q -U --batch-mode   clean compile -Dmaven.test.skip=true package
+      mvn -s /usr/share/maven/ref/settings.xml -Dmaven.repo.local=$local_repo -q -U --batch-mode clean compile -Dmaven.test.skip=true package deploy
 
       echo "end do maven build"
 
