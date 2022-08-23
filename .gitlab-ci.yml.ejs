@@ -9,28 +9,34 @@ mvn_build:
   stage: Build
   image: $CI_REGISTRY/flydiy-base/flydiy-maven-3.6.0-jdk-8-alpine:1.2
   script:
+    - export MIRROR_URL=$MIRROR_URL
+    - export server_id=$mavenServerId
+    - export server_username=$mavenServerUsername
+    - export server_password=$mavenServerPassword
     - |
+      echo $MAVEN_USER_HOME
+
+      mkdir -p $MAVEN_USER_HOME
+
+      ls -al $MAVEN_USER_HOME | wc -l
+
       echo `date +%Y%m%d_%H%M%S` > EXECUTE_TIME.txt
 
-      ls -al ./
-
-      #local_repo=/mavenrepo
-      local_repo=$PWD/.mavenrepo
-
-      echo $local_repo
-
-      ## settings文件配置
+      # 替换settings文件变量
       envsubst '${MIRROR_URL}' < /settings.xml.tmpl > /usr/share/maven/ref/settings.xml
 
-      mkdir -p  $local_repo
-      ls -al $local_repo |wc -l
+      ls -al /usr/share/maven/ref
 
       # 输出一下settings文件的具体内容
       cat /usr/share/maven/ref/settings.xml
 
       echo "start do maven build"
 
-      mvn -s /usr/share/maven/ref/settings.xml -Dmaven.repo.local=$local_repo -q -U --batch-mode clean compile -Dmaven.test.skip=true package deploy
+      # 快照仓库ID和地址
+      snapshotsMavenRepositoryId=$mavenServerId
+      snapshotsMavenUrl=$mavenSnapshotsUrl
+
+      mvn -s /usr/share/maven/ref/settings.xml -Dmaven.repo.local=$MAVEN_USER_HOME clean package deploy --batch-mode -q -U -Dmaven.test.skip=true -Pjar -e -DaltDeploymentRepository=${snapshotsMavenRepositoryId}::default::${snapshotsMavenUrl}
 
       echo "end do maven build"
 
