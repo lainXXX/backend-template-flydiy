@@ -12,19 +12,19 @@ spring.redis.password=
 # \u6570\u636E\u6E90
 <%_ if (MD.projectInfo.databaseType == 'MYSQL') { -%>
 spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
-spring.datasource.url=jdbc:mysql://127.0.0.1:3306/testdb?useSSL=false&characterEncoding=UTF-8&&serverTimezone=GMT%2b8&nullCatalogMeansCurrent=true
-spring.datasource.username=root
-spring.datasource.password=123456
+spring.datasource.url=jdbc:mysql://<%- MD.templateConfig.localMysqlDbHost %>:<%- MD.templateConfig.localMysqlDbPort %>/<%- MD.projectInfo.moduleName %>?useSSL=false&characterEncoding=UTF-8&&serverTimezone=GMT%2b8&nullCatalogMeansCurrent=true
+spring.datasource.username=<%- MD.projectInfo.moduleName %>
+spring.datasource.password=<%- MD.projectInfo.moduleName %>
 <%_ } else if (MD.projectInfo.databaseType == 'ORACLE') { -%>
 spring.datasource.driver-class-name=oracle.jdbc.driver.OracleDriver
-spring.datasource.url=jdbc:oracle:thin:@127.0.0.1:1521:testdb
-spring.datasource.username=root
-spring.datasource.password=123456
+spring.datasource.url=jdbc:oracle:thin:@<%- MD.templateConfig.localOracleDbHost %>:<%- MD.templateConfig.localOracleDbPort %>:<%- MD.projectInfo.moduleName %>
+spring.datasource.username=<%- MD.projectInfo.moduleName %>
+spring.datasource.password=<%- MD.projectInfo.moduleName %>
 <%_ } else if (MD.projectInfo.databaseType == 'SQLSERVER') { -%>
 spring.datasource.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver
-spring.datasource.url=jdbc:sqlserver://127.0.0.1:1433;DatabaseName=testdb
-spring.datasource.username=sa
-spring.datasource.password=123456
+spring.datasource.url=jdbc:sqlserver://<%- MD.templateConfig.localSqlserverDbHost %>:<%- MD.templateConfig.localSqlserverDbPort %>;DatabaseName=<%- MD.projectInfo.moduleName %>
+spring.datasource.username=<%- MD.projectInfo.moduleName %>
+spring.datasource.password=<%- MD.projectInfo.moduleName %>
 <%_ } -%>
 spring.datasource.type=com.alibaba.druid.pool.DruidDataSource
 spring.datasource.druid.max-active=20
