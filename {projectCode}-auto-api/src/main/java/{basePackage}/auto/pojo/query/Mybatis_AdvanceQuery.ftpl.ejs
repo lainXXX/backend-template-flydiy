@@ -28,7 +28,13 @@ public class <%- util.capFirst(className) %>Criteria extends BaseCriteria {
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
-    <%_let table = fn.getTable(apiDefinition.base.className); -%>
+    <%_let table; -%>
+    <%_ if (moduleType == 'DTO') { -%>
+        <%_ let relation = fn.getTableRelation(apiDefinition.base.className); -%>
+        <%_ table = fn.getTable(relation.base.masterClassName); -%>
+    <%_ } else { -%>
+        <%_ table = fn.getTable(apiDefinition.base.className); -%>
+    <%_ } -%>
     <%_ if (table != null) { -%>
         <%_ table.fields.forEach(item => { -%>
     private <%= util.capFirst(item.propertyType) %>Filter <%= util.uncapFirst(item.propertyName) %>;
