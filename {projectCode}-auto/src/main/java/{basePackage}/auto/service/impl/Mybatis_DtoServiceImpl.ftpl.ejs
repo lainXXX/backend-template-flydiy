@@ -45,7 +45,8 @@ import <%= basePackage %>.auto.pojo.form.<%= pojoName %>Form;
   || apiType == 'COUNT_SEARCH'){ -%>
 import <%= basePackage %>.auto.pojo.query.<%= pojoName %>Query;
   <%_ } -%>
-  <%_ if(apiType == 'BATCH_CREATE' 
+  <%_ if(apiType == 'EXPORT'
+  || apiType == 'BATCH_CREATE'
   || apiType == 'FINDONE' 
   || apiType == 'BATCH_FINDONE' 
   || apiType == 'SEARCH' 
@@ -615,7 +616,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
     }
 
         <%_ } -%>
-        <%_ if (apiType == 'FINDALL') { -%>
+        <%_ if (apiType == 'FINDALL' || apiType == 'EXPORT') { -%>
     @Override
     public List<<%= pojoName %>VO> <%= methodName %>(<%= pojoName %>Query query) {
         // 预留钩子事件
