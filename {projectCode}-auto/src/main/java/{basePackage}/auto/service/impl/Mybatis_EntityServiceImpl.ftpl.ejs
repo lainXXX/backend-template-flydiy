@@ -266,9 +266,10 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         if (record == null) {
             return new <%= pojoClassName %>VO();
         }
+        <%= pojoClassName %>VO result =<%= className %>Convert.to<%= methodNameUpper %>Vo(record);
         // 执行预留后置事件
-        <%= classNameLower %>Plugin.afterOnQuery(record, "<%= methodName %>");
-        return <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+        <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>");
+        return result;
     }
 
     <%_ } -%>
@@ -282,10 +283,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         List<<%= className %>PO> records = mapper.selectBatchIds(ids);
         <%_ } -%>
         records.forEach (record -> {
-            // 执行预留后置事件
-            <%= classNameLower %>Plugin.afterOnQuery(record, "<%= methodName %>");
             if(record != null){
-                results.add(<%= className %>Convert.to<%= methodNameUpper %>Vo(record));
+                <%= pojoClassName %>VO result =<%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+                // 执行预留后置事件
+                <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>");
+                results.add(result);
             }
         });
         return results;
@@ -318,8 +320,10 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         } else {
             pageResultVO.setTotal(pageResult.getTotal());
             pageResultVO.setRows(records.stream().map(record -> {
-                <%= classNameLower %>Plugin.afterOnQuery(record, "<%= methodName %>");
-                return <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+                <%= pojoClassName %>VO result =<%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+                // 执行预留后置事件
+                <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>");
+                return result;
             }).collect(Collectors.toList()));
         }
         return pageResultVO;
@@ -388,10 +392,10 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
             throw new ValidatorException(ValidatorExceptionEnum.OUT_PARAMETER_IS_MULTIPLE_WHEN_SELECT_ONE);
         }
         <%= className %>PO record = records.get(0);
+        <%= pojoClassName %>VO result =<%= className %>Convert.to<%= methodNameUpper %>Vo(record);
         // 执行预留后置事件
-        <%= classNameLower %>Plugin.afterOnQuery(record, "<%= methodName %>");
-        // 转换数据
-        return <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+        <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>");
+        return result;
     }
     
     <%_ } -%>
@@ -412,8 +416,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         }
         // 转换数据
         return records.stream().map(record -> {
-            <%= classNameLower %>Plugin.afterOnQuery(record, "<%= methodName %>");
-            return <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+            <%= pojoClassName %>VO result =<%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+            <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>");
+            return result;
             }).collect(Collectors.toList());
     }
 
@@ -438,8 +443,10 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         } else {
             pageResultVO.setTotal(pageResult.getTotal());
             pageResultVO.setRows(records.stream().map(record -> {
-                <%= classNameLower %>Plugin.afterOnQuery(record, "<%= methodName %>");
-                return <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+                <%= pojoClassName %>VO result =<%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+                // 执行预留后置事件
+                <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>");
+                return result;
             }).collect(Collectors.toList()));
         }
         return pageResultVO;
@@ -453,10 +460,10 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>");
         // 查询数据
         <%= className %>PO record = getOne(query);
+        <%= pojoClassName %>VO result =<%= className %>Convert.to<%= methodNameUpper %>Vo(record);
         // 执行预留后置事件
-        <%= classNameLower %>Plugin.afterOnQuery(record, "<%= methodName %>");
-        // 转换数据
-        return <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+        <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>");
+        return result;
     }
 
     <%_ } -%>
@@ -472,8 +479,10 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         }
         // 转换数据
         return records.stream().map(record -> {
-            <%= classNameLower %>Plugin.afterOnQuery(record, "<%= methodName %>");
-            return <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+            <%= pojoClassName %>VO result =<%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+            // 执行预留后置事件
+            <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>");
+            return result;
             }).collect(Collectors.toList());
     }
 
