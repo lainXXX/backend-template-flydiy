@@ -19,7 +19,11 @@ import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
     || apiType == 'SEARCH' 
     || apiType == 'FINDONE_BY_PARAM' 
     || apiType == 'FINDALL'
-    || apiType == 'FINDONE') { -%>
+    || apiType == 'FINDONE'
+    || apiType == 'ADVANCE_SEARCH'
+    || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+    || apiType == 'ADVANCE_FINDALL'
+    || apiType == 'ADVANCE_COUNT_SEARCH') { -%>
 import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
     <%_ } -%>
     <%_ if (apiType == 'CREATE' 
@@ -27,6 +31,12 @@ import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
     || apiType == 'UPDATE' 
     || apiType == 'BATCH_UPDATE') { -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
+    <%_ } -%>
+    <%_ if (apiType == 'ADVANCE_SEARCH'
+    || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+    || apiType == 'ADVANCE_FINDALL'
+    || apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+import <%= basePackage %>.auto.pojo.criteria.<%= pojoClassName %>Criteria;
     <%_ } -%>
 import <%= basePackage %>.auto.pojo.po.<%= masterClass %>PO;
 <%_ }) -%>
@@ -118,7 +128,11 @@ public interface <%= dtoMetadata.className %>Plugin {
     || apiType == 'SEARCH' 
     || apiType == 'FINDONE_BY_PARAM' 
     || apiType == 'FINDALL'
-    || apiType == 'FINDONE') { -%>
+    || apiType == 'FINDONE'
+    || apiType == 'ADVANCE_SEARCH'
+    || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+    || apiType == 'ADVANCE_FINDALL'
+    || apiType == 'ADVANCE_COUNT_SEARCH') { -%>
     /**
      * 查询数据之后的操作
      *
@@ -126,7 +140,19 @@ public interface <%= dtoMetadata.className %>Plugin {
      * @param methodName
      */
     default void afterOnQuery(<%= pojoClassName %>VO record, String methodName) { }
+    <%_ } -%>
 
+    <%_ if (apiType == 'ADVANCE_SEARCH'
+    || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+    || apiType == 'ADVANCE_FINDALL'
+    || apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+    /**
+     * 查询数据之前的操作
+     *
+     * @param query
+     * @param methodName
+     */
+    default void beforeOnQuery(<%= pojoClassName %>Criteria query, String methodName) { }
     <%_ } -%>
 <%_ }) -%>
 }

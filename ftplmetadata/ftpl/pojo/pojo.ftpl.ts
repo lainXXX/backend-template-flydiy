@@ -80,7 +80,7 @@ export async function main(){
                     await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${className}Criteria.java`,
                         await ejs.render(
                             await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Mybatis_AdvanceQuery.ftpl.ejs`),
-                            {apiDefinition: apiDefinition, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util, fn: _fn}));
+                            {apiDefinition: apiDefinition,moduleType: moduleType, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util, fn: _fn}));
 
                     }
                 }

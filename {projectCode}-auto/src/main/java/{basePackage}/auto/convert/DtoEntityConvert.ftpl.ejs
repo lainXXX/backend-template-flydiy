@@ -25,11 +25,16 @@ import <%- basePackage %>.auto.pojo.form.<%- pojoClassName %>Form.<%- element.ba
         <%_ }) -%>
     <%_ } -%>
     <%_ let outParam = element.outParams -%>
-    <%_ if(apiType == 'FINDONE' 
+    <%_ if(apiType == 'EXPORT'
+    || apiType == 'FINDONE'
     || apiType == 'BATCH_FINDONE' 
     || apiType == 'SEARCH' 
     || apiType == 'FINDONE_BY_PARAM' 
-    || apiType == 'FINDALL'){ -%>
+    || apiType == 'FINDALL'
+    || apiType == 'ADVANCE_SEARCH'
+    || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+    || apiType == 'ADVANCE_FINDALL'
+    || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
 import <%- basePackage %>.auto.pojo.vo.<%- pojoClassName %>VO;
         <%_ outParam.forEach(api => { -%>
             <%_ if(api.propertyType == 'Object' && api.relatedPropertyName != ''){ -%>
@@ -169,11 +174,16 @@ public class <%- className %>Convert {
         <%_ } -%>
         <%_ }) -%>
         <%_ let outParam = item.outParams -%>
-        <%_ if(apiType == 'FINDONE' 
-        || apiType == 'BATCH_FINDONE' 
+        <%_ if(apiType == 'EXPORT'
+        || apiType == 'FINDONE'
+        || apiType == 'BATCH_FINDONE'
         || apiType == 'SEARCH' 
         || apiType == 'FINDONE_BY_PARAM' 
-        || apiType == 'FINDALL'){ -%>
+        || apiType == 'FINDALL'
+        || apiType == 'ADVANCE_SEARCH'
+        || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+        || apiType == 'ADVANCE_FINDALL'
+        || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
     /**
      * PO转VO对象
      * @param <%- util.uncapFirst(masterClassName) %>PO

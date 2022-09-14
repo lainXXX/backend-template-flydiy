@@ -45,13 +45,24 @@ import <%= basePackage %>.auto.pojo.form.<%= pojoName %>Form;
   || apiType == 'COUNT_SEARCH'){ -%>
 import <%= basePackage %>.auto.pojo.query.<%= pojoName %>Query;
   <%_ } -%>
-  <%_ if(apiType == 'BATCH_CREATE' 
+  <%_ if(apiType == 'EXPORT'
+  || apiType == 'BATCH_CREATE'
   || apiType == 'FINDONE' 
   || apiType == 'BATCH_FINDONE' 
   || apiType == 'SEARCH' 
   || apiType == 'FINDONE_BY_PARAM' 
-  || apiType == 'FINDALL' ){ -%>
+  || apiType == 'FINDALL'
+  || apiType == 'ADVANCE_SEARCH'
+  || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+  || apiType == 'ADVANCE_FINDALL'
+  || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
 import <%= basePackage %>.auto.pojo.vo.<%= pojoName %>VO;
+  <%_ } -%>
+  <%_ if(apiType == 'ADVANCE_SEARCH'
+  || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+  || apiType == 'ADVANCE_FINDALL'
+  || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
+import <%= basePackage %>.auto.pojo.criteria.<%= pojoName %>Criteria;
   <%_ } -%>
 <%_ }) -%>
 import <%= basePackage %>.auto.dao.<%= masterClassName %>Mapper;
@@ -265,7 +276,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             }
             <%_ } -%>
             <%_ } else { %><%# 一对多的主从关系 -%>
-            <%_ let childName = util.capFirst(inputParam.propertyName) -%>
+            <%_ let childName = util.capFirst(inputParam.relatedPropertyName) -%>
             <%_ let field = fn.getPrimaryKey(childName) -%>
             <%_ childIdType = field.propertyType -%>
             List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
@@ -605,7 +616,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
     }
 
         <%_ } -%>
-        <%_ if (apiType == 'FINDALL') { -%>
+        <%_ if (apiType == 'FINDALL' || apiType == 'EXPORT') { -%>
     @Override
     public List<<%= pojoName %>VO> <%= methodName %>(<%= pojoName %>Query query) {
         // 预留钩子事件
@@ -658,6 +669,171 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             }
         });
         return results;
+    }
+
+        <%_ } -%>
+        <%_ if (apiType == 'ADVANCE_SEARCH') { -%>
+    @Override
+    public PageData<<%= pojoName %>VO> <%= methodName %>(<%= pojoName %>Criteria query, PageQuery pageDTO) {
+        if (pageDTO.getPageSize() > <%= maxPageSize %>) {
+            throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{<%= maxPageSize %>});
+        }
+        // 预留钩子事件
+        <%= classNameLower %>Plugin.beforeOnQuery(query,"<%= methodName %>");
+        // 执行查询逻辑
+        PageData<<%= pojoName %>VO> pageResultVO = new PageData<>();
+        pageResultVO.setPageIndex(pageDTO.getPageIndex());
+        pageResultVO.setPageSize(pageDTO.getPageSize());
+        IPage<<%= masterClassName %>PO> pageResult = page(pageDTO, query);
+        List<<%= masterClassName %>PO> records = pageResult.getRecords();
+        if (records == null || records.isEmpty()) {
+            pageResultVO.setTotal(0L);
+            pageResultVO.setRows(Collections.emptyList());
+        } else {
+            pageResultVO.setTotal(pageResult.getTotal());
+            List<<%= pojoName %>VO> results = new ArrayList();
+            List<List<<%= masterClassName %>PO>> masterSplitList = ListUtil.split(records, 200);
+            masterSplitList.forEach(masterRecords -> {
+                <%_ let hasGenerateMasterIds = false -%>
+                <%_ outParams.forEach(outParam => { -%>
+                    <%_ if(outParam.propertyType != 'Object') { return true } -%>
+                    <%_ let child = fn.getChild(api.className,outParam.propertyName) -%>
+                    <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
+                    <%_ const refField = fn.getField(child.slaveClassName,child.slavePropertyName) -%>
+                    <%_ if(child.relationType == 'LIST_REF') { -%>
+                        <%_ if(hasGenerateMasterIds == false) { -%>
+                List<<%- idType %>> masterIds = masterRecords.stream().map(<%= masterClassName %>PO::getId).collect(Collectors.toList());
+                        <%_ hasGenerateMasterIds = true -%>
+                    <%_ } -%>
+                Map<<%= refField.propertyType %>, List<<%- util.capFirst(child.slaveClassName) %>PO>> <%- util.uncapFirst(outParam.propertyName) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(child.slaveClassName) %>PO>getListRefMap(masterIds,<%- util.uncapFirst(child.slaveClassName) %>Mapper,<%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+                    <%_ } else { -%>
+                Map<<%= refField.propertyType %>, <%- util.capFirst(child.slaveClassName) %>PO> <%- util.uncapFirst(outParam.propertyName) %>POMap = MasterRefUtil.<<%= refField.propertyType %>, <%- util.capFirst(child.slaveClassName) %>PO, <%- util.capFirst(masterClassName) %>PO>getObjectRefMap(masterRecords,<%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterPropertyName) %>, <%- util.uncapFirst(child.slaveClassName) %>Mapper, <%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+                    <%_ } -%>
+                <%_ }) -%>
+                for (<%= masterClassName %>PO record: masterRecords){
+                    <%_ let convertParamStr = "record" -%>
+                    <%_ outParams.forEach(outParam => { -%>
+                    <%_ if(outParam.propertyType != 'Object') { return true } -%>
+                    <%_ let child = fn.getChild(api.className,outParam.propertyName) -%>
+                    <%_ if(child.relationType == 'LIST_REF') { -%>
+                    List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%= outParam.propertyName %>POsMap.get(record.get<%- util.capFirst(child.masterPropertyName) %>());
+                    <%_ if(outParam.array) { -%>
+                        <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs" -%>
+                    <%_ } else { -%>
+                        <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs.size() > 0 ? " + outParam.propertyName + "POs.get(0) : null" -%>
+                    <%_ } -%>
+                    <%_ } else { -%>
+                    <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%= outParam.propertyName %>POMap.get(record.get<%- util.capFirst(child.masterPropertyName) %>());
+                        <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "PO" -%>
+                    <%_ } -%>
+                    <%_ }) -%>
+                    <%= pojoName %>VO result = <%= className %>Convert.to<%= util.capFirst(methodName) %>Vo(<%- convertParamStr %>);
+                    results.add(result);
+                    <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>");
+                }
+            });
+            pageResultVO.setRows(results);
+        }
+        return pageResultVO;
+    }
+
+        <%_ } -%>
+        <%_ if (apiType == 'ADVANCE_FINDONE_BY_PARAM') { -%>
+    @Override
+    public <%= pojoName %>VO <%= methodName %>(<%= pojoName %>Criteria query) {
+        // 预留钩子事件
+        <%= classNameLower %>Plugin.beforeOnQuery(query,"<%= methodName %>");
+        // 查询数据
+        <%= masterClassName %>PO record = getOne(query);
+        if(record == null){
+            return new <%= pojoName %>VO();
+        }
+        <%_ let convertParamStr = "record" -%>
+        <%_ outParams.forEach(outParam => { -%>
+        <%_ if(outParam.propertyType != 'Object') { return true } -%>
+        <%_ let child = fn.getChild(api.className,outParam.propertyName) -%>
+        <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
+        <%_ if(child.relationType == 'LIST_REF') { -%>
+        List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%- util.uncapFirst(child.slaveClassName) %>Mapper.get<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(record.get<%= util.capFirst(child.masterPropertyName) %>());
+            <%_ if(outParam.array) { -%>
+                <%_  convertParamStr = convertParamStr + "," + outParam.propertyName + "POs" -%>
+            <%_ } else { -%>
+                <%_  convertParamStr = convertParamStr + "," + outParam.propertyName + "POs.size() > 0 ? " + outParam.propertyName + "POs.get(0) : null" -%>
+            <%_ } -%>
+            <%_ } else { -%>
+                <%_ if (slaveTableInfo.table.logicEnable) { -%>
+        <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%- util.uncapFirst(child.slaveClassName) %>Mapper.logicSelectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
+                <%_ } else { -%>
+        <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%- util.uncapFirst(child.slaveClassName) %>Mapper.selectById(record.get<%= util.capFirst(child.masterPropertyName) %>());
+                <%_ } -%>
+                <%_  convertParamStr = convertParamStr + "," + outParam.propertyName + "PO" -%>
+            <%_ } -%>
+        <%_ }) -%>
+        <%= pojoName %>VO result = <%= className %>Convert.to<%= util.capFirst(methodName) %>Vo(<%- convertParamStr %>);
+        // 执行预留后置事件
+        <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>");
+        return result;
+    }
+
+        <%_ } -%>
+        <%_ if (apiType == 'ADVANCE_FINDALL') { -%>
+    @Override
+    public List<<%= pojoName %>VO> <%= methodName %>(<%= pojoName %>Criteria query) {
+        // 预留钩子事件
+        <%= classNameLower %>Plugin.beforeOnQuery(query,"<%= methodName %>");
+        // 执行查询逻辑
+        List<<%= pojoName %>VO> results = new ArrayList<>();
+        List<<%= masterClassName %>PO> records = list(query);
+        List<List<<%= masterClassName %>PO>> masterSplitList = ListUtil.split(records, 200);
+        masterSplitList.forEach(masterRecords -> {
+            <%_ let hasGenerateMasterIds = false -%>
+            <%_ outParams.forEach(outParam => { -%>
+                <%_ if(outParam.propertyType != 'Object') { return true } -%>
+                <%_ let child = fn.getChild(api.className,outParam.propertyName) -%>
+                <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
+                <%_ const refField = fn.getField(child.slaveClassName,child.slavePropertyName) -%>
+                <%_ if(child.relationType == 'LIST_REF') { -%>
+                    <%_ if(hasGenerateMasterIds == false) { -%>
+            List<<%- idType %>> masterIds = masterRecords.stream().map(<%= masterClassName %>PO::getId).collect(Collectors.toList());
+                        <%_ hasGenerateMasterIds = true -%>
+                    <%_ } -%>
+            Map<<%= refField.propertyType %>, List<<%- util.capFirst(child.slaveClassName) %>PO>> <%- util.uncapFirst(outParam.propertyName) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(child.slaveClassName) %>PO>getListRefMap(masterIds,<%- util.uncapFirst(child.slaveClassName) %>Mapper,<%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+                <%_ } else { -%>
+            Map<<%= refField.propertyType %>, <%- util.capFirst(child.slaveClassName) %>PO> <%- util.uncapFirst(outParam.propertyName) %>POMap = MasterRefUtil.<<%= refField.propertyType %>, <%- util.capFirst(child.slaveClassName) %>PO, <%- util.capFirst(masterClassName) %>PO>getObjectRefMap(masterRecords,<%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterPropertyName) %>, <%- util.uncapFirst(child.slaveClassName) %>Mapper, <%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+                <%_ } -%>
+            <%_ }) -%>
+            for (<%= masterClassName %>PO record: masterRecords){
+                <%_ let convertParamStr = "record" -%>
+                <%_ outParams.forEach(outParam => { -%>
+                <%_ if(outParam.propertyType != 'Object') { return true } -%>
+                <%_ let child = fn.getChild(api.className,outParam.propertyName) -%>
+                <%_ if(child.relationType == 'LIST_REF') { -%>
+                List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%= outParam.propertyName %>POsMap.get(record.get<%- util.capFirst(child.masterPropertyName) %>());
+                <%_ if(outParam.array) { -%>
+                    <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs" -%>
+                <%_ } else { -%>
+                    <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs.size() > 0 ? " + outParam.propertyName + "POs.get(0) : null" -%>
+                <%_ } -%>
+                <%_ } else { -%>
+                <%- util.capFirst(child.slaveClassName) %>PO <%= outParam.propertyName %>PO = <%= outParam.propertyName %>POMap.get(record.get<%- util.capFirst(child.masterPropertyName) %>());
+                    <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "PO" -%>
+                <%_ } -%>
+                <%_ }) -%>
+                <%= pojoName %>VO result = <%= className %>Convert.to<%= util.capFirst(methodName) %>Vo(<%- convertParamStr %>);
+                results.add(result);
+                <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>");
+            }
+        });
+        return results;
+    }
+
+        <%_ } -%>
+        <%_ if (apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+    @Override
+    public Long <%= methodName %>(<%= pojoName %>Criteria query) {
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>");
+        return count(query);
     }
 
         <%_ } -%>

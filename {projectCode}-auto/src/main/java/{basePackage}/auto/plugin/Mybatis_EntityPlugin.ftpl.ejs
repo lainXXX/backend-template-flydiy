@@ -20,7 +20,12 @@ import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
     || apiType == 'SEARCH' 
     || apiType == 'FINDONE_BY_PARAM' 
     || apiType == 'FINDALL'
-    || apiType == 'FINDONE') { -%>
+    || apiType == 'FINDONE'
+    || apiType == 'BATCH_FINDONE'
+    || apiType == 'ADVANCE_SEARCH'
+    || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+    || apiType == 'ADVANCE_FINDALL'
+    || apiType == 'ADVANCE_COUNT_SEARCH') { -%>
 import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
     <%_ } -%>
     <%_ if (apiType == 'ADVANCE_SEARCH'
@@ -93,6 +98,7 @@ public interface <%= className %>Plugin {
      * @param record
      * @param methodName
      */
+    @Deprecated
     default void afterOnQuery(<%= className %>PO record, String methodName) { }
 <%_ metadata.apiDefinitions.forEach(apiDefinition => { -%>
     <%_ if(apiDefinition.base.status == 'UNFINISH') { return true } -%>
@@ -113,6 +119,25 @@ public interface <%= className %>Plugin {
      * @param methodName
      */
     default void beforeOnQuery(<%= pojoClassName %>Query query, String methodName) { }
+    <%_ } -%>
+
+    <%_ if (apiType == 'EXPORT'
+        || apiType == 'SEARCH'
+        || apiType == 'FINDONE_BY_PARAM'
+        || apiType == 'FINDALL'
+        || apiType == 'FINDONE'
+        || apiType == 'BATCH_FINDONE'
+        || apiType == 'ADVANCE_SEARCH'
+        || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+        || apiType == 'ADVANCE_FINDALL'
+        || apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+    /**
+    * 查询数据之后的操作
+    *
+    * @param record
+    * @param methodName
+    */
+    default void afterOnQuery(<%= pojoClassName %>VO record, String methodName) { }
     <%_ } -%>
     <%_ if (apiType == 'DELETE_BY_PARAM') { -%>
     
