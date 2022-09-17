@@ -56,12 +56,6 @@ import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
   || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
 import <%= basePackage %>.auto.pojo.criteria.<%= pojoClassName %>Criteria;
     <%_ } -%>
-  <%_ if(apiType == 'EXPORT'){ -%>
-import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
-import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
-  <%_ } -%>
 <%_ }) -%>
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.cloud.openfeign.SpringQueryMap;
@@ -93,6 +87,7 @@ public interface <%= className %>Api {
     <%_ const apiType = base.apiType -%>
     <%_ const httpType = base.httpType -%>
     <%_ const url = base.url -%>
+    <%_ if (apiType == 'EXPORT') { return true } -%>
     @ApiOperation("<%= methodDisplayName %>")
     <%_ if (httpType == 'POST') { -%>
     @PostMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
