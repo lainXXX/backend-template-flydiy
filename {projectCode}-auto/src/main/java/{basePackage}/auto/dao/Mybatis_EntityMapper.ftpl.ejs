@@ -134,7 +134,7 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
 <%_ dtoMetadata.forEach(dto => { -%>
     <%_ dto.children.forEach(detail => { -%>
         <%_ if (flag == detail.slaveClassName) { return true } -%>
-        <%_ if(detail.slaveClassName != className || detail.relationType != 'LIST_REF') { return true } -%>
+        <%_ if(detail.slaveClassName != className || (detail.relationType != 'LIST_REF' && detail.relationType != 'REF_REF')) { return true } -%>
 
     /**
      * 根据<%= detail.slavePropertyName %>查询数据
