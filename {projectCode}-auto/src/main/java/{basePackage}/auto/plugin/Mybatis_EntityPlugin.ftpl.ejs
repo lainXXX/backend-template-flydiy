@@ -5,122 +5,130 @@ package <%= basePackage %>.auto.plugin;
 
 import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
 <%_ metadata.apiDefinitions.forEach(apiDefinition => { -%>
-    <%_ if (apiDefinition.base.status == 'UNFINISH') { return true } -%>
-    <%_ const pojoClassName = className + util.capFirst(apiDefinition.base.methodName) -%>
-    <%_ const apiType = apiDefinition.base.apiType -%> 
-    <%_ if (apiType == 'EXPORT' 
-    || apiType == 'SEARCH' 
-    || apiType == 'FINDONE_BY_PARAM' 
-    || apiType == 'FINDALL'
-    || apiType == 'COUNT_SEARCH'
-    || apiType == 'DELETE_BY_PARAM') { -%>
+<%_ if (apiDefinition.base.status == 'UNFINISH') { return true } -%>
+<%_ const pojoClassName = className + util.capFirst(apiDefinition.base.methodName) -%>
+<%_ const apiType = apiDefinition.base.apiType -%>
+<%_ if (apiType == 'EXPORT'
+|| apiType == 'SEARCH'
+|| apiType == 'FINDONE_BY_PARAM'
+|| apiType == 'FINDALL'
+|| apiType == 'COUNT_SEARCH'
+|| apiType == 'DELETE_BY_PARAM') { -%>
 import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
-    <%_ } -%>
-    <%_ if (apiType == 'EXPORT' 
-    || apiType == 'SEARCH' 
-    || apiType == 'FINDONE_BY_PARAM' 
-    || apiType == 'FINDALL'
-    || apiType == 'FINDONE'
-    || apiType == 'BATCH_FINDONE'
-    || apiType == 'ADVANCE_SEARCH'
-    || apiType == 'ADVANCE_FINDONE_BY_PARAM'
-    || apiType == 'ADVANCE_FINDALL'
-    || apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+<%_ } -%>
+<%_ if (apiType == 'EXPORT'
+|| apiType == 'SEARCH'
+|| apiType == 'FINDONE_BY_PARAM'
+|| apiType == 'FINDALL'
+|| apiType == 'FINDONE'
+|| apiType == 'BATCH_FINDONE'
+|| apiType == 'ADVANCE_SEARCH'
+|| apiType == 'ADVANCE_FINDONE_BY_PARAM'
+|| apiType == 'ADVANCE_FINDALL') { -%>
 import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
-    <%_ } -%>
-    <%_ if (apiType == 'ADVANCE_SEARCH'
-    || apiType == 'ADVANCE_FINDONE_BY_PARAM'
-    || apiType == 'ADVANCE_FINDALL'
-    || apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+<%_ } -%>
+<%_ if (apiType == 'ADVANCE_SEARCH'
+|| apiType == 'ADVANCE_FINDONE_BY_PARAM'
+|| apiType == 'ADVANCE_FINDALL'
+|| apiType == 'ADVANCE_COUNT_SEARCH') { -%>
 import <%= basePackage %>.auto.pojo.criteria.<%= pojoClassName %>Criteria;
-    <%_ } -%>
+<%_ } -%>
 <%_ }) -%>
 
- /**
-  * 数据表预留的钩子事件
-  * 
-  * @author 飞速低代码平台
-  * @link
-  * @version <%= baseDependence.displayName %>
-  */
+import java.util.List;
+
+/**
+ * 数据表预留的钩子事件
+ * 
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
 public interface <%= className %>Plugin {
 
     /**
      * 创建数据前的操作
      *
-     * @param record
-     * @param methodName
+     * @param record 创建前的记录
+     * @param methodName 方法名称
      */
-     default void beforeOnCreate(<%= className %>PO record, String methodName) { }
+    default void beforeOnCreate(<%= className %>PO record, String methodName) { }
 
     /**
      * 创建数据后的操作
      *
-     * @param record
-     * @param methodName
+     * @param record 创建后的记录（带ID）
+     * @param methodName 方法名称
      */
     default void afterOnCreate(<%= className %>PO record, String methodName) { }
-    
+
     /**
      * 更新数据前的操作
      *
-     * @param record
-     * @param methodName
+     * @param record 更新前的记录
+     * @param methodName 方法名称
      */
-     default void beforeOnUpdate(<%= className %>PO record, String methodName) { }
+    default void beforeOnUpdate(<%= className %>PO record, String methodName) { }
 
     /**
      * 更新数据后的操作
      *
-     * @param record
-     * @param methodName
+     * @param record 更新后的记录
+     * @param methodName 方法名称
      */
     default void afterOnUpdate(<%= className %>PO record, String methodName) { }
 
     /**
      * 删除数据前的操作
      *
-     * @param   record
-     * @param methodName
+     * @param   record 删除前的记录
+     * @param methodName 方法名称
      */
-     default void beforeOnDelete(<%= className %>PO record, String methodName) { }
+    default void beforeOnDelete(<%= className %>PO record, String methodName) { }
 
     /**
      * 删除数据后的操作
      *
-     * @param record
-     * @param methodName
+     * @param record 被删除后的记录
+     * @param methodName 方法名称
      */
     default void afterOnDelete(<%= className %>PO record, String methodName){ }
-    
+
     /**
-     * 查询数据之后的操作
-     * @param record
-     * @param methodName
+     * 删除数据前的操作
+     *
+     * @param records 即将删除的记录
+     * @param methodName 方法名称
      */
-    @Deprecated
-    default void afterOnQuery(<%= className %>PO record, String methodName) { }
+    default void beforeOnDeleteList(List<<%= className %>PO> records, String methodName){ }
+
+    /**
+     * 删除数据后的操作
+     *
+     * @param records 被删除后的记录
+     * @param methodName 方法名称
+     */
+    default void afterOnDeleteList(List<<%= className %>PO> records, String methodName){ }
 <%_ metadata.apiDefinitions.forEach(apiDefinition => { -%>
     <%_ if(apiDefinition.base.status == 'UNFINISH') { return true } -%>
     <%_ const methodName = util.uncapFirst(apiDefinition.base.methodName) -%>
     <%_ const methodNameUpper = util.capFirst(apiDefinition.base.methodName) -%>
     <%_ const pojoClassName = className + methodNameUpper -%>
     <%_ const apiType = apiDefinition.base.apiType -%>
-    <%_ if (apiType == 'EXPORT' 
-    || apiType == 'SEARCH' 
-    || apiType == 'FINDONE_BY_PARAM' 
+    <%_ if (apiType == 'EXPORT'
+    || apiType == 'SEARCH'
+    || apiType == 'FINDONE_BY_PARAM'
     || apiType == 'FINDALL'
     || apiType == 'COUNT_SEARCH') { -%>
-    
+
     /**
      * 查询数据之前的操作
      *
-     * @param query
-     * @param methodName
+     * @param query 查询对象（条件）
+     * @param methodName 方法名称
      */
     default void beforeOnQuery(<%= pojoClassName %>Query query, String methodName) { }
     <%_ } -%>
-
     <%_ if (apiType == 'EXPORT'
         || apiType == 'SEARCH'
         || apiType == 'FINDONE_BY_PARAM'
@@ -129,38 +137,82 @@ public interface <%= className %>Plugin {
         || apiType == 'BATCH_FINDONE'
         || apiType == 'ADVANCE_SEARCH'
         || apiType == 'ADVANCE_FINDONE_BY_PARAM'
-        || apiType == 'ADVANCE_FINDALL'
-        || apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+        || apiType == 'ADVANCE_FINDALL') { -%>
+
     /**
-    * 查询数据之后的操作
-    *
-    * @param record
-    * @param methodName
-    */
-    default void afterOnQuery(<%= pojoClassName %>VO record, String methodName) { }
+     * 查询数据之后的操作（单条记录）
+     *
+     * @param result 单个结果（VO）
+     * @param methodName 方法名称
+     */
+    default void afterOnQuery(<%= pojoClassName %>VO result, String methodName) { }
+    <%_ } -%>
+    <%_ if (apiType == 'EXPORT'
+        || apiType == 'FINDALL'
+        || apiType == 'BATCH_FINDONE'
+        || apiType == 'SEARCH'
+        || apiType == 'ADVANCE_SEARCH'
+        || apiType == 'ADVANCE_FINDALL') { -%>
+
+    /**
+     * 查询数据之后的操作（多条记录）
+     *
+     * @param results 多个结果（VO）
+     * @param methodName 方法名称
+     */
+    default void afterOnQueryList(<%= pojoClassName %>VO[] results, String methodName) { }
+    <%_ } -%>
+    <%_ if (apiType == 'BATCH_UPDATE') { -%>
+
+    /**
+     * 更新数据之前的操作（多条记录）
+     *
+     * @param records 多个记录
+     * @param methodName 方法名称
+     */
+    default void beforeOnUpdateList(<%= className %>PO[] records, String methodName) { }
+
+    /**
+     * 更新数据之后的操作（多条记录）
+     *
+     * @param records 多个记录
+     * @param methodName 方法名称
+     */
+    default void afterOnUpdateList(<%= className %>PO[] records, String methodName) { }
+    <%_ } -%>
+    <%_ if (apiType == 'BATCH_CREATE') { -%>
+
+    /**
+     * 保存数据之前的操作（多条记录）
+     *
+     * @param records 多个记录
+     * @param methodName 方法名称
+     */
+    default void beforeOnSaveList(<%= className %>PO[] records, String methodName) { }
+
+    /**
+     * 保存数据之后的操作（多条记录）
+     *
+     * @param records 多个记录
+     * @param methodName 方法名称
+     */
+    default void afterOnSaveList(<%= className %>PO[] records, String methodName) { }
     <%_ } -%>
     <%_ if (apiType == 'DELETE_BY_PARAM') { -%>
     
     /**
      * 根据条件删除数据之前的操作
      *
-     * @param query
-     * @param methodName
+     * @param query 查询对象（条件）
+     * @param methodName 方法名称
      */
     default void beforeOnDelete(<%= pojoClassName %>Query query, String methodName) { }
-    /**
-     * 根据条件删除数据之后的操作
-     *
-     * @param query
-     * @param methodName
-     */
-    default void afterOnDelete(<%= pojoClassName %>Query query, String methodName) { }
     <%_ } -%>
-
     <%_ if (apiType == 'ADVANCE_SEARCH'
     || apiType == 'ADVANCE_FINDONE_BY_PARAM'
     || apiType == 'ADVANCE_FINDALL'
     || apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+
     /**
      * 查询数据之前的操作
      *
@@ -171,5 +223,3 @@ public interface <%= className %>Plugin {
     <%_ } -%>
 <%_ }) -%>
 }
-
-
