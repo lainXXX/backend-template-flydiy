@@ -145,7 +145,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             <%_ if (inputParam.propertyType != 'Object') { return true } -%>
             <%_ let child = fn.getChild(api.className,inputParam.propertyName) -%>
             <%_ const slaveClassName = child.slaveClassName -%>
-            <%_ if(child.relationType != 'LIST_REF') { return true } -%>
+            <%_ if(child.relationType != 'LIST_REF' && child.relationType != 'REF_REF') { return true } -%>
         if(form.get<%= util.capFirst(inputParam.propertyName) %>() != null) {
             <%_ let existSavedSlaveField = false -%>
             <%_ if (!inputParam.array) { -%><%# 一对一的主从关系 -%>
@@ -240,7 +240,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             <%_ let child = fn.getChild(api.className,inputParam.propertyName) -%>
             <%_ const slaveClassName = child.slaveClassName -%>
             <%_ const slaveTableInfo = fn.getTable(slaveClassName) -%>
-            <%_ if(child.relationType != 'LIST_REF') { return true } -%>
+            <%_ if(child.relationType != 'LIST_REF' && child.relationType != 'REF_REF') { return true } -%>
         // 更新从表
         if(form.get<%= util.capFirst(inputParam.propertyName) %>() != null) {
             <%_ let existSavedSlaveField = false -%>
@@ -399,7 +399,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         <%_ if(outParam.propertyType != 'Object') { return true } -%>
         <%_ let child = fn.getChild(api.className,outParam.propertyName) -%>
         <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
-        <%_ if(child.relationType == 'LIST_REF') { -%>
+        <%_ if(child.relationType == 'LIST_REF' || child.relationType == 'REF_REF') { -%>
         List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%- util.uncapFirst(child.slaveClassName) %>Mapper.get<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(record.get<%= util.capFirst(child.masterPropertyName) %>());
             <%_ if(outParam.array) { -%>
                 <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs" -%>
@@ -437,7 +437,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             <%_ if(outParam.propertyType != 'Object') { return true } -%>
             <%_ let child = fn.getChild(api.className,outParam.propertyName) -%>
             <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
-            <%_ if(child.relationType == 'LIST_REF') { -%>
+            <%_ if(child.relationType == 'LIST_REF' || child.relationType == 'REF_REF') { -%>
             List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%- util.uncapFirst(child.slaveClassName) %>Mapper.get<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(record.get<%= util.capFirst(child.masterPropertyName) %>());
                 <%_ if(outParam.array) { -%>
                     <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs" -%>
@@ -488,18 +488,26 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             List<<%= pojoName %>VO> results = new ArrayList();
             List<List<<%= masterClassName %>PO>> masterSplitList = ListUtil.split(records, 200);
             masterSplitList.forEach(masterRecords -> {
-                <%_ let hasGenerateMasterIds = false -%>
+                <%_ let distinctAttr = [] -%>
                 <%_ outParams.forEach(outParam => { -%>
                     <%_ if(outParam.propertyType != 'Object') { return true } -%>
                     <%_ let child = fn.getChild(api.className,outParam.propertyName) -%>
                     <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
                     <%_ const refField = fn.getField(child.slaveClassName,child.slavePropertyName) -%>
                     <%_ if(child.relationType == 'LIST_REF') { -%>
-                        <%_ if(hasGenerateMasterIds == false) { -%>
+                        <%_ if(distinctAttr.indexOf('masterIds') < 0) { -%>
                 List<<%- idType %>> masterIds = masterRecords.stream().map(<%= masterClassName %>PO::getId).collect(Collectors.toList());
-                        <%_ hasGenerateMasterIds = true -%>
-                    <%_ } -%>
+                            <%_ distinctAttr.push('masterIds'); -%>
+                        <%_ } -%>
                 Map<<%= refField.propertyType %>, List<<%- util.capFirst(child.slaveClassName) %>PO>> <%- util.uncapFirst(outParam.propertyName) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(child.slaveClassName) %>PO>getListRefMap(masterIds,<%- util.uncapFirst(child.slaveClassName) %>Mapper,<%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+                    <%_ } else if(child.relationType == 'REF_REF') { -%>
+                        <%_ if(distinctAttr.indexOf(outParam.propertyName) < 0) { -%>
+                            <%_ let refVarName = outParam.propertyName + util.capFirst(child.masterPropertyName) + "s" -%>                               
+                            <%_ let masterField = fn.getField(masterClassName, child.masterPropertyName) -%>
+                List<<%- masterField.propertyType %>> <%- refVarName %> = masterRecords.stream().map(<%= masterClassName %>PO::get<%- util.capFirst(child.masterPropertyName) %>).collect(Collectors.toList());
+                Map<<%= refField.propertyType %>, List<<%- util.capFirst(child.slaveClassName) %>PO>> <%- util.uncapFirst(outParam.propertyName) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(child.slaveClassName) %>PO>getListRefMap(<%- refVarName %>,<%- util.uncapFirst(child.slaveClassName) %>Mapper,<%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+                            <%_ distinctAttr.push(outParam.propertyName); -%>
+                        <%_ } -%>
                     <%_ } else { -%>
                 Map<<%= refField.propertyType %>, <%- util.capFirst(child.slaveClassName) %>PO> <%- util.uncapFirst(outParam.propertyName) %>POMap = MasterRefUtil.<<%= refField.propertyType %>, <%- util.capFirst(child.slaveClassName) %>PO, <%- util.capFirst(masterClassName) %>PO>getObjectRefMap(masterRecords,<%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterPropertyName) %>, <%- util.uncapFirst(child.slaveClassName) %>Mapper, <%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
                     <%_ } -%>
@@ -509,7 +517,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                     <%_ outParams.forEach(outParam => { -%>
                     <%_ if(outParam.propertyType != 'Object') { return true } -%>
                     <%_ let child = fn.getChild(api.className,outParam.propertyName) -%>
-                    <%_ if(child.relationType == 'LIST_REF') { -%>
+                    <%_ if(child.relationType == 'LIST_REF' || child.relationType == 'REF_REF') { -%>
                     List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%= outParam.propertyName %>POsMap.get(record.get<%- util.capFirst(child.masterPropertyName) %>());
                     <%_ if(outParam.array) { -%>
                         <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs" -%>
@@ -593,7 +601,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         <%_ if(outParam.propertyType != 'Object') { return true } -%>
         <%_ let child = fn.getChild(api.className,outParam.propertyName) -%>
         <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
-        <%_ if(child.relationType == 'LIST_REF') { -%>
+        <%_ if(child.relationType == 'LIST_REF' || child.relationType == 'REF_REF') { -%>
         List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%- util.uncapFirst(child.slaveClassName) %>Mapper.get<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(record.get<%= util.capFirst(child.masterPropertyName) %>());
             <%_ if(outParam.array) { -%>
                 <%_  convertParamStr = convertParamStr + "," + outParam.propertyName + "POs" -%>
@@ -630,18 +638,26 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         <%_ } -%>
         List<List<<%= masterClassName %>PO>> masterSplitList = ListUtil.split(records, 200);
         masterSplitList.forEach(masterRecords -> {
-            <%_ let hasGenerateMasterIds = false -%>
+            <%_ let distinctAttr = [] -%>
             <%_ outParams.forEach(outParam => { -%>
                 <%_ if(outParam.propertyType != 'Object') { return true } -%>
                 <%_ let child = fn.getChild(api.className,outParam.propertyName) -%>
                 <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
                 <%_ const refField = fn.getField(child.slaveClassName,child.slavePropertyName) -%>
                 <%_ if(child.relationType == 'LIST_REF') { -%>
-                    <%_ if(hasGenerateMasterIds == false) { -%>
+                    <%_ if(distinctAttr.indexOf('masterIds') < 0) { -%>
             List<<%- idType %>> masterIds = masterRecords.stream().map(<%= masterClassName %>PO::getId).collect(Collectors.toList());
-                        <%_ hasGenerateMasterIds = true -%>
+                        <%_ distinctAttr.push('masterIds'); -%>
                     <%_ } -%>
             Map<<%= refField.propertyType %>, List<<%- util.capFirst(child.slaveClassName) %>PO>> <%- util.uncapFirst(outParam.propertyName) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(child.slaveClassName) %>PO>getListRefMap(masterIds,<%- util.uncapFirst(child.slaveClassName) %>Mapper,<%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+                <%_ } else if(child.relationType == 'REF_REF') { -%>
+                    <%_ if(distinctAttr.indexOf(outParam.propertyName) < 0) { -%>
+                        <%_ let refVarName = outParam.propertyName + util.capFirst(child.masterPropertyName) + "s" -%>
+                        <%_ let masterField = fn.getField(masterClassName, child.masterPropertyName) -%>
+            List<<%- masterField.propertyType %>> <%- refVarName %> = masterRecords.stream().map(<%= masterClassName %>PO::get<%- util.capFirst(child.masterPropertyName) %>).collect(Collectors.toList());
+            Map<<%= refField.propertyType %>, List<<%- util.capFirst(child.slaveClassName) %>PO>> <%- util.uncapFirst(outParam.propertyName) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(child.slaveClassName) %>PO>getListRefMap(<%- refVarName %>,<%- util.uncapFirst(child.slaveClassName) %>Mapper,<%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+                        <%_ distinctAttr.push(outParam.propertyName); -%>
+                    <%_ } -%>
                 <%_ } else { -%>
             Map<<%= refField.propertyType %>, <%- util.capFirst(child.slaveClassName) %>PO> <%- util.uncapFirst(outParam.propertyName) %>POMap = MasterRefUtil.<<%= refField.propertyType %>, <%- util.capFirst(child.slaveClassName) %>PO, <%- util.capFirst(masterClassName) %>PO>getObjectRefMap(masterRecords,<%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterPropertyName) %>, <%- util.uncapFirst(child.slaveClassName) %>Mapper, <%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
                 <%_ } -%>
@@ -651,7 +667,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                 <%_ outParams.forEach(outParam => { -%>
                 <%_ if(outParam.propertyType != 'Object') { return true } -%>
                 <%_ let child = fn.getChild(api.className,outParam.propertyName) -%>
-                <%_ if(child.relationType == 'LIST_REF') { -%>
+                <%_ if(child.relationType == 'LIST_REF' || child.relationType == 'REF_REF') { -%>
                 List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%= outParam.propertyName %>POsMap.get(record.get<%- util.capFirst(child.masterPropertyName) %>());
                 <%_ if(outParam.array) { -%>
                     <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs" -%>
@@ -694,18 +710,26 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             List<<%= pojoName %>VO> results = new ArrayList();
             List<List<<%= masterClassName %>PO>> masterSplitList = ListUtil.split(records, 200);
             masterSplitList.forEach(masterRecords -> {
-                <%_ let hasGenerateMasterIds = false -%>
+                <%_ let distinctAttr = [] -%>
                 <%_ outParams.forEach(outParam => { -%>
                     <%_ if(outParam.propertyType != 'Object') { return true } -%>
                     <%_ let child = fn.getChild(api.className,outParam.propertyName) -%>
                     <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
                     <%_ const refField = fn.getField(child.slaveClassName,child.slavePropertyName) -%>
                     <%_ if(child.relationType == 'LIST_REF') { -%>
-                        <%_ if(hasGenerateMasterIds == false) { -%>
+                        <%_ if(distinctAttr.indexOf('masterIds') < 0) { -%>
                 List<<%- idType %>> masterIds = masterRecords.stream().map(<%= masterClassName %>PO::getId).collect(Collectors.toList());
-                        <%_ hasGenerateMasterIds = true -%>
+                        <%_ distinctAttr.push('masterIds'); -%>
                     <%_ } -%>
                 Map<<%= refField.propertyType %>, List<<%- util.capFirst(child.slaveClassName) %>PO>> <%- util.uncapFirst(outParam.propertyName) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(child.slaveClassName) %>PO>getListRefMap(masterIds,<%- util.uncapFirst(child.slaveClassName) %>Mapper,<%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+                    <%_ } else if(child.relationType == 'REF_REF') { -%>
+                        <%_ if(distinctAttr.indexOf(outParam.propertyName) < 0) { -%>
+                            <%_ let refVarName = outParam.propertyName + util.capFirst(child.masterPropertyName) + "s" -%>
+                            <%_ let masterField = fn.getField(masterClassName, child.masterPropertyName) -%>
+                List<<%- masterField.propertyType %>> <%- refVarName %> = masterRecords.stream().map(<%= masterClassName %>PO::get<%- util.capFirst(child.masterPropertyName) %>).collect(Collectors.toList());
+                Map<<%= refField.propertyType %>, List<<%- util.capFirst(child.slaveClassName) %>PO>> <%- util.uncapFirst(outParam.propertyName) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(child.slaveClassName) %>PO>getListRefMap(<%- refVarName %>,<%- util.uncapFirst(child.slaveClassName) %>Mapper,<%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+                            <%_ distinctAttr.push(outParam.propertyName); -%>
+                        <%_ } -%>
                     <%_ } else { -%>
                 Map<<%= refField.propertyType %>, <%- util.capFirst(child.slaveClassName) %>PO> <%- util.uncapFirst(outParam.propertyName) %>POMap = MasterRefUtil.<<%= refField.propertyType %>, <%- util.capFirst(child.slaveClassName) %>PO, <%- util.capFirst(masterClassName) %>PO>getObjectRefMap(masterRecords,<%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterPropertyName) %>, <%- util.uncapFirst(child.slaveClassName) %>Mapper, <%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
                     <%_ } -%>
@@ -715,7 +739,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                     <%_ outParams.forEach(outParam => { -%>
                     <%_ if(outParam.propertyType != 'Object') { return true } -%>
                     <%_ let child = fn.getChild(api.className,outParam.propertyName) -%>
-                    <%_ if(child.relationType == 'LIST_REF') { -%>
+                    <%_ if(child.relationType == 'LIST_REF' || child.relationType == 'REF_REF') { -%>
                     List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%= outParam.propertyName %>POsMap.get(record.get<%- util.capFirst(child.masterPropertyName) %>());
                     <%_ if(outParam.array) { -%>
                         <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs" -%>
@@ -753,7 +777,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         <%_ if(outParam.propertyType != 'Object') { return true } -%>
         <%_ let child = fn.getChild(api.className,outParam.propertyName) -%>
         <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
-        <%_ if(child.relationType == 'LIST_REF') { -%>
+        <%_ if(child.relationType == 'LIST_REF' || child.relationType == 'REF_REF') { -%>
         List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%- util.uncapFirst(child.slaveClassName) %>Mapper.get<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(record.get<%= util.capFirst(child.masterPropertyName) %>());
             <%_ if(outParam.array) { -%>
                 <%_  convertParamStr = convertParamStr + "," + outParam.propertyName + "POs" -%>
@@ -786,18 +810,26 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         List<<%= masterClassName %>PO> records = list(query);
         List<List<<%= masterClassName %>PO>> masterSplitList = ListUtil.split(records, 200);
         masterSplitList.forEach(masterRecords -> {
-            <%_ let hasGenerateMasterIds = false -%>
+            <%_ let distinctAttr = [] -%>
             <%_ outParams.forEach(outParam => { -%>
                 <%_ if(outParam.propertyType != 'Object') { return true } -%>
                 <%_ let child = fn.getChild(api.className,outParam.propertyName) -%>
                 <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
                 <%_ const refField = fn.getField(child.slaveClassName,child.slavePropertyName) -%>
                 <%_ if(child.relationType == 'LIST_REF') { -%>
-                    <%_ if(hasGenerateMasterIds == false) { -%>
+                    <%_ if(distinctAttr.indexOf('masterIds') < 0) { -%>
             List<<%- idType %>> masterIds = masterRecords.stream().map(<%= masterClassName %>PO::getId).collect(Collectors.toList());
-                        <%_ hasGenerateMasterIds = true -%>
+                        <%_ distinctAttr.push('masterIds'); -%>
                     <%_ } -%>
             Map<<%= refField.propertyType %>, List<<%- util.capFirst(child.slaveClassName) %>PO>> <%- util.uncapFirst(outParam.propertyName) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(child.slaveClassName) %>PO>getListRefMap(masterIds,<%- util.uncapFirst(child.slaveClassName) %>Mapper,<%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+                <%_ } else if(child.relationType == 'REF_REF') { -%>
+                    <%_ if(distinctAttr.indexOf(outParam.propertyName) < 0) { -%>
+                        <%_ let refVarName = outParam.propertyName + util.capFirst(child.masterPropertyName) + "s" -%>
+                        <%_ let masterField = fn.getField(masterClassName, child.masterPropertyName) -%>
+            List<<%- masterField.propertyType %>> <%- refVarName %> = masterRecords.stream().map(<%= masterClassName %>PO::get<%- util.capFirst(child.masterPropertyName) %>).collect(Collectors.toList());
+            Map<<%= refField.propertyType %>, List<<%- util.capFirst(child.slaveClassName) %>PO>> <%- util.uncapFirst(outParam.propertyName) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(child.slaveClassName) %>PO>getListRefMap(<%- refVarName %>,<%- util.uncapFirst(child.slaveClassName) %>Mapper,<%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+                        <%_ distinctAttr.push(outParam.propertyName); -%>
+                    <%_ } -%>
                 <%_ } else { -%>
             Map<<%= refField.propertyType %>, <%- util.capFirst(child.slaveClassName) %>PO> <%- util.uncapFirst(outParam.propertyName) %>POMap = MasterRefUtil.<<%= refField.propertyType %>, <%- util.capFirst(child.slaveClassName) %>PO, <%- util.capFirst(masterClassName) %>PO>getObjectRefMap(masterRecords,<%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(child.masterPropertyName) %>, <%- util.uncapFirst(child.slaveClassName) %>Mapper, <%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
                 <%_ } -%>
@@ -807,7 +839,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                 <%_ outParams.forEach(outParam => { -%>
                 <%_ if(outParam.propertyType != 'Object') { return true } -%>
                 <%_ let child = fn.getChild(api.className,outParam.propertyName) -%>
-                <%_ if(child.relationType == 'LIST_REF') { -%>
+                <%_ if(child.relationType == 'LIST_REF' || child.relationType == 'REF_REF') { -%>
                 List<<%- util.capFirst(child.slaveClassName) %>PO> <%= outParam.propertyName %>POs = <%= outParam.propertyName %>POsMap.get(record.get<%- util.capFirst(child.masterPropertyName) %>());
                 <%_ if(outParam.array) { -%>
                     <%_ convertParamStr = convertParamStr + "," + outParam.propertyName + "POs" -%>
@@ -859,7 +891,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         <%_ let tableRelation = fn.getTableRelation(className) -%>
         <%_ let childrens = tableRelation.children -%>
         <%_ childrens.forEach(child => { -%>
-            <%_ if(child.relationType != 'LIST_REF') { return true } -%>
+            <%_ if(child.relationType != 'LIST_REF' && child.relationType != 'REF_REF') { return true } -%>
             <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
                 <%_ if (slaveTableInfo.table.logicEnable) { -%>
         <%= util.uncapFirst(child.slaveClassName) %>Mapper.logicDeleteBy<%= util.capFirst(child.slavePropertyName) %>(id);
