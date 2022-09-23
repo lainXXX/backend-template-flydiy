@@ -35,7 +35,7 @@ import <%= basePackage %>.auto.pojo.criteria.<%= pojoClassName %>Criteria;
 <%_ } -%>
 <%_ }) -%>
 
-import java.util.List;
+import java.util.*;
 
 /**
  * 数据表预留的钩子事件
@@ -52,7 +52,7 @@ public interface <%= className %>Plugin {
      * @param record 创建前的记录
      * @param methodName 方法名称
      */
-    default void beforeOnCreate(<%= className %>PO record, String methodName) { }
+    default void beforeOnCreate(<%= className %>PO record, String methodName, Map<String, Object> context) { }
 
     /**
      * 创建数据后的操作
@@ -60,7 +60,7 @@ public interface <%= className %>Plugin {
      * @param record 创建后的记录（带ID）
      * @param methodName 方法名称
      */
-    default void afterOnCreate(<%= className %>PO record, String methodName) { }
+    default void afterOnCreate(<%= className %>PO record, String methodName, Map<String, Object> context) { }
 
     /**
      * 更新数据前的操作
@@ -68,7 +68,7 @@ public interface <%= className %>Plugin {
      * @param record 更新前的记录
      * @param methodName 方法名称
      */
-    default void beforeOnUpdate(<%= className %>PO record, String methodName) { }
+    default void beforeOnUpdate(<%= className %>PO record, String methodName, Map<String, Object> context) { }
 
     /**
      * 更新数据后的操作
@@ -76,7 +76,7 @@ public interface <%= className %>Plugin {
      * @param record 更新后的记录
      * @param methodName 方法名称
      */
-    default void afterOnUpdate(<%= className %>PO record, String methodName) { }
+    default void afterOnUpdate(<%= className %>PO record, String methodName, Map<String, Object> context) { }
 
     /**
      * 删除数据前的操作
@@ -84,7 +84,7 @@ public interface <%= className %>Plugin {
      * @param   record 删除前的记录
      * @param methodName 方法名称
      */
-    default void beforeOnDelete(<%= className %>PO record, String methodName) { }
+    default void beforeOnDelete(<%= className %>PO record, String methodName, Map<String, Object> context) { }
 
     /**
      * 删除数据后的操作
@@ -92,23 +92,7 @@ public interface <%= className %>Plugin {
      * @param record 被删除后的记录
      * @param methodName 方法名称
      */
-    default void afterOnDelete(<%= className %>PO record, String methodName){ }
-
-    /**
-     * 删除数据前的操作
-     *
-     * @param records 即将删除的记录
-     * @param methodName 方法名称
-     */
-    default void beforeOnDeleteList(List<<%= className %>PO> records, String methodName){ }
-
-    /**
-     * 删除数据后的操作
-     *
-     * @param records 被删除后的记录
-     * @param methodName 方法名称
-     */
-    default void afterOnDeleteList(List<<%= className %>PO> records, String methodName){ }
+    default void afterOnDelete(<%= className %>PO record, String methodName, Map<String, Object> context) { }
 <%_ metadata.apiDefinitions.forEach(apiDefinition => { -%>
     <%_ if(apiDefinition.base.status == 'UNFINISH') { return true } -%>
     <%_ const methodName = util.uncapFirst(apiDefinition.base.methodName) -%>
@@ -127,7 +111,7 @@ public interface <%= className %>Plugin {
      * @param query 查询对象（条件）
      * @param methodName 方法名称
      */
-    default void beforeOnQuery(<%= pojoClassName %>Query query, String methodName) { }
+    default void beforeOnQuery(<%= pojoClassName %>Query query, String methodName, Map<String, Object> context) { }
     <%_ } -%>
     <%_ if (apiType == 'EXPORT'
         || apiType == 'SEARCH'
@@ -145,7 +129,7 @@ public interface <%= className %>Plugin {
      * @param result 单个结果（VO）
      * @param methodName 方法名称
      */
-    default void afterOnQuery(<%= pojoClassName %>VO result, String methodName) { }
+    default void afterOnQuery(<%= pojoClassName %>VO result, String methodName, Map<String, Object> context) { }
     <%_ } -%>
     <%_ if (apiType == 'EXPORT'
         || apiType == 'FINDALL'
@@ -160,7 +144,7 @@ public interface <%= className %>Plugin {
      * @param results 多个结果（VO）
      * @param methodName 方法名称
      */
-    default void afterOnQueryList(<%= pojoClassName %>VO[] results, String methodName) { }
+    default void afterOnQuery<%= pojoClassName %>VOList(List<<%= pojoClassName %>VO> results, String methodName, Map<String, Object> context) { }
     <%_ } -%>
     <%_ if (apiType == 'BATCH_UPDATE') { -%>
 
@@ -170,7 +154,7 @@ public interface <%= className %>Plugin {
      * @param records 多个记录
      * @param methodName 方法名称
      */
-    default void beforeOnUpdateList(<%= className %>PO[] records, String methodName) { }
+    default void beforeOnUpdateList(List<<%= className %>PO> records, String methodName, Map<String, Object> context) { }
 
     /**
      * 更新数据之后的操作（多条记录）
@@ -178,7 +162,25 @@ public interface <%= className %>Plugin {
      * @param records 多个记录
      * @param methodName 方法名称
      */
-    default void afterOnUpdateList(<%= className %>PO[] records, String methodName) { }
+    default void afterOnUpdateList(List<<%= className %>PO> records, String methodName, Map<String, Object> context) { }
+    <%_ } -%>
+    <%_ if (apiType == 'BATCH_DELETE') { -%>
+
+    /**
+     * 删除数据前的操作
+     *
+     * @param records 即将删除的记录
+     * @param methodName 方法名称
+     */
+     default void beforeOnDeleteList(List<<%= className %>PO> records, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 删除数据后的操作
+     *
+     * @param records 被删除后的记录
+     * @param methodName 方法名称
+     */
+    default void afterOnDeleteList(List<<%= className %>PO> records, String methodName, Map<String, Object> context) { }
     <%_ } -%>
     <%_ if (apiType == 'BATCH_CREATE') { -%>
 
@@ -188,7 +190,7 @@ public interface <%= className %>Plugin {
      * @param records 多个记录
      * @param methodName 方法名称
      */
-    default void beforeOnSaveList(<%= className %>PO[] records, String methodName) { }
+    default void beforeOnSaveList(List<<%= className %>PO> records, String methodName, Map<String, Object> context) { }
 
     /**
      * 保存数据之后的操作（多条记录）
@@ -196,7 +198,7 @@ public interface <%= className %>Plugin {
      * @param records 多个记录
      * @param methodName 方法名称
      */
-    default void afterOnSaveList(<%= className %>PO[] records, String methodName) { }
+    default void afterOnSaveList(List<<%= className %>PO> records, String methodName, Map<String, Object> context) { }
     <%_ } -%>
     <%_ if (apiType == 'DELETE_BY_PARAM') { -%>
     
@@ -206,7 +208,7 @@ public interface <%= className %>Plugin {
      * @param query 查询对象（条件）
      * @param methodName 方法名称
      */
-    default void beforeOnDelete(<%= pojoClassName %>Query query, String methodName) { }
+    default void beforeOnDelete(<%= pojoClassName %>Query query, String methodName, Map<String, Object> context) { }
     <%_ } -%>
     <%_ if (apiType == 'ADVANCE_SEARCH'
     || apiType == 'ADVANCE_FINDONE_BY_PARAM'
@@ -219,7 +221,7 @@ public interface <%= className %>Plugin {
      * @param query
      * @param methodName
      */
-    default void beforeOnQuery(<%= pojoClassName %>Criteria query, String methodName) { }
+    default void beforeOnQuery(<%= pojoClassName %>Criteria query, String methodName, Map<String, Object> context) { }
     <%_ } -%>
 <%_ }) -%>
 }
