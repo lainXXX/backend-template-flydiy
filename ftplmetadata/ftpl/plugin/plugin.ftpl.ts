@@ -21,15 +21,21 @@ export async function main(){
     let usedApiMetadata = null;
     let masterClass = null;
     let className = null;
+    // 主键id数据类型
+    let idType = null;
 
     for (const apiData of apis) {
         className = apiData.className;
         if(apiData.moduleType == 'ENTITY'){
+            // 获取主键类型
+            let field = _fn.getPrimaryKey(apiData.className);
+            idType = field.propertyType;
+
             usedApiMetadata = apiData;
              // Mybatis_EntityPlugin
              await fs.writeFile(`${autoSourceBasePath}/plugin/${className}Plugin.java`,await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/Mybatis_EntityPlugin.ftpl.ejs`),
-                { metadata: usedApiMetadata, projectInfo: projectInfo, className:className, baseDependence: baseDependence, util: util, fn: _fn}));
+                { metadata: usedApiMetadata, projectInfo: projectInfo, className:className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
             allPlugins.push(className);
         }
@@ -37,12 +43,17 @@ export async function main(){
         if(apiData.moduleType == 'DTO') {
             usedApiMetadata = apiData;
             let dtoMeta = _fn.getTableRelation(apiData.className);
+            // 获取主实体的主键信息
+            let field = _fn.getPrimaryKey(dtoMeta.base.masterClassName);
+            idType = field.propertyType;
+
+
             if (dtoMeta != null) {
                 masterClass = dtoMeta.base.masterClassName;
                 // Mybatis_DTOPlugin
                 await fs.writeFile(`${autoSourceBasePath}/plugin/${className}Plugin.java`,await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/Mybatis_DTOPlugin.ftpl.ejs`),
-                    {dtoMetadata:usedApiMetadata, projectInfo: projectInfo, className:className, baseDependence: baseDependence, util: util, masterClass: masterClass, fn: _fn}));
+                    {dtoMetadata:usedApiMetadata, projectInfo: projectInfo, className:className, idType: idType, baseDependence: baseDependence, util: util, masterClass: masterClass, fn: _fn}));
 
                 allPlugins.push(className); 
             }
