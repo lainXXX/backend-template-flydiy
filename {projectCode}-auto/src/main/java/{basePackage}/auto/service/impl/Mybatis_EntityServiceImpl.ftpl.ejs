@@ -118,9 +118,13 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         context.put("form", form);
         
         <%= className %>PO record = <%= className %>Convert.toPo(form);
+
+        // 使用集合透传给钩子
+        List<<%= className %>PO> records = new ArrayList<>();
+        records.add(record);
         
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.beforeOnCreate(record, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
         
         <%_ let existSavedField = false -%>
         <%_ apiDefinition.inputParams.forEach(inputParam => { -%>
@@ -154,7 +158,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         mapper.insert(record);
         
         // 执行预留后置事件
-        <%= classNameLower %>Plugin.afterOnCreate(record, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.afterOnCreate(records, "<%= methodName %>", context);
         <%_ } -%>
         
         return record.getId();
@@ -181,9 +185,13 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
 
         // 表单转换PO
         <%= className %>PO record = <%= className %>Convert.toPo(form);
+
+        // 使用集合透传给钩子
+        List<<%= className %>PO> records = new ArrayList<>();
+        records.add(record);
         
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.beforeOnUpdate(record, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.beforeOnUpdate(records, "<%= methodName %>", context);
 
         <%_ let existSavedField = false -%>
         <%_ apiDefinition.inputParams.forEach(inputParam => { -%>
@@ -220,7 +228,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         <%_ } -%>
         
         // 执行预留后置事件
-        <%= classNameLower %>Plugin.afterOnUpdate(record, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.afterOnUpdate(records, "<%= methodName %>", context);
         <%_ } -%>
 
         return updateFlage > 0;
@@ -252,7 +260,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         List<<%= className %>PO> records = forms.stream().map(<%= className %>Convert::toPo).collect(Collectors.toList());
 
         // 执行预留前置事件（全部）
-        <%= classNameLower %>Plugin.beforeOnCreateList(records, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
 
         // 循环保存数据库
         records.forEach(record -> {
@@ -261,7 +269,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         });
 
         // 执行预留后置事件（全部）
-        <%= classNameLower %>Plugin.afterOnCreateList(records, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.afterOnCreate(records, "<%= methodName %>", context);
         
         return ids;
     }
@@ -298,13 +306,13 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         }).collect(Collectors.toList());
 
         // 执行预留前置事件（全部）
-        <%= classNameLower %>Plugin.beforeOnUpdateList(records, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.beforeOnUpdate(records, "<%= methodName %>", context);
 
         // 批量更新数据库
         updateBatchById(records);
 
         // 执行预留后置事件（全部）
-        <%= classNameLower %>Plugin.afterOnUpdateList(records, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.afterOnUpdate(records, "<%= methodName %>", context);
 
         return true;
     }
@@ -323,7 +331,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         context.put("ids", ids);
 
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.beforeOnDeleteIds(ids, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.beforeOnDeleteByIds(ids, "<%= methodName %>", context);
         
         if (ids.size() > <%= maxRemoveSize %>) {
             throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{<%= maxRemoveSize %>});
@@ -337,7 +345,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         <%_ } -%>
         
         // 执行预留前置事件（即将被删除的数据）
-        <%= classNameLower %>Plugin.beforeOnDeleteList(records, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.beforeOnDelete(records, "<%= methodName %>", context);
 
         <%_ if (api.logicEnable) { -%>
         mapper.logicDeleteBatchIds(ids);
@@ -346,7 +354,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         <%_ } -%>
 
         // 执行预留前置事件（已被删除的数据）
-        <%= classNameLower %>Plugin.afterOnDeleteList(records, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.afterOnDelete(records, "<%= methodName %>", context);
         
         return true;
     }
@@ -364,7 +372,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         context.put("id", id);
 
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.beforeOnQueryId(id, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.beforeOnQueryById(id, "<%= methodName %>", context);
         
         // 查询数据库
         <%_ if (api.logicEnable) { -%>
@@ -398,7 +406,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         context.put("ids", ids);
 
         // 执行预留后置事件（全部）
-        <%= classNameLower %>Plugin.beforeOnQueryIds(ids, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.beforeOnQueryByIds(ids, "<%= methodName %>", context);
 
         // 查询数据库
         <%_ if (api.logicEnable) { -%>
@@ -462,6 +470,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         List<<%= className %>PO> records = pageResult.getRecords();
         if (records == null || records.isEmpty()) {
             pageResultVO.setTotal(0L);
+            
             // 返回空对象
             List<<%= pojoClassName %>VO> results = new ArrayList<>();
 
@@ -474,8 +483,10 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
 
             List<<%= pojoClassName %>VO> results = records.stream().map(record -> {
                 <%= pojoClassName %>VO result = <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+                
                 // 执行预留后置事件
                 <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>", context);
+                
                 return result;
             }).collect(Collectors.toList());
 
@@ -540,7 +551,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         <%_ } -%>
 
         // 执行预留前置事件（将要被删除的数据）
-        <%= classNameLower %>Plugin.beforeOnDeleteList(records, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.beforeOnDelete(records, "<%= methodName %>", context);
 
         if (records.size() == 0){
             return 0;
@@ -557,7 +568,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         <%_ } -%>
 
         // 执行预留后置事件（已被删除的数据）
-        <%= classNameLower %>Plugin.afterOnDeleteList(records, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.afterOnDelete(records, "<%= methodName %>", context);
         
         return records.size();
     }
@@ -817,9 +828,13 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         
         // 表单转换PO
         <%= className %>PO record = <%= className %>Convert.toPo(form);
+
+        // 使用集合透传给钩子
+        List<<%= className %>PO> records = new ArrayList<>();
+        records.add(record);
         
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.beforeOnCreate(record, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
 
         // 修改流程状态为开始状态
         record.setFlowState(FLOW_STATE_START);
@@ -841,7 +856,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         workflowFeignClient.startFlow(map);
         
         // 执行预留后置事件
-        <%= classNameLower %>Plugin.afterOnCreate(record, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.afterOnCreate(records, "<%= methodName %>", context);
         
         return record.getId();
     }
@@ -892,7 +907,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         context.put("id", id);
 
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.beforeOnDeleteId(id, "delete<%= className %>ById", context);
+        <%= classNameLower %>Plugin.beforeOnDeleteById(id, "delete<%= className %>ById", context);
         
         // 验证数据是否存在
         <%_ if (api.logicEnable) { -%>
@@ -903,9 +918,13 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         if(record == null){
             return false;
         }
+
+        // 使用集合透传给钩子
+        List<<%= className %>PO> records = new ArrayList<>();
+        records.add(record);
         
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.beforeOnDelete(record, "delete<%= className %>ById", context);
+        <%= classNameLower %>Plugin.beforeOnDelete(records, "delete<%= className %>ById", context);
         
         // 删除主表数据
         <%_ if (api.logicEnable) { -%>
@@ -915,7 +934,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         <%_ } -%>
         
         // 执行预留后置事件
-        <%= classNameLower %>Plugin.afterOnDelete(record, "delete<%= className %>ById", context);
+        <%= classNameLower %>Plugin.afterOnDelete(records, "delete<%= className %>ById", context);
         
         return true;
     }

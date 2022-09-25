@@ -50,9 +50,9 @@ export async function main(){
 
             if (dtoMeta != null) {
                 masterClass = dtoMeta.base.masterClassName;
-                // Mybatis_DTOPlugin
+                // Mybatis_DtoPlugin
                 await fs.writeFile(`${autoSourceBasePath}/plugin/${className}Plugin.java`,await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/Mybatis_DTOPlugin.ftpl.ejs`),
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/Mybatis_DtoPlugin.ftpl.ejs`),
                     {dtoMetadata:usedApiMetadata, projectInfo: projectInfo, className:className, idType: idType, baseDependence: baseDependence, util: util, masterClass: masterClass, fn: _fn}));
 
                 allPlugins.push(className); 
