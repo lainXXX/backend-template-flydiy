@@ -193,7 +193,7 @@ public interface <%= className %>Plugin {
     /**
      * 更新数据之前的操作（多条记录）
      *
-     * @param forms 多个记录
+     * @param forms 表单多个
      * @param methodName 方法名称
      */
     default void beforeOnUpdateFormList(List<<%= pojoClassName %>Form> forms, String methodName, Map<String, Object> context) { }
@@ -213,7 +213,7 @@ public interface <%= className %>Plugin {
     /**
      * 保存数据之前的操作（多条记录）
      *
-     * @param forms 多个记录
+     * @param forms 表单多个
      * @param methodName 方法名称
      */
     default void beforeOnCreateFormList(List<<%= pojoClassName %>Form> forms, String methodName, Map<String, Object> context) { }    
@@ -230,6 +230,37 @@ public interface <%= className %>Plugin {
      * @param methodName 方法名称
      */
     default void beforeOnQuery(<%= pojoClassName %>Criteria query, String methodName, Map<String, Object> context) { }
+    <%_ } -%>
+    <%_ if (apiType == 'DELETE_BY_PARAM') { -%>
+
+    /**
+     * 查询数据之前的操作
+     *
+     * @param query 查询对象
+     * @param methodName 方法名称
+     */
+    default void beforeOnDelete(<%= pojoClassName %>Query query, String methodName, Map<String, Object> context) { }
+    <%_ } -%>
+    <%_ if (apiType == 'CREATE'
+    || apiType == 'START_WORK_FLOW') { -%>
+
+    /**
+     * 保存数据之前的操作
+     *
+     * @param form 表单
+     * @param methodName 方法名称
+     */
+    default void beforeOnCreateForm(<%= pojoClassName %>Form form, String methodName, Map<String, Object> context) { }    
+    <%_ } -%>
+    <%_ if (apiType == 'UPDATE') { -%>
+
+    /**
+     * 更新数据之前的操作
+     *
+     * @param form 表单
+     * @param methodName 方法名称
+     */
+    default void beforeOnUpdateForm(<%= pojoClassName %>Form form, String methodName, Map<String, Object> context) { }
     <%_ } -%>
 <%_ }) -%>
 <%_ if (isQueryCount) { -%>

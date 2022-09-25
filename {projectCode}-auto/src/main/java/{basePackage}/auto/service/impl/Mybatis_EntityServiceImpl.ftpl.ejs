@@ -116,6 +116,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("form", form);
+
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.beforeOnCreateForm(form, "<%= methodName %>", context);
         
         <%= className %>PO record = <%= className %>Convert.toPo(form);
 
@@ -176,6 +179,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("form", form);
+
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.beforeOnUpdateForm(form, "<%= methodName %>", context);
 
         // 获取提交表单的ID
         Object id = BeanUtil.getFieldValue(form, "id");
@@ -595,6 +601,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         <%_ } else { -%>
         List<<%= className %>PO> records = mapper.<%= methodName %>(query);
         <%_ } -%>
+        
         if (records.size() == 0) {
             return new <%= pojoClassName %>VO();
         }
@@ -825,6 +832,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("form", form);
+
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.beforeOnCreateForm(form, "<%= methodName %>", context);
         
         // 表单转换PO
         <%= className %>PO record = <%= className %>Convert.toPo(form);
