@@ -42,6 +42,7 @@ public class <%=util.capFirst(BASE.interfaceName) %>ServiceImpl implements <%=ut
     <%_ if (apiDefinitionVO.base.status == 'UNFINISH') { return true } -%>
     
     <%_ if(apiDefinitionVO.base.apiType == 'FINDALL'  || apiDefinitionVO.base.apiType == 'EXPORT'){ -%>
+
     @Override
     public List<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>VO> <%=util.uncapFirst(apiDefinitionVO.base.methodName) %>(<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>Query query) {
         
@@ -65,8 +66,8 @@ public class <%=util.capFirst(BASE.interfaceName) %>ServiceImpl implements <%=ut
         return results;
     }
     <%_ } -%>
-
     <%_ if(apiDefinitionVO.base.apiType == 'SEARCH'){ -%>
+
     @Override
     public PageData<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>VO> <%=util.uncapFirst(apiDefinitionVO.base.methodName) %>(<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>Query query, PageQuery pageQuery) {
         
@@ -106,8 +107,8 @@ public class <%=util.capFirst(BASE.interfaceName) %>ServiceImpl implements <%=ut
         return pageData;
     }
     <%_ } -%>
-
     <%_ if(apiDefinitionVO.base.apiType == 'FINDONE_BY_PARAM'){ -%>
+
     @Override
     public <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>VO <%=util.uncapFirst(apiDefinitionVO.base.methodName) %>(<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>Query query) {
         
@@ -134,4 +135,5 @@ public class <%=util.capFirst(BASE.interfaceName) %>ServiceImpl implements <%=ut
     }
     <%_ } -%>
     <%_ }) -%>
+    
 }
