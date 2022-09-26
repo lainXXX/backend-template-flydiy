@@ -21,6 +21,7 @@ import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
+import cn.flydiy.cloud.security.annotation.Inner;
 <%# 不同的方法类型按需引入不同的包，只有状态为已完成的API才会生成代码，UNFINISH:未完成 FINISH:已完 -%>
 <%_ api.apiDefinitions.forEach(apiDefinition => { -%>
   <%_ const base = apiDefinition.base -%>
@@ -117,6 +118,7 @@ public class <%= className %>Controller {
     @WebLog(value = "<%= base.logDescription %>", level = Level.<%= base.logLevel %>, body = Body.JSON, inPrint = <%= base.recordInput %>, outPrint = <%= base.recordOutput %>)
     <%_ } -%>
     @ApiOperation("<%= methodDisplayName %>")
+    @Inner(needLoginUser = true)
     <%_ if (httpType == 'POST') { -%>
     @PostMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
     <%_ } else if (httpType == 'GET') { -%>

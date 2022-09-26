@@ -3,10 +3,20 @@
          xsi:schemaLocation="http://maven.apache.org/POM/4.0.0 https://maven.apache.org/xsd/maven-4.0.0.xsd">
     <modelVersion>4.0.0</modelVersion>
 
+    <parent>
+        <groupId>cn.flydiy.cloud</groupId>
+        <artifactId>flycloud-parent</artifactId>
+        <version>7.5.0-RELEASE</version>
+    </parent>
+
     <groupId><%= MD.projectInfo.groupName %></groupId>
     <artifactId><%= MD.projectInfo.moduleName %></artifactId>
-    <version>0.0.1-SNAPSHOT</version>
+    <version>${revision}</version>
     <packaging>pom</packaging>
+
+    <properties>
+        <revision>0.0.1-SNAPSHOT</revision>
+    </properties>
 
     <modules>
         <module><%= MD.projectInfo.moduleName %>-auto</module>
@@ -16,61 +26,30 @@
         <module><%= MD.projectInfo.moduleName %>-start</module>
     </modules>
 
-    <properties>
-        <java.version><%= MD.projectInfo.javaVersion %></java.version>
-        <maven.compiler.source><%= MD.projectInfo.javaVersion %></maven.compiler.source>
-        <maven.compiler.target><%= MD.projectInfo.javaVersion %></maven.compiler.target>
-        <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
-        <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
-        <!-- spring boot 版本 -->
-        <spring-boot.version>2.5.6</spring-boot.version>
-        <!-- 飞速框架版本 -->
-        <lowcode-framework.version>7.4.0-hf202209230937-RELEASE</lowcode-framework.version>
-    </properties>
-
     <dependencyManagement>
         <dependencies>
             <dependency>
                 <groupId><%= MD.projectInfo.groupName %></groupId>
                 <artifactId><%= MD.projectInfo.moduleName %>-auto-api</artifactId>
-                <version>${project.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId><%= MD.projectInfo.groupName %></groupId>
                 <artifactId><%= MD.projectInfo.moduleName %>-auto</artifactId>
-                <version>${project.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId><%= MD.projectInfo.groupName %></groupId>
                 <artifactId><%= MD.projectInfo.moduleName %>-ext-api</artifactId>
-                <version>${project.version}</version>
+                <version>${revision}</version>
             </dependency>
             <dependency>
                 <groupId><%= MD.projectInfo.groupName %></groupId>
                 <artifactId><%= MD.projectInfo.moduleName %>-ext</artifactId>
-                <version>${project.version}</version>
-            </dependency>
-            <dependency>
-                <groupId>cn.flydiy.cloud</groupId>
-                <artifactId>flycloud-dependencies</artifactId>
-                <version>${lowcode-framework.version}</version>
-                <type>pom</type>
-                <scope>import</scope>
+                <version>${revision}</version>
             </dependency>
         </dependencies>
     </dependencyManagement>
-
-    <build>
-        <pluginManagement>
-            <plugins>
-                <plugin>
-                    <groupId>org.springframework.boot</groupId>
-                    <artifactId>spring-boot-maven-plugin</artifactId>
-                    <version>${spring-boot.version}</version>
-                </plugin>
-            </plugins>
-        </pluginManagement>
-    </build>
 
     <repositories>
         <repository>
