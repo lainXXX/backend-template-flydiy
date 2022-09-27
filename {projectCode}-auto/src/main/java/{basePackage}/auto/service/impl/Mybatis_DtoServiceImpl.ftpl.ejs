@@ -260,8 +260,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                 throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= masterClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>});
             }
         }
-        <%_ }) -%>
 
+        <%_ }) -%>
         <%_ if(existSavedMasterField) { -%><%# 验证是否除主键外需要保存的字段 -%>
         // 表单转换PO
         <%= masterClassName %>PO masterRecord = <%= className %>Convert.toPo(form);
@@ -365,8 +365,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                     <%_ } -%>
                 }
                 <%_ } -%>
-                    currentNeedSavedIds.add(slavePO.getId());
-                });
+                currentNeedSavedIds.add(slavePO.getId());
+            });
             // 获取被移除的从实体
             List<<%= slaveClassName %>PO> savedPOs = <%= util.uncapFirst(slaveClassName) %>Mapper.get<%= slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
             savedPOs.forEach(po -> {
@@ -1428,9 +1428,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
         // 级联删除关联表数据
                 <%_ if (slaveTableInfo.table.logicEnable) { -%>
-        <%= util.uncapFirst(child.slaveClassName) %>Mapper.logicDeleteBy<%= util.capFirst(child.slavePropertyName) %>(id);
+        <%= util.uncapFirst(child.slaveClassName) %>Mapper.logicDeleteBy<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
                 <%_ } else { -%>
-        <%= util.uncapFirst(child.slaveClassName) %>Mapper.deleteBy<%= util.capFirst(child.slavePropertyName) %>(id);
+        <%= util.uncapFirst(child.slaveClassName) %>Mapper.deleteBy<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
                 <%_ } -%>
         <%_ }) -%>
 

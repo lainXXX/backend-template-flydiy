@@ -852,17 +852,16 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         // 写入数据库
         mapper.insert(record);
 
-        <%= classNameLower %>Plugin.beforeOnCreate(record, "<%= methodName %>");
         String flowInsertData = form.getFlowInsertData();
         //如果为null就默认赋值：N，防止后续equals时候，报：空指针异常
         if(flowInsertData==null){
             flowInsertData = "N";
         }
         // N(默认)：不新增数据，只做更新 Y: 新增数据
-        if(flowInsertData.equals("Y")){
+        if (flowInsertData.equals("Y")) {
             record.setFlowState(FLOW_STATE_START);
             mapper.insert(record);
-        }else {
+        } else {
             // 校验id
             Object id = BeanUtil.getFieldValue(form, "id");
             if (id == null) {
@@ -870,7 +869,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
             }
             // 验证数据是否存在
             record = mapper.selectById(form.getId());
-            if(record == null){
+            if (record == null) {
                 throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST);
             }
             // 更新流程状态
