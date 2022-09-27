@@ -425,16 +425,16 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
 
         records.forEach(masterRecord -> {
+            <%= pojoName %>Form form = refMap.get(masterRecord);
+
             mapper.insert(masterRecord);
             ids.add(masterRecord.getId());
-
-            <%= pojoName %>Form form = refMap.get(masterRecord);
 
             <%_ inputParams.forEach(inputParam => { -%>
             <%_ if (inputParam.propertyType != 'Object') { return true } -%>
             <%_ let child = fn.getChild(api.className,inputParam.propertyName) -%>
             <%_ const slaveClassName = child.slaveClassName -%>
-            <%_ if(child.relationType != 'LIST_REF') { return true } -%>
+            <%_ if(child.relationType != 'LIST_REF' && child.relationType != 'REF_REF') { return true } -%>
             if(form.get<%= util.capFirst(inputParam.propertyName) %>() != null) {
             <%_ let existSavedSlaveField = false -%>
             <%_ if (!inputParam.array) { -%><%# 一对一的主从关系 -%>
@@ -542,7 +542,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             <%_ let child = fn.getChild(api.className,inputParam.propertyName) -%>
             <%_ const slaveClassName = child.slaveClassName -%>
             <%_ const slaveTableInfo = fn.getTable(slaveClassName) -%>
-            <%_ if(child.relationType != 'LIST_REF') { return true } -%>
+            <%_ if(child.relationType != 'LIST_REF' && child.relationType != 'REF_REF') { return true } -%>
             // 更新从表
             if(form.get<%= util.capFirst(inputParam.propertyName) %>() != null) {
             <%_ let existSavedSlaveField = false -%>
