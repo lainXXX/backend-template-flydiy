@@ -846,12 +846,6 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
 
-        // 修改流程状态为开始状态
-        record.setFlowState(FLOW_STATE_START);
-
-        // 写入数据库
-        mapper.insert(record);
-
         String flowInsertData = form.getFlowInsertData();
         //如果为null就默认赋值：N，防止后续equals时候，报：空指针异常
         if(flowInsertData==null){
