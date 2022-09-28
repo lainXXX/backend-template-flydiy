@@ -63,7 +63,7 @@ export async function main() {
             let b = false;
             // 验证是否从表
             for (const dtoDetail of dtoMeta.children) {
-                if (dtoDetail.slaveClassName == table.table.className && dtoDetail.relationType == 'LIST_REF') {
+                if (dtoDetail.slaveClassName == table.table.className && (dtoDetail.relationType == 'LIST_REF' || dtoDetail.relationType == 'REF_REF')) {
                     b = true;
                 }
             }

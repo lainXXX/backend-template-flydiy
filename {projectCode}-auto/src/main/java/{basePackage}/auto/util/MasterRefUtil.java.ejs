@@ -10,14 +10,24 @@ import java.util.List;
 import java.util.Map;
 import java.util.stream.Collectors;
 
+/**
+ * 主表引用关系工具
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
 public class MasterRefUtil {
 
+    /**
+     * 一对一
+     */
     public static <F,T,M> Map<F, T> getObjectRefMap(List<M> masterRecords, SFunction<? super M,F> masterField, BaseMapper<T> refMapper, SFunction<T,F> refField, Boolean logicEnabled) {
         List<F> refIds = masterRecords.stream().<F>map(masterField).distinct().collect(Collectors.toList());
         List<T> list;
         if(logicEnabled) {
             list = refMapper.logicSelectList(Wrappers.<T>lambdaQuery().in(refField, refIds));
-        }else {
+        } else {
             list = refMapper.selectList(Wrappers.<T>lambdaQuery().in(refField, refIds));
         }
         Map<F, T> map = new HashMap<>();
@@ -27,12 +37,15 @@ public class MasterRefUtil {
         return map;
     }
 
+    /**
+     * 一对多
+     */
     public static <F,T> Map<F, List<T>> getListRefMap(List<F> masterIds, BaseMapper<T> refMapper, SFunction<T,F> refField, Boolean logicEnabled) {
         Map<F, List<T>> map = new HashMap<>();
         List<T> list;
         if(logicEnabled){
             list = refMapper.logicSelectList(Wrappers.<T>lambdaQuery().in(refField, masterIds));
-        }else {
+        } else {
             list = refMapper.selectList(Wrappers.<T>lambdaQuery().in(refField, masterIds));
         }
         if(CollUtil.isNotEmpty(list)) {

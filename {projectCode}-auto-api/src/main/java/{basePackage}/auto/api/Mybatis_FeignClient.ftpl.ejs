@@ -25,24 +25,24 @@ import cn.flydiy.cloud.base.response.ResponseInfo;
   <%_ if (base.status == 'UNFINISH' || apiDefinition.exposeApi == false) { return true } -%>
   <%_ const pojoClassName = className + util.capFirst(base.methodName) -%>
   <%_ const apiType = base.apiType -%>
-  <%_ if(apiType == 'CREATE' 
-  || apiType == 'UPDATE' 
-  || apiType == 'BATCH_CREATE' 
+  <%_ if(apiType == 'CREATE'
+  || apiType == 'UPDATE'
+  || apiType == 'BATCH_CREATE'
   || apiType == 'BATCH_UPDATE'
   || apiType == 'START_WORK_FLOW'){ -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
   <%_ } -%>
-  <%_ if(apiType == 'SEARCH' 
-  || apiType == 'COUNT_SEARCH' 
-  || apiType == 'FINDONE_BY_PARAM' 
-  || apiType == 'FINDALL' 
+  <%_ if(apiType == 'SEARCH'
+  || apiType == 'COUNT_SEARCH'
+  || apiType == 'FINDONE_BY_PARAM'
+  || apiType == 'FINDALL'
   || apiType == 'DELETE_BY_PARAM'){ -%>
 import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
   <%_ } -%>
-  <%_ if(apiType == 'SEARCH' 
-  || apiType == 'FINDONE' 
-  || apiType == 'BATCH_FINDONE' 
-  || apiType == 'FINDONE_BY_PARAM' 
+  <%_ if(apiType == 'SEARCH'
+  || apiType == 'FINDONE'
+  || apiType == 'BATCH_FINDONE'
+  || apiType == 'FINDONE_BY_PARAM'
   || apiType == 'FINDALL'
   || apiType == 'ADVANCE_SEARCH'
   || apiType == 'ADVANCE_FINDONE_BY_PARAM'
@@ -67,13 +67,16 @@ import java.util.*;
 
 /**
  * Controller控制器
- * 
+ *
  * @author 飞速低代码平台
  * @link
  * @version <%= baseDependence.displayName %>
  */
 @Api(tags = "<%= controllerDisplayName %>")
-@FeignClient(value = "${feign.app.<%= projectInfo.moduleName %>:<%= projectInfo.moduleName %>}")
+@FeignClient(
+    name = "<%= projectInfo.moduleName %>",
+    url = "#{NTSFeignUrlSupport.convert('" + "<%= projectInfo.moduleName %>" + "')}"
+)
 public interface <%= className %>Api {
 
 <%# 遍历接口定义，生成对应的控制器方法 %>
@@ -118,7 +121,7 @@ public interface <%= className %>Api {
 
     <%_ } else if (apiType == 'FINDONE') { -%>
     ResponseInfo<<%= pojoClassName %>VO> <%= methodName %>(@PathVariable("id") <%- idType %> id);
-    
+
     <%_ } else if (apiType == 'BATCH_FINDONE') { -%>
     ResponseInfo<List<<%= pojoClassName %>VO>> <%= methodName %>(@RequestBody List<<%- idType %>> ids);
 
@@ -154,7 +157,7 @@ public interface <%= className %>Api {
 
     <%_ } else if (apiType == 'ADVANCE_COUNT_SEARCH') { -%>
     ResponseInfo<Long> <%= methodName %>(@RequestBody <%= pojoClassName %>Criteria query);
-    
+
     <%_ } -%>
 <%_ }) -%>
 }
