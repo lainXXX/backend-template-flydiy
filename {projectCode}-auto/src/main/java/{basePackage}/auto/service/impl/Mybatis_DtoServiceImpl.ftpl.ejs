@@ -76,6 +76,9 @@ import <%= basePackage %>.auto.pojo.po.<%= util.capFirst(children.slaveClassName
 <%_ importName = children.slaveClassName -%>
 <%_ }) -%>
 import org.apache.commons.collections4.CollectionUtils;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -510,7 +513,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         context.put("forms", forms);
 
         // 执行预留前置事件（全部）
-        <%= classNameLower %>Plugin.beforeOnUpdateFormList(forms, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.beforeOnUpdate<%= pojoName %>FormList(forms, "<%= methodName %>", context);
 
         if (forms == null || forms.size() == 0) {
             return false;

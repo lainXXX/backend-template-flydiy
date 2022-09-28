@@ -66,6 +66,10 @@ import cn.flydiy.cloud.plugin.workflow.feign.WorkflowFeignClient;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 
+import org.apache.commons.collections4.CollectionUtils;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+
 import javax.annotation.Resource;
 import java.io.Serializable;
 import java.util.*;
@@ -294,7 +298,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         context.put("forms", forms);
 
         // 执行预留前置事件（全部）
-        <%= classNameLower %>Plugin.beforeOnUpdateFormList(forms, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.beforeOnUpdate<%= pojoClassName %>FormList(forms, "<%= methodName %>", context);
 
         if (forms == null || forms.size() == 0) {
             return false;
