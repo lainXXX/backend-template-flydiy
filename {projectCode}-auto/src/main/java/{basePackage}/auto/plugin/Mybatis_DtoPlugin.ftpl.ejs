@@ -100,6 +100,30 @@ public interface <%= dtoMetadata.className %>Plugin {
      * @param methodName 方法名称
      */
     default void afterOnDelete(List<<%= masterClass %>PO> records, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 查询数据之前的操作
+     *
+     * @param id 查询ID（条件）
+     * @param methodName 方法名称
+     */
+    default void beforeOnQueryById(<%- idType %> id, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 删除数据之前的操作
+     *
+     * @param id 查询ID（条件）
+     * @param methodName 方法名称
+     */
+    default void beforeOnDeleteById(<%- idType %> id, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 查询数据之前的操作
+     *
+     * @param ids 查询IDS（条件）
+     * @param methodName 方法名称
+     */
+    default void beforeOnQueryByIds(List<<%- idType %>> ids, String methodName, Map<String, Object> context) { }
 <%_ let isQueryCount = false -%>  
 <%_ dtoMetadata.apiDefinitions.forEach(apiDefinition => { -%>
     <%_ if(apiDefinition.base.status == 'UNFINISH') { return true } -%>
@@ -109,36 +133,6 @@ public interface <%= dtoMetadata.className %>Plugin {
     <%_ const apiType = apiDefinition.base.apiType -%>
     <%_ if (apiType == 'COUNT_SEARCH' || apiType == 'ADVANCE_COUNT_SEARCH') { -%>     
     <%_ isQueryCount = true -%>
-    <%_ } -%>
-    <%_ if (apiType == 'FINDONE') { -%>
-
-    /**
-     * 查询数据之前的操作
-     *
-     * @param id 查询ID（条件）
-     * @param methodName 方法名称
-     */
-    default void beforeOnQueryById(<%- idType %> id, String methodName, Map<String, Object> context) { }
-    <%_ } -%>
-    <%_ if (apiType == 'BATCH_FINDONE') { -%>
-
-    /**
-     * 查询数据之前的操作
-     *
-     * @param ids 查询IDS（条件）
-     * @param methodName 方法名称
-     */
-    default void beforeOnQueryByIds(List<<%- idType %>> ids, String methodName, Map<String, Object> context) { }
-    <%_ } -%>
-    <%_ if (apiType == 'DELETE') { -%>
-
-    /**
-     * 删除数据之前的操作
-     *
-     * @param id 查询ID（条件）
-     * @param methodName 方法名称
-     */
-    default void beforeOnDeleteById(<%- idType %> id, String methodName, Map<String, Object> context) { }
     <%_ } -%>
     <%_ if (apiType == 'EXPORT' 
     || apiType == 'SEARCH' 
