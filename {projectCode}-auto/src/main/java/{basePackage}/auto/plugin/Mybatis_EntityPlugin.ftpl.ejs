@@ -125,6 +125,14 @@ public interface <%= className %>Plugin {
      * @param methodName 方法名称
      */
     default void beforeOnDeleteById(<%- idType %> id, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 删除数据前的操作
+     *
+     * @param ids 即将删除的IDS
+     * @param methodName 方法名称
+     */
+    default void beforeOnDeleteByIds(List<<%- idType %>> ids, String methodName, Map<String, Object> context) { }    
 <%_ let isQueryCount = false -%>
 <%_ metadata.apiDefinitions.forEach(apiDefinition => { -%>
     <%_ if(apiDefinition.base.status == 'UNFINISH') { return true } -%>
@@ -192,16 +200,6 @@ public interface <%= className %>Plugin {
      */
     default void beforeOnUpdate<%= pojoClassName %>FormList(List<<%= pojoClassName %>Form> forms, String methodName, Map<String, Object> context) { }
     <%_ } -%>
-    <%_ if (apiType == 'BATCH_DELETE') { -%>
-
-    /**
-     * 删除数据前的操作
-     *
-     * @param ids 即将删除的IDS
-     * @param methodName 方法名称
-     */
-    default void beforeOnDeleteByIds(List<<%- idType %>> ids, String methodName, Map<String, Object> context) { }        
-    <%_ } -%>
     <%_ if (apiType == 'BATCH_CREATE') { -%>
 
     /**
@@ -210,7 +208,7 @@ public interface <%= className %>Plugin {
      * @param forms 表单多个
      * @param methodName 方法名称
      */
-    default void beforeOnCreateFormList(List<<%= pojoClassName %>Form> forms, String methodName, Map<String, Object> context) { }    
+    default void beforeOnCreate<%= pojoClassName %>FormList(List<<%= pojoClassName %>Form> forms, String methodName, Map<String, Object> context) { }    
     <%_ } -%>
     <%_ if (apiType == 'ADVANCE_SEARCH'
     || apiType == 'ADVANCE_FINDONE_BY_PARAM'
