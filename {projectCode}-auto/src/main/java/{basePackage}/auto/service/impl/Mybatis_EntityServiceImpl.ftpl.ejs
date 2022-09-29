@@ -885,7 +885,10 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         Map variables = BeanUtil.beanToMap(record);
         variables.put("creator", user.getUsername());
         map.put("variables", variables);
-        workflowFeignClient.startFlow(map);
+        // 判断流程是否已经启动,已启动就不能重新启动了，999未启动
+        if ("999".equals(this.workflowFeignClient.isOver(map).getMessageCode())) {
+            workflowFeignClient.startFlow(map);
+        }
 
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnCreate(records, "<%= methodName %>", context);
