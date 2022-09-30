@@ -32,7 +32,7 @@ public class <%- util.capFirst(className) %>VO extends VO implements Serializabl
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
-    <%_ if (base.apiType == 'EXPORT') { -%>
+    <%_ if (base.apiType == 'EXPORT' && moduleType == 'ENTITY') { -%>
         <%_ tables.forEach(entityMetadata => { -%>
             <%_ if (entityMetadata.table.className == entityName){ -%>
                 <%_ entityMetadata.fields.forEach(field => { -%>
@@ -89,7 +89,7 @@ public class <%- util.capFirst(className) %>VO extends VO implements Serializabl
     <%_ }) -%>
     <%_ } -%>
     /** setter/getter */
-    <%_ if (base.apiType == 'EXPORT') { -%>
+    <%_ if (base.apiType == 'EXPORT' && moduleType == 'ENTITY') { -%>
         <%_ tables.forEach(entityMetadata => { -%>
             <%_ if (entityMetadata.table.className == entityName){ -%>
                 <%_ entityMetadata.fields.forEach(field => { -%>
@@ -166,7 +166,7 @@ public class <%- util.capFirst(className) %>VO extends VO implements Serializabl
     @Override
     public String toString() {
         return "<%- util.capFirst(className) %>VO ["
-        <%_ if (base.apiType == 'EXPORT') { -%>
+        <%_ if (base.apiType == 'EXPORT' && moduleType == 'ENTITY') { -%>
             <%_ tables.forEach(entityMetadata => { -%>
                 <%_ if (entityMetadata.table.className == entityName){ -%>
                     <%_ entityMetadata.fields.forEach(field => { -%>
