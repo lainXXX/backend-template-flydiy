@@ -209,8 +209,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
             <%_ if (field == null) {return true} -%>
             <%_ if (!field.primaryKey) { existSavedField = true } -%>
             <%_ if (!field.unique || field.primaryKey) { return true } -%>
-            <%_ const uniqueName = util.capFirst(field.propertyName) %>
-            <%_ const uniqueValue = 'record.get' + uniqueName + '()' %>
+            <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+            <%_ const uniqueValue = 'record.get' + uniqueName + '()' -%>
         // 验证唯一性字段是否重复
         if (<%= uniqueValue %> != null) {
             <%_ if (api.logicEnable) { -%>
@@ -228,6 +228,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
             }
             <%_ } -%>
         }
+
         <%_ }) -%>
         <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
         // 更新数据库

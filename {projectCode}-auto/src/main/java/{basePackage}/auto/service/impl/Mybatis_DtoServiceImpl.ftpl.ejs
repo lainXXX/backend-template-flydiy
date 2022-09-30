@@ -310,7 +310,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             <%_ }) -%>
             <%_ if(existSavedSlaveField) { -%>
             <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(form.get<%= util.capFirst(inputParam.propertyName) %>());
+            <%_ if (child.masterPropertyName == 'id') { -%>
             slavePO.set<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
+            <%_ } -%>
             // 如果没有ID，则执行新增操作，否则更新
             if(slavePO.getId() == null){
                 <%= util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
@@ -342,7 +344,6 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                     <%_ if (!field.unique || field.primaryKey) { return true } -%>
                     <%_ const uniqueName = util.capFirst(field.propertyName) -%>
                     <%_ const uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
-                //
                 if (<%= uniqueValue %> != null) {
                     <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
                     <%_ if(isContainerId) { %>
@@ -355,7 +356,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                 }
                 <%_ }) -%>
                 <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(slaveForm);
+                <%_ if (child.masterPropertyName == 'id') { -%>
                 slavePO.set<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
+                <%_ } -%>
                 <%_ if(existSavedSlaveField) { -%>
                 // 如果没有ID，则执行新增操作，否则更新
                 if(slavePO.getId() == null){
@@ -419,7 +422,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
 
         // 表单转换PO
         List<<%= masterClassName %>PO> records = forms.stream().map(form -> {
-            <%= masterClassName %>PO po = <%= masterClassName %>MasterConvert.toPo(form);
+            <%= masterClassName %>PO po = <%= util.capFirst(classNameLower) %>Convert.toPo(form);
             refMap.put(po, form);
             return po;
         }).collect(Collectors.toList());
@@ -524,7 +527,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
 
         // 表单转换PO
         List<<%= masterClassName %>PO> records = forms.stream().map(form -> {
-            <%= masterClassName %>PO po = <%= masterClassName %>MasterConvert.toPo(form);
+            <%= masterClassName %>PO po = <%= util.capFirst(classNameLower) %>Convert.toPo(form);
             refMap.put(po, form);
             return po;
         }).collect(Collectors.toList());
@@ -565,7 +568,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             <%_ }) -%>
             <%_ if(existSavedSlaveField) { -%>
                 <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(form.get<%= util.capFirst(inputParam.propertyName) %>());
+                <%_ if (child.masterPropertyName == 'id') { -%>
                 slavePO.set<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
+                <%_ } -%>
                 // 如果没有ID，则执行新增操作，否则更新
                 if(slavePO.getId() == null){
                     <%= util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
@@ -609,7 +614,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                     }
                 <%_ }) -%>
                     <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(slaveForm);
+                    <%_ if (child.masterPropertyName == 'id') { -%>
                     slavePO.set<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
+                    <%_ } -%>
                 <%_ if(existSavedSlaveField) { -%>
                     // 如果没有ID，则执行新增操作，否则更新
                     if(slavePO.getId() == null){
