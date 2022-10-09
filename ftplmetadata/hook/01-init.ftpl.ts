@@ -12,7 +12,7 @@ export async function preHandle(): Promise<void> {
   if(MD.debug == true){
     await fs.addAlias('debug', 'true');
   }
-  
+
   //----------------- 定义全局变量 ----------------
   await fs.addAlias('jar', packageType);
   await fs.addAlias('projectCode',moduleName);
@@ -24,7 +24,7 @@ export async function preHandle(): Promise<void> {
   if (packageType == 'jar' && projectType == 'maven') {
     await fs.addAlias('jar', 'true');
   }
-  
+
   if(versionName == 'server-gcommon-admin') {
     if(databaseType == 'ORACLE') {
       await fs.addAlias('oracle', 'true');
@@ -36,7 +36,6 @@ export async function preHandle(): Promise<void> {
   }
 
   await fs.addAlias('basePackage',basePackage.replace(/[.]/g, '/'));
-  console.info('preHandle.alias--->', fs.alias);
 
   //----------------- 定义全局方法 ----------------
 
@@ -130,7 +129,7 @@ export async function preHandle(): Promise<void> {
     }
     return null;
   });
- 
+
   // 根据类名获取主键Key
   fs.addFn('getPrimaryKey', function (className) {
     for (const item of MD.tables) {
@@ -166,7 +165,7 @@ export async function preHandle(): Promise<void> {
 
   // 是否依赖组件
   fs.addFn('isDependenceComponent', function (componentName) {
-    if(components == null || components.length <= 0) { 
+    if(components == null || components.length <= 0) {
       return false;
     }
     for(const component of components){
