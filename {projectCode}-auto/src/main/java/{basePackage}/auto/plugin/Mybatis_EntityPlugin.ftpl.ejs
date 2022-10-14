@@ -12,7 +12,8 @@ import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
 || apiType == 'UPDATE' 
 || apiType == 'BATCH_CREATE' 
 || apiType == 'BATCH_UPDATE'
-|| apiType == 'START_WORK_FLOW'){ -%>
+|| apiType == 'START_WORK_FLOW'
+|| apiType == 'IMPORT'){ -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
 <%_ } -%>
 <%_ if (apiType == 'EXPORT'
@@ -200,7 +201,7 @@ public interface <%= className %>Plugin {
      */
     default void beforeOnUpdate<%= pojoClassName %>FormList(List<<%= pojoClassName %>Form> forms, String methodName, Map<String, Object> context) { }
     <%_ } -%>
-    <%_ if (apiType == 'BATCH_CREATE') { -%>
+    <%_ if (apiType == 'BATCH_CREATE' || apiType == 'IMPORT') { -%>
 
     /**
      * 保存数据之前的操作（多条记录）

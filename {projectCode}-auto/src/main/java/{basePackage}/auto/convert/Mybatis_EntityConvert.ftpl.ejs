@@ -11,7 +11,8 @@ package <%= basePackage %>.auto.convert;
     || apiType == 'UPDATE'
     || apiType == 'BATCH_CREATE'
     || apiType == 'BATCH_UPDATE'
-    || apiType == 'START_WORK_FLOW'){ -%>
+    || apiType == 'START_WORK_FLOW'
+    || apiType == 'IMPORT'){ -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
     <%_ } -%>
     <%_ if(apiType == 'EXPORT'
@@ -59,6 +60,34 @@ public class <%= className %>Convert {
         <%_ element.inputParams.forEach(item => { -%>
             <%_ if (item.relatedPropertyName != null && item.relatedPropertyName != '' && item.type != 'Object'){ -%>
         target.set<%= util.capFirst(item.relatedPropertyName) %>(source.get<%= util.capFirst(item.propertyName) %>());
+            <%_ } -%>
+        <%_ }) -%>
+        return target;
+    }
+    <%_ } -%>
+    <%_ if(apiType == 'IMPORT'){ -%>
+    /**
+    * Form转PO对象
+    * @param source
+    * @return
+    */
+    public static <%= className %>PO toPo(<%= pojoClassName %>Form source){
+        <%= className %>PO target = new <%= className %>PO();
+        if(source == null){
+        return target;
+        }
+        <%_ tables.forEach(entityMetadata => { -%>
+            <%_ if (entityMetadata.table.className == util.capFirst(api.className)){ -%>
+                <%_ entityMetadata.fields.forEach(field => { -%>
+                <%_ let primaryKey = fn.getPrimaryKey(className) -%>
+                <%_ console.log(primaryKey) -%>
+                <%_ console.log(".................................................................................................") -%>
+                <%_ if (primaryKey.propertyName == field.propertyName) { -%>
+        target.set<%= util.capFirst(field.propertyName) %>(null);
+                <%_ } else { -%>
+        target.set<%= util.capFirst(field.propertyName) %>(source.get<%= util.capFirst(field.propertyName) %>());
+                <%_ } -%>
+                <%_ }) -%>
             <%_ } -%>
         <%_ }) -%>
         return target;

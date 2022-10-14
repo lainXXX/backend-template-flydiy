@@ -28,7 +28,8 @@ import <%= basePackage %>.auto.service.<%= className %>Service;
     || apiType == 'UPDATE' 
     || apiType == 'BATCH_CREATE' 
     || apiType == 'BATCH_UPDATE'
-    || apiType == 'START_WORK_FLOW'){ -%>
+    || apiType == 'START_WORK_FLOW'
+    || apiType == 'IMPORT'){ -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
     <%_ } -%>
     <%_ if(apiType == 'EXPORT' 
@@ -284,6 +285,43 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
 
         return ids;
     }
+
+    <%_ } -%>
+    <%_ if (apiType == 'IMPORT') { -%>
+    /**
+    * IMPORT
+    */
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean <%= methodName %>(List<<%= pojoClassName %>Form> forms) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("forms", forms);
+
+        if (forms == null || forms.size() == 0) {
+            return false;
+        }
+
+        // 执行预留前置事件（全部）
+        <%= classNameLower %>Plugin.beforeOnCreate<%= pojoClassName %>FormList(forms, "<%= methodName %>", context);
+
+        // 表单转换PO
+        List<<%= className %>PO> records = forms.stream().map(<%= className %>Convert::toPo).collect(Collectors.toList());
+
+        // 执行预留前置事件（全部）
+        <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
+
+        // 循环保存数据库
+        records.forEach(record -> {
+        mapper.insert(record);
+        });
+
+        // 执行预留后置事件（全部）
+        <%= classNameLower %>Plugin.afterOnCreate(records, "<%= methodName %>", context);
+
+        return true;
+        }
 
     <%_ } -%>
     <%_ if (apiType == 'BATCH_UPDATE') { -%>
