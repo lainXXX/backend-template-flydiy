@@ -31,12 +31,13 @@ export async function main(){
                     || base.apiType == 'UPDATE'
                     || base.apiType == 'BATCH_CREATE' 
                     || base.apiType == 'BATCH_UPDATE'
-                    || base.apiType == 'START_WORK_FLOW'){
+                    || base.apiType == 'START_WORK_FLOW'
+                    || base.apiType == 'IMPORT'){
                     // form
                     await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/${className}Form.java`,
                         await ejs.render(
                             await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/Mybatis_EntityForm.ftpl.ejs`),
-                            {apiDefinition: apiDefinition, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
+                            {apiDefinition: apiDefinition, projectInfo: projectInfo,entityName: entityName,moduleType: moduleType, tables: tables, baseDependence: baseDependence, className: className, util: util}));
     
                     }
     

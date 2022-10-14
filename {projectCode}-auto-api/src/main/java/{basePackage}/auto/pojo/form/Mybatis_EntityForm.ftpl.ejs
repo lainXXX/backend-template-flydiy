@@ -2,7 +2,10 @@
 <%_ const inputParams = apiDefinition.inputParams -%>
 <%_ const base = apiDefinition.base -%>
 package <%- basePackage %>.auto.pojo.form;
-
+<%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
+import cn.afterturn.easypoi.excel.annotation.Excel;
+import cn.afterturn.easypoi.excel.annotation.ExcelTarget;
+<%_ } -%>
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import org.hibernate.validator.constraints.Length;
@@ -21,17 +24,35 @@ import java.util.*;
 
 /**
  * Form对象
- * 
+ *
  * @author 飞速低代码平台
  * @link
  * @version <%= baseDependence.displayName %>
  */
 @ApiModel
+<%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
+@ExcelTarget(value = "<%- util.capFirst(className) %>Form")
+<%_ } -%>
 public class <%- util.capFirst(className) %>Form extends FORM implements Serializable {
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
+    <%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
+        <%_ tables.forEach(entityMetadata => { -%>
+            <%_ if (entityMetadata.table.className == entityName){ -%>
+                <%_ entityMetadata.fields.forEach(field => { -%>
+                <%_ if (field.propertyType == 'Date') { -%>
+    @Excel(name = "<%- field.propertyName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
+                <%_ } else { -%>
+    @Excel(name = "<%- field.propertyName %>")
+                <%_ } -%>
+    private <%- field.propertyType %> <%- field.propertyName %>;
+
+                <%_ }) -%>
+                <%_ } -%>
+            <%_ }) -%>
+        <%_ } else {-%>
     <%_ inputParams.forEach(inputParam => { -%>
         <%_ if(inputParam.buildIn == false) { -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
@@ -67,9 +88,26 @@ public class <%- util.capFirst(className) %>Form extends FORM implements Seriali
             <%_ } else { -%>
     private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
             <%_ } -%>
-        
+
     <%_ }) -%>
+    <%_ } -%>
     /** setter/getter */
+    <%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
+        <%_ tables.forEach(entityMetadata => { -%>
+            <%_ if (entityMetadata.table.className == entityName){ -%>
+            <%_ entityMetadata.fields.forEach(field => { -%>
+    public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
+    return this.<%- field.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
+    this.<%- field.propertyName %> = <%- field.propertyName %>;
+    }
+
+            <%_ }) -%>
+            <%_ } -%>
+        <%_ }) -%>
+    <%_ } else {-%>
     <%_ inputParams.forEach(inputParam => { -%>
             <%_ if (inputParam.propertyType == 'Object') { -%>
             <%_ if (inputParam.array) { -%>
@@ -89,7 +127,7 @@ public class <%- util.capFirst(className) %>Form extends FORM implements Seriali
         this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
     }
             <%_ } -%>
-    
+
         <%_ } else { -%>
     public <%- inputParam.propertyType %> get<%- util.capFirst(inputParam.propertyName) %>() {
         return this.<%- inputParam.propertyName %>;
@@ -97,17 +135,28 @@ public class <%- util.capFirst(className) %>Form extends FORM implements Seriali
 
     public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.propertyType %> <%- inputParam.propertyName %>) {
         this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
-    }            
-    
+    }
+
         <%_ } -%>
     <%_ }) -%>
+    <%_ } -%>
     /** toString() */
     @Override
     public String toString() {
         return "<%- util.capFirst(className) %>Form ["
+        <%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
+            <%_ tables.forEach(entityMetadata => { -%>
+                <%_ if (entityMetadata.table.className == entityName){ -%>
+                <%_ entityMetadata.fields.forEach(field => { -%>
+        + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
+                <%_ }) -%>
+                <%_ } -%>
+            <%_ }) -%>
+        <%_ }else {-%>
         <%_ inputParams.forEach(inputParam =>{ -%>
         + ", <%- inputParam.propertyName %> = " + this.<%- inputParam.propertyName %>
         <%_ }) -%>
+        <%_ } -%>
         + "]";
     }
 
@@ -141,7 +190,7 @@ public class <%- util.capFirst(className) %>Form extends FORM implements Seriali
         public void set<%- util.capFirst(children.propertyName) %>(<%- children.propertyType %> <%- children.propertyName %>) {
             this.<%- children.propertyName %> = <%- children.propertyName %>;
         }
-        
+
         <%_ }) -%>
         /** toString() */
         @Override
