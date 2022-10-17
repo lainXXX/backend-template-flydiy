@@ -65,7 +65,8 @@ export async function main(){
                     || base.apiType == 'ADVANCE_SEARCH'
                     || base.apiType == 'ADVANCE_FINDONE_BY_PARAM'
                     || base.apiType == 'ADVANCE_FINDALL'
-                    || base.apiType == 'ADVANCE_COUNT_SEARCH'){
+                    || base.apiType == 'ADVANCE_COUNT_SEARCH'
+                    || base.apiType == 'DOWNLOAD_TEMPLATE'){
                     // vo
                     await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/${className}VO.java`,
                         await ejs.render(
