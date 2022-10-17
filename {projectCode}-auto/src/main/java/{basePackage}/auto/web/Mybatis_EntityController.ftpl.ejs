@@ -65,6 +65,10 @@ import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
   <%_ } -%>
+<%_ if(apiType == 'DOWNLOAD_TEMPLATE'){ -%>
+import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
+import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
+<%_ } -%>
 <%_ if(apiType == 'IMPORT'){ -%>
 import org.springframework.web.multipart.MultipartFile;
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
@@ -256,6 +260,13 @@ public class <%= className %>Controller {
 
         // 导出
         excelTemplate.exportExcel(response,"<%= methodDisplayName %>",query.getTitleList(), results, <%= pojoClassName %>VO.class);
+    }
+
+    <%_ } else if (apiType == 'DOWNLOAD_TEMPLATE') { -%>
+        public void <%= methodName %>(@RequestBody List<ColHeader> titleList, HttpServletResponse response){
+
+        // 导出表头
+        excelTemplate.exportExcel(response,"<%= methodDisplayName %>",titleList, new ArrayList<>(), <%= pojoClassName %>VO.class);
     }
 
     <%_ } else if (apiType == 'IMPORT') { -%>
