@@ -377,6 +377,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
+        if (CollectionUtils.isEmpty(ids)){
+            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR,"入参不允许为空");
+        }
         context.put("ids", ids);
 
         // 执行预留前置事件
