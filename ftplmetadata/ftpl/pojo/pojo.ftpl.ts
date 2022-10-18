@@ -46,7 +46,8 @@ export async function main(){
                     || base.apiType == 'COUNT_SEARCH'
                     || base.apiType == 'FINDONE_BY_PARAM' 
                     || base.apiType == 'DELETE_BY_PARAM' 
-                    || base.apiType == 'FINDALL'){
+                    || base.apiType == 'FINDALL'
+                    || base.apiType == 'DOWNLOAD_TEMPLATE'){
                     // query
                     await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/${className}Query.java`,
                         await ejs.render(

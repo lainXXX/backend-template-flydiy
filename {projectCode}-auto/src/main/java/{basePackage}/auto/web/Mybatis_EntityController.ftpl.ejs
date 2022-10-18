@@ -22,6 +22,7 @@ import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
 import cn.flydiy.cloud.security.annotation.Inner;
+<%_ let f = false -%>
 <%# 不同的方法类型按需引入不同的包，只有状态为已完成的API才会生成代码，UNFINISH:未完成 FINISH:已完 -%>
 <%_ api.apiDefinitions.forEach(apiDefinition => { -%>
   <%_ const base = apiDefinition.base -%>
@@ -59,16 +60,15 @@ import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
   || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
 import <%= basePackage %>.auto.pojo.criteria.<%= pojoClassName %>Criteria;
     <%_ } -%>
-  <%_ if(apiType == 'EXPORT'){ -%>
+  <%_ if(apiType == 'EXPORT' || apiType == 'DOWNLOAD_TEMPLATE'){ -%>
 import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
 import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
+    <%_ if( f == false){ -%>
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+    <%_ } -%>
+    <%_  f = true -%>
   <%_ } -%>
-<%_ if(apiType == 'DOWNLOAD_TEMPLATE'){ -%>
-import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
-import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
-<%_ } -%>
 <%_ if(apiType == 'IMPORT'){ -%>
 import org.springframework.web.multipart.MultipartFile;
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
@@ -113,7 +113,7 @@ public class <%= className %>Controller {
     <%_ const apiType = base.apiType -%>
     <%_ const httpType = base.httpType -%>
     <%_ const url = base.url -%>
-    <%_ if(apiType == 'EXPORT'|| apiType == 'IMPORT'){ -%>
+    <%_ if(apiType == 'EXPORT'|| apiType == 'IMPORT' || apiType == 'DOWNLOAD_TEMPLATE'){ -%>
         <%_ if(flag == false){ -%>
     @Resource
     private ExcelTemplate excelTemplate;
@@ -263,10 +263,10 @@ public class <%= className %>Controller {
     }
 
     <%_ } else if (apiType == 'DOWNLOAD_TEMPLATE') { -%>
-        public void <%= methodName %>(@RequestBody List<ColHeader> titleList, HttpServletResponse response){
+        public void <%= methodName %>(@RequestBody <%= pojoClassName %>Query query, HttpServletResponse response){
 
         // 导出表头
-        excelTemplate.exportExcel(response,"<%= methodDisplayName %>",titleList, new ArrayList<>(), <%= pojoClassName %>VO.class);
+        excelTemplate.exportExcel(response,"<%= methodDisplayName %>",query.getTitleList(), new ArrayList<>(), <%= pojoClassName %>VO.class);
     }
 
     <%_ } else if (apiType == 'IMPORT') { -%>
