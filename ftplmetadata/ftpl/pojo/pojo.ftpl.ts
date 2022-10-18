@@ -31,12 +31,13 @@ export async function main(){
                     || base.apiType == 'UPDATE'
                     || base.apiType == 'BATCH_CREATE' 
                     || base.apiType == 'BATCH_UPDATE'
-                    || base.apiType == 'START_WORK_FLOW'){
+                    || base.apiType == 'START_WORK_FLOW'
+                    || base.apiType == 'IMPORT'){
                     // form
                     await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/${className}Form.java`,
                         await ejs.render(
                             await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/Mybatis_EntityForm.ftpl.ejs`),
-                            {apiDefinition: apiDefinition, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
+                            {apiDefinition: apiDefinition, projectInfo: projectInfo,entityName: entityName,moduleType: moduleType, tables: tables, baseDependence: baseDependence, className: className, util: util}));
     
                     }
     
@@ -45,7 +46,8 @@ export async function main(){
                     || base.apiType == 'COUNT_SEARCH'
                     || base.apiType == 'FINDONE_BY_PARAM' 
                     || base.apiType == 'DELETE_BY_PARAM' 
-                    || base.apiType == 'FINDALL'){
+                    || base.apiType == 'FINDALL'
+                    || base.apiType == 'DOWNLOAD_TEMPLATE'){
                     // query
                     await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/${className}Query.java`,
                         await ejs.render(
@@ -64,7 +66,8 @@ export async function main(){
                     || base.apiType == 'ADVANCE_SEARCH'
                     || base.apiType == 'ADVANCE_FINDONE_BY_PARAM'
                     || base.apiType == 'ADVANCE_FINDALL'
-                    || base.apiType == 'ADVANCE_COUNT_SEARCH'){
+                    || base.apiType == 'ADVANCE_COUNT_SEARCH'
+                    || base.apiType == 'DOWNLOAD_TEMPLATE'){
                     // vo
                     await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/${className}VO.java`,
                         await ejs.render(

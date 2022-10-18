@@ -26,7 +26,8 @@ import <%= basePackage %>.auto.dao.<%= util.capFirst(tableRelation.base.masterCl
   || apiType == 'UPDATE' 
   || apiType == 'BATCH_CREATE' 
   || apiType == 'BATCH_UPDATE'
-  || apiType == 'START_WORK_FLOW'){ -%>
+  || apiType == 'START_WORK_FLOW'
+  || apiType == 'IMPORT'){ -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
   <%_ } -%>
   <%_ if(apiType == 'EXPORT' 
@@ -38,7 +39,6 @@ import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
 import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
   <%_ } -%>
   <%_ if(apiType == 'EXPORT' 
-  || apiType == 'BATCH_CREATE' 
   || apiType == 'FINDONE' 
   || apiType == 'BATCH_FINDONE' 
   || apiType == 'SEARCH' 
@@ -46,8 +46,7 @@ import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
   || apiType == 'FINDALL'
   || apiType == 'ADVANCE_SEARCH'
   || apiType == 'ADVANCE_FINDONE_BY_PARAM'
-  || apiType == 'ADVANCE_FINDALL'
-  || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
+  || apiType == 'ADVANCE_FINDALL'){ -%>
 import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
     <%_ } -%>
   <%_ if(apiType == 'ADVANCE_SEARCH'
@@ -80,7 +79,7 @@ import java.util.List;
  * @version <%= baseDependence.displayName %>
  */
 <%_ if (api.moduleType == 'ENTITY') { -%>
-public interface <%= className %>Service extends CrudService<<%= className %>PO,<%- idType %>,<%= className %>Mapper> {
+public interface <%= className %>Service extends CrudService<<%= className %>PO, <%- idType %>, <%= className %>Mapper> {
 <%_ } else if (api.moduleType == 'DTO') { -%>
   <%_ tableRelations.forEach(tableRelation => { -%>
       <%_ if (tableRelation.base.className == className) { -%>
@@ -102,8 +101,7 @@ public interface <%= className %>Service {
     <%_ if (apiType == 'DELETE' || apiType == 'BATCH_DELETE' || apiType == 'DELETE_BY_PARAM') { -%>
     <%_ isDelete = true -%>
     <%_ } -%>
-
-    <%_ if (apiType == 'CREATE' || apiType == 'BATCH_CREATE') { -%>
+    <%_ if (apiType == 'CREATE') { -%>
     /**
      * <%= methodDisplayName %>
      *
@@ -111,19 +109,19 @@ public interface <%= className %>Service {
      * @return 数据实体id
      */
     <%- idType %> <%= methodName %>(<%= pojoClassName %>Form form);
-
     <%_ } -%>
-    <%_ if (apiType == 'UPDATE' || apiType == 'BATCH_UPDATE') { -%>
+    <%_ if (apiType == 'UPDATE') { -%>
+
     /**
      * <%= methodDisplayName %>
      *
-     * @param form
+     * @param form 
      * @return 是否成功
      */
     boolean <%= methodName %>(<%= pojoClassName %>Form form);
-
     <%_ } -%>
     <%_ if (apiType == 'BATCH_CREATE') { -%>
+
     /**
      * <%= methodDisplayName %>
      *
@@ -131,9 +129,9 @@ public interface <%= className %>Service {
      * @return 数据实体
      */
     List<<%- idType %>> <%= methodName %>(List<<%= pojoClassName %>Form> forms);
-
     <%_ } -%>
     <%_ if (apiType == 'BATCH_UPDATE') { -%>
+
     /**
      * <%= methodDisplayName %>
      *
@@ -141,9 +139,9 @@ public interface <%= className %>Service {
      * @return 是否成功
      */
     boolean <%= methodName %>(List<<%= pojoClassName %>Form> forms);
-
     <%_ } -%>
     <%_ if (apiType == 'BATCH_DELETE') { -%>
+
     /**
      * <%= methodDisplayName %>
      *
@@ -151,9 +149,9 @@ public interface <%= className %>Service {
      * @return 是否成功
      */
     boolean <%= methodName %>(List<<%- idType %>> ids);
-
     <%_ } -%>
     <%_ if (apiType == 'FINDONE') { -%>
+
     /**
      * <%= methodDisplayName %>
      *
@@ -161,9 +159,9 @@ public interface <%= className %>Service {
      * @return 数据实体
      */
     <%= pojoClassName %>VO <%= methodName %>(<%- idType %> id);
-
     <%_ } -%>
     <%_ if (apiType == 'BATCH_FINDONE') { -%>
+
     /**
      * <%= methodDisplayName %>
      *
@@ -171,20 +169,20 @@ public interface <%= className %>Service {
      * @return 数据实体集合
      */
     List<<%= pojoClassName %>VO> <%= methodName %>(List<<%- idType %>> ids);
-
     <%_ } -%>
     <%_ if (apiType == 'SEARCH') { -%>
+
     /**
      * <%= methodDisplayName %>
      *
      * @param query
-     * @param pageDTO
+     * @param pageQuery
      * @return 数据实体集合
      */
-    PageData<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Query query, PageQuery pageDTO);
-
+    PageData<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Query query, PageQuery pageQuery);
     <%_ } -%>
     <%_ if (apiType == 'COUNT_SEARCH') { -%>
+
     /**
      * <%= methodDisplayName %>
      *
@@ -192,9 +190,9 @@ public interface <%= className %>Service {
      * @return 数量
      */
     Long <%= methodName %>(<%= pojoClassName %>Query query);
-
     <%_ } -%>
     <%_ if (apiType == 'DELETE_BY_PARAM') { -%>
+
     /**
      * <%= methodDisplayName %>
      *
@@ -202,9 +200,9 @@ public interface <%= className %>Service {
      * @return 删除的条数
      */
     Integer <%= methodName %>(<%= pojoClassName %>Query query);
-
     <%_ } -%>
     <%_ if (apiType == 'FINDONE_BY_PARAM') { -%>
+
     /**
      * <%= methodDisplayName %>
      *
@@ -212,9 +210,9 @@ public interface <%= className %>Service {
      * @return 数据实体
      */
     <%= pojoClassName %>VO <%= methodName %>(<%= pojoClassName %>Query query);
-
     <%_ } -%>
     <%_ if (apiType == 'FINDALL' || apiType == 'EXPORT') { -%>
+
     /**
      * <%= methodDisplayName %>
      *
@@ -222,20 +220,20 @@ public interface <%= className %>Service {
      * @return 数据实体集合
      */
     List<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Query query);
-
     <%_ } -%>
     <%_ if (apiType == 'ADVANCE_SEARCH') { -%>
+
     /**
      * <%= methodDisplayName %>
      *
      * @param query
-     * @param pageDTO
+     * @param pageQuery
      * @return 数据实体集合
      */
-    PageData<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Criteria query, PageQuery pageDTO);
-
+    PageData<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Criteria query, PageQuery pageQuery);
     <%_ } -%>
     <%_ if (apiType == 'ADVANCE_FINDONE_BY_PARAM') { -%>
+
     /**
      * <%= methodDisplayName %>
      *
@@ -243,9 +241,9 @@ public interface <%= className %>Service {
      * @return 数据实体
      */
     <%= pojoClassName %>VO <%= methodName %>(<%= pojoClassName %>Criteria query);
-
     <%_ } -%>
     <%_ if (apiType == 'ADVANCE_FINDALL') { -%>
+
     /**
      * <%= methodDisplayName %>
      *
@@ -253,9 +251,9 @@ public interface <%= className %>Service {
      * @return 数据实体集合
      */
     List<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Criteria query);
-
     <%_ } -%>
     <%_ if (apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+
     /**
      * <%= methodDisplayName %>
      *
@@ -263,9 +261,9 @@ public interface <%= className %>Service {
      * @return 数量
      */
     Long <%= methodName %>(<%= pojoClassName %>Criteria query);
-
     <%_ } -%>
     <%_ if (apiType == 'START_WORK_FLOW') { -%>
+
     /**
      * <%= methodDisplayName %>
      *
@@ -273,10 +271,20 @@ public interface <%= className %>Service {
      * @return 数据实体id
      */
     <%- idType %> <%= methodName %>(<%= pojoClassName %>Form form);
+    <%_ } -%>
+    <%_ if (apiType == 'IMPORT') { -%>
 
+    /**
+    * <%= methodDisplayName %>
+    *
+    * @param form
+    * @return 数据实体id
+    */
+    boolean <%= methodName %>(List<<%= pojoClassName %>Form> form);
     <%_ } -%>
     <%_ }) -%>
     <%_ if (api.workKey && api.workName && api.workTenantId) { -%>
+
     /**
      *  修改流程状态（流程）
      *
@@ -284,9 +292,9 @@ public interface <%= className %>Service {
      * @return 数据实体id
      */
     boolean workflowChangeStateById(Map<String, Object> map, String state);
-
     <%_ } -%>
     <%_ if (isDelete) { -%>
+
     /**
      * 根据ID删除数据
      *
@@ -294,7 +302,6 @@ public interface <%= className %>Service {
      * @return 是否成功
      */
     boolean delete<%= className %>ById(<%- idType %> id);
-
     <%_ } -%>
 
 }

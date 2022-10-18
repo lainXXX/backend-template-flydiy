@@ -39,7 +39,11 @@ mvn_build:
       snapshotsMavenRepositoryId=$mavenServerId
       snapshotsMavenUrl=$mavenSnapshotsUrl
 
-      mvn -s /usr/share/maven/ref/settings.xml -Dmaven.repo.local=$MAVEN_USER_HOME clean package deploy --batch-mode -q -U -Dmaven.test.skip=true -Pjar -e -DaltDeploymentRepository=${snapshotsMavenRepositoryId}::default::${snapshotsMavenUrl}
+      # 先全部打包
+      mvn -s /usr/share/maven/ref/settings.xml -Dmaven.repo.local=$MAVEN_USER_HOME clean package --batch-mode -q -U -Dmaven.test.skip=true -Pjar -e -DaltDeploymentRepository=${snapshotsMavenRepositoryId}::default::${snapshotsMavenUrl}
+
+      # 再发布部分jar包，比如api相关的包
+      mvn -s /usr/share/maven/ref/settings.xml -Dmaven.repo.local=$MAVEN_USER_HOME deploy -pl <%= MD.projectInfo.moduleName %>-auto-api,<%= MD.projectInfo.moduleName %>-ext-api -am --batch-mode -q -U -Dmaven.test.skip=true -Pjar -e -DaltDeploymentRepository=${snapshotsMavenRepositoryId}::default::${snapshotsMavenUrl}
 
       echo "end do maven build"
 
