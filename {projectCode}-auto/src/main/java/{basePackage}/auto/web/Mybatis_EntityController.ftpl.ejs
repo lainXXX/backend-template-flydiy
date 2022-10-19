@@ -131,7 +131,11 @@ public class <%= className %>Controller {
     @WebLog(value = "<%= base.logDescription %>", level = Level.<%= base.logLevel %>, body = Body.JSON, inPrint = <%= base.recordInput %>, outPrint = <%= base.recordOutput %>)
     <%_ } -%>
     @ApiOperation("<%= methodDisplayName %>")
+    <%_ if(base.permission == 'guest'){ -%>
+    @Inner(needLoginUser = false, injectLoginUser = true)
+    <%_ } else {-%>
     @Inner(needLoginUser = true)
+    <%_ } -%>
     <%_ if (httpType == 'POST') { -%>
     @PostMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
     <%_ } else if (httpType == 'GET') { -%>
