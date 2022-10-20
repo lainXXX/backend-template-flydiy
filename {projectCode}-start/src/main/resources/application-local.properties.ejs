@@ -50,6 +50,11 @@ spring.datasource.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver
 spring.datasource.url=jdbc:sqlserver://<%- MD.templateConfig.localSqlserverDbHost %>:<%- MD.templateConfig.localSqlserverDbPort %>;DatabaseName=<%- moduleNameReplace %>
 spring.datasource.username=<%- moduleNameReplace %>
 spring.datasource.password=<%- moduleNameReplace %>
+<%_ } else if (MD.projectInfo.databaseType == 'POSTGRESQL') { -%>
+spring.datasource.driver-class-name=org.postgresql.Driver
+spring.datasource.url=jdbc:postgresql://<%- MD.templateConfig.localPostGreSqlDbHost %>:<%- MD.templateConfig.localPostGreSqlDbPort %>/<%= moduleNameReplace %>
+spring.datasource.username=<%- moduleNameReplace %>
+spring.datasource.password=<%- moduleNameReplace %>
 <%_ } -%>
 spring.datasource.type=com.alibaba.druid.pool.DruidDataSource
 spring.datasource.druid.max-active=20
