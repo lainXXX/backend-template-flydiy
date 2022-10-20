@@ -203,11 +203,18 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                     <%_ if (field == null) {return true} -%>
                     <%_ if (!field.primaryKey) { existSavedSlaveField = true } -%>
                     <%_ if (!field.unique || field.primaryKey) { return true } -%>
-                    <%_ const uniqueName = util.capFirst(field.propertyName) -%>
-                    <%_ const uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
+                    <%_ let uniqueName = null -%>
+                    <%_ let uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
+                    <%_ if(field.propertyName == child.slavePropertyName) { -%>
+                        <%_  uniqueName = util.capFirst(child.masterPropertyName) -%>
+                        <%_  uniqueValue = 'masterRecord.get' + uniqueName + '()' -%>
+                    <%_ } else { %>
+                        <%_  uniqueName = util.capFirst(field.propertyName) -%>
+                        <%_  uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
+                    <%_ } -%>
                 // 验证唯一性字段是否重复
                 if (<%= uniqueValue %> != null) {
-                    <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
+                    <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= util.capFirst(field.propertyName) %>(<%= uniqueValue %>);
                     if (savedPo != null) {
                         throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>});
                     }
@@ -474,11 +481,18 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                     <%_ if (field == null) {return true} -%>
                     <%_ if (!field.primaryKey) { existSavedSlaveField = true } -%>
                     <%_ if (!field.unique || field.primaryKey) { return true } -%>
-                    <%_ const uniqueName = util.capFirst(field.propertyName) -%>
-                    <%_ const uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
+                    <%_ let uniqueName = null -%>
+                    <%_ let uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
+                    <%_ if(field.propertyName == child.slavePropertyName) { -%>
+                        <%_  uniqueName = util.capFirst(child.masterPropertyName) -%>
+                        <%_  uniqueValue = 'masterRecord.get' + uniqueName + '()' -%>
+                    <%_ } else { %>
+                        <%_  uniqueName = util.capFirst(field.propertyName) -%>
+                        <%_  uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
+                    <%_ } -%>
                 // 验证唯一性字段是否重复
                 if (<%= uniqueValue %> != null) {
-                    <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
+                    <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= util.capFirst(field.propertyName) %>(<%= uniqueValue %>);
                     if (savedPo != null) {
                         throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>});
                     }
