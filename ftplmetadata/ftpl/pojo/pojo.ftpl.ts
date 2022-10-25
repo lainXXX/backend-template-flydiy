@@ -56,8 +56,7 @@ export async function main(){
     
                     }
     
-                    if(base.apiType == 'BATCH_CREATE' 
-                    || base.apiType == 'FINDONE' 
+                    if(base.apiType == 'FINDONE'
                     || base.apiType == 'BATCH_FINDONE'
                     || base.apiType == 'SEARCH' 
                     || base.apiType == 'FINDONE_BY_PARAM' 

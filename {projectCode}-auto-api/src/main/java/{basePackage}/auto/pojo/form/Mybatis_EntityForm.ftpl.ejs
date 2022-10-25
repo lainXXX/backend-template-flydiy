@@ -42,6 +42,7 @@ public class <%- util.capFirst(className) %>Form extends FORM implements Seriali
         <%_ tables.forEach(entityMetadata => { -%>
             <%_ if (entityMetadata.table.className == entityName){ -%>
                 <%_ entityMetadata.fields.forEach(field => { -%>
+    @ApiModelProperty("<%- field.columnDisplayName %>")
                 <%_ if (field.propertyType == 'Date') { -%>
     @Excel(name = "<%- field.columnDisplayName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
                 <%_ } else { -%>
