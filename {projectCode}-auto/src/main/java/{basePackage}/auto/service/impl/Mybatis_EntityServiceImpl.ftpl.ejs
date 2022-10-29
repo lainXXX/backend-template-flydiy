@@ -133,34 +133,52 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
 
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
-
         <%_ let existSavedField = false -%>
-        <%_ apiDefinition.inputParams.forEach(inputParam => { -%>
-            <%_ field = fn.getField(className, inputParam.propertyName) -%>
-            <%_ if (field == null) {return true} -%>
-            <%_ if (!field.primaryKey) { existSavedField = true } -%>
-            <%_ if (field.unique && !field.primaryKey) { -%>
-            <%_ const uniqueName = util.capFirst(field.propertyName) -%>
-            <%_ const uniqueValue = 'record.get' + uniqueName + '()' -%>
-        // 验证唯一性字段是否重复
-        if (<%= uniqueValue %> != null) {
-            <%_ if (api.logicEnable) { -%>
-            LambdaQueryWrapper<<%= className %>PO> wrapper = Wrappers.lambdaQuery();
-            wrapper.eq(<%= className %>PO::get<%= uniqueName %>,<%= uniqueValue %>);
-            List<<%= className %>PO> existsUserByUserName = mapper.logicSelectList(wrapper);
-            if (CollectionUtils.isNotEmpty(existsUserByUserName)) {
-                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>});
-            }
-            <%_ } else { -%>
-            <%= className %>PO exists<%= className %>By<%= uniqueName %> = mapper.getUnique<%= className %>By<%= uniqueName %>(<%= uniqueValue %>);
-            if (exists<%= className %>By<%= uniqueName %> != null) {
-                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>});
-            }
-            <%_ } -%>
-
+        <%# 验证字段组合唯一性是否重复 -%>
+        <%_ table = fn.getTable(className) %>
+        <%_ if (table.table.indexJson) { -%>
+        // 验证字段组合唯一性是否重复
+        <%_ table.table.indexJson.forEach((complexIndex, cidx) => { -%>
+        <%_ if (!field.primaryKey) { existSavedField = true } -%>
+        <%_ if (api.logicEnable) { -%>
+        LambdaQueryWrapper<<%= className %>PO> wrapperBy<%= util.capFirst(complexIndex.indexName) %> = Wrappers.lambdaQuery();
+        <%_ complexIndex.columns.forEach((col, idx) => { -%>
+        <%_ field = fn.getField(table.table.className, col) -%>
+        <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+        <%_ const uniqueValue = 'record.get' + uniqueName + '()' -%>
+        wrapperBy<%= util.capFirst(complexIndex.indexName) %>.eq(<%= className %>PO::get<%= uniqueName %>,<%= uniqueValue %>);
+        <%_ })  -%>
+        List<<%= className %>PO> exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> = mapper.logicSelectList(wrapperBy<%= util.capFirst(complexIndex.indexName) %>);
+        if (CollectionUtils.isNotEmpty(exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %>)) {
+            throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
+            new Object[]{
+                <%_ complexIndex.columns.forEach((col, idx) => { -%>
+                <%_ field = fn.getField(table.table.className, col) -%>
+                <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+                <%_ const uniqueValue = 'record.get' + uniqueName + '()' -%>
+                "<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>,
+                <%_ })  -%>
+            });
         }
-            <%_ } -%>
+        <%_ } else { -%>
+        if (<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%> && <%_ } -%><%_ field = fn.getField(table.table.className, col) -%> record.get<%= util.capFirst(field.propertyName) %>() != null<%_ })  -%>) {
+            <%= className %>PO exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> = mapper.getComplexUnique<%= className %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(table.table.className, col) -%>record.get<%= util.capFirst(field.propertyName) %>()<%_ })  -%>);
+            if (exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> != null) {
+                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
+                new Object[]{
+                    <%_ complexIndex.columns.forEach((col, idx) => { -%>
+                    <%_ field = fn.getField(table.table.className, col) -%>
+                    <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+                    <%_ const uniqueValue = 'record.get' + uniqueName + '()' -%>
+                    "<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>,
+                    <%_ })  -%>
+                });
+            }
+        }
+        <%_ } -%>
         <%_ }) -%>
+        <%_ }  -%>
+
         <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
         // 写入数据库
         mapper.insert(record);
@@ -205,32 +223,52 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         <%= classNameLower %>Plugin.beforeOnUpdate(records, "<%= methodName %>", context);
 
         <%_ let existSavedField = false -%>
-        <%_ apiDefinition.inputParams.forEach(inputParam => { -%>
-            <%_ field = fn.getField(className, inputParam.propertyName) -%>
-            <%_ if (field == null) {return true} -%>
-            <%_ if (!field.primaryKey) { existSavedField = true } -%>
-            <%_ if (!field.unique || field.primaryKey) { return true } -%>
-            <%_ const uniqueName = util.capFirst(field.propertyName) -%>
-            <%_ const uniqueValue = 'record.get' + uniqueName + '()' -%>
-        // 验证唯一性字段是否重复
-        if (<%= uniqueValue %> != null) {
-            <%_ if (api.logicEnable) { -%>
-            LambdaQueryWrapper<<%= className %>PO> wrapper = Wrappers.lambdaQuery();
-            wrapper.eq(<%= className %>PO::get<%= uniqueName %>, <%= uniqueValue %>);
-            wrapper.ne(<%= className %>PO::getId,record.getId());
-            List<<%= className %>PO> existsUserByUserName = mapper.logicSelectList(wrapper);
-            if (CollectionUtils.isNotEmpty(existsUserByUserName)) {
-                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>});
-            }
-            <%_ } else { -%>
-            <%= className %>PO exists<%= className %>By<%= uniqueName %> = mapper.getUnique<%= className %>By<%= uniqueName %>(<%= uniqueValue %>);
-            if (exists<%= className %>By<%= uniqueName %> != null && !form.getId().equals(exists<%= className %>By<%= uniqueName %>.getId())) {
-                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>});
-            }
-            <%_ } -%>
+        <%# 验证字段组合唯一性是否重复 -%>
+        <%_ table = fn.getTable(className) %>
+        <%_ if (table.table.indexJson) { -%>
+        // 验证字段组合唯一性是否重复
+        <%_ table.table.indexJson.forEach((complexIndex, cidx) => { -%>
+        <%_ if (!field.primaryKey) { existSavedField = true } -%>
+        <%_ if (api.logicEnable) { -%>
+        LambdaQueryWrapper<<%= className %>PO> wrapperBy<%= util.capFirst(complexIndex.indexName) %> = Wrappers.lambdaQuery();
+        <%_ complexIndex.columns.forEach((col, idx) => { -%>
+        <%_ field = fn.getField(table.table.className, col) -%>
+        <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+        <%_ const uniqueValue = 'record.get' + uniqueName + '()' -%>
+        wrapperBy<%= util.capFirst(complexIndex.indexName) %>.eq(<%= className %>PO::get<%= uniqueName %>,<%= uniqueValue %>);
+        <%_ })  -%>
+        wrapperBy<%= util.capFirst(complexIndex.indexName) %>.ne(<%= className %>PO::getId,record.getId());
+        List<<%= className %>PO> exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> = mapper.logicSelectList(wrapperBy<%= util.capFirst(complexIndex.indexName) %>);
+        if (CollectionUtils.isNotEmpty(exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %>)) {
+            throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
+            new Object[]{
+                <%_ complexIndex.columns.forEach((col, idx) => { -%>
+                <%_ field = fn.getField(table.table.className, col) -%>
+                <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+                <%_ const uniqueValue = 'record.get' + uniqueName + '()' -%>
+                "<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>,
+                <%_ })  -%>
+            });
         }
-
+        <%_ } else { -%>
+        if (<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%> && <%_ } -%><%_ field = fn.getField(table.table.className, col) -%> record.get<%= util.capFirst(field.propertyName) %>() != null<%_ })  -%>) {
+            <%= className %>PO exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> = mapper.getComplexUnique<%= className %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(table.table.className, col) -%>record.get<%= util.capFirst(field.propertyName) %>()<%_ })  -%>);
+            if (exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> != null) {
+                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
+                new Object[]{
+                    <%_ complexIndex.columns.forEach((col, idx) => { -%>
+                    <%_ field = fn.getField(table.table.className, col) -%>
+                    <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+                    <%_ const uniqueValue = 'record.get' + uniqueName + '()' -%>
+                    "<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>,
+                    <%_ })  -%>
+                });
+            }
+        }
+        <%_ } -%>
         <%_ }) -%>
+        <%_ }  -%>
+
         <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
         // 更新数据库
         <%_ if (api.logicEnable) { -%>

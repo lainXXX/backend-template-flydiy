@@ -134,23 +134,28 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnCreateForm(form, "<%= methodName %>", context);
         <%_ let existSavedMasterField = false -%>
-        <%_ inputParams.forEach(inputParam => { -%>
-            <%_ if (inputParam.propertyType == 'Object') { return true }-%>
-            <%_ field = fn.getField(masterClassName, inputParam.propertyName) -%>
-            <%_ if (field == null) {return true} -%>
-            <%_ if (!field.primaryKey) { existSavedMasterField = true } -%>
-            <%_ if (!field.unique || field.primaryKey) { return true } -%>
-            <%_ const uniqueName = util.capFirst(field.propertyName) -%>
-            <%_ const uniqueValue = 'form.get' + uniqueName + '()' -%>
-        // 验证唯一性字段是否重复
-        if (<%= uniqueValue %> != null) {
-            <%= masterClassName %>PO savedPo = mapper.getUnique<%= masterClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
-            if (savedPo != null) {
-                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= masterClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>});
+        <%# 验证字段组合唯一性是否重复 -%>
+        <%_ table = fn.getTable(masterClassName) %>
+        <%_ if (table.table.indexJson) { -%>
+        // 验证字段组合唯一性是否重复
+        <%_ table.table.indexJson.forEach((complexIndex, cidx) => { -%>
+        <%_  existSavedMasterField = true  -%>
+        if (<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%> && <%_ } -%><%_ field = fn.getField(masterClassName, col) -%> form.get<%= util.capFirst(field.propertyName) %>() != null<%_ })  -%>) {
+            <%= masterClassName %>PO exists<%= masterClassName %>By<%= util.capFirst(complexIndex.indexName) %> = mapper.getComplexUnique<%= masterClassName %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(masterClassName, col) -%>form.get<%= util.capFirst(field.propertyName) %>()<%_ })  -%>);
+            if (exists<%= masterClassName %>By<%= util.capFirst(complexIndex.indexName) %> != null) {
+                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
+                new Object[]{
+                    <%_ complexIndex.columns.forEach((col, idx) => { -%>
+                    <%_ field = fn.getField(masterClassName, col) -%>
+                    <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+                    <%_ const uniqueValue = 'form.get' + uniqueName + '()' -%>
+                    "<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>,
+                    <%_ })  -%>
+                });
             }
         }
         <%_ }) -%>
-
+        <%_ }  -%>
         // 表单转换PO
         <%= masterClassName %>PO masterRecord = <%= className %>Convert.toPo(form);
 
@@ -173,57 +178,60 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         if(form.get<%= util.capFirst(inputParam.propertyName) %>() != null) {
             <%_ let existSavedSlaveField = false -%>
             <%_ if (!inputParam.array) { -%><%# 一对一的主从关系 -%>
-            <%_ inputParam.children.forEach(inputChildParam => { -%>
-                <%_ if (inputChildParam.propertyType == 'Object') { return true } -%>
-                <%_ let field = fn.getField(slaveClassName, inputChildParam.propertyName) -%>
-                <%_ if (field == null) {return true} -%>
-                <%_ if (!field.primaryKey) { existSavedSlaveField = true } -%>
-                <%_ if (!field.unique || field.primaryKey) { return true } -%>
-                <%_ const uniqueName = util.capFirst(field.propertyName) -%>
-                <%_ const uniqueValue = 'form.get' + util.capFirst(inputParam.propertyName)+ '().get' + uniqueName + '()' -%>
-            // 验证唯一性字段是否重复
-            if (<%= uniqueValue %> != null) {
-                <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
-                if (savedPo != null) {
-                    throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>});
+            <%# 验证字段组合唯一性是否重复 -%>
+            <%_ table = fn.getTable(slaveClassName) %>
+            <%_ if (table.table.indexJson) { -%>
+            // 验证字段组合唯一性是否重复
+            <%_ table.table.indexJson.forEach((complexIndex, cidx) => { -%>
+            if (<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%> && <%_ } -%><%_ field = fn.getField(slaveClassName, col) -%> slaveForm.get<%= util.capFirst(field.propertyName) %>() != null<%_ })  -%>) {
+                <%= slaveClassName %>PO exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> = <%= util.uncapFirst(child.slaveClassName) %>Mapper.getComplexUnique<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(slaveClassName, col) -%>slaveForm.get<%= util.capFirst(field.propertyName) %>()<%_ })  -%>);
+                <%_ existSavedSlaveField = true -%>
+                if (exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> != null) {
+                    throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
+                    new Object[]{
+                        <%_ complexIndex.columns.forEach((col, idx) => { -%>
+                        <%_ field = fn.getField(slaveClassName, col) -%>
+                        <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+                        <%_ const uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
+                        "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>,
+                        <%_ })  -%>
+                    });
                 }
             }
             <%_ }) -%>
+            <%_ }  -%>
             <%_ if(existSavedSlaveField) { -%>
-            <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(form.get<%= util.capFirst(inputParam.propertyName) %>());
+            <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(slaveForm);
             slavePO.set<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
-
             <%= util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
             <%_ } -%>
             <%_ } else { %><%# 一对多的主从关系 -%>
             form.get<%= util.capFirst(inputParam.propertyName) %>().forEach(slaveForm -> {
-                <%_ inputParam.children.forEach(inputChildParam => { -%>
-                    <%_ if (inputChildParam.propertyType == 'Object') { return true } -%>
-                    <%_ let field = fn.getField(slaveClassName, inputChildParam.propertyName) -%>
-                    <%_ if (field == null) {return true} -%>
-                    <%_ if (!field.primaryKey) { existSavedSlaveField = true } -%>
-                    <%_ if (!field.unique || field.primaryKey) { return true } -%>
-                    <%_ let uniqueName = null -%>
-                    <%_ let uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
-                    <%_ if(field.propertyName == child.slavePropertyName) { -%>
-                        <%_  uniqueName = util.capFirst(child.masterPropertyName) -%>
-                        <%_  uniqueValue = 'masterRecord.get' + uniqueName + '()' -%>
-                    <%_ } else { %>
-                        <%_  uniqueName = util.capFirst(field.propertyName) -%>
-                        <%_  uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
-                    <%_ } -%>
-                // 验证唯一性字段是否重复
-                if (<%= uniqueValue %> != null) {
-                    <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= util.capFirst(field.propertyName) %>(<%= uniqueValue %>);
-                    if (savedPo != null) {
-                        throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>});
+                <%# 验证字段组合唯一性是否重复 -%>
+                <%_ table = fn.getTable(slaveClassName) %>
+                <%_ if (table.table.indexJson) { -%>
+                // 验证字段组合唯一性是否重复
+                <%_ table.table.indexJson.forEach((complexIndex, cidx) => { -%>
+                if (<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%> && <%_ } -%><%_ field = fn.getField(slaveClassName, col) -%> slaveForm.get<%= util.capFirst(field.propertyName) %>() != null<%_ })  -%>) {
+                    <%= slaveClassName %>PO exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> = <%= util.uncapFirst(child.slaveClassName) %>Mapper.getComplexUnique<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(slaveClassName, col) -%>slaveForm.get<%= util.capFirst(field.propertyName) %>()<%_ })  -%>);
+                    <%_ existSavedSlaveField = true -%>
+                    if (exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> != null) {
+                        throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
+                        new Object[]{
+                            <%_ complexIndex.columns.forEach((col, idx) => { -%>
+                            <%_ field = fn.getField(slaveClassName, col) -%>
+                            <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+                            <%_ const uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
+                            "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>,
+                            <%_ })  -%>
+                        });
                     }
                 }
                 <%_ }) -%>
+                <%_ }  -%>
                 <%_ if(existSavedSlaveField) { -%>
                 <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(slaveForm);
                 slavePO.set<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
-
                 <%= util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
                 <%_ } -%>
             });
@@ -255,23 +263,29 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         <%= classNameLower %>Plugin.beforeOnUpdateForm(form, "<%= methodName %>", context);
 
         <%_ let existSavedMasterField = false -%>
-        <%_ inputParams.forEach(inputParam => { -%>
-            <%_ if (inputParam.propertyType == 'Object') { return true } -%>
-            <%_ field = fn.getField(masterClassName, inputParam.propertyName) -%>
-            <%_ if (field == null) {return true} -%>
-            <%_ if (!field.primaryKey) { existSavedMasterField = true } -%>
-            <%_ if (!field.unique || field.primaryKey) { return true } -%>
-            <%_ const uniqueName = util.capFirst(field.propertyName) -%>
-            <%_ const uniqueValue = 'form.get' + uniqueName + '()' -%>
-        // 验证唯一性字段是否重复
-        if (<%= uniqueValue %> != null) {
-            <%= masterClassName %>PO existPo = mapper.getUnique<%= masterClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
-            if (existPo != null && !existPo.getId().equals(form.getId())) {
-                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= masterClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>});
+        <%# 验证字段组合唯一性是否重复 -%>
+        <%_ table = fn.getTable(masterClassName) %>
+        <%_ if (table.table.indexJson) { -%>
+        // 验证字段组合唯一性是否重复
+        <%_ table.table.indexJson.forEach((complexIndex, cidx) => { -%>
+        <%_  existSavedMasterField = true  -%>
+        if (<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%> && <%_ } -%><%_ field = fn.getField(masterClassName, col) -%> form.get<%= util.capFirst(field.propertyName) %>() != null<%_ })  -%>) {
+            <%= masterClassName %>PO exists<%= masterClassName %>By<%= util.capFirst(complexIndex.indexName) %> = mapper.getComplexUnique<%= masterClassName %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(masterClassName, col) -%>form.get<%= util.capFirst(field.propertyName) %>()<%_ })  -%>);
+            if (exists<%= masterClassName %>By<%= util.capFirst(complexIndex.indexName) %> != null) {
+                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
+                new Object[]{
+                    <%_ complexIndex.columns.forEach((col, idx) => { -%>
+                    <%_ field = fn.getField(masterClassName, col) -%>
+                    <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+                    <%_ const uniqueValue = 'form.get' + uniqueName + '()' -%>
+                    "<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>,
+                    <%_ })  -%>
+                });
             }
         }
-
         <%_ }) -%>
+        <%_ }  -%>
+
         <%_ if(existSavedMasterField) { -%><%# 验证是否除主键外需要保存的字段 -%>
         // 表单转换PO
         <%= masterClassName %>PO masterRecord = <%= className %>Convert.toPo(form);
@@ -299,22 +313,28 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         if(form.get<%= util.capFirst(inputParam.propertyName) %>() != null) {
             <%_ let existSavedSlaveField = false -%>
             <%_ if (!inputParam.array) { -%><%# 一对一的主从关系 -%>
-            <%_ inputParam.children.forEach(inputChildParam => { -%>
-                <%_ if (inputChildParam.propertyType == 'Object') { return true } -%>
-                <%_ let field = fn.getField(slaveClassName, inputChildParam.propertyName) -%>
-                <%_ if (field == null) {return true} -%>
-                <%_ if (!field.primaryKey) { existSavedSlaveField = true } -%>
-                <%_ if (!field.unique || field.primaryKey) { return true } -%>
-                <%_ const uniqueName = util.capFirst(field.propertyName) -%>
-                <%_ const uniqueValue = 'form.get' + util.capFirst(inputParam.propertyName) + '().get' + uniqueName + '()' -%>
-            // 验证唯一性字段是否重复
-            if (<%= uniqueValue %> != null) {
-                <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
-                if (savedPo != null && !savedPo.getId().equals(form.get<%= util.capFirst(inputParam.propertyName) %>().getId())) {
-                    throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>});
+            <%# 验证字段组合唯一性是否重复 -%>
+            <%_ table = fn.getTable(slaveClassName) %>
+            <%_ if (table.table.indexJson) { -%>
+            // 验证字段组合唯一性是否重复
+            <%_ table.table.indexJson.forEach((complexIndex, cidx) => { -%>
+            if (<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%> && <%_ } -%><%_ field = fn.getField(slaveClassName, col) -%> slaveForm.get<%= util.capFirst(field.propertyName) %>() != null<%_ })  -%>) {
+                <%= slaveClassName %>PO exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> = <%= util.uncapFirst(child.slaveClassName) %>Mapper.getComplexUnique<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(slaveClassName, col) -%>slaveForm.get<%= util.capFirst(field.propertyName) %>()<%_ })  -%>);
+                <%_ existSavedSlaveField = true -%>
+                if (exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> != null) {
+                    throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
+                    new Object[]{
+                        <%_ complexIndex.columns.forEach((col, idx) => { -%>
+                        <%_ field = fn.getField(slaveClassName, col) -%>
+                        <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+                        <%_ const uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
+                        "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>,
+                        <%_ })  -%>
+                    });
                 }
             }
             <%_ }) -%>
+            <%_ }  -%>
             <%_ if(existSavedSlaveField) { -%>
             <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(form.get<%= util.capFirst(inputParam.propertyName) %>());
             <%_ if (child.masterPropertyName == 'id') { -%>
@@ -337,31 +357,28 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             <%_ childIdType = field.propertyType -%>
             List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
             form.get<%= util.capFirst(inputParam.propertyName) %>().forEach(slaveForm -> {
-                <%_ let isContainerId = false %> 
-                <%_ inputParam.children.forEach(inputChildParam => { -%>
-                    <%_ let field = fn.getField(slaveClassName, inputChildParam.propertyName) -%>
-                    <%_ if (field == null) {return true} -%>
-                    <%_ if (field.primaryKey) { isContainerId = true } _%>
-                <%_ }) -%>
-                <%_ inputParam.children.forEach(inputChildParam => { -%>
-                    <%_ if (inputChildParam.type == 'Object') { return true }-%>
-                    <%_ let field = fn.getField(slaveClassName, inputChildParam.propertyName) -%>
-                    <%_ if (field == null) {return true} -%>
-                    <%_ if (!field.primaryKey) { existSavedSlaveField = true } -%>
-                    <%_ if (!field.unique || field.primaryKey) { return true } -%>
-                    <%_ const uniqueName = util.capFirst(field.propertyName) -%>
-                    <%_ const uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
-                if (<%= uniqueValue %> != null) {
-                    <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
-                    <%_ if(isContainerId) { %>
-                    if (savedPo != null && savedPo.getId() != slaveForm.getId()) {
-                    <%_ } else { -%>
-                    if (savedPo != null) {
-                    <%_ } -%>
-                        throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>});
+                <%# 验证字段组合唯一性是否重复 -%>
+                <%_ table = fn.getTable(slaveClassName) %>
+                <%_ if (table.table.indexJson) { -%>
+                // 验证字段组合唯一性是否重复
+                <%_ table.table.indexJson.forEach((complexIndex, cidx) => { -%>
+                if (<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%> && <%_ } -%><%_ field = fn.getField(slaveClassName, col) -%> slaveForm.get<%= util.capFirst(field.propertyName) %>() != null<%_ })  -%>) {
+                    <%= slaveClassName %>PO exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> = <%= util.uncapFirst(child.slaveClassName) %>Mapper.getComplexUnique<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(slaveClassName, col) -%>slaveForm.get<%= util.capFirst(field.propertyName) %>()<%_ })  -%>);
+                    <%_ existSavedSlaveField = true -%>
+                    if (exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> != null) {
+                        throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
+                        new Object[]{
+                            <%_ complexIndex.columns.forEach((col, idx) => { -%>
+                            <%_ field = fn.getField(slaveClassName, col) -%>
+                            <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+                            <%_ const uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
+                            "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>,
+                            <%_ })  -%>
+                        });
                     }
                 }
                 <%_ }) -%>
+                <%_ }  -%>
                 <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(slaveForm);
                 <%_ if (child.masterPropertyName == 'id') { -%>
                 slavePO.set<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
@@ -442,7 +459,6 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
 
             mapper.insert(masterRecord);
             ids.add(masterRecord.getId());
-
             <%_ inputParams.forEach(inputParam => { -%>
             <%_ if (inputParam.propertyType != 'Object') { return true } -%>
             <%_ let child = fn.getChild(api.className,inputParam.propertyName) -%>
@@ -451,22 +467,29 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             if(form.get<%= util.capFirst(inputParam.propertyName) %>() != null) {
             <%_ let existSavedSlaveField = false -%>
             <%_ if (!inputParam.array) { -%><%# 一对一的主从关系 -%>
-            <%_ inputParam.children.forEach(inputChildParam => { -%>
-                <%_ if (inputChildParam.propertyType == 'Object') { return true } -%>
-                <%_ let field = fn.getField(slaveClassName, inputChildParam.propertyName) -%>
-                <%_ if (field == null) {return true} -%>
-                <%_ if (!field.primaryKey) { existSavedSlaveField = true } -%>
-                <%_ if (!field.unique || field.primaryKey) { return true } -%>
-                <%_ const uniqueName = util.capFirst(field.propertyName) -%>
-                <%_ const uniqueValue = 'form.get' + util.capFirst(inputParam.propertyName)+ '().get' + uniqueName + '()' -%>
-                // 验证唯一性字段是否重复
-                if (<%= uniqueValue %> != null) {
-                    <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
-                    if (savedPo != null) {
-                        throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>});
+            <%# 验证字段组合唯一性是否重复 -%>
+            <%_ table = fn.getTable(slaveClassName) %>
+            <%_ if (table.table.indexJson) { -%>
+                // 验证字段组合唯一性是否重复
+                <%= util.capFirst(slaveClassName) + util.capFirst(methodName) %>  slaveForm = form.get<%= util.capFirst(inputParam.propertyName) %>();
+                <%_ table.table.indexJson.forEach((complexIndex, cidx) => { -%>
+                if (<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%> && <%_ } -%><%_ field = fn.getField(slaveClassName, col) -%> slaveForm.get<%= util.capFirst(field.propertyName) %>() != null<%_ })  -%>) {
+                    <%= slaveClassName %>PO exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> = <%= util.uncapFirst(child.slaveClassName) %>Mapper.getComplexUnique<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(slaveClassName, col) -%>slaveForm.get<%= util.capFirst(field.propertyName) %>()<%_ })  -%>);
+                    <%_ existSavedSlaveField = true -%>
+                    if (exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> != null) {
+                        throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
+                        new Object[]{
+                            <%_ complexIndex.columns.forEach((col, idx) => { -%>
+                            <%_ field = fn.getField(slaveClassName, col) -%>
+                            <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+                            <%_ const uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
+                            "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>,
+                            <%_ })  -%>
+                        });
                     }
                 }
-            <%_ }) -%>
+                <%_ }) -%>
+            <%_ }  -%>
             <%_ if(existSavedSlaveField) { -%>
                 <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(form.get<%= util.capFirst(inputParam.propertyName) %>());
                 slavePO.set<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
@@ -475,29 +498,28 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             <%_ } -%>
             <%_ } else { %><%# 一对多的主从关系 -%>
                 form.get<%= util.capFirst(inputParam.propertyName) %>().forEach(slaveForm -> {
-                <%_ inputParam.children.forEach(inputChildParam => { -%>
-                    <%_ if (inputChildParam.propertyType == 'Object') { return true } -%>
-                    <%_ let field = fn.getField(slaveClassName, inputChildParam.propertyName) -%>
-                    <%_ if (field == null) {return true} -%>
-                    <%_ if (!field.primaryKey) { existSavedSlaveField = true } -%>
-                    <%_ if (!field.unique || field.primaryKey) { return true } -%>
-                    <%_ let uniqueName = null -%>
-                    <%_ let uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
-                    <%_ if(field.propertyName == child.slavePropertyName) { -%>
-                        <%_  uniqueName = util.capFirst(child.masterPropertyName) -%>
-                        <%_  uniqueValue = 'masterRecord.get' + uniqueName + '()' -%>
-                    <%_ } else { %>
-                        <%_  uniqueName = util.capFirst(field.propertyName) -%>
-                        <%_  uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
-                    <%_ } -%>
-                // 验证唯一性字段是否重复
-                if (<%= uniqueValue %> != null) {
-                    <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= util.capFirst(field.propertyName) %>(<%= uniqueValue %>);
-                    if (savedPo != null) {
-                        throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>});
+                <%# 验证字段组合唯一性是否重复 -%>
+                <%_ table = fn.getTable(slaveClassName) %>
+                <%_ if (table.table.indexJson) { -%>
+                    // 验证字段组合唯一性是否重复
+                    <%_ table.table.indexJson.forEach((complexIndex, cidx) => { -%>
+                    if (<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%> && <%_ } -%><%_ field = fn.getField(slaveClassName, col) -%> slaveForm.get<%= util.capFirst(field.propertyName) %>() != null<%_ })  -%>) {
+                        <%= slaveClassName %>PO exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> = <%= util.uncapFirst(child.slaveClassName) %>Mapper.getComplexUnique<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(slaveClassName, col) -%>slaveForm.get<%= util.capFirst(field.propertyName) %>()<%_ })  -%>);
+                        <%_ existSavedSlaveField = true -%>
+                        if (exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> != null) {
+                            throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
+                            new Object[]{
+                                <%_ complexIndex.columns.forEach((col, idx) => { -%>
+                                <%_ field = fn.getField(slaveClassName, col) -%>
+                                <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+                                <%_ const uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
+                                "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>,
+                                <%_ })  -%>
+                            });
+                        }
                     }
-                }
-                <%_ }) -%>
+                    <%_ }) -%>
+                <%_ }  -%>
                 <%_ if(existSavedSlaveField) { -%>
                     <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(slaveForm);
                     slavePO.set<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
@@ -563,23 +585,31 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             // 更新从表
             if(form.get<%= util.capFirst(inputParam.propertyName) %>() != null) {
             <%_ let existSavedSlaveField = false -%>
+            <%_ let field = null -%>
             <%_ if (!inputParam.array) { -%><%# 一对一的主从关系 -%>
-            <%_ inputParam.children.forEach(inputChildParam => { -%>
-                <%_ if (inputChildParam.propertyType == 'Object') { return true } -%>
-                <%_ let field = fn.getField(slaveClassName, inputChildParam.propertyName) -%>
-                <%_ if (field == null) {return true} -%>
-                <%_ if (!field.primaryKey) { existSavedSlaveField = true } -%>
-                <%_ if (!field.unique || field.primaryKey) { return true } -%>
-                <%_ const uniqueName = util.capFirst(field.propertyName) -%>
-                <%_ const uniqueValue = 'form.get' + util.capFirst(inputParam.propertyName) + '().get' + uniqueName + '()' -%>
-                // 验证唯一性字段是否重复
-                if (<%= uniqueValue %> != null) {
-                    <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
-                    if (savedPo != null && !savedPo.getId().equals(form.get<%= util.capFirst(inputParam.propertyName) %>().getId())) {
-                        throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>});
+            <%# 验证字段组合唯一性是否重复 -%>
+            <%_ table = fn.getTable(slaveClassName) %>
+            <%_ if (table.table.indexJson) { -%>
+                // 验证字段组合唯一性是否重复
+                <%= util.capFirst(slaveClassName) + util.capFirst(methodName) %>  slaveForm = form.get<%= util.capFirst(inputParam.propertyName) %>();
+                <%_ table.table.indexJson.forEach((complexIndex, cidx) => { -%>
+                if (<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%> && <%_ } -%><%_ field = fn.getField(slaveClassName, col) -%> slaveForm.get<%= util.capFirst(field.propertyName) %>() != null<%_ })  -%>) {
+                    <%= slaveClassName %>PO exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> = <%= util.uncapFirst(child.slaveClassName) %>Mapper.getComplexUnique<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(slaveClassName, col) -%>slaveForm.get<%= util.capFirst(field.propertyName) %>()<%_ })  -%>);
+                    <%_ existSavedSlaveField = true -%>
+                    if (exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> != null) {
+                        throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
+                        new Object[]{
+                            <%_ complexIndex.columns.forEach((col, idx) => { -%>
+                            <%_ field = fn.getField(slaveClassName, col) -%>
+                            <%_ const uniqueName = util.capFirst(field.propertyName) -%>
+                            <%_ const uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
+                            "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>,
+                            <%_ })  -%>
+                        });
                     }
                 }
-            <%_ }) -%>
+                <%_ }) -%>
+            <%_ }  -%>
             <%_ if(existSavedSlaveField) { -%>
                 <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(form.get<%= util.capFirst(inputParam.propertyName) %>());
                 <%_ if (child.masterPropertyName == 'id') { -%>
@@ -602,49 +632,46 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             <%_ childIdType = field.propertyType -%>
                 List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
                 form.get<%= util.capFirst(inputParam.propertyName) %>().forEach(slaveForm -> {
-                <%_ let isContainerId = false %>
-                <%_ inputParam.children.forEach(inputChildParam => { -%>
-                    <%_ let field = fn.getField(slaveClassName, inputChildParam.propertyName) -%>
-                    <%_ if (field == null) {return true} -%>
-                    <%_ if (field.primaryKey) { isContainerId = true } _%>
-                <%_ }) -%>
-                <%_ inputParam.children.forEach(inputChildParam => { -%>
-                    <%_ if (inputChildParam.type == 'Object') { return true }-%>
-                    <%_ let field = fn.getField(slaveClassName, inputChildParam.propertyName) -%>
-                    <%_ if (field == null) {return true} -%>
-                    <%_ if (!field.primaryKey) { existSavedSlaveField = true } -%>
-                    <%_ if (!field.unique || field.primaryKey) { return true } -%>
-                    <%_ const uniqueName = util.capFirst(field.propertyName) -%>
-                    <%_ const uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
-                    if (<%= uniqueValue %> != null) {
-                        <%= slaveClassName %>PO savedPo = <%= util.uncapFirst(slaveClassName) %>Mapper.getUnique<%= slaveClassName %>By<%= uniqueName %>(<%= uniqueValue %>);
-                        <%_ if(isContainerId) { %>
-                        if (savedPo != null && savedPo.getId() != slaveForm.getId()) {
-                        <%_ } else { -%>
-                        if (savedPo != null) {
-                        <%_ } -%>
-                            throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{"<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>});
+                    <%# 验证字段组合唯一性是否重复 -%>
+                    <%_ table = fn.getTable(slaveClassName) %>
+                    <%_ if (table.table.indexJson) { -%>
+                        // 验证字段组合唯一性是否重复
+                        <%_ table.table.indexJson.forEach((complexIndex, cidx) => { -%>
+                        if (<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%> && <%_ } -%><%_ field0 = fn.getField(slaveClassName, col) -%>slaveForm.get<%= util.capFirst(field0.propertyName) %>() != null<%_ })  -%>) {
+                            <%= slaveClassName %>PO exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> = <%= util.uncapFirst(child.slaveClassName) %>Mapper.getComplexUnique<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field0 = fn.getField(slaveClassName, col) -%>slaveForm.get<%= util.capFirst(field0.propertyName) %>()<%_ })  -%>);
+                            <%_ existSavedSlaveField = true -%>
+                            if (exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> != null) {
+                                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
+                                new Object[]{
+                                    <%_ complexIndex.columns.forEach((col, idx) => { -%>
+                                    <%_ field0 = fn.getField(slaveClassName, col) -%>
+                                    <%_ const uniqueName = util.capFirst(field0.propertyName) -%>
+                                    <%_ const uniqueValue = 'slaveForm.get' + uniqueName + '()' -%>
+                                    "<%= slaveClassName %>.<%= uniqueName %>:" + <%= uniqueValue %>,
+                                    <%_ })  -%>
+                                });
+                            }
                         }
-                    }
-                <%_ }) -%>
-                    <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(slaveForm);
-                    <%_ if (child.masterPropertyName == 'id') { -%>
-                    slavePO.set<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
-                    <%_ } -%>
-                <%_ if(existSavedSlaveField) { -%>
-                    // 如果没有ID，则执行新增操作，否则更新
-                    if(slavePO.getId() == null){
-                        <%= util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
-                    } else {
-                        <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                        <%= util.uncapFirst(slaveClassName) %>Mapper.logicUpdateById(slavePO);
-                        <%_ } else { -%>
-                        <%= util.uncapFirst(slaveClassName) %>Mapper.updateById(slavePO);
+                        <%_ }) -%>
+                        <%_ }  -%>
+                        <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(slaveForm);
+                        <%_ if (child.masterPropertyName == 'id') { -%>
+                        slavePO.set<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
                         <%_ } -%>
-                    }
-                <%_ } -%>
-                    currentNeedSavedIds.add(slavePO.getId());
-            });
+                    <%_ if(existSavedSlaveField) { -%>
+                        // 如果没有ID，则执行新增操作，否则更新
+                        if(slavePO.getId() == null){
+                            <%= util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
+                        } else {
+                            <%_ if (slaveTableInfo.table.logicEnable) { -%>
+                            <%= util.uncapFirst(slaveClassName) %>Mapper.logicUpdateById(slavePO);
+                            <%_ } else { -%>
+                            <%= util.uncapFirst(slaveClassName) %>Mapper.updateById(slavePO);
+                            <%_ } -%>
+                        }
+                    <%_ } -%>
+                        currentNeedSavedIds.add(slavePO.getId());
+                });
                 // 获取被移除的从实体
                 List<<%= slaveClassName %>PO> savedPOs = <%= util.uncapFirst(slaveClassName) %>Mapper.get<%= slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
                 savedPOs.forEach(po -> {

@@ -113,6 +113,21 @@
         <%_ } -%>
     </select>
      <%_ }) -%>
+    <%# 生成根据组合唯一键查询数据 %>
+    <%_ if (entityMetadata.table.indexJson) { -%>
+    <!-- START 组合唯一键查询数据 -->
+    <%_ entityMetadata.table.indexJson.forEach((complexIndex, cidx) => { -%>
+    <select id="getComplexUnique<%- util.capFirst(entityMetadata.table.className) %>By<%- util.capFirst(complexIndex.indexName) %>" resultType="<%= basePackage %>.auto.pojo.po.<%= className %>PO">
+        select <include refid="Base_Column_List" />
+        from <%= entityMetadata.table.tableName %>
+        where <%_ complexIndex.columns.forEach((col, idx) => { -%> <%_ if (idx > 0) { -%> AND <%_ } -%> <%_ field = fn.getField(entityMetadata.table.className, col) -%> <%= field.columnName %> = #{<%= field.propertyName %>}<%_ })  %>
+        <%_ if (entityMetadata.table.logicEnable) { -%>
+            and <%= entityMetadata.table.logicField.columnName %> = '<%= entityMetadata.table.logicField.logicValue %>'
+        <%_ } -%>
+    </select>
+    <%_ }) -%>
+    <!-- END 组合唯一键查询数据 -->
+    <%_ } -%>
     <%# 生成作为从表根据主表ID查询/删除数据 -%>
     <%_ let flag = null -%>
     <%_ dtoMetadata.forEach(dto => { -%>
