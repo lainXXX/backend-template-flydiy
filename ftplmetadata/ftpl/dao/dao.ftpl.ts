@@ -109,6 +109,26 @@ export async function main() {
                 baseDependence: baseDependence, util: util, fn: _fn
             }));
 
+        await fs.writeFile(`${autoSourceBasePath}/dao/AppOperateLogMapper.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/dao/AppOperateLogMapper.ftpl.ejs`),
+            {
+                metadata: usedApiMetadata, usedDtoApiMetadata: usedDtoApiMetadata,
+                allApiMetadata: allApiMetadata, dtoMetadata: usedDtoMetadatas,
+                entityMetadata: table, masterMetaData: masterMetaData,
+                projectInfo: projectInfo, className: className,
+                baseDependence: baseDependence, util: util, fn: _fn
+            }));
+
+        await fs.writeFile(`/${autoXmlBasePath}/AppOperateLogMapper.xml`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/mapper/AppOperateLogMapperXml.ftpl.ejs`),
+            {
+                metadata: usedApiMetadata, usedDtoApiMetadata: usedDtoApiMetadata,
+                allApiMetadata: allApiMetadata, dtoMetadata: usedDtoMetadatas,
+                entityMetadata: table, masterMetaData: masterMetaData,
+                projectInfo: projectInfo, className: className,
+                baseDependence: baseDependence, util: util, fn: _fn
+            }));
+
 
     }
 }
