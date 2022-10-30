@@ -67,4 +67,13 @@ export async function main(){
         }
     }
 
+    // operate log
+    await fs.writeFile(`${autoSourceBasePath}/service/AppOperateLogService.java`,await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/service/AppOperateLogService.ftpl.ejs`),
+        { tableRelations: tableRelations, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+
+    await fs.writeFile(`${autoSourceBasePath}/service/impl/AppOperateLogServiceImpl.java`,await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/service/impl/AppOperateLogServiceImpl.ftpl.ejs`),
+        { tableRelations: tableRelations, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+
 }
