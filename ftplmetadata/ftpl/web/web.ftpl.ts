@@ -47,4 +47,8 @@ export async function main(){
                 { api: api, projectInfo: projectInfo, baseDependence: baseDependence, className: className, idType: idType, util: util, fn: _fn}));
         }
     }
+    await fs.writeFile(`${autoSourceBasePath}/web/AppOperateLogController.java`,await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/web/AppOperateLogController.ftpl.ejs`),
+        { projectInfo: projectInfo, baseDependence: baseDependence, className: className, idType: idType, util: util, fn: _fn}));
+
 }

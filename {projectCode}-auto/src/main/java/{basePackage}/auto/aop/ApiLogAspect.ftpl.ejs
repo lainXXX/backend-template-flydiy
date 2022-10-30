@@ -1,0 +1,252 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+package <%= basePackage %>.auto.aop;
+
+import cn.flydiy.cloud.base.context.User;
+import cn.flydiy.cloud.base.response.ResponseInfo;
+import cn.flydiy.cloud.common.utils.SecurityUtils;
+import com.alibaba.fastjson2.JSON;
+import <%= basePackage %>.auto.pojo.po.AppOperateLogPO;
+import <%= basePackage %>.auto.aop.factory.AsyncFactory;
+import io.jsonwebtoken.lang.Collections;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.Extension;
+import io.swagger.annotations.ExtensionProperty;
+import lombok.extern.log4j.Log4j;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang3.StringUtils;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.Signature;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Pointcut;
+import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.web.context.WebServerInitializedEvent;
+import org.springframework.context.event.EventListener;
+import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
+import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import javax.servlet.http.HttpServletRequest;
+import java.lang.reflect.Method;
+import java.util.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
+
+@Aspect
+@Component
+@Slf4j
+public class ApiLogAspect {
+
+
+    @Pointcut("(execution(* cn.flydiy.*.*.web.*.*(..)) || " +
+            "execution(* cn.flydiy.*.*.controller.*.*(..)) || " +
+            "execution(* com.flydiy.*.*.web.*.*(..)) || " +
+            "execution(* com.flydiy.*.*.controller.*.*(..)))&& " +
+            "@annotation(io.swagger.annotations.ApiOperation)")
+    public void pointcut(){}
+
+    @Value("${spring.application.name}")
+    private String systemName;
+
+    /**
+     * 操作日志记录切面
+     * @param point
+     * @throws Exception
+     */
+    @Around("pointcut()")
+    public Object apiLog(ProceedingJoinPoint point) throws Exception {
+        ResponseInfo responseInfo = null;
+        int operatorStatus = 1;
+        RuntimeException runtimeException = null;
+        try {
+            Object obj = getArg(point);
+            String apiUrl = getUrI(point, PostMapping.class);
+            ApiOperation log = (ApiOperation) getAnnotation(point, ApiOperation.class);
+            Map<String,String> paramMap = getParamMap(log);
+            String apiName = log.value();//getParamMapValue("apiName",paramMap);
+            String apiType = log.value();//getParamMapValue("apiType",paramMap);
+            String apiModule = getParamMapValue("apiModule",paramMap);
+
+            String message = "";
+            try {
+                responseInfo = (ResponseInfo) point.proceed();
+                if(Objects.nonNull(responseInfo.getException())) {
+                    operatorStatus = 0;
+                    message = responseInfo.getMessage();
+                    runtimeException = new RuntimeException(responseInfo.getException());
+                }
+                Integer statusHandle = operatorStatusHandle(responseInfo);
+                if(statusHandle != null) {
+                    operatorStatus = statusHandle;
+                }
+            } catch (Throwable e) {
+                operatorStatus = 0;
+                message = e.getMessage();
+                runtimeException = new RuntimeException(e);
+            }
+
+            if("QUERY".equals(apiType) || "".equals(apiType)) {
+                return responseInfo;
+            }
+
+            String objJson = obj != null ? obj2Json(obj) : "";
+            //构建日志对象
+            AppOperateLogPO operatorLog = createApiLog(objJson,apiName,apiType,apiUrl,apiModule,message,operatorStatus,systemName);
+
+            if(operatorLog == null) {
+                return responseInfo;
+            }
+            //保存日志
+            AsyncManager.me().execute(AsyncFactory.recordOper(operatorLog));
+
+        } catch (Exception e) {
+            log.info(e.getMessage(),e);
+        }
+        if(operatorStatus == 0) {
+            throw runtimeException;
+        }
+        return responseInfo;
+    }
+
+    private Integer operatorStatusHandle(ResponseInfo responseInfo) {
+        Integer operatorStatus = null;
+        if(Objects.nonNull(responseInfo)) {
+            Object data = responseInfo.getData();
+            if(data instanceof Boolean) {
+                boolean flag = (boolean) data;
+                if(!flag) {
+                    operatorStatus = 0;
+                }
+            }
+        }
+        return operatorStatus;
+    }
+
+    private String getParamMapValue(String bizName, Map<String,String> paramMap ) {
+        String value = paramMap.get(bizName);
+        return StringUtils.isNoneBlank(value)?value:"";
+    }
+
+    private Map<String,String> getParamMap(ApiOperation log) {
+        HashMap<String, String> paramMap = new HashMap<>();
+        if(log == null) {
+            return paramMap;
+        }
+        Extension[] extensions = log.extensions();
+        for (Extension extension : extensions) {
+            if("AUDIT_LOG".equals(extension.name())) {
+                for (ExtensionProperty property : extension.properties()) {
+                    paramMap.put(property.name(),property.value());
+                }
+            }
+        }
+        return paramMap;
+    }
+
+    private AppOperateLogPO createApiLog(String objJson, String apiName, String apiType, String apiUrl, String apiModule,
+                                   String message, int operatorStatus, String systemName) throws Exception {
+        User user = getUser();
+        AppOperateLogPO log = new AppOperateLogPO();
+        log.setOperatorStatus(operatorStatus);
+        log.setError(message);
+        log.setBusiness(apiModule);
+        log.setSystemName(systemName);
+        log.setOperatorType(apiType);
+        log.setUrl(apiUrl);
+        log.setCreatedBy(user.getUsername());
+        log.setParam(objJson);
+        log.setApiName(apiName);
+        log.setCreatedDate(new Date());
+        return log;
+    }
+
+
+    private String getUrl() {
+        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        HttpServletRequest request = attributes.getRequest();
+        String url = request.getRequestURI();
+        //获取ip地址
+        String ip = request.getRemoteAddr();
+        return url;
+    }
+
+    private String obj2Json(Object obj) {
+        String json = JSON.toJSONString(obj);
+        return json;
+    }
+
+    User getUser() {
+        User user = SecurityUtils.getLoginUser().get();
+        if(Objects.isNull(user)) {
+            user = new User();
+            user.setUsername("NOLOGINUSER");
+        }
+        return user;
+    }
+
+    private Object getArg(ProceedingJoinPoint point) {
+        Object[] args = point.getArgs();
+        if(Objects.isNull(args) || args.length < 1) {
+            return null;
+        }
+        return args[0];
+    }
+
+    private String getUrI(ProceedingJoinPoint point, Class clazz) {
+        Object annotation = getAnnotation(point, clazz);
+        String apiUrl = "";
+        if (annotation instanceof PostMapping) {
+            apiUrl = ((PostMapping)annotation).value()[0];
+        } else if (annotation instanceof PutMapping) {
+            apiUrl = ((PutMapping)annotation).value()[0];
+        } else if (annotation instanceof DeleteMapping) {
+            apiUrl = ((DeleteMapping)annotation).value()[0];
+        } else if (annotation instanceof RequestMapping) {
+            apiUrl = ((RequestMapping)annotation).value()[0];
+        }
+        return apiUrl;
+    }
+
+    private Object getAnnotation(ProceedingJoinPoint point, Class clazz) {
+        Signature signature = point.getSignature();
+        MethodSignature methodSignature = (MethodSignature) signature;
+        Method method = methodSignature.getMethod();
+        if(Objects.nonNull(method)) {
+            return method.getAnnotation(clazz);
+        }
+        return null;
+    }
+
+    @Autowired(required = false)
+    private NamedParameterJdbcTemplate jdbcTemplate;
+
+    private final String DDL_FORMAT = "CREATE TABLE IF NOT EXISTS `t_app_operate_log`  (\n" +
+            "  `id` bigint(20) NOT NULL AUTO_INCREMENT,\n" +
+            "  `operator_type` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '' COMMENT '操作类型',\n" +
+            "  `system_name` varchar(64) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '' COMMENT '系统名称',\n" +
+            "  `business` varchar(64) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '' COMMENT '业务',\n" +
+            "  `error` varchar(255) CHARACTER SET utf8 COLLATE utf8_general_ci NULL DEFAULT '' COMMENT '异常信息',\n" +
+            "  `created_by` varchar(64) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '0' COMMENT '操作人',\n" +
+            "  `created_date` datetime(0) NOT NULL ON UPDATE CURRENT_TIMESTAMP(0) COMMENT '操作时间',\n" +
+            "  `url` varchar(64) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '' COMMENT '请求url',\n" +
+            "  `param` text CHARACTER SET utf8 COLLATE utf8_general_ci NULL COMMENT '参数json',\n" +
+            "  `operator_status` tinyint(1) NOT NULL DEFAULT 1 COMMENT '操作状态（1：成功，0：失败）',\n" +
+            "  `api_name` varchar(64) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '' COMMENT 'api名称',\n" +
+            "  PRIMARY KEY (`id`) USING BTREE\n" +
+            ") ENGINE = InnoDB AUTO_INCREMENT = 1 CHARACTER SET = utf8 COLLATE = utf8_general_ci COMMENT = 'api操作日志' ROW_FORMAT = Dynamic;";
+    /**
+     * 初始化
+     */
+    @EventListener({WebServerInitializedEvent.class})
+    public void initDB() {
+        if(jdbcTemplate != null) {
+            jdbcTemplate.update(DDL_FORMAT,new HashMap<>());
+        }
+    }
+
+}

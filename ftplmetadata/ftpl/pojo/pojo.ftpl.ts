@@ -56,8 +56,7 @@ export async function main(){
     
                     }
     
-                    if(base.apiType == 'BATCH_CREATE' 
-                    || base.apiType == 'FINDONE' 
+                    if(base.apiType == 'FINDONE'
                     || base.apiType == 'BATCH_FINDONE'
                     || base.apiType == 'SEARCH' 
                     || base.apiType == 'FINDONE_BY_PARAM' 
@@ -102,5 +101,23 @@ export async function main(){
                 {entityMetadata: entityMetadata, projectInfo: projectInfo, baseDependence: baseDependence, className: className,idType: idType, util: util, fn: _fn}));
 
     }
+
+    // operate log po
+    await fs.writeFile(`${autoSourceBasePath}/pojo/po/AppOperateLogPO.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/AppOperateLogPO.ftpl.ejs`),
+            {projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn}));
+
+
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/AppOperateLogPageListQuery.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/AppOperateLogPageListQuery.ftpl.ejs`),
+            {projectInfo: projectInfo, tables: tables, baseDependence: baseDependence, util: util}));
+
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/AppOperateLogPageListVO.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/AppOperateLogPageListVO.ftpl.ejs`),
+            {projectInfo: projectInfo,tables: tables, baseDependence: baseDependence, util: util}));
+
 }
 

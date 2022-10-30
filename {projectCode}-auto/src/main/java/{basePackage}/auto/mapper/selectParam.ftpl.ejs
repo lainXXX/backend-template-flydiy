@@ -54,9 +54,17 @@
                 #{item}
             </foreach>
         </if>
+                    <%_ } else if (inParam.searchRule == 'not in') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length > 0">
+            and m.<%- field.columnName %> not in
+            <foreach collection="query.<%= inParam.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
                     <%_ } else if (inParam.searchRule == 'range') { -%>
 
-        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length == 2"> 
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length == 2">
             <![CDATA[ and m.<%- field.columnName %> >= #{query.<%= inParam.propertyName %>[0]} and m.<%- field.columnName %> <= #{query.<%= inParam.propertyName %>[1]} ]]>
         </if>
                     <%_ } -%>
@@ -103,6 +111,14 @@
 
         <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length > 0">
             and m.<%- field.columnName %> in
+            <foreach collection="query.<%= inParam.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+                     <%_ } else if (inParam.searchRule == 'not in') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length > 0">
+            and m.<%- field.columnName %> not in
             <foreach collection="query.<%= inParam.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
                 #{item}
             </foreach>
@@ -160,6 +176,14 @@
                 #{item}
             </foreach>
         </if>
+                    <%_ } else if (inParam.searchRule == 'not in') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length > 0">
+            and m.<%- field.columnName %> not in
+            <foreach collection="query.<%= inParam.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
                     <%_ } else if (inParam.searchRule == 'range') { -%>
 
         <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length == 2"> 
@@ -213,6 +237,14 @@
                 #{item}
             </foreach>
         </if>
+                    <%_ } else if (inParam.searchRule == 'not in') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length > 0">
+            and m.<%- field.columnName %> not in
+            <foreach collection="query.<%= inParam.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
                     <%_ } else if (inParam.searchRule == 'range') { -%>
 
         <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length == 2"> 
@@ -262,6 +294,14 @@
 
         <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length > 0">
             and m.<%- field.columnName %> in
+            <foreach collection="query.<%= inParam.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
+                #{item}
+            </foreach>
+        </if>
+                    <%_ } else if (inParam.searchRule == 'not in') { -%>
+
+        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.length > 0">
+            and m.<%- field.columnName %> not in
             <foreach collection="query.<%= inParam.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
                 #{item}
             </foreach>
@@ -361,6 +401,14 @@
                         #{item}
                     </foreach>
                 </if>
+                            <%_ } else if (children.searchRule == 'not in') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %>.length > 0">
+                    and s.<%- childrenField.columnName %> not in
+                    <foreach collection="query.<%= inParam.propertyName %>.<%= children.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
+                        #{item}
+                    </foreach>
+                </if>
                             <%_ } else if (children.searchRule == 'range') { -%>
 
                 <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %>.length == 2"> 
@@ -410,6 +458,14 @@
 
                 <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %>.length > 0">
                     and s.<%- childrenField.columnName %> in
+                    <foreach collection="query.<%= inParam.propertyName %>.<%= children.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
+                        #{item}
+                    </foreach>
+                </if>
+                            <%_ } else if (children.searchRule == 'not in') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %>.length > 0">
+                    and s.<%- childrenField.columnName %> not in
                     <foreach collection="query.<%= inParam.propertyName %>.<%= children.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
                         #{item}
                     </foreach>
@@ -467,6 +523,14 @@
                         #{item}
                     </foreach>
                 </if>
+                            <%_ } else if (children.searchRule == 'not in') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %>.length > 0">
+                    and s.<%- childrenField.columnName %> not in
+                    <foreach collection="query.<%= inParam.propertyName %>.<%= children.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
+                        #{item}
+                    </foreach>
+                </if>
                             <%_ } else if (children.searchRule == 'range') { -%>
 
                 <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %>.length == 2">
@@ -520,6 +584,14 @@
                         #{item}
                     </foreach>
                 </if>
+                            <%_ } else if (children.searchRule == 'not in') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %>.length > 0">
+                    and s.<%- childrenField.columnName %> not in
+                    <foreach collection="query.<%= inParam.propertyName %>.<%= children.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
+                        #{item}
+                    </foreach>
+                </if>
                             <%_ } else if (children.searchRule == 'range') { -%>
 
                 <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %>.length == 2">
@@ -569,6 +641,14 @@
 
                 <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %>.length > 0">
                     and s.<%- childrenField.columnName %> in
+                    <foreach collection="query.<%= inParam.propertyName %>.<%= children.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
+                        #{item}
+                    </foreach>
+                </if>
+                            <%_ } else if (children.searchRule == 'not in') { -%>
+
+                <if test="query.<%= inParam.propertyName %>.<%= children.propertyName %> != null and query.<%= inParam.propertyName %>.<%= children.propertyName %>.length > 0">
+                    and s.<%- childrenField.columnName %> not in
                     <foreach collection="query.<%= inParam.propertyName %>.<%= children.propertyName %>" item="item" index="index" open="(" close=")" separator=",">
                         #{item}
                     </foreach>
