@@ -32,6 +32,10 @@ import org.springframework.web.context.request.ServletRequestAttributes;
 import javax.servlet.http.HttpServletRequest;
 import java.lang.reflect.Method;
 import java.util.*;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.PutMapping;
+import org.springframework.web.bind.annotation.DeleteMapping;
+import org.springframework.web.bind.annotation.RequestMapping;
 
 @Aspect
 @Component
@@ -61,11 +65,11 @@ public class ApiLogAspect {
         RuntimeException runtimeException = null;
         try {
             Object obj = getArg(point);
-            ApiOperation log = getLog(point);
+            String apiUrl = getUrI(point, PostMapping.class);
+            ApiOperation log = (ApiOperation) getAnnotation(point, ApiOperation.class);
             Map<String,String> paramMap = getParamMap(log);
-            String apiName = getParamMapValue("apiName",paramMap);
-            String apiType = getParamMapValue("apiType",paramMap);
-            String apiUrl = getParamMapValue("apiUrl",paramMap);
+            String apiName = log.value();//getParamMapValue("apiName",paramMap);
+            String apiType = log.value();//getParamMapValue("apiType",paramMap);
             String apiModule = getParamMapValue("apiModule",paramMap);
 
             String message = "";
@@ -144,17 +148,6 @@ public class ApiLogAspect {
         return paramMap;
     }
 
-    private void throwException(String message) {
-        throw new RuntimeException(message);
-    }
-
-
-    private ApiOperation getLog(ProceedingJoinPoint point) {
-        ApiOperation log = getAnnotationLog(point);
-
-        return log;
-    }
-
     private AppOperateLogPO createApiLog(String objJson, String apiName, String apiType, String apiUrl, String apiModule,
                                    String message, int operatorStatus, String systemName) throws Exception {
         User user = getUser();
@@ -204,12 +197,27 @@ public class ApiLogAspect {
         return args[0];
     }
 
-    private ApiOperation getAnnotationLog(ProceedingJoinPoint point) {
+    private String getUrI(ProceedingJoinPoint point, Class clazz) {
+        Object annotation = getAnnotation(point, clazz);
+        String apiUrl = "";
+        if (annotation instanceof PostMapping) {
+            apiUrl = ((PostMapping)annotation).value()[0];
+        } else if (annotation instanceof PutMapping) {
+            apiUrl = ((PutMapping)annotation).value()[0];
+        } else if (annotation instanceof DeleteMapping) {
+            apiUrl = ((DeleteMapping)annotation).value()[0];
+        } else if (annotation instanceof RequestMapping) {
+            apiUrl = ((RequestMapping)annotation).value()[0];
+        }
+        return apiUrl;
+    }
+
+    private Object getAnnotation(ProceedingJoinPoint point, Class clazz) {
         Signature signature = point.getSignature();
         MethodSignature methodSignature = (MethodSignature) signature;
         Method method = methodSignature.getMethod();
         if(Objects.nonNull(method)) {
-            return method.getAnnotation(ApiOperation.class);
+            return method.getAnnotation(clazz);
         }
         return null;
     }
