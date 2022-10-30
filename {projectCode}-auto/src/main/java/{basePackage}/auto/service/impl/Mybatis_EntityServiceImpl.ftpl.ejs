@@ -134,12 +134,17 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
         <%_ let existSavedField = false -%>
+        <%_ apiDefinition.inputParams.forEach(inputParam => { -%>
+        <%_ field = fn.getField(className, inputParam.propertyName) -%>
+        <%_ if (field == null) {return true} -%>
+        <%_ if (!field.primaryKey) { existSavedField = true } -%>
+        <%_ }) -%>
+
         <%# 验证字段组合唯一性是否重复 -%>
         <%_ table = fn.getTable(className) %>
         <%_ if (table.table.indexJson) { -%>
         // 验证字段组合唯一性是否重复
         <%_ table.table.indexJson.forEach((complexIndex, cidx) => { -%>
-        <%_ if (!field.primaryKey) { existSavedField = true } -%>
         <%_ if (api.logicEnable) { -%>
         LambdaQueryWrapper<<%= className %>PO> wrapperBy<%= util.capFirst(complexIndex.indexName) %> = Wrappers.lambdaQuery();
         <%_ complexIndex.columns.forEach((col, idx) => { -%>
@@ -223,12 +228,16 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         <%= classNameLower %>Plugin.beforeOnUpdate(records, "<%= methodName %>", context);
 
         <%_ let existSavedField = false -%>
+        <%_ apiDefinition.inputParams.forEach(inputParam => { -%>
+            <%_ field = fn.getField(className, inputParam.propertyName) -%>
+            <%_ if (field == null) {return true} -%>
+            <%_ if (!field.primaryKey) { existSavedField = true } -%>
+        <%_ })  -%>
         <%# 验证字段组合唯一性是否重复 -%>
         <%_ table = fn.getTable(className) %>
         <%_ if (table.table.indexJson) { -%>
         // 验证字段组合唯一性是否重复
         <%_ table.table.indexJson.forEach((complexIndex, cidx) => { -%>
-        <%_ if (!field.primaryKey) { existSavedField = true } -%>
         <%_ if (api.logicEnable) { -%>
         LambdaQueryWrapper<<%= className %>PO> wrapperBy<%= util.capFirst(complexIndex.indexName) %> = Wrappers.lambdaQuery();
         <%_ complexIndex.columns.forEach((col, idx) => { -%>
@@ -253,7 +262,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         <%_ } else { -%>
         if (<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%> && <%_ } -%><%_ field = fn.getField(table.table.className, col) -%> record.get<%= util.capFirst(field.propertyName) %>() != null<%_ })  -%>) {
             <%= className %>PO exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> = mapper.getComplexUnique<%= className %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(table.table.className, col) -%>record.get<%= util.capFirst(field.propertyName) %>()<%_ })  -%>);
-            if (exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> != null) {
+            if (exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> != null && !form.getId().equals(exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %>.getId())) {
                 throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
                 new Object[]{
                     <%_ complexIndex.columns.forEach((col, idx) => { -%>
@@ -268,13 +277,13 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         <%_ } -%>
         <%_ }) -%>
         <%_ }  -%>
-
+        int updateFlage = 0;
         <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
         // 更新数据库
         <%_ if (api.logicEnable) { -%>
-        int updateFlage = mapper.logicUpdateById(record);
+         updateFlage = mapper.logicUpdateById(record);
         <%_ } else { -%>
-        int updateFlage = mapper.updateById(record);
+         updateFlage = mapper.updateById(record);
         <%_ } -%>
 
         // 执行预留后置事件
