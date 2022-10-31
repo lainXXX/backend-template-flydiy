@@ -78,6 +78,8 @@ import <%= basePackage %>.auto.service.<%= className %>Service;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiModelProperty;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.Extension;
+import io.swagger.annotations.ExtensionProperty;
 import org.springframework.web.bind.annotation.*;
 import cn.flydiy.cloud.log.annotation.WebLog;
 import cn.flydiy.cloud.log.enums.Body;
@@ -130,7 +132,11 @@ public class <%= className %>Controller {
     <%_ if(base.enableLog){ -%>
     @WebLog(value = "<%= base.logDescription %>", level = Level.<%= base.logLevel %>, body = Body.JSON, inPrint = <%= base.recordInput %>, outPrint = <%= base.recordOutput %>)
     <%_ } -%>
-    @ApiOperation("<%= methodDisplayName %>")
+    @ApiOperation(value="<%= methodDisplayName %>", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "<%= base.apiType %>")
+            })
+    })
     <%_ if(base.permission == 'guest'){ -%>
     @Inner(needLoginUser = false, injectLoginUser = true)
     <%_ } else {-%>
