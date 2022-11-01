@@ -52,7 +52,7 @@ public class ApiLogAspect {
     @Value("${spring.application.name}")
     private String systemName;
 
-    private static List<String> ApiTypes = Arrays.asList("CREATE", "UPDATE", "BATCH_CREATE", "BATCH_UPDATE", "DELETE",
+    private static List<String> API_TYPES = Arrays.asList("CREATE", "UPDATE", "BATCH_CREATE", "BATCH_UPDATE", "DELETE",
             "BATCH_DELETE", "IMPORT", "DELETE_BY_PARAM", "START_WORK_FLOW");
 
     /**
@@ -92,7 +92,7 @@ public class ApiLogAspect {
                 runtimeException = new RuntimeException(e);
             }
 
-            if(!ApiTypes.contains(apiType)) {
+            if(!API_TYPES.contains(apiType)) {
                 return responseInfo;
             }
 
@@ -141,7 +141,7 @@ public class ApiLogAspect {
         }
         Extension[] extensions = log.extensions();
         for (Extension extension : extensions) {
-            if("AUDIT_LOG".equals(extension.name())) {
+            if("apiBaseParams".equals(extension.name())) {
                 for (ExtensionProperty property : extension.properties()) {
                     paramMap.put(property.name(),property.value());
                 }
