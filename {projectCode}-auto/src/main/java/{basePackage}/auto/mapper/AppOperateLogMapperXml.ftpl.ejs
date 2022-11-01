@@ -33,17 +33,16 @@
             <![CDATA[ and m.url = #{query.url} ]]>
         </if>
 
-        <if test="query.createdBy != null and query.createdBy != ''">
-            <![CDATA[ and m.created_by = #{query.createdBy} ]]>
-        </if>
-
         <if test="query.operatorStatus != null">
             <![CDATA[ and m.operator_status = #{query.operatorStatus} ]]>
         </if>
 
-        <if test="query.startDate != null">
+        <if test="query.startDate != null and query.startDate != ''">
             <![CDATA[ and m.created_date >= #{query.startDate} ]]>
-            <![CDATA[ and m.created_date &lt;= #{query.endDate} ]]>
+        </if>
+
+        <if test="query.endDate != null and query.endDate != ''">
+            <![CDATA[ and m.created_date <= #{query.endDate} ]]>
         </if>
 
         <if test="query.business != null and query.business != ''">
