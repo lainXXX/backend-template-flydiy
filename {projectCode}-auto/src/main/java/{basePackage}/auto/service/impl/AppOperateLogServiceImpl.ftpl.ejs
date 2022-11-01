@@ -63,6 +63,7 @@ public class AppOperateLogServiceImpl extends CrudServiceImpl<AppOperateLogPO,Lo
         } else {
             pageResultVO.setTotal(pageResult.getTotal());
             pageResultVO.setRows(records.stream().map(record -> {
+                record.setOperatorType(changeOperatorType(record.getOperatorType()));
                 AppOperateLogPageListVO result =AppOperateLogConvert.toPageListVo(record);
                 return result;
             }).collect(Collectors.toList()));
@@ -70,4 +71,19 @@ public class AppOperateLogServiceImpl extends CrudServiceImpl<AppOperateLogPO,Lo
         return pageResultVO;
     }
 
+    private String changeOperatorType(String operatorType) {
+        String operaterType = "";
+        switch (operatorType) {
+            case "CREATE": operaterType = "新增"; break;
+            case "UPDATE": operaterType = "更新"; break;
+            case "BATCH_CREATE": operaterType = "批量新增"; break;
+            case "BATCH_UPDATE": operaterType = "批量更新"; break;
+            case "DELETE": operaterType = "删除"; break;
+            case "BATCH_DELETE": operaterType = "批量删除"; break;
+            case "IMPORT": operaterType = "导入"; break;
+            case "DELETE_BY_PARAM": operaterType = "按条件删除"; break;
+            case "START_WORK_FLOW": operaterType = "工作流"; break;
+        }
+        return operaterType;
+    }
 }
