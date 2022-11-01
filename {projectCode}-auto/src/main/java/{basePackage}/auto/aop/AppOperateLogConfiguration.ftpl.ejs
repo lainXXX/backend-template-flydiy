@@ -1,0 +1,17 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+package <%= basePackage %>.auto.aop;
+
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+@Configuration
+public class AppOperateLogConfiguration {
+
+    @Bean
+    @ConditionalOnProperty(value="operate.log.enabeld", havingValue = "true", matchIfMissing = true)
+    public ApiLogAspect newApiLogAspect() {
+        return new ApiLogAspect();
+    }
+}
