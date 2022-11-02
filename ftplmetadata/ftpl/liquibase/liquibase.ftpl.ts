@@ -10,11 +10,16 @@ export async function main(){
     // liquibase的基础路径
     const liquibaseBasePath = `${fs.getAlias("projectCode")}-auto/src/main/resources/liquibase`;
 
+    let allChangelogPaths: any[] = [];
+
+    // db.changelog-master.xml
+    await fs.writeFile(`${liquibaseBasePath}/db.changelog-master.xml`,await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/db.changelog-master.xml.ftpl.ejs`),
+        { metadata: allChangelogPaths, util: util, fn: _fn}));
+
     if(changelogs == null || changelogs.length == 0) {
         return;
     }
-
-    let allChangelogPaths: any[] = [];
 
     // 渲染sql文件
     for (const changelog of changelogs) {
@@ -32,10 +37,5 @@ export async function main(){
         }
 
     }
-
-    // db.changelog-master.xml
-    await fs.writeFile(`${liquibaseBasePath}/db.changelog-master.xml`,await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/db.changelog-master.xml.ftpl.ejs`),
-        { metadata: allChangelogPaths, util: util, fn: _fn}));
 
 }
