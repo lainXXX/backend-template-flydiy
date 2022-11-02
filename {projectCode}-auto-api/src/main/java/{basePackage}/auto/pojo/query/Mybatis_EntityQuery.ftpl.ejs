@@ -40,8 +40,8 @@ public class <%- util.capFirst(className) %>Query extends QUERY implements Seria
 
     <%_ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') { -%>
     private List<ColHeader> titleList;
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ inputParams.forEach(inputParam => { -%>
         <%_ if(inputParam.buildIn == false) { -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
@@ -74,11 +74,12 @@ public class <%- util.capFirst(className) %>Query extends QUERY implements Seria
             <%_ } else { -%>
                 <%_ if (inputParam.array) { -%>
     private <%- inputParam.propertyType %>[] <%- util.toCamelCase(inputParam.propertyName, false) %>;
+
                 <%_ } else { -%>
     private <%- inputParam.propertyType %> <%- util.toCamelCase(inputParam.propertyName, false) %>;
+
                 <%_ } -%>
             <%_ } -%>
-        
     <%_ }) -%>
     /** setter/getter */
     <%_ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') { -%>
