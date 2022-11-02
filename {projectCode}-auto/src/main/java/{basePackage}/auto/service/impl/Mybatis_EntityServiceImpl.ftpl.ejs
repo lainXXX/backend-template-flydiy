@@ -156,28 +156,14 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         List<<%= className %>PO> exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> = mapper.logicSelectList(wrapperBy<%= util.capFirst(complexIndex.indexName) %>);
         if (CollectionUtils.isNotEmpty(exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %>)) {
             throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
-            new Object[]{
-                <%_ complexIndex.columns.forEach((col, idx) => { -%>
-                <%_ field = fn.getField(table.table.className, col) -%>
-                <%_ const uniqueName = util.capFirst(field.propertyName) -%>
-                <%_ const uniqueValue = 'record.get' + uniqueName + '()' -%>
-                "<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>,
-                <%_ })  -%>
-            });
+            new Object[]{<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ field = fn.getField(table.table.className, col) -%><%_ const uniqueName = util.capFirst(field.propertyName) -%><%_ const uniqueValue = 'record.get' + uniqueName + '()' -%><%_ if (idx > 0) { -%> + ", " +  <%_ } -%>"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %><%_ })  -%>});
         }
         <%_ } else { -%>
         if (<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%> && <%_ } -%><%_ field = fn.getField(table.table.className, col) -%> record.get<%= util.capFirst(field.propertyName) %>() != null<%_ })  -%>) {
             <%= className %>PO exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> = mapper.getComplexUnique<%= className %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(table.table.className, col) -%>record.get<%= util.capFirst(field.propertyName) %>()<%_ })  -%>);
             if (exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> != null) {
                 throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
-                new Object[]{
-                    <%_ complexIndex.columns.forEach((col, idx) => { -%>
-                    <%_ field = fn.getField(table.table.className, col) -%>
-                    <%_ const uniqueName = util.capFirst(field.propertyName) -%>
-                    <%_ const uniqueValue = 'record.get' + uniqueName + '()' -%>
-                    "<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>,
-                    <%_ })  -%>
-                });
+                new Object[]{<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ field = fn.getField(table.table.className, col) -%><%_ const uniqueName = util.capFirst(field.propertyName) -%><%_ const uniqueValue = 'record.get' + uniqueName + '()' -%><%_ if (idx > 0) { -%> + ", " +  <%_ } -%>"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %><%_ })  -%>});
             }
         }
         <%_ } -%>
@@ -250,28 +236,14 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         List<<%= className %>PO> exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> = mapper.logicSelectList(wrapperBy<%= util.capFirst(complexIndex.indexName) %>);
         if (CollectionUtils.isNotEmpty(exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %>)) {
             throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
-            new Object[]{
-                <%_ complexIndex.columns.forEach((col, idx) => { -%>
-                <%_ field = fn.getField(table.table.className, col) -%>
-                <%_ const uniqueName = util.capFirst(field.propertyName) -%>
-                <%_ const uniqueValue = 'record.get' + uniqueName + '()' -%>
-                "<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>,
-                <%_ })  -%>
-            });
+            new Object[]{<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ field = fn.getField(table.table.className, col) -%><%_ const uniqueName = util.capFirst(field.propertyName) -%><%_ const uniqueValue = 'record.get' + uniqueName + '()' -%><%_ if (idx > 0) { -%> + ", " +  <%_ } -%>"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %><%_ })  -%>});
         }
         <%_ } else { -%>
         if (<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%> && <%_ } -%><%_ field = fn.getField(table.table.className, col) -%> record.get<%= util.capFirst(field.propertyName) %>() != null<%_ })  -%>) {
             <%= className %>PO exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> = mapper.getComplexUnique<%= className %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(table.table.className, col) -%>record.get<%= util.capFirst(field.propertyName) %>()<%_ })  -%>);
             if (exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> != null && !form.getId().equals(exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %>.getId())) {
                 throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
-                new Object[]{
-                    <%_ complexIndex.columns.forEach((col, idx) => { -%>
-                    <%_ field = fn.getField(table.table.className, col) -%>
-                    <%_ const uniqueName = util.capFirst(field.propertyName) -%>
-                    <%_ const uniqueValue = 'record.get' + uniqueName + '()' -%>
-                    "<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %>,
-                    <%_ })  -%>
-                });
+                new Object[]{<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ field = fn.getField(table.table.className, col) -%><%_ const uniqueName = util.capFirst(field.propertyName) -%><%_ const uniqueValue = 'record.get' + uniqueName + '()' -%><%_ if (idx > 0) { -%> + ", " +  <%_ } -%>"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %><%_ })  -%>});
             }
         }
         <%_ } -%>
