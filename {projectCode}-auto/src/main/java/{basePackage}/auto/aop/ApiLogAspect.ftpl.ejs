@@ -60,35 +60,28 @@ public class ApiLogAspect {
      * @throws Exception
      */
     @Around("pointcut()")
-    public Object apiLog(ProceedingJoinPoint point) throws Exception {
+    public Object apiLog(ProceedingJoinPoint point) throws Throwable {
         ResponseInfo responseInfo = null;
         int operatorStatus = 1;
-        RuntimeException runtimeException = null;
-        try {
-            Object obj = getArg(point);
-            String apiUrl = getUrI(point, PostMapping.class);
-            ApiOperation log = (ApiOperation) getAnnotation(point, ApiOperation.class);
-            Map<String,String> paramMap = getParamMap(log);
-            String apiName = log.value();//getParamMapValue("apiName",paramMap);
-            String apiType = getParamMapValue("apiType",paramMap);
-            String apiModule = getParamMapValue("apiModule",paramMap);
+        Object obj = getArg(point);
+        String apiUrl = getUrI(point, PostMapping.class);
+        ApiOperation logApiOperation = (ApiOperation) getAnnotation(point, ApiOperation.class);
+        Map<String,String> paramMap = getParamMap(logApiOperation);
+        String apiName = logApiOperation.value();//getParamMapValue("apiName",paramMap);
+        String apiType = getParamMapValue("apiType",paramMap);
+        String apiModule = getParamMapValue("apiModule",paramMap);
 
-            String message = "";
-            try {
-                responseInfo = (ResponseInfo) point.proceed();
-                if(Objects.nonNull(responseInfo.getException())) {
-                    operatorStatus = 0;
-                    message = responseInfo.getMessage();
-                    runtimeException = new RuntimeException(responseInfo.getException());
-                }
-                Integer statusHandle = operatorStatusHandle(responseInfo);
-                if(statusHandle != null) {
-                    operatorStatus = statusHandle;
-                }
-            } catch (Throwable e) {
+        String message = "";
+
+        responseInfo = (ResponseInfo) point.proceed();
+        try {
+            if(Objects.nonNull(responseInfo.getException())) {
                 operatorStatus = 0;
-                message = e.getMessage();
-                runtimeException = new RuntimeException(e);
+                message = responseInfo.getMessage();
+            }
+            Integer statusHandle = operatorStatusHandle(responseInfo);
+            if(statusHandle != null) {
+                operatorStatus = statusHandle;
             }
 
             if(!API_TYPES.contains(apiType)) {
@@ -104,12 +97,10 @@ public class ApiLogAspect {
             }
             //保存日志
             AsyncManager.me().execute(AsyncFactory.recordOper(operatorLog));
-
-        } catch (Exception e) {
+        } catch (Throwable e) {
+            operatorStatus = 0;
+            message = e.getMessage();
             log.info(e.getMessage(),e);
-        }
-        if(operatorStatus == 0) {
-            throw runtimeException;
         }
         return responseInfo;
     }
