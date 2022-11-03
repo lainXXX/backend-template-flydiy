@@ -64,18 +64,24 @@ public class ApiLogAspect {
         ResponseInfo responseInfo = null;
         int operatorStatus = 1;
         Object obj = getArg(point);
-        String apiUrl = getUrI(point, PostMapping.class);
+        String apiUrl = getUrI();
         ApiOperation logApiOperation = (ApiOperation) getAnnotation(point, ApiOperation.class);
         Map<String,String> paramMap = getParamMap(logApiOperation);
         String apiName = logApiOperation.value();//getParamMapValue("apiName",paramMap);
         String apiType = getParamMapValue("apiType",paramMap);
         String apiModule = getParamMapValue("apiModule",paramMap);
 
-        String message = "";
 
-        responseInfo = (ResponseInfo) point.proceed();
+        if(!API_TYPES.contains(apiType)) {
+            return responseInfo;
+        }
+
+        String message = "";
+        RuntimeException exception = null;
         try {
-            if(Objects.nonNull(responseInfo.getException())) {
+            responseInfo = (ResponseInfo) point.proceed();
+        } catch (Throwable e) {
+            if(responseInfo != null && responseInfo.getException() != null) {
                 operatorStatus = 0;
                 message = responseInfo.getMessage();
             }
@@ -83,24 +89,22 @@ public class ApiLogAspect {
             if(statusHandle != null) {
                 operatorStatus = statusHandle;
             }
-
-            if(!API_TYPES.contains(apiType)) {
-                return responseInfo;
-            }
-
-            String objJson = obj != null ? obj2Json(obj) : "";
-            //构建日志对象
-            AppOperateLogPO operatorLog = createApiLog(objJson,apiName,apiType,apiUrl,apiModule,message,operatorStatus,systemName);
-
-            if(operatorLog == null) {
-                return responseInfo;
-            }
-            //保存日志
-            AsyncManager.me().execute(AsyncFactory.recordOper(operatorLog));
-        } catch (Throwable e) {
-            operatorStatus = 0;
             message = e.getMessage();
-            log.info(e.getMessage(),e);
+            exception = new RuntimeException(e);
+        }
+
+        String objJson = obj != null ? obj2Json(obj) : "";
+        //构建日志对象
+        AppOperateLogPO operatorLog = createApiLog(objJson,apiName,apiType,apiUrl,apiModule,message,operatorStatus,systemName);
+
+        if(operatorLog == null) {
+            return responseInfo;
+        }
+        //保存日志
+        AsyncManager.me().execute(AsyncFactory.recordOper(operatorLog));
+
+        if(exception != null) {
+            throw exception;
         }
         return responseInfo;
     }
@@ -179,18 +183,10 @@ public class ApiLogAspect {
         return args[0];
     }
 
-    private String getUrI(ProceedingJoinPoint point, Class clazz) {
-        Object annotation = getAnnotation(point, clazz);
-        String apiUri = "";
-        if (annotation instanceof PostMapping) {
-            apiUri = ((PostMapping)annotation).value()[0];
-        } else if (annotation instanceof PutMapping) {
-            apiUri = ((PutMapping)annotation).value()[0];
-        } else if (annotation instanceof DeleteMapping) {
-            apiUri = ((DeleteMapping)annotation).value()[0];
-        } else if (annotation instanceof RequestMapping) {
-            apiUri = ((RequestMapping)annotation).value()[0];
-        }
+    private String getUrI() {
+        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        HttpServletRequest request = attributes.getRequest();
+        String apiUri = request.getRequestURI();
         return apiUri;
     }
 
