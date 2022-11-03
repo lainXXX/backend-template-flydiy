@@ -10,27 +10,25 @@ export async function main(){
     // liquibase的基础路径
     const liquibaseBasePath = `${fs.getAlias("projectCode")}-auto/src/main/resources/liquibase`;
 
-    if(changelogs == null || changelogs.length == 0) {
-        return;
-    }
-
     let allChangelogPaths: any[] = [];
 
-    // 渲染sql文件
-    for (const changelog of changelogs) {
-        // 日期 （目前是按年月日进行切割changelog）
-        let date = changelog.date;
-        // 对应liquibase的changelog文件下的changeset（多个）
-        let changesets = changelog.sqlList;
+    if(changelogs != null && changelogs.length > 0) {
+        // 渲染sql文件
+        for (const changelog of changelogs) {
+            // 日期 （目前是按年月日进行切割changelog）
+            let date = changelog.date;
+            // 对应liquibase的changelog文件下的changeset（多个）
+            let changesets = changelog.sqlList;
 
-        if(date && changesets){
-            // sql
-            await fs.writeFile(`${liquibaseBasePath}/changelog/${date}.sql`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/changelog/changelog.sql.ftpl.ejs`),
-                { changesets: changesets, util: util,}));
-            allChangelogPaths.push(date);
+            if(date && changesets){
+                // sql
+                await fs.writeFile(`${liquibaseBasePath}/changelog/${date}.sql`, await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/changelog/changelog.sql.ftpl.ejs`),
+                    { changesets: changesets, util: util,}));
+                allChangelogPaths.push(date);
+            }
+
         }
-
     }
 
     // db.changelog-master.xml
