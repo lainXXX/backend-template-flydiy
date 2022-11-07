@@ -5,7 +5,7 @@ package <%= basePackage %>.auto.aop;
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
-import com.alibaba.fastjson2.JSON;
+import cn.hutool.json.JSONUtil;
 import <%= basePackage %>.auto.pojo.po.AppOperateLogPO;
 import <%= basePackage %>.auto.aop.factory.AsyncFactory;
 import io.jsonwebtoken.lang.Collections;
@@ -71,11 +71,6 @@ public class ApiLogAspect {
         String apiType = getParamMapValue("apiType",paramMap);
         String apiModule = getParamMapValue("apiModule",paramMap);
 
-
-        if(!API_TYPES.contains(apiType)) {
-            return responseInfo;
-        }
-
         String message = "";
         RuntimeException exception = null;
         try {
@@ -91,6 +86,10 @@ public class ApiLogAspect {
             }
             message = e.getMessage();
             exception = new RuntimeException(e);
+        }
+
+        if(!API_TYPES.contains(apiType)) {
+            return responseInfo;
         }
 
         String objJson = obj != null ? obj2Json(obj) : "";
@@ -162,7 +161,7 @@ public class ApiLogAspect {
     }
 
     private String obj2Json(Object obj) {
-        String json = JSON.toJSONString(obj);
+        String json = JSONUtil.toJsonStr(obj);
         return json;
     }
 
