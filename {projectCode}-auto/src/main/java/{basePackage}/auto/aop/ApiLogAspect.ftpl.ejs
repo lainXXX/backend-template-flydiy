@@ -5,7 +5,7 @@ package <%= basePackage %>.auto.aop;
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
-import com.alibaba.fastjson2.JSON;
+import cn.hutool.json.JSONUtil;
 import <%= basePackage %>.auto.pojo.po.AppOperateLogPO;
 import <%= basePackage %>.auto.aop.factory.AsyncFactory;
 import io.jsonwebtoken.lang.Collections;
@@ -37,8 +37,15 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-@Aspect
+/**
+ * API日志切点
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
 @Slf4j
+@Aspect
 public class ApiLogAspect {
 
     @Pointcut("(execution(* cn.flydiy.*.*.web.*.*(..)) || " +
@@ -48,7 +55,7 @@ public class ApiLogAspect {
             "@annotation(io.swagger.annotations.ApiOperation)")
     public void pointcut(){}
 
-    @Value("${spring.application.name}")
+    @Value("${spring.application.name:}")
     private String systemName;
 
     private static List<String> API_TYPES = Arrays.asList("CREATE", "UPDATE", "BATCH_CREATE", "BATCH_UPDATE", "DELETE",
@@ -66,15 +73,10 @@ public class ApiLogAspect {
         Object obj = getArg(point);
         String apiUrl = getUrI();
         ApiOperation logApiOperation = (ApiOperation) getAnnotation(point, ApiOperation.class);
-        Map<String,String> paramMap = getParamMap(logApiOperation);
-        String apiName = logApiOperation.value();//getParamMapValue("apiName",paramMap);
-        String apiType = getParamMapValue("apiType",paramMap);
-        String apiModule = getParamMapValue("apiModule",paramMap);
-
-
-        if(!API_TYPES.contains(apiType)) {
-            return responseInfo;
-        }
+        Map<String, String> paramMap = getParamMap(logApiOperation);
+        String apiName = logApiOperation.value();
+        String apiType = getParamMapValue("apiType", paramMap);
+        String apiModule = getParamMapValue("apiModule", paramMap);
 
         String message = "";
         RuntimeException exception = null;
@@ -93,14 +95,19 @@ public class ApiLogAspect {
             exception = new RuntimeException(e);
         }
 
+        if(!API_TYPES.contains(apiType)) {
+            return responseInfo;
+        }
+
         String objJson = obj != null ? obj2Json(obj) : "";
-        //构建日志对象
-        AppOperateLogPO operatorLog = createApiLog(objJson,apiName,apiType,apiUrl,apiModule,message,operatorStatus,systemName);
+        // 构建日志对象
+        AppOperateLogPO operatorLog = createApiLog(objJson, apiName, apiType, apiUrl, apiModule, message, operatorStatus, systemName);
 
         if(operatorLog == null) {
             return responseInfo;
         }
-        //保存日志
+
+        // 保存日志
         AsyncManager.me().execute(AsyncFactory.recordOper(operatorLog));
 
         if(exception != null) {
@@ -123,12 +130,12 @@ public class ApiLogAspect {
         return operatorStatus;
     }
 
-    private String getParamMapValue(String bizName, Map<String,String> paramMap ) {
+    private String getParamMapValue(String bizName, Map<String, String> paramMap ) {
         String value = paramMap.get(bizName);
         return StringUtils.isNoneBlank(value)?value:"";
     }
 
-    private Map<String,String> getParamMap(ApiOperation log) {
+    private Map<String, String> getParamMap(ApiOperation log) {
         HashMap<String, String> paramMap = new HashMap<>();
         if(log == null) {
             return paramMap;
@@ -137,7 +144,7 @@ public class ApiLogAspect {
         for (Extension extension : extensions) {
             if("apiBaseParams".equals(extension.name())) {
                 for (ExtensionProperty property : extension.properties()) {
-                    paramMap.put(property.name(),property.value());
+                    paramMap.put(property.name(), property.value());
                 }
             }
         }
@@ -162,11 +169,11 @@ public class ApiLogAspect {
     }
 
     private String obj2Json(Object obj) {
-        String json = JSON.toJSONString(obj);
+        String json = JSONUtil.toJsonStr(obj);
         return json;
     }
 
-    User getUser() {
+    private User getUser() {
         User user = SecurityUtils.getLoginUser().get();
         if(Objects.isNull(user)) {
             user = new User();
