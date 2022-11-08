@@ -1,6 +1,6 @@
 --liquibase formatted sql
 
---changeset wukaifang:upgrade-6.9.2-001
+--changeset admin:upgrade-6.9.2-001
 CREATE TABLE IF NOT EXISTS `t_app_operate_log`  (
 `id` bigint(20) NOT NULL AUTO_INCREMENT,
 `operator_type` varchar(20) CHARACTER SET utf8 COLLATE utf8_general_ci NOT NULL DEFAULT '' COMMENT '操作类型',
