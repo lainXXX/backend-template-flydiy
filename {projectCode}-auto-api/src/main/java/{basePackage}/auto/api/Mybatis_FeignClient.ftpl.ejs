@@ -27,6 +27,7 @@ import cn.flydiy.cloud.base.response.ResponseInfo;
   <%_ const apiType = base.apiType -%>
   <%_ if(apiType == 'CREATE'
   || apiType == 'UPDATE'
+  || apiType == 'UPDATE_OPTIMIZE'
   || apiType == 'BATCH_CREATE'
   || apiType == 'BATCH_UPDATE'
   || apiType == 'START_WORK_FLOW'){ -%>
@@ -104,7 +105,7 @@ public interface <%= className %>Api {
     <%_ if (apiType == 'CREATE') { -%>
     ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody <%= pojoClassName %>Form form);
 
-    <%_ } else if (apiType == 'UPDATE') { -%>
+    <%_ } else if (apiType == 'UPDATE' || apiType == 'UPDATE_OPTIMIZE') { -%>
     ResponseInfo<Boolean> <%= methodName %>(@RequestBody <%= pojoClassName %>Form form);
 
     <%_ } else if (apiType == 'BATCH_CREATE') { -%>

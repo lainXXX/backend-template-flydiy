@@ -28,7 +28,8 @@ import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
     <%_ } -%>
     <%_ if (apiType == 'CREATE' 
     || apiType == 'BATCH_CREATE' 
-    || apiType == 'UPDATE' 
+    || apiType == 'UPDATE'
+    || apiType == 'UPDATE_OPTIMIZE'
     || apiType == 'BATCH_UPDATE') { -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
     <%_ } -%>
@@ -242,7 +243,7 @@ public interface <%= dtoMetadata.className %>Plugin {
      */
     default void beforeOnCreateForm(<%= pojoClassName %>Form form, String methodName, Map<String, Object> context) { }    
     <%_ } -%>
-    <%_ if (apiType == 'UPDATE') { -%>
+    <%_ if (apiType == 'UPDATE' || apiType == 'UPDATE_OPTIMIZE') { -%>
 
     /**
      * 更新数据之前的操作
