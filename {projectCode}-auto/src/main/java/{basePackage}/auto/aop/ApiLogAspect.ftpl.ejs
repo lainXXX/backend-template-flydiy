@@ -58,6 +58,7 @@ public class ApiLogAspect {
     @Value("${spring.application.name:}")
     private String systemName;
 
+    //需要记录日志的操作类型
     private static List<String> API_TYPES = Arrays.asList("CREATE", "UPDATE", "BATCH_CREATE", "BATCH_UPDATE", "DELETE",
             "BATCH_DELETE", "IMPORT", "DELETE_BY_PARAM", "START_WORK_FLOW");
 
@@ -70,14 +71,18 @@ public class ApiLogAspect {
     public Object apiLog(ProceedingJoinPoint point) throws Throwable {
         ResponseInfo responseInfo = null;
         int operatorStatus = 1;
+        //获取参数
         Object obj = getArg(point);
+        //获取请求url
         String apiUrl = getUrI();
         ApiOperation logApiOperation = (ApiOperation) getAnnotation(point, ApiOperation.class);
-        Map<String, String> paramMap = getParamMap(logApiOperation);
+        //获取注解中的参数
+        Map<String,String> paramMap = getParamMap(logApiOperation);
         String apiName = logApiOperation.value();
-        String apiType = getParamMapValue("apiType", paramMap);
-        String apiModule = getParamMapValue("apiModule", paramMap);
+        String apiType = getParamMapValue("apiType",paramMap);
+        String apiModule = getParamMapValue("apiModule",paramMap);
 
+        //异常信息
         String message = "";
         RuntimeException exception = null;
         try {
@@ -87,6 +92,7 @@ public class ApiLogAspect {
                 operatorStatus = 0;
                 message = responseInfo.getMessage();
             }
+            //判断操作是否成功
             Integer statusHandle = operatorStatusHandle(responseInfo);
             if(statusHandle != null) {
                 operatorStatus = statusHandle;
@@ -100,14 +106,13 @@ public class ApiLogAspect {
         }
 
         String objJson = obj != null ? obj2Json(obj) : "";
-        // 构建日志对象
-        AppOperateLogPO operatorLog = createApiLog(objJson, apiName, apiType, apiUrl, apiModule, message, operatorStatus, systemName);
+        //构建日志对象
+        AppOperateLogPO operatorLog = createApiLog(objJson,apiName,apiType,apiUrl,apiModule,message,operatorStatus,systemName);
 
         if(operatorLog == null) {
             return responseInfo;
         }
-
-        // 保存日志
+        //保存日志
         AsyncManager.me().execute(AsyncFactory.recordOper(operatorLog));
 
         if(exception != null) {
@@ -116,6 +121,10 @@ public class ApiLogAspect {
         return responseInfo;
     }
 
+    /**
+     * 判断操作是否成功
+     * @param responseInfo
+     */
     private Integer operatorStatusHandle(ResponseInfo responseInfo) {
         Integer operatorStatus = null;
         if(Objects.nonNull(responseInfo)) {
@@ -130,12 +139,18 @@ public class ApiLogAspect {
         return operatorStatus;
     }
 
-    private String getParamMapValue(String bizName, Map<String, String> paramMap ) {
+    /**
+     * 从map对象中获取注解参数
+     */
+    private String getParamMapValue(String bizName, Map<String,String> paramMap ) {
         String value = paramMap.get(bizName);
         return StringUtils.isNoneBlank(value)?value:"";
     }
 
-    private Map<String, String> getParamMap(ApiOperation log) {
+    /**
+     * 获取注解中的参数信息封装成map
+     */
+    private Map<String,String> getParamMap(ApiOperation log) {
         HashMap<String, String> paramMap = new HashMap<>();
         if(log == null) {
             return paramMap;
@@ -151,6 +166,9 @@ public class ApiLogAspect {
         return paramMap;
     }
 
+    /**
+     * 构建日志对象
+     */
     private AppOperateLogPO createApiLog(String objJson, String apiName, String apiType, String apiUrl, String apiModule,
                                    String message, int operatorStatus, String systemName) throws Exception {
         User user = getUser();
@@ -168,11 +186,17 @@ public class ApiLogAspect {
         return log;
     }
 
+    /**
+     * 对象转json字符串
+     */
     private String obj2Json(Object obj) {
         String json = JSONUtil.toJsonStr(obj);
         return json;
     }
 
+    /**
+     * 获取用户信息
+     */
     private User getUser() {
         User user = SecurityUtils.getLoginUser().get();
         if(Objects.isNull(user)) {
@@ -182,6 +206,9 @@ public class ApiLogAspect {
         return user;
     }
 
+    /**
+     * 获取参数
+     */
     private Object getArg(ProceedingJoinPoint point) {
         Object[] args = point.getArgs();
         if(Objects.isNull(args) || args.length < 1) {
@@ -190,6 +217,9 @@ public class ApiLogAspect {
         return args[0];
     }
 
+    /**
+     * 获取请求url
+     */
     private String getUrI() {
         ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
         HttpServletRequest request = attributes.getRequest();
@@ -197,6 +227,9 @@ public class ApiLogAspect {
         return apiUri;
     }
 
+    /**
+     * 获取注解
+     */
     private Object getAnnotation(ProceedingJoinPoint point, Class clazz) {
         Signature signature = point.getSignature();
         MethodSignature methodSignature = (MethodSignature) signature;
