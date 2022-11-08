@@ -50,6 +50,7 @@ public class AppOperateLogServiceImpl extends CrudServiceImpl<AppOperateLogPO,Lo
         if (pageDTO.getPageSize() > 100) {
             throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{100});
         }
+        query = queryHandle(query);
         // 分页查询数据
         PageData<AppOperateLogPageListVO> pageResultVO = new PageData<AppOperateLogPageListVO>();
         pageResultVO.setPageIndex(pageDTO.getPageIndex());
@@ -63,7 +64,7 @@ public class AppOperateLogServiceImpl extends CrudServiceImpl<AppOperateLogPO,Lo
         } else {
             pageResultVO.setTotal(pageResult.getTotal());
             pageResultVO.setRows(records.stream().map(record -> {
-                record.setOperatorType(changeOperatorType(record.getOperatorType()));
+                record.setOperatorType(OperatorTypeEnum.getValueByKey(record.getOperatorType()));
                 AppOperateLogPageListVO result =AppOperateLogConvert.toPageListVo(record);
                 return result;
             }).collect(Collectors.toList()));
@@ -71,19 +72,59 @@ public class AppOperateLogServiceImpl extends CrudServiceImpl<AppOperateLogPO,Lo
         return pageResultVO;
     }
 
-    private String changeOperatorType(String operatorType) {
-        String operaterType = "";
-        switch (operatorType) {
-            case "CREATE": operaterType = "新增"; break;
-            case "UPDATE": operaterType = "更新"; break;
-            case "BATCH_CREATE": operaterType = "批量新增"; break;
-            case "BATCH_UPDATE": operaterType = "批量更新"; break;
-            case "DELETE": operaterType = "删除"; break;
-            case "BATCH_DELETE": operaterType = "批量删除"; break;
-            case "IMPORT": operaterType = "导入"; break;
-            case "DELETE_BY_PARAM": operaterType = "按条件删除"; break;
-            case "START_WORK_FLOW": operaterType = "工作流"; break;
-        }
-        return operaterType;
+    /**
+    * 将操作类型由中文value转换成code
+    * @param query
+    * @return
+    */
+    private AppOperateLogPageListQuery queryHandle(AppOperateLogPageListQuery query) {
+        query.setOperatorType(OperatorTypeEnum.getKeyByValue(query.getOperatorType()));
+        return query;
     }
+
+    enum OperatorTypeEnum {
+
+        CREATE("CREATE","新增"),
+        UPDATE("UPDATE","更新"),
+        BATCH_CREATE("BATCH_CREATE","批量新增"),
+        BATCH_UPDATE("BATCH_UPDATE","批量更新"),
+        DELETE("DELETE","删除"),
+        BATCH_DELETE("BATCH_DELETE","批量删除"),
+        IMPORT("IMPORT","导入"),
+        DELETE_BY_PARAM("DELETE_BY_PARAM","条件删除"),
+        START_WORK_FLOW("START_WORK_FLOW","工作流");
+    
+        String key;
+    
+        String value;
+
+        OperatorTypeEnum(String key, String value) {
+            this.key = key;
+            this.value = value;
+        }
+    
+        public static String getValueByKey(String key) {
+            if (key == null) {
+                return null;
+            }
+            for (OperatorTypeEnum keys : OperatorTypeEnum.values()) {
+                if (key.equals(keys.key)) {
+                    return keys.value;
+                }
+            }
+            return null;
+        }
+    
+        public static String getKeyByValue(String value) {
+            if (value == null) {
+                return null;
+            }
+            for (OperatorTypeEnum keys : OperatorTypeEnum.values()) {
+                if (value.equals(keys.value)) {
+                    return keys.key;
+                }
+            }
+            return null;
+        }
+    }                   
 }
