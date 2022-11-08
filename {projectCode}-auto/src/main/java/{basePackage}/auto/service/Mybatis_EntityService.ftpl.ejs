@@ -23,7 +23,8 @@ import <%= basePackage %>.auto.dao.<%= util.capFirst(tableRelation.base.masterCl
   <%_ const pojoClassName = className + util.capFirst(base.methodName) -%>
   <%_ const apiType = base.apiType -%>
   <%_ if(apiType == 'CREATE' 
-  || apiType == 'UPDATE' 
+  || apiType == 'UPDATE'
+  || apiType == 'UPDATE_OPTIMIZE'
   || apiType == 'BATCH_CREATE' 
   || apiType == 'BATCH_UPDATE'
   || apiType == 'START_WORK_FLOW'
@@ -110,7 +111,7 @@ public interface <%= className %>Service {
      */
     <%- idType %> <%= methodName %>(<%= pojoClassName %>Form form);
     <%_ } -%>
-    <%_ if (apiType == 'UPDATE') { -%>
+    <%_ if (apiType == 'UPDATE' || apiType == 'UPDATE_OPTIMIZE') { -%>
 
     /**
      * <%= methodDisplayName %>
