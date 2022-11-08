@@ -37,8 +37,15 @@ import org.springframework.web.bind.annotation.PutMapping;
 import org.springframework.web.bind.annotation.DeleteMapping;
 import org.springframework.web.bind.annotation.RequestMapping;
 
-@Aspect
+/**
+ * API日志切点
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
 @Slf4j
+@Aspect
 public class ApiLogAspect {
 
     @Pointcut("(execution(* cn.flydiy.*.*.web.*.*(..)) || " +
@@ -48,7 +55,7 @@ public class ApiLogAspect {
             "@annotation(io.swagger.annotations.ApiOperation)")
     public void pointcut(){}
 
-    @Value("${spring.application.name}")
+    @Value("${spring.application.name:}")
     private String systemName;
 
     //需要记录日志的操作类型
@@ -152,7 +159,7 @@ public class ApiLogAspect {
         for (Extension extension : extensions) {
             if("apiBaseParams".equals(extension.name())) {
                 for (ExtensionProperty property : extension.properties()) {
-                    paramMap.put(property.name(),property.value());
+                    paramMap.put(property.name(), property.value());
                 }
             }
         }
