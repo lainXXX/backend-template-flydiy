@@ -14,7 +14,8 @@ package <%- basePackage %>.auto.convert;
     <%_ const pojoClassName = className + methodNameUpper -%>
     <%_ let inputParam = element.inputParams -%>
     <%_ if(apiType == 'CREATE' 
-    || apiType == 'UPDATE' 
+    || apiType == 'UPDATE'
+    || apiType == 'UPDATE_OPTIMIZE'
     || apiType == 'BATCH_CREATE' 
     || apiType == 'BATCH_UPDATE'){ -%>
 import <%- basePackage %>.auto.pojo.form.<%- pojoClassName %>Form;      
@@ -84,7 +85,7 @@ public class <%- className %>Convert {
     }
 
         <%_ } -%>
-        <%_ if(apiType == 'UPDATE' || apiType == 'BATCH_UPDATE'){ -%>
+        <%_ if(apiType == 'UPDATE' || apiType == 'UPDATE_OPTIMIZE' ||apiType == 'BATCH_UPDATE'){ -%>
     /**
      * Form转PO对象
      * @param source
@@ -139,7 +140,7 @@ public class <%- className %>Convert {
     }
 
                 <%_ } -%>
-        <%_ if(apiType == 'UPDATE' || apiType == 'BATCH_UPDATE'){ -%>
+        <%_ if(apiType == 'UPDATE' || apiType == 'UPDATE_OPTIMIZE' || apiType == 'BATCH_UPDATE'){ -%>
     /**
      * Form转PO对象
      * @param source

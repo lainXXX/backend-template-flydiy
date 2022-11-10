@@ -22,4 +22,8 @@ export async function main(){
     await fs.writeFile(`${autoSourceBasePath}/aop/factory/AsyncFactory.java`,await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/aop/factory/AsyncFactory.ftpl.ejs`),
         {fn: _fn, projectInfo: projectInfo, baseDependence: baseDependence, util: util }));
+
+    await fs.writeFile(`${autoSourceBasePath}/aop/AppOperateLogConfiguration.java`,await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/aop/AppOperateLogConfiguration.ftpl.ejs`),
+        {fn: _fn, projectInfo: projectInfo, baseDependence: baseDependence, util: util }));
 }

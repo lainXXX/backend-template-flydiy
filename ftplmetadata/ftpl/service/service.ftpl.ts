@@ -16,6 +16,16 @@ export async function main(){
     // 代码源文件的基础路径
     const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
 
+    // operate log
+    await fs.writeFile(`${autoSourceBasePath}/service/AppOperateLogService.java`,await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/service/AppOperateLogService.ftpl.ejs`),
+        { tableRelations: tableRelations, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+
+    await fs.writeFile(`${autoSourceBasePath}/service/impl/AppOperateLogServiceImpl.java`,await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/service/impl/AppOperateLogServiceImpl.ftpl.ejs`),
+        { tableRelations: tableRelations, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+
+
     if(apis == null || apis.length == 0){
         return;
     }
@@ -66,14 +76,4 @@ export async function main(){
                 { api: api, tableRelations: tableRelations, projectInfo: projectInfo, className: className, baseDependence: baseDependence, util: util }));
         }
     }
-
-    // operate log
-    await fs.writeFile(`${autoSourceBasePath}/service/AppOperateLogService.java`,await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/service/AppOperateLogService.ftpl.ejs`),
-        { tableRelations: tableRelations, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
-
-    await fs.writeFile(`${autoSourceBasePath}/service/impl/AppOperateLogServiceImpl.java`,await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/service/impl/AppOperateLogServiceImpl.ftpl.ejs`),
-        { tableRelations: tableRelations, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
-
 }

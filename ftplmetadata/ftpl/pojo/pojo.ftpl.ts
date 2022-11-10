@@ -29,6 +29,7 @@ export async function main(){
 
                     if(base.apiType == 'CREATE' 
                     || base.apiType == 'UPDATE'
+                    || base.apiType == 'UPDATE_OPTIMIZE'
                     || base.apiType == 'BATCH_CREATE' 
                     || base.apiType == 'BATCH_UPDATE'
                     || base.apiType == 'START_WORK_FLOW'
