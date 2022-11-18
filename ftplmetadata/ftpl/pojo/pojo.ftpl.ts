@@ -53,7 +53,7 @@ export async function main(){
                     await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/${className}Query.java`,
                         await ejs.render(
                             await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Mybatis_EntityQuery.ftpl.ejs`),
-                            {apiDefinition: apiDefinition, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
+                            {tables: tables,apiDefinition: apiDefinition, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
     
                     }
     

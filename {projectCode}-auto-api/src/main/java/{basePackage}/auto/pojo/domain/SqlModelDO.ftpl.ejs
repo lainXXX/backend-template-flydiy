@@ -4,6 +4,16 @@ import cn.flydiy.cloud.base.data.pojo.domain.DO;
 import io.swagger.annotations.ApiModelProperty;
 import java.io.Serializable;
 import java.util.Date;
+<%_ let f = false -%>
+<%_ data.outParams.forEach(function(param){ -%>
+    <%_ if(param.propertyType == "BigDecimal"){ -%>
+        <%_  f = true -%>
+    <%_ }  -%>
+<%_ }) -%>
+<%_ if( f == true){ -%>
+import java.math.BigDecimal;
+<%_ } -%>
+
 
 /**
  * DO对象
