@@ -30,7 +30,8 @@ import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
     || apiType == 'BATCH_CREATE' 
     || apiType == 'UPDATE'
     || apiType == 'UPDATE_OPTIMIZE'
-    || apiType == 'BATCH_UPDATE') { -%>
+    || apiType == 'BATCH_UPDATE'
+    || apiType == 'SAVE_OR_UPDATE') { -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
     <%_ } -%>
     <%_ if (apiType == 'ADVANCE_SEARCH'
@@ -252,6 +253,32 @@ public interface <%= dtoMetadata.className %>Plugin {
      * @param methodName 方法名称
      */
     default void beforeOnUpdateForm(<%= pojoClassName %>Form form, String methodName, Map<String, Object> context) { }
+    <%_ } -%>
+    <%_ if (apiType == 'SAVE_OR_UPDATE') { -%>
+
+     /**
+     * 新增或更新数据前的操作
+     *
+     * @param records 创建前的记录
+     * @param methodName 方法名称
+     */
+     default void beforeOnSaveOrUpdate(List<<%= masterClass %>PO> records, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 新增或更新数据后的操作
+     *
+     * @param records 创建后的记录
+     * @param methodName 方法名称
+     */
+    default void afterOnSaveOrUpdate(List<<%= masterClass %>PO> records, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 新增或更新数据前的操作
+     *
+     * @param form 表单
+     * @param methodName 方法名称
+     */
+    default void beforeOnSaveOrUpdateForm(<%= pojoClassName %>Form form, String methodName, Map<String, Object> context) { }
     <%_ } -%>
 <%_ }) -%>
 <%_ if (isQueryCount) { -%>

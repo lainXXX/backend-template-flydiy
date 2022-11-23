@@ -17,7 +17,8 @@ package <%- basePackage %>.auto.convert;
     || apiType == 'UPDATE'
     || apiType == 'UPDATE_OPTIMIZE'
     || apiType == 'BATCH_CREATE' 
-    || apiType == 'BATCH_UPDATE'){ -%>
+    || apiType == 'BATCH_UPDATE'
+    || apiType == 'SAVE_OR_UPDATE'){ -%>
 import <%- basePackage %>.auto.pojo.form.<%- pojoClassName %>Form;      
         <%_ inputParam.forEach(api => { -%>
             <%_ if(api.propertyType == 'Object' && api.relatedPropertyName != ''){ -%>
@@ -85,7 +86,7 @@ public class <%- className %>Convert {
     }
 
         <%_ } -%>
-        <%_ if(apiType == 'UPDATE' || apiType == 'UPDATE_OPTIMIZE' ||apiType == 'BATCH_UPDATE'){ -%>
+        <%_ if(apiType == 'UPDATE' || apiType == 'UPDATE_OPTIMIZE' ||apiType == 'BATCH_UPDATE' || apiType == 'SAVE_OR_UPDATE'){ -%>
     /**
      * Form转PO对象
      * @param source
@@ -140,7 +141,7 @@ public class <%- className %>Convert {
     }
 
                 <%_ } -%>
-        <%_ if(apiType == 'UPDATE' || apiType == 'UPDATE_OPTIMIZE' || apiType == 'BATCH_UPDATE'){ -%>
+        <%_ if(apiType == 'UPDATE' || apiType == 'UPDATE_OPTIMIZE' || apiType == 'BATCH_UPDATE' || apiType == 'SAVE_OR_UPDATE'){ -%>
     /**
      * Form转PO对象
      * @param source

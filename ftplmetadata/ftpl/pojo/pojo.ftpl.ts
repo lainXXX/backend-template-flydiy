@@ -33,7 +33,8 @@ export async function main(){
                     || base.apiType == 'BATCH_CREATE' 
                     || base.apiType == 'BATCH_UPDATE'
                     || base.apiType == 'START_WORK_FLOW'
-                    || base.apiType == 'IMPORT'){
+                    || base.apiType == 'IMPORT'
+                    || base.apiType == 'SAVE_OR_UPDATE'){
                     // form
                     await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/${className}Form.java`,
                         await ejs.render(
