@@ -981,7 +981,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         <%= className %>PO record = mapper.selectById(id);
         <%_ } -%>
         String flowInsertData = (String) variables.getOrDefault("flow_insert_data",record.getFlowInsertData());
-        //N(默认)：不用同意流程表单更新的数据 Y: 使用同意流程表单更新的数据
+        // A:使用同意流程表单更新的数据
         if(flowInsertData.equals("A")){
             BeanUtil.copyProperties(variables,record,true);
         }else {
