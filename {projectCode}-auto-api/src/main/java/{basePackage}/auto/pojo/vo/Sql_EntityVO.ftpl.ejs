@@ -5,6 +5,15 @@ import io.swagger.annotations.ApiModelProperty;
 import cn.flydiy.cloud.base.data.pojo.vo.VO;
 import java.io.Serializable;
 import java.util.Date;
+<%_ let f = false -%>
+<%_ data.outParams.forEach(function(param){ -%>
+    <%_ if(param.propertyType == "BigDecimal"){ -%>
+        <%_  f = true -%>
+    <%_ }  -%>
+<%_ }) -%>
+<%_ if( f == true){ -%>
+import java.math.BigDecimal;
+<%_ } -%>
 
 /**
  * VO对象

@@ -6,6 +6,15 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import java.io.Serializable;
 import java.util.Date;
+<%_ let f = false -%>
+<%_ data.inputParams.forEach(function(param){ -%>
+    <%_ if(param.propertyType == "BigDecimal"){ -%>
+        <%_  f = true -%>
+    <%_ }  -%>
+<%_ }) -%>
+<%_ if( f == true){ -%>
+import java.math.BigDecimal;
+<%_ } -%>
 
 <%_ if(importClasss != null && importClasss.length > 0) { -%>
 <%_ for(var i=0;i< importClasss.length;i++){ -%>

@@ -11,7 +11,15 @@ import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
-
+<%_ let f = false -%>
+<%_ fields.forEach(field =>{ -%>
+    <%_ if(field.propertyType == "BigDecimal"){ -%>
+        <%_  f = true -%>
+    <%_ }  -%>
+<%_ }) -%>
+<%_ if( f == true){ -%>
+import java.math.BigDecimal;
+<%_ } -%>
 import java.util.*;
 
 /**

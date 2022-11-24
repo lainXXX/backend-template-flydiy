@@ -24,6 +24,17 @@ import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
     <%_ } -%>
 <%_  flag = true -%>
 <%_ } -%>
+<%_ let f = false -%>
+<%_ tables.forEach(entityMetadata => { -%>
+    <%_ entityMetadata.fields.forEach(field => { -%>
+        <%_ if(field.propertyType == "BigDecimal"){ -%>
+            <%_  f = true -%>
+        <%_ }  -%>
+    <%_ }) -%>
+<%_ }) -%>
+<%_ if( f == true){ -%>
+import java.math.BigDecimal;
+<%_ } -%>
 
 /**
  * Query对象

@@ -30,7 +30,8 @@ import cn.flydiy.cloud.base.response.ResponseInfo;
   || apiType == 'UPDATE_OPTIMIZE'
   || apiType == 'BATCH_CREATE'
   || apiType == 'BATCH_UPDATE'
-  || apiType == 'START_WORK_FLOW'){ -%>
+  || apiType == 'START_WORK_FLOW'
+  || apiType == 'SAVE_OR_UPDATE'){ -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
   <%_ } -%>
   <%_ if(apiType == 'SEARCH'
@@ -102,7 +103,7 @@ public interface <%= className %>Api {
     <%_ } else if (httpType == 'PUT') { -%>
     @PutMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
     <%_ } -%>
-    <%_ if (apiType == 'CREATE') { -%>
+    <%_ if (apiType == 'CREATE' || apiType == 'SAVE_OR_UPDATE') { -%>
     ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody <%= pojoClassName %>Form form);
 
     <%_ } else if (apiType == 'UPDATE' || apiType == 'UPDATE_OPTIMIZE') { -%>

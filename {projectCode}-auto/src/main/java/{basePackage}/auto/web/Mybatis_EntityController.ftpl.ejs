@@ -34,7 +34,8 @@ import cn.flydiy.cloud.security.annotation.Inner;
   || apiType == 'UPDATE_OPTIMIZE'
   || apiType == 'BATCH_CREATE' 
   || apiType == 'BATCH_UPDATE'
-  || apiType == 'START_WORK_FLOW'){ -%>
+  || apiType == 'START_WORK_FLOW'
+  || apiType == 'SAVE_OR_UPDATE'){ -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
   <%_ } -%>
   <%_ if(apiType == 'SEARCH' 
@@ -152,7 +153,7 @@ public class <%= className %>Controller {
     <%_ } else if (httpType == 'PUT') { -%>
     @PutMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
     <%_ } -%>
-    <%_ if (apiType == 'CREATE') { -%>
+    <%_ if (apiType == 'CREATE' || apiType == 'SAVE_OR_UPDATE') { -%>
     public ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody <%= pojoClassName %>Form form) {
 
         // 验证入参

@@ -18,6 +18,18 @@ import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy.Desen
 import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
+<%_ let f = false -%>
+<%_ tables.forEach(entityMetadata => { -%>
+    <%_ entityMetadata.fields.forEach(field => { -%>
+        <%_ if(field.propertyType == "BigDecimal"){ -%>
+            <%_  f = true -%>
+        <%_ }  -%>
+    <%_ }) -%>
+<%_ }) -%>
+<%_ if( f == true){ -%>
+import java.math.BigDecimal;
+<%_ } -%>
+
 
 /**
  * VO对象
