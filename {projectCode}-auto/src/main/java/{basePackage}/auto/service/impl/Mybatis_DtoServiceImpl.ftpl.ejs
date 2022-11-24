@@ -668,17 +668,18 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                 <%_ if (inputParam.propertyType == 'Object' && inputParam.propertyName == 'slaveDeleteIds') { -%>
             // 获取被移除的从实体
             SlaveDeleteIds slaveDeleteIds = form.getSlaveDeleteIds();
+            if (slaveDeleteIds !=null){
                     <%_ if (inputParam.propertyName == 'slaveDeleteIds') { -%>
                     <%_ const children = inputParam.children -%>
                     <%_ children.forEach(child => { -%>
-            List<<%- child.propertyType %>> <%- child.propertyName %> = slaveDeleteIds.get<%- util.capFirst(child.propertyName) %>();
+                List<<%- child.propertyType %>> <%- child.propertyName %> = slaveDeleteIds.get<%- util.capFirst(child.propertyName) %>();
                         <%_ let tableRelation = fn.getTableRelation(className) -%>
                         <%_ let tableChildren = tableRelation.children -%>
                         <%_ tableChildren.forEach(child2 => { -%>
                         <%_ if (child2.relationName+'Ids' == child.propertyName) { -%>
-            if (CollectionUtils.isNotEmpty(<%- child.propertyName %>)){
-                <%- child2.relationName %>Mapper.deleteBatchIds(<%- child.propertyName %>);
-            }
+                if (CollectionUtils.isNotEmpty(<%- child.propertyName %>)){
+                    <%- child2.relationName %>Mapper.deleteBatchIds(<%- child.propertyName %>);
+                }
                         <%_ } -%>
                         <%_ }) -%>
 
@@ -686,6 +687,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                     <%_ } -%>
                 <%_ } -%>
             <%_ }) -%>
+            }
         }
         <%_ } -%>
 
