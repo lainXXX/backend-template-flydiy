@@ -470,7 +470,17 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         <%= classNameLower %>Plugin.beforeOnSaveOrUpdate(records, "<%= methodName %>", context);
 
         //判断是新增或者更新
+        <%_ let b = false -%>
+        <%_ inputParams.forEach(inputParam => { -%>
+            <%_ if (inputParam.propertyType == 'String' && inputParam.propertyName == 'id') { -%>
+            <%_ b = true -%>
+            <%_ }  -%>
+        <%_ })  -%>
+        <%_ if (b) { -%>
         if (StringUtils.isBlank(form.getId())) {
+        <%_ } else { -%>
+        if (form.getId() != null) {
+        <%_ }  -%>
             //主从表新增
             //插入数据库
             mapper.insert(masterRecord);
