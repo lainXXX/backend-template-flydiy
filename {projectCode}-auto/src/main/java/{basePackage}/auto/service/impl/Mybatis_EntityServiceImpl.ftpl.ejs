@@ -967,8 +967,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
     @Override
     public boolean workflowChangeStateById(Map<String, Object> map, String state) {
 
-        // 从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
         Map variables = MapUtils.getMap(map,"variables");
+        // 从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
         Serializable id = (Serializable)map.get("businessKey");
         if (id == null) {
             throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"businessKey不允许为空"});
@@ -980,10 +980,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         <%_ } else { -%>
         <%= className %>PO record = mapper.selectById(id);
         <%_ } -%>
-        String flowInsertData = (String) variables.getOrDefault("flow_insert_data",record.getFlowInsertData());
+        String flowInsertData = (String) variables.getOrDefault("flowInsertData",record.getFlowInsertData());
         // A:使用同意流程表单更新的数据
         if(flowInsertData.equals("A")){
             BeanUtil.copyProperties(variables,record,true);
+            record.setLastModifiedDate(new Date());
         }else {
             logger.info("workflowChangeStateById record:{}",record);
         }
