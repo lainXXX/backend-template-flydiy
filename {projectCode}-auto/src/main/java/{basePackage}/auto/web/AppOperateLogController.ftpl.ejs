@@ -37,7 +37,7 @@ import java.util.*;
 public class AppOperateLogController {
 
     @Resource
-    private AppOperateLogService AppOperateLogService;
+    private AppOperateLogService appOperateLogService;
 
     @ApiOperation("分页列表查询")
     @PostMapping({"/api/v1/t-api-log/page-list", Constant.INNER_PATH_PREFIX + "/api/v1/t-api-log/page-list"})
@@ -47,7 +47,7 @@ public class AppOperateLogController {
         // 格式化入参
         ParameterSupport.formatParameter(query);
         // 调用Service
-        PageData<AppOperateLogPageListVO> pageResult = AppOperateLogService.pageList(query, pageDTO);
+        PageData<AppOperateLogPageListVO> pageResult = appOperateLogService.pageList(query, pageDTO);
         // 格式化出参
         pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
         return ResponseInfo.<PageData<AppOperateLogPageListVO>>success().data(pageResult);
