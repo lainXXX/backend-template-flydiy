@@ -33,7 +33,7 @@ import java.math.BigDecimal;
 
 /**
  * VO对象
- * 
+ *
  * @author 飞速低代码平台
  * @link
  * @version <%= baseDependence.displayName %>
@@ -61,6 +61,7 @@ public class <%- util.capFirst(className) %>VO extends VO implements Serializabl
         <%_ }) -%>
         <%_ if (moduleType == 'SQL' || moduleType == 'DTO') { -%>
             <%_ outParams.forEach(outParam => { -%>
+            <%_ if (outParam.propertyType == 'Object') { return true } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName %>")
                 <%_ if (outParam.propertyType == 'Date') { -%>
     @Excel(name = "<%- outParam.propertyName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
@@ -77,12 +78,20 @@ public class <%- util.capFirst(className) %>VO extends VO implements Serializabl
     <%- outParam.returnRule %>
         <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName %>")
-            <%_  if (outParam.propertyType== 'Object') { -%>
+            <%_  if (outParam.propertyType == 'Object' && moduleType != 'SQL') { -%>
                 <%_ if (outParam.array) { -%>
     private List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO> <%- outParam.propertyName %>;
 
                 <%_ } else { -%>
     private <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO <%- outParam.propertyName %>;
+
+                <%_ } -%>
+            <%_ } else if (outParam.propertyType == 'Object' && moduleType == 'SQL') { -%>
+                <%_ if (outParam.array) { -%>
+    private List<Map<String,Object>> <%- outParam.propertyName %>;
+
+                <%_ } else { -%>
+    private Map<String,Object> <%- outParam.propertyName %>;
 
                 <%_ } -%>
             <%_ } else { -%>
@@ -109,6 +118,7 @@ public class <%- util.capFirst(className) %>VO extends VO implements Serializabl
         <%_ }) -%>
         <%_ if (moduleType == 'SQL' || moduleType == 'DTO') { -%>
                 <%_ outParams.forEach(outParam => { -%>
+                <%_ if (outParam.propertyType == 'Object' ) { return true } -%>
     public <%- outParam.propertyType %> get<%- util.capFirst(outParam.propertyName) %>() {
         return this.<%- outParam.propertyName %>;
     }
@@ -121,7 +131,7 @@ public class <%- util.capFirst(className) %>VO extends VO implements Serializabl
         <%_ } -%>
     <%_ } else { -%>
     <%_ outParams.forEach(outParam => { -%>
-        <%_ if (outParam.propertyType== 'Object') { -%>
+        <%_ if (outParam.propertyType== 'Object' && moduleType != 'SQL') { -%>
             <%_ if (outParam.array) { -%>
     public List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO> get<%- util.capFirst(outParam.propertyName) %>() {
         return this.<%- outParam.propertyName %>;
@@ -140,7 +150,26 @@ public class <%- util.capFirst(className) %>VO extends VO implements Serializabl
     }
             <%_ } -%>
 
-        <%_ } else { -%>
+        <%_ } else if (outParam.propertyType== 'Object' && moduleType == 'SQL') { -%>
+            <%_ if (outParam.array) { -%>
+    public List<Map<String,Object>> get<%- util.capFirst(outParam.propertyName) %>() {
+      return this.<%- outParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(outParam.propertyName) %>(List<Map<String,Object>> <%- outParam.propertyName %>) {
+      this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
+    }
+            <%_ } else { -%>
+    public Map<String,Object> get<%- util.capFirst(outParam.propertyName) %>() {
+      return this.<%- outParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(outParam.propertyName) %>(Map<String,Object> <%- outParam.propertyName %>) {
+      this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
+    }
+            <%_ } -%>
+
+      <%_ } else { -%>
     public <%- outParam.propertyType %> get<%- util.toCamelCase(outParam.propertyName, true) %>() {
         return this.<%- util.toCamelCase(outParam.propertyName, false) %>;
     }
@@ -166,6 +195,7 @@ public class <%- util.capFirst(className) %>VO extends VO implements Serializabl
             <%_ }) -%>
             <%_ if (moduleType == 'SQL' || moduleType == 'DTO') { -%>
                     <%_ outParams.forEach(outParam => { -%>
+                    <%_ if (outParam.propertyType == 'Object') { return true } -%>
         + ", <%- outParam.propertyName %> = " + this.<%- outParam.propertyName %>
                     <%_ }) -%>
             <%_ } -%>
@@ -178,7 +208,8 @@ public class <%- util.capFirst(className) %>VO extends VO implements Serializabl
     }
 
     <%_ outParams.forEach(outParam => { -%>
-        <%_ if(outParam.propertyType== 'Object') { -%>
+        <%_ if (base.apiType == 'EXPORT') { return true } -%>
+        <%_ if(outParam.propertyType== 'Object' && moduleType != 'SQL') { -%>
     public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO extends VO {
 
         <%_ const childrens = outParam.children -%>
@@ -199,7 +230,7 @@ public class <%- util.capFirst(className) %>VO extends VO implements Serializabl
         public void set<%- util.toCamelCase(children.propertyName, true) %>(<%- children.propertyType %> <%- util.toCamelCase(children.propertyName, false) %>) {
             this.<%- util.toCamelCase(children.propertyName, false) %> = <%- util.toCamelCase(children.propertyName, false) %>;
         }
- 
+
         <%_ }) -%>
         /** toString() */
         @Override
