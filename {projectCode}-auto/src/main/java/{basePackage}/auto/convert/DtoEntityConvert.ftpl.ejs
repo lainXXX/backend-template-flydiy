@@ -27,8 +27,7 @@ import <%- basePackage %>.auto.pojo.form.<%- pojoClassName %>Form.<%- element.ba
         <%_ }) -%>
     <%_ } -%>
     <%_ let outParam = element.outParams -%>
-    <%_ if(apiType == 'EXPORT'
-    || apiType == 'FINDONE'
+    <%_ if(apiType == 'FINDONE'
     || apiType == 'BATCH_FINDONE' 
     || apiType == 'SEARCH' 
     || apiType == 'FINDONE_BY_PARAM' 
@@ -44,6 +43,9 @@ import <%- basePackage %>.auto.pojo.vo.<%- pojoClassName %>VO.<%- element.base.r
             <%_ } -%>
         <%_ }) -%>
     <%_ } -%>
+<%_ if(apiType == 'EXPORT'){ -%>
+import <%- basePackage %>.auto.pojo.vo.<%- pojoClassName %>VO;
+<%_ } -%>
 <%_ }) -%>
 import <%- basePackage %>.auto.pojo.po.*;
 import java.util.*;
@@ -197,6 +199,7 @@ public class <%- className %>Convert {
         }
         <%- pojoClassName %>VO target = new <%- pojoClassName %>VO();
         <%_ outParam.forEach(api => { -%>
+            <%_ if (apiType == 'EXPORT' && api.propertyType == 'Object') { return true } -%>
             <%_ if (api.propertyType != 'Object'){ -%>
                 <%_ if (api.relatedPropertyName != null && api.relatedPropertyName != '' ){ -%>
         target.set<%- util.capFirst(api.propertyName) %>(<%- util.uncapFirst(masterClassName) %>PO.get<%- util.capFirst(api.relatedPropertyName) %>());
