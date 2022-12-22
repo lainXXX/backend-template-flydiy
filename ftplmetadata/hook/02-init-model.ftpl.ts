@@ -72,6 +72,7 @@ export class Model_7_0 {
 }
 
 export class ModelColumn_7_0 {
+    id: string;//模型字段ID
     name: string;//字段名称
     display_name: string;//字段展示名称
     field_name: string;//属性名称
