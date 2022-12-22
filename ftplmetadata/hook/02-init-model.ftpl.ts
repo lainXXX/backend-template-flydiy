@@ -1,182 +1,135 @@
-import { fs, path, MD, env, ejs, _alias, _fn, util } from '@flydiy/sandbox';
+import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
 
 export async function preHandle(): Promise<void> {
-  // const projectType: string = MD.projectInfo.projectType;
-  // const basePackage: string = MD.projectInfo.basePackage ;
-  // const databaseType: string = MD.projectInfo.databaseType;
-  // const packageType: string = MD.projectInfo.packageType;
-  // const moduleName: string = MD.projectInfo.moduleName;
-  // const versionName: string = MD.projectInfo.baseDependence.name;
-  // const components: any[] = MD.projectInfo.components;
 
-  if(MD.debug == true){
-    await fs.addAlias('debug', 'true');
-  }
+    const models: Model_7_0[] = MD.models;
+    const modelColumns: ModelColumn_7_0[] = MD.models;
+    const modelIndexs​: ModelIndex_7_0[] = MD.modelIndexs​;
 
-  //----------------- 定义全局变量 ----------------
-  // await fs.addAlias('jar', packageType);
-  // await fs.addAlias('projectCode',moduleName);
-  // if (projectType == 'gradle') {
-  //   await fs.addAlias('gradle', 'true');
-  // } else {
-  //   await fs.addAlias('maven', 'true');
-  // }
-  // if (packageType == 'jar' && projectType == 'maven') {
-  //   await fs.addAlias('jar', 'true');
-  // }
-  //
-  // if(versionName == 'server-gcommon-admin') {
-  //   if(databaseType == 'ORACLE') {
-  //     await fs.addAlias('oracle', 'true');
-  //   } else if(databaseType == 'MYSQL') {
-  //     await fs.addAlias('mysql', 'true');
-  //   } else if(databaseType == 'SQLSERVER') {
-  //     await fs.addAlias('sqlserver', 'true');
-  //   }
-  // }
-  //
-  // await fs.addAlias('basePackage',basePackage.replace(/[.]/g, '/'));
+    const tables: TableInfo_6_0[] = [];
+    for (const model of models) {
+        const tableInfo = new TableInfo_6_0();
+        const table = new Table_6_0();
+        table.className = model.code;
+        table.tableDisplayName = model.display_name;
+        table.logicEnable = (model.enable_logic_delete === '1');
+        table.tableName = model.name;
+        tableInfo.table = table;
 
-  //----------------- 定义全局方法 ----------------
+        const fields: Field_6_0[] = [];
+        for (const column of modelColumns) {
+            if (column.model_id === model.id) {
+                const field = new Field_6_0();
+                field.orderNo = column.sort;
+                field.columnDisplayName = column.display_name;
+                field.notNull = (column.nullable === '0');
+                field.primaryKeyGenerationType = column.primary_key_policy;
+                field.dataPrecision = column.number_precision;
+                // field.columnType
+                field.propertyName = column.field_name;
+                field.propertyType = column.code_field_type;
 
-  // 根据类名获取表信息
-  // fs.addFn('getTable', function (className) {
-  //   for (const table of MD.tables) {
-  //     if(table.table.className === className){
-  //       return table;
-  //     }
-  //   }
-  //   return null;
-  // });
-
-  // 根据类名获取API信息
-  // fs.addFn('getApi', function (className) {
-  //   for (const api of MD.apis) {
-  //     if(api.base.className === className){
-  //       return api;
-  //     }
-  //   }
-  //   return null;
-  // });
-
-  // 根据主实体类名获取主从表信息
-  // fs.addFn('getTableRelation', function (masterClassName) {
-  //   for (const tableRelation of MD.tableRelations) {
-  //     if(tableRelation.base.masterClassName === masterClassName){
-  //       return tableRelation;
-  //     }
-  //   }
-  //   return null;
-  // });
-
-   // 根据类名和属性名获取字段信息
-  //  fs.addFn('getField', function (className, propertyName) {
-  //   for (const table of MD.tables) {
-  //     if(table.table.className === className) {
-  //       for (const field of table.fields) {
-  //         if(field.propertyName === propertyName){
-  //             return field;
-  //         }
-  //       }
-  //     }
-  //   }
-  //   return null;
-  // });
-
-  // 根据主从表模型类名获取主从表信息
-  // fs.addFn('getTableRelation', function (className) {
-  //   for (const tableRelation of MD.tableRelations) {
-  //     if(tableRelation.base.className === className){
-  //       return tableRelation;
-  //     }
-  //   }
-  //   return null;
-  // });
-
-   // 根据类名获取主从表关系
-  //  fs.addFn('getTableRelationType', function (masterClassName, masterPropertyName, slavePropertyName) {
-  //   for (const tableRelation of MD.tableRelations) {
-  //     if(tableRelation.base.masterClassName === masterClassName) {
-  //       for (const child of tableRelation.children) {
-  //         if(child.masterPropertyName == masterPropertyName && child.slavePropertyName == slavePropertyName){
-  //           return child.relationType;
-  //         }
-  //       }
-  //     }
-  //   }
-  //   return null;
-  // });
-  // 根据主从表模型类名获取主从表子表信息
-  fs.addFn('getChildren', function (className) {
-    for (const tableRelation of MD.tableRelations) {
-      if(tableRelation.base.className === className) {
-        return tableRelation.children;
-      }
+                field.unique = false;
+                for (const index of modelIndexs​) {
+                    if (index.model_id === column.model_id
+                        && index.index_type === 'unique'
+                        && index.column_name === column.name) {
+                        field.unique = true
+                        break;
+                    }
+                }
+                field.dataMaxLength = column.length;
+                field.logic = false;
+                if (model.enable_logic_delete === '1'
+                    && model.​logic_delete_column === column.name) {
+                    field.logic = true;
+                }
+                field.columnName = column.name;
+                field.primaryKey = (column.is_primary_key === '1');
+                field.logicDelval = 1;
+                fields.push(field);
+            }
+            tableInfo.fields = fields;
+        }
+        tables.push(tableInfo)
     }
-    return null;
-  });
-
-  // 根据子表的Java属性名获取主从表子表信息
-  // fs.addFn('getChild', function (className, relationName) {
-  //   for (const tableRelation of MD.tableRelations) {
-  //     if(tableRelation.base.className == className) {
-  //       for (const child of tableRelation.children) {
-  //         if (child.relationName == relationName) {
-  //           return child;
-  //         }
-  //       }
-  //     }
-  //   }
-  //   return null;
-  // });
-
-  // 根据类名获取主键Key
-  // fs.addFn('getPrimaryKey', function (className) {
-  //   for (const item of MD.tables) {
-  //     if(item.table.className === className){
-  //       for (const field of item.fields) {
-  //         if(field.primaryKey){
-  //           return field;
-  //         }
-  //       }
-  //     }
-  //   }
-  //   return null;
-  // });
-
-  // 判断属性是否主键Key
-  // fs.addFn('isPrimaryKey', function (className, propertyName) {
-  //   for (const item of MD.tables) {
-  //     if(item.table.className === className){
-  //       for (const field of item.fields) {
-  //         if(field.primaryKey && field.propertyName == propertyName){
-  //           return true;
-  //         }
-  //       }
-  //     }
-  //   }
-  //   return false;
-  // });
-
-  // // 是否管理后台模版
-  // fs.addFn('isAdminTemplate', function () {
-  //   return MD.projectInfo.baseDependence.name == 'server-gcommon-admin';
-  // });
-
-  // // 是否依赖组件
-  // fs.addFn('isDependenceComponent', function (componentName) {
-  //   if(components == null || components.length <= 0) {
-  //     return false;
-  //   }
-  //   for(const component of components){
-  //     if(component.name == componentName){
-  //       return true;
-  //     }
-  //   }
-  //   return false;
-  // });
+    MD.tables = tables;
 }
 
+export class Model_7_0 {
+    id: string; //模型ID
+    code: string;//类名
+    name: string;//表名
+    display_name: string;//模型展示名称
+​    description: string;//描述
+    tree_names: string;//模型全路径
+    enable_workflow: string;//开启流程
+    workflow_code: string;//流程编码
+    enable_tenant: string;//开启租户管理
+    tenant_column: string;//租户字段
+    enable_logic_delete: string;//开启逻辑删除
+    logic_delete_column: string;//逻辑删除字段
+}
+
+export class ModelColumn_7_0 {
+    name: string;//字段名称
+    display_name: string;//字段展示名称
+    field_name: string;//属性名称
+    model_id: string;//模型ID
+    data_domain_id: string;//数据域ID
+​    is_primary_key: string;//是否主键
+​    primary_key_policy: string;//主键策略
+​    ui_suggest: string;//UI策略
+    length: number;//长度
+    code_field_type: string;// 代码属性类型
+​    number_precision: number;//精度
+    nullable: string;//能否为空
+    default_value: string;//默认值
+​    dict_code: string;//字典编码
+    ​ref_model_id: string;//引用模型ID
+​    ref_model_column_id: string;//引用模型字段ID
+​    is_sys_column: string;//是否系统字段
+    sort: number;//排序值
+}
+
+export class ModelIndex_7_0 {
+    index_name: string;//索引名称
+    model_id: string;//模型ID
+    index_type: string;//索引类型
+    column_name: string;//字段名称
+    direction: string;//索引排序方向
+}
+
+export class TableInfo_6_0 {
+    table: Table_6_0;
+    fields: Field_6_0[];
+}
+
+export class Table_6_0 {
+    className: string;
+    tableDisplayName: string;
+    logicEnable: boolean;
+    tableName: string;
+}
+
+export class Field_6_0 {
+    orderNo: number;  //排序序号
+    columnDisplayName: string; //属性名称
+    notNull: boolean; //是否允许为空
+    primaryKeyGenerationType: string; //主键策略
+    dataPrecision: number; //精度
+    columnType: string; //模板没有用到
+    propertyName: string; //数据类型
+    propertyType: string; //字段名称
+    unique: boolean; //是否唯一
+    dataMaxLength: number; //数据长度
+    logic: boolean; //是否逻辑删除
+    columnName: string; //数据字段名
+    primaryKey: boolean;//主键
+    logicDelval: number;//
+}
+
+
 export async function postHandle(): Promise<void> {
-  // console.info('postHandle.metadata--->', alias);
+    // console.info('postHandle.metadata--->', alias);
 }
