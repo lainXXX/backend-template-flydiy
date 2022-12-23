@@ -1,4 +1,4 @@
-import { fs, path, MD, env, ejs, _alias, _fn, util } from '@flydiy/sandbox';
+import {fs, path, MD, env, ejs, _alias, _fn, util } from '@flydiy/sandbox';
 import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0} from "./02-init-model.ftpl";
 
 export async function preHandle(): Promise<void> {
@@ -13,22 +13,22 @@ export async function preHandle(): Promise<void> {
 
     const relationBase = new RelationBase_6_0();
     relationBase.masterClassName = model.code + 'Master';
-    relationBase.classDisplayName = model.display_name + '-主从';
+    relationBase.classDisplayName = model.displayName + '-主从';
     relationBase.className = model.code;
     tableRelation.base = relationBase;
 
     const children: RelationShip_6_0[] = [];
     for (const modelColumn of modelColumns) {
-        if (modelColumn.data_domain_id === 'REF'){
+        if (modelColumn.dataDomainId === 'REF'){
             //引用别人的
-            if(modelColumn.model_id === model.id){
-              const refModelColumn = findOneModelColumn(modelColumns,modelColumn.ref_model_column_id);
-              if(modelColumn.ref_model_id === modelColumn.model_id){
+            if(modelColumn.modelId === model.id){
+              const refModelColumn = findOneModelColumn(modelColumns,modelColumn.refModelColumnId);
+              if(modelColumn.refModelId === modelColumn.modelId){
                 const relationShip = new RelationShip_6_0();
                 relationShip.relationType = 'LIST_TREE';
                 relationShip.relationName = 'children';
-                relationShip.masterPropertyName = modelColumn.field_name;
-                relationShip.slavePropertyName = refModelColumn.field_name;;
+                relationShip.masterPropertyName = modelColumn.fieldName;
+                relationShip.slavePropertyName = refModelColumn.fieldName;;
                 relationShip.slaveClassName = model.code;
                 children.push(relationShip);
               }else {
@@ -38,31 +38,36 @@ export async function preHandle(): Promise<void> {
                 }else {
                   relationShip.relationType = 'OBJ';
                 }
-                relationShip.relationName = modelColumn.field_name;
-                relationShip.masterPropertyName = modelColumn.field_name;
-                relationShip.slavePropertyName = refModelColumn.field_name;
-                relationShip.slaveClassName = findOneModel(models,modelColumn.ref_model_id).code;
+                relationShip.relationName = modelColumn.fieldName;
+                relationShip.masterPropertyName = modelColumn.fieldName;
+                relationShip.slavePropertyName = refModelColumn.fieldName;
+                relationShip.slaveClassName = findOneModel(models,modelColumn.refModelId).code;
                 children.push(relationShip);
               }
             }
             //被别人引用的(又不是自己引用自己的)
-            else if(modelColumn.ref_model_id === model.id && modelColumn.ref_model_id !== modelColumn.model_id){
-              const refModelColumn = findOneModelColumn(modelColumns,modelColumn.ref_model_column_id);
+            else if(modelColumn.refModelId === model.id && modelColumn.refModelId !== modelColumn.modelId){
+              const refModelColumn = findOneModelColumn(modelColumns,modelColumn.refModelColumnId);
               const relationShip = new RelationShip_6_0();
               if(isUniqueKey(refModelColumn,modelIndexs​)){
                 relationShip.relationType = 'LIST_REF';
               }else {
                 relationShip.relationType = 'REF_REF';
               }
-              relationShip.relationName = modelColumn.field_name;
-              relationShip.masterPropertyName = refModelColumn.field_name;
-              relationShip.slavePropertyName = modelColumn.field_name;
-              relationShip.slaveClassName = findOneModel(models,modelColumn.model_id).code;
+              relationShip.relationName = modelColumn.fieldName;
+              relationShip.masterPropertyName = refModelColumn.fieldName;
+              relationShip.slavePropertyName = modelColumn.fieldName;
+              relationShip.slaveClassName = findOneModel(models,modelColumn.modelId).code;
               children.push(relationShip);
             }
         }
     }
+    tableRelation.children = children;
+    tableRelations.push(tableRelation);
   }
+  // MD.tableRelations = tableRelations;
+
+  MD.setValue('tableRelations', tableRelations);
 }
 
 /**
@@ -99,11 +104,11 @@ function findOneModelColumn(modelColumns: ModelColumn_7_0[],modelColumnId: strin
  * @param modelIndexs​
  */
 function isUniqueKey(modelColumn: ModelColumn_7_0,modelIndexs​: ModelIndex_7_0[]): boolean {
-  if(modelColumn.field_name === 'id'){
+  if(modelColumn.fieldName === 'id'){
     return true;
   }
   for (const modelIndex of modelIndexs​) {
-    if(modelColumn.model_id === modelIndex.model_id && modelIndex.index_type === 'unique' && modelIndex.column_name === modelColumn.name){
+    if(modelColumn.modelId === modelIndex.modelId && modelIndex.indexType === 'unique' && modelIndex.columnName === modelColumn.name){
       return true;
     }
   }
