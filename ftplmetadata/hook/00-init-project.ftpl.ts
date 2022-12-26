@@ -3,6 +3,7 @@ import { fs, path, MD, env, ejs, _alias, _fn, util } from '@flydiy/sandbox';
 export async function preHandle(): Promise<void> {
 
     const project: Project_7_0 = MD.project[0];
+    const component70s: Component_7_0[] = MD.components;
 
     const projectInfo = new ProjectInfo_6_0();
     projectInfo.creator = project.createdBy;
@@ -25,11 +26,33 @@ export async function preHandle(): Promise<void> {
     baseDependence.name = project.templateName;
     baseDependence.id = project.templateId;
 
-    projectInfo.components = {'auto':[{
-            'groupId': "org.springframework.boot",
-            'module': "auto",
-            'artifactId': "spring-boot-starter-web"
-        }],'ext':[],'auto-api':[],'ext-api':[]}
+    const components: {[key in ComponentType]?: Component_6_0[]} = {};
+    const components60: Component_6_0[] = [];
+    for (const component70 of component70s) {
+        const component60 = new Component_6_0();
+        if (!components[component70.module]) {
+            components[component70.module] = [];
+        }
+        component60.groupId = component70.dependency.groupId;
+        component60.artifactId = component70.dependency.artifactId;
+        component60.module = component70.module;
+        component60.version = component70.dependency.version;
+        const exclusion70s = component70.dependency.exclusions;
+        if(exclusion70s){
+            const exclusions: ExclusionsDependencie_6_0[] = [];
+            for (const exclusion of exclusion70s) {
+                const exclusionsDependencie60 = new ExclusionsDependencie_6_0();
+                exclusionsDependencie60.artifactId = exclusion.exclusion.artifactId;
+                exclusionsDependencie60.groupId = exclusion.exclusion.groupId;
+                exclusions.push(exclusionsDependencie60);
+            }
+            component60.exclusions = exclusions;
+        }
+        components[component70.module].push(component60);
+        components60.push(component60);
+    }
+    console.info(components);
+    projectInfo.components = components;
     projectInfo.baseDependence = baseDependence;
 
     const permissionConfig = new PermissionConfig_6_0();
@@ -49,6 +72,11 @@ export async function preHandle(): Promise<void> {
     templateConfig.localSqlserverDbPort = '40332';
     templateConfig.localPostGreSqlDbHost = 'flydiysz.cn';
     templateConfig.localPostGreSqlDbPort = '55432';
+    templateConfig.mavenPubliclUrl = 'https://nexus.flydiysz.cn/repository/maven-public/';
+    templateConfig.localNacosHost = '';
+    templateConfig.localDiscoveryEnabled = '';
+    templateConfig.localDiscoveryNamespace = '';
+
 
     MD.setValue('projectInfo', projectInfo);
     MD.setValue('permissionConfig', permissionConfig);
@@ -78,6 +106,28 @@ export class Project_7_0 {
     templateName: string;
 }
 
+export class Component_7_0 {
+    namespace: string;
+    type: string;
+    description: string;
+    helpUrl: string;
+    component: string;
+    groupName: string;
+    module: string;
+    dependency: Dependency_7_0;
+}
+
+export class Dependency_7_0 {
+    groupId: string;
+    artifactId: string;
+    version: string;
+    exclusions: Exclusion_7_0[];
+}
+
+export class Exclusion_7_0 {
+    exclusion: {groupId: string,artifactId: string};
+}
+
 export class ProjectInfo_6_0 {
     creator: string; //创建者
     moduleType: string; //前后端标识，front前端，server后端
@@ -92,7 +142,7 @@ export class ProjectInfo_6_0 {
     dbAccount: string;//数据库账号
     moduleDisplayName: string;//后端模块描述
     baseDependence: BaseDependence_6_0;
-    components: {[key in ComponentType]: Component_6_0[]};
+    components: {[key in ComponentType]?: Component_6_0[]};
 }
 
 export type ComponentType = 'auto'|'ext'|'auto-api'|'ext-api';
@@ -111,7 +161,14 @@ export class Component_6_0 {
     artifactId: string;
     version?: string;
     module: string;
+    exclusions: ExclusionsDependencie_6_0[];
 }
+
+export class ExclusionsDependencie_6_0 {
+    groupId: string;
+    artifactId: string;
+}
+
 
 export class PermissionConfig_6_0 {
     upmsEnable: boolean;

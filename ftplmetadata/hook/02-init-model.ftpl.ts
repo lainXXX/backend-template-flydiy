@@ -28,6 +28,14 @@ export async function preHandle(): Promise<void> {
                 // field.columnType
                 field.propertyName = column.fieldName;
                 field.propertyType = column.codeFieldType;
+                if(column.dataDomainId === 'REF'){
+                    for (const modelColumn of modelColumns) {
+                        if(modelColumn.id === column.refModelColumnId){
+                            field.propertyType = modelColumn.codeFieldType;
+                            break;
+                        }
+                    }
+                }
 
                 field.unique = false;
                 for (const index of modelIndexs​) {
@@ -55,7 +63,6 @@ export async function preHandle(): Promise<void> {
     }
     // MD.tables = tables;
     MD.setValue('tables', tables);
-    console.info(MD.tables);
 }
 
 export class Model_7_0 {
