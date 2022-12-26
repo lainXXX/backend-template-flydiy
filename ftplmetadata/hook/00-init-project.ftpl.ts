@@ -4,23 +4,29 @@ export async function preHandle(): Promise<void> {
 
     const project: Project_7_0 = MD.project[0];
     const component70s: Component_7_0[] = MD.components;
-    const lowcodeConfigs: Config_7_0[] = MD.lowcodeConfig;
+    const lowcodeConfigs: BasicConfig_7_0[] = MD.lowcodeConfigs;
     const properties:Map<string,string> = new Map();
     for (const lowcodeConfig of lowcodeConfigs) {
         properties.set(lowcodeConfig.k,lowcodeConfig.v);
     }
 
+    const basicConfigs: BasicConfig_7_0[] = MD.basicConfigs;
+    const basicConfigMap:Map<string,string> = new Map();
+    for (const basicConfig of basicConfigs) {
+        basicConfigMap.set(basicConfig.k,basicConfig.v);
+    }
+
     const projectInfo = new ProjectInfo_6_0();
     projectInfo.creator = project.createdBy;
     projectInfo.projectType = project.type;
-    projectInfo.javaVersion = '8';
-    projectInfo.basePackage = 'com.flydiy.example';
+    projectInfo.javaVersion = basicConfigMap.get("javaVersion") ? basicConfigMap.get("javaVersion") : '8';
+    projectInfo.basePackage = basicConfigMap.get("basePackage") ? basicConfigMap.get("basePackage") :'com.flydiy.example';
     projectInfo.moduleName = project.code;
-    projectInfo.projectType = 'maven';
+    projectInfo.projectType = basicConfigMap.get("projectType") ? basicConfigMap.get("projectType") : 'maven';
     projectInfo.appCode = '';
-    projectInfo.packageType = 'jar';
-    projectInfo.databaseType = 'MYSQL';
-    projectInfo.groupName = 'com.flydiy';
+    projectInfo.packageType = basicConfigMap.get("packaging") ? basicConfigMap.get("packaging") : 'jar';
+    projectInfo.databaseType = basicConfigMap.get("databaseType") ? basicConfigMap.get("databaseType").toUpperCase() : 'MYSQL';
+    projectInfo.groupName = basicConfigMap.get("groupId") ? basicConfigMap.get("groupId").toUpperCase() : 'com.flydiy';
     projectInfo.dbAccount = project.code;
 
     const baseDependence = new BaseDependence_6_0();
@@ -114,6 +120,13 @@ export class Project_7_0 {
 export class Config_7_0 {
     k: string;
     v: string;
+}
+
+export class BasicConfig_7_0 {
+    k: string;
+    v: string;
+    name: string;
+    type: string;
 }
 
 export class Component_7_0 {
