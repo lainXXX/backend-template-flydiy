@@ -4,6 +4,11 @@ export async function preHandle(): Promise<void> {
 
     const project: Project_7_0 = MD.project[0];
     const component70s: Component_7_0[] = MD.components;
+    const lowcodeConfigs: Config_7_0[] = MD.lowcodeConfig;
+    const properties:Map<string,string> = new Map();
+    for (const lowcodeConfig of lowcodeConfigs) {
+        properties.set(lowcodeConfig.k,lowcodeConfig.v);
+    }
 
     const projectInfo = new ProjectInfo_6_0();
     projectInfo.creator = project.createdBy;
@@ -56,12 +61,12 @@ export async function preHandle(): Promise<void> {
     projectInfo.baseDependence = baseDependence;
 
     const permissionConfig = new PermissionConfig_6_0();
-    permissionConfig.upmsEnable = true;
-    permissionConfig.upmsMenuEnable = true;
-    permissionConfig.upmsMenuPermissionEnable = true;
-    permissionConfig.menuGetapi = 'https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundation-authcenter/api/v1/menu-tree-by-appcode';
-    permissionConfig.menuPermissionGetapi = 'https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundation-authcenter/api/permission/getMyPermission';
-    permissionConfig.upmsApiPermissionEnable = true;
+    permissionConfig.upmsEnable = properties.get("UPMS_ENABLE") === 'true';
+    permissionConfig.upmsMenuEnable = properties.get("UPMS_MENU_ENABLE") === 'true';
+    permissionConfig.upmsMenuPermissionEnable = properties.get("UPMS_MENU_PERMISSION_ENABLE") === 'true';
+    permissionConfig.menuGetapi = properties.get("MENU_GETAPI");
+    permissionConfig.menuPermissionGetapi = properties.get("MENU_PERMISSION_GETAPI");
+    permissionConfig.upmsApiPermissionEnable = properties.get("UPMS_API_PERMISSION_ENABLE") === 'true';
 
     const templateConfig = new TemplateConfig_6_0();
     templateConfig.localMysqlDbHost = 'flydiysz.cn';
@@ -73,10 +78,9 @@ export async function preHandle(): Promise<void> {
     templateConfig.localPostGreSqlDbHost = 'flydiysz.cn';
     templateConfig.localPostGreSqlDbPort = '55432';
     templateConfig.mavenPubliclUrl = 'https://nexus.flydiysz.cn/repository/maven-public/';
-    templateConfig.localNacosHost = '';
-    templateConfig.localDiscoveryEnabled = '';
-    templateConfig.localDiscoveryNamespace = '';
-
+    templateConfig.localNacosHost = properties.get("LOCAL_NACOS_HOST");
+    templateConfig.localDiscoveryEnabled = properties.get("LOCAL_DISCOVERY_ENABLED");
+    templateConfig.localDiscoveryNamespace = properties.get("LOCAL_DISCOVERY_NAMESPACE");
 
     MD.setValue('projectInfo', projectInfo);
     MD.setValue('permissionConfig', permissionConfig);
@@ -104,6 +108,12 @@ export class Project_7_0 {
     sha: string;
     description: string;
     templateName: string;
+}
+
+//平台配置
+export class Config_7_0 {
+    k: string;
+    v: string;
 }
 
 export class Component_7_0 {
