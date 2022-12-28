@@ -74,6 +74,7 @@ export class Model_7_0 {
     treeNames: string;//模型全路径
     enableWorkflow: string;//开启流程
     workflowCode: string;//流程编码
+    workflowName: string;//流程名称
     enableTenant: string;//开启租户管理
     tenantColumn: string;//租户字段
     enableLogicDelete: string;//开启逻辑删除
