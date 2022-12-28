@@ -14,18 +14,16 @@ export async function preHandle(): Promise<void> {
   const apis: Api_6_0[] = [];
   //根据类名分类
   const map = new Map();
-  for (let logic of logicInfos) {
-    if (map.get(logic.className) === '' || map.get(logic.className) === null){
-      const logics: LogicInfo_7_0[] = [];
-      logics.push(logic);
-      map.set(logic.className,logics);
-    }else {
-      const logicArray: LogicInfo_7_0[] = map.get(logic.className);
-      logicArray.push(logic);
+  for (const logic of logicInfos) {
+    let logicArray = map.get(logic.className);
+    if(logicArray == null) {
+      logicArray = [];
     }
+    logicArray.push(logic);
+    map.set(logic.className,logicArray);
   }
 
-  for (var key in map) {
+  for (const key in map) {
     const api = new Api_6_0();
     //类型先写死
     api.moduleType = 'DTO';
@@ -35,7 +33,7 @@ export async function preHandle(): Promise<void> {
     const logicArray: LogicInfo_7_0[] = map.get(key)
     for (let logic of logicArray){
       const apiDefinition = new ApiDefinition_6_0();
-      apiDefinition.exposeApi = logic.isPublic;
+      apiDefinition.exposeApi = logic.isPublic === "1" ? true: false;
 
       //入参
       const inputParams: InputParam_6_0[] = [];
@@ -72,8 +70,22 @@ export async function preHandle(): Promise<void> {
       apiDefinition.outParams = outParams;
 
       //base
-      const base: ApiDefinitionBase_6_0[] = [];
-      apiDefinition.base = base;
+      const apiBase = new ApiDefinitionBase_6_0();
+      apiBase.apiType = logic.apiType;
+      apiBase.className = logic.className;
+      apiBase.httpType = logic.methodType;
+      apiBase.url = logic.url;
+      apiBase.methodName = logic.code;
+      apiBase.methodDisplayName = logic.name;
+      apiBase.status = logic.status === '0' ? "UNFINISH": "FINISH";
+      apiBase.relatedClassName = logic.className;
+      // 7.0当前版本没有实现，设置默认值
+      apiBase.maxPageSize = 200;
+      apiBase.maxRemoveSize = 200;
+      apiBase.enableLog = false;
+      apiBase.recordInput = false;
+      apiBase.recordOutput = false;
+      apiDefinition.base = apiBase;
     }
     api.apiDefinitions = apiDefinitions;
   }
@@ -135,7 +147,7 @@ export class LogicInfo_7_0 {
   code: string;//编码
   className: string;//JAVA类名
   status: string;//状态（0：未完成；1：完成）
-  isPublic: boolean;//是否公开
+  isPublic: string;//是否公开
   methodType: string;//方法类型（POST、GET、PUT、DELETE）
   url: string;//接口地址
   referenceId: string;//引用模型Id
@@ -217,7 +229,7 @@ export class ApiDefinition_6_0 {
   apiOrders: ApiOrder_6_0[];
   inputParams: InputParam_6_0[];
   outParams: OutParam_6_0[];
-  base: ApiDefinitionBase_6_0[];
+  base: ApiDefinitionBase_6_0;
 }
 
 export class ApiOrder_6_0 {
@@ -257,8 +269,8 @@ export class ApiDefinitionBase_6_0 {
   permission: string;//权限控制(authorization:授权访问,登录访问:login,免登录:guest)（只有高级查询会用到，这期不做设置默认值，授权）
   url: string;//接口地址
   httpType: string;//Http请求方式
-  maxPageSize: string;//分页大小（这期不做，设置默认值200）
-  maxRemoveSize: string;//最大删除数量（这期不做，设置默认值200）
+  maxPageSize: number;//分页大小（这期不做，设置默认值200）
+  maxRemoveSize: number;//最大删除数量（这期不做，设置默认值200）
   enableLog: boolean;//是否启用日志记录（这期不做，设置默认值false）
   recordInput: boolean;//是否记录入参（这期不做）
   recordOutput: boolean;//是否记录出参（这期不做）
