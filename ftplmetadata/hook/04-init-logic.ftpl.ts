@@ -28,6 +28,8 @@ export async function preHandle(): Promise<void> {
     //类型先写死
     api.moduleType = 'DTO';
     api.className = key;
+    //工作流信息
+    // findModel()
     const apiDefinitions: ApiDefinition_6_0[] = [];
 
     const logicArray: LogicInfo_7_0[] = map.get(key)
@@ -37,7 +39,8 @@ export async function preHandle(): Promise<void> {
 
       //入参
       const inputParams: InputParam_6_0[] = [];
-      for (const logicInputParam of findInputParams(logicInputParams, logic.id)) {
+      const findInputParam = findInputParams(logicInputParams, logic.id);
+      for (const logicInputParam of findNameInputParams(findInputParam)) {
         const inputParam = new InputParam_6_0()
         inputParam.buildIn = logicInputParam.isBuildIn;
         inputParam.propertyDisplayName = logicInputParam.displayName;
@@ -50,13 +53,33 @@ export async function preHandle(): Promise<void> {
         inputParam.notNull = logicInputParam.isNotNull;
         inputParam.propertyName = logicInputParam.name;
         inputParam.propertyType = logicInputParam.dataDomainId;
+        const childrenInputParams: InputParam_6_0[] = [];
+        if (logicInputParam.dataDomainId === 'OBJECT'){
+          for (const children of findChildrenInputParams(findInputParam,logicInputParam.id)){
+            const childrenInputParam = new InputParam_6_0()
+            childrenInputParam.buildIn = children.isBuildIn;
+            childrenInputParam.propertyDisplayName = children.displayName;
+            childrenInputParam.searchRule = children.searchRule;
+            const column = findModuleColumn(modelColumns,children.entityAttrId);
+            childrenInputParam.relatedPropertyName = column.fieldName;
+            childrenInputParam.validateRule = children.validateRule;
+            childrenInputParam.requestType = children.requestType;
+            childrenInputParam.array = children.isArray;
+            childrenInputParam.notNull = children.isNotNull;
+            childrenInputParam.propertyName = children.name;
+            childrenInputParam.propertyType = children.dataDomainId;
+            childrenInputParams.push(childrenInputParam);
+          }
+        }
+        inputParam.children = childrenInputParams;
         inputParams.push(inputParam);
       }
       apiDefinition.inputParams = inputParams;
 
       //出参
       const outParams: OutParam_6_0[] = [];
-      for (const logicOutputParam of findOutputParams(logicOutputParams, logic.id)) {
+      const findOutputParam = findOutputParams(logicOutputParams, logic.id);
+      for (const logicOutputParam of findNameOutputParams(findOutputParam)) {
         const outputParam = new OutParam_6_0()
         outputParam.propertyDisplayName = logicOutputParam.displayName;
         const modelColumn = findModuleColumn(modelColumns,logicOutputParam.entityAttrId);
@@ -65,6 +88,21 @@ export async function preHandle(): Promise<void> {
         outputParam.propertyName = logicOutputParam.name;
         outputParam.propertyType = logicOutputParam.dataDomainId;
         outputParam.returnRule = logicOutputParam.returnRule;
+        const childrenOutputParams: OutParam_6_0[] = [];
+        if (logicOutputParam.dataDomainId === 'OBJECT'){
+          for (const children of findChildrenOutputParams(findOutputParam,logicOutputParam.id)){
+            const childrenOutputParam = new OutParam_6_0()
+            childrenOutputParam.propertyDisplayName = children.displayName;
+            const modelColumn = findModuleColumn(modelColumns,children.entityAttrId);
+            childrenOutputParam.relatedPropertyName = modelColumn.fieldName;
+            childrenOutputParam.array = children.isArray;
+            childrenOutputParam.propertyName = children.name;
+            childrenOutputParam.propertyType = children.dataDomainId;
+            childrenOutputParam.returnRule = children.returnRule;
+            childrenOutputParams.push(childrenOutputParam);
+          }
+        }
+        outputParam.children = childrenOutputParams;
         outParams.push(outputParam);
       }
       apiDefinition.outParams = outParams;
@@ -88,15 +126,41 @@ export async function preHandle(): Promise<void> {
       apiDefinition.base = apiBase;
     }
     api.apiDefinitions = apiDefinitions;
+    apis.push(api);
+  }
+
+  //sql
+  for (const sqlInfo of sqlInfos){
+    const logicInfo = getLogicInfo(logicInfos,sqlInfo.logicId);
+
+    //入参
+    const sqlInputParam = getSqlInputParams(sqlParams,sqlInfo.id);
+
+    //出参
+    const sqlOutputParam = getSqlOutputParams(sqlParams,sqlInfo.id)
   }
 
   MD.setValue('apis', apis);
 }
 
 /**
+ * 根据referenceId查询模型信息
+ * @param models
+ * @param referenceId
+ */
+function findModel(models: Model_7_0[],referenceId: string): Model_7_0 {
+  for (const model of models) {
+    if(model.id === referenceId){
+      return model;
+    }
+  }
+  return null;
+}
+
+/**
  * 根据logicId查询入参
  * @param inputParams
- * @param logicId
+ * @param parentId
  */
 function findInputParams(inputParams: LogicInputParam_7_0[],logicId: string): LogicInputParam_7_0[] {
   const logicInputParams: LogicInputParam_7_0[] = [];
@@ -110,21 +174,87 @@ function findInputParams(inputParams: LogicInputParam_7_0[],logicId: string): Lo
 
 /**
  * 根据logicId查询出参
- * @param outputParams
- * @param logicId
+ * @param inputParams
+ * @param parentId
  */
 function findOutputParams(outputParams: LogicOutputParam_7_0[],logicId: string): LogicOutputParam_7_0[] {
-  const logicOnputParams: LogicOutputParam_7_0[] = [];
+  const logicOutputParams: LogicOutputParam_7_0[] = [];
   for (const outputParam of outputParams) {
     if(outputParam.logicId === logicId){
-      logicOnputParams.push(outputParam);
+      logicOutputParams.push(outputParam);
+    }
+  }
+  return logicOutputParams;
+}
+
+/**
+ * 根据name查询入参
+ * @param inputParams
+ */
+function findNameInputParams(inputParams: LogicInputParam_7_0[]): LogicInputParam_7_0[] {
+  const logicInputParams: LogicInputParam_7_0[] = [];
+  for (const inputParam of inputParams) {
+    if(inputParam.name === 'root'){
+      for (const input of inputParams){
+        if (inputParam.id === input.parentId){
+          logicInputParams.push(input);
+        }
+      }
+    }
+  }
+  return logicInputParams;
+}
+
+/**
+ * 根据name查询出参
+ * @param outputParams
+ */
+function findNameOutputParams(outputParams: LogicOutputParam_7_0[]): LogicOutputParam_7_0[] {
+  const logicOnputParams: LogicOutputParam_7_0[] = [];
+  for (const outputParam of outputParams) {
+    if(outputParam.name === 'root'){
+      for (const output of outputParams){
+        if (outputParam.id === output.parentId){
+          logicOnputParams.push(output);
+        }
+      }
     }
   }
   return logicOnputParams;
 }
 
 /**
- * 根据ntityAttrId查询实体字段
+ * 根据parentId查询入参children
+ * @param inputParams
+ * @param parentId
+ */
+function findChildrenInputParams(inputParams: LogicInputParam_7_0[],parentId: string): LogicInputParam_7_0[] {
+  const logicInputParams: LogicInputParam_7_0[] = [];
+  for (const inputParam of inputParams) {
+    if(inputParam.parentId === parentId){
+      logicInputParams.push(inputParam);
+    }
+  }
+  return logicInputParams;
+}
+
+/**
+ * 根据parentId查询出参children
+ * @param inputParams
+ * @param parentId
+ */
+function findChildrenOutputParams(outputParams: LogicOutputParam_7_0[],parentId: string): LogicOutputParam_7_0[] {
+  const logicOutputParams: LogicOutputParam_7_0[] = [];
+  for (const outputParam of outputParams) {
+    if(outputParam.parentId === parentId){
+      logicOutputParams.push(outputParam);
+    }
+  }
+  return logicOutputParams;
+}
+
+/**
+ * 根据entityAttrId查询实体字段
  * @param modelColumns
  * @param entityAttrId
  */
@@ -135,6 +265,50 @@ function findModuleColumn(modelColumns: ModelColumn_7_0[],entityAttrId: string):
     }
   }
   return null;
+}
+
+/**
+ * 根据logicId获取逻辑
+ * @param logicInfos
+ * @param logicId
+ */
+function getLogicInfo(logicInfos: LogicInfo_7_0[],logicId: string): LogicInfo_7_0 {
+  for (const logicInfo of logicInfos) {
+    if(logicInfo.id === logicId){
+      return logicInfo;
+    }
+  }
+  return null;
+}
+
+/**
+ * 获取sql入参
+ * @param sqlParams
+ * @param sqlId
+ */
+function getSqlInputParams(sqlParams: SqlParam_7_0[],sqlId: string): SqlParam_7_0[] {
+  const sqlParamArray: SqlParam_7_0[] = [];
+  for (const sqlParam of sqlParams) {
+    if(sqlParam.sqlId === sqlId && sqlParam.type === 'INPUT'){
+      sqlParamArray.push(sqlParam);
+    }
+  }
+  return sqlParamArray;
+}
+
+/**
+ * 获取sql出参
+ * @param sqlParams
+ * @param sqlId
+ */
+function getSqlOutputParams(sqlParams: SqlParam_7_0[],sqlId: string): SqlParam_7_0[] {
+  const sqlParamArray: SqlParam_7_0[] = [];
+  for (const sqlParam of sqlParams) {
+    if(sqlParam.sqlId === sqlId && sqlParam.type === 'OUTPUT'){
+      sqlParamArray.push(sqlParam);
+    }
+  }
+  return sqlParamArray;
 }
 
 export class LogicInfo_7_0 {
