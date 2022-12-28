@@ -3,22 +3,6 @@ import {Model_7_0, ModelColumn_7_0} from "./02-init-model.ftpl";
 
 export async function preHandle(): Promise<void> {
 
-  // 分组
-  fs.addFn('groupBy', function (list, fn) {
-    const groups = {};
-    list.forEach(function (o) {
-      const group = JSON.stringify(fn(o));
-      groups[group] = groups[group] || [];
-      groups[group].push(o);
-    });
-
-    //返回数组
-    return Object.keys(groups).map(function (group) {
-        return groups[group];
-    });
-  });
-
-
   const logicInfos: LogicInfo_7_0[] = MD.logicInfos;
   const logicInputParams: LogicInputParam_7_0[] = MD.logicInputParams;
   const logicOutputParams: LogicOutputParam_7_0[] = MD.logicOutputParams;
@@ -120,6 +104,17 @@ export class SqlParam_7_0 {
   dataDomainId: string;//字段类型
 }
 
+export class ModelConfigs_7_0 {
+  enable_workflow: string; //是否绑定流程
+  workflow_code: string; //流程编码
+  enable_logic_delete: string; //开启逻辑删除
+  logic_delete_column: string; //逻辑删除字段
+  enable_tenant: string; //开启租户管理
+  tenant_column: string; //租户字段
+  enable_index_config: string; //开启索引管理
+  model_id: string; //模型ID
+}
+
 export class Api_6_0 {
   moduleType: string; //API类型 ENTITY SQL DTO
   className: string;//Java类名
@@ -131,7 +126,7 @@ export class Api_6_0 {
 }
 
 export class ApiDefinition_6_0 {
-  exposeApi: string;//是否暴露Controller true/false
+  exposeApi: boolean;//是否暴露Controller true/false
   apiOrders: ApiOrder_6_0[];
   inputParams: InputParam_6_0[];
   outParams: OutParam_6_0[];
@@ -146,15 +141,15 @@ export class ApiOrder_6_0 {
 }
 
 export class InputParam_6_0 {
-  buildIn: string;//是否内置参数true false
+  buildIn: boolean;//是否内置参数true false
   propertyDisplayName: string;//入参显示名
   searchRule: string;//查询规则
   relatedPropertyName: string;//DTO主表PO属性名
   validateRule: string;//验证规则
   requestType: string;//请求类型 BODY QUERY
-  array: string;//是否数组true false
+  array: boolean;//是否数组true false
   children: InputParam_6_0[];//子级
-  notNull: string;//true false
+  notNull: boolean;//true false
   propertyName: string;//属性名
   propertyType: string;//java类型
 }
@@ -162,7 +157,7 @@ export class InputParam_6_0 {
 export class OutParam_6_0 {
   propertyDisplayName: string;//出参显示名
   relatedPropertyName: string;//DTO主表PO属性名
-  array: string;//是否数组true false
+  array: boolean;//是否数组true false
   children: OutParam_6_0[];//子级节点
   propertyName: string;//属性名
   propertyType: string;//属性Java数据类型
@@ -177,9 +172,9 @@ export class ApiDefinitionBase_6_0 {
   httpType: string;//Http请求方式
   maxPageSize: string;//分页大小（这期不做，设置默认值200）
   maxRemoveSize: string;//最大删除数量（这期不做，设置默认值200）
-  enableLog: string;//是否启用日志记录（这期不做，设置默认值false）
-  recordInput: string;//是否记录入参（这期不做）
-  recordOutput: string;//是否记录出参（这期不做）
+  enableLog: boolean;//是否启用日志记录（这期不做，设置默认值false）
+  recordInput: boolean;//是否记录入参（这期不做）
+  recordOutput: boolean;//是否记录出参（这期不做）
   relatedClassName: string;//关联的类名
   methodDisplayName: string;//接口名称
   apiType: string;//API类型
