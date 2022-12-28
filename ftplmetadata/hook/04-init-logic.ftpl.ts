@@ -8,13 +8,17 @@ export async function preHandle(): Promise<void> {
   const logicOutputParams: LogicOutputParam_7_0[] = MD.logicOutputParams;
   const sqlInfos: SqlInfo_7_0[] = MD.sqlInfos;
   const sqlParams: SqlParam_7_0[] = MD.sqlParams;
+  const models: Model_7_0[] = MD.models;
+  const modelColumns: ModelColumn_7_0[] = MD.models;
 
   const apis: Api_6_0[] = [];
   //根据类名分类
   const map = new Map();
   for (let logic of logicInfos) {
     if (map.get(logic.className) === '' || map.get(logic.className) === null){
-      map.set(logic.className,logic);
+      const logics: LogicInfo_7_0[] = [];
+      logics.push(logic);
+      map.set(logic.className,logics);
     }else {
       const logicArray: LogicInfo_7_0[] = map.get(logic.className);
       logicArray.push(logic);
@@ -22,20 +26,103 @@ export async function preHandle(): Promise<void> {
   }
 
   for (var key in map) {
+    const api = new Api_6_0();
+    //类型先写死
+    api.moduleType = 'DTO';
+    api.className = key;
+    const apiDefinitions: ApiDefinition_6_0[] = [];
+
     const logicArray: LogicInfo_7_0[] = map.get(key)
     for (let logic of logicArray){
-      const api = new Api_6_0();
+      const apiDefinition = new ApiDefinition_6_0();
+      apiDefinition.exposeApi = logic.isPublic;
 
-      //类型先写死
-      api.moduleType = 'DTO';
-      api.className = logic.className;
-      const apiDefinitions: ApiDefinition_6_0[] = [];
+      //入参
+      const inputParams: InputParam_6_0[] = [];
+      for (const logicInputParam of findInputParams(logicInputParams, logic.id)) {
+        const inputParam = new InputParam_6_0()
+        inputParam.buildIn = logicInputParam.isBuildIn;
+        inputParam.propertyDisplayName = logicInputParam.displayName;
+        inputParam.searchRule = logicInputParam.searchRule;
+        const modelColumn = findModuleColumn(modelColumns,logicInputParam.entityAttrId);
+        inputParam.relatedPropertyName = modelColumn.fieldName;
+        inputParam.validateRule = logicInputParam.validateRule;
+        inputParam.requestType = logicInputParam.requestType;
+        inputParam.array = logicInputParam.isArray;
+        inputParam.notNull = logicInputParam.isNotNull;
+        inputParam.propertyName = logicInputParam.name;
+        inputParam.propertyType = logicInputParam.dataDomainId;
+        inputParams.push(inputParam);
+      }
+      apiDefinition.inputParams = inputParams;
 
-      api.apiDefinitions = apiDefinitions;
+      //出参
+      const outParams: OutParam_6_0[] = [];
+      for (const logicOutputParam of findOutputParams(logicOutputParams, logic.id)) {
+        const outputParam = new OutParam_6_0()
+        outputParam.propertyDisplayName = logicOutputParam.displayName;
+        const modelColumn = findModuleColumn(modelColumns,logicOutputParam.entityAttrId);
+        outputParam.relatedPropertyName = modelColumn.fieldName;
+        outputParam.array = logicOutputParam.isArray;
+        outputParam.propertyName = logicOutputParam.name;
+        outputParam.propertyType = logicOutputParam.dataDomainId;
+        outputParam.returnRule = logicOutputParam.returnRule;
+        outParams.push(outputParam);
+      }
+      apiDefinition.outParams = outParams;
+
+      //base
+      const base: ApiDefinitionBase_6_0[] = [];
+      apiDefinition.base = base;
     }
+    api.apiDefinitions = apiDefinitions;
   }
 
   MD.setValue('apis', apis);
+}
+
+/**
+ * 根据logicId查询入参
+ * @param inputParams
+ * @param logicId
+ */
+function findInputParams(inputParams: LogicInputParam_7_0[],logicId: string): LogicInputParam_7_0[] {
+  const logicInputParams: LogicInputParam_7_0[] = [];
+  for (const inputParam of inputParams) {
+    if(inputParam.logicId === logicId){
+      logicInputParams.push(inputParam);
+    }
+  }
+  return logicInputParams;
+}
+
+/**
+ * 根据logicId查询出参
+ * @param outputParams
+ * @param logicId
+ */
+function findOutputParams(outputParams: LogicOutputParam_7_0[],logicId: string): LogicOutputParam_7_0[] {
+  const logicOnputParams: LogicOutputParam_7_0[] = [];
+  for (const outputParam of outputParams) {
+    if(outputParam.logicId === logicId){
+      logicOnputParams.push(outputParam);
+    }
+  }
+  return logicOnputParams;
+}
+
+/**
+ * 根据ntityAttrId查询实体字段
+ * @param modelColumns
+ * @param entityAttrId
+ */
+function findModuleColumn(modelColumns: ModelColumn_7_0[],entityAttrId: string): ModelColumn_7_0 {
+  for (const modelColumn of modelColumns) {
+    if(modelColumn.id === entityAttrId){
+      return modelColumn;
+    }
+  }
+  return null;
 }
 
 export class LogicInfo_7_0 {
@@ -48,7 +135,7 @@ export class LogicInfo_7_0 {
   code: string;//编码
   className: string;//JAVA类名
   status: string;//状态（0：未完成；1：完成）
-  isPublic: string;//是否公开
+  isPublic: boolean;//是否公开
   methodType: string;//方法类型（POST、GET、PUT、DELETE）
   url: string;//接口地址
   referenceId: string;//引用模型Id
