@@ -1038,7 +1038,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         processOperationVO.setVariables(variables);
         // 判断流程是否已经启动,已启动就不能重新启动了，0未启动
         if (this.workflowFeignClient.isExists(processOperationVO.getProcessCode(),
-                processOperationVO.getBusinessId()).getData() == 1) {
+                processOperationVO.getBusinessId()).getData() == 0) {
             workflowFeignClient.startFlow(processOperationVO);
         }
 
