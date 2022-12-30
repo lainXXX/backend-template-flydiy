@@ -4,7 +4,7 @@ import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0} from "./02-init-model.ftpl";
 export async function preHandle(): Promise<void> {
 
   const models: Model_7_0[] = MD.models;
-  const modelColumns: ModelColumn_7_0[] = MD.models;
+  const modelColumns: ModelColumn_7_0[] = MD.modelColumns;
   const modelIndexs​: ModelIndex_7_0[] = MD.modelIndexs​;
 
   const tableRelations: TableRelation_6_0[] = [];
