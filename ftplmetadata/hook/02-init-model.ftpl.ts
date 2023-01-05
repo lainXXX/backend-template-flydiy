@@ -10,7 +10,7 @@ export async function preHandle(): Promise<void> {
     for (const model of models) {
         const tableInfo = new TableInfo_6_0();
         const table = new Table_6_0();
-        table.className = model.code;
+        table.className = util.capFirst(model.code);
         table.tableDisplayName = model.displayName;
         table.logicEnable = (model.enableLogicDelete === '1');
         table.tableName = model.name;

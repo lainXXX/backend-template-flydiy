@@ -12,9 +12,9 @@ export async function preHandle(): Promise<void> {
     const tableRelation = new TableRelation_6_0();
 
     const relationBase = new RelationBase_6_0();
-    relationBase.masterClassName = model.code + 'Master';
+    relationBase.masterClassName = util.capFirst(model.code);
     relationBase.classDisplayName = model.displayName + '-主从';
-    relationBase.className = model.code;
+    relationBase.className = util.capFirst(model.code) + 'Master';
     tableRelation.base = relationBase;
 
     const children: RelationShip_6_0[] = [];
@@ -29,7 +29,7 @@ export async function preHandle(): Promise<void> {
                 relationShip.relationName = 'children';
                 relationShip.masterPropertyName = modelColumn.fieldName;
                 relationShip.slavePropertyName = refModelColumn.fieldName;;
-                relationShip.slaveClassName = model.code;
+                relationShip.slaveClassName = util.capFirst(model.code);
                 children.push(relationShip);
               }else {
                 const relationShip = new RelationShip_6_0();
@@ -41,7 +41,7 @@ export async function preHandle(): Promise<void> {
                 relationShip.relationName = modelColumn.fieldName;
                 relationShip.masterPropertyName = modelColumn.fieldName;
                 relationShip.slavePropertyName = refModelColumn.fieldName;
-                relationShip.slaveClassName = findOneModel(models,modelColumn.refModelId).code;
+                relationShip.slaveClassName = util.capFirst(findOneModel(models,modelColumn.refModelId).code);
                 children.push(relationShip);
               }
             }
@@ -57,7 +57,7 @@ export async function preHandle(): Promise<void> {
               relationShip.relationName = modelColumn.fieldName;
               relationShip.masterPropertyName = refModelColumn.fieldName;
               relationShip.slavePropertyName = modelColumn.fieldName;
-              relationShip.slaveClassName = findOneModel(models,modelColumn.modelId).code;
+              relationShip.slaveClassName = util.capFirst(findOneModel(models,modelColumn.modelId).code);
               children.push(relationShip);
             }
         }
@@ -68,6 +68,7 @@ export async function preHandle(): Promise<void> {
   // MD.tableRelations = tableRelations;
 
   MD.setValue('tableRelations', tableRelations);
+  debugger
 }
 
 /**

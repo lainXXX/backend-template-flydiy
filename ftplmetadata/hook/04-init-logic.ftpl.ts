@@ -9,30 +9,33 @@ export async function preHandle(): Promise<void> {
   const sqlInfos: SqlInfo_7_0[] = MD.sqlInfos;
   const sqlParams: SqlParam_7_0[] = MD.sqlParams;
   const models: Model_7_0[] = MD.models;
-  const modelColumns: ModelColumn_7_0[] = MD.models;
+  const modelColumns: ModelColumn_7_0[] = MD.modelColumns;
 
   const apis: Api_6_0[] = [];
   //根据类名分类
-  const map = new Map();
+  const map: Map<string, LogicInfo_7_0[]> = new Map();
   for (const logic of logicInfos) {
-    let logicArray = map.get(logic.className);
-    if(logicArray == null) {
-      logicArray = [];
+    if (logic.type === 'LOGIC' && logic.mainType === 'BACKEND' && logic.subType === 'MODEL'){
+      let logicArray = map.get(logic.className);
+      if(logicArray == null) {
+        logicArray = [];
+      }
+      logicArray.push(logic);
+      map.set(logic.className,logicArray);
     }
-    logicArray.push(logic);
-    map.set(logic.className,logicArray);
   }
-
-  for (const key in map) {
+debugger
+  let value: string[] = Array.from(map.keys());
+  for (const key of value) {
     const api = new Api_6_0();
     //类型先写死
     api.moduleType = 'DTO';
-    api.className = key;
+    api.className = util.capFirst(key);
     //工作流信息
     // findModel()
     const apiDefinitions: ApiDefinition_6_0[] = [];
 
-    const logicArray: LogicInfo_7_0[] = map.get(key)
+    const logicArray: LogicInfo_7_0[] = map.get(key);
     for (let logic of logicArray){
       const apiDefinition = new ApiDefinition_6_0();
       apiDefinition.exposeApi = logic.isPublic === "1" ? true: false;
@@ -41,6 +44,7 @@ export async function preHandle(): Promise<void> {
       const inputParams: InputParam_6_0[] = [];
       const findInputParam = findInputParams(logicInputParams, logic.id);
       for (const logicInputParam of findNameInputParams(findInputParam)) {
+        if (logicInputParam.dataDomainId == 'REF') continue;
         const inputParam = new InputParam_6_0()
         inputParam.buildIn = logicInputParam.isBuildIn;
         inputParam.propertyDisplayName = logicInputParam.displayName;
@@ -52,9 +56,10 @@ export async function preHandle(): Promise<void> {
         inputParam.array = logicInputParam.isArray;
         inputParam.notNull = logicInputParam.isNotNull;
         inputParam.propertyName = logicInputParam.name;
-        inputParam.propertyType = logicInputParam.dataDomainId;
+        inputParam.propertyType = logicInputParam.codeFieldType;
         const childrenInputParams: InputParam_6_0[] = [];
-        if (logicInputParam.dataDomainId === 'OBJECT'){
+        if (logicInputParam.dataDomainId == 'OBJECT'){
+          inputParam.propertyType = 'Object';
           for (const children of findChildrenInputParams(findInputParam,logicInputParam.id)){
             const childrenInputParam = new InputParam_6_0()
             childrenInputParam.buildIn = children.isBuildIn;
@@ -67,7 +72,7 @@ export async function preHandle(): Promise<void> {
             childrenInputParam.array = children.isArray;
             childrenInputParam.notNull = children.isNotNull;
             childrenInputParam.propertyName = children.name;
-            childrenInputParam.propertyType = children.dataDomainId;
+            childrenInputParam.propertyType = children.codeFieldType;
             childrenInputParams.push(childrenInputParam);
           }
         }
@@ -79,17 +84,19 @@ export async function preHandle(): Promise<void> {
       //出参
       const outParams: OutParam_6_0[] = [];
       const findOutputParam = findOutputParams(logicOutputParams, logic.id);
-      for (const logicOutputParam of findNameOutputParams(findOutputParam)) {
+      for (const logicOutputParam of findNameOutputParams(findOutputParam,logic.apiType)) {
+        if (logicOutputParam.dataDomainId == 'REF') continue;
         const outputParam = new OutParam_6_0()
         outputParam.propertyDisplayName = logicOutputParam.displayName;
         const modelColumn = findModuleColumn(modelColumns,logicOutputParam.entityAttrId);
         outputParam.relatedPropertyName = modelColumn.fieldName;
         outputParam.array = logicOutputParam.isArray;
         outputParam.propertyName = logicOutputParam.name;
-        outputParam.propertyType = logicOutputParam.dataDomainId;
+        outputParam.propertyType = logicOutputParam.codeFieldType;
         outputParam.returnRule = logicOutputParam.returnRule;
         const childrenOutputParams: OutParam_6_0[] = [];
         if (logicOutputParam.dataDomainId === 'OBJECT'){
+          outputParam.propertyType = 'Object';
           for (const children of findChildrenOutputParams(findOutputParam,logicOutputParam.id)){
             const childrenOutputParam = new OutParam_6_0()
             childrenOutputParam.propertyDisplayName = children.displayName;
@@ -97,7 +104,7 @@ export async function preHandle(): Promise<void> {
             childrenOutputParam.relatedPropertyName = modelColumn.fieldName;
             childrenOutputParam.array = children.isArray;
             childrenOutputParam.propertyName = children.name;
-            childrenOutputParam.propertyType = children.dataDomainId;
+            childrenOutputParam.propertyType = children.codeFieldType;
             childrenOutputParam.returnRule = children.returnRule;
             childrenOutputParams.push(childrenOutputParam);
           }
@@ -109,14 +116,14 @@ export async function preHandle(): Promise<void> {
 
       //base
       const apiBase = new ApiDefinitionBase_6_0();
-      apiBase.apiType = logic.apiType;
-      apiBase.className = logic.className;
+      apiBase.apiType = convertApiType(logic.apiType);
+      apiBase.className = util.capFirst(logic.className);
       apiBase.httpType = logic.methodType;
       apiBase.url = logic.url;
       apiBase.methodName = logic.code;
       apiBase.methodDisplayName = logic.name;
       apiBase.status = logic.status === '0' ? "UNFINISH": "FINISH";
-      apiBase.relatedClassName = logic.className;
+      apiBase.relatedClassName = util.capFirst(logic.className);
       // 7.0当前版本没有实现，设置默认值
       apiBase.maxPageSize = 200;
       apiBase.maxRemoveSize = 200;
@@ -124,6 +131,8 @@ export async function preHandle(): Promise<void> {
       apiBase.recordInput = false;
       apiBase.recordOutput = false;
       apiDefinition.base = apiBase;
+
+      apiDefinitions.push(apiDefinition);
     }
     api.apiDefinitions = apiDefinitions;
     apis.push(api);
@@ -131,78 +140,86 @@ export async function preHandle(): Promise<void> {
 
   //sql
   for (const sqlInfo of sqlInfos){
-    const logicInfo = getLogicInfo(logicInfos,sqlInfo.logicId);
-    const api = new Api_6_0();
-    //类型先写死
-    api.moduleType = 'SQL';
-    api.className = logicInfo.className;
+    if (sqlInfo.apiType == 'SEARCH' || sqlInfo.apiType == 'FIND_BY_ID' || sqlInfo.apiType == 'FINDALL'){
+      const logicInfo = getLogicInfo(logicInfos,sqlInfo.logicId);
+      const api = new Api_6_0();
+      api.moduleType = 'SQL';
+      api.className = util.capFirst(logicInfo.className);
 
-    const apiDefinitions: ApiDefinition_6_0[] = [];
-    const apiDefinition = new ApiDefinition_6_0();
-    apiDefinition.exposeApi = logicInfo.isPublic === "1" ? true: false;
+      const apiDefinitions: ApiDefinition_6_0[] = [];
+      const apiDefinition = new ApiDefinition_6_0();
+      apiDefinition.exposeApi = logicInfo.isPublic === "1" ? true: false;
 
-    //入参
-    const sqlInputParams = getSqlInputParams(sqlParams,sqlInfo.id);
-    const inputParams: InputParam_6_0[] = [];
-    for (const logicInputParam of sqlInputParams) {
-      const inputParam = new InputParam_6_0()
-      inputParam.propertyDisplayName = logicInputParam.displayName;
-      inputParam.array = logicInputParam.isArray;
-      inputParam.propertyName = logicInputParam.name;
-      inputParam.propertyType = logicInputParam.dataDomainId;
-      //暂时没有，赋默认值
-      inputParam.buildIn = false;
-      // inputParam.searchRule = '';
-      // inputParam.relatedPropertyName = '';
-      // inputParam.validateRule = '';
-      // inputParam.requestType = '';
-      inputParam.notNull = false;
-      inputParam.children = [];
-      inputParams.push(inputParam);
+      //入参
+      const sqlInputParams = getSqlInputParams(sqlParams,sqlInfo.id);
+      const inputParams: InputParam_6_0[] = [];
+      for (const logicInputParam of sqlInputParams) {
+        const inputParam = new InputParam_6_0()
+        inputParam.propertyDisplayName = logicInputParam.displayName;
+        inputParam.array = logicInputParam.isArray;
+        inputParam.propertyName = logicInputParam.name;
+        inputParam.propertyType = logicInputParam.codeFieldType;
+        //暂时没有，赋默认值
+        inputParam.buildIn = false;
+        // inputParam.searchRule = '';
+        // inputParam.relatedPropertyName = '';
+        // inputParam.validateRule = '';
+        // inputParam.requestType = '';
+        inputParam.notNull = false;
+        inputParam.children = [];
+        inputParams.push(inputParam);
+      }
+      apiDefinition.inputParams = inputParams;
+
+      //出参
+      const sqlOutputParams = getSqlOutputParams(sqlParams,sqlInfo.id)
+      const outParams: OutParam_6_0[] = [];
+      for (const logicOutputParam of sqlOutputParams) {
+        const outputParam = new OutParam_6_0()
+        outputParam.propertyDisplayName = logicOutputParam.displayName;
+        outputParam.array = logicOutputParam.isArray;
+        outputParam.propertyName = logicOutputParam.name;
+        outputParam.propertyType = logicOutputParam.codeFieldType;
+        //暂时没有，赋默认值
+        // outputParam.relatedPropertyName = '';
+        // outputParam.returnRule = '';
+        outputParam.children = [];
+        outParams.push(outputParam);
+      }
+      apiDefinition.outParams = outParams;
+
+      //sqlDetail
+      const sqlDetail = new SqlDetail_6_0();
+      sqlDetail.sqlType = 'SQL';
+      sqlDetail.sqlStatemen = sqlInfo.sqlStatement;
+      sqlDetail.sqlParseStatement = sqlInfo.sqlParseStatement;
+      apiDefinition.sqlDetail = sqlDetail;
+
+      //base
+      const apiBase = new ApiDefinitionBase_6_0();
+      apiBase.apiType = convertApiType(sqlInfo.apiType);
+      apiBase.className = util.capFirst(logicInfo.className);
+      apiBase.httpType = logicInfo.methodType;
+      apiBase.url = logicInfo.url;
+      apiBase.methodName = sqlInfo.name;
+      apiBase.methodDisplayName = logicInfo.name;
+      apiBase.status = logicInfo.status === '0' ? "UNFINISH": "FINISH";
+      // 7.0当前版本没有实现，设置默认值
+      apiBase.maxPageSize = 200;
+      apiBase.maxRemoveSize = 200;
+      apiBase.enableLog = false;
+      apiBase.recordInput = false;
+      apiBase.recordOutput = false;
+      apiDefinition.base = apiBase;
+
+      apiDefinitions.push(apiDefinition);
+      api.apiDefinitions = apiDefinitions;
+      apis.push(api);
     }
-    apiDefinition.inputParams = inputParams;
-
-    //出参
-    const sqlOutputParams = getSqlOutputParams(sqlParams,sqlInfo.id)
-    const outParams: OutParam_6_0[] = [];
-    for (const logicOutputParam of sqlOutputParams) {
-      const outputParam = new OutParam_6_0()
-      outputParam.propertyDisplayName = logicOutputParam.displayName;
-      outputParam.array = logicOutputParam.isArray;
-      outputParam.propertyName = logicOutputParam.name;
-      outputParam.propertyType = logicOutputParam.dataDomainId;
-      //暂时没有，赋默认值
-      // outputParam.relatedPropertyName = '';
-      // outputParam.returnRule = '';
-      outputParam.children = [];
-      outParams.push(outputParam);
-    }
-    apiDefinition.outParams = outParams;
-
-    //base
-    const apiBase = new ApiDefinitionBase_6_0();
-    apiBase.apiType = logicInfo.apiType;
-    apiBase.className = logicInfo.className;
-    apiBase.httpType = logicInfo.methodType;
-    apiBase.url = logicInfo.url;
-    apiBase.methodName = logicInfo.code;
-    apiBase.methodDisplayName = logicInfo.name;
-    apiBase.status = logicInfo.status === '0' ? "UNFINISH": "FINISH";
-    apiBase.relatedClassName = logicInfo.className;
-    // 7.0当前版本没有实现，设置默认值
-    apiBase.maxPageSize = 200;
-    apiBase.maxRemoveSize = 200;
-    apiBase.enableLog = false;
-    apiBase.recordInput = false;
-    apiBase.recordOutput = false;
-    apiDefinition.base = apiBase;
-
-    apiDefinitions.push(apiDefinition);
-    api.apiDefinitions = apiDefinitions;
-    apis.push(api);
   }
 
   MD.setValue('apis', apis);
+  debugger
 }
 
 /**
@@ -250,13 +267,13 @@ function findOutputParams(outputParams: LogicOutputParam_7_0[],logicId: string):
 }
 
 /**
- * 根据name查询入参
+ * 处理logic入参
  * @param inputParams
  */
 function findNameInputParams(inputParams: LogicInputParam_7_0[]): LogicInputParam_7_0[] {
   const logicInputParams: LogicInputParam_7_0[] = [];
   for (const inputParam of inputParams) {
-    if(inputParam.name === 'root'){
+    if(inputParam.dataDomainId === 'OBJECT' && inputParam.parentId == '00000000000000000000000000000000'){
       for (const input of inputParams){
         if (inputParam.id === input.parentId){
           logicInputParams.push(input);
@@ -268,20 +285,30 @@ function findNameInputParams(inputParams: LogicInputParam_7_0[]): LogicInputPara
 }
 
 /**
- * 根据name查询出参
+ * 处理logic出参
  * @param outputParams
+ * @param apiType
  */
-function findNameOutputParams(outputParams: LogicOutputParam_7_0[]): LogicOutputParam_7_0[] {
+function findNameOutputParams(outputParams: LogicOutputParam_7_0[],apiType: string): LogicOutputParam_7_0[] {
   const logicOnputParams: LogicOutputParam_7_0[] = [];
-  for (const outputParam of outputParams) {
-    if(outputParam.name === 'root'){
-      for (const output of outputParams){
-        if (outputParam.id === output.parentId){
-          logicOnputParams.push(output);
+  if (apiType == 'SEARCH'){
+    for (const outputParam of outputParams) {
+      if(outputParam.dataDomainId === 'OBJECT' && outputParam.parentId == '00000000000000000000000000000000'){
+        for (const findChildrenOutputParam of findChildrenOutputParams(outputParams, outputParam.id)) {
+          if(findChildrenOutputParam.dataDomainId === 'OBJECT'){
+            return findChildrenOutputParams(outputParams, findChildrenOutputParam.id);
+          }
         }
       }
     }
+  }else {
+    for (const outputParam of outputParams) {
+      if(outputParam.dataDomainId === 'OBJECT' && outputParam.parentId == '00000000000000000000000000000000'){
+        return findChildrenOutputParams(outputParams, outputParam.id);
+      }
+    }
   }
+
   return logicOnputParams;
 }
 
@@ -302,7 +329,7 @@ function findChildrenInputParams(inputParams: LogicInputParam_7_0[],parentId: st
 
 /**
  * 根据parentId查询出参children
- * @param inputParams
+ * @param outputParams
  * @param parentId
  */
 function findChildrenOutputParams(outputParams: LogicOutputParam_7_0[],parentId: string): LogicOutputParam_7_0[] {
@@ -373,6 +400,25 @@ function getSqlOutputParams(sqlParams: SqlParam_7_0[],sqlId: string): SqlParam_7
   return sqlParamArray;
 }
 
+/**
+ * 转换api类型
+ * @param apiType
+ */
+function convertApiType(apiType: string): string {
+  switch (apiType){
+    case 'FIND_BY_ID':
+      apiType = 'FINDONE';
+      break;
+    case 'SAVE':
+      apiType = 'CREATE';
+      break;
+    case 'DELETE_BY_ID':
+      apiType = 'DELETE';
+      break;
+  }
+  return apiType;
+}
+
 export class LogicInfo_7_0 {
   id: string; //逻辑ID
   type: string;//类型：GROUP、LOGIC
@@ -405,6 +451,7 @@ export class LogicInputParam_7_0 {
   searchRule: string;//查询规则
   updateRule: string;//更新规则
   dataDomainId: string;//字段类型
+  codeFieldType: string;// 代码属性类型
 }
 
 export class LogicOutputParam_7_0 {
@@ -417,12 +464,14 @@ export class LogicOutputParam_7_0 {
   returnRule: string;//返回值规则
   entityAttrId: string;//实体属性字段弹窗Id
   dataDomainId: string;//字段类型
+  codeFieldType: string;// 代码属性类型
 }
 
 export class SqlInfo_7_0 {
   id: string; //sqlID
   logicId: string;//逻辑Id
   name: string;//sql编码
+  apiType: string;//sql的api类型：SEARCH、FIND_BY_ID、FINDALL
   sqlType: string;//SQL语法类型（COMMON、ADVANCED）
   sqlStatement: string;//原始的SQL语句
   sqlParseStatement: string;//解析后的sql语句
@@ -437,6 +486,7 @@ export class SqlParam_7_0 {
   displayName: string;//中文名
   isArray: boolean;//是否数组
   dataDomainId: string;//字段类型
+  codeFieldType: string;// 代码属性类型
 }
 
 export class ModelConfigs_7_0 {
@@ -465,7 +515,14 @@ export class ApiDefinition_6_0 {
   apiOrders: ApiOrder_6_0[];
   inputParams: InputParam_6_0[];
   outParams: OutParam_6_0[];
+  sqlDetail: SqlDetail_6_0;
   base: ApiDefinitionBase_6_0;
+}
+
+export class SqlDetail_6_0 {
+  sqlType: string;//sql语法,MYBATIS:mybatis语法 , SQL:sql语法
+  sqlStatemen: string;//原始的SQL语句
+  sqlParseStatement: string;//解析后的sql语句
 }
 
 export class ApiOrder_6_0 {

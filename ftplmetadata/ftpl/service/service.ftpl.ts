@@ -68,12 +68,12 @@ export async function main(){
                 { api: api, tableRelation: tableRelation, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
         }
 
-        if (api.moduleType == 'SQL') {
-            className = api.className;
-            // service
-            await fs.writeFile(`${autoSourceBasePath}/service/${className}Service.java`,await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/service/Mybatis_EntityService.ftpl.ejs`),
-                { api: api, tableRelations: tableRelations, projectInfo: projectInfo, className: className, baseDependence: baseDependence, util: util }));
-        }
+        // if (api.moduleType == 'SQL') {
+        //     className = api.className;
+        //     // service
+        //     await fs.writeFile(`${autoSourceBasePath}/service/${className}Service.java`,await ejs.render(
+        //         await fs.getFtplEjs(`/${autoEjsBasePath}/service/Mybatis_EntityService.ftpl.ejs`),
+        //         { api: api, tableRelations: tableRelations, projectInfo: projectInfo, className: className, baseDependence: baseDependence, util: util }));
+        // }
     }
 }
