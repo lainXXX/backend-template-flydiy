@@ -95,6 +95,7 @@ export async function preHandle(): Promise<void> {
     MD.setValue('ddl',{});
     MD.setValue('apis',[]);
     MD.setValue('templateConfig',templateConfig);
+    debugger
 }
 
 export async function postHandle(): Promise<void> {
