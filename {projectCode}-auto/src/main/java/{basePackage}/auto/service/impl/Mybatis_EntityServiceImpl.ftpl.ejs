@@ -1008,7 +1008,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         }
         // N(默认)：不新增数据，只做更新 Y: 新增数据
         if (flowInsertData.equals("Y")) {
-            record.setFlowState(ProcessStatusEnum.NOSUBMIT.name());
+            record.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
             mapper.insert(record);
         } else {
             // 校验id
@@ -1022,7 +1022,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
                 throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST);
             }
             // 更新流程状态
-            record.setFlowState(ProcessStatusEnum.NOSUBMIT.name());
+            record.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
             mapper.updateById(record);
         }
         // 获取当前登录用户信息
