@@ -29,13 +29,14 @@ export async function preHandle(): Promise<void> {
   for (const key of value) {
     const api = new Api_6_0();
     //类型先写死
-    api.moduleType = 'DTO';
+    // api.moduleType = 'DTO';
     api.className = util.capFirst(key);
     //工作流信息
     // findModel()
     const apiDefinitions: ApiDefinition_6_0[] = [];
 
     const logicArray: LogicInfo_7_0[] = map.get(key);
+    api.moduleType = logicArray[0].moduleType;
     for (let logic of logicArray){
       const apiDefinition = new ApiDefinition_6_0();
       apiDefinition.exposeApi = logic.isPublic === "1" ? true: false;
@@ -446,6 +447,7 @@ export class LogicInfo_7_0 {
   methodType: string;//方法类型（POST、GET、PUT、DELETE）
   url: string;//接口地址
   referenceId: string;//引用模型Id
+  moduleType: string;//逻辑的模型类型 ENTITY SQL DTO
 }
 
 export class LogicInputParam_7_0 {
