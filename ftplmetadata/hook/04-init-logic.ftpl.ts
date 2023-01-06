@@ -24,7 +24,7 @@ export async function preHandle(): Promise<void> {
       map.set(logic.className,logicArray);
     }
   }
-debugger
+
   let value: string[] = Array.from(map.keys());
   for (const key of value) {
     const api = new Api_6_0();
@@ -46,21 +46,28 @@ debugger
       for (const logicInputParam of findNameInputParams(findInputParam)) {
         if (logicInputParam.dataDomainId == 'REF') continue;
         const inputParam = new InputParam_6_0()
+        if (logicInputParam.dataDomainId == 'OBJECT'){
+          const model = findModel(models,logicInputParam.entityAttrId)
+          inputParam.relatedPropertyName = model.code;
+          inputParam.propertyType = 'Object';
+        }else {
+          const modelColumn = findModuleColumn(modelColumns,logicInputParam.entityAttrId);
+          inputParam.relatedPropertyName = modelColumn.fieldName;
+          inputParam.propertyType = logicInputParam.codeFieldType;
+        }
         inputParam.buildIn = logicInputParam.isBuildIn;
         inputParam.propertyDisplayName = logicInputParam.displayName;
         inputParam.searchRule = logicInputParam.searchRule;
-        const modelColumn = findModuleColumn(modelColumns,logicInputParam.entityAttrId);
-        inputParam.relatedPropertyName = modelColumn.fieldName;
         inputParam.validateRule = logicInputParam.validateRule;
         inputParam.requestType = logicInputParam.requestType;
-        inputParam.array = logicInputParam.isArray;
-        inputParam.notNull = logicInputParam.isNotNull;
+        inputParam.array = logicInputParam.isArray === '0' ? false : true;
+        inputParam.notNull = logicInputParam.isNotNull === '0' ? false : true;
         inputParam.propertyName = logicInputParam.name;
-        inputParam.propertyType = logicInputParam.codeFieldType;
         const childrenInputParams: InputParam_6_0[] = [];
         if (logicInputParam.dataDomainId == 'OBJECT'){
           inputParam.propertyType = 'Object';
           for (const children of findChildrenInputParams(findInputParam,logicInputParam.id)){
+            if (children.dataDomainId == 'REF') continue;
             const childrenInputParam = new InputParam_6_0()
             childrenInputParam.buildIn = children.isBuildIn;
             childrenInputParam.propertyDisplayName = children.displayName;
@@ -69,8 +76,8 @@ debugger
             childrenInputParam.relatedPropertyName = column.fieldName;
             childrenInputParam.validateRule = children.validateRule;
             childrenInputParam.requestType = children.requestType;
-            childrenInputParam.array = children.isArray;
-            childrenInputParam.notNull = children.isNotNull;
+            childrenInputParam.array = children.isArray === '0' ? false : true;
+            childrenInputParam.notNull = children.isNotNull === '0' ? false : true;
             childrenInputParam.propertyName = children.name;
             childrenInputParam.propertyType = children.codeFieldType;
             childrenInputParams.push(childrenInputParam);
@@ -87,22 +94,29 @@ debugger
       for (const logicOutputParam of findNameOutputParams(findOutputParam,logic.apiType)) {
         if (logicOutputParam.dataDomainId == 'REF') continue;
         const outputParam = new OutParam_6_0()
+        if (logicOutputParam.dataDomainId == 'OBJECT'){
+          const model = findModel(models,logicOutputParam.entityAttrId)
+          outputParam.relatedPropertyName = model.code;
+          outputParam.propertyType = 'Object';
+        }else {
+          const modelColumn = findModuleColumn(modelColumns,logicOutputParam.entityAttrId);
+          outputParam.relatedPropertyName = modelColumn.fieldName;
+          outputParam.propertyType = logicOutputParam.codeFieldType;
+        }
         outputParam.propertyDisplayName = logicOutputParam.displayName;
-        const modelColumn = findModuleColumn(modelColumns,logicOutputParam.entityAttrId);
-        outputParam.relatedPropertyName = modelColumn.fieldName;
-        outputParam.array = logicOutputParam.isArray;
+        outputParam.array = logicOutputParam.isArray === '0' ? false : true;
         outputParam.propertyName = logicOutputParam.name;
-        outputParam.propertyType = logicOutputParam.codeFieldType;
         outputParam.returnRule = logicOutputParam.returnRule;
         const childrenOutputParams: OutParam_6_0[] = [];
         if (logicOutputParam.dataDomainId === 'OBJECT'){
           outputParam.propertyType = 'Object';
           for (const children of findChildrenOutputParams(findOutputParam,logicOutputParam.id)){
+            if (children.dataDomainId == 'REF') continue;
             const childrenOutputParam = new OutParam_6_0()
             childrenOutputParam.propertyDisplayName = children.displayName;
             const modelColumn = findModuleColumn(modelColumns,children.entityAttrId);
             childrenOutputParam.relatedPropertyName = modelColumn.fieldName;
-            childrenOutputParam.array = children.isArray;
+            childrenOutputParam.array = children.isArray === '0' ? false : true;
             childrenOutputParam.propertyName = children.name;
             childrenOutputParam.propertyType = children.codeFieldType;
             childrenOutputParam.returnRule = children.returnRule;
@@ -156,7 +170,7 @@ debugger
       for (const logicInputParam of sqlInputParams) {
         const inputParam = new InputParam_6_0()
         inputParam.propertyDisplayName = logicInputParam.displayName;
-        inputParam.array = logicInputParam.isArray;
+        inputParam.array = logicInputParam.isArray === '0' ? false : true;
         inputParam.propertyName = logicInputParam.name;
         inputParam.propertyType = logicInputParam.codeFieldType;
         //暂时没有，赋默认值
@@ -177,7 +191,7 @@ debugger
       for (const logicOutputParam of sqlOutputParams) {
         const outputParam = new OutParam_6_0()
         outputParam.propertyDisplayName = logicOutputParam.displayName;
-        outputParam.array = logicOutputParam.isArray;
+        outputParam.array = logicOutputParam.isArray === '0' ? false : true;
         outputParam.propertyName = logicOutputParam.name;
         outputParam.propertyType = logicOutputParam.codeFieldType;
         //暂时没有，赋默认值
@@ -219,7 +233,6 @@ debugger
   }
 
   MD.setValue('apis', apis);
-  debugger
 }
 
 /**
@@ -441,10 +454,10 @@ export class LogicInputParam_7_0 {
   parentId: string;//父Id
   name: string;//名称
   displayName: string;//中文名
-  isArray: boolean;//是否数组
+  isArray: string;//是否数组
   requestType: string;//请求类型(BODY、QUERY、HEADER)
   validateRule: string;//验证规则
-  isNotNull: boolean;//是否必填
+  isNotNull: string;//是否必填
   entityAttrId: string;//实体属性字段弹窗Id
   isBuildIn: boolean;//是否内置（0:否 1:是）
   defaultValue: string;//固定值
@@ -460,7 +473,7 @@ export class LogicOutputParam_7_0 {
   parentId: string;//父Id
   name: string;//名称
   displayName: string;//中文名
-  isArray: boolean;//是否数组
+  isArray: string;//是否数组
   returnRule: string;//返回值规则
   entityAttrId: string;//实体属性字段弹窗Id
   dataDomainId: string;//字段类型
@@ -484,7 +497,7 @@ export class SqlParam_7_0 {
   type: string;//参数类型（入参：INPUT；出参：OUTPUT）
   name: string;//名称
   displayName: string;//中文名
-  isArray: boolean;//是否数组
+  isArray: string;//是否数组
   dataDomainId: string;//字段类型
   codeFieldType: string;// 代码属性类型
 }
