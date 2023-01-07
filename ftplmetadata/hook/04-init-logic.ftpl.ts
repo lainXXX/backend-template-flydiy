@@ -24,9 +24,15 @@ export async function preHandle(): Promise<void> {
       map.set(logic.className,logicArray);
     }
 
-    // 获取逻辑中的所有执行方法节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
-    const actionNodes = getAllNodeDataByNodeType<ActionNodeData>('Action', logic.metadata);
-    console.log('-----actionNodes: ' + actionNodes.map(m => m.refObjId).join(', '));
+    if (logic.metadata) {
+      const metadata = JSON.parse(logic.metadata) as LogicGraphicMetadata;
+      // 获取逻辑中的所有执行方法节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
+      const actionNodes = getAllNodeDataByNodeType<ActionNodeData>('ActionLogicNode', metadata.nodes);
+      const modelIds = actionNodes.map(m => m.refObjId);
+      const functionIds = actionNodes.map(m => m.refFunId);
+      console.log('-----actionNode has the modelIds: ' + modelIds.join(', '));
+      console.log('-----actionNode has the functionIds: ' + functionIds.join(', '));
+    }
   }
 
   let value: string[] = Array.from(map.keys());
@@ -454,7 +460,7 @@ export class LogicInfo_7_0 {
   /**
    * 逻辑图形数据
    */
-  metadata: LogicGraphicMetadata;
+  metadata: string;
   sourceCode: string;
 }
 
@@ -605,11 +611,11 @@ export async function postHandle(): Promise<void> {
  * 获取执行方法的所有节点数据
  *
  */
-function getAllNodeDataByNodeType<T>(nodeType: string, graphicData: LogicGraphicMetadata): LogicNodeData<T>[] {
-  return graphicData.nodes
+function getAllNodeDataByNodeType<T>(nodeType: string, graphicNodes: LogicGraphicNodeData[]): LogicNodeData<T>[] {
+  return graphicNodes
       .filter(m => m.type === nodeType)
       .map(m => {
-        return m.data as LogicNodeData<T>
+        return m.data as LogicNodeData<T>;
       });
 }
 
