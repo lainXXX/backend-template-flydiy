@@ -87,6 +87,13 @@ export async function preHandle(): Promise<void> {
     templateConfig.localNacosHost = properties.get("LOCAL_NACOS_HOST");
     templateConfig.localDiscoveryEnabled = properties.get("LOCAL_DISCOVERY_ENABLED");
     templateConfig.localDiscoveryNamespace = properties.get("LOCAL_DISCOVERY_NAMESPACE");
+    templateConfig.gatewayHost = properties.get("gatewayHost");
+    templateConfig.registryHost = properties.get("registryHost");
+
+    const securityConfig = new SecurityConfig_6_0();
+    securityConfig.securityApptoken = properties.get("securityApptoken");
+    securityConfig.jwtPublickey = properties.get("jwtPublickey");
+    securityConfig.securityInnerDefaultToken = properties.get("securityInnerDefaultToken");
 
     MD.setValue('projectInfo', projectInfo);
     MD.setValue('permissionConfig', permissionConfig);
@@ -95,6 +102,7 @@ export async function preHandle(): Promise<void> {
     MD.setValue('ddl',{});
     MD.setValue('apis',[]);
     MD.setValue('templateConfig',templateConfig);
+    MD.setValue('securityConfig',securityConfig);
 }
 
 export async function postHandle(): Promise<void> {
@@ -215,4 +223,12 @@ export class TemplateConfig_6_0 {
     localNacosHost: string;  //本地nacos配置文件外网地址
     localDiscoveryEnabled: string;//本地nacos配置文件是否注册到注册中心
     localDiscoveryNamespace: string;//本地nacos配置文件命名空间
+    gatewayHost: string;
+    registryHost: string;
+}
+
+export class SecurityConfig_6_0 {
+    securityApptoken: string;
+    jwtPublickey: string;
+    securityInnerDefaultToken: string;
 }
