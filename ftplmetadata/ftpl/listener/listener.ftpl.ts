@@ -31,7 +31,7 @@ export async function main(){
             // 流程名称
             let processName = api.workName;
 
-            let workTenantId = api.workTenantId;
+            let workTenantId = 'default';
 
             if(processCode && processName && workTenantId){
                 // Workflowlistener
