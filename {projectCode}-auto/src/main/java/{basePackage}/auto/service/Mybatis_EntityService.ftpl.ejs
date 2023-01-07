@@ -7,6 +7,7 @@ import java.util.Map;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.CrudService;
+import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 <%_ if (api.moduleType == 'ENTITY') { -%>
 import <%= basePackage %>.auto.dao.<%= className %>Mapper;
 <%_ } else if (api.moduleType == 'DTO') { -%>
@@ -291,10 +292,11 @@ public interface <%= className %>Service {
     /**
      *  修改流程状态（流程）
      *
-     * @param form
+     * @param params
+     * @param status
      * @return 数据实体id
      */
-    boolean workflowChangeStateById(Map<String, Object> map, String state);
+    boolean workflowChangeStateById(ProcessHandlerParamsVo params, String status);
     <%_ } -%>
     <%_ if (isDelete) { -%>
 
