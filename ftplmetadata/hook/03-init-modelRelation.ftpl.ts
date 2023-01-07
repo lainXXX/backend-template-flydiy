@@ -34,9 +34,9 @@ export async function preHandle(): Promise<void> {
               }else {
                 const relationShip = new RelationShip_6_0();
                 if(isUniqueKey(refModelColumn,modelIndexs​)){
-                  relationShip.relationType = 'LIST_REF';
-                }else {
                   relationShip.relationType = 'OBJ';
+                }else {
+                  relationShip.relationType = 'LIST_REF';
                 }
                 relationShip.relationName = modelColumn.fieldName;
                 relationShip.masterPropertyName = modelColumn.fieldName;
@@ -54,7 +54,7 @@ export async function preHandle(): Promise<void> {
               }else {
                 relationShip.relationType = 'REF_REF';
               }
-              relationShip.relationName = modelColumn.fieldName;
+              relationShip.relationName = util.uncapFirst(findOneModel(models,modelColumn.modelId).code) + util.capFirst(modelColumn.fieldName);
               relationShip.masterPropertyName = refModelColumn.fieldName;
               relationShip.slavePropertyName = modelColumn.fieldName;
               relationShip.slaveClassName = util.capFirst(findOneModel(models,modelColumn.modelId).code);
