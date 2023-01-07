@@ -28,15 +28,22 @@ export async function preHandle(): Promise<void> {
   let value: string[] = Array.from(map.keys());
   for (const key of value) {
     const api = new Api_6_0();
-    //类型先写死
-    // api.moduleType = 'DTO';
     api.className = util.capFirst(key);
-    //工作流信息
-    // findModel()
     const apiDefinitions: ApiDefinition_6_0[] = [];
 
     const logicArray: LogicInfo_7_0[] = map.get(key);
+    //类型 ENTITY DTO SQL
     api.moduleType = logicArray[0].moduleType;
+    //工作流信息
+    if (api.moduleType == 'ENTITY'){
+      const logic = findWorkFlow(logicArray);
+      const model = findModel(models,logic.referenceId)
+      if (model.enableWorkflow == '1'){
+        api.workKey = model.workflowCode;
+        api.workName = model.workflowName;
+      }
+    }
+
     for (let logic of logicArray){
       const apiDefinition = new ApiDefinition_6_0();
       apiDefinition.exposeApi = logic.isPublic === "1" ? true: false;
@@ -48,8 +55,12 @@ export async function preHandle(): Promise<void> {
         if (logicInputParam.dataDomainId == 'REF') continue;
         const inputParam = new InputParam_6_0()
         if (logicInputParam.dataDomainId == 'OBJECT'){
-          const model = findModel(models,logicInputParam.entityAttrId)
-          inputParam.relatedPropertyName = model.code;
+          if (logicInputParam.name == 'slaveDeleteIds'){
+            inputParam.relatedPropertyName = '';
+          }else {
+            const model = findModel(models,logicInputParam.entityAttrId)
+            inputParam.relatedPropertyName = model.code;
+          }
           inputParam.propertyType = 'Object';
         }else {
           const modelColumn = findModuleColumn(modelColumns,logicInputParam.entityAttrId);
@@ -70,11 +81,15 @@ export async function preHandle(): Promise<void> {
           for (const children of findChildrenInputParams(findInputParam,logicInputParam.id)){
             if (children.dataDomainId == 'REF') continue;
             const childrenInputParam = new InputParam_6_0()
+            if (logicInputParam.name == 'slaveDeleteIds'){
+              childrenInputParam.relatedPropertyName = '';
+            }else {
+              const column = findModuleColumn(modelColumns,children.entityAttrId);
+              childrenInputParam.relatedPropertyName = column.fieldName;
+            }
             childrenInputParam.buildIn = children.isBuildIn;
             childrenInputParam.propertyDisplayName = children.displayName;
             childrenInputParam.searchRule = children.searchRule;
-            const column = findModuleColumn(modelColumns,children.entityAttrId);
-            childrenInputParam.relatedPropertyName = column.fieldName;
             childrenInputParam.validateRule = children.validateRule;
             childrenInputParam.requestType = children.requestType;
             childrenInputParam.array = children.isArray === '0' ? false : true;
@@ -234,6 +249,19 @@ export async function preHandle(): Promise<void> {
   }
 
   MD.setValue('apis', apis);
+}
+
+/**
+ * 根据logicId获取逻辑
+ * @param logicInfos
+ */
+function findWorkFlow(logicInfos: LogicInfo_7_0[]): LogicInfo_7_0 {
+  for (const logicInfo of logicInfos) {
+    if(logicInfo.apiType === 'START_WORK_FLOW'){
+      return logicInfo;
+    }
+  }
+  return null;
 }
 
 /**
