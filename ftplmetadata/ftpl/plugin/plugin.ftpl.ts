@@ -59,9 +59,9 @@ export async function main(){
             }
         }
 
-        // if(apiData.moduleType == 'SQL') {
-        //     allPlugins.push(className);
-        // }
+        if(apiData.moduleType == 'SQL') {
+            allPlugins.push(className);
+        }
     }
 
     // DefaultAutoEntityPlugin
