@@ -25,12 +25,13 @@ export async function preHandle(): Promise<void> {
     }
 
     if (logic.metadata) {
-      // const metadata = eval("(" + (logic.metadata) + ")") as LogicGraphicMetadata;
-      const metadata = JSON.parse(logic.metadata)  as LogicGraphicMetadata;
-      console.log('-----actionNodes: ' + metadata.nodes.map(m => m.type + '-' + JSON.stringify(m.data)).join(', '));
+      const metadata = JSON.parse(logic.metadata) as LogicGraphicMetadata;
       // 获取逻辑中的所有执行方法节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
-      const actionNodes = getAllNodeDataByNodeType<ActionNodeData>('Action', metadata.nodes);
-      console.log('-----actionNodes: ' + actionNodes.map(m => m.refObjId).join(', '));
+      const actionNodes = getAllNodeDataByNodeType<ActionNodeData>('ActionLogicNode', metadata.nodes);
+      const modelIds = actionNodes.map(m => m.refObjId);
+      const functionIds = actionNodes.map(m => m.refFunId);
+      console.log('-----actionNode has the modelIds: ' + modelIds.join(', '));
+      console.log('-----actionNode has the functionIds: ' + functionIds.join(', '));
     }
   }
 
@@ -459,8 +460,8 @@ export class LogicInfo_7_0 {
   /**
    * 逻辑图形数据
    */
-  metadata?: string;
-  sourceCode?: string;
+  metadata: string;
+  sourceCode: string;
 }
 
 export class LogicInputParam_7_0 {
@@ -610,15 +611,12 @@ export async function postHandle(): Promise<void> {
  * 获取执行方法的所有节点数据
  *
  */
-function getAllNodeDataByNodeType<T>(nodeType: string, graphicNodes: LogicGraphicNodeData[]): T[] {
-  const nodes = graphicNodes
-      .filter(m => m.type === nodeType);
-
-  let result : T[];
-  for (let node of nodes) {
-    result.push(JSON.parse(node.data) as T);
-  }
-  return result;
+function getAllNodeDataByNodeType<T>(nodeType: string, graphicNodes: LogicGraphicNodeData[]): LogicNodeData<T>[] {
+  return graphicNodes
+      .filter(m => m.type === nodeType)
+      .map(m => {
+        return m.data as LogicNodeData<T>;
+      });
 }
 
 /**
@@ -637,7 +635,7 @@ export interface LogicGraphicMetadata {
  */
 export interface LogicGraphicNodeData {
   type: string; // 类型
-  data: string; // 数据
+  data: LogicNodeData; // 数据
 }
 
 /**
