@@ -26,18 +26,18 @@ export async function main(){
             let className = api.className;
 
             // 流程键
-            let workKey = api.workKey;
+            let processCode = api.workKey;
 
             // 流程名称
-            let workName = api.workName;
+            let processName = api.workName;
 
-            let workTenantId = api.workTenantId;
+            let workTenantId = 'default';
 
-            if(workKey && workName && workTenantId){
+            if(processCode && processName && workTenantId){
                 // Workflowlistener
                 await fs.writeFile(`${autoSourceBasePath}/listener/${className}WorkflowListener.java`,await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsBasePath}/listener/Workflow_Listener.ftpl.ejs`),
-                    { projectInfo: projectInfo, workKey: workKey, workName: workName, className: className, baseDependence: baseDependence, util: util,}));
+                    { projectInfo: projectInfo, processCode: processCode, workName: processName, className: className, baseDependence: baseDependence, util: util,}));
                 allListeners.push(className);
             }
         }

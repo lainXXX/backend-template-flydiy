@@ -27,6 +27,10 @@ export async function main(){
                 if (base.status != 'UNFINISH') {
                     let className = util.capFirst(base.className) + util.capFirst(base.methodName);
 
+                    if (moduleType == 'SQL'){
+                        className = util.capFirst(base.className) + util.capFirst(base.methodName) + 'Sql';
+                    }
+
                     if(base.apiType == 'CREATE' 
                     || base.apiType == 'UPDATE'
                     || base.apiType == 'UPDATE_OPTIMIZE'

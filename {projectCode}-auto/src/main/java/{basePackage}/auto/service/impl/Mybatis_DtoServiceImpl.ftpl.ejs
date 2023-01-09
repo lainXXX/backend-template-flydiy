@@ -30,6 +30,8 @@ import <%= basePackage %>.auto.service.<%- util.capFirst(className) %>Service;
 import <%= basePackage %>.auto.plugin.*;
 import <%= basePackage %>.auto.convert.*;
 <%_ apiDefinitions.forEach(apiDefinition => { -%>
+    <%_ const base = apiDefinition.base -%>
+    <%_ if (base.status == 'UNFINISH') { return true } -%>
     <%_ const pojoName = apiDefinition.base.className + util.capFirst(apiDefinition.base.methodName) -%>
     <%_ const apiType = apiDefinition.base.apiType -%>
   <%_ if(apiType == 'CREATE' 
@@ -676,9 +678,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                         <%_ let tableRelation = fn.getTableRelation(className) -%>
                         <%_ let tableChildren = tableRelation.children -%>
                         <%_ tableChildren.forEach(child2 => { -%>
-                        <%_ if (child2.relationName+'Ids' == child.propertyName) { -%>
+                        <%_ if (util.uncapFirst(child2.slaveClassName) + 'Ids' == child.propertyName) { -%>
                 if (CollectionUtils.isNotEmpty(<%- child.propertyName %>)){
-                    <%- child2.relationName %>Mapper.deleteBatchIds(<%- child.propertyName %>);
+                    <%- util.uncapFirst(child2.slaveClassName) %>Mapper.deleteBatchIds(<%- child.propertyName %>);
                 }
                         <%_ } -%>
                         <%_ }) -%>
