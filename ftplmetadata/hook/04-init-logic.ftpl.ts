@@ -15,6 +15,8 @@ export async function preHandle(): Promise<void> {
   const models: Model_7_0[] = MD.models;
   const modelColumns: ModelColumn_7_0[] = MD.modelColumns;
 
+  console.log(`---逻辑入参个数：${logicInputParams?.length}；逻辑出参个数：${logicOutputParams?.length}；变量个数：${logicVariables?.length}；系统方法个数: ${sysFunctions?.length}`);
+
   const apis: Api_6_0[] = [];
   //根据类名分类
   const map: Map<string, LogicInfo_7_0[]> = new Map();
