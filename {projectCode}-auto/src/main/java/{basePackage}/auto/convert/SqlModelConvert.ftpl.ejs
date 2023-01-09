@@ -2,8 +2,8 @@ package <%- BASE.basePackage %>.auto.convert;
 
 <%_ data.forEach(function(defVO){ -%>
 <%_ if (defVO.base.tatus == 'UNFINISH') { return true } -%>
-import <%- BASE.basePackage %>.auto.pojo.domain.<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(defVO.base.methodName) %>SqlDO;
-import <%- BASE.basePackage %>.auto.pojo.vo.<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(defVO.base.methodName) %>SqlVO;
+import <%- BASE.basePackage %>.auto.pojo.domain.<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(defVO.base.methodName) %>DO;
+import <%- BASE.basePackage %>.auto.pojo.vo.<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(defVO.base.methodName) %>VO;
 <%_ }) -%>
 
 /**
@@ -13,7 +13,7 @@ import <%- BASE.basePackage %>.auto.pojo.vo.<%=util.capFirst(BASE.interfaceName)
  * @link
  * @version <%= baseDependence.displayName %>
  */
-public class <%= util.capFirst(BASE.interfaceName) %>SqlConvert {
+public class <%= util.capFirst(BASE.interfaceName) %>Convert {
     
     <%_ data.forEach(function(apiDefinitionVO){ -%>
     /**
@@ -22,8 +22,8 @@ public class <%= util.capFirst(BASE.interfaceName) %>SqlConvert {
      * @return
      */
     <%_ if (apiDefinitionVO.base.status == 'UNFINISH') { return true } -%>
-    public static <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>SqlVO to<%=util.capFirst(apiDefinitionVO.base.methodName) %>Vo(<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>SqlDO source){
-        <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>SqlVO target = new <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>SqlVO();
+    public static <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>VO to<%=util.capFirst(apiDefinitionVO.base.methodName) %>Vo(<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>DO source){
+        <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>VO target = new <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>VO();
         if(source == null) {
             return target;
         }
