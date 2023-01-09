@@ -1,8 +1,10 @@
 <%# 定义页面模版变量 -%>
-<%_ const basePackage = projectInfo.basePackage -%>
-<%_ const classNameLower = util.uncapFirst(className) -%>
-<%_ const tableRelation = fn.getTableRelation(className) -%>
-<%_ const masterClassName = tableRelation.base.masterClassName -%>
+<%_
+const basePackage = projectInfo.basePackage
+const classNameLower = util.uncapFirst(className)
+const tableRelation = fn.getTableRelation(className)
+const masterClassName = tableRelation.base.masterClassName
+-%>
 package <%- basePackage %>.auto.convert;
 
 <%_ apiDefinitions.forEach(element => { -%>
@@ -14,9 +16,11 @@ package <%- basePackage %>.auto.convert;
     <%_ const pojoClassName = className + methodNameUpper -%>
     <%_ let inputParam = element.inputParams -%>
     <%_ if(apiType == 'CREATE' 
-    || apiType == 'UPDATE' 
+    || apiType == 'UPDATE'
+    || apiType == 'UPDATE_OPTIMIZE'
     || apiType == 'BATCH_CREATE' 
-    || apiType == 'BATCH_UPDATE'){ -%>
+    || apiType == 'BATCH_UPDATE'
+    || apiType == 'SAVE_OR_UPDATE'){ -%>
 import <%- basePackage %>.auto.pojo.form.<%- pojoClassName %>Form;      
         <%_ inputParam.forEach(api => { -%>
             <%_ if(api.propertyType == 'Object' && api.relatedPropertyName != ''){ -%>
@@ -25,8 +29,7 @@ import <%- basePackage %>.auto.pojo.form.<%- pojoClassName %>Form.<%- element.ba
         <%_ }) -%>
     <%_ } -%>
     <%_ let outParam = element.outParams -%>
-    <%_ if(apiType == 'EXPORT'
-    || apiType == 'FINDONE'
+    <%_ if(apiType == 'FINDONE'
     || apiType == 'BATCH_FINDONE' 
     || apiType == 'SEARCH' 
     || apiType == 'FINDONE_BY_PARAM' 
@@ -42,6 +45,9 @@ import <%- basePackage %>.auto.pojo.vo.<%- pojoClassName %>VO.<%- element.base.r
             <%_ } -%>
         <%_ }) -%>
     <%_ } -%>
+<%_ if(apiType == 'EXPORT'){ -%>
+import <%- basePackage %>.auto.pojo.vo.<%- pojoClassName %>VO;
+<%_ } -%>
 <%_ }) -%>
 import <%- basePackage %>.auto.pojo.po.*;
 import java.util.*;
@@ -84,7 +90,7 @@ public class <%- className %>Convert {
     }
 
         <%_ } -%>
-        <%_ if(apiType == 'UPDATE' || apiType == 'BATCH_UPDATE'){ -%>
+        <%_ if(apiType == 'UPDATE' || apiType == 'UPDATE_OPTIMIZE' ||apiType == 'BATCH_UPDATE' || apiType == 'SAVE_OR_UPDATE'){ -%>
     /**
      * Form转PO对象
      * @param source
@@ -139,7 +145,7 @@ public class <%- className %>Convert {
     }
 
                 <%_ } -%>
-        <%_ if(apiType == 'UPDATE' || apiType == 'BATCH_UPDATE'){ -%>
+        <%_ if(apiType == 'UPDATE' || apiType == 'UPDATE_OPTIMIZE' || apiType == 'BATCH_UPDATE' || apiType == 'SAVE_OR_UPDATE'){ -%>
     /**
      * Form转PO对象
      * @param source
@@ -195,6 +201,7 @@ public class <%- className %>Convert {
         }
         <%- pojoClassName %>VO target = new <%- pojoClassName %>VO();
         <%_ outParam.forEach(api => { -%>
+            <%_ if (apiType == 'EXPORT' && api.propertyType == 'Object') { return true } -%>
             <%_ if (api.propertyType != 'Object'){ -%>
                 <%_ if (api.relatedPropertyName != null && api.relatedPropertyName != '' ){ -%>
         target.set<%- util.capFirst(api.propertyName) %>(<%- util.uncapFirst(masterClassName) %>PO.get<%- util.capFirst(api.relatedPropertyName) %>());

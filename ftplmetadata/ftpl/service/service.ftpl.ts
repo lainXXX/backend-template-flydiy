@@ -16,6 +16,16 @@ export async function main(){
     // 代码源文件的基础路径
     const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
 
+    // operate log
+    await fs.writeFile(`${autoSourceBasePath}/service/AppOperateLogService.java`,await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/service/AppOperateLogService.ftpl.ejs`),
+        { tableRelations: tableRelations, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+
+    await fs.writeFile(`${autoSourceBasePath}/service/impl/AppOperateLogServiceImpl.java`,await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/service/impl/AppOperateLogServiceImpl.ftpl.ejs`),
+        { tableRelations: tableRelations, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+
+
     if(apis == null || apis.length == 0){
         return;
     }
@@ -58,13 +68,12 @@ export async function main(){
                 { api: api, tableRelation: tableRelation, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
         }
 
-        if (api.moduleType == 'SQL') {
-            className = api.className;
-            // service
-            await fs.writeFile(`${autoSourceBasePath}/service/${className}Service.java`,await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/service/Mybatis_EntityService.ftpl.ejs`),
-                { api: api, tableRelations: tableRelations, projectInfo: projectInfo, className: className, baseDependence: baseDependence, util: util }));
-        }
+        // if (api.moduleType == 'SQL') {
+        //     className = api.className;
+        //     // service
+        //     await fs.writeFile(`${autoSourceBasePath}/service/${className}Service.java`,await ejs.render(
+        //         await fs.getFtplEjs(`/${autoEjsBasePath}/service/Mybatis_EntityService.ftpl.ejs`),
+        //         { api: api, tableRelations: tableRelations, projectInfo: projectInfo, className: className, baseDependence: baseDependence, util: util }));
+        // }
     }
-
 }

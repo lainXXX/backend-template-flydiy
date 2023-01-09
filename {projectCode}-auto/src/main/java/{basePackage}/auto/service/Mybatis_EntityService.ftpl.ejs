@@ -7,6 +7,7 @@ import java.util.Map;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.CrudService;
+import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 <%_ if (api.moduleType == 'ENTITY') { -%>
 import <%= basePackage %>.auto.dao.<%= className %>Mapper;
 <%_ } else if (api.moduleType == 'DTO') { -%>
@@ -23,11 +24,13 @@ import <%= basePackage %>.auto.dao.<%= util.capFirst(tableRelation.base.masterCl
   <%_ const pojoClassName = className + util.capFirst(base.methodName) -%>
   <%_ const apiType = base.apiType -%>
   <%_ if(apiType == 'CREATE' 
-  || apiType == 'UPDATE' 
+  || apiType == 'UPDATE'
+  || apiType == 'UPDATE_OPTIMIZE'
   || apiType == 'BATCH_CREATE' 
   || apiType == 'BATCH_UPDATE'
   || apiType == 'START_WORK_FLOW'
-  || apiType == 'IMPORT'){ -%>
+  || apiType == 'IMPORT'
+  || apiType == 'SAVE_OR_UPDATE'){ -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
   <%_ } -%>
   <%_ if(apiType == 'EXPORT' 
@@ -101,7 +104,8 @@ public interface <%= className %>Service {
     <%_ if (apiType == 'DELETE' || apiType == 'BATCH_DELETE' || apiType == 'DELETE_BY_PARAM') { -%>
     <%_ isDelete = true -%>
     <%_ } -%>
-    <%_ if (apiType == 'CREATE') { -%>
+    <%_ if (apiType == 'CREATE' || apiType == 'SAVE_OR_UPDATE') { -%>
+
     /**
      * <%= methodDisplayName %>
      *
@@ -110,7 +114,7 @@ public interface <%= className %>Service {
      */
     <%- idType %> <%= methodName %>(<%= pojoClassName %>Form form);
     <%_ } -%>
-    <%_ if (apiType == 'UPDATE') { -%>
+    <%_ if (apiType == 'UPDATE' || apiType == 'UPDATE_OPTIMIZE') { -%>
 
     /**
      * <%= methodDisplayName %>
@@ -288,10 +292,11 @@ public interface <%= className %>Service {
     /**
      *  修改流程状态（流程）
      *
-     * @param form
+     * @param params
+     * @param status
      * @return 数据实体id
      */
-    boolean workflowChangeStateById(Map<String, Object> map, String state);
+    boolean workflowChangeStateById(ProcessHandlerParamsVo params, String status);
     <%_ } -%>
     <%_ if (isDelete) { -%>
 

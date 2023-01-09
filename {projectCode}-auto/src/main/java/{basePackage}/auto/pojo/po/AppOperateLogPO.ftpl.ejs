@@ -1,0 +1,175 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+package <%= basePackage %>.auto.pojo.po;
+
+import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
+import com.baomidou.mybatisplus.annotation.*;
+import io.swagger.annotations.ApiModelProperty;
+
+import java.io.Serializable;
+import java.util.*;
+
+/**
+ * AppOperateLogPO对象
+ * 
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
+@TableName("t_app_operate_log")
+public class AppOperateLogPO extends BasePO<Long> {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+    /** Data members */
+    @ApiModelProperty(value = "主键")
+    @TableId(type = IdType.AUTO, value = "id")
+    private Long id;
+
+    @ApiModelProperty(value = "操作类型")
+    @TableField(value = "operator_type")
+    private String operatorType;
+
+    @ApiModelProperty(value = "系统名称")
+    @TableField(value = "system_name")
+    private String systemName;
+
+    @ApiModelProperty(value = "业务")
+    @TableField(value = "business")
+    private String business;
+
+    @ApiModelProperty(value = "异常信息")
+    @TableField(value = "error")
+    private String error;
+
+    @ApiModelProperty(value = "操作人")
+    @TableField(value = "created_by", fill = FieldFill.INSERT)
+    private String createdBy;
+
+    @ApiModelProperty(value = "操作时间")
+    @TableField(value = "created_date", fill = FieldFill.INSERT)
+    private Date createdDate;
+
+    @ApiModelProperty(value = "请求url")
+    @TableField(value = "url")
+    private String url;
+
+    @ApiModelProperty(value = "参数json")
+    @TableField(value = "param")
+    private String param;
+
+    @ApiModelProperty(value = "操作状态（1：成功，0：失败）")
+    @TableField(value = "operator_status")
+    private Integer operatorStatus;
+
+    @ApiModelProperty(value = "api名称")
+    @TableField(value = "api_name")
+    private String apiName;
+
+    /** setter/getter */
+    public Long getId() {
+        return this.id;
+    }
+
+    public void setId(Long id) {
+        this.id = id;
+    }
+    
+    public String getOperatorType() {
+        return this.operatorType;
+    }
+
+    public void setOperatorType(String operatorType) {
+        this.operatorType = operatorType;
+    }
+    
+    public String getSystemName() {
+        return this.systemName;
+    }
+
+    public void setSystemName(String systemName) {
+        this.systemName = systemName;
+    }
+    
+    public String getBusiness() {
+        return this.business;
+    }
+
+    public void setBusiness(String business) {
+        this.business = business;
+    }
+    
+    public String getError() {
+        return this.error;
+    }
+
+    public void setError(String error) {
+        this.error = error;
+    }
+    
+    public String getCreatedBy() {
+        return this.createdBy;
+    }
+
+    public void setCreatedBy(String createdBy) {
+        this.createdBy = createdBy;
+    }
+    
+    public Date getCreatedDate() {
+        return this.createdDate;
+    }
+
+    public void setCreatedDate(Date createdDate) {
+        this.createdDate = createdDate;
+    }
+    
+    public String getUrl() {
+        return this.url;
+    }
+
+    public void setUrl(String url) {
+        this.url = url;
+    }
+
+    public String getApiName() {
+        return this.apiName;
+    }
+
+    public void setApiName(String apiName) {
+        this.apiName = apiName;
+    }
+
+    public String getParam() {
+        return this.param;
+    }
+
+    public void setParam(String param) {
+        this.param = param;
+    }
+    
+    public Integer getOperatorStatus() {
+        return this.operatorStatus;
+    }
+
+    public void setOperatorStatus(Integer operatorStatus) {
+        this.operatorStatus = operatorStatus;
+    }
+    
+    /** toString() */
+    @Override
+    public String toString() {
+        return "AppOperateLogPO ["
+        + ", id = " + this.id
+        + ", operatorType = " + this.operatorType
+        + ", systemName = " + this.systemName
+        + ", business = " + this.business
+        + ", error = " + this.error
+        + ", createdBy = " + this.createdBy
+        + ", createdDate = " + this.createdDate
+        + ", url = " + this.url
+        + ", param = " + this.param
+        + ", operatorStatus = " + this.operatorStatus
+        + "]";
+    }
+}

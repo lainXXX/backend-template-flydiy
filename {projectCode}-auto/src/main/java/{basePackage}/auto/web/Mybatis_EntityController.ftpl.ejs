@@ -30,10 +30,12 @@ import cn.flydiy.cloud.security.annotation.Inner;
   <%_ const pojoClassName = className + util.capFirst(base.methodName) -%>
   <%_ const apiType = base.apiType -%>
   <%_ if(apiType == 'CREATE' 
-  || apiType == 'UPDATE' 
+  || apiType == 'UPDATE'
+  || apiType == 'UPDATE_OPTIMIZE'
   || apiType == 'BATCH_CREATE' 
   || apiType == 'BATCH_UPDATE'
-  || apiType == 'START_WORK_FLOW'){ -%>
+  || apiType == 'START_WORK_FLOW'
+  || apiType == 'SAVE_OR_UPDATE'){ -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
   <%_ } -%>
   <%_ if(apiType == 'SEARCH' 
@@ -78,6 +80,8 @@ import <%= basePackage %>.auto.service.<%= className %>Service;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiModelProperty;
 import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.Extension;
+import io.swagger.annotations.ExtensionProperty;
 import org.springframework.web.bind.annotation.*;
 import cn.flydiy.cloud.log.annotation.WebLog;
 import cn.flydiy.cloud.log.enums.Body;
@@ -130,7 +134,11 @@ public class <%= className %>Controller {
     <%_ if(base.enableLog){ -%>
     @WebLog(value = "<%= base.logDescription %>", level = Level.<%= base.logLevel %>, body = Body.JSON, inPrint = <%= base.recordInput %>, outPrint = <%= base.recordOutput %>)
     <%_ } -%>
-    @ApiOperation("<%= methodDisplayName %>")
+    @ApiOperation(value="<%= methodDisplayName %>", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "<%= base.apiType %>")
+            })
+    })
     <%_ if(base.permission == 'guest'){ -%>
     @Inner(needLoginUser = false, injectLoginUser = true)
     <%_ } else {-%>
@@ -145,7 +153,7 @@ public class <%= className %>Controller {
     <%_ } else if (httpType == 'PUT') { -%>
     @PutMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
     <%_ } -%>
-    <%_ if (apiType == 'CREATE') { -%>
+    <%_ if (apiType == 'CREATE' || apiType == 'SAVE_OR_UPDATE') { -%>
     public ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody <%= pojoClassName %>Form form) {
 
         // 验证入参
@@ -369,9 +377,6 @@ public class <%= className %>Controller {
         // 验证入参
         ParameterSupport.validateParameter(form);
 
-        // 验证表单是否完整
-        ParameterSupport.validateForm(form);
-
         // 格式化入参
         ParameterSupport.formatParameter(form);
 
@@ -445,7 +450,23 @@ public class <%= className %>Controller {
         // 调用Service
         return ResponseInfo.<Long>success().data(<%= classNameLower %>Service.<%= methodName %>(query));
     }
-    
+
+    <%_ } else if (apiType == 'UPDATE_OPTIMIZE') { -%>
+    public ResponseInfo<Boolean> <%= methodName %>(@RequestBody <%= pojoClassName %>Form form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 验证表单是否完整
+        ParameterSupport.validateForm(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
+    }
+
     <%_ } -%>
 <%_ }) -%>
 }

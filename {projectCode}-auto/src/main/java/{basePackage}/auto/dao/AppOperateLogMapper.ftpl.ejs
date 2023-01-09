@@ -1,0 +1,41 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+package <%= basePackage %>.auto.dao;
+
+import cn.flydiy.cloud.data.mybatis.mapper.BaseMapper;
+import <%= basePackage %>.auto.pojo.query.AppOperateLogPageListQuery;
+import <%= basePackage %>.auto.pojo.po.AppOperateLogPO;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+import java.util.Date;
+
+/**
+ * DAO层数据表模型接口定义
+ * 
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
+@Mapper
+public interface AppOperateLogMapper extends BaseMapper<AppOperateLogPO> {
+
+    /**
+     * 分页查询数据
+     *
+     * @param query
+     * @param page
+     * @return 数据实体集合
+     */
+    IPage<AppOperateLogPO> pageList(@Param("query")AppOperateLogPageListQuery query, IPage<AppOperateLogPO> page);
+
+    /**
+     * 更新数据
+     *
+     * @param record
+     * @return
+     */
+    int updateByPrimaryKeySelective(AppOperateLogPO record);
+}

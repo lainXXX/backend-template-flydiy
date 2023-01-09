@@ -27,12 +27,18 @@ export async function main(){
                 if (base.status != 'UNFINISH') {
                     let className = util.capFirst(base.className) + util.capFirst(base.methodName);
 
+                    if (moduleType == 'SQL'){
+                        className = util.capFirst(base.className) + util.capFirst(base.methodName) + 'Sql';
+                    }
+
                     if(base.apiType == 'CREATE' 
                     || base.apiType == 'UPDATE'
+                    || base.apiType == 'UPDATE_OPTIMIZE'
                     || base.apiType == 'BATCH_CREATE' 
                     || base.apiType == 'BATCH_UPDATE'
                     || base.apiType == 'START_WORK_FLOW'
-                    || base.apiType == 'IMPORT'){
+                    || base.apiType == 'IMPORT'
+                    || base.apiType == 'SAVE_OR_UPDATE'){
                     // form
                     await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/${className}Form.java`,
                         await ejs.render(
@@ -52,12 +58,11 @@ export async function main(){
                     await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/${className}Query.java`,
                         await ejs.render(
                             await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Mybatis_EntityQuery.ftpl.ejs`),
-                            {apiDefinition: apiDefinition, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
+                            {tables: tables,apiDefinition: apiDefinition, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
     
                     }
     
-                    if(base.apiType == 'BATCH_CREATE' 
-                    || base.apiType == 'FINDONE' 
+                    if(base.apiType == 'FINDONE'
                     || base.apiType == 'BATCH_FINDONE'
                     || base.apiType == 'SEARCH' 
                     || base.apiType == 'FINDONE_BY_PARAM' 
@@ -102,5 +107,23 @@ export async function main(){
                 {entityMetadata: entityMetadata, projectInfo: projectInfo, baseDependence: baseDependence, className: className,idType: idType, util: util, fn: _fn}));
 
     }
+
+    // operate log po
+    await fs.writeFile(`${autoSourceBasePath}/pojo/po/AppOperateLogPO.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/AppOperateLogPO.ftpl.ejs`),
+            {projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn}));
+
+
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/AppOperateLogPageListQuery.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/AppOperateLogPageListQuery.ftpl.ejs`),
+            {projectInfo: projectInfo, tables: tables, baseDependence: baseDependence, util: util}));
+
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/AppOperateLogPageListVO.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/AppOperateLogPageListVO.ftpl.ejs`),
+            {projectInfo: projectInfo,tables: tables, baseDependence: baseDependence, util: util}));
+
 }
 

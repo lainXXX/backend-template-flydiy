@@ -27,9 +27,11 @@ import cn.flydiy.cloud.base.response.ResponseInfo;
   <%_ const apiType = base.apiType -%>
   <%_ if(apiType == 'CREATE'
   || apiType == 'UPDATE'
+  || apiType == 'UPDATE_OPTIMIZE'
   || apiType == 'BATCH_CREATE'
   || apiType == 'BATCH_UPDATE'
-  || apiType == 'START_WORK_FLOW'){ -%>
+  || apiType == 'START_WORK_FLOW'
+  || apiType == 'SAVE_OR_UPDATE'){ -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
   <%_ } -%>
   <%_ if(apiType == 'SEARCH'
@@ -91,7 +93,7 @@ public interface <%= className %>Api {
     <%_ const httpType = base.httpType -%>
     <%_ const url = base.url -%>
     <%_ if (apiType == 'EXPORT'|| apiType == 'IMPORT' || apiType == 'DOWNLOAD_TEMPLATE') { return true } -%>
-    @ApiOperation("<%= methodDisplayName %>")
+    @ApiOperation("【feign】<%= methodDisplayName %>")
     <%_ if (httpType == 'POST') { -%>
     @PostMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
     <%_ } else if (httpType == 'GET') { -%>
@@ -101,10 +103,10 @@ public interface <%= className %>Api {
     <%_ } else if (httpType == 'PUT') { -%>
     @PutMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
     <%_ } -%>
-    <%_ if (apiType == 'CREATE') { -%>
+    <%_ if (apiType == 'CREATE' || apiType == 'SAVE_OR_UPDATE') { -%>
     ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody <%= pojoClassName %>Form form);
 
-    <%_ } else if (apiType == 'UPDATE') { -%>
+    <%_ } else if (apiType == 'UPDATE' || apiType == 'UPDATE_OPTIMIZE') { -%>
     ResponseInfo<Boolean> <%= methodName %>(@RequestBody <%= pojoClassName %>Form form);
 
     <%_ } else if (apiType == 'BATCH_CREATE') { -%>

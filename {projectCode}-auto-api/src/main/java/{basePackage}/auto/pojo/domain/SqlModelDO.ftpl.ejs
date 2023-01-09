@@ -3,7 +3,17 @@ package <%- BASE.basePackage %>.auto.pojo.domain;
 import cn.flydiy.cloud.base.data.pojo.domain.DO;
 import io.swagger.annotations.ApiModelProperty;
 import java.io.Serializable;
-import java.util.Date;
+import java.util.*;
+<%_ let f = false -%>
+<%_ data.outParams.forEach(function(param){ -%>
+    <%_ if(param.propertyType == "BigDecimal"){ -%>
+        <%_  f = true -%>
+    <%_ }  -%>
+<%_ }) -%>
+<%_ if( f == true){ -%>
+import java.math.BigDecimal;
+<%_ } -%>
+
 
 /**
  * DO对象
@@ -12,7 +22,7 @@ import java.util.Date;
  * @link
  * @version <%= baseDependence.displayName %>
  */
-public class <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(data.base.methodName) %>DO extends DO implements Serializable {
+public class <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(data.base.methodName) %>SqlDO extends DO implements Serializable {
 
     /**
      * default serialVersionUID
@@ -21,11 +31,39 @@ public class <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(data.base.m
 
     <%_ data.outParams.forEach(function(column){ -%>
     @ApiModelProperty("<%=column.propertyName %>")
+        <%_ if (column.propertyType == 'Object') { -%>
+            <%_ if (column.array) { -%>
+    private List<Map<String,Object>> <%- column.propertyName %>;
+            <%_ } else { -%>
+    private Map<String,Object> <%- column.propertyName %>;
+            <%_ } -%>
+        <%_ } else { -%>
     private <%= column.propertyType %> <%=util.toCamelCase(column.propertyName, false) %>;
+        <%_ } -%>
 
     <%_ }) -%>
     /** setter/getter */
     <%_ data.outParams.forEach(function(column){ -%>
+        <%_ if (column.propertyType== 'Object') { -%>
+            <%_ if (column.array) { -%>
+    public List<Map<String,Object>> get<%- util.capFirst(column.propertyName) %>() {
+      return this.<%- column.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(column.propertyName) %>(List<Map<String,Object>> <%- column.propertyName %>) {
+      this.<%- column.propertyName %> = <%- column.propertyName %>;
+    }
+            <%_ } else { -%>
+    public Map<String,Object> get<%- util.capFirst(column.propertyName) %>() {
+      return this.<%- column.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(column.propertyName) %>(Map<String,Object> <%- column.propertyName %>) {
+      this.<%- column.propertyName %> = <%- column.propertyName %>;
+    }
+
+            <%_ } -%>
+        <%_ } else { -%>
     public void set<%=util.toCamelCase(column.propertyName) %>(<%=column.propertyType %> <%=util.toCamelCase(column.propertyName, false) %>) {
         this.<%=util.toCamelCase(column.propertyName, false) %> = <%=util.toCamelCase(column.propertyName, false) %>;
     }
@@ -34,6 +72,7 @@ public class <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(data.base.m
         return this.<%=util.toCamelCase(column.propertyName, false) %>;
     }
 
+        <%_ } -%>
     <%_ }) -%>
     /** toString() */
     @Override

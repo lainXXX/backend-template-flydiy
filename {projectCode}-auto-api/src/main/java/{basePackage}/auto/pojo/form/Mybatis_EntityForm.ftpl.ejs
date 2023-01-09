@@ -6,6 +6,7 @@ package <%- basePackage %>.auto.pojo.form;
 import cn.afterturn.easypoi.excel.annotation.Excel;
 import cn.afterturn.easypoi.excel.annotation.ExcelTarget;
 <%_ } -%>
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import org.hibernate.validator.constraints.Length;
@@ -21,6 +22,17 @@ import javax.validation.Valid;
 import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
+<%_ let f = false -%>
+<%_ tables.forEach(entityMetadata => { -%>
+    <%_ entityMetadata.fields.forEach(field => { -%>
+        <%_ if(field.propertyType == "BigDecimal"){ -%>
+            <%_  f = true -%>
+        <%_ }  -%>
+    <%_ }) -%>
+<%_ }) -%>
+<%_ if( f == true){ -%>
+import java.math.BigDecimal;
+<%_ } -%>
 
 /**
  * Form对象
@@ -33,6 +45,7 @@ import java.util.*;
 <%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
 @ExcelTarget(value = "<%- util.capFirst(className) %>Form")
 <%_ } -%>
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
 public class <%- util.capFirst(className) %>Form extends FORM implements Serializable {
 
     /** default serialVersionUID */
@@ -42,6 +55,7 @@ public class <%- util.capFirst(className) %>Form extends FORM implements Seriali
         <%_ tables.forEach(entityMetadata => { -%>
             <%_ if (entityMetadata.table.className == entityName){ -%>
                 <%_ entityMetadata.fields.forEach(field => { -%>
+    @ApiModelProperty("<%- field.columnDisplayName %>")
                 <%_ if (field.propertyType == 'Date') { -%>
     @Excel(name = "<%- field.columnDisplayName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
                 <%_ } else { -%>
@@ -83,7 +97,11 @@ public class <%- util.capFirst(className) %>Form extends FORM implements Seriali
                 <%_ if (inputParam.array) { -%>
     private List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form> <%- inputParam.propertyName %>;
                 <%_ } else { -%>
+                    <%_ if (inputParam.propertyName == 'slaveDeleteIds') { -%>
+    private <%- util.capFirst(inputParam.propertyName) %> <%- inputParam.propertyName %>;
+                    <%_ } else { -%>
     private <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form <%- inputParam.propertyName %> = new <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form();
+                    <%_ } -%>
                 <%_ } -%>
             <%_ } else { -%>
     private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
@@ -119,6 +137,15 @@ public class <%- util.capFirst(className) %>Form extends FORM implements Seriali
         this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
     }
             <%_ } else { -%>
+                <%_ if (inputParam.propertyName == 'slaveDeleteIds') { -%>
+    public <%- util.capFirst(inputParam.propertyName) %> get<%- util.capFirst(inputParam.propertyName) %>() {
+        return this.<%- inputParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- util.capFirst(inputParam.propertyName) %> <%- inputParam.propertyName %>) {
+        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+    }
+                <%_ } else { -%>
     public <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form get<%- util.capFirst(inputParam.propertyName) %>() {
         return this.<%- inputParam.propertyName %>;
     }
@@ -126,6 +153,7 @@ public class <%- util.capFirst(className) %>Form extends FORM implements Seriali
     public void set<%- util.capFirst(inputParam.propertyName) %>(<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form <%- inputParam.propertyName %>) {
         this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
     }
+                <%_ } -%>
             <%_ } -%>
 
         <%_ } else { -%>
@@ -162,6 +190,36 @@ public class <%- util.capFirst(className) %>Form extends FORM implements Seriali
 
     <%_ inputParams.forEach(inputParam => { -%>
         <%_ if(inputParam.propertyType == 'Object') { -%>
+            <%_ if (inputParam.propertyName == 'slaveDeleteIds') { -%>
+    public static class <%- util.capFirst(inputParam.propertyName) %> extends FORM {
+        <%_ const childrens = inputParam.children -%>
+        <%_ childrens.forEach(children => { -%>
+        @ApiModelProperty("<%- children.propertyDisplayName %>")
+        private List<<%- children.propertyType %>> <%- children.propertyName %>;
+
+        <%_ }) -%>
+        /** setter/getter */
+        <%_ childrens.forEach(children => { -%>
+        public List<<%- children.propertyType %>> get<%- util.capFirst(children.propertyName) %>() {
+            return this.<%- children.propertyName %>;
+        }
+
+        public void set<%- util.capFirst(children.propertyName) %>(List<<%- children.propertyType %>> <%- children.propertyName %>) {
+            this.<%- children.propertyName %> = <%- children.propertyName %>;
+        }
+
+        <%_ }) -%>
+        /** toString() */
+        @Override
+        public String toString() {
+            return "<%- base.relatedClassName %><%- util.capFirst(base.methodName) %>Form ["
+            <%_ childrens.forEach(children =>{ -%>
+            + ", <%- children.propertyName %> = " + this.<%- children.propertyName %>
+            <%_ }) -%>
+            + "]";
+        }
+    }
+            <%_ } else { -%>
     public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form extends FORM {
         <%_ const childrens = inputParam.children -%>
         <%_ childrens.forEach(children => { -%>
@@ -202,6 +260,8 @@ public class <%- util.capFirst(className) %>Form extends FORM implements Seriali
             + "]";
         }
     }
+            <%_ } -%>
+
         <%_ } -%>
     <%_ }) -%>
  }
