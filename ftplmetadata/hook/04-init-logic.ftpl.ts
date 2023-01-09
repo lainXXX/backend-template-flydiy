@@ -61,7 +61,7 @@ export async function preHandle(): Promise<void> {
 
     for (let logic of logicArray){
       const apiDefinition = new ApiDefinition_6_0();
-      apiDefinition.exposeApi = logic.isPublic === "1" ? true: false;
+      apiDefinition.exposeApi = logic.isPublic === "1";
 
       //入参
       const inputParams: InputParam_6_0[] = [];
@@ -118,7 +118,7 @@ export async function preHandle(): Promise<void> {
         inputParams.push(inputParam);
       }
       apiDefinition.inputParams = inputParams;
-      console.log(`-----inputParams: ${inputParams.length}`);
+      console.log(`---${logic.name}--inputParams: ${inputParams.length}`);
 
       //出参
       const outParams: OutParam_6_0[] = [];
@@ -159,7 +159,7 @@ export async function preHandle(): Promise<void> {
         outParams.push(outputParam);
       }
       apiDefinition.outParams = outParams;
-      console.log(`-----outParams: ${outParams.length}`);
+      console.log(`---${logic.name}--outParams: ${outParams.length}`);
 
       //base
       const apiBase = new ApiDefinitionBase_6_0();
