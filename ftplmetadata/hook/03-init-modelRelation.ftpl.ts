@@ -5,9 +5,10 @@ export async function preHandle(): Promise<void> {
 
   const models: Model_7_0[] = MD.models;
   const modelColumns: ModelColumn_7_0[] = MD.modelColumns;
-  const modelIndexs​: ModelIndex_7_0[] = MD.modelIndexs ? MD.modelIndexs : [];
+  const modelIndexs: ModelIndex_7_0[] = MD.modelIndexs ? MD.modelIndexs : [];
 
   const tableRelations: TableRelation_6_0[] = [];
+  console.log('-----modelRelation models length: ' + models.length);
   for (const model of models) {
     const tableRelation = new TableRelation_6_0();
 
@@ -16,12 +17,15 @@ export async function preHandle(): Promise<void> {
     relationBase.classDisplayName = model.displayName + '-主从';
     relationBase.className = util.capFirst(model.code) + 'Master';
     tableRelation.base = relationBase;
+    console.log('-----modelRelation relationBase name: ' + relationBase.className);
 
     const children: RelationShip_6_0[] = [];
     for (const modelColumn of modelColumns) {
         if (modelColumn.dataDomainId === 'REF'){
             //引用别人的
             if(modelColumn.modelId === model.id){
+              console.log('-----modelRelation 引用别人的: ');
+
               const refModelColumn = findOneModelColumn(modelColumns,modelColumn.refModelColumnId);
               if(modelColumn.refModelId === modelColumn.modelId){
                 const relationShip = new RelationShip_6_0();
@@ -33,7 +37,7 @@ export async function preHandle(): Promise<void> {
                 children.push(relationShip);
               }else {
                 const relationShip = new RelationShip_6_0();
-                if(isUniqueKey(refModelColumn,modelIndexs​)){
+                if(isUniqueKey(refModelColumn,modelIndexs)){
                   relationShip.relationType = 'OBJ';
                 }else {
                   relationShip.relationType = 'LIST_REF';
@@ -47,9 +51,10 @@ export async function preHandle(): Promise<void> {
             }
             //被别人引用的(又不是自己引用自己的)
             else if(modelColumn.refModelId === model.id && modelColumn.refModelId !== modelColumn.modelId){
+              console.log('-----modelRelation 被别人引用的: ');
               const refModelColumn = findOneModelColumn(modelColumns,modelColumn.refModelColumnId);
               const relationShip = new RelationShip_6_0();
-              if(isUniqueKey(refModelColumn,modelIndexs​)){
+              if(isUniqueKey(refModelColumn,modelIndexs)){
                 relationShip.relationType = 'LIST_REF';
               }else {
                 relationShip.relationType = 'REF_REF';
@@ -68,6 +73,7 @@ export async function preHandle(): Promise<void> {
   // MD.tableRelations = tableRelations;
 
   MD.setValue('tableRelations', tableRelations);
+  console.log('-----tableRelations length: ' + tableRelations.length);
 }
 
 /**
@@ -101,13 +107,13 @@ function findOneModelColumn(modelColumns: ModelColumn_7_0[],modelColumnId: strin
 /**
  * 判断是否唯一索引
  * @param modelColumn
- * @param modelIndexs​
+ * @param modelIndexs
  */
-function isUniqueKey(modelColumn: ModelColumn_7_0,modelIndexs​: ModelIndex_7_0[]): boolean {
+function isUniqueKey(modelColumn: ModelColumn_7_0,modelIndexs: ModelIndex_7_0[]): boolean {
   if(modelColumn.fieldName === 'id'){
     return true;
   }
-  for (const modelIndex of modelIndexs​) {
+  for (const modelIndex of modelIndexs) {
     if(modelColumn.modelId === modelIndex.modelId && modelIndex.indexType === 'unique' && modelIndex.columnName === modelColumn.name){
       return true;
     }

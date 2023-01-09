@@ -1,5 +1,6 @@
-import { fs, path, MD, env, ejs, _alias, _fn, util } from '@flydiy/sandbox';
+import {MD, util} from '@flydiy/sandbox';
 import {Model_7_0, ModelColumn_7_0} from "./02-init-model.ftpl";
+import {ActionNodeData, LogicGraphicMetadata, LogicGraphicNodeData, LogicNodeData} from "./logic/logic-graphic";
 
 export async function preHandle(): Promise<void> {
 
@@ -22,6 +23,17 @@ export async function preHandle(): Promise<void> {
       }
       logicArray.push(logic);
       map.set(logic.className,logicArray);
+    }
+
+    // 逻辑图形化中的节点数据
+    if (logic.metadata) {
+      const metadata = JSON.parse(logic.metadata) as LogicGraphicMetadata;
+      // 获取逻辑中的所有执行方法节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
+      const actionNodes = getAllNodeDataByNodeType<ActionNodeData>('ActionLogicNode', metadata.nodes);
+      const modelIds = actionNodes.map(m => m.refObjId);
+      const functionIds = actionNodes.map(m => m.refFunId);
+      console.log('-----actionNode has the modelIds: ' + modelIds.join(', '));
+      console.log('-----actionNode has the functionIds: ' + functionIds.join(', '));
     }
   }
 
@@ -234,6 +246,7 @@ export async function preHandle(): Promise<void> {
       apiBase.methodName = sqlInfo.name;
       apiBase.methodDisplayName = logicInfo.name;
       apiBase.status = logicInfo.status === '0' ? "UNFINISH": "FINISH";
+
       // 7.0当前版本没有实现，设置默认值
       apiBase.maxPageSize = 200;
       apiBase.maxRemoveSize = 200;
@@ -476,6 +489,12 @@ export class LogicInfo_7_0 {
   url: string;//接口地址
   referenceId: string;//引用模型Id
   moduleType: string;//逻辑的模型类型 ENTITY SQL DTO
+
+  /**
+   * 逻辑图形数据
+   */
+  metadata: string;
+  sourceCode: string;
 }
 
 export class LogicInputParam_7_0 {
@@ -618,4 +637,17 @@ export class ApiDefinitionBase_6_0 {
 
 export async function postHandle(): Promise<void> {
   // console.info('postHandle.metadata--->', alias);
+}
+
+
+/**
+ * 获取执行方法的所有节点数据
+ *
+ */
+function getAllNodeDataByNodeType<T>(nodeType: string, graphicNodes: LogicGraphicNodeData[]): LogicNodeData<T>[] {
+  return graphicNodes
+      .filter(m => m.type === nodeType)
+      .map(m => {
+        return m.data as LogicNodeData<T>;
+      });
 }

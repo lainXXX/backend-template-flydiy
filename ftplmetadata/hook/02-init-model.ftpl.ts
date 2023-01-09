@@ -4,7 +4,7 @@ export async function preHandle(): Promise<void> {
 
     const models: Model_7_0[] = MD.models;
     const modelColumns: ModelColumn_7_0[] = MD.modelColumns;
-    const modelIndexs​: ModelIndex_7_0[] = MD.modelIndexs ? MD.modelIndexs : [];
+    const modelIndexs: ModelIndex_7_0[] = MD.modelIndexs ? MD.modelIndexs : [];
 
     const tables: TableInfo_6_0[] = [];
     for (const model of models) {
@@ -38,7 +38,7 @@ export async function preHandle(): Promise<void> {
                 }
 
                 field.unique = false;
-                for (const index of modelIndexs​) {
+                for (const index of modelIndexs) {
                     if (index.modelId === column.modelId
                         && index.indexType === 'unique'
                         && index.columnName === column.name) {
@@ -49,7 +49,7 @@ export async function preHandle(): Promise<void> {
                 field.dataMaxLength = column.length;
                 field.logic = false;
                 if (model.enableLogicDelete === '1'
-                    && model.​logicDeleteColumn === column.name) {
+                    && model.logicDeleteColumn === column.name) {
                     field.logic = true;
                 }
                 field.columnName = column.name;
@@ -70,7 +70,7 @@ export class Model_7_0 {
     code: string;//类名
     name: string;//表名
     displayName: string;//模型展示名称
-​    description: string;//描述
+    description: string;//描述
     treeNames: string;//模型全路径
     enableWorkflow: string;//开启流程
     workflowCode: string;//流程编码
@@ -88,18 +88,18 @@ export class ModelColumn_7_0 {
     fieldName: string;//属性名称
     modelId: string;//模型ID
     dataDomainId: string;//数据域ID
-​    isPrimaryKey: string;//是否主键
-​    primaryKeyPolicy: string;//主键策略
-​    uiSuggest: string;//UI策略
+    isPrimaryKey: string;//是否主键
+    primaryKeyPolicy: string;//主键策略
+    uiSuggest: string;//UI策略
     length: number;//长度
     codeFieldType: string;// 代码属性类型
-​    numberPrecision: number;//精度
+    numberPrecision: number;//精度
     nullable: string;//能否为空
     defaultValue: string;//默认值
-​    dictCode: string;//字典编码
-    ​refModelId: string;//引用模型ID
-​    refModelColumnId: string;//引用模型字段ID
-​    isSysColumn: string;//是否系统字段
+    dictCode: string;//字典编码
+    refModelId: string;//引用模型ID
+    refModelColumnId: string;//引用模型字段ID
+    isSysColumn: string;//是否系统字段
     sort: number;//排序值
 }
 
