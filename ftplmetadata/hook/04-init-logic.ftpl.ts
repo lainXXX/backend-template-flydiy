@@ -25,6 +25,7 @@ export async function preHandle(): Promise<void> {
       map.set(logic.className,logicArray);
     }
 
+    // 逻辑图形化中的节点数据
     if (logic.metadata) {
       const metadata = JSON.parse(logic.metadata) as LogicGraphicMetadata;
       // 获取逻辑中的所有执行方法节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
