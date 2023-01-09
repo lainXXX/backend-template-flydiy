@@ -186,7 +186,7 @@ export async function preHandle(): Promise<void> {
       const logicInfo = getLogicInfo(logicInfos,sqlInfo.logicId);
       const api = new Api_6_0();
       api.moduleType = 'SQL';
-      api.className = util.capFirst(logicInfo.className);
+      api.className = util.capFirst(logicInfo.className) + 'Sql';
 
       const apiDefinitions: ApiDefinition_6_0[] = [];
       const apiDefinition = new ApiDefinition_6_0();
@@ -240,7 +240,7 @@ export async function preHandle(): Promise<void> {
       //base
       const apiBase = new ApiDefinitionBase_6_0();
       apiBase.apiType = convertApiType(sqlInfo.apiType);
-      apiBase.className = util.capFirst(logicInfo.className);
+      apiBase.className = util.capFirst(logicInfo.className) + 'Sql';
       apiBase.httpType = logicInfo.methodType;
       apiBase.url = logicInfo.url;
       apiBase.methodName = sqlInfo.name;

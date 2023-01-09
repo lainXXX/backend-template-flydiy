@@ -3,8 +3,8 @@ package <%- BASE.basePackage %>.auto.dao;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 <%_ data.forEach(function(defVO){ -%>
 <%_ if (defVO.base.status == 'UNFINISH') { return true } -%>
-import <%- BASE.basePackage %>.auto.pojo.domain.<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(defVO.base.methodName) %>SqlDO;
-import <%- BASE.basePackage %>.auto.pojo.query.<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(defVO.base.methodName) %>SqlQuery;
+import <%- BASE.basePackage %>.auto.pojo.domain.<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(defVO.base.methodName) %>DO;
+import <%- BASE.basePackage %>.auto.pojo.query.<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(defVO.base.methodName) %>Query;
 <%_ }) -%>
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -19,7 +19,7 @@ import java.util.List;
  * @version <%= baseDependence.displayName %>
  */
 @Mapper
-public interface <%=util.capFirst(BASE.interfaceName) %>SqlMapper {
+public interface <%=util.capFirst(BASE.interfaceName) %>Mapper {
 
     <%_ data.forEach(function(apiDefinitionVO){ -%>
     <%_ if (apiDefinitionVO.base.status == 'UNFINISH') { return true } -%>
@@ -29,7 +29,7 @@ public interface <%=util.capFirst(BASE.interfaceName) %>SqlMapper {
      * @param query
      * @return
      */
-    List<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>SqlDO> find<%=util.capFirst(apiDefinitionVO.base.methodName) %>Sql(@Param("query") <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>SqlQuery query);
+    List<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>DO> <%=util.uncapFirst(apiDefinitionVO.base.methodName) %>(@Param("query") <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>Query query);
 
     <%_ } -%>
 
@@ -39,11 +39,11 @@ public interface <%=util.capFirst(BASE.interfaceName) %>SqlMapper {
      * @param page
      * @return
      */
-    Page<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>SqlDO> find<%=util.capFirst(apiDefinitionVO.base.methodName) %>Sql(@Param("page") Page<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>SqlDO> page, @Param("query") <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>SqlQuery query);
+    Page<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>DO> <%=util.uncapFirst(apiDefinitionVO.base.methodName) %>(@Param("page") Page<<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>DO> page, @Param("query") <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>Query query);
     <%_ } -%>
 
     <%_ if(apiDefinitionVO.base.apiType == 'FINDONE_BY_PARAM'){ -%>
-    <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>SqlDO find<%=util.capFirst(apiDefinitionVO.base.methodName) %>Sql(@Param("query") <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>SqlQuery query);
+    <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>DO <%=util.uncapFirst(apiDefinitionVO.base.methodName) %>(@Param("query") <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinitionVO.base.methodName) %>Query query);
     <%_ } -%>
 
     <%_ }) -%>
