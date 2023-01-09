@@ -99,10 +99,8 @@ export async function preHandle(): Promise<void> {
     MD.setValue('permissionConfig', permissionConfig);
     MD.setValue('depCiConfigUrl', 'https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundation-deployment/ext/api/v3/gitlab/getConfig');
     MD.setValue('projectProperties',{});
-    //如果没传ddl就设一个空值
-    if(!MD.ddl){
-        MD.setValue('ddl',{});
-    }
+    MD.setValue('ddl',{});
+    MD.setValue('apis',[]);
     MD.setValue('templateConfig',templateConfig);
     MD.setValue('securityConfig',securityConfig);
 }
