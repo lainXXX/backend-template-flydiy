@@ -7,8 +7,11 @@ export async function preHandle(): Promise<void> {
   const logicInfos: LogicInfo_7_0[] = MD.logicInfos;
   const logicInputParams: LogicInputParam_7_0[] = MD.logicInputParams;
   const logicOutputParams: LogicOutputParam_7_0[] = MD.logicOutputParams;
+  const logicVariables: LogicVariable_7_0[] = MD.logicVariables;
   const sqlInfos: SqlInfo_7_0[] = MD.sqlInfos;
   const sqlParams: SqlParam_7_0[] = MD.sqlParams;
+  const sysFunctions: LogicSystem_7_0[] = MD.sysFunctions;
+  const sysFunctionParams: LogicSystemParam_7_0[] = MD.sysFunctionParams;
   const models: Model_7_0[] = MD.models;
   const modelColumns: ModelColumn_7_0[] = MD.modelColumns;
 
@@ -32,8 +35,8 @@ export async function preHandle(): Promise<void> {
       const actionNodes = getAllNodeDataByNodeType<ActionNodeData>('ActionLogicNode', metadata.nodes);
       const modelIds = actionNodes.map(m => m.refObjId);
       const functionIds = actionNodes.map(m => m.refFunId);
-      console.log('-----actionNode has the modelIds: ' + modelIds.join(', '));
-      console.log('-----actionNode has the functionIds: ' + functionIds.join(', '));
+      console.log(`---${logic.name}--actionNode has the modelIds: ${modelIds.join(', ')}`);
+      console.log(`---${logic.name}--actionNode has the functionIds: ${functionIds.join(', ')}`);
     }
   }
 
@@ -115,6 +118,7 @@ export async function preHandle(): Promise<void> {
         inputParams.push(inputParam);
       }
       apiDefinition.inputParams = inputParams;
+      console.log(`-----inputParams: ${inputParams.length}`);
 
       //出参
       const outParams: OutParam_6_0[] = [];
@@ -155,6 +159,7 @@ export async function preHandle(): Promise<void> {
         outParams.push(outputParam);
       }
       apiDefinition.outParams = outParams;
+      console.log(`-----outParams: ${outParams.length}`);
 
       //base
       const apiBase = new ApiDefinitionBase_6_0();
@@ -497,13 +502,27 @@ export class LogicInfo_7_0 {
   sourceCode: string;
 }
 
-export class LogicInputParam_7_0 {
-  id: string; //逻辑入参ID
+/**
+ * 参数基类
+ */
+export class LogicParamBase<T> {
+  id!: string;// Id
+  name!: string;// 名称
+  displayName!: string;// 显示名称
+  dataDomainId!: string;// 数据域Id
+  isArray: string = '0';// 是否主键
+  remark: string = '';// 描述
+  sort: number = 0;// 排序
+  children: LogicParamBase<T>[] = [];
+}
+
+/**
+ * 逻辑入参
+ */
+export class LogicInputParam_7_0 extends LogicParamBase<LogicInputParam_7_0> {
   logicId: string;//逻辑Id
   parentId: string;//父Id
-  name: string;//名称
-  displayName: string;//中文名
-  isArray: string;//是否数组
+
   requestType: string;//请求类型(BODY、QUERY、HEADER)
   validateRule: string;//验证规则
   isNotNull: string;//是否必填
@@ -512,23 +531,45 @@ export class LogicInputParam_7_0 {
   defaultValue: string;//固定值
   searchRule: string;//查询规则
   updateRule: string;//更新规则
-  dataDomainId: string;//字段类型
+
   codeFieldType: string;// 代码属性类型
 }
 
-export class LogicOutputParam_7_0 {
-  id: string; //逻辑出参ID
+/**
+ * 逻辑出参
+ */
+export class LogicOutputParam_7_0 extends LogicParamBase<LogicInputParam_7_0> {
   logicId: string;//逻辑Id
   parentId: string;//父Id
-  name: string;//名称
-  displayName: string;//中文名
-  isArray: string;//是否数组
   returnRule: string;//返回值规则
   entityAttrId: string;//实体属性字段弹窗Id
-  dataDomainId: string;//字段类型
   codeFieldType: string;// 代码属性类型
 }
 
+/**
+ * 逻辑变量
+ */
+export class LogicVariable_7_0 extends LogicParamBase<LogicVariable_7_0> {
+  logicId?: string; // 逻辑Id
+  parentId: string;//父Id
+  refObjectType?: string; // 引用对象类型：MODEL、SQL
+  refObjectId?: string; // 引用对象Id
+  nodeId?: string; // 流程节点id
+}
+
+/**
+ * 数据模型
+ */
+export class DataModel_7_0 extends LogicParamBase<DataModel_7_0> {
+  /**
+   * 子对象
+   */
+  children: DataModel_7_0[] = [];
+}
+
+/**
+ * 逻辑Sql模型
+ */
 export class SqlInfo_7_0 {
   id: string; //sqlID
   logicId: string;//逻辑Id
@@ -539,16 +580,39 @@ export class SqlInfo_7_0 {
   sqlParseStatement: string;//解析后的sql语句
 }
 
-export class SqlParam_7_0 {
-  id: string; //sql参数ID
+/**
+ * 逻辑Sql模型出入参
+ */
+export class SqlParam_7_0 extends LogicParamBase<SqlParam_7_0> {
   sqlId: string;//sqlId
   parentId: string;//父Id
   type: string;//参数类型（入参：INPUT；出参：OUTPUT）
-  name: string;//名称
-  displayName: string;//中文名
-  isArray: string;//是否数组
-  dataDomainId: string;//字段类型
+
   codeFieldType: string;// 代码属性类型
+}
+
+/**
+ * 系统函数模型
+ */
+export class LogicSystem_7_0 {
+  id!: string; // 逻辑Id
+  logicType: string = 'BACKEND';
+  type: string = 'UTILS';
+  subType: string = 'STRING';
+  name: string = '';
+  displayName: string = '';
+  path: string = '';
+  description: string = '';
+  inputParams: LogicSystemParam_7_0[] = [];
+  outputParams: LogicSystemParam_7_0[] = [];
+}
+
+/**
+ * 系统函数模型出入参数
+ */
+export class LogicSystemParam_7_0 extends LogicParamBase<LogicSystemParam_7_0> {
+  systemId!: string;
+  type: string = 'INPUT';
 }
 
 export class ModelConfigs_7_0 {
