@@ -38,15 +38,16 @@ export async function main(){
                 idType = field.propertyType;
             }
             className = api.className;
-            if (api.moduleType != 'SQL'){
-                await fs.writeFile(`${autoSourceBasePath}/web/${className}Controller.java`,await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsBasePath}/web/Mybatis_EntityController.ftpl.ejs`),
-                    { api: api, projectInfo: projectInfo, baseDependence: baseDependence, className: className, idType: idType, util: util, fn: _fn}));
+            // if (api.moduleType == 'SQL'){
+            //     className = api.className + 'Sql';
+            // }
+            await fs.writeFile(`${autoSourceBasePath}/web/${className}Controller.java`,await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/web/Mybatis_EntityController.ftpl.ejs`),
+                { api: api, projectInfo: projectInfo, baseDependence: baseDependence, className: className, idType: idType, util: util, fn: _fn}));
 
-                await fs.writeFile(`${autoSourceApiBasePath}/api/${className}Api.java`,await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/Mybatis_FeignClient.ftpl.ejs`),
-                    { api: api, projectInfo: projectInfo, baseDependence: baseDependence, className: className, idType: idType, util: util, fn: _fn}));
-            }
+            await fs.writeFile(`${autoSourceApiBasePath}/api/${className}Api.java`,await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/Mybatis_FeignClient.ftpl.ejs`),
+                { api: api, projectInfo: projectInfo, baseDependence: baseDependence, className: className, idType: idType, util: util, fn: _fn}));
         }
     }
     await fs.writeFile(`${autoSourceBasePath}/web/AppOperateLogController.java`,await ejs.render(
