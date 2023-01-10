@@ -54,10 +54,12 @@ export async function preHandle(): Promise<void> {
     //工作流信息
     if (api.moduleType == 'ENTITY'){
       const logic = findWorkFlow(logicArray);
-      const model = findModel(models,logic.referenceId)
-      if (model.enableWorkflow == '1'){
-        api.workKey = model.workflowCode;
-        api.workName = model.workflowName;
+      if (logic) {
+        const model = findModel(models,logic.referenceId)
+        if (model.enableWorkflow == '1'){
+          api.workKey = model.workflowCode;
+          api.workName = model.workflowName;
+        }
       }
     }
 
