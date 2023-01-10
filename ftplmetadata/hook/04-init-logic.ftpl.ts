@@ -1,6 +1,12 @@
 import {MD, util} from '@flydiy/sandbox';
 import {Model_7_0, ModelColumn_7_0} from "./02-init-model.ftpl";
-import {ActionNodeData, LogicGraphicMetadata, LogicGraphicNodeData, LogicNodeData} from "./logic/logic-graphic";
+import {
+  ActionNodeData,
+  AssignRow,
+  LogicGraphicMetadata,
+  LogicGraphicNodeData,
+  LogicNodeData
+} from "./logic/logic-graphic";
 
 export async function preHandle(): Promise<void> {
 
@@ -28,17 +34,6 @@ export async function preHandle(): Promise<void> {
       }
       logicArray.push(logic);
       map.set(logic.className,logicArray);
-    }
-
-    // 逻辑图形化中的节点数据
-    if (logic.metadata) {
-      const metadata = JSON.parse(logic.metadata) as LogicGraphicMetadata;
-      // 获取逻辑中的所有执行方法节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
-      const actionNodes = getAllNodeDataByNodeType<ActionNodeData>('ActionLogicNode', metadata.nodes);
-      const modelIds = actionNodes.map(m => m.refObjId);
-      const functionIds = actionNodes.map(m => m.refFunId);
-      console.log(`---${logic.name}--actionNode has the modelIds: ${modelIds.join(', ')}`);
-      console.log(`---${logic.name}--actionNode has the functionIds: ${functionIds.join(', ')}`);
     }
   }
 
@@ -182,6 +177,36 @@ export async function preHandle(): Promise<void> {
       apiBase.recordInput = false;
       apiBase.recordOutput = false;
       apiDefinition.base = apiBase;
+
+      // 逻辑图形化中的节点数据
+      if (logic.metadata) {
+        const metadata = JSON.parse(logic.metadata) as LogicGraphicMetadata;
+        // 获取逻辑中的所有执行方法节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
+        const actionNodes: LogicActionNode_7_0[] = [];
+        const actionData = getAllNodeDataByNodeType<ActionNodeData>('ActionLogicNode', metadata.nodes);
+        actionData.map(m => {
+          const actionNode = new LogicActionNode_7_0();
+          actionNode.refType = m.refType;
+          actionNode.refModelId = m.refObjId;
+          actionNode.refFunId = m.refFunId;
+          const model = models.find(model => model.id === m.refObjId);
+          if (model) {
+            actionNode.refModelCode = model.code;
+            actionNode.refModelName = model.name;
+            actionNode.refModelDisplayName = model.displayName;
+          }
+          const func = sysFunctions.find(func => func.id === m.refFunId);
+          if (func) {
+            actionNode.refFunApiType = func.subType;
+            actionNode.refFunName = func.name;
+            actionNode.refFunDisplayName = func.displayName;
+          }
+          actionNodes.push(actionNode);
+        });
+
+        apiDefinition.actionNodes = actionNodes;
+        console.log(`---${logic.name}--actionNodes: ${actionNodes.map(m => m.refModelDisplayName + "--" + m.refFunDisplayName).join(', ')}`);
+      }
 
       apiDefinitions.push(apiDefinition);
     }
@@ -561,6 +586,20 @@ export class LogicVariable_7_0 extends LogicParamBase<LogicVariable_7_0> {
   nodeId?: string; // 流程节点id
 }
 
+export class LogicActionNode_7_0 {
+  refType: string; // 引用方法类型（LogicActionRefType：Logic--逻辑、Model--模型逻辑、System--系统逻辑）
+  refModelId: string; // 引用模型Id
+  refModelCode: string; // 引用模型编码
+  refModelName: string; // 引用模型名称
+  refModelDisplayName: string; // 引用模型名称
+  refFunId: string; // 引用方法Id
+  refFunApiType: string; // 引用方法Api类型
+  refFunCode: string; // 引用方法编码
+  refFunName: string; // 引用方法名称
+  refFunDisplayName: string; // 引用模型名称
+  returnVarId: string;
+}
+
 /**
  * 数据模型
  */
@@ -646,6 +685,7 @@ export class ApiDefinition_6_0 {
   inputParams: InputParam_6_0[];
   outParams: OutParam_6_0[];
   sqlDetail: SqlDetail_6_0;
+  actionNodes: LogicActionNode_7_0[];
   base: ApiDefinitionBase_6_0;
 }
 
