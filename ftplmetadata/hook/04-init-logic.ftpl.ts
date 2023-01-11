@@ -78,7 +78,7 @@ export async function preHandle(): Promise<void> {
           inputParam.propertyType = 'Object';
         }else {
           const modelColumn = findModuleColumn(modelColumns,logicInputParam.entityAttrId);
-          inputParam.relatedPropertyName = modelColumn.fieldName;
+          inputParam.relatedPropertyName = modelColumn? modelColumn.fieldName : null;
           inputParam.propertyType = logicInputParam.codeFieldType;
         }
         inputParam.buildIn = logicInputParam.isBuildIn;
@@ -130,7 +130,7 @@ export async function preHandle(): Promise<void> {
           outputParam.propertyType = 'Object';
         }else {
           const modelColumn = findModuleColumn(modelColumns,logicOutputParam.entityAttrId);
-          outputParam.relatedPropertyName = modelColumn.fieldName;
+          outputParam.relatedPropertyName = modelColumn? modelColumn.fieldName : null;
           outputParam.propertyType = logicOutputParam.codeFieldType;
         }
         outputParam.propertyDisplayName = logicOutputParam.displayName;
@@ -145,7 +145,7 @@ export async function preHandle(): Promise<void> {
             const childrenOutputParam = new OutParam_6_0()
             childrenOutputParam.propertyDisplayName = children.displayName;
             const modelColumn = findModuleColumn(modelColumns,children.entityAttrId);
-            childrenOutputParam.relatedPropertyName = modelColumn.fieldName;
+            childrenOutputParam.relatedPropertyName = modelColumn? modelColumn.fieldName : null;
             childrenOutputParam.array = children.isArray === '0' ? false : true;
             childrenOutputParam.propertyName = children.name;
             childrenOutputParam.propertyType = children.codeFieldType;
