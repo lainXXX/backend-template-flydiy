@@ -40,6 +40,7 @@ export async function preHandle(): Promise<void> {
   let value: string[] = Array.from(map.keys());
   for (const key of value) {
     const api = new Api_6_0();
+    api.workTenantId = 'default';
     api.className = util.capFirst(key);
     const apiDefinitions: ApiDefinition_6_0[] = [];
 
