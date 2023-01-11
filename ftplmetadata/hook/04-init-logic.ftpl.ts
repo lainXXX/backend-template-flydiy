@@ -5,7 +5,7 @@ import {
   AssignRow,
   LogicGraphicMetadata,
   LogicGraphicNodeData,
-  LogicNodeData
+  LogicNodeData, SqlNodeData
 } from "./logic/logic-graphic";
 
 export async function preHandle(): Promise<void> {
@@ -178,7 +178,7 @@ export async function preHandle(): Promise<void> {
       apiBase.recordOutput = false;
       apiDefinition.base = apiBase;
 
-      // 逻辑图形化中的节点数据
+      // 逻辑图形化中的节点数据：actionNodes、sqlNodes
       if (logic.metadata) {
         const metadata = JSON.parse(logic.metadata) as LogicGraphicMetadata;
         // 获取逻辑中的所有执行方法节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
@@ -186,26 +186,96 @@ export async function preHandle(): Promise<void> {
         const actionData = getAllNodeDataByNodeType<ActionNodeData>('ActionLogicNode', metadata.nodes);
         actionData.map(m => {
           const actionNode = new LogicActionNode_7_0();
-          actionNode.refType = m.refType;
-          actionNode.refModelId = m.refObjId;
-          actionNode.refFunId = m.refFunId;
+          actionNode.logicId = logic.id;
+          actionNode.logicCode = logic.code;
+          actionNode.logicName = logic.name;
+          actionNode.logicClassName = logic.className
+          actionNode.refType = m.refType  ? m.refType : 'Model';
+          actionNode.modelType = m.refObjType ? m.refObjType : 'ENTITY';
+          actionNode.modelId = m.refObjId;
+          actionNode.methodId = m.refFunId;
+          actionNode.returnVarId = m.returnVarId;
           const model = models.find(model => model.id === m.refObjId);
           if (model) {
-            actionNode.refModelCode = model.code;
-            actionNode.refModelName = model.name;
-            actionNode.refModelDisplayName = model.displayName;
+            actionNode.modelCode = model.code;
+            actionNode.modelName = model.name;
+            actionNode.modelDisplayName = model.displayName;
           }
           const func = sysFunctions.find(func => func.id === m.refFunId);
           if (func) {
-            actionNode.refFunApiType = func.subType;
-            actionNode.refFunName = func.name;
-            actionNode.refFunDisplayName = func.displayName;
+            actionNode.methodApiType = func.subType;
+            actionNode.methodName = func.name;
+            actionNode.methodDisplayName = func.displayName;
           }
           actionNodes.push(actionNode);
         });
 
         apiDefinition.actionNodes = actionNodes;
-        console.log(`---${logic.name}--actionNodes: ${actionNodes.map(m => m.refModelDisplayName + "--" + m.refFunDisplayName).join(', ')}`);
+        console.log(`---${logic.name}--actionNodes: ${actionNodes.map(m => m.modelType + "--" + m.modelDisplayName + "--" + m.methodDisplayName).join(', ')}`);
+
+        // 获取逻辑中的所有Sql节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
+        const sqlNodes: LogicSqlNode_7_0[] = [];
+        const sqlData = getAllNodeDataByNodeType<SqlNodeData>('SqlLogicNode', metadata.nodes);
+        sqlData.map(m => {
+          const sqlNode = new LogicSqlNode_7_0();
+          sqlNode.logicId = logic.id;
+          sqlNode.logicCode = logic.code;
+          sqlNode.logicName = logic.name;
+          sqlNode.logicClassName = logic.className;
+          sqlNode.name = m.name;
+          sqlNode.className = util.capFirst(logic.className) + 'Sql';
+          sqlNode.apiType = m.apiType;
+          sqlNode.sqlType = m.sqlType;
+          sqlNode.sqlStatement = m.sqlStatement;
+          sqlNode.sqlParseStatement = m.sqlParseStatement;
+          sqlNode.refType = m.refType  ? m.refType : 'Sql';
+          sqlNode.sqlId = m.refObjId;
+          const sqlModel = sqlInfos.find(model => model.id === m.refObjId);
+          if (sqlModel) {
+            //入参
+            const sqlInputParams = getSqlInputParams(sqlParams, sqlModel.id);
+            const inputParams: InputParam_6_0[] = [];
+            for (const logicInputParam of sqlInputParams) {
+              const inputParam = new InputParam_6_0()
+              inputParam.propertyDisplayName = logicInputParam.displayName;
+              inputParam.array = logicInputParam.isArray !== '0';
+              inputParam.propertyName = logicInputParam.name;
+              inputParam.propertyType = logicInputParam.codeFieldType;
+              //暂时没有，赋默认值
+              inputParam.buildIn = false;
+              // inputParam.searchRule = '';
+              // inputParam.relatedPropertyName = '';
+              // inputParam.validateRule = '';
+              // inputParam.requestType = '';
+              inputParam.notNull = false;
+              inputParam.children = [];
+              inputParams.push(inputParam);
+            }
+            sqlNode.inputParams = inputParams;
+
+            //出参
+            const sqlOutputParams = getSqlOutputParams(sqlParams, sqlModel.id)
+            const outParams: OutParam_6_0[] = [];
+            for (const logicOutputParam of sqlOutputParams) {
+              const outputParam = new OutParam_6_0()
+              outputParam.propertyDisplayName = logicOutputParam.displayName;
+              outputParam.array = logicOutputParam.isArray !== '0';
+              outputParam.propertyName = logicOutputParam.name;
+              outputParam.propertyType = logicOutputParam.codeFieldType;
+              //暂时没有，赋默认值
+              // outputParam.relatedPropertyName = '';
+              // outputParam.returnRule = '';
+              outputParam.children = [];
+              outParams.push(outputParam);
+            }
+            sqlNode.outParams = outParams;
+          }
+
+          sqlNodes.push(sqlNode);
+
+          apiDefinition.sqlNodes = sqlNodes;
+          console.log(`---${logic.name}--sqlNodes: ${sqlNodes.map(m => m.apiType + "--" + m.className + "--" + m.name + "--" + m.inputParams.length + "--" + m.outParams.length).join(', ')}`);
+        });
       }
 
       apiDefinitions.push(apiDefinition);
@@ -586,19 +656,52 @@ export class LogicVariable_7_0 extends LogicParamBase<LogicVariable_7_0> {
   nodeId?: string; // 流程节点id
 }
 
+/**
+ * 逻辑执行服务节点数据
+ */
 export class LogicActionNode_7_0 {
+  logicId: string;
+  logicCode: string;
+  logicName: string;
+  logicClassName: string;
   refType: string; // 引用方法类型（LogicActionRefType：Logic--逻辑、Model--模型逻辑、System--系统逻辑）
-  refModelId: string; // 引用模型Id
-  refModelCode: string; // 引用模型编码
-  refModelName: string; // 引用模型名称
-  refModelDisplayName: string; // 引用模型名称
-  refFunId: string; // 引用方法Id
-  refFunApiType: string; // 引用方法Api类型
-  refFunCode: string; // 引用方法编码
-  refFunName: string; // 引用方法名称
-  refFunDisplayName: string; // 引用模型名称
+
+  // 执行服务的数据模型（根据modelType区分是数据表模型还是主从模型）
+  modelId: string; // 引用模型Id
+  modelType: string;  // 引用对象类型（ENTITY、DTO）默认为ENTITY，如果选择的模型包含引用对象--DTO
+  modelCode: string; // 引用模型编码
+  modelName: string; // 引用模型名称
+  modelDisplayName: string; // 引用模型名称
+
+  // 执行服务的方法名称
+  methodId: string; // 引用方法Id
+  methodApiType: string; // 引用方法Api类型
+  methodName: string; // 引用方法名称
+  methodDisplayName: string; // 引用方法名称
   returnVarId: string;
 }
+
+/**
+ * 逻辑Sql节点数据
+ */
+export class LogicSqlNode_7_0 {
+  logicId: string;
+  logicCode: string;
+  logicName: string;
+  logicClassName: string;
+  refType: string; // 'Model' | 'Logic' | 'System' | 'Sql'
+  // sql模型
+  sqlId: string; // 点击解析Sql后返回的Sql组件Id
+  name: string; // Sql编码，默认为SqlModel+6位随机数
+  className: string;  // Sq类名
+  apiType: string; // 接口类型：分页查询--SEARCH、不分页查询--FINDALL、根据Id查询--FIND_BY_ID
+  sqlType: string; // 'COMMON' | 'ADVANCED'
+  sqlStatement: string; // 需要解析的sql语句
+  sqlParseStatement: string; // 解析之后返回的sql语句
+  inputParams: InputParam_6_0[];
+  outParams: OutParam_6_0[];
+}
+
 
 /**
  * 数据模型
@@ -686,6 +789,7 @@ export class ApiDefinition_6_0 {
   outParams: OutParam_6_0[];
   sqlDetail: SqlDetail_6_0;
   actionNodes: LogicActionNode_7_0[];
+  sqlNodes: LogicSqlNode_7_0[];
   base: ApiDefinitionBase_6_0;
 }
 

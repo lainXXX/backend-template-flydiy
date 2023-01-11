@@ -1,4 +1,3 @@
-
 /**
  * 画布数据-元数据
  */
@@ -82,6 +81,7 @@ export interface AssignNodeData extends LogicNodeData {
  */
 export interface ActionNodeData extends LogicNodeData {
     refType: string; // 引用方法类型（LogicActionRefType：Logic--逻辑、Model--模型逻辑、System--系统逻辑）
+    refObjType: string; // 引用对象类型（ENTITY、DTO）默认为ENTITY，如果选择的模型包含引用对象--DTO
     refObjId: string;
     refFunId: string;
     returnVarId: string;
@@ -104,4 +104,19 @@ export interface ConditionNodeData extends LogicNodeData {
     dynamicType: string; // 右侧下拉框赋值类型：LogicParamType（入参：INPUT、出参：OUTPUT、变量：VARIABLE、Sql：SQL）
     dynamicFieldId: string; // 右侧赋值引用对象的Id，根据赋值类型从LogicInfo中获取（inputParams、outputParams、variables、SqlModels）
     expression: string; // 赋值为表达式
+}
+
+/*
+* 画布数据-Sql组件数据
+* */
+export interface SqlNodeData extends LogicNodeData {
+    refType: string; // 'Model' | 'Logic' | 'System' | 'Sql'
+    refObjId: string; // 点击解析Sql后返回的Sql组件Id
+    name: string; // Sql编码，默认为SqlModel+6位随机数
+    apiType: string; // 接口类型：分页查询--SEARCH、不分页查询--FINDALL、根据Id查询--FIND_BY_ID
+    sqlType: string; // 'COMMON' | 'ADVANCED'
+    sqlStatement: string; // 需要解析的sql语句
+    sqlParseStatement: string; // 解析之后返回的sql语句
+    inputParams: AssignRow[];
+    outputParams: AssignRow[];
 }
