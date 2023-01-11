@@ -8,7 +8,7 @@ export async function preHandle(): Promise<void> {
   const modelIndexs: ModelIndex_7_0[] = MD.modelIndexs ? MD.modelIndexs : [];
 
   const tableRelations: TableRelation_6_0[] = [];
-  console.log('-----modelRelation models length: ' + models.length);
+  // console.log('-----modelRelation models length: ' + models.length);
   for (const model of models) {
     const tableRelation = new TableRelation_6_0();
 
@@ -17,14 +17,14 @@ export async function preHandle(): Promise<void> {
     relationBase.classDisplayName = model.displayName + '-主从';
     relationBase.className = util.capFirst(model.code) + 'Master';
     tableRelation.base = relationBase;
-    console.log('-----modelRelation relationBase name: ' + relationBase.className);
+    // console.log('-----modelRelation relationBase name: ' + relationBase.className);
 
     const children: RelationShip_6_0[] = [];
     for (const modelColumn of modelColumns) {
         if (modelColumn.dataDomainId === 'REF'){
             //引用别人的
             if(modelColumn.modelId === model.id){
-              console.log('-----modelRelation 引用别人的: ');
+              // console.log('-----modelRelation 引用别人的: ');
 
               const refModelColumn = findOneModelColumn(modelColumns,modelColumn.refModelColumnId);
               if(modelColumn.refModelId === modelColumn.modelId){
@@ -51,7 +51,7 @@ export async function preHandle(): Promise<void> {
             }
             //被别人引用的(又不是自己引用自己的)
             else if(modelColumn.refModelId === model.id && modelColumn.refModelId !== modelColumn.modelId){
-              console.log('-----modelRelation 被别人引用的: ');
+              // console.log('-----modelRelation 被别人引用的: ');
               const refModelColumn = findOneModelColumn(modelColumns,modelColumn.refModelColumnId);
               const relationShip = new RelationShip_6_0();
               if(isUniqueKey(refModelColumn,modelIndexs)){
