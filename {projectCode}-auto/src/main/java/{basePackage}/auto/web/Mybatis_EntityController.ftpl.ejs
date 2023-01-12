@@ -2,7 +2,9 @@
 // 定义页面模版全局变量
 const basePackage = projectInfo.basePackage;
 const className = apiClassName;
-const classNameLower = util.uncapFirst(className);
+const logicControllerType = className + 'LogicController';
+const logicServiceType = className + 'LogicService';
+const logicServiceTypeVarName = util.uncapFirst(logicServiceType);
 const controllerDisplayName = api.displayName;
 const DATA_DOMAIN_OBJECT = 'Object';
 -%>
@@ -49,10 +51,10 @@ import java.util.*;
  */
 @Api(tags = "<%= controllerDisplayName %>")
 @RestController
-public class <%= className %>Controller {
+public class <%= logicControllerType %> {
 
     @Resource
-    private <%= className %>Service <%= classNameLower %>Service;
+    private <%= logicServiceType %> <%= logicServiceTypeVarName %>;
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_
 let flag = false
@@ -61,10 +63,8 @@ api.apiDefinitions.forEach(apiDefinition => {
     if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) {
         return true
     }
-    const methodName = util.uncapFirst(base.methodName)
+
     const methodDisplayName = util.capFirst(base.methodDisplayName)
-    const methodNameUpper = util.capFirst(base.methodName)
-    const pojoClassName = className + methodNameUpper
     const apiType = base.apiType
     const httpType = base.httpType
     const url = base.url
@@ -115,6 +115,9 @@ api.apiDefinitions.forEach(apiDefinition => {
 <%_ } -%>
 <%_
     // 生成方法签名
+    const methodName = util.uncapFirst(base.methodName)
+    const methodNameUpper = util.capFirst(base.methodName)
+    const pojoClassName = className + methodNameUpper
     const inParams = apiDefinition.inputParams;
     const outParams = apiDefinition.outParams.filter(m => m.name !== 'message' && m.name !== 'statusCode');
     let inParamType = '';
@@ -128,9 +131,11 @@ api.apiDefinitions.forEach(apiDefinition => {
        // 生成方法签名的出参，例如：ResponseInfo<Boolean>
        const outParam = outParams[0];
        if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT){
+           // 出参对象的命名
            const outObjType =  fn.getOutputObjectRealType(apiType, outParam.propertyName, methodName);
            outParamType = `ResponseInfo.<List<${outObjType}>>`;
        } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT){
+           // 出参对象的命名
            const outObjType =  fn.getOutputObjectRealType(apiType, outParam.propertyName, methodName);
            outParamType = `ResponseInfo.<${outObjType}>`;
        } else if (outParam && outParam.array){
@@ -145,10 +150,12 @@ api.apiDefinitions.forEach(apiDefinition => {
        inParams.forEach(m => {
            const lowerPropertyName = util.uncapFirst(m.propertyName);
            if(outParam.array && m.propertyType === DATA_DOMAIN_OBJECT){
+               // 入参对象的命名
                const inObjType = fn.getInputObjectRealType(apiType, m.propertyName, methodName);
                inParamTypeList.push(`@RequestBody List<${inObjType}> ${lowerPropertyName}`);
                inObject = lowerPropertyName;
            } else if(m.propertyType === DATA_DOMAIN_OBJECT){
+               // 入参对象的命名
                const inObjType = fn.getInputObjectRealType(apiType, m.propertyName, methodName);
                inParamTypeList.push(`@RequestBody ${inObjType} ${lowerPropertyName}`);
                inObject = lowerPropertyName;
@@ -173,7 +180,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        List<<%- pojoClassName + 'VO' %>> results = <%= classNameLower %>Service.<%= methodName %>(query);
+        List<<%- pojoClassName + 'VO' %>> results = <%= logicServiceTypeVarName %>.<%= methodName %>(query);
 
         // 格式化出参
         ParameterSupport.formatParameter(results);
@@ -197,7 +204,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         List<<%= pojoClassName + 'Form' %>> results = excelTemplate.importExcel(file,0,1,<%= pojoClassName %>Form.class);
 
         // 调用Service
-        return ResponseInfo.<<%= outParamType %>>success().data(<%= classNameLower %>Service.<%= methodName %>(results));
+        return ResponseInfo.<<%= outParamType %>>success().data(<%= logicServiceTypeVarName %>.<%= methodName %>(results));
     }
 
 <%_  } else {-%>
@@ -215,9 +222,9 @@ api.apiDefinitions.forEach(apiDefinition => {
 
         // 调用Service
     <%_ if(outParamType==='void'){ -%>
-        <%= classNameLower %>Service.<%= methodName %>(<%- inCallParams%>>);
+        <%= logicServiceTypeVarName %>.<%= methodName %>(<%- inCallParams%>>);
     <%_  } else {-%>
-        return <%-  outParamType %>success().data(<%= classNameLower %>Service.<%= methodName %>(<%- inCallParams%>));
+        return <%-  outParamType %>success().data(<%= logicServiceTypeVarName %>.<%= methodName %>(<%- inCallParams%>));
     <%_ } -%>
 
     }

@@ -207,9 +207,9 @@ export async function preHandle(): Promise<void> {
       case 'BATCH_CREATE':
       case 'BATCH_UPDATE':
         if (mainAssign) {
-          return util.capFirst(mainAssign) + logicCode + varName + 'Form';
+          return util.capFirst(mainAssign) + logicCode + varName + 'LogicForm';
         }
-        return varName + logicCode + 'Form';
+        return varName + logicCode + 'LogicForm';
         // 查询
       case 'SEARCH':
       case 'FINDALL':
@@ -217,14 +217,14 @@ export async function preHandle(): Promise<void> {
       case 'DELETE_BY_PARAM':
       case 'FINDONE_BY_PARAM':
         if (mainAssign) {
-          return util.capFirst(mainAssign) + logicCode + varName + 'Query';
+          return util.capFirst(mainAssign) + logicCode + varName + 'LogicQuery';
         }
-        return varName + logicCode + 'Query';
+        return varName + logicCode + 'LogicQuery';
       default:
         if (mainAssign) {
-          return util.capFirst(mainAssign) + logicCode + varName;
+          return util.capFirst(mainAssign) + logicCode + varName + 'LogicVO';
         }
-        return varName + logicCode;
+        return varName + logicCode + 'LogicVO';
     }
   });
 
@@ -240,9 +240,9 @@ export async function preHandle(): Promise<void> {
     varName = util.capFirst(varName);
     logicCode = util.capFirst(logicCode);
     if (mainAssign) {
-      return util.capFirst(mainAssign) + logicCode + varName + 'VO';
+      return util.capFirst(mainAssign) + logicCode + varName + 'LogicVO';
     }
-    return varName + logicCode + 'VO';
+    return varName + logicCode + 'LogicVO';
   });
 }
 
