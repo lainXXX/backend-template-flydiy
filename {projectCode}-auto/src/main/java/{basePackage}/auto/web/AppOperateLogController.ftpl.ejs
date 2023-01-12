@@ -1,6 +1,11 @@
-<%# 定义页面模版变量 -%>
-<%_ const basePackage = projectInfo.basePackage -%>
-<%_ const classNameLower = util.uncapFirst(className) -%>
+<%_
+// 定义页面模版变量
+const basePackage = projectInfo.basePackage;
+const className = apiClassName;
+const classNameLower = util.uncapFirst(className);
+const idType = apiIdType;
+-%>
+
 package <%= basePackage %>.auto.web;
 
 import cn.flydiy.cloud.base.constant.Constant;
@@ -27,7 +32,7 @@ import java.util.*;
 
 /**
  * Controller控制器
- * 
+ *
  * @author 飞速低代码平台
  * @link
  * @version 飞速后端模版
@@ -52,5 +57,5 @@ public class AppOperateLogController {
         pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
         return ResponseInfo.<PageData<AppOperateLogPageListVO>>success().data(pageResult);
     }
-    
+
 }
