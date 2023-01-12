@@ -49,6 +49,7 @@ export async function preHandle(): Promise<void> {
     let value: string[] = Array.from(map.keys());
     for (const key of value) {
         const api = new Api_6_0();
+        api.workTenantId = 'default';
         api.className = util.capFirst(key);
         const apiDefinitions: ApiDefinition_6_0[] = [];
 
@@ -67,10 +68,9 @@ export async function preHandle(): Promise<void> {
             }
         }
 
-        // 处理：逻辑基本及出入参数据、逻辑执行服务、逻辑Sql模型
-        for (let logic of logicArray) {
-            const apiDefinition = new ApiDefinition_6_0();
-            apiDefinition.exposeApi = logic.isPublic === "1";
+    for (let logic of logicArray){
+      const apiDefinition = new ApiDefinition_6_0();
+      apiDefinition.exposeApi = logic.isPublic === "1" ? true: false;
 
             // 入参处理
             const inputParams: InputParam_6_0[] = [];
