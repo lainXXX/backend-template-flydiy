@@ -276,7 +276,7 @@ export async function preHandle(): Promise<void> {
                 });
 
                 apiDefinition.sqlNodes = sqlNodes;
-                console.log(`-----sqlNodes: ${sqlNodes.map(m => m.apiType + "--" + m.className + "--" + m.name + "--" + m.inputParams.length + "--" + m.outParams.length).join(', ')}`);
+                console.log(`-----sqlNodes: ${sqlNodes.map(m => m.apiType + "--" + m.className + "--" + m.name + "--" + m.inputParams?.length + "--" + m.outParams?.length).join(', ')}`);
             }
 
             apiDefinitions.push(apiDefinition);

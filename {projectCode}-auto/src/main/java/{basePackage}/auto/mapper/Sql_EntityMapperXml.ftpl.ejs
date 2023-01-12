@@ -4,9 +4,8 @@
 
     <!-- 根据业务场景和索引自行优化SQL -->
     <%_ data.forEach((apiDefinition, index) => { -%>
-    <%_ if (apiDefinition.base.status == 'UNFINISH') { return true } -%>
-     <select id="<%=util.uncapFirst(apiDefinition.base.methodName) %>" resultType="<%- BASE.basePackage %>.auto.pojo.domain.<%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(apiDefinition.base.methodName) %>DO">
-         <%- sqlReplaceArr[index].toString() %>
+     <select id="<%=util.capFirst(apiDefinition.sqlInfo.name) %>" resultType="<%- BASE.basePackage %>.auto.pojo.domain.<%=util.capFirst(apiDefinition.sqlInfo.name) %>DO">
+         <%- apiDefinition.sqlInfo.sqlParseStatement.toString() %>
      </select>
 
     <%_ }) -%>
