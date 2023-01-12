@@ -67,26 +67,26 @@ export async function preHandle(): Promise<void> {
     projectInfo.baseDependence = baseDependence;
 
     const permissionConfig = new PermissionConfig_6_0();
-    permissionConfig.upmsEnable = properties.get("UPMS_ENABLE") === 'true';
-    permissionConfig.upmsMenuEnable = properties.get("UPMS_MENU_ENABLE") === 'true';
-    permissionConfig.upmsMenuPermissionEnable = properties.get("UPMS_MENU_PERMISSION_ENABLE") === 'true';
-    permissionConfig.menuGetapi = properties.get("MENU_GETAPI");
-    permissionConfig.menuPermissionGetapi = properties.get("MENU_PERMISSION_GETAPI");
-    permissionConfig.upmsApiPermissionEnable = properties.get("UPMS_API_PERMISSION_ENABLE") === 'true';
+    permissionConfig.upmsEnable = properties.get("upmsEnable") === 'true';
+    permissionConfig.upmsMenuEnable = properties.get("upmsMenuEnable") === 'true';
+    permissionConfig.upmsMenuPermissionEnable = properties.get("upmsMenuPermissionEnable") === 'true';
+    permissionConfig.menuGetapi = properties.get("menuGetapi");
+    permissionConfig.menuPermissionGetapi = properties.get("menuPermissionGetapi");
+    permissionConfig.upmsApiPermissionEnable = properties.get("UPMS_API_PERMISSION_ENABLE") === 'true';//这个值
 
     const templateConfig = new TemplateConfig_6_0();
-    templateConfig.localMysqlDbHost = 'flydiysz.cn';
-    templateConfig.localMysqlDbPort = '40332';
-    templateConfig.localOracleDbHost = 'flydiysz.cn';
-    templateConfig.localOracleDbPort = '40332';
-    templateConfig.localSqlserverDbHost = 'flydiysz.cn';
-    templateConfig.localSqlserverDbPort = '40332';
-    templateConfig.localPostGreSqlDbHost = 'flydiysz.cn';
-    templateConfig.localPostGreSqlDbPort = '55432';
-    templateConfig.mavenPubliclUrl = 'https://nexus.flydiysz.cn/repository/maven-public/';
-    templateConfig.localNacosHost = properties.get("LOCAL_NACOS_HOST");
-    templateConfig.localDiscoveryEnabled = properties.get("LOCAL_DISCOVERY_ENABLED");
-    templateConfig.localDiscoveryNamespace = properties.get("LOCAL_DISCOVERY_NAMESPACE");
+    templateConfig.localMysqlDbHost = properties.get("localMysqlDbHost");
+    templateConfig.localMysqlDbPort = properties.get("localMysqlDbPort");
+    templateConfig.localOracleDbHost = properties.get("localOracleDbHost");
+    templateConfig.localOracleDbPort = properties.get("localOracleDbPort");
+    templateConfig.localSqlserverDbHost = properties.get("localSqlserverDbHost");
+    templateConfig.localSqlserverDbPort = properties.get("localSqlserverDbPort");
+    templateConfig.localPostGreSqlDbHost = properties.get("localPostGreSqlDbHost");
+    templateConfig.localPostGreSqlDbPort = properties.get("localPostGreSqlDbPort");
+    templateConfig.mavenPubliclUrl = properties.get("mavenPubliclUrl");
+    templateConfig.localNacosHost = properties.get("localNacosHost");
+    templateConfig.localDiscoveryEnabled = properties.get("localDiscoveryEnabled");
+    templateConfig.localDiscoveryNamespace = properties.get("localDiscoveryNamespace");
     templateConfig.gatewayHost = properties.get("gatewayHost");
     templateConfig.registryHost = properties.get("registryHost");
 
@@ -102,7 +102,6 @@ export async function preHandle(): Promise<void> {
     if(!MD.ddl){
         MD.setValue('ddl',{});
     }
-    MD.setValue('apis',[]);
     MD.setValue('templateConfig',templateConfig);
     MD.setValue('securityConfig',securityConfig);
 }
