@@ -2,6 +2,7 @@
 // 定义页面模版全局变量
 const basePackage = projectInfo.basePackage;
 const className = apiClassName;
+const logicControllerType = className + 'LogicController';
 const logicServiceType = className + 'LogicService';
 const logicServiceTypeVarName = util.uncapFirst(logicServiceType);
 const controllerDisplayName = api.displayName;
@@ -50,7 +51,7 @@ import java.util.*;
  */
 @Api(tags = "<%= controllerDisplayName %>")
 @RestController
-public class <%= className %>Controller {
+public class <%= logicControllerType %> {
 
     @Resource
     private <%= logicServiceType %> <%= logicServiceTypeVarName %>;
@@ -130,9 +131,11 @@ api.apiDefinitions.forEach(apiDefinition => {
        // 生成方法签名的出参，例如：ResponseInfo<Boolean>
        const outParam = outParams[0];
        if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT){
+           // 出参对象的命名
            const outObjType =  fn.getOutputObjectRealType(apiType, outParam.propertyName, methodName);
            outParamType = `ResponseInfo.<List<${outObjType}>>`;
        } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT){
+           // 出参对象的命名
            const outObjType =  fn.getOutputObjectRealType(apiType, outParam.propertyName, methodName);
            outParamType = `ResponseInfo.<${outObjType}>`;
        } else if (outParam && outParam.array){
@@ -147,10 +150,12 @@ api.apiDefinitions.forEach(apiDefinition => {
        inParams.forEach(m => {
            const lowerPropertyName = util.uncapFirst(m.propertyName);
            if(outParam.array && m.propertyType === DATA_DOMAIN_OBJECT){
+               // 入参对象的命名
                const inObjType = fn.getInputObjectRealType(apiType, m.propertyName, methodName);
                inParamTypeList.push(`@RequestBody List<${inObjType}> ${lowerPropertyName}`);
                inObject = lowerPropertyName;
            } else if(m.propertyType === DATA_DOMAIN_OBJECT){
+               // 入参对象的命名
                const inObjType = fn.getInputObjectRealType(apiType, m.propertyName, methodName);
                inParamTypeList.push(`@RequestBody ${inObjType} ${lowerPropertyName}`);
                inObject = lowerPropertyName;
