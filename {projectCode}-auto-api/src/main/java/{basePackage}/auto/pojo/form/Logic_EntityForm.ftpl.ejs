@@ -1,0 +1,265 @@
+<%_ const basePackage = projectInfo.basePackage -%>
+<%_ const inputParams = apiDefinition.inputParams -%>
+<%_ const base = apiDefinition.base -%>
+package <%- basePackage %>.auto.pojo.form;
+<%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
+import cn.afterturn.easypoi.excel.annotation.Excel;
+import cn.afterturn.easypoi.excel.annotation.ExcelTarget;
+<%_ } -%>
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.hibernate.validator.constraints.Length;
+import org.hibernate.validator.constraints.Range;
+import cn.flydiy.cloud.base.data.pojo.form.FORM;
+import cn.flydiy.cloud.plugin.validator.constant.PatternConstant;
+import cn.flydiy.cloud.plugin.validator.annotation.BlankOrPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.IntegerEnumPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
+import cn.flydiy.cloud.plugin.validator.annotation.StringEnumPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy.DesenTypeEnum;
+import javax.validation.Valid;
+import javax.validation.constraints.*;
+import java.io.Serializable;
+import java.util.*;
+<%_ let f = false -%>
+<%_ tables.forEach(entityMetadata => { -%>
+    <%_ entityMetadata.fields.forEach(field => { -%>
+        <%_ if(field.propertyType == "BigDecimal"){ -%>
+            <%_  f = true -%>
+        <%_ }  -%>
+    <%_ }) -%>
+<%_ }) -%>
+<%_ if( f == true){ -%>
+import java.math.BigDecimal;
+<%_ } -%>
+
+/**
+ * Form对象
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+@ApiModel
+<%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
+@ExcelTarget(value = "<%- util.capFirst(className) %>Form")
+<%_ } -%>
+public class <%- util.capFirst(className) %>Form extends FORM implements Serializable {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+    <%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
+        <%_ tables.forEach(entityMetadata => { -%>
+            <%_ if (entityMetadata.table.className == entityName){ -%>
+                <%_ entityMetadata.fields.forEach(field => { -%>
+    @ApiModelProperty("<%- field.columnDisplayName %>")
+                <%_ if (field.propertyType == 'Date') { -%>
+    @Excel(name = "<%- field.columnDisplayName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
+                <%_ } else { -%>
+    @Excel(name = "<%- field.columnDisplayName %>")
+                <%_ } -%>
+    private <%- field.propertyType %> <%- field.propertyName %>;
+
+                <%_ }) -%>
+                <%_ } -%>
+            <%_ }) -%>
+        <%_ } else {-%>
+    <%_ inputParams.forEach(inputParam => { -%>
+        <%_ if(inputParam.buildIn == false) { -%>
+    @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
+        <%_ } else { -%>
+    @ApiModelProperty(hidden = true)
+        <%_ } -%>
+        <%_ if (inputParam.validateRule != null && inputParam.validateRule != '') { -%>
+    <%- inputParam.validateRule %>
+        <%_ } -%>
+        <%_ if (inputParam.notNull && inputParam.propertyType == 'String' && !inputParam.array) { -%>
+    @NotBlank(message = "<%- inputParam.propertyName %>不能为空")
+        <%_ } else if (inputParam.notNull && inputParam.array) { -%>
+    @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
+        <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
+    @NotNull(message = "<%- inputParam.propertyName %>不能为空")
+        <%_ } -%>
+            <%_ if (inputParam.propertyType == 'Object') { -%>
+                <%_ if (inputParam.notNull) { return true } -%>
+                <%_ let notNullList = [] -%>
+                <%_ let childrens = inputParam.children -%>
+                <%_ childrens.forEach(children => { -%>
+                    <%_ notNullList.push(children.notNull) -%>
+                <%_ }) -%>
+                <%_ if (notNullList.includes(true)) { -%>
+    @NotNull(message = "<%- inputParam.propertyName %>不能为空")
+                <%_ } -%>
+    @Valid
+                <%_ if (inputParam.array) { -%>
+    private List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form> <%- inputParam.propertyName %>;
+                <%_ } else { -%>
+                    <%_ if (inputParam.propertyName == 'slaveDeleteIds') { -%>
+    private <%- util.capFirst(inputParam.propertyName) %> <%- inputParam.propertyName %>;
+                    <%_ } else { -%>
+    private <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form <%- inputParam.propertyName %> = new <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form();
+                    <%_ } -%>
+                <%_ } -%>
+            <%_ } else { -%>
+    private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
+            <%_ } -%>
+
+    <%_ }) -%>
+    <%_ } -%>
+    /** setter/getter */
+    <%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
+        <%_ tables.forEach(entityMetadata => { -%>
+            <%_ if (entityMetadata.table.className == entityName){ -%>
+            <%_ entityMetadata.fields.forEach(field => { -%>
+    public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
+    return this.<%- field.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
+    this.<%- field.propertyName %> = <%- field.propertyName %>;
+    }
+
+            <%_ }) -%>
+            <%_ } -%>
+        <%_ }) -%>
+    <%_ } else {-%>
+    <%_ inputParams.forEach(inputParam => { -%>
+            <%_ if (inputParam.propertyType == 'Object') { -%>
+            <%_ if (inputParam.array) { -%>
+    public List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form> get<%- util.capFirst(inputParam.propertyName) %>() {
+        return this.<%- inputParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form> <%- inputParam.propertyName %>) {
+        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+    }
+            <%_ } else { -%>
+                <%_ if (inputParam.propertyName == 'slaveDeleteIds') { -%>
+    public <%- util.capFirst(inputParam.propertyName) %> get<%- util.capFirst(inputParam.propertyName) %>() {
+        return this.<%- inputParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- util.capFirst(inputParam.propertyName) %> <%- inputParam.propertyName %>) {
+        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+    }
+                <%_ } else { -%>
+    public <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form get<%- util.capFirst(inputParam.propertyName) %>() {
+        return this.<%- inputParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form <%- inputParam.propertyName %>) {
+        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+    }
+                <%_ } -%>
+            <%_ } -%>
+
+        <%_ } else { -%>
+    public <%- inputParam.propertyType %> get<%- util.capFirst(inputParam.propertyName) %>() {
+        return this.<%- inputParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.propertyType %> <%- inputParam.propertyName %>) {
+        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+    }
+
+        <%_ } -%>
+    <%_ }) -%>
+    <%_ } -%>
+    /** toString() */
+    @Override
+    public String toString() {
+        return "<%- util.capFirst(className) %>Form ["
+        <%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
+            <%_ tables.forEach(entityMetadata => { -%>
+                <%_ if (entityMetadata.table.className == entityName){ -%>
+                <%_ entityMetadata.fields.forEach(field => { -%>
+        + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
+                <%_ }) -%>
+                <%_ } -%>
+            <%_ }) -%>
+        <%_ }else {-%>
+        <%_ inputParams.forEach(inputParam =>{ -%>
+        + ", <%- inputParam.propertyName %> = " + this.<%- inputParam.propertyName %>
+        <%_ }) -%>
+        <%_ } -%>
+        + "]";
+    }
+
+    <%_ inputParams.forEach(inputParam => { -%>
+        <%_ if(inputParam.propertyType == 'Object') { -%>
+            <%_ if (inputParam.propertyName == 'slaveDeleteIds') { -%>
+    public static class <%- util.capFirst(inputParam.propertyName) %> extends FORM {
+        <%_ const childrens = inputParam.children -%>
+        <%_ childrens.forEach(children => { -%>
+        @ApiModelProperty("<%- children.propertyDisplayName %>")
+        private List<<%- children.propertyType %>> <%- children.propertyName %>;
+
+        <%_ }) -%>
+        /** setter/getter */
+        <%_ childrens.forEach(children => { -%>
+        public List<<%- children.propertyType %>> get<%- util.capFirst(children.propertyName) %>() {
+            return this.<%- children.propertyName %>;
+        }
+
+        public void set<%- util.capFirst(children.propertyName) %>(List<<%- children.propertyType %>> <%- children.propertyName %>) {
+            this.<%- children.propertyName %> = <%- children.propertyName %>;
+        }
+
+        <%_ }) -%>
+        /** toString() */
+        @Override
+        public String toString() {
+            return "<%- base.relatedClassName %><%- util.capFirst(base.methodName) %>Form ["
+            <%_ childrens.forEach(children =>{ -%>
+            + ", <%- children.propertyName %> = " + this.<%- children.propertyName %>
+            <%_ }) -%>
+            + "]";
+        }
+    }
+            <%_ } else { -%>
+    public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form extends FORM {
+        <%_ const childrens = inputParam.children -%>
+        <%_ childrens.forEach(children => { -%>
+            <%_ if(children.buildIn == false) { -%>
+        @ApiModelProperty("<%- children.propertyDisplayName %>")
+            <%_ } else { -%>
+        @ApiModelProperty(hidden = true)
+            <%_ } -%>
+            <%_ if (children.validateRule != null && children.validateRule != '') { -%>
+        <%- children.validateRule %>
+            <%_ } -%>
+            <%_ if (children.notNull && children.propertyType == 'String') { -%>
+        @NotBlank
+            <%_ } else if (children.notNull) { -%>
+        @NotNull
+            <%_ } -%>
+        private <%- children.propertyType %> <%- children.propertyName %>;
+
+        <%_ }) -%>
+        /** setter/getter */
+        <%_ childrens.forEach(children => { -%>
+        public <%- children.propertyType %> get<%- util.capFirst(children.propertyName) %>() {
+            return this.<%- children.propertyName %>;
+        }
+
+        public void set<%- util.capFirst(children.propertyName) %>(<%- children.propertyType %> <%- children.propertyName %>) {
+            this.<%- children.propertyName %> = <%- children.propertyName %>;
+        }
+
+        <%_ }) -%>
+        /** toString() */
+        @Override
+        public String toString() {
+            return "<%- base.relatedClassName %><%- util.capFirst(base.methodName) %>Form ["
+            <%_ childrens.forEach(children =>{ -%>
+            + ", <%- children.propertyName %> = " + this.<%- children.propertyName %>
+            <%_ }) -%>
+            + "]";
+        }
+    }
+            <%_ } -%>
+
+        <%_ } -%>
+    <%_ }) -%>
+ }

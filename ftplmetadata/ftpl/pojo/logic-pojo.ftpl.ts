@@ -42,7 +42,7 @@ export async function main(){
                     // form
                     await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/${className}Form.java`,
                         await ejs.render(
-                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/Mybatis_EntityForm.ftpl.ejs`),
+                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/Logic_EntityForm.ftpl.ejs`),
                             {apiDefinition: apiDefinition, projectInfo: projectInfo,entityName: entityName,moduleType: moduleType, tables: tables, baseDependence: baseDependence, className: className, util: util}));
 
                     }
@@ -57,7 +57,7 @@ export async function main(){
                     // query
                     await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/${className}Query.java`,
                         await ejs.render(
-                            await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Mybatis_EntityQuery.ftpl.ejs`),
+                            await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Logic_EntityQuery.ftpl.ejs`),
                             {tables: tables,apiDefinition: apiDefinition, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
 
                     }
@@ -76,7 +76,7 @@ export async function main(){
                     // vo
                     await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/${className}VO.java`,
                         await ejs.render(
-                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/Mybatis_EntityVO.ftpl.ejs`),
+                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/Logic_EntityVO.ftpl.ejs`),
                             {apiDefinition: apiDefinition, entityName: entityName,moduleType: moduleType, tables: tables, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
 
                     }
@@ -87,7 +87,7 @@ export async function main(){
                     || base.apiType == 'ADVANCE_COUNT_SEARCH'){
                     await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${className}Criteria.java`,
                         await ejs.render(
-                            await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Mybatis_AdvanceQuery.ftpl.ejs`),
+                            await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Logic_AdvanceQuery.ftpl.ejs`),
                             {apiDefinition: apiDefinition,moduleType: moduleType, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util, fn: _fn}));
 
                     }

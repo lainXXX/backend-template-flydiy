@@ -1,0 +1,247 @@
+<%_ const basePackage = projectInfo.basePackage -%>
+<%_ const outParams = apiDefinition.outParams -%>
+<%_ const base = apiDefinition.base -%>
+package <%- basePackage %>.auto.pojo.vo;
+
+import cn.afterturn.easypoi.excel.annotation.Excel;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.hibernate.validator.constraints.Length;
+import org.hibernate.validator.constraints.Range;
+import cn.flydiy.cloud.base.data.pojo.vo.VO;
+import cn.flydiy.cloud.plugin.validator.constant.PatternConstant;
+import cn.flydiy.cloud.plugin.validator.annotation.BlankOrPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.IntegerEnumPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
+import cn.flydiy.cloud.plugin.validator.annotation.StringEnumPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy.DesenTypeEnum;
+import javax.validation.constraints.*;
+import java.io.Serializable;
+import java.util.*;
+<%_ let f = false -%>
+<%_ tables.forEach(entityMetadata => { -%>
+    <%_ entityMetadata.fields.forEach(field => { -%>
+        <%_ if(field.propertyType == "BigDecimal"){ -%>
+            <%_  f = true -%>
+        <%_ }  -%>
+    <%_ }) -%>
+<%_ }) -%>
+<%_ if( f == true){ -%>
+import java.math.BigDecimal;
+<%_ } -%>
+
+
+/**
+ * VO对象
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+@ApiModel
+public class <%- util.capFirst(className) %>VO extends VO implements Serializable {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+    <%_ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') { -%>
+        <%_ tables.forEach(entityMetadata => { -%>
+            <%_ if (entityMetadata.table.className == entityName){ -%>
+                <%_ entityMetadata.fields.forEach(field => { -%>
+    @ApiModelProperty("<%- field.columnDisplayName %>")
+                    <%_ if (field.propertyType == 'Date') { -%>
+    @Excel(name = "<%- field.propertyName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
+                    <%_ } else { -%>
+    @Excel(name = "<%- field.propertyName %>")
+                    <%_ } -%>
+    private <%- field.propertyType %> <%- field.propertyName %>;
+
+                <%_ }) -%>
+            <%_ } -%>
+        <%_ }) -%>
+        <%_ if (moduleType == 'SQL' || moduleType == 'DTO') { -%>
+            <%_ outParams.forEach(outParam => { -%>
+            <%_ if (outParam.propertyType == 'Object') { return true } -%>
+    @ApiModelProperty("<%- outParam.propertyDisplayName %>")
+                <%_ if (outParam.propertyType == 'Date') { -%>
+    @Excel(name = "<%- outParam.propertyName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
+                <%_ } else { -%>
+    @Excel(name = "<%- outParam.propertyName %>")
+                <%_ } -%>
+    private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
+
+            <%_ }) -%>
+        <%_ } -%>
+    <%_ } else { -%>
+    <%_ outParams.forEach(outParam => { -%>
+        <%_ if (outParam.returnRule != null && outParam.returnRule != '') { -%>
+    <%- outParam.returnRule %>
+        <%_ } -%>
+    @ApiModelProperty("<%- outParam.propertyDisplayName %>")
+            <%_  if (outParam.propertyType == 'Object' && moduleType != 'SQL') { -%>
+                <%_ if (outParam.array) { -%>
+    private List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO> <%- outParam.propertyName %>;
+
+                <%_ } else { -%>
+    private <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO <%- outParam.propertyName %>;
+
+                <%_ } -%>
+            <%_ } else if (outParam.propertyType == 'Object' && moduleType == 'SQL') { -%>
+                <%_ if (outParam.array) { -%>
+    private List<Map<String,Object>> <%- outParam.propertyName %>;
+
+                <%_ } else { -%>
+    private Map<String,Object> <%- outParam.propertyName %>;
+
+                <%_ } -%>
+            <%_ } else { -%>
+    private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
+
+            <%_ } -%>
+    <%_ }) -%>
+    <%_ } -%>
+    /** setter/getter */
+    <%_ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') { -%>
+        <%_ tables.forEach(entityMetadata => { -%>
+            <%_ if (entityMetadata.table.className == entityName){ -%>
+                <%_ entityMetadata.fields.forEach(field => { -%>
+    public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
+        return this.<%- field.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
+        this.<%- field.propertyName %> = <%- field.propertyName %>;
+    }
+
+                <%_ }) -%>
+            <%_ } -%>
+        <%_ }) -%>
+        <%_ if (moduleType == 'SQL' || moduleType == 'DTO') { -%>
+                <%_ outParams.forEach(outParam => { -%>
+                <%_ if (outParam.propertyType == 'Object' ) { return true } -%>
+    public <%- outParam.propertyType %> get<%- util.capFirst(outParam.propertyName) %>() {
+        return this.<%- outParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(outParam.propertyName) %>(<%- outParam.propertyType %> <%- outParam.propertyName %>) {
+        this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
+    }
+
+                <%_ }) -%>
+        <%_ } -%>
+    <%_ } else { -%>
+    <%_ outParams.forEach(outParam => { -%>
+        <%_ if (outParam.propertyType== 'Object' && moduleType != 'SQL') { -%>
+            <%_ if (outParam.array) { -%>
+    public List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO> get<%- util.capFirst(outParam.propertyName) %>() {
+        return this.<%- outParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(outParam.propertyName) %>(List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO> <%- outParam.propertyName %>) {
+        this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
+    }
+            <%_ } else { -%>
+    public <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO get<%- util.capFirst(outParam.propertyName) %>() {
+        return this.<%- outParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(outParam.propertyName) %>(<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO <%- outParam.propertyName %>) {
+        this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
+    }
+            <%_ } -%>
+
+        <%_ } else if (outParam.propertyType== 'Object' && moduleType == 'SQL') { -%>
+            <%_ if (outParam.array) { -%>
+    public List<Map<String,Object>> get<%- util.capFirst(outParam.propertyName) %>() {
+      return this.<%- outParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(outParam.propertyName) %>(List<Map<String,Object>> <%- outParam.propertyName %>) {
+      this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
+    }
+            <%_ } else { -%>
+    public Map<String,Object> get<%- util.capFirst(outParam.propertyName) %>() {
+      return this.<%- outParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(outParam.propertyName) %>(Map<String,Object> <%- outParam.propertyName %>) {
+      this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
+    }
+            <%_ } -%>
+
+      <%_ } else { -%>
+    public <%- outParam.propertyType %> get<%- util.toCamelCase(outParam.propertyName, true) %>() {
+        return this.<%- util.toCamelCase(outParam.propertyName, false) %>;
+    }
+
+    public void set<%- util.toCamelCase(outParam.propertyName, true) %>(<%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>) {
+        this.<%- util.toCamelCase(outParam.propertyName, false) %> = <%- util.toCamelCase(outParam.propertyName, false) %>;
+    }
+
+        <%_ } -%>
+    <%_ }) -%>
+    <%_ } -%>
+    /** toString() */
+    @Override
+    public String toString() {
+        return "<%- util.capFirst(className) %>VO ["
+        <%_ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') { -%>
+            <%_ tables.forEach(entityMetadata => { -%>
+                <%_ if (entityMetadata.table.className == entityName){ -%>
+                    <%_ entityMetadata.fields.forEach(field => { -%>
+        + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
+                    <%_ }) -%>
+                <%_ } -%>
+            <%_ }) -%>
+            <%_ if (moduleType == 'SQL' || moduleType == 'DTO') { -%>
+                    <%_ outParams.forEach(outParam => { -%>
+                    <%_ if (outParam.propertyType == 'Object') { return true } -%>
+        + ", <%- outParam.propertyName %> = " + this.<%- outParam.propertyName %>
+                    <%_ }) -%>
+            <%_ } -%>
+        <%_ } else { -%>
+        <%_ outParams.forEach(outParam =>{ -%>
+        + ", <%- util.toCamelCase(outParam.propertyName, false) %> = " + this.<%- util.toCamelCase(outParam.propertyName, false) %>
+        <%_ }) -%>
+        <%_ } -%>
+        + "]";
+    }
+
+    <%_ outParams.forEach(outParam => { -%>
+        <%_ if (base.apiType == 'EXPORT') { return true } -%>
+        <%_ if(outParam.propertyType== 'Object' && moduleType != 'SQL') { -%>
+    public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO extends VO {
+
+        <%_ const childrens = outParam.children -%>
+        <%_ childrens.forEach(children => { -%>
+            <%_ if (children.returnRule != null && children.returnRule != '') { -%>
+        <%- children.returnRule %>
+            <%_ } -%>
+        @ApiModelProperty("<%- children.propertyDisplayName %>")
+        private <%- children.propertyType %> <%- util.toCamelCase(children.propertyName, false) %>;
+
+        <%_ }) -%>
+        /** setter/getter */
+        <%_ childrens.forEach(children => { -%>
+        public <%- children.propertyType %> get<%- util.toCamelCase(children.propertyName, true) %>() {
+            return this.<%- util.toCamelCase(children.propertyName, false) %>;
+        }
+
+        public void set<%- util.toCamelCase(children.propertyName, true) %>(<%- children.propertyType %> <%- util.toCamelCase(children.propertyName, false) %>) {
+            this.<%- util.toCamelCase(children.propertyName, false) %> = <%- util.toCamelCase(children.propertyName, false) %>;
+        }
+
+        <%_ }) -%>
+        /** toString() */
+        @Override
+        public String toString() {
+            return "<%- base.relatedClassName %><%- util.capFirst(base.methodName) %>VO ["
+            <%_ childrens.forEach(children =>{ -%>
+            + ", <%- util.toCamelCase(children.propertyName, false) %> = " + this.<%- util.toCamelCase(children.propertyName, false) %>
+            <%_ }) -%>
+            + "]";
+        }
+    }
+        <%_ } -%>
+    <%_ }) -%>
+ }
