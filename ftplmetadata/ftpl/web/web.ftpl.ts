@@ -43,15 +43,15 @@ export async function main(){
             // }
             await fs.writeFile(`${autoSourceBasePath}/web/${className}Controller.java`,await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/web/Mybatis_EntityController.ftpl.ejs`),
-                { api: api, projectInfo: projectInfo, baseDependence: baseDependence, apiClassName: className, idType: idType, util: util, fn: _fn}));
+                { api: api, projectInfo: projectInfo, baseDependence: baseDependence, apiClassName: className, apiIdType: idType, util: util, fn: _fn}));
 
             await fs.writeFile(`${autoSourceApiBasePath}/api/${className}Api.java`,await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/Mybatis_FeignClient.ftpl.ejs`),
-                { api: api, projectInfo: projectInfo, baseDependence: baseDependence, apiClassName: className, idType: idType, util: util, fn: _fn}));
+                { api: api, projectInfo: projectInfo, baseDependence: baseDependence, apiClassName: className, apiIdType: idType, util: util, fn: _fn}));
         }
     }
     await fs.writeFile(`${autoSourceBasePath}/web/AppOperateLogController.java`,await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/web/AppOperateLogController.ftpl.ejs`),
-        { projectInfo: projectInfo, baseDependence: baseDependence, apiClassName: className, idType: idType, util: util, fn: _fn}));
+        { projectInfo: projectInfo, baseDependence: baseDependence, apiClassName: className, apiIdType: idType, util: util, fn: _fn}));
 
 }

@@ -185,6 +185,65 @@ export async function preHandle(): Promise<void> {
     }
     return false;
   });
+
+  /**
+   * 根据Api接口类型及变量编码， 获取到入参对象实际定义的类型（声明类型-ClassName）
+   *  1. 查询类型的命名规则：varName + 'Query'
+   *  2. 新增/更新类型的命名规则为：varName + 'Form'
+   * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
+   * @param varName 变量编码
+   * @param logicCode 逻辑编码
+   * @param mainAssign 上一级的递归对象，用例生成：mainVar.setXXX所用；
+   * @return string Api接口方法的出入列表
+   */
+  fs.addFn('getInputObjectRealType', function (apiType: string, varName: string, logicCode: string, mainAssign: string) {
+    varName = util.capFirst(varName);
+    logicCode = util.capFirst(logicCode);
+    switch (apiType) {
+        // 新增、保存
+      case 'SAVE':
+      case 'UPDATE':
+      case 'SAVE_OR_UPDATE':
+      case 'BATCH_CREATE':
+      case 'BATCH_UPDATE':
+        if (mainAssign) {
+          return util.capFirst(mainAssign) + logicCode + varName + 'Form';
+        }
+        return varName + logicCode + 'Form';
+        // 查询
+      case 'SEARCH':
+      case 'FINDALL':
+      case 'COUNT_SEARCH':
+      case 'DELETE_BY_PARAM':
+      case 'FINDONE_BY_PARAM':
+        if (mainAssign) {
+          return util.capFirst(mainAssign) + logicCode + varName + 'Query';
+        }
+        return varName + logicCode + 'Query';
+      default:
+        if (mainAssign) {
+          return util.capFirst(mainAssign) + logicCode + varName;
+        }
+        return varName + logicCode;
+    }
+  });
+
+  /**
+   * 获取到出参对象实际定义的类型（声明类型-ClassName）：varName + 'VO'
+   * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
+   * @param varName 变量编码
+   * @param logicCode 逻辑编码
+   * @param mainAssign 上一级的递归对象，用例生成：mainVar.setXXX所用；
+   * @return string 出参对象的类型
+   */
+  fs.addFn('getOutputObjectRealType', function (apiType: string, varName: string, logicCode: string, mainAssign: string) {
+    varName = util.capFirst(varName);
+    logicCode = util.capFirst(logicCode);
+    if (mainAssign) {
+      return util.capFirst(mainAssign) + logicCode + varName + 'VO';
+    }
+    return varName + logicCode + 'VO';
+  });
 }
 
 export async function postHandle(): Promise<void> {
