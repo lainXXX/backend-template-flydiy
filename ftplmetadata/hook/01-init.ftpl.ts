@@ -49,6 +49,16 @@ export async function preHandle(): Promise<void> {
     return null;
   });
 
+  // 根据模型Id获取表信息
+  fs.addFn('getTableById', function (id) {
+    for (const table of MD.tables) {
+      if(table.table.id === id){
+        return table;
+      }
+    }
+    return null;
+  });
+
   // 根据类名获取API信息
   fs.addFn('getApi', function (className) {
     for (const api of MD.apis) {

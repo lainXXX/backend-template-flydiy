@@ -1,18 +1,11 @@
-<%# 定义页面模版变量 -%>
-<%_ const basePackage = projectInfo.basePackage -%>
-<%_ const classNameLower = util.uncapFirst(className) -%>
-<%_ let controllerDisplayName = null -%>
-<%_ if (api.moduleType == 'ENTITY') { -%>
-    <%_ controllerTable = fn.getTable(className) -%>
-    <%_ controllerDisplayName = controllerTable.table.tableDisplayName -%>
-<%_ } else if (api.moduleType == 'DTO') { -%>
-    <%_ controllerDTO = fn.getTableRelation(className) -%>
-    <%_ controllerDisplayName = controllerDTO.base.classDisplayName -%>
-<%_ } else if (api.moduleType == 'SQL') { -%>
-    <%_ api.apiDefinitions.forEach(apiDefinition => { -%>
-        <%_ controllerDisplayName = apiDefinition.base.methodDisplayName -%>
-    <%_ }) -%>
-<%_ } -%>
+<%_
+// 定义页面模版变量
+const basePackage = projectInfo.basePackage;
+const className = apiClassName;
+const classNameLower = util.uncapFirst(className);
+const controllerDisplayName = api.displayName;
+-%>
+
 package <%= basePackage %>.auto.web;
 
 import cn.flydiy.cloud.base.constant.Constant;
@@ -22,60 +15,74 @@ import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
 import cn.flydiy.cloud.security.annotation.Inner;
-<%_ let f = false -%>
-<%# 不同的方法类型按需引入不同的包，只有状态为已完成的API才会生成代码，UNFINISH:未完成 FINISH:已完 -%>
-<%_ api.apiDefinitions.forEach(apiDefinition => { -%>
-  <%_ const base = apiDefinition.base -%>
-  <%_ if (base.status == 'UNFINISH' || apiDefinition.exposeApi == false) { return true } -%>
-  <%_ const pojoClassName = className + util.capFirst(base.methodName) -%>
-  <%_ const apiType = base.apiType -%>
-  <%_ if(apiType == 'CREATE' 
-  || apiType == 'UPDATE'
-  || apiType == 'UPDATE_OPTIMIZE'
-  || apiType == 'BATCH_CREATE' 
-  || apiType == 'BATCH_UPDATE'
-  || apiType == 'START_WORK_FLOW'
-  || apiType == 'SAVE_OR_UPDATE'){ -%>
+
+<%_
+// 导入包
+let f = false
+// 不同的方法类型按需引入不同的包，只有状态为已完成的API才会生成代码，UNFINISH:未完成 FINISH:已完
+api.apiDefinitions.forEach(apiDefinition => {
+    const base = apiDefinition.base
+    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) {
+        return true
+    }
+    const pojoClassName = className + util.capFirst(base.methodName)
+    const apiType = base.apiType
+if(apiType === 'CREATE'
+  || apiType === 'UPDATE'
+  || apiType === 'UPDATE_OPTIMIZE'
+  || apiType === 'BATCH_CREATE'
+  || apiType === 'BATCH_UPDATE'
+  || apiType === 'START_WORK_FLOW'
+  || apiType === 'SAVE_OR_UPDATE'){
+-%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
-  <%_ } -%>
-  <%_ if(apiType == 'SEARCH' 
-  || apiType == 'COUNT_SEARCH' 
-  || apiType == 'FINDONE_BY_PARAM' 
-  || apiType == 'FINDALL' 
-  || apiType == 'DELETE_BY_PARAM'){ -%>
+<%_ }
+if(apiType === 'SEARCH'
+  || apiType === 'COUNT_SEARCH'
+  || apiType === 'FINDONE_BY_PARAM'
+  || apiType === 'FINDALL'
+  || apiType === 'DELETE_BY_PARAM'){
+-%>
 import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
-  <%_ } -%>
-  <%_ if(apiType == 'SEARCH' 
-  || apiType == 'FINDONE' 
-  || apiType == 'BATCH_FINDONE' 
-  || apiType == 'FINDONE_BY_PARAM' 
-  || apiType == 'FINDALL'
-  || apiType == 'ADVANCE_SEARCH'
-  || apiType == 'ADVANCE_FINDONE_BY_PARAM'
-  || apiType == 'ADVANCE_FINDALL'
-  || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
+<%_ }
+if(apiType === 'SEARCH'
+  || apiType === 'FINDONE'
+  || apiType === 'BATCH_FINDONE'
+  || apiType === 'FINDONE_BY_PARAM'
+  || apiType === 'FINDALL'
+  || apiType === 'ADVANCE_SEARCH'
+  || apiType === 'ADVANCE_FINDONE_BY_PARAM'
+  || apiType === 'ADVANCE_FINDALL'
+  || apiType === 'ADVANCE_COUNT_SEARCH'){
+-%>
 import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
-  <%_ } -%>
-  <%_ if(apiType == 'ADVANCE_SEARCH'
-  || apiType == 'ADVANCE_FINDONE_BY_PARAM'
-  || apiType == 'ADVANCE_FINDALL'
-  || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
+<%_ }
+if(apiType === 'ADVANCE_SEARCH'
+  || apiType === 'ADVANCE_FINDONE_BY_PARAM'
+  || apiType === 'ADVANCE_FINDALL'
+  || apiType === 'ADVANCE_COUNT_SEARCH'){
+-%>
 import <%= basePackage %>.auto.pojo.criteria.<%= pojoClassName %>Criteria;
-    <%_ } -%>
-  <%_ if(apiType == 'EXPORT' || apiType == 'DOWNLOAD_TEMPLATE'){ -%>
+<%_ }
+if(apiType === 'EXPORT' || apiType === 'DOWNLOAD_TEMPLATE'){
+-%>
 import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
 import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
-    <%_ if( f == false){ -%>
+<%_
+if( f === false){
+-%>
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-    <%_ } -%>
-    <%_  f = true -%>
-  <%_ } -%>
-<%_ if(apiType == 'IMPORT'){ -%>
+<%_ }
+    f = true
+}
+if(apiType === 'IMPORT'){
+-%>
 import org.springframework.web.multipart.MultipartFile;
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
-<%_ } -%>
-<%_ }) -%>
+<%_ }
+}) -%>
+
 import <%= basePackage %>.auto.service.<%= className %>Service;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiModelProperty;
@@ -94,7 +101,7 @@ import java.util.*;
 
 /**
  * Controller控制器
- * 
+ *
  * @author 飞速低代码平台
  * @link
  * @version <%= baseDependence.displayName %>
@@ -106,54 +113,63 @@ public class <%= className %>Controller {
     @Resource
     private <%= className %>Service <%= classNameLower %>Service;
 <%# 遍历接口定义，生成对应的控制器方法 %>
-<%_ let flag = false -%>
-<%_ api.apiDefinitions.forEach(apiDefinition => { -%>
-    <%_ const base = apiDefinition.base -%>
-    <%_ if (base.status == 'UNFINISH' || apiDefinition.exposeApi == false) { return true } -%>
-    <%_ const methodName = util.uncapFirst(base.methodName) -%>
-    <%_ const methodDisplayName = util.capFirst(base.methodDisplayName) -%>
-    <%_ const methodNameUpper = util.capFirst(base.methodName) -%>
-    <%_ const pojoClassName = className + methodNameUpper -%>
-    <%_ const apiType = base.apiType -%>
-    <%_ const httpType = base.httpType -%>
-    <%_ const url = base.url -%>
-    <%_ if(apiType == 'EXPORT'|| apiType == 'IMPORT' || apiType == 'DOWNLOAD_TEMPLATE'){ -%>
-        <%_ if(flag == false){ -%>
+<%_
+let flag = false
+api.apiDefinitions.forEach(apiDefinition => {
+    const base = apiDefinition.base
+    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) { return true }
+    const methodName = util.uncapFirst(base.methodName)
+    const methodDisplayName = util.capFirst(base.methodDisplayName)
+    const methodNameUpper = util.capFirst(base.methodName)
+    const pojoClassName = className + methodNameUpper
+    const apiType = base.apiType
+    const httpType = base.httpType
+    const url = base.url
+    if(apiType === 'EXPORT'|| apiType === 'IMPORT' || apiType === 'DOWNLOAD_TEMPLATE'){
+        if(flag === false){
+-%>
     @Resource
     private ExcelTemplate excelTemplate;
 
-        <%_ }  -%>
-    <%_  flag = true -%>
-    <%_ }  -%>
-    <%_ if(base.permission == 'guest'){ -%>
+<%_ }
+        flag = true
+    }
+    if(base.permission == 'guest'){
+-%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_GUEST_DEFAULT})
-    <%_ } -%>
-    <%_ if(base.permission == 'login'){ -%>
+<%_
+    }
+    if(base.permission == 'login'){
+-%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_LOGIN_DEFAULT})
-    <%_ } -%>
-    <%_ if(base.enableLog){ -%>
+<%_ }
+    if(base.enableLog){
+-%>
     @WebLog(value = "<%= base.logDescription %>", level = Level.<%= base.logLevel %>, body = Body.JSON, inPrint = <%= base.recordInput %>, outPrint = <%= base.recordOutput %>)
-    <%_ } -%>
+<%_ } -%>
     @ApiOperation(value="<%= methodDisplayName %>", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "<%= base.apiType %>")
             })
     })
-    <%_ if(base.permission == 'guest'){ -%>
+<%_
+    if(base.permission == 'guest'){ -%>
     @Inner(needLoginUser = false, injectLoginUser = true)
-    <%_ } else {-%>
+<%_ } else {-%>
     @Inner(needLoginUser = true)
-    <%_ } -%>
-    <%_ if (httpType == 'POST') { -%>
+<%_ }
+    if (httpType == 'POST') {
+-%>
     @PostMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
-    <%_ } else if (httpType == 'GET') { -%>
+<%_ } else if (httpType == 'GET') { -%>
     @GetMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
-    <%_ } else if (httpType == 'DELETE') { -%>
+<%_ } else if (httpType == 'DELETE') { -%>
     @DeleteMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
-    <%_ } else if (httpType == 'PUT') { -%>
+<%_ } else if (httpType == 'PUT') { -%>
     @PutMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
-    <%_ } -%>
-    <%_ if (apiType == 'CREATE' || apiType == 'SAVE_OR_UPDATE') { -%>
+<%_ }
+    if (apiType == 'CREATE' || apiType == 'SAVE_OR_UPDATE') {
+-%>
     public ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody <%= pojoClassName %>Form form) {
 
         // 验证入参
@@ -169,7 +185,7 @@ public class <%= className %>Controller {
         return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
     }
 
-    <%_ } else if (apiType == 'UPDATE') { -%>
+<%_ } else if (apiType == 'UPDATE') { -%>
     public ResponseInfo<Boolean> <%= methodName %>(@RequestBody <%= pojoClassName %>Form form) {
 
         // 验证入参
@@ -184,9 +200,8 @@ public class <%= className %>Controller {
         // 调用Service
         return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
     }
-
-    <%_ } else if (apiType == 'BATCH_CREATE') { -%>
-    public ResponseInfo<List<<%- idType %>>> <%= methodName %>(@RequestBody List<<%= pojoClassName %>Form> forms){
+<%_ } else if (apiType == 'BATCH_CREATE') { -%>
+    public ResponseInfo<List<<%= idType %>>> <%= methodName %>(@RequestBody List<<%= pojoClassName %>Form> forms){
 
         // 验证入参
         ParameterSupport.validateParameter(forms);
@@ -198,10 +213,10 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(forms);
 
         // 调用Service
-        return ResponseInfo.<List<<%- idType %>>>success().data(<%= classNameLower %>Service.<%= methodName %>(forms));
+        return ResponseInfo.<List<<%= idType %>>>success().data(<%= classNameLower %>Service.<%= methodName %>(forms));
     }
 
-    <%_ } else if (apiType == 'BATCH_UPDATE') { -%>
+<%_ } else if (apiType == 'BATCH_UPDATE') { -%>
     public ResponseInfo<Boolean> <%= methodName %>(@RequestBody List<<%= pojoClassName %>Form> forms){
 
         // 验证入参
@@ -217,14 +232,14 @@ public class <%= className %>Controller {
         return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.<%= methodName %>(forms));
     }
 
-    <%_ } else if (apiType == 'DELETE') { -%>
+<%_ } else if (apiType == 'DELETE') { -%>
     public ResponseInfo<Boolean> <%= methodName %>(@PathVariable("id") <%- idType %> id) {
 
         // 调用Service
         return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.delete<%= className %>ById(id));
     }
 
-    <%_ } else if (apiType == 'BATCH_DELETE') { -%>
+<%_ } else if (apiType == 'BATCH_DELETE') { -%>
     public ResponseInfo<Boolean> <%= methodName %>(@RequestBody List<<%- idType %>> ids) {
 
         // 调用Service
@@ -242,7 +257,7 @@ public class <%= className %>Controller {
 
         return ResponseInfo.<<%= pojoClassName %>VO>success().data(result);
     }
-    
+
     <%_ } else if (apiType == 'BATCH_FINDONE') { -%>
     public ResponseInfo<List<<%= pojoClassName %>VO>> <%= methodName %>(@RequestBody List<<%- idType %>> ids) {
 
