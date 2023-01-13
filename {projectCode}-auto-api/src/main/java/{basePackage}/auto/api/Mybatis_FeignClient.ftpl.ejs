@@ -13,46 +13,13 @@ import cn.flydiy.cloud.base.constant.Constant;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.base.response.ResponseInfo;
-<%# 不同的方法类型按需引入不同的包，只有状态为已完成的API才会生成代码，UNFINISH:未完成 FINISH:已完 -%>
-<%_ api.apiDefinitions.forEach(apiDefinition => { -%>
-  <%_ const base = apiDefinition.base -%>
-  <%_ if (base.status == 'UNFINISH' || apiDefinition.exposeApi == false) { return true } -%>
-  <%_ const pojoClassName = className + util.capFirst(base.methodName) -%>
-  <%_ const apiType = base.apiType -%>
-  <%_ if(apiType == 'CREATE'
-  || apiType == 'UPDATE'
-  || apiType == 'UPDATE_OPTIMIZE'
-  || apiType == 'BATCH_CREATE'
-  || apiType == 'BATCH_UPDATE'
-  || apiType == 'START_WORK_FLOW'
-  || apiType == 'SAVE_OR_UPDATE'){ -%>
-import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
-  <%_ } -%>
-  <%_ if(apiType == 'SEARCH'
-  || apiType == 'COUNT_SEARCH'
-  || apiType == 'FINDONE_BY_PARAM'
-  || apiType == 'FINDALL'
-  || apiType == 'DELETE_BY_PARAM'){ -%>
-import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
-  <%_ } -%>
-  <%_ if(apiType == 'SEARCH'
-  || apiType == 'FINDONE'
-  || apiType == 'BATCH_FINDONE'
-  || apiType == 'FINDONE_BY_PARAM'
-  || apiType == 'FINDALL'
-  || apiType == 'ADVANCE_SEARCH'
-  || apiType == 'ADVANCE_FINDONE_BY_PARAM'
-  || apiType == 'ADVANCE_FINDALL'
-  || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
-import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
-  <%_ } -%>
-  <%_ if(apiType == 'ADVANCE_SEARCH'
-  || apiType == 'ADVANCE_FINDONE_BY_PARAM'
-  || apiType == 'ADVANCE_FINDALL'
-  || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
-import <%= basePackage %>.auto.pojo.criteria.<%= pojoClassName %>Criteria;
-    <%_ } -%>
-<%_ }) -%>
+
+import <%= basePackage %>.auto.service.<%= className %>Service;
+import <%= basePackage %>.auto.pojo.form.*;
+import <%= basePackage %>.auto.pojo.query.*;
+import <%= basePackage %>.auto.pojo.vo.*;
+import <%= basePackage %>.auto.pojo.criteria.*;
+
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.cloud.openfeign.SpringQueryMap;
 import io.swagger.annotations.Api;
@@ -76,82 +43,88 @@ import java.util.*;
 public interface <%= className %>Api {
 
 <%# 遍历接口定义，生成对应的控制器方法 %>
-<%_ api.apiDefinitions.forEach(apiDefinition => { -%>
-    <%_ const base = apiDefinition.base -%>
-    <%_ if (base.status == 'UNFINISH' || apiDefinition.exposeApi == false) { return true } -%>
-    <%_ const methodName = util.uncapFirst(base.methodName) -%>
-    <%_ const methodDisplayName = util.capFirst(base.methodDisplayName) -%>
-    <%_ const methodNameUpper = util.capFirst(base.methodName) -%>
-    <%_ const pojoClassName = className + methodNameUpper -%>
-    <%_ const apiType = base.apiType -%>
-    <%_ const httpType = base.httpType -%>
-    <%_ const url = base.url -%>
-    <%_ if (apiType == 'EXPORT'|| apiType == 'IMPORT' || apiType == 'DOWNLOAD_TEMPLATE') { return true } -%>
+<%_
+api.apiDefinitions.forEach(apiDefinition => {
+    const base = apiDefinition.base
+    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) {
+        return true
+    }
+    const methodName = util.uncapFirst(base.methodName)
+    const methodDisplayName = util.capFirst(base.methodDisplayName)
+    const methodNameUpper = util.capFirst(base.methodName)
+    const pojoClassName = className + methodNameUpper
+    const apiType = base.apiType
+    const httpType = base.httpType
+    const url = base.url
+    if (apiType === 'EXPORT'|| apiType === 'IMPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
+        return true
+    }
+-%>
     @ApiOperation("【feign】<%= methodDisplayName %>")
-    <%_ if (httpType == 'POST') { -%>
+<%_ if (httpType === 'POST') { -%>
     @PostMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
-    <%_ } else if (httpType == 'GET') { -%>
+<%_ } else if (httpType === 'GET') { -%>
     @GetMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
-    <%_ } else if (httpType == 'DELETE') { -%>
+<%_ } else if (httpType === 'DELETE') { -%>
     @DeleteMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
-    <%_ } else if (httpType == 'PUT') { -%>
+<%_ } else if (httpType === 'PUT') { -%>
     @PutMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
-    <%_ } -%>
-    <%_ if (apiType == 'CREATE' || apiType == 'SAVE_OR_UPDATE') { -%>
+<%_ } -%>
+    <%_ if (apiType === 'SAVE' || apiType === 'SAVE_OR_UPDATE') { -%>
     ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody <%= pojoClassName %>Form form);
 
-    <%_ } else if (apiType == 'UPDATE' || apiType == 'UPDATE_OPTIMIZE') { -%>
+    <%_ } else if (apiType === 'UPDATE' || apiType === 'UPDATE_OPTIMIZE') { -%>
     ResponseInfo<Boolean> <%= methodName %>(@RequestBody <%= pojoClassName %>Form form);
 
-    <%_ } else if (apiType == 'BATCH_CREATE') { -%>
+    <%_ } else if (apiType === 'BATCH_CREATE') { -%>
     ResponseInfo<List<<%- idType %>>> <%= methodName %>(@RequestBody List<<%= pojoClassName %>Form> forms);
 
-    <%_ } else if (apiType == 'BATCH_UPDATE') { -%>
+    <%_ } else if (apiType === 'BATCH_UPDATE') { -%>
     ResponseInfo<Boolean> <%= methodName %>(@RequestBody List<<%= pojoClassName %>Form> forms);
 
-    <%_ } else if (apiType == 'DELETE') { -%>
+    <%_ } else if (apiType === 'DELETE_BY_ID') { -%>
     ResponseInfo<Boolean> <%= methodName %>(@PathVariable("id") <%- idType %> id);
 
-    <%_ } else if (apiType == 'BATCH_DELETE') { -%>
+    <%_ } else if (apiType === 'BATCH_DELETE') { -%>
     ResponseInfo<Boolean> <%= methodName %>(@RequestBody List<<%- idType %>> ids);
 
-    <%_ } else if (apiType == 'FINDONE') { -%>
+    <%_ } else if (apiType === 'FIND_BY_ID') { -%>
     ResponseInfo<<%= pojoClassName %>VO> <%= methodName %>(@PathVariable("id") <%- idType %> id);
 
-    <%_ } else if (apiType == 'BATCH_FINDONE') { -%>
+    <%_ } else if (apiType === 'BATCH_FINDONE') { -%>
     ResponseInfo<List<<%= pojoClassName %>VO>> <%= methodName %>(@RequestBody List<<%- idType %>> ids);
 
-    <%_ } else if (apiType == 'EXPORT') { -%>
+    <%_ } else if (apiType === 'EXPORT') { -%>
     void <%= methodName %>(@RequestBody <%= pojoClassName %>Query query, HttpServletRequest request, HttpServletResponse response);
 
-    <%_ } else if (apiType == 'SEARCH') { -%>
+    <%_ } else if (apiType === 'SEARCH') { -%>
     ResponseInfo<PageData<<%= pojoClassName %>VO>> <%= methodName %>(@SpringQueryMap PageQuery pageDTO, @RequestBody <%= pojoClassName %>Query query);
 
-    <%_ } else if (apiType == 'COUNT_SEARCH') { -%>
+    <%_ } else if (apiType === 'COUNT_SEARCH') { -%>
     ResponseInfo<Long> <%= methodName %>(@RequestBody <%= pojoClassName %>Query query);
 
-    <%_ } else if (apiType == 'DELETE_BY_PARAM') { -%>
+    <%_ } else if (apiType === 'DELETE_BY_PARAM') { -%>
     ResponseInfo<Integer> <%= methodName %>(@RequestBody <%= pojoClassName %>Query query);
 
-    <%_ } else if (apiType == 'FINDONE_BY_PARAM') { -%>
+    <%_ } else if (apiType === 'FINDONE_BY_PARAM') { -%>
     ResponseInfo<<%= pojoClassName %>VO> <%= methodName %>(@RequestBody <%= pojoClassName %>Query query);
 
-    <%_ } else if (apiType == 'FINDALL') { -%>
+    <%_ } else if (apiType === 'FINDALL') { -%>
     ResponseInfo<List<<%= pojoClassName %>VO>> <%= methodName %>(@RequestBody <%= pojoClassName %>Query query);
 
-    <%_ } else if (apiType == 'START_WORK_FLOW') { -%>
+    <%_ } else if (apiType === 'START_WORK_FLOW') { -%>
     ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody <%= pojoClassName %>Form form);
 
-    <%_ } else if (apiType == 'ADVANCE_SEARCH') { -%>
+    <%_ } else if (apiType === 'ADVANCE_SEARCH') { -%>
     ResponseInfo<PageData<<%= pojoClassName %>VO>> <%= methodName %>(@SpringQueryMap PageQuery pageDTO, @RequestBody <%= pojoClassName %>Criteria query);
 
-    <%_ } else if (apiType == 'ADVANCE_FINDONE_BY_PARAM') { -%>
+    <%_ } else if (apiType === 'ADVANCE_FINDONE_BY_PARAM') { -%>
     ResponseInfo<<%= pojoClassName %>VO> <%= methodName %>(@RequestBody <%= pojoClassName %>Criteria query);
 
-    <%_ } else if (apiType == 'ADVANCE_FINDALL') { -%>
+    <%_ } else if (apiType === 'ADVANCE_FINDALL') { -%>
     ResponseInfo<List<<%= pojoClassName %>VO>> <%= methodName %>(@RequestBody <%= pojoClassName %>Criteria query);
 
-    <%_ } else if (apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+    <%_ } else if (apiType === 'ADVANCE_COUNT_SEARCH') { -%>
     ResponseInfo<Long> <%= methodName %>(@RequestBody <%= pojoClassName %>Criteria query);
 
     <%_ } -%>

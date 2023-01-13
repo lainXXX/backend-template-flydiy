@@ -2,13 +2,10 @@ import{fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
 
 export async function main(){
     const apis: any[] = MD.apis;
-    const tables = MD.tables;
-    const tableRelations = MD.tableRelations;
     const projectInfo = MD.projectInfo;
     const baseDependence = MD.projectInfo.baseDependence;
 
-    // 主键id数据类型
-    let idType = null;
+
     // 类名
     let className = null;
     // Ejs模版文件基础路径
@@ -23,6 +20,8 @@ export async function main(){
     // entityController
     if(apis != null && apis.length > 0){
         for (const api of apis) {
+            // 主键id数据类型
+            let idType = null;
             // 获取实体的主键id数据类型
             if (api.moduleType == 'ENTITY') {
                 // 获取主键类型
@@ -38,12 +37,9 @@ export async function main(){
                 idType = field.propertyType;
             }
             className = api.className;
-            // if (api.moduleType == 'SQL'){
-            //     className = api.className + 'Sql';
-            // }
             await fs.writeFile(`${autoSourceBasePath}/web/${className}Controller.java`,await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/web/Mybatis_EntityController.ftpl.ejs`),
-                { api: api, projectInfo: projectInfo, baseDependence: baseDependence, apiClassName: className, apiIdType: idType, util: util, fn: _fn}));
+                { api: api, projectInfo: projectInfo, baseDependence: baseDependence, apiClassName: className, util: util, fn: _fn}));
 
             await fs.writeFile(`${autoSourceApiBasePath}/api/${className}Api.java`,await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/Mybatis_FeignClient.ftpl.ejs`),
@@ -52,6 +48,6 @@ export async function main(){
     }
     await fs.writeFile(`${autoSourceBasePath}/web/AppOperateLogController.java`,await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/web/AppOperateLogController.ftpl.ejs`),
-        { projectInfo: projectInfo, baseDependence: baseDependence, apiClassName: className, apiIdType: idType, util: util, fn: _fn}));
+        { projectInfo: projectInfo, baseDependence: baseDependence, apiClassName: className, util: util, fn: _fn}));
 
 }
