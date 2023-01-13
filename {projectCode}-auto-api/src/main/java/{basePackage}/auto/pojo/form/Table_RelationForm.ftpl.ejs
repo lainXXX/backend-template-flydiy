@@ -1,0 +1,170 @@
+<%_
+const basePackage = projectInfo.basePackage
+const masterClassName = tableRelation.base.masterClassName
+const masterTableInfo = fn.getTable(masterClassName)
+-%>
+package <%- basePackage %>.auto.pojo.form;
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import cn.flydiy.cloud.base.data.pojo.form.FORM;
+import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
+import javax.validation.Valid;
+import javax.validation.constraints.*;
+import java.io.Serializable;
+import java.util.*;
+import java.math.BigDecimal;
+
+
+/**
+ * Form对象
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+@ApiModel
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
+public class <%- util.capFirst(className) %>Form extends FORM implements Serializable {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+    <%_ masterTableInfo.fields.forEach(field => { -%>
+    @ApiModelProperty("<%- field.columnDisplayName %>")
+    private <%- field.propertyType %> <%- field.propertyName %>;
+
+    <%_ }) -%>
+    <%_ tableRelation.children.forEach(children => { -%>
+    <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
+    <%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
+    @ApiModelProperty("<%- slaveTableInfo.table.tableDisplayName %>")
+    @Valid
+    private List<<%= className %><%- children.slaveClassName %>Form> <%- util.uncapFirst(children.slaveClassName) %>;
+
+    <%_ } -%>
+    <%_ }) -%>
+    <%_ if (tableRelation.base.className + 'SaveOrUpdate' == className) { -%>
+    @ApiModelProperty("删除的子实体id对象")
+    @Valid
+    private SlaveDeleteIds slaveDeleteIds;
+
+    <%_ } -%>
+    /** setter/getter */
+    <%_ masterTableInfo.fields.forEach(field => { -%>
+    public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
+        return this.<%- field.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
+        this.<%- field.propertyName %> = <%- field.propertyName %>;
+    }
+
+    <%_ }) -%>
+    <%_ tableRelation.children.forEach(children => { -%>
+    <%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
+    public List<<%= className %><%- children.slaveClassName %>Form> get<%- util.capFirst(children.slaveClassName) %>() {
+        return this.<%- util.uncapFirst(children.slaveClassName) %>;
+    }
+
+    public void set<%- util.capFirst(children.slaveClassName) %>(List<<%= className %><%- children.slaveClassName %>Form> <%- util.uncapFirst(children.slaveClassName) %>) {
+        this.<%- util.uncapFirst(children.slaveClassName) %> = <%- util.uncapFirst(children.slaveClassName) %>;
+    }
+
+    <%_ } -%>
+    <%_ }) -%>
+    <%_ if (tableRelation.base.className + 'SaveOrUpdate' == className) { -%>
+    public SlaveDeleteIds getSlaveDeleteIds() {
+        return this.slaveDeleteIds;
+    }
+
+    public void setSlaveDeleteIds(SlaveDeleteIds slaveDeleteIds) {
+        this.slaveDeleteIds = slaveDeleteIds;
+    }
+
+    <%_ } -%>
+    /** toString() */
+    @Override
+    public String toString() {
+        return "<%- util.capFirst(className) %>Form ["
+        <%_ masterTableInfo.fields.forEach(field => { -%>
+        + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
+        <%_ }) -%>
+        <%_ tableRelation.children.forEach(children => { -%>
+        <%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
+        + ", <%- children.slaveClassName %> = " + this.<%- util.uncapFirst(children.slaveClassName) %>
+        <%_ } -%>
+        <%_ }) -%>
+        <%_ if (tableRelation.base.className + 'SaveOrUpdate' == className) { -%>
+        + ", slaveDeleteIds = " + this.slaveDeleteIds
+        <%_ } -%>
+        + "]";
+    }
+
+    <%_ tableRelation.children.forEach(children => { -%>
+        <%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
+    public static class <%= className %><%- util.capFirst(children.slaveClassName) %>Form extends FORM {
+
+        <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
+        <%_ slaveTableInfo.fields.forEach(field => { -%>
+        @ApiModelProperty("<%- field.columnDisplayName %>")
+        private <%- field.propertyType %> <%- field.propertyName %>;
+
+        <%_ }) -%>
+        /** setter/getter */
+        <%_ slaveTableInfo.fields.forEach(field => { -%>
+        public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
+            return this.<%- field.propertyName %>;
+        }
+
+        public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
+            this.<%- field.propertyName %> = <%- field.propertyName %>;
+        }
+
+        <%_ }) -%>
+        /** toString() */
+        @Override
+        public String toString() {
+            return "<%= className %><%- util.capFirst(children.slaveClassName) %>Form ["
+            <%_ slaveTableInfo.fields.forEach(field => { -%>
+            + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
+            <%_ }) -%>
+            + "]";
+        }
+    }
+            <%_ } -%>
+
+    <%_ }) -%>
+
+    <%_ if (tableRelation.base.className + 'SaveOrUpdate' == className) { -%>
+    public static class SlaveDeleteIds extends FORM {
+        <%_ tableRelation.children.forEach(children => { -%>
+        <%_ let field = fn.getPrimaryKey(children.slaveClassName) -%>
+        @ApiModelProperty("删除的子表ids")
+        private List<<%- field.propertyType %>> <%- util.uncapFirst(children.slaveClassName) %>Ids;
+
+        <%_ }) -%>
+        /** setter/getter */
+        <%_ tableRelation.children.forEach(children => { -%>
+        <%_ let field = fn.getPrimaryKey(children.slaveClassName) -%>
+        public List<<%- field.propertyType %>> get<%- util.capFirst(children.slaveClassName) %>Ids() {
+            return this.<%- util.uncapFirst(children.slaveClassName) %>Ids;
+        }
+
+        public void set<%- util.capFirst(children.slaveClassName) %>Ids(List<<%- field.propertyType %>> <%- util.uncapFirst(children.slaveClassName) %>Ids) {
+            this.<%- util.uncapFirst(children.slaveClassName) %>Ids = <%- util.uncapFirst(children.slaveClassName) %>Ids;
+        }
+
+        <%_ }) -%>
+        /** toString() */
+        @Override
+        public String toString() {
+            return "SlaveDeleteIds ["
+            <%_ tableRelation.children.forEach(children => { -%>
+                + ", <%- util.uncapFirst(children.slaveClassName) %>Ids = " + this.<%- util.uncapFirst(children.slaveClassName) %>Ids
+            <%_ }) -%>
+            + "]";
+        }
+    }
+    <%_ } -%>
+ }
