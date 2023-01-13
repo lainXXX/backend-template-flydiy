@@ -1,8 +1,8 @@
 package <%- BASE.basePackage %>.auto.plugin;
 
 
-    import <%- BASE.basePackage %>.auto.pojo.domain.<%=util.capFirst(data.sqlInfo.name) %>DO;
-    import <%- BASE.basePackage %>.auto.pojo.query.<%=util.capFirst(data.sqlInfo.name) %>Query;
+import <%- BASE.basePackage %>.auto.pojo.domain.<%=util.capFirst(className) %><%=util.capFirst(data.sqlInfo.name) %>DO;
+import <%- BASE.basePackage %>.auto.pojo.query.<%=util.capFirst(className) %><%=util.capFirst(data.sqlInfo.name) %>Query;
 
 
 import java.util.*;
@@ -14,7 +14,7 @@ import java.util.*;
  * @link
  * @version <%= baseDependence.displayName %>
  */
-public interface <%=util.capFirst(data.sqlInfo.name) %>Plugin {
+public interface <%=util.capFirst(className) %><%=util.capFirst(data.sqlInfo.name) %>Plugin {
 
 
     <%_ if(data.sqlInfo.apiType == 'FINDALL' || data.sqlInfo.apiType == 'SEARCH' || data.sqlInfo.apiType == 'EXPORT'){ -%>
@@ -24,14 +24,14 @@ public interface <%=util.capFirst(data.sqlInfo.name) %>Plugin {
      * @param query
      * @param methodName
      */
-    default void beforeOnQuery(<%=util.capFirst(data.sqlInfo.name) %>Query query, String methodName, Map<String, Object> context) {}
+    default void beforeOnQuery(<%=util.capFirst(className) %><%=util.capFirst(data.sqlInfo.name) %>Query query, String methodName, Map<String, Object> context) {}
 
     /**
      * 查询数据之后的操作
      * @param list
      * @param methodName
      */
-    default void afterOnQuery(List<<%=util.capFirst(data.sqlInfo.name) %>DO> list, String methodName, Map<String, Object> context) {}
+    default void afterOnQuery(List<<%=util.capFirst(className) %><%=util.capFirst(data.sqlInfo.name) %>DO> list, String methodName, Map<String, Object> context) {}
     <%_ } -%>
 
     <%_ if(data.sqlInfo.apiType == 'FINDONE_BY_PARAM'){ -%>
@@ -41,14 +41,14 @@ public interface <%=util.capFirst(data.sqlInfo.name) %>Plugin {
      * @param query
      * @param methodName
      */
-    default void beforeOnQuery(<%=util.capFirst(data.sqlInfo.name) %>Query query, String methodName, Map<String, Object> context) {}
+    default void beforeOnQuery(<%=util.capFirst(className) %><%=util.capFirst(data.sqlInfo.name) %>Query query, String methodName, Map<String, Object> context) {}
 
     /**
      * 查询数据之后的操作
      * @param list
      * @param methodName
      */
-    default void afterOnQuery(<%=util.capFirst(data.sqlInfo.name) %>DO list, String methodName, Map<String, Object> context) {}
+    default void afterOnQuery(<%=util.capFirst(className) %><%=util.capFirst(data.sqlInfo.name) %>DO list, String methodName, Map<String, Object> context) {}
 
     <%_ } -%>
 

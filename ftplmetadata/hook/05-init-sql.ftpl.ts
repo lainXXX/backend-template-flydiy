@@ -25,7 +25,21 @@ export async function preHandle(): Promise<void> {
 
     }
 
-    MD.setValue('sqlInfos', sqls);
+    //按照逻辑类名分组
+    const res = sqls.reduce((result, item) => {
+        let index = result.findIndex((it) => it.className == item.sqlInfo.className);
+        if (index == -1) {
+            result.push({
+                className: item.sqlInfo.className,
+                details: [item]
+            });
+        } else {
+            result[index].details.push(item);
+        }
+        return result;
+    }, []);
+
+    MD.setValue('sqlInfos', res);
 
 }
 
@@ -74,6 +88,7 @@ export class SqlInfo_7_0 {
     sqlType: string;//SQL语法类型（COMMON、ADVANCED）
     sqlStatement: string;//原始的SQL语句
     sqlParseStatement: string;//解析后的sql语句
+    className: string;//逻辑类名（用于分不同的Mapper）
 }
 
 export class SqlParam_7_0 {
