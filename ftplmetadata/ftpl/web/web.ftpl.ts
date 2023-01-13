@@ -37,7 +37,7 @@ export async function main() {
             let field = _fn.getPrimaryKey(tableRelation.base.masterClassName);
             idType = field.propertyType;
         }
-        await fs.writeFile(`${autoSourceBasePath}/web/${className}Controller.java`, await ejs.render(
+        await fs.writeFile(`${autoSourceBasePath}/web/${className}LogicController.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/web/Logic_EntityController.ftpl.ejs`),
             {
                 api: api,
