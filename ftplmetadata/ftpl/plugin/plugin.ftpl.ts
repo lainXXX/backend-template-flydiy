@@ -55,7 +55,7 @@ export async function main(){
                     await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/Mybatis_DtoPlugin.ftpl.ejs`),
                     {dtoMetadata:usedApiMetadata, projectInfo: projectInfo, className:className, idType: idType, baseDependence: baseDependence, util: util, masterClass: masterClass, fn: _fn}));
 
-                allPlugins.push(className); 
+                allPlugins.push(className);
             }
         }
 
@@ -64,8 +64,15 @@ export async function main(){
         }
     }
 
+    //用于生成sql的钩子调用信息
+    let sqls: any[]= [];
+    for (const apiData of MD.sqlInfos){
+        for (const result of apiData.details){
+            sqls.push(result);
+        }
+    }
     // DefaultAutoEntityPlugin
     await fs.writeFile(`${autoSourceBasePath}/plugin/DefaultAutoPlugin.java`,await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/DefaultAutoPlugin.ftpl.ejs`),
-        { metadata: allPlugins, projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn}));
+        { metadata: allPlugins, projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn, sqls: sqls}));
 }
