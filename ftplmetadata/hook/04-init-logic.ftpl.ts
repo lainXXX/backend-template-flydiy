@@ -101,7 +101,7 @@ export async function preHandle(): Promise<void> {
 
             //base
             const apiBase = new ApiDefinitionBase_6_0();
-            apiBase.apiType = logic.apiType;
+            apiBase.apiType = convertApiType(logic.apiType);
             apiBase.className = util.capFirst(logic.className);
             apiBase.httpType = logic.methodType;
             apiBase.url = logic.url;
@@ -142,7 +142,7 @@ export async function preHandle(): Promise<void> {
                     }
                     const func = sysFunctions.find(func => func.id === m.refFunId);
                     if (func) {
-                        actionNode.methodApiType = func.subType;
+                        actionNode.methodApiType = convertApiType(func.subType);
                         actionNode.methodName = func.name;
                         actionNode.methodDisplayName = func.displayName;
                     }
@@ -163,7 +163,7 @@ export async function preHandle(): Promise<void> {
                     sqlNode.logicClassName = logic.className;
                     sqlNode.name = m.name;
                     sqlNode.className = util.capFirst(logic.className) + 'Sql';
-                    sqlNode.apiType = m.apiType;
+                    sqlNode.apiType = convertApiType(m.apiType);
                     sqlNode.sqlType = m.sqlType;
                     sqlNode.sqlStatement = m.sqlStatement;
                     sqlNode.sqlParseStatement = m.sqlParseStatement;

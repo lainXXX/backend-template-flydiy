@@ -188,61 +188,85 @@ export async function preHandle(): Promise<void> {
 
   /**
    * 根据Api接口类型及变量编码， 获取到入参对象实际定义的类型（声明类型-ClassName）
-   *  1. 查询类型的命名规则：varName + 'Query'
-   *  2. 新增/更新类型的命名规则为：varName + 'Form'
+   *  1. 查询类型的命名规则：className + code + 'Query'
+   *  2. 新增/更新类型的命名规则为：className + code + 'Form'
    * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
-   * @param varName 变量编码
+   * @param logicClassName 逻辑类名
    * @param logicCode 逻辑编码
-   * @param mainAssign 上一级的递归对象，用例生成：mainVar.setXXX所用；
+   * @param subParamName 如果有上一级的递归对象，需要传入子对象属性名，用来生成：mainVar.setXXX所用；
    * @return string Api接口方法的出入列表
    */
-  fs.addFn('getInputObjectRealType', function (apiType: string, varName: string, logicCode: string, mainAssign: string) {
-    varName = util.capFirst(varName);
+  fs.addFn('getInputObjectRealType', function (apiType: string, logicClassName: string, logicCode: string, subParamName: string) {
+    logicClassName = util.capFirst(logicClassName);
     logicCode = util.capFirst(logicCode);
     switch (apiType) {
         // 新增、保存
-      case 'SAVE':
+      case 'CREATE'://原有类型：SAVE
       case 'UPDATE':
       case 'SAVE_OR_UPDATE':
       case 'BATCH_CREATE':
       case 'BATCH_UPDATE':
-        if (mainAssign) {
-          return util.capFirst(mainAssign) + logicCode + varName + 'LogicForm';
+      case 'UPDATE_OPTIMIZE':
+      case 'START_WORK_FLOW':
+      case 'IMPORT':
+        if (subParamName) {
+          return logicClassName + logicCode +util.capFirst(subParamName)  + 'LogicForm';
         }
-        return varName + logicCode + 'LogicForm';
+        return logicClassName + logicCode + 'LogicForm';
         // 查询
       case 'SEARCH':
       case 'FINDALL':
       case 'COUNT_SEARCH':
       case 'DELETE_BY_PARAM':
       case 'FINDONE_BY_PARAM':
-        if (mainAssign) {
-          return util.capFirst(mainAssign) + logicCode + varName + 'LogicQuery';
+      case 'EXPORT':
+      case 'DOWNLOAD_TEMPLATE':
+        if (subParamName) {
+          return logicClassName + logicCode +util.capFirst(subParamName) + 'LogicQuery';
         }
-        return varName + logicCode + 'LogicQuery';
+        return logicClassName + logicCode + 'LogicQuery';
       default:
-        if (mainAssign) {
-          return util.capFirst(mainAssign) + logicCode + varName + 'LogicVO';
+        if (subParamName) {
+          return logicClassName + logicCode +util.capFirst(subParamName) + 'LogicVO';
         }
-        return varName + logicCode + 'LogicVO';
+        return logicClassName + logicCode + 'LogicVO';
     }
   });
 
   /**
-   * 获取到出参对象实际定义的类型（声明类型-ClassName）：varName + 'VO'
+   * 获取到出参对象实际定义的类型（声明类型-ClassName）：className + code + 'VO'
    * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
-   * @param varName 变量编码
+   * @param logicClassName 逻辑类名
    * @param logicCode 逻辑编码
-   * @param mainAssign 上一级的递归对象，用例生成：mainVar.setXXX所用；
+   * @param subParamName 如果有上一级的递归对象，需要传入子对象属性名，用来生成：mainVar.setXXX所用；
    * @return string 出参对象的类型
    */
-  fs.addFn('getOutputObjectRealType', function (apiType: string, varName: string, logicCode: string, mainAssign: string) {
-    varName = util.capFirst(varName);
+  fs.addFn('getOutputObjectRealType', function (apiType: string, logicClassName: string, logicCode: string, subParamName: string) {
+    logicClassName = util.capFirst(logicClassName);
     logicCode = util.capFirst(logicCode);
-    if (mainAssign) {
-      return util.capFirst(mainAssign) + logicCode + varName + 'LogicVO';
+    switch (apiType) {
+        // 新增、保存
+      case 'FINDONE'://原有类型：FIND_BY_ID
+      case 'BATCH_FINDONE':
+      case 'SEARCH':
+      case 'FINDONE_BY_PARAM':
+      case 'FINDALL':
+      case 'EXPORT':
+      case 'ADVANCE_SEARCH':
+      case 'ADVANCE_FINDONE_BY_PARAM':
+      case 'ADVANCE_FINDALL':
+      case 'ADVANCE_COUNT_SEARCH':
+      case 'DOWNLOAD_TEMPLATE':
+        if (subParamName) {
+          return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicVO';
+        }
+        return logicClassName + logicCode + 'LogicVO';
+      default:
+        if (subParamName) {
+          return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicVO';
+        }
+        return logicClassName + logicCode + 'LogicVO';
     }
-    return varName + logicCode + 'LogicVO';
   });
 }
 
