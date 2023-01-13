@@ -119,7 +119,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     const methodNameUpper = util.capFirst(base.methodName);
     const pojoClassName = className + methodNameUpper + 'Logic';
     const inParams = apiDefinition.inputParams;
-    const outParams = apiDefinition.outParams.filter(m => m.name !== 'message' && m.name !== 'statusCode');
+    const outParams = apiDefinition.outParams;
     let inParamType = '';
     let inCallParams = '';
     let outParamType = 'void';
@@ -132,6 +132,7 @@ api.apiDefinitions.forEach(apiDefinition => {
    } else {
        // 生成方法签名的出参，例如：ResponseInfo<Boolean>
        const outParam = outParams[0];
+       console.log(`=======${outParam?.propertyType}====${outParam?.array}====`);
        if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT){
            // 出参对象的命名
            const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);

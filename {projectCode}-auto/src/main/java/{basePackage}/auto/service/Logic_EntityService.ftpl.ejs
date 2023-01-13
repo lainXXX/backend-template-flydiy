@@ -54,7 +54,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     const methodNameUpper = util.capFirst(base.methodName);
     const pojoClassName = className + methodNameUpper + 'Logic';
     const inParams = apiDefinition.inputParams;
-    const outParams = apiDefinition.outParams.filter(m => m.name !== 'message' && m.name !== 'statusCode');
+    const outParams = apiDefinition.outParams;
     let inParamType = '';
     let inCallParams = '';
     let outParamType = 'void';
@@ -129,7 +129,7 @@ if (apiType === 'EXPORT') {
     * <%= methodDisplayName %>
     *
 <%- inCallParams %>
-    * @return 数据实体集合
+    * @return outParamType
     */
     <%-  outParamType %> <%= methodName %>(<%- inParamType %>);
 
