@@ -6,6 +6,7 @@ package <%- basePackage %>.auto.pojo.form;
 import cn.afterturn.easypoi.excel.annotation.Excel;
 import cn.afterturn.easypoi.excel.annotation.ExcelTarget;
 <%_ } -%>
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import org.hibernate.validator.constraints.Length;
@@ -44,6 +45,7 @@ import java.math.BigDecimal;
 <%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
 @ExcelTarget(value = "<%- util.capFirst(className) %>Form")
 <%_ } -%>
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
 public class <%- util.capFirst(className) %>Form extends FORM implements Serializable {
 
     /** default serialVersionUID */

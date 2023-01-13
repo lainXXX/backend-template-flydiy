@@ -32,9 +32,10 @@ spring.application.strategy.region.failover.enabled=true
 management.metrics.export.prometheus.enabled=false
 
 # redis\u914D\u7F6E
-spring.redis.host=localhost
-spring.redis.port=6379
-spring.redis.password=
+spring.redis.host=<%- MD.templateConfig.localRedisHost %>
+spring.redis.port=<%- MD.templateConfig.localRedisPort %>
+spring.redis.password=<%- MD.templateConfig.localPassWord %>
+spring.redis.database=<%- MD.templateConfig.localDataBase %>
 
 # \u6570\u636E\u6E90
 <%_ const reg = new RegExp('-', 'g'); -%>
@@ -100,3 +101,5 @@ lowcode.security.auth.filter.jwt.enabled=true
 lowcode.security.auth.filter.jwt.public-key=<%- MD.securityConfig.jwtPublickey %>
 lowcode.security.auth.filter.jwt.check-rawusername=false
 lowcode.security.appname=nts-foundation
+
+logging.file.path=<%- MD.templateConfig.localLogFilePath %>
