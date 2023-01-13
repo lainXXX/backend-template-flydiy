@@ -21,4 +21,10 @@ public class DefaultAutoPlugin {
     public class Default<%= element %>Plugin implements <%= element %>Plugin {}
 
 <%_ }) -%>
+<%_ sqls.forEach(element => { -%>
+    @Component
+    @ConditionalOnMissingBean(value = <%=util.capFirst(element.sqlInfo.className) %><%=util.capFirst(element.sqlInfo.name) %>Plugin.class)
+    public class Default<%=util.capFirst(element.sqlInfo.className) %><%=util.capFirst(element.sqlInfo.name) %>Plugin implements <%=util.capFirst(element.sqlInfo.className) %><%=util.capFirst(element.sqlInfo.name) %>Plugin {}
+
+<%_ }) -%>
 }
