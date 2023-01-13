@@ -21,90 +21,38 @@ export async function main() {
     }
 
     for (const api of apis) {
-        if (api.moduleType == 'ENTITY') {
+        // 获取主键类型
+        idType = '';
+        className = api.className;
+        const logicServiceType = api.className + 'LogicService';
 
-            // 获取主键类型
-            let field = _fn.getPrimaryKey(api.className);
-            idType = field.propertyType;
-            className = api.className;
+        // service
+        await fs.writeFile(`${autoSourceBasePath}/service/${logicServiceType}.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/Logic_EntityService.ftpl.ejs`),
+            {
+                api: api,
+                tableRelations: tableRelations,
+                projectInfo: projectInfo,
+                apiClassName: className,
+                idType: idType,
+                baseDependence: baseDependence,
+                util: util,
+                fn: _fn
+            }));
 
-            // service
-            await fs.writeFile(`${autoSourceBasePath}/service/${className}Service.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/service/Mybatis_EntityService.ftpl.ejs`),
-                {
-                    api: api,
-                    tableRelations: tableRelations,
-                    projectInfo: projectInfo,
-                    className: className,
-                    idType: idType,
-                    baseDependence: baseDependence,
-                    util: util
-                }));
+        // serviceImpl
+        await fs.writeFile(`${autoSourceBasePath}/service/impl/${logicServiceType}Impl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/impl/Logic_EntityServiceImpl.ftpl.ejs`),
+            {
+                api: api,
+                tableRelations: tableRelations,
+                projectInfo: projectInfo,
+                apiClassName: className,
+                idType: idType,
+                baseDependence: baseDependence,
+                util: util,
+                fn: _fn
+            }));
 
-            // serviceImpl
-            await fs.writeFile(`${autoSourceBasePath}/service/impl/${className}ServiceImpl.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/service/impl/Mybatis_EntityServiceImpl.ftpl.ejs`),
-                {
-                    api: api,
-                    tableRelations: tableRelations,
-                    projectInfo: projectInfo,
-                    className: className,
-                    idType: idType,
-                    baseDependence: baseDependence,
-                    util: util,
-                    fn: _fn
-                }));
-        }
-
-        if (api.moduleType == 'DTO') {
-            // 根据DTO类名获取主从表信息
-            let tableRelation = _fn.getTableRelation(api.className);
-            // 获取主实体的主键信息
-            let field = _fn.getPrimaryKey(tableRelation.base.masterClassName);
-            idType = field.propertyType;
-            className = api.className;
-
-            // service
-            await fs.writeFile(`${autoSourceBasePath}/service/${className}Service.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/service/Mybatis_EntityService.ftpl.ejs`),
-                {
-                    api: api,
-                    tableRelations: tableRelations,
-                    projectInfo: projectInfo,
-                    className: className,
-                    idType: idType,
-                    baseDependence: baseDependence,
-                    util: util
-                }));
-
-            // serviceImpl
-            await fs.writeFile(`${autoSourceBasePath}/service/impl/${className}ServiceImpl.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/service/impl/Mybatis_DtoServiceImpl.ftpl.ejs`),
-                {
-                    api: api,
-                    tableRelation: tableRelation,
-                    projectInfo: projectInfo,
-                    className: className,
-                    idType: idType,
-                    baseDependence: baseDependence,
-                    util: util,
-                    fn: _fn
-                }));
-        }
-
-        if (api.moduleType == 'SQL') {
-            className = api.className;
-            // service
-            await fs.writeFile(`${autoSourceBasePath}/service/${className}Service.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/service/Mybatis_EntityService.ftpl.ejs`),
-                {
-                    api: api,
-                    tableRelations: tableRelations,
-                    projectInfo: projectInfo,
-                    className: className,
-                    baseDependence: baseDependence,
-                    util: util
-                }));
-        }
     }
 }

@@ -38,7 +38,7 @@ export async function main() {
             idType = field.propertyType;
         }
         await fs.writeFile(`${autoSourceBasePath}/web/${className}Controller.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/web/Mybatis_EntityController.ftpl.ejs`),
+            await fs.getFtplEjs(`/${autoEjsBasePath}/web/Logic_EntityController.ftpl.ejs`),
             {
                 api: api,
                 projectInfo: projectInfo,
@@ -49,7 +49,7 @@ export async function main() {
             }));
 
         await fs.writeFile(`${autoSourceApiBasePath}/api/${className}Api.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/Mybatis_FeignClient.ftpl.ejs`),
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/Logic_FeignClient.ftpl.ejs`),
             {
                 api: api,
                 projectInfo: projectInfo,
