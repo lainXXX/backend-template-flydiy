@@ -117,6 +117,7 @@ export async function preHandle(): Promise<void> {
             apiBase.enableLog = false;
             apiBase.recordInput = false;
             apiBase.recordOutput = false;
+            apiBase.sourceCode = logic.sourceCode;
             apiDefinition.base = apiBase;
 
             // 逻辑图形化中的节点数据：actionNodes、sqlNodes
@@ -601,4 +602,5 @@ export class ApiDefinitionBase_6_0 {
     methodDisplayName: string;//接口名称
     apiType: string;//API类型
     status: string;//API完成状态 FINISH UNFINISH
+    sourceCode: string;
 }
