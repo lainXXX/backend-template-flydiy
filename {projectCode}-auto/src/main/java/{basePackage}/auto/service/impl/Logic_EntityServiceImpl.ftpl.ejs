@@ -99,33 +99,37 @@ import java.util.stream.Collectors;
  * @version <%= baseDependence.displayName %>
  */
 @Service
-public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %>PO, <%- idType %>, <%= className %>Mapper> implements <%= className %>Service {
+public class <%= logicServiceType + 'Impl' %>  implements <%= logicServiceType %>{
 
     @Resource
     private <%= className %>Plugin <%= classNameLower %>Plugin;
-    <%_ if(hasWorkFlow) { -%>
+<%_ if(hasWorkFlow) { -%>
 
     @Resource
     private WorkflowFeignClient workflowFeignClient;
 
     private static final String FLOW_STATE_START = "PAUTH";
-    <%_ } -%>
+<%_ } -%>
 
-  <%_ let isDelete = false -%>
-  <%_ api.apiDefinitions.forEach(apiDefinition => { -%>
-    <%_ const base = apiDefinition.base -%>
-    <%_ if (base.status == 'UNFINISH') { return true } -%>
-    <%_ const methodName = util.uncapFirst(base.methodName) -%>
-    <%_ const methodDisplayName = util.uncapFirst(base.methodDisplayName) -%>
-    <%_ const methodNameUpper = util.capFirst(base.methodName) -%>
-    <%_ const pojoClassName = className + methodNameUpper -%>
-    <%_ const apiType = base.apiType -%>
-    <%_ if (apiType == 'DELETE' || apiType == 'BATCH_DELETE' || apiType == 'DELETE_BY_PARAM') { -%>
-    <%_ isDelete = true -%>
-    <%_ } -%>
-    <%_ const maxPageSize = base.maxPageSize -%>
-    <%_ const maxRemoveSize = base.maxRemoveSize -%>
-    <%_ if (apiType == 'CREATE') { -%>
+<%_
+let isDelete = false
+api.apiDefinitions.forEach(apiDefinition => {
+    const base = apiDefinition.base
+    if (base.status == 'UNFINISH') {
+        return true
+    }
+    const methodName = util.uncapFirst(base.methodName)
+    const methodDisplayName = util.uncapFirst(base.methodDisplayName)
+    const methodNameUpper = util.capFirst(base.methodName)
+    const pojoClassName = className + methodNameUpper
+    const apiType = base.apiType
+    if (apiType === 'DELETE' || apiType === 'BATCH_DELETE' || apiType === 'DELETE_BY_PARAM') {
+        isDelete = true
+    }
+    const maxPageSize = base.maxPageSize
+    const maxRemoveSize = base.maxRemoveSize
+    if (apiType === 'CREATE') {
+-%>
     /**
      * CREATE
      */

@@ -401,6 +401,7 @@ export class LogicOutputParam_7_0 extends LogicParamBase<LogicInputParam_7_0> {
 export class LogicVariable_7_0 extends LogicParamBase<LogicVariable_7_0> {
     logicId?: string; // 逻辑Id
     parentId: string;//父Id
+    refParamType?: string; // 引用参数类型：INPUT、OUTPUT
     refObjectType?: string; // 引用对象类型：MODEL、SQL
     refObjectId?: string; // 引用对象Id
     nodeId?: string; // 流程节点id
