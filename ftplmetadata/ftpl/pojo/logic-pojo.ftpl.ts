@@ -1,10 +1,11 @@
-import{fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
 
-export async function main(){
+export async function main() {
     const apis = MD.apis;
     const projectInfo = MD.projectInfo;
     const tables = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
+    const DATA_DOMAIN_OBJECT = 'Object';
 
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
@@ -15,88 +16,113 @@ export async function main(){
     // 代码源文件的基础路径api包
     const autoSourceApiBasePath = `${fs.getAlias("projectCode")}-auto-api/src/main/java/${fs.getAlias("basePackage")}/auto`;
 
-    if(apis != null && apis.length > 0){
-        for (const api of apis) {
-            const apiDefinitions: any[] = api.apiDefinitions;
-            const entityName = util.capFirst(api.className);
-            const moduleType = api.moduleType
+    if (apis === null || apis.length === 0) {
+        return;
+    }
 
-            for (let apiDefinition of apiDefinitions){
-                const base = apiDefinition.base;
+    for (const api of apis) {
+        const apiDefinitions: any[] = api.apiDefinitions;
+        const entityName = util.capFirst(api.className);
+        const moduleType = api.moduleType;
 
-                if (base.status != 'UNFINISH') {
-                    let className = util.capFirst(base.className) + util.capFirst(base.methodName);
+        for (let apiDefinition of apiDefinitions) {
+            const base = apiDefinition.base;
 
-                    // if (moduleType == 'SQL'){
-                    //     className = util.capFirst(base.className) + util.capFirst(base.methodName) + 'Sql';
-                    // }
+            if (base.status != 'UNFINISH') {
+                // 设置出参类型的命名
+                let outParamType = '';
+                const outParam = apiDefinition.outParams.find(m => m.propertyType === DATA_DOMAIN_OBJECT);
+                if (outParam) {
+                    // 出参对象的命名
+                    outParamType = _fn.getOutputObjectRealType(base.apiType, base.className, base.methodName);
 
-                    if(base.apiType == 'CREATE'
-                    || base.apiType == 'UPDATE'
-                    || base.apiType == 'UPDATE_OPTIMIZE'
-                    || base.apiType == 'BATCH_CREATE'
-                    || base.apiType == 'BATCH_UPDATE'
-                    || base.apiType == 'START_WORK_FLOW'
-                    || base.apiType == 'IMPORT'
-                    || base.apiType == 'SAVE_OR_UPDATE'){
-                    // form
-                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/${className}Form.java`,
-                        await ejs.render(
-                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/Mybatis_EntityForm.ftpl.ejs`),
-                            {apiDefinition: apiDefinition, projectInfo: projectInfo,entityName: entityName,moduleType: moduleType, tables: tables, baseDependence: baseDependence, className: className, util: util}));
+                    // vo对象
+                    if (base.apiType == 'FINDONE'
+                        || base.apiType == 'BATCH_FINDONE'
+                        || base.apiType == 'SEARCH'
+                        || base.apiType == 'FINDONE_BY_PARAM'
+                        || base.apiType == 'FINDALL'
+                        || base.apiType == 'EXPORT'
+                        || base.apiType == 'ADVANCE_SEARCH'
+                        || base.apiType == 'ADVANCE_FINDONE_BY_PARAM'
+                        || base.apiType == 'ADVANCE_FINDALL'
+                        || base.apiType == 'ADVANCE_COUNT_SEARCH'
+                        || base.apiType == 'DOWNLOAD_TEMPLATE') {
+                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/${outParamType}.java`,
+                            await ejs.render(
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/Logic_EntityVO.ftpl.ejs`),
+                                {
+                                    apiDefinition: apiDefinition,
+                                    entityName: entityName,
+                                    moduleType: moduleType,
+                                    tables: tables,
+                                    projectInfo: projectInfo,
+                                    baseDependence: baseDependence,
+                                    apiClassName: outParamType,
+                                    util: util,
+                                    fn: _fn
+                                }));
+                    }
+                }
+
+                // 设置入参类型的命名
+                let inParamType = '';
+                const inParam = apiDefinition.inputParams.find(m => m.propertyType === DATA_DOMAIN_OBJECT);
+                if (inParam) {
+                    // 入参对象的命名
+                    inParamType = _fn.getInputObjectRealType(base.apiType, base.className, base.methodName);
+
+                    // form对象
+                    if (base.apiType == 'CREATE'
+                        || base.apiType == 'UPDATE'
+                        || base.apiType == 'UPDATE_OPTIMIZE'
+                        || base.apiType == 'BATCH_CREATE'
+                        || base.apiType == 'BATCH_UPDATE'
+                        || base.apiType == 'START_WORK_FLOW'
+                        || base.apiType == 'IMPORT'
+                        || base.apiType == 'SAVE_OR_UPDATE') {
+                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/${inParamType}.java`,
+                            await ejs.render(
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/Logic_EntityForm.ftpl.ejs`),
+                                {
+                                    apiDefinition: apiDefinition,
+                                    projectInfo: projectInfo,
+                                    entityName: entityName,
+                                    moduleType: moduleType,
+                                    tables: tables,
+                                    baseDependence: baseDependence,
+                                    apiClassName: inParamType,
+                                    util: util,
+                                    fn: _fn
+                                }));
 
                     }
 
-                    if(base.apiType == 'EXPORT'
-                    || base.apiType == 'SEARCH'
-                    || base.apiType == 'COUNT_SEARCH'
-                    || base.apiType == 'FINDONE_BY_PARAM'
-                    || base.apiType == 'DELETE_BY_PARAM'
-                    || base.apiType == 'FINDALL'
-                    || base.apiType == 'DOWNLOAD_TEMPLATE'){
-                    // query
-                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/${className}Query.java`,
-                        await ejs.render(
-                            await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Mybatis_EntityQuery.ftpl.ejs`),
-                            {tables: tables,apiDefinition: apiDefinition, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
-
-                    }
-
-                    if(base.apiType == 'FINDONE'
-                    || base.apiType == 'BATCH_FINDONE'
-                    || base.apiType == 'SEARCH'
-                    || base.apiType == 'FINDONE_BY_PARAM'
-                    || base.apiType == 'FINDALL'
-                    || base.apiType == 'EXPORT'
-                    || base.apiType == 'ADVANCE_SEARCH'
-                    || base.apiType == 'ADVANCE_FINDONE_BY_PARAM'
-                    || base.apiType == 'ADVANCE_FINDALL'
-                    || base.apiType == 'ADVANCE_COUNT_SEARCH'
-                    || base.apiType == 'DOWNLOAD_TEMPLATE'){
-                    // vo
-                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/${className}VO.java`,
-                        await ejs.render(
-                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/Mybatis_EntityVO.ftpl.ejs`),
-                            {apiDefinition: apiDefinition, entityName: entityName,moduleType: moduleType, tables: tables, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util}));
-
-                    }
-
-                    if(base.apiType == 'ADVANCE_SEARCH'
-                    || base.apiType == 'ADVANCE_FINDONE_BY_PARAM'
-                    || base.apiType == 'ADVANCE_FINDALL'
-                    || base.apiType == 'ADVANCE_COUNT_SEARCH'){
-                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${className}Criteria.java`,
-                        await ejs.render(
-                            await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Mybatis_AdvanceQuery.ftpl.ejs`),
-                            {apiDefinition: apiDefinition,moduleType: moduleType, projectInfo: projectInfo, baseDependence: baseDependence, className: className, util: util, fn: _fn}));
+                    // query对象
+                    if (base.apiType == 'EXPORT'
+                        || base.apiType == 'SEARCH'
+                        || base.apiType == 'COUNT_SEARCH'
+                        || base.apiType == 'FINDONE_BY_PARAM'
+                        || base.apiType == 'DELETE_BY_PARAM'
+                        || base.apiType == 'FINDALL'
+                        || base.apiType == 'DOWNLOAD_TEMPLATE') {
+                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/${inParamType}.java`,
+                            await ejs.render(
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Logic_EntityQuery.ftpl.ejs`),
+                                {
+                                    tables: tables,
+                                    apiDefinition: apiDefinition,
+                                    projectInfo: projectInfo,
+                                    baseDependence: baseDependence,
+                                    apiClassName: inParamType,
+                                    util: util,
+                                    fn: _fn
+                                }));
 
                     }
                 }
             }
         }
     }
-
-
-    console.log(`======logic pojo========`)
 }
 

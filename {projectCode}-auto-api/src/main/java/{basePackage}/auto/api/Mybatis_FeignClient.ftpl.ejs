@@ -1,12 +1,18 @@
-<%_
-// 定义页面模版变量
-const basePackage = projectInfo.basePackage;
-const className = apiClassName;
-const classNameLower = util.uncapFirst(className);
-const controllerDisplayName = api.displayName;
-const idType = apiIdType;
--%>
-
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+<%_ const classNameLower = util.uncapFirst(className) -%>
+<%_ let controllerDisplayName = null -%>
+<%_ if (api.moduleType == 'ENTITY') { -%>
+    <%_ controllerTable = fn.getTable(className) -%>
+    <%_ controllerDisplayName = controllerTable.table.tableDisplayName -%>
+<%_ } else if (api.moduleType == 'DTO') { -%>
+    <%_ controllerDTO = fn.getTableRelation(className) -%>
+    <%_ controllerDisplayName = controllerDTO.base.classDisplayName -%>
+<%_ } else if (api.moduleType == 'SQL') { -%>
+    <%_ api.apiDefinitions.forEach(apiDefinition => { -%>
+        <%_ controllerDisplayName = apiDefinition.base.methodDisplayName -%>
+    <%_ }) -%>
+<%_ } -%>
 package <%= basePackage %>.auto.api;
 
 import cn.flydiy.cloud.base.constant.Constant;

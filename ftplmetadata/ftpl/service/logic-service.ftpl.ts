@@ -1,0 +1,58 @@
+import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+
+export async function main() {
+    const apis = MD.apis;
+    const projectInfo = MD.projectInfo;
+    const tableRelations = MD.tableRelations;
+    const tables = MD.tables;
+    const baseDependence = MD.projectInfo.baseDependence;
+
+    // 主键id数据类型
+    let idType = null;
+    // 类名
+    let className = null;
+    // Ejs模版文件基础路径
+    const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
+    // 代码源文件的基础路径
+    const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
+
+    if (apis === null || apis.length === 0) {
+        return;
+    }
+
+    for (const api of apis) {
+        // 获取主键类型
+        idType = '';
+        className = api.className;
+        const logicServiceType = api.className + 'LogicService';
+
+        // service
+        await fs.writeFile(`${autoSourceBasePath}/service/${logicServiceType}.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/Logic_EntityService.ftpl.ejs`),
+            {
+                api: api,
+                tableRelations: tableRelations,
+                projectInfo: projectInfo,
+                apiClassName: className,
+                idType: idType,
+                baseDependence: baseDependence,
+                util: util,
+                fn: _fn
+            }));
+
+        // serviceImpl
+        await fs.writeFile(`${autoSourceBasePath}/service/impl/${logicServiceType}Impl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/impl/Logic_EntityServiceImpl.ftpl.ejs`),
+            {
+                api: api,
+                tableRelations: tableRelations,
+                projectInfo: projectInfo,
+                apiClassName: className,
+                idType: idType,
+                baseDependence: baseDependence,
+                util: util,
+                fn: _fn
+            }));
+
+    }
+}

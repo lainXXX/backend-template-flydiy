@@ -49,6 +49,7 @@ export async function preHandle(): Promise<void> {
     let value: string[] = Array.from(map.keys());
     for (const key of value) {
         const api = new Api_6_0();
+        api.workTenantId = 'default';
         api.className = util.capFirst(key);
         const apiDefinitions: ApiDefinition_6_0[] = [];
 
@@ -67,7 +68,6 @@ export async function preHandle(): Promise<void> {
             }
         }
 
-        // 处理：逻辑基本及出入参数据、逻辑执行服务、逻辑Sql模型
         for (let logic of logicArray) {
             const apiDefinition = new ApiDefinition_6_0();
             apiDefinition.exposeApi = logic.isPublic === "1";
@@ -78,8 +78,9 @@ export async function preHandle(): Promise<void> {
             const inputAllParams = findInputParam.map(m => inParamConvertV7ToV6(m, models, modelColumns));
             // 将扁平的入参列表转换为树状的列表
             inputAllParams.forEach(m => {
-                if(m.parentId === root_parentId){
+                if (m.parentId === root_parentId) {
                     handlerNestParamV6(m, inputAllParams);
+                    console.log(`===inputParams==${m.propertyDisplayName}---array: ${m.array}--type: ${m.propertyType}`);
                     inputParams.push(m);
                 }
             });
@@ -87,12 +88,13 @@ export async function preHandle(): Promise<void> {
 
             // 出参处理
             const outParams: OutParam_6_0[] = [];
-            const findOutputParam = logicOutputParams.filter(m => m.logicId === logic.id && m.dataDomainId !== 'REF');
+            const findOutputParam = logicOutputParams.filter(m => m.logicId === logic.id && m.dataDomainId !== 'REF' && m.name !== 'message' && m.name !== 'statusCode');
             const outAllParams = findOutputParam.map(m => outParamConvertV7ToV6(m, models, modelColumns));
             // 将扁平的出参列表转换为树状的列表
             outAllParams.forEach(m => {
-                if(m.parentId === root_parentId){
+                if (m.parentId === root_parentId) {
                     handlerNestParamV6(m, outAllParams);
+                    console.log(`===outParams==${m.propertyDisplayName}---array: ${m.array}--type: ${m.propertyType}`);
                     outParams.push(m);
                 }
             });
@@ -101,7 +103,7 @@ export async function preHandle(): Promise<void> {
 
             //base
             const apiBase = new ApiDefinitionBase_6_0();
-            apiBase.apiType = logic.apiType;
+            apiBase.apiType = convertApiType(logic.apiType);
             apiBase.className = util.capFirst(logic.className);
             apiBase.httpType = logic.methodType;
             apiBase.url = logic.url;
@@ -142,7 +144,7 @@ export async function preHandle(): Promise<void> {
                     }
                     const func = sysFunctions.find(func => func.id === m.refFunId);
                     if (func) {
-                        actionNode.methodApiType = func.subType;
+                        actionNode.methodApiType = convertApiType(func.subType);
                         actionNode.methodName = func.name;
                         actionNode.methodDisplayName = func.displayName;
                     }
@@ -163,7 +165,7 @@ export async function preHandle(): Promise<void> {
                     sqlNode.logicClassName = logic.className;
                     sqlNode.name = m.name;
                     sqlNode.className = util.capFirst(logic.className) + 'Sql';
-                    sqlNode.apiType = m.apiType;
+                    sqlNode.apiType = convertApiType(m.apiType);
                     sqlNode.sqlType = m.sqlType;
                     sqlNode.sqlStatement = m.sqlStatement;
                     sqlNode.sqlParseStatement = m.sqlParseStatement;
@@ -172,7 +174,7 @@ export async function preHandle(): Promise<void> {
                     const sqlModel = sqlInfos.find(model => model.id === m.refObjId);
                     if (sqlModel) {
                         //入参
-                        const sqlInputParams = sqlParams.filter(m =>m.sqlId === sqlModel.id && m.type === 'INPUT' );
+                        const sqlInputParams = sqlParams.filter(m => m.sqlId === sqlModel.id && m.type === 'INPUT');
                         const inputParams: InputParam_6_0[] = [];
                         for (const logicInputParam of sqlInputParams) {
                             const inputParam = new InputParam_6_0()
@@ -193,7 +195,7 @@ export async function preHandle(): Promise<void> {
                         sqlNode.inputParams = inputParams;
 
                         //出参
-                        const sqlOutputParams = sqlParams.filter(m =>m.sqlId === sqlModel.id && m.type === 'OUTPUT' );
+                        const sqlOutputParams = sqlParams.filter(m => m.sqlId === sqlModel.id && m.type === 'OUTPUT');
                         const outParams: OutParam_6_0[] = [];
                         for (const logicOutputParam of sqlOutputParams) {
                             const outputParam = new OutParam_6_0()
@@ -227,7 +229,7 @@ export async function preHandle(): Promise<void> {
 }
 
 // 将V7版本的入参转换为V6
-function inParamConvertV7ToV6(paramV7: LogicInputParam_7_0, models: Model_7_0[], modelColumns: ModelColumn_7_0[]): InputParam_6_0{
+function inParamConvertV7ToV6(paramV7: LogicInputParam_7_0, models: Model_7_0[], modelColumns: ModelColumn_7_0[]): InputParam_6_0 {
     const result = new InputParam_6_0();
     result.id = paramV7.id;
     result.parentId = paramV7.parentId;
@@ -257,7 +259,7 @@ function inParamConvertV7ToV6(paramV7: LogicInputParam_7_0, models: Model_7_0[],
 }
 
 // 将V7版本的出参转换为V6
-function outParamConvertV7ToV6(paramV7: LogicOutputParam_7_0, models: Model_7_0[], modelColumns: ModelColumn_7_0[]): OutParam_6_0{
+function outParamConvertV7ToV6(paramV7: LogicOutputParam_7_0, models: Model_7_0[], modelColumns: ModelColumn_7_0[]): OutParam_6_0 {
     const result = new OutParam_6_0()
     result.id = paramV7.id;
     result.parentId = paramV7.parentId;
@@ -279,9 +281,9 @@ function outParamConvertV7ToV6(paramV7: LogicOutputParam_7_0, models: Model_7_0[
 }
 
 // 将扁平的出参列表转换为树状的列表
-function handlerNestParamV6<T>(parent: ApiParamBase<T>, allNodes: ApiParamBase<T>[]){
+function handlerNestParamV6<T>(parent: ApiParamBase<T>, allNodes: ApiParamBase<T>[]) {
     const children = allNodes.filter(m => m.parentId === parent.id);
-    if(children){
+    if (children) {
         children.forEach(m => {
             parent.children.push(m);
             handlerNestParamV6(m, allNodes);
@@ -399,6 +401,7 @@ export class LogicOutputParam_7_0 extends LogicParamBase<LogicInputParam_7_0> {
 export class LogicVariable_7_0 extends LogicParamBase<LogicVariable_7_0> {
     logicId?: string; // 逻辑Id
     parentId: string;//父Id
+    refParamType?: string; // 引用参数类型：INPUT、OUTPUT
     refObjectType?: string; // 引用对象类型：MODEL、SQL
     refObjectId?: string; // 引用对象Id
     nodeId?: string; // 流程节点id
@@ -538,7 +541,6 @@ export class ApiDefinition_6_0 {
     actionNodes: LogicActionNode_7_0[];
     sqlNodes: LogicSqlNode_7_0[];
     apiOrders: ApiOrder_6_0[]; // v7.0舍弃
-    sqlDetail: SqlDetail_6_0; // v7.0舍弃
 }
 
 export class SqlDetail_6_0 {
@@ -570,7 +572,7 @@ export class ApiParamBase<T> {
     children: ApiParamBase<T>[] = [];
 }
 
-export class InputParam_6_0 extends ApiParamBase<InputParam_6_0>{
+export class InputParam_6_0 extends ApiParamBase<InputParam_6_0> {
     requestType: string;//请求类型 BODY QUERY
     requestSubType: string;//请求类型 BODY：JSON、FORM； QUERY：QUERY_STRING、PATH
 
@@ -580,7 +582,7 @@ export class InputParam_6_0 extends ApiParamBase<InputParam_6_0>{
     validateRule: string;//验证规则
 }
 
-export class OutParam_6_0  extends ApiParamBase<OutParam_6_0>{
+export class OutParam_6_0 extends ApiParamBase<OutParam_6_0> {
     returnRule: string;//返回规则
 }
 
