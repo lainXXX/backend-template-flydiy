@@ -6,7 +6,7 @@ export async function main(){
     const tableRelations = MD.tableRelations;
     const tables = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
-    debugger
+
     // 主键id数据类型
     let idType = null;
     // 类名
