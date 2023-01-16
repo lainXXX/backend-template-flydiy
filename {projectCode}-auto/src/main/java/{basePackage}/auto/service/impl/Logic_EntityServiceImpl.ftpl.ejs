@@ -10,9 +10,12 @@ const controllerDisplayName = api.displayName;
 const DATA_DOMAIN_OBJECT = 'Object';
 const BREAK_LINE = '\r\n';
 const SPACE_CHAR = '  ';
-const hasWorkflow = api.apiDefinitions.some(m => m.apiType === 'START_WORK_FLOW' );
-const hasSqlModels = api.apiDefinitions.some(m => m.sqlNodes.length > 0);
-const isDelete = api.apiDefinitions.some(m => m.apiType === 'DELETE' || m.apiType === 'BATCH_DELETE' || m.apiType === 'DELETE_BY_PARAM' );
+const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW' );
+const hasSqlModels = api.apiDefinitions.includes(m => m.sqlNodes.length > 0);
+const isDelete = api.apiDefinitions.includes(m => m.apiType === 'DELETE' || m.apiType === 'BATCH_DELETE' || m.apiType === 'DELETE_BY_PARAM' );
+
+const entityServices = [];
+const dtoServices = [];
 -%>
 
 package <%= basePackage %>.auto.service.impl;
@@ -78,7 +81,7 @@ public class <%= logicServiceType + 'Impl' %>  implements <%= logicServiceType %
 <%_ } -%>
 
 <%_
-// 遍历接口定义，生成对应的控制器方法
+// 遍历接口定义，导入调用Service层
 api.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
     if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) {
@@ -86,36 +89,18 @@ api.apiDefinitions.forEach(apiDefinition => {
     }
 
     // 调用的数据表及主从表的Service层
-    const entityServices = [];
-    const dtoServices = [];
     const actionNodes = apiDefinition.actionNodes;
     actionNodes.forEach(action => {
         const upperModelCode = util.capFirst(action.modelCode);
         if (action.modelType === 'ENTITY') {
-            if (!entityServices.some(model =>action.modelCode === model)) {
+            if (!entityServices.includes(upperModelCode + 'Service')) {
                 entityServices.push(`${upperModelCode}Service`);
             }
         } else if (action.modelType === 'DTO') {
-            if (!dtoServices.some(dto =>action.modelCode === dto)) {
+            if (!dtoServices.includes(upperModelCode + 'MasterService')) {
                 dtoServices.push(`${upperModelCode}MasterService`);
             }
         }
-    });
-    // 数据表的服务层
-    entityServices.forEach(service => {
-    -%>
-    @Resource
-    private <%- service %> <%- util.uncapFirst(service) %>;
-
-    <%_
-    });
-    // 主从表的服务层
-    dtoServices.forEach(service => {
-    -%>
-    @Resource
-    private <%- service %> <%- util.uncapFirst(service) %>;
-
-    <%_
     });
 
     // Sql的服务层
@@ -127,6 +112,33 @@ api.apiDefinitions.forEach(apiDefinition => {
     private <%- upperSqlCode %> <%- util.uncapFirst(upperSqlCode) %>;
 
     <%_
+    }
+});
+
+// 数据表的服务层
+entityServices.forEach(service => {
+-%>
+    @Resource
+    private <%- service %> <%- util.uncapFirst(service) %>;
+
+<%_
+});
+// 主从表的服务层
+dtoServices.forEach(service => {
+-%>
+    @Resource
+    private <%- service %> <%- util.uncapFirst(service) %>;
+
+<%_
+});
+%>
+
+<%_
+// 遍历接口定义，生成对应的Service方法
+api.apiDefinitions.forEach(apiDefinition => {
+    const base = apiDefinition.base
+    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) {
+        return true
     }
 
     const methodDisplayName = util.capFirst(base.methodDisplayName)
