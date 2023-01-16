@@ -11,6 +11,7 @@ const DATA_DOMAIN_OBJECT = 'Object';
 const BREAK_LINE = '\r\n';
 const SPACE_CHAR = '  ';
 const hasWorkflow = api.apiDefinitions.some(m => m.apiType === 'START_WORK_FLOW' );
+const hasSqlModels = api.apiDefinitions.some(m => m.sqlNodes.length > 0);
 const isDelete = api.apiDefinitions.some(m => m.apiType === 'DELETE' || m.apiType === 'BATCH_DELETE' || m.apiType === 'DELETE_BY_PARAM' );
 -%>
 
@@ -37,7 +38,9 @@ import <%= basePackage %>.auto.convert.*;
 import <%= basePackage %>.auto.dao.*;
 import <%= basePackage %>.auto.plugin.*;
 import <%= basePackage %>.auto.service.*;
-
+<%_ if(hasSqlModels) { -%>
+import <%= basePackage %>.auto.pojo.domain.*;
+<%_ } -%>
 <%_ if(hasWorkflow) { -%>
 import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;
 import cn.flydiy.cloud.plugin.flowcenter.feign.WorkflowFeignClient;
@@ -76,14 +79,56 @@ public class <%= logicServiceType + 'Impl' %>  implements <%= logicServiceType %
     private static final String FLOW_STATE_START = "PAUTH";
 <%_ } -%>
 
-
-<%# 遍历接口定义，生成对应的控制器方法 %>
 <%_
-let flag = false
+// 遍历接口定义，生成对应的控制器方法
 api.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
     if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) {
         return true
+    }
+
+    // 调用的数据表及主从表的Service层
+    const entityServices = [];
+    const dtoServices = [];
+    const actionNodes = apiDefinition.actionNodes;
+    actionNodes.forEach(action => {
+        const upperModelCode = util.capFirst(action.modelCode);
+        if (action.modelType === 'ENTITY') {
+            if (!entityServices.some(model =>action.modelCode === model)) {
+                entityServices.push(`${upperModelCode}Service`);
+            }
+        } else if (action.modelType === 'DTO') {
+            if (!dtoServices.some(dto =>action.modelCode === dto)) {
+                dtoServices.push(`${upperModelCode}MasterService`);
+            }
+        }
+    });
+    // 数据表的服务层
+    entityServices.forEach(service => {
+    -%>
+    @Resource
+    private <%- service %> <%- util.uncapFirst(service) %>;
+
+    <%_
+    });
+    // 主从表的服务层
+    dtoServices.forEach(service => {
+    -%>
+    @Resource
+    private <%- service %> <%- util.uncapFirst(service) %>;
+
+    <%_
+    });
+
+    // Sql的服务层
+    const sqlNodes = apiDefinition.sqlNodes;
+    if (sqlNodes.length > 0) {
+        const upperSqlCode = util.capFirst(base.className) + 'SqlMapper';
+    -%>
+    @Resource
+    private <%- upperSqlCode %> <%- util.uncapFirst(upperSqlCode) %>;
+
+    <%_
     }
 
     const methodDisplayName = util.capFirst(base.methodDisplayName)
@@ -169,13 +214,13 @@ api.apiDefinitions.forEach(apiDefinition => {
         <%_ if (api.logicEnable) {
             let capFirstMethodName = util.capFirst(methodName)
         -%>
-        List<<%= className %>PO> records = mapper.logic<%= capFirstMethodName %>(query);
+        List<<%= className + 'PO' %>> records = mapper.logic<%= capFirstMethodName %>(query);
         <%_ } else { -%>
-        List<<%= className %>PO> records = mapper.<%= methodName %>(query);
+        List<<%= className + 'PO' %>> records = mapper.<%= methodName %>(query);
         <%_ } -%>
         if (records == null || records.size() == 0) {
         // 返回空集合
-        List<<%= pojoClassName %>VO> results = new ArrayList<>();
+        List<<%= pojoClassName + 'VO' %>> results = new ArrayList<>();
 
         // 执行预留后置事件（全部）
         <%= classNameLower %>Plugin.afterOnQuery<%= pojoClassName %>VOList(results, "<%= methodName %>", context);
@@ -206,7 +251,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         <%= classNameLower %>Plugin.beforeOnCreate<%= pojoClassName %>FormList(forms, "<%= methodName %>", context);
 
         // 表单转换PO
-        List<<%= className %>PO> records = forms.stream().map(<%= className %>Convert::toPo).collect(Collectors.toList());
+        List<<%= className + 'PO' %>> records = forms.stream().map(<%= className %>Convert::toPo).collect(Collectors.toList());
 
         // 执行预留前置事件（全部）
         <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
