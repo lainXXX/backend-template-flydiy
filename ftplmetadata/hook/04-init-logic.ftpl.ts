@@ -219,6 +219,7 @@ export async function preHandle(): Promise<void> {
                 apiDefinition.sqlNodes = sqlNodes;
                 console.log(`-----sqlNodes: ${sqlNodes.map(m => m.apiType + "--" + m.className + "--" + m.name + "--" + m.inputParams?.length + "--" + m.outParams?.length).join(', ')}`);
             }
+            removePackaging(apiDefinition);
 
             apiDefinitions.push(apiDefinition);
         }
@@ -227,6 +228,31 @@ export async function preHandle(): Promise<void> {
     }
 
     MD.setValue('apis', apis);
+}
+
+//api出入参元数据去除包装类
+function removePackaging(apiDefinition: ApiDefinition_6_0): void {
+    if (apiDefinition.base.apiType == 'SEARCH'){
+        //处理出参
+        var children1 = apiDefinition.outParams[0].children;
+        const inputParams = children1.filter(m => m.propertyName == 'rows' && m.propertyType == 'Object');
+        const outputParamResults = inputParams[0].children;
+        apiDefinition.outParams = outputParamResults;
+
+        //处理入参
+        var outParam60s = apiDefinition.inputParams.filter(m => m.propertyType == 'Object');
+        apiDefinition.inputParams = outParam60s[0].children
+    }else {
+        //处理出参
+        var outParam = apiDefinition.outParams[0];
+        if (outParam.children.length>0 && outParam.propertyType == 'Object'){
+            apiDefinition.outParams = outParam.children
+        }
+        //处理入参
+        var children = apiDefinition.inputParams[0].children;
+        apiDefinition.inputParams = children;
+    }
+
 }
 
 // 将V7版本的入参转换为V6
@@ -570,7 +596,7 @@ export class ApiParamBase<T> {
     propertyDisplayName: string;//入参显示名
     relatedPropertyName: string;//DTO主表PO属性名
     array: boolean;//是否数组true false
-    children: ApiParamBase<T>[] = [];
+    children: T[] = [];
 }
 
 export class InputParam_6_0 extends ApiParamBase<InputParam_6_0> {
