@@ -1,4 +1,5 @@
 import { fs, path, MD, env, ejs, _alias, _fn, util } from '@flydiy/sandbox';
+import {ApiDefinition_6_0} from "./04-init-logic.ftpl";
 
 export async function preHandle(): Promise<void> {
   const projectType: string = MD.projectInfo.projectType;
@@ -266,6 +267,37 @@ export async function preHandle(): Promise<void> {
           return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicVO';
         }
         return logicClassName + logicCode + 'LogicVO';
+    }
+  });
+
+  // 获取去除包装类的出参参数列表
+  fs.addFn('getUnPackageOutputParams', function (apiDefinition: ApiDefinition_6_0) {
+    if (apiDefinition && apiDefinition.base.apiType === 'SEARCH') {
+      //处理出参
+      const children1 = apiDefinition.outParams[0].children;
+      const inputParams = children1.filter(m => m.propertyName === 'rows' && m.propertyType === 'Object');
+      return inputParams[0].children;
+    } else if (apiDefinition) {
+      //处理出参
+      const outParam = apiDefinition.outParams[0];
+      if (outParam.children.length>0 && outParam.propertyType === 'Object'){
+        return outParam.children
+      }
+    }
+    return apiDefinition ? apiDefinition.outParams : [];
+  });
+
+  // 获取去除包装类的入参参数列表
+  fs.addFn('getUnPackageInputParams', function (apiDefinition: ApiDefinition_6_0) {
+    if (apiDefinition && apiDefinition.base.apiType === 'SEARCH'){
+      //处理入参
+      const inputParams = apiDefinition.inputParams.filter(m => m.propertyType === 'Object');
+      return inputParams[0].children
+    } else if (apiDefinition) {
+      //处理入参
+      return apiDefinition.inputParams[0].children;
+    } else {
+      return [];
     }
   });
 }

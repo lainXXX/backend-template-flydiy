@@ -162,13 +162,13 @@ api.apiDefinitions.forEach(apiDefinition => {
                    const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
                    inParamTypeList.push(`@RequestBody List<${inObjType}> ${lowerPropertyName}`);
                    inObject = lowerPropertyName;
+               } else if(outParam.array){
+                   inParamTypeList.push(`@RequestBody List<${m.propertyType}> ${lowerPropertyName}`);
                } else if(m.propertyType === DATA_DOMAIN_OBJECT){
                    // 入参对象的命名
                    const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
                    inParamTypeList.push(`@RequestBody ${inObjType} ${lowerPropertyName}`);
                    inObject = lowerPropertyName;
-               } else if(outParam.array){
-                   inParamTypeList.push(`@RequestParam List<${m.propertyType}> ${lowerPropertyName}`);
                } else {
                    inParamTypeList.push(`@RequestParam ${m.propertyType} ${lowerPropertyName}`);
                }
