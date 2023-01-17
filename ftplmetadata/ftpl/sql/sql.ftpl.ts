@@ -69,17 +69,6 @@ async function renderPlugin(obj: any, className: string) {
             }));
 }
 
-// async function renderConvert(obj :any){
-//     fs.writeFile(projectCode+'-auto/src/main/java/'+basePackageReplace+'/auto/convert/' + util.capFirst(BASE.interfaceName) + 'Convert.java',
-//     await ejs.render(
-//         fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/convert/SqlModelConvert.ftpl.ejs'), {data: obj, BASE: BASE, baseDependence: baseDependence, util: util}));
-// }
-
-// async function renderServiceImpl(obj :any){
-//     fs.writeFile(projectCode+'-auto/src/main/java/'+basePackageReplace+'/auto/service/impl/' + util.capFirst(BASE.interfaceName) + 'ServiceImpl.java',
-//     await ejs.render(
-//         fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/service/impl/Sql_EntityServiceImpl.ftpl.ejs'), {data: obj, BASE: BASE, baseDependence: baseDependence, util: util}));
-// }
 
 async function renderMapper(obj: any) {
     fs.writeFile(projectCode + '-auto/src/main/java/' + basePackageReplace + '/auto/dao/' + util.capFirst(obj.className) + 'SqlMapper.java',
@@ -89,28 +78,8 @@ async function renderMapper(obj: any) {
 }
 
 async function renderMapperXml(obj: any) {
-    let enumArr = [];
+
     let sqlReplaceArr = [];
-
-    // for (const sql of obj) {
-    //     let sqlReplace = sql.sqlInfo.sqlParseStatement;
-    //     for (let idx = 0; idx < sql.sqlInputParams.length; idx++) {
-    //         let sqlParam = sql.sqlInputParams[idx];
-    //         if (sqlParam.codeFieldType == 'ENUM') {
-    //             enumArr.push('query\.' + sqlParam.code);
-    //         }
-    //     }
-    //     if (enumArr != null && enumArr.length > 0) {
-    //         for (let idx = 0; idx < enumArr.length; idx++) {
-    //             let enumVar = enumArr[idx];
-    //             const reg = new RegExp(enumVar, 'g');
-    //             sqlReplace = sqlReplace.replace(reg, enumVar + 'HiddenStr');
-    //
-    //         }
-    //     }
-    //     sqlReplaceArr.push(sqlReplace);
-    // }
-
 
     fs.writeFile(projectCode + '-auto/src/main/resources/mapper/auto/' + util.capFirst(obj.className) + 'SqlMapper.xml', await ejs.render(
         fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/mapper/Sql_EntityMapperXml.ftpl.ejs'),
