@@ -81,7 +81,6 @@ export async function preHandle(): Promise<void> {
             inputAllParams.forEach(m => {
                 if (m.parentId === root_parentId) {
                     handlerNestParamV6(m, inputAllParams);
-                    console.log(`===inputParams==${m.propertyDisplayName}---array: ${m.array}--type: ${m.propertyType}`);
                     inputParams.push(m);
                 }
             });
@@ -95,7 +94,6 @@ export async function preHandle(): Promise<void> {
             outAllParams.forEach(m => {
                 if (m.parentId === root_parentId) {
                     handlerNestParamV6(m, outAllParams);
-                    console.log(`===outParams==${m.propertyDisplayName}---array: ${m.array}--type: ${m.propertyType}`);
                     outParams.push(m);
                 }
             });
