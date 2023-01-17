@@ -20,6 +20,8 @@ export async function main() {
         return;
     }
 
+    debugger
+
     for (const api of apis) {
         // 获取主键类型
         idType = '';
