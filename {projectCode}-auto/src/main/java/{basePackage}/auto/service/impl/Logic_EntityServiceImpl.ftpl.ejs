@@ -72,8 +72,10 @@ import java.util.stream.Collectors;
 @Service
 public class <%= logicServiceType + 'Impl' %>  implements <%= logicServiceType %>{
 
-<%_ if(hasWorkflow) { -%>
+    @Resource
+    private <%= className %>Plugin <%= classNameLower %>Plugin;
 
+<%_ if(hasWorkflow) { -%>
     @Resource
     private WorkflowFeignClient workflowFeignClient;
 
@@ -166,12 +168,12 @@ api.apiDefinitions.forEach(apiDefinition => {
             // 出参对象的命名
             const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `List<${outObjType}>`;
+        } else if (outParam && outParam.array){
+            outParamType = `List<${outParam.propertyType}>`;
         } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT){
             // 出参对象的命名
             const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `${outObjType}`;
-        } else if (outParam && outParam.array){
-            outParamType = `List<${outParam.propertyType}>`;
         } else if (outParam){
             outParamType = `${outParam.propertyType}`;
         }
@@ -179,25 +181,27 @@ api.apiDefinitions.forEach(apiDefinition => {
         var inObject = '';
         const inParamTypeList = [];
         const inCallParamList = [];
-        inParams.forEach(m => {
-            const lowerPropertyName = util.uncapFirst(m.propertyName);
-            if(outParam.array && m.propertyType === DATA_DOMAIN_OBJECT){
-                // 入参对象的命名
-                const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
-                inParamTypeList.push(`List<${inObjType}> ${lowerPropertyName}`);
-                inObject = lowerPropertyName;
-            } else if(m.propertyType === DATA_DOMAIN_OBJECT){
-                // 入参对象的命名
-                const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
-                inParamTypeList.push(`${inObjType} ${lowerPropertyName}`);
-                inObject = lowerPropertyName;
-            } else if(outParam.array){
-                inParamTypeList.push(`List<${m.propertyType}> ${lowerPropertyName}`);
-            } else {
-                inParamTypeList.push(`${m.propertyType} ${lowerPropertyName}`);
-            }
-            inCallParamList.push(`    * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
-        })
+        if (inParams && inParams.length > 0) {
+            inParams.forEach(m => {
+                const lowerPropertyName = util.uncapFirst(m.propertyName);
+                if(m.array && m.propertyType === DATA_DOMAIN_OBJECT){
+                    // 入参对象的命名
+                    const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                    inParamTypeList.push(`List<${inObjType}> ${lowerPropertyName}`);
+                    inObject = lowerPropertyName;
+                } else if(m.array){
+                    inParamTypeList.push(`List<${m.propertyType}> ${lowerPropertyName}`);
+                } else if(m.propertyType === DATA_DOMAIN_OBJECT){
+                    // 入参对象的命名
+                    const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                    inParamTypeList.push(`${inObjType} ${lowerPropertyName}`);
+                    inObject = lowerPropertyName;
+                } else {
+                    inParamTypeList.push(`${m.propertyType} ${lowerPropertyName}`);
+                }
+                inCallParamList.push(`    * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
+            });
+        }
         inParamType = inParamTypeList.join(', ');
         inCallParams = inCallParamList.join(BREAK_LINE);
     }

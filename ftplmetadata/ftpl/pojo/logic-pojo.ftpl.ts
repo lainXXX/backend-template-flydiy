@@ -27,7 +27,6 @@ export async function main() {
         const moduleType = api.moduleType;
 
         for (let apiDefinition of apiDefinitions) {
-            removePackaging(apiDefinition);
             const base = apiDefinition.base;
 
             if (base.status != 'UNFINISH') {
@@ -97,7 +96,6 @@ export async function main() {
                                     util: util,
                                     fn: _fn
                                 }));
-
                     }
 
                     // query对象
@@ -125,31 +123,6 @@ export async function main() {
                 }
             }
         }
-    }
-
-    //api出入参元数据去除包装类
-    function removePackaging(apiDefinition: ApiDefinition_6_0): void {
-        if (apiDefinition.base.apiType == 'SEARCH'){
-            //处理出参
-            var children1 = apiDefinition.outParams[0].children;
-            const inputParams = children1.filter(m => m.propertyName == 'rows' && m.propertyType == 'Object');
-            const outputParamResults = inputParams[0].children;
-            apiDefinition.outParams = outputParamResults;
-
-            //处理入参
-            var outParam60s = apiDefinition.inputParams.filter(m => m.propertyType == 'Object');
-            apiDefinition.inputParams = outParam60s[0].children
-        }else {
-            //处理出参
-            var outParam = apiDefinition.outParams[0];
-            if (outParam.children.length>0 && outParam.propertyType == 'Object'){
-                apiDefinition.outParams = outParam.children
-            }
-            //处理入参
-            var children = apiDefinition.inputParams[0].children;
-            apiDefinition.inputParams = children;
-        }
-
     }
 }
 

@@ -72,6 +72,7 @@ export async function preHandle(): Promise<void> {
             const apiDefinition = new ApiDefinition_6_0();
             apiDefinition.exposeApi = logic.isPublic === "1";
 
+            debugger;
             // 入参处理
             const inputParams: InputParam_6_0[] = [];
             const findInputParam = logicInputParams.filter(m => m.logicId === logic.id && m.dataDomainId !== 'REF');
@@ -80,7 +81,6 @@ export async function preHandle(): Promise<void> {
             inputAllParams.forEach(m => {
                 if (m.parentId === root_parentId) {
                     handlerNestParamV6(m, inputAllParams);
-                    console.log(`===inputParams==${m.propertyDisplayName}---array: ${m.array}--type: ${m.propertyType}`);
                     inputParams.push(m);
                 }
             });
@@ -94,7 +94,6 @@ export async function preHandle(): Promise<void> {
             outAllParams.forEach(m => {
                 if (m.parentId === root_parentId) {
                     handlerNestParamV6(m, outAllParams);
-                    console.log(`===outParams==${m.propertyDisplayName}---array: ${m.array}--type: ${m.propertyType}`);
                     outParams.push(m);
                 }
             });
@@ -220,7 +219,6 @@ export async function preHandle(): Promise<void> {
                 console.log(`-----sqlNodes: ${sqlNodes.map(m => m.apiType + "--" + m.className + "--" + m.name + "--" + m.inputParams?.length + "--" + m.outParams?.length).join(', ')}`);
             }
 
-
             apiDefinitions.push(apiDefinition);
         }
         api.apiDefinitions = apiDefinitions;
@@ -283,7 +281,7 @@ function outParamConvertV7ToV6(paramV7: LogicOutputParam_7_0, models: Model_7_0[
 }
 
 // 将扁平的出参列表转换为树状的列表
-function handlerNestParamV6<T>(parent: ApiParamBase<T>, allNodes: ApiParamBase<T>[]) {
+function handlerNestParamV6<T extends ApiParamBase<T>>(parent: T, allNodes: T[]) {
     const children = allNodes.filter(m => m.parentId === parent.id);
     if (children) {
         children.forEach(m => {
