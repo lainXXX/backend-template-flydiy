@@ -282,7 +282,7 @@ function outParamConvertV7ToV6(paramV7: LogicOutputParam_7_0, models: Model_7_0[
 }
 
 // 将扁平的出参列表转换为树状的列表
-function handlerNestParamV6<T extends ApiParamBase<T>>(parent: T, allNodes: T[]) {
+function handlerNestParamV6<T>(parent: ApiParamBase<T>, allNodes: ApiParamBase<T>[]) {
     const children = allNodes.filter(m => m.parentId === parent.id);
     if (children) {
         children.forEach(m => {
