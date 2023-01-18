@@ -137,14 +137,14 @@ api.apiDefinitions.forEach(apiDefinition => {
            const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
            outParamType = `ResponseInfo<List<${outObjType}>>`;
            returnType = `ResponseInfo.<List<${outObjType}>>`;
+       } else if (outParam && outParam.array){
+           outParamType = `ResponseInfo<List<${outParam.propertyType}>>`;
+           returnType = `ResponseInfo.<List<${outParam.propertyType}>>`;
        } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT){
            // 出参对象的命名
            const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
            outParamType = `ResponseInfo<${outObjType}>`;
            returnType = `ResponseInfo.<${outObjType}>`;
-       } else if (outParam && outParam.array){
-           outParamType = `ResponseInfo<List<${outParam.propertyType}>>`;
-           returnType = `ResponseInfo.<List<${outParam.propertyType}>>`;
        } else if (outParam){
            outParamType = `ResponseInfo<${outParam.propertyType}>`;
            returnType = `ResponseInfo.<${outParam.propertyType}>`;
@@ -153,25 +153,28 @@ api.apiDefinitions.forEach(apiDefinition => {
        var inObject = '';
        const inParamTypeList = [];
        const inCallParamList = [];
-       inParams.forEach(m => {
-           const lowerPropertyName = util.uncapFirst(m.propertyName);
-           if(outParam.array && m.propertyType === DATA_DOMAIN_OBJECT){
-               // 入参对象的命名
-               const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
-               inParamTypeList.push(`@RequestBody List<${inObjType}> ${lowerPropertyName}`);
-               inObject = lowerPropertyName;
-           } else if(m.propertyType === DATA_DOMAIN_OBJECT){
-               // 入参对象的命名
-               const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
-               inParamTypeList.push(`@RequestBody ${inObjType} ${lowerPropertyName}`);
-               inObject = lowerPropertyName;
-           } else if(outParam.array){
-               inParamTypeList.push(`@RequestParam List<${m.propertyType}> ${lowerPropertyName}`);
-           } else {
-               inParamTypeList.push(`@RequestParam ${m.propertyType} ${lowerPropertyName}`);
-           }
-           inCallParamList.push(`${lowerPropertyName}`);
-       })
+
+       if (inParams && inParams.length > 0) {
+           inParams.forEach(m => {
+               const lowerPropertyName = util.uncapFirst(m.propertyName);
+               if(m.array && m.propertyType === DATA_DOMAIN_OBJECT){
+                   // 入参对象的命名
+                   const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                   inParamTypeList.push(`@RequestBody List<${inObjType}> ${lowerPropertyName}`);
+                   inObject = lowerPropertyName;
+               } else if(m.array){
+                   inParamTypeList.push(`@RequestBody List<${m.propertyType}> ${lowerPropertyName}`);
+               } else if(m.propertyType === DATA_DOMAIN_OBJECT){
+                   // 入参对象的命名
+                   const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                   inParamTypeList.push(`@RequestBody ${inObjType} ${lowerPropertyName}`);
+                   inObject = lowerPropertyName;
+               } else {
+                   inParamTypeList.push(`@RequestParam ${m.propertyType} ${lowerPropertyName}`);
+               }
+               inCallParamList.push(`${lowerPropertyName}`);
+           });
+       }
        inParamType = inParamTypeList.join(', ');
        inCallParams = inCallParamList.join(', ');
     }
@@ -203,8 +206,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     }
 
 <%_ } else if (apiType === 'IMPORT') { -%>
-
-    public <%= outParamType %> <%= methodName %>(MultipartFile file){
+    public <%-  outParamType %> <%= methodName %>(MultipartFile file){
 
         //导入
         List<<%= pojoClassName + 'Form' %>> results = excelTemplate.importExcel(file,0,1,<%= pojoClassName %>Form.class);
