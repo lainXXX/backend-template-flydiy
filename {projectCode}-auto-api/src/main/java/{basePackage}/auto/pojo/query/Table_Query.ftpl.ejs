@@ -1,0 +1,112 @@
+<%_
+const basePackage = projectInfo.basePackage
+const masterClassName = tableRelation.base.masterClassName
+const masterTableInfo = fn.getTable(masterClassName)
+-%>
+package <%- basePackage %>.auto.pojo.query;
+
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import cn.flydiy.cloud.base.data.pojo.query.QUERY;
+import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
+import javax.validation.Valid;
+import javax.validation.constraints.*;
+import java.io.Serializable;
+import java.util.*;
+import java.math.BigDecimal;
+
+
+/**
+ * Form对象
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+@ApiModel
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
+public class <%- util.capFirst(className) %>Query extends QUERY implements Serializable {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+    <%_ masterTableInfo.fields.forEach(field => { -%>
+    @ApiModelProperty("<%- field.columnDisplayName %>")
+    private <%- field.propertyType %> <%- field.propertyName %>;
+
+    <%_ }) -%>
+    <%_ tableRelation.children.forEach(children => { -%>
+    <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
+    @ApiModelProperty("<%- slaveTableInfo.table.tableDisplayName %>")
+    @Valid
+    private <%= className %><%- children.slaveClassName %>Query <%- util.uncapFirst(children.slaveClassName) %>;
+
+    <%_ }) -%>
+    /** setter/getter */
+    <%_ masterTableInfo.fields.forEach(field => { -%>
+    public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
+        return this.<%- field.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
+        this.<%- field.propertyName %> = <%- field.propertyName %>;
+    }
+
+    <%_ }) -%>
+    <%_ tableRelation.children.forEach(children => { -%>
+    public <%= className %><%- children.slaveClassName %>Query get<%- util.capFirst(children.slaveClassName) %>() {
+        return this.<%- util.uncapFirst(children.slaveClassName) %>;
+    }
+
+    public void set<%- util.capFirst(children.slaveClassName) %>(<%= className %><%- children.slaveClassName %>Query <%- util.uncapFirst(children.slaveClassName) %>) {
+        this.<%- util.uncapFirst(children.slaveClassName) %> = <%- util.uncapFirst(children.slaveClassName) %>;
+    }
+
+    <%_ }) -%>
+    /** toString() */
+    @Override
+    public String toString() {
+        return "<%- util.capFirst(className) %>Query ["
+        <%_ masterTableInfo.fields.forEach(field => { -%>
+        + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
+        <%_ }) -%>
+        <%_ tableRelation.children.forEach(children => { -%>
+        + ", <%- children.slaveClassName %> = " + this.<%- util.uncapFirst(children.slaveClassName) %>
+        <%_ }) -%>
+        + "]";
+    }
+
+    <%_ tableRelation.children.forEach(children => { -%>
+    public static class <%= className %><%- util.capFirst(children.slaveClassName) %>Query extends QUERY {
+
+        <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
+        <%_ slaveTableInfo.fields.forEach(field => { -%>
+        @ApiModelProperty("<%- field.columnDisplayName %>")
+        private <%- field.propertyType %> <%- field.propertyName %>;
+
+        <%_ }) -%>
+        /** setter/getter */
+        <%_ slaveTableInfo.fields.forEach(field => { -%>
+        public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
+            return this.<%- field.propertyName %>;
+        }
+
+        public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
+            this.<%- field.propertyName %> = <%- field.propertyName %>;
+        }
+
+        <%_ }) -%>
+        /** toString() */
+        @Override
+        public String toString() {
+            return "<%= className %><%- util.capFirst(children.slaveClassName) %>Query ["
+            <%_ slaveTableInfo.fields.forEach(field => { -%>
+            + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
+            <%_ }) -%>
+            + "]";
+        }
+    }
+
+    <%_ }) -%>
+ }

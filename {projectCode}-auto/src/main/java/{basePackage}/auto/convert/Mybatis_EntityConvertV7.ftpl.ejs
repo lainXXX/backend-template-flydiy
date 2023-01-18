@@ -1,0 +1,191 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+<%_ const classNameLower = util.uncapFirst(className) -%>
+package <%= basePackage %>.auto.convert;
+
+<%_ apiDefinitions.forEach(element => { -%>
+    <%_ if (element.base.status == 'UNFINISH') { return true } -%>
+    <%_ const pojoClassName = className + util.capFirst(element.base.methodName) -%>
+    <%_ const apiType = element.base.apiType -%>
+    <%_ if(apiType == 'CREATE'
+    || apiType == 'UPDATE'
+    || apiType == 'BATCH_CREATE'
+    || apiType == 'BATCH_UPDATE'
+    || apiType == 'START_WORK_FLOW'
+    || apiType == 'IMPORT'
+    || apiType == 'SAVE_OR_UPDATE'){ -%>
+import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
+    <%_ } -%>
+    <%_ if(apiType == 'EXPORT'
+    || apiType == 'FINDONE'
+    || apiType == 'BATCH_FINDONE'
+    || apiType == 'SEARCH'
+    || apiType == 'FINDONE_BY_PARAM'
+    || apiType == 'FINDALL'
+    || apiType == 'ADVANCE_SEARCH'
+    || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+    || apiType == 'ADVANCE_FINDALL'
+    || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
+import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
+    <%_ } -%>
+<%_ }) -%>
+import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
+
+/**
+ * 数据表POJO模型转换器
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+public class <%= className %>Convert {
+<%_ apiDefinitions.forEach(element => { -%>
+    <%_ if(element.base.status == 'UNFINISH') { return true } -%>
+    <%_ const methodName = util.uncapFirst(element.base.methodName) -%>
+    <%_ const methodNameUpper = util.capFirst(element.base.methodName) -%>
+    <%_ const pojoClassName = className + methodNameUpper -%>
+    <%_ const apiType = element.base.apiType -%>
+
+    <%_ if(apiType == 'CREATE' || apiType == 'BATCH_CREATE'){ -%>
+    /**
+     * Form转PO对象
+     * @param source
+     * @return
+     */
+    public static <%= className %>PO toPo(<%= pojoClassName %>Form source){
+        <%= className %>PO target = new <%= className %>PO();
+        if(source == null){
+            return target;
+        }
+        <%_ element.inputParams.forEach(item => { -%>
+            <%_ if (item.relatedPropertyName != null && item.relatedPropertyName != '' && item.type != 'Object'){ -%>
+        target.set<%= util.capFirst(item.relatedPropertyName) %>(source.get<%= util.capFirst(item.propertyName) %>());
+            <%_ } -%>
+        <%_ }) -%>
+        return target;
+    }
+    <%_ } -%>
+    <%_ if(apiType == 'IMPORT'){ -%>
+    /**
+    * Form转PO对象
+    * @param source
+    * @return
+    */
+    public static <%= className %>PO toPo(<%= pojoClassName %>Form source){
+        <%= className %>PO target = new <%= className %>PO();
+        if(source == null){
+        return target;
+        }
+        <%_ tables.forEach(entityMetadata => { -%>
+            <%_ if (entityMetadata.table.className == util.capFirst(className)){ -%>
+                <%_ entityMetadata.fields.forEach(field => { -%>
+                <%_ let primaryKey = fn.getPrimaryKey(className) -%>
+                <%_ console.log(primaryKey) -%>
+                <%_ console.log(".................................................................................................") -%>
+                <%_ if (primaryKey.propertyName == field.propertyName) { -%>
+        target.set<%= util.capFirst(field.propertyName) %>(null);
+                <%_ } else { -%>
+        target.set<%= util.capFirst(field.propertyName) %>(source.get<%= util.capFirst(field.propertyName) %>());
+                <%_ } -%>
+                <%_ }) -%>
+            <%_ } -%>
+        <%_ }) -%>
+        return target;
+    }
+    <%_ } -%>
+    <%_ if(apiType == 'UPDATE' || apiType == 'BATCH_UPDATE' || apiType == 'SAVE_OR_UPDATE'){ -%>
+    /**
+     * Form转PO对象
+     * @param source
+     * @return
+     */
+    public static <%= className %>PO toPo(<%= pojoClassName %>Form source){
+        <%= className %>PO target = new <%= className %>PO();
+        if(source == null){
+            return target;
+        }
+        <%_ element.inputParams.forEach(item => { -%>
+            <%_ if (item.relatedPropertyName != null && item.relatedPropertyName != '' && item.type != 'Object'){ -%>
+                <%_ if (item.propertyType == 'String' && item.updateRule == 'nonEmpty'){ -%>
+        if(source.get<%= util.capFirst(item.propertyName) %>() != ""){
+            target.set<%= util.capFirst(item.relatedPropertyName) %>(source.get<%= util.capFirst(item.propertyName) %>());
+        }
+                <%_ } else { -%>
+        target.set<%= util.capFirst(item.relatedPropertyName) %>(source.get<%= util.capFirst(item.propertyName) %>());
+                <%_ } -%>
+            <%_ } -%>
+            <%_ if (item.propertyName == 'id' && item.relatedPropertyName == ''){ -%>
+        target.setId(source.getId());
+            <%_ } -%>
+        <%_ }) -%>
+        return target;
+    }
+    <%_ } -%>
+    <%_ if(apiType == 'FINDONE'
+    || apiType == 'BATCH_FINDONE'
+    || apiType == 'SEARCH'
+    || apiType == 'FINDONE_BY_PARAM'
+    || apiType == 'FINDALL'
+    || apiType == 'ADVANCE_SEARCH'
+    || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+    || apiType == 'ADVANCE_FINDALL'
+    || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
+    /**
+     * PO转VO对象
+     * @param source
+     * @return
+     */
+    public static <%= pojoClassName %>VO to<%= methodNameUpper %>Vo(<%= className %>PO source){
+        <%= pojoClassName %>VO target = new <%= pojoClassName %>VO();
+        if(source == null){
+            return target;
+        }
+        <%_ element.outParams.forEach(item => { -%>
+            <%_ if (item.relatedPropertyName != null && item.relatedPropertyName != ''){ -%>
+        target.set<%= util.capFirst(item.propertyName) %>(source.get<%= util.capFirst(item.relatedPropertyName) %>());
+            <%_ } -%>
+        <%_ }) -%>
+        return target;
+    }
+    <%_ } -%>
+    <%_ if(apiType == 'EXPORT'){ -%>
+    /**
+     * PO转VO对象
+     * @param source
+     * @return
+     */
+    public static <%= pojoClassName %>VO to<%= methodNameUpper %>Vo(<%= className %>PO source){
+        <%= pojoClassName %>VO target = new <%= pojoClassName %>VO();
+        if(source == null){
+            return target;
+        }
+       <%_let table =  fn.getTable(className); -%>
+       <%_ if (table != null) { -%>
+            <%_ table.fields.forEach(item => { -%>
+            target.set<%= util.capFirst(item.propertyName) %>(source.get<%= util.capFirst(item.propertyName) %>());
+            <%_ }) -%>
+       <%_ } -%>
+        return target;
+    }
+    <%_ } -%>
+    <%_ if(apiType == 'START_WORK_FLOW'){ -%>
+    /**
+     * Form转PO对象
+     * @param source
+     * @return
+     */
+    public static <%= className %>PO toPo(<%= pojoClassName %>Form source){
+        <%= className %>PO target = new <%= className %>PO();
+        if(source == null){
+            return target;
+        }
+        <%_ element.inputParams.forEach(item => { -%>
+            <%_ if (item.relatedPropertyName != null && item.relatedPropertyName != '' && item.type != 'Object'){ -%>
+        target.set<%= util.capFirst(item.relatedPropertyName) %>(source.get<%= util.capFirst(item.propertyName) %>());
+            <%_ } -%>
+        <%_ }) -%>
+        return target;
+    }
+    <%_ } -%>
+<%_ }) -%>
+}

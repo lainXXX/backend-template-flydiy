@@ -1,5 +1,4 @@
 import {fs, path, MD, env, ejs, _alias, _fn, util } from '@flydiy/sandbox';
-import {ApiDefinition_6_0, ApiDefinitionBase_6_0, InputParam_6_0, OutParam_6_0} from "./04-init-logic.ftpl";
 
 export async function preHandle(): Promise<void> {
 
@@ -722,6 +721,122 @@ export class Field_6_0 {
     logicDelval: number;//
 }
 
+export class ApiDefinition_6_0 {
+    exposeApi: boolean;//是否暴露Controller true/false
+    base: ApiDefinitionBase_6_0;
+    inputParams: InputParam_6_0[];
+    outParams: OutParam_6_0[];
+    actionNodes: LogicActionNode_7_0[];
+    sqlNodes: LogicSqlNode_7_0[];
+    apiOrders: ApiOrder_6_0[]; // v7.0舍弃
+}
+
+export class SqlDetail_6_0 {
+    sqlType: string;//sql语法,MYBATIS:mybatis语法 , SQL:sql语法
+    sqlStatemen: string;//原始的SQL语句
+    sqlParseStatement: string;//解析后的sql语句
+}
+
+export class ApiOrder_6_0 {
+    orderRule: string;//排序规则 ASC DESC
+    orderIndex: string;//排序索引
+    propertyName: string;//属性名
+    relatedPropertyName: string;//DTO主表PO属性名
+}
+
+/**
+ * 参数基类
+ */
+export class ApiParamBase<T> {
+    id!: string;// Id
+    parentId: string;
+
+    name!: string;// 名称
+    propertyType: string;//java类型
+    propertyName: string;//属性名
+    propertyDisplayName: string;//入参显示名
+    relatedPropertyName: string;//DTO主表PO属性名
+    array: boolean;//是否数组true false
+    children: ApiParamBase<T>[] = [];
+}
+
+export class InputParam_6_0 extends ApiParamBase<InputParam_6_0> {
+    requestType: string;//请求类型 BODY QUERY
+    requestSubType: string;//请求类型 BODY：JSON、FORM； QUERY：QUERY_STRING、PATH
+
+    notNull: boolean;//true false
+    buildIn: boolean;//是否内置参数true false
+    searchRule: string;//查询规则
+    validateRule: string;//验证规则
+}
+
+export class OutParam_6_0 extends ApiParamBase<OutParam_6_0> {
+    returnRule: string;//返回规则
+}
+
+export class ApiDefinitionBase_6_0 {
+    methodName: string;//接口编码
+    className: string;//类名
+    permission: string;//权限控制(authorization:授权访问,登录访问:login,免登录:guest)（只有高级查询会用到，这期不做设置默认值，授权）
+    url: string;//接口地址
+    httpType: string;//Http请求方式
+    maxPageSize: number;//分页大小（这期不做，设置默认值200）
+    maxRemoveSize: number;//最大删除数量（这期不做，设置默认值200）
+    enableLog: boolean;//是否启用日志记录（这期不做，设置默认值false）
+    recordInput: boolean;//是否记录入参（这期不做）
+    recordOutput: boolean;//是否记录出参（这期不做）
+    relatedClassName: string;//关联的类名
+    methodDisplayName: string;//接口名称
+    apiType: string;//API类型
+    status: string;//API完成状态 FINISH UNFINISH
+    sourceCode: string;
+}
+
+/**
+ * 逻辑执行服务节点数据
+ */
+export class LogicActionNode_7_0 {
+    logicId: string;
+    logicCode: string;
+    logicName: string;
+    logicClassName: string;
+    refType: string; // 引用方法类型（LogicActionRefType：Logic--逻辑、Model--模型逻辑、System--系统逻辑）
+
+    // 执行服务的数据模型（根据modelType区分是数据表模型还是主从模型）
+    modelId: string; // 引用模型Id
+    modelType: string;  // 引用对象类型（ENTITY、DTO）默认为ENTITY，如果选择的模型包含引用对象--DTO
+    modelCode: string; // 引用模型编码
+    modelName: string; // 引用模型名称
+    modelDisplayName: string; // 引用模型名称
+
+    // 执行服务的方法名称
+    methodId: string; // 引用方法Id
+    methodApiType: string; // 引用方法Api类型：SEARCH、FIND_BY_ID
+    methodName: string; // 引用方法名称
+    methodDisplayName: string; // 引用方法名称
+    returnVarId: string;
+}
+
+/**
+ * 逻辑Sql节点数据
+ */
+export class LogicSqlNode_7_0 {
+    logicId: string;
+    logicCode: string;
+    logicName: string;
+    logicClassName: string;
+    refType: string; // 'Model' | 'Logic' | 'System' | 'Sql'
+    // sql模型
+    sqlId: string; // 点击解析Sql后返回的Sql组件Id
+    name: string; // Sql编码，默认为SqlModel+6位随机数
+    className: string;  // Sq类名
+    apiType: string; // 接口类型：分页查询--SEARCH、不分页查询--FINDALL、根据Id查询--FIND_BY_ID
+    sqlType: string; // 'COMMON' | 'ADVANCED'
+    sqlStatement: string; // 需要解析的sql语句
+    sqlParseStatement: string; // 解析之后返回的sql语句
+    inputParams: InputParam_6_0[];
+    outParams: OutParam_6_0[];
+}
 
 export async function postHandle(): Promise<void> {
     // console.info('postHandle.metadata--->', alias);
