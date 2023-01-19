@@ -39,24 +39,32 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
-<%_ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') { -%>
-    private List<ColHeader> titleList;
+<%_
+// 添加Export导入字段列表的默认参数
+if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
+    const titleType = `List<ColHeader>`;
+-%>
+    private <%- titleType %> titleList;
 
 <%_ } -%>
 
 <%_
+// 添加Query对象的固定值规则、验证规则、非空规则，添加子对象属性
 inputParams.forEach(inputParam => {
+    // 添加入参的固定值规则
     if(inputParam.buildIn === false) {
 -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
 <%_ } else { -%>
     @ApiModelProperty(hidden = true)
 <%_ }
+    // 添加入参的验证规则
     if (inputParam.validateRule !== null && inputParam.validateRule !== '') {
 -%>
     <%- inputParam.validateRule %>
 <%_ }
-    if (inputParam.notNull && inputParam.propertyType == 'String' && !inputParam.array) {
+    // 添加入参的非空规则
+    if (inputParam.notNull && inputParam.propertyType === 'String' && !inputParam.array) {
 -%>
     @NotBlank(message = "<%- inputParam.propertyName %>不能为空")
 <%_ } else if (inputParam.notNull && inputParam.array) { -%>
@@ -64,6 +72,7 @@ inputParams.forEach(inputParam => {
 <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
 <%_ }
+    // 添加入参的子对象属性
     if (inputParam.propertyType === 'Object') {
         if (inputParam.notNull) {
             return true
@@ -88,20 +97,23 @@ inputParams.forEach(inputParam => {
 
     <%_ }
     }
-});
--%>
+});-%>
     /** setter/getter */
 <%_
-if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') { -%>
-    public List<ColHeader> getTitleList() {
+// 添加Export导入字段列表的默认属性的Get、Set方法
+if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
+    const titleType = `List<ColHeader>`;
+-%>
+    public <%- titleType %> getTitleList() {
         return titleList;
     }
 
-    public void setTitleList(List<ColHeader> titleList) {
+    public void setTitleList(<%- titleType %> titleList) {
         this.titleList = titleList;
     }
 <%_
 }
+// 添加Query对象属性的Get、Set方法
 inputParams.forEach(inputParam => {
     if (inputParam.propertyType === 'Object') { -%>
     public <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Query get<%- util.capFirst(inputParam.propertyName) %>() {
@@ -145,6 +157,7 @@ inputParams.forEach(inputParam =>{ -%>
     }
 
 <%_
+// 添加Query对象下子对象属性的Get、Set方法
 inputParams.forEach(inputParam => {
     if (inputParam.propertyType === 'Object') { -%>
     public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Query extends QUERY {
@@ -206,7 +219,7 @@ inputParams.forEach(inputParam => {
             + "]";
         }
     }
-        <%_ }
+    <%_ }
 });
 -%>
  }
