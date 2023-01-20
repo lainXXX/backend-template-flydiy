@@ -233,8 +233,9 @@ api.apiDefinitions.forEach(apiDefinition => {
         List<<%= className + 'PO' %>> records = mapper.<%= methodName %>(query);
         <%_ } -%>
         if (records == null || records.size() == 0) {
-        // 返回空集合
-        List<<%= pojoClassName + 'VO' %>> results = new ArrayList<>();
+            // 返回空集合
+            List<<%= pojoClassName + 'VO' %>> results = new ArrayList<>();
+        }
 
         // 执行预留后置事件（全部）
         <%= classNameLower %>Plugin.afterOnQuery<%= pojoClassName %>VOList(results, "<%= methodName %>", context);

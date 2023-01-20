@@ -300,6 +300,63 @@ export async function preHandle(): Promise<void> {
       return [];
     }
   });
+
+  /**
+   * 根据变量类型及Api接口类型， 获取到参数对象定义的后缀
+   *  1. 查询类型的命名规则：varName + 'Query'
+   *  2. 新增/更新类型的命名规则为：varName + 'Form'
+   *  3. 返回对象的命名规则为：varName + 'VO'
+   * @param paramType 变量类型：INPUT、OUTPUT
+   * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
+   * @param isModel 是否模型
+   * @return string Api接口方法的出入列表
+   */
+  fs.addFn('getApiTypeSuffix', function (paramType: string, apiType: string, isModel: boolean) {
+    if (paramType === 'INPUT') {
+      switch (apiType) {
+          // 新增、保存
+        case 'CREATE': // 代码模板类型：SAVE
+        case 'UPDATE':
+        case 'SAVE_OR_UPDATE':
+        case 'BATCH_CREATE':
+        case 'BATCH_UPDATE':
+        case 'UPDATE_OPTIMIZE':
+        case 'START_WORK_FLOW':
+        case 'IMPORT':
+          return isModel ? 'Form' : 'LogicForm';
+          // 查询
+        case 'SEARCH':
+        case 'FINDALL':
+        case 'COUNT_SEARCH':
+        case 'DELETE_BY_PARAM':
+        case 'FINDONE_BY_PARAM':
+        case 'EXPORT':
+        case 'DOWNLOAD_TEMPLATE':
+          return isModel ? 'Query' : 'LogicQuery';
+        default:
+          return isModel ? 'VO' : 'LogicVO';
+      }
+    } else if (paramType === 'OUTPUT') {
+      switch (apiType) {
+          // 返回对象
+        case 'FINDONE':// 代码模板类型：FIND_BY_ID
+        case 'BATCH_FINDONE':
+        case 'SEARCH':
+        case 'FINDONE_BY_PARAM':
+        case 'FINDALL':
+        case 'EXPORT':
+        case 'ADVANCE_SEARCH':
+        case 'ADVANCE_FINDONE_BY_PARAM':
+        case 'ADVANCE_FINDALL':
+        case 'ADVANCE_COUNT_SEARCH':
+        case 'DOWNLOAD_TEMPLATE':
+          return 'LogicVO';
+        default:
+          return isModel ? 'VO' : 'LogicVO';
+      }
+    }
+    return '';
+  });
 }
 
 export async function postHandle(): Promise<void> {

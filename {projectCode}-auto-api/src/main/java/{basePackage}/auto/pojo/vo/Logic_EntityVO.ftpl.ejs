@@ -5,6 +5,7 @@ const className = apiClassName;
 const outParams = fn.getUnPackageOutputParams(apiDefinition);
 const base = apiDefinition.base
 const DATA_DOMAIN_OBJECT = 'Object';
+const SUFFIX_CLASS_NAME = 'LogicVO';
 -%>
 
 package <%- basePackage %>.auto.pojo.vo;
@@ -40,7 +41,7 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     private static final long serialVersionUID = 1L;
 
 <%_
-if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
+if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     tables.forEach(entityMetadata => {
         if (entityMetadata.table.className == entityName){
             entityMetadata.fields.forEach(field => {
@@ -81,14 +82,15 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
     <%_
         if (outParam.propertyType === 'Object' && moduleType !== 'SQL') {
             if (outParam.array) {
+                let listType = `List<${outParam.realTypeName + SUFFIX_CLASS_NAME}>`;
     -%>
-    private List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO> <%- outParam.propertyName %>;
+    private <%- listType %> <%- outParam.propertyName %>;
 
         <%_ } else { -%>
-    private <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO <%- outParam.propertyName %>;
+    private <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- outParam.propertyName %>;
 
         <%_ } -%>
-    <%_ } else if (outParam.propertyType == 'Object' && moduleType == 'SQL') {
+    <%_ } else if (outParam.propertyType === 'Object' && moduleType === 'SQL') {
                 if (outParam.array) { -%>
     private List<Map<String,Object>> <%- outParam.propertyName %>;
 
@@ -104,7 +106,7 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
 } -%>
 /** setter/getter */
 <%_
-if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
+if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     tables.forEach(entityMetadata => {
         if (entityMetadata.table.className == entityName){
             entityMetadata.fields.forEach(field => {
@@ -134,26 +136,27 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
     }
 } else {
     outParams.forEach(outParam => {
-        if (outParam.propertyType== 'Object' && moduleType != 'SQL') {
+        if (outParam.propertyType=== 'Object' && moduleType !== 'SQL') {
             if (outParam.array) {
+                let listType = `List<${outParam.realTypeName + SUFFIX_CLASS_NAME}>`;
     -%>
-    public List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO> get<%- util.capFirst(outParam.propertyName) %>() {
+    public <%- listType %> get<%- util.capFirst(outParam.propertyName) %>() {
         return this.<%- outParam.propertyName %>;
     }
 
-    public void set<%- util.capFirst(outParam.propertyName) %>(List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO> <%- outParam.propertyName %>) {
+    public void set<%- util.capFirst(outParam.propertyName) %>(<%- listType %> <%- outParam.propertyName %>) {
         this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
     }
             <%_ } else { -%>
-    public <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO get<%- util.capFirst(outParam.propertyName) %>() {
+    public <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> get<%- util.capFirst(outParam.propertyName) %>() {
         return this.<%- outParam.propertyName %>;
     }
 
-    public void set<%- util.capFirst(outParam.propertyName) %>(<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO <%- outParam.propertyName %>) {
+    public void set<%- util.capFirst(outParam.propertyName) %>(<%- outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- outParam.propertyName %>) {
         this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
     }
             <%_ }
-        } else if (outParam.propertyType== 'Object' && moduleType == 'SQL') {
+        } else if (outParam.propertyType=== 'Object' && moduleType === 'SQL') {
             if (outParam.array) {
             -%>
     public List<Map<String,Object>> get<%- util.capFirst(outParam.propertyName) %>() {
@@ -189,7 +192,7 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
 public String toString() {
     return "<%- util.capFirst(className) %> ["
 <%_
-if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
+if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     tables.forEach(entityMetadata => {
         if (entityMetadata.table.className == entityName){
             entityMetadata.fields.forEach(field => {
@@ -216,12 +219,12 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
 
 <%_
 outParams.forEach(outParam => {
-    if (base.apiType == 'EXPORT') {
+    if (base.apiType === 'EXPORT') {
         return true
     }
-    if(outParam.propertyType== 'Object' && moduleType != 'SQL') {
+    if(outParam.propertyType=== 'Object' && moduleType !== 'SQL') {
 -%>
-public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO extends VO {
+public static class <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> extends VO {
 
 <%_
     const childrens = outParam.children;
@@ -247,7 +250,7 @@ public static class <%- base.relatedClassName %><%- util.capFirst(base.methodNam
     /** toString() */
     @Override
     public String toString() {
-        return "<%- base.relatedClassName %><%- util.capFirst(base.methodName) %>VO ["
+        return "<%- outParam.realTypeName + SUFFIX_CLASS_NAME %> ["
 <%_ childrens.forEach(children =>{ -%>
         + ", <%- util.toCamelCase(children.propertyName, false) %> = " + this.<%- util.toCamelCase(children.propertyName, false) %>
 <%_ }) -%>

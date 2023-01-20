@@ -47,15 +47,13 @@ export async function preHandle(): Promise<void> {
 
     // 处理元数据，生成：逻辑基本信息、出入参信息、逻辑执行服务、逻辑Sql模型数据
     let value: string[] = Array.from(map.keys());
-    for (const key of value) {
+    for (const logicClassName of value) {
+        const logicArray: LogicInfo_7_0[] = map.get(logicClassName);
         const api = new Api_6_0();
         api.workTenantId = 'default';
-        api.className = util.capFirst(key);
-        const apiDefinitions: ApiDefinition_6_0[] = [];
+        api.className = util.capFirst(logicClassName);
+        api.moduleType = logicArray[0].moduleType; // 类型 ENTITY DTO SQL
 
-        const logicArray: LogicInfo_7_0[] = map.get(key);
-        //类型 ENTITY DTO SQL
-        api.moduleType = logicArray[0].moduleType;
         //工作流信息
         if (api.moduleType == 'ENTITY') {
             const logic = logicArray.find(m => m.apiType === 'START_WORK_FLOW');
@@ -68,11 +66,33 @@ export async function preHandle(): Promise<void> {
             }
         }
 
+        // 设置API接口方法的基本信息、出入参、逻辑图形化中的节点数据
+        const apiDefinitions: ApiDefinition_6_0[] = [];
         for (let logic of logicArray) {
             const apiDefinition = new ApiDefinition_6_0();
             apiDefinition.exposeApi = logic.isPublic === "1";
 
-            debugger;
+            // base：基本信息
+            {
+                const apiBase = new ApiDefinitionBase_6_0();
+                apiBase.apiType = convertApiType(logic.apiType);
+                apiBase.className = util.capFirst(logic.className);
+                apiBase.httpType = logic.methodType;
+                apiBase.url = logic.url;
+                apiBase.methodName = logic.code;
+                apiBase.methodDisplayName = logic.name;
+                apiBase.status = logic.status === '0' ? "UNFINISH" : "FINISH";
+                apiBase.relatedClassName = util.capFirst(logic.className);
+                // 7.0当前版本没有实现，设置默认值
+                apiBase.maxPageSize = 200;
+                apiBase.maxRemoveSize = 200;
+                apiBase.enableLog = false;
+                apiBase.recordInput = false;
+                apiBase.recordOutput = false;
+                apiBase.sourceCode = logic.sourceCode;
+                apiDefinition.base = apiBase;
+            }
+
             // 入参处理
             const inputParams: InputParam_6_0[] = [];
             const findInputParam = logicInputParams.filter(m => m.logicId === logic.id && m.dataDomainId !== 'REF');
@@ -80,6 +100,10 @@ export async function preHandle(): Promise<void> {
             // 将扁平的入参列表转换为树状的列表
             inputAllParams.forEach(m => {
                 if (m.parentId === root_parentId) {
+                    // 设置入参属性的ClassType
+                    m.realTypeName = m.propertyType === 'Object'
+                        ? util.capFirst(logic.className) + util.capFirst(logic.code)
+                        : m.propertyType;
                     handlerNestParamV6(m, inputAllParams);
                     inputParams.push(m);
                 }
@@ -93,31 +117,16 @@ export async function preHandle(): Promise<void> {
             // 将扁平的出参列表转换为树状的列表
             outAllParams.forEach(m => {
                 if (m.parentId === root_parentId) {
+                    // 设置出参属性的ClassType
+                    m.realTypeName = m.propertyType === 'Object'
+                        ? util.capFirst(logic.className) + util.capFirst(logic.code)
+                        : m.propertyType;
                     handlerNestParamV6(m, outAllParams);
                     outParams.push(m);
                 }
             });
             apiDefinition.outParams = outParams;
             console.log(`---${logic.code}--${logic.name}---inputParams: ${inputParams.length}--outParams: ${outParams.length}`);
-
-            //base
-            const apiBase = new ApiDefinitionBase_6_0();
-            apiBase.apiType = convertApiType(logic.apiType);
-            apiBase.className = util.capFirst(logic.className);
-            apiBase.httpType = logic.methodType;
-            apiBase.url = logic.url;
-            apiBase.methodName = logic.code;
-            apiBase.methodDisplayName = logic.name;
-            apiBase.status = logic.status === '0' ? "UNFINISH" : "FINISH";
-            apiBase.relatedClassName = util.capFirst(logic.className);
-            // 7.0当前版本没有实现，设置默认值
-            apiBase.maxPageSize = 200;
-            apiBase.maxRemoveSize = 200;
-            apiBase.enableLog = false;
-            apiBase.recordInput = false;
-            apiBase.recordOutput = false;
-            apiBase.sourceCode = logic.sourceCode;
-            apiDefinition.base = apiBase;
 
             // 逻辑图形化中的节点数据：actionNodes、sqlNodes
             if (logic.metadata) {
@@ -234,14 +243,18 @@ function inParamConvertV7ToV6(paramV7: LogicInputParam_7_0, models: Model_7_0[],
     result.id = paramV7.id;
     result.parentId = paramV7.parentId;
     result.buildIn = paramV7.isBuildIn;
+    result.propertyType = paramV7.dataDomainId == 'OBJECT'
+        ? 'Object'
+        : paramV7.codeFieldType;
+    result.propertyName = paramV7.name;
     result.propertyDisplayName = paramV7.displayName;
+    result.array = paramV7.isArray !== '0';
+    result.notNull = paramV7.isNotNull !== '0';
     result.searchRule = paramV7.searchRule;
     result.validateRule = paramV7.validateRule;
     result.requestType = paramV7.requestType;
     result.requestSubType = paramV7.requestSubType;
-    result.array = paramV7.isArray !== '0';
-    result.notNull = paramV7.isNotNull !== '0';
-    result.propertyName = paramV7.name;
+    // 已弃用：设置关联对象的数据模型的编码
     if (paramV7.dataDomainId == 'OBJECT') {
         if (paramV7.name == 'slaveDeleteIds') {
             result.relatedPropertyName = '';
@@ -249,11 +262,9 @@ function inParamConvertV7ToV6(paramV7: LogicInputParam_7_0, models: Model_7_0[],
             const model = models.find(m => m.id === paramV7.entityAttrId);
             result.relatedPropertyName = model?.code;
         }
-        result.propertyType = 'Object';
     } else {
         const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
         result.relatedPropertyName = modelColumn?.fieldName;
-        result.propertyType = paramV7.codeFieldType;
     }
     return result;
 }
@@ -263,18 +274,20 @@ function outParamConvertV7ToV6(paramV7: LogicOutputParam_7_0, models: Model_7_0[
     const result = new OutParam_6_0()
     result.id = paramV7.id;
     result.parentId = paramV7.parentId;
+    result.propertyType = paramV7.dataDomainId == 'OBJECT'
+        ? 'Object'
+        : paramV7.codeFieldType;
+    result.propertyName = paramV7.name;
     result.propertyDisplayName = paramV7.displayName;
     result.array = paramV7.isArray !== '0';
-    result.propertyName = paramV7.name;
     result.returnRule = paramV7.returnRule;
+    // 已弃用：设置关联对象的数据模型的编码
     if (paramV7.dataDomainId == 'OBJECT') {
         const model = models.find(m => m.id === paramV7.entityAttrId);
         result.relatedPropertyName = model?.code;
-        result.propertyType = 'Object';
     } else {
         const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
         result.relatedPropertyName = modelColumn?.fieldName;
-        result.propertyType = paramV7.codeFieldType;
     }
 
     return result;
@@ -285,6 +298,10 @@ function handlerNestParamV6<T extends ApiParamBase<T>>(parent: T, allNodes: T[])
     const children = allNodes.filter(m => m.parentId === parent.id);
     if (children) {
         children.forEach(m => {
+            // 设置子属性的ClassType
+            m.realTypeName = m.propertyType === 'Object'
+                ? parent.realTypeName + util.capFirst(m.propertyName)
+                : m.propertyType;
             parent.children.push(m);
             handlerNestParamV6(m, allNodes);
         });
@@ -326,7 +343,9 @@ export async function postHandle(): Promise<void> {
     // console.info('postHandle.metadata--->', alias);
 }
 
-
+/**
+ * 逻辑基础信息
+ */
 export class LogicInfo_7_0 {
     id: string; //逻辑ID
     type: string;//类型：GROUP、LOGIC
@@ -349,62 +368,147 @@ export class LogicInfo_7_0 {
     metadata: string;
     sourceCode: string;
 }
-
 /**
  * 参数基类
  */
 export class LogicParamBase<T> {
-    id!: string;// Id
-    name!: string;// 名称
-    displayName!: string;// 显示名称
-    dataDomainId!: string;// 数据域Id
-    isArray: string = '0';// 是否主键
-    remark: string = '';// 描述
-    sort: number = 0;// 排序
+    /**
+     * Id
+     */
+    id!: string;
+    /**
+     * 名称
+     */
+    name!: string;
+    /**
+     * 显示名称
+     */
+    displayName!: string;
+    /**
+     * 数据域Id
+     */
+    dataDomainId!: string;
+    /**
+     * 是否主键
+     */
+    isArray: string = '0';
+    /**
+     * 描述
+     */
+    remark: string = '';
+    /**
+     * 排序
+     */
+    sort: number = 0;
     children: LogicParamBase<T>[] = [];
 }
-
 /**
  * 逻辑入参
  */
 export class LogicInputParam_7_0 extends LogicParamBase<LogicInputParam_7_0> {
-    logicId: string;//逻辑Id
-    parentId: string;//父Id
+    /**
+     * 逻辑Id
+     */
+    logicId: string;
+    /**
+     * 父Id
+     */
+    parentId: string;
+    /**
+     * 请求类型(BODY、QUERY、HEADER)
+     */
+    requestType: string;
+    /**
+     * 请求类型 BODY：JSON、FORM； QUERY：QUERY_STRING、PATH
+     */
+    requestSubType: string;
+    /**
+     * 验证规则
+     */
+    validateRule: string;
+    /**
+     * 是否必填
+     */
+    isNotNull: string;
+    /**
+     * 实体属性字段弹窗Id
+     */
+    entityAttrId: string;
+    /**
+     * 是否内置（0:否 1:是）
+     */
+    isBuildIn: boolean;
+    /**
+     * 固定值
+     */
+    defaultValue: string;
+    /**
+     * 查询规则
+     */
+    searchRule: string;
+    /**
+     * 更新规则
+     */
+    updateRule: string;
 
-    requestType: string;//请求类型(BODY、QUERY、HEADER)
-    requestSubType: string;//请求类型 BODY：JSON、FORM； QUERY：QUERY_STRING、PATH
-    validateRule: string;//验证规则
-    isNotNull: string;//是否必填
-    entityAttrId: string;//实体属性字段弹窗Id
-    isBuildIn: boolean;//是否内置（0:否 1:是）
-    defaultValue: string;//固定值
-    searchRule: string;//查询规则
-    updateRule: string;//更新规则
-
-    codeFieldType: string;// 代码属性类型
+    /**
+     * 代码属性类型
+     */
+    codeFieldType: string;
 }
-
 /**
  * 逻辑出参
  */
 export class LogicOutputParam_7_0 extends LogicParamBase<LogicInputParam_7_0> {
+    /**
+     * 验证规则
+     */
     logicId: string;//逻辑Id
+    /**
+     * 验证规则
+     */
     parentId: string;//父Id
+    /**
+     * 验证规则
+     */
     returnRule: string;//返回值规则
+    /**
+     * 验证规则
+     */
     entityAttrId: string;//实体属性字段弹窗Id
+    /**
+     * 验证规则
+     */
     codeFieldType: string;// 代码属性类型
 }
-
 /**
  * 逻辑变量
  */
 export class LogicVariable_7_0 extends LogicParamBase<LogicVariable_7_0> {
-    logicId?: string; // 逻辑Id
-    parentId: string;//父Id
-    refParamType?: string; // 引用参数类型：INPUT、OUTPUT
-    refObjectType?: string; // 引用对象类型：MODEL、SQL
-    refObjectId?: string; // 引用对象Id
-    nodeId?: string; // 流程节点id
+    /**
+     * 逻辑Id
+     */
+    logicId?: string;
+    /**
+     * 父Id
+     */
+    parentId: string;
+    /**
+     * 引用参数类型：INPUT、OUTPUT
+     */
+    refParamType?: string;
+    /**
+     * 引用对象类型：MODEL、SQL
+     */
+    refObjectType?: string;
+    /**
+     * 引用对象Id
+     */
+    refObjectId?: string;
+    /**
+     * 流程节点id
+     */
+    nodeId?: string;
 }
 
 /**
@@ -431,7 +535,6 @@ export class LogicActionNode_7_0 {
     methodDisplayName: string; // 引用方法名称
     returnVarId: string;
 }
-
 /**
  * 逻辑Sql节点数据
  */
@@ -475,7 +578,6 @@ export class SqlInfo_7_0 {
     sqlStatement: string;//原始的SQL语句
     sqlParseStatement: string;//解析后的sql语句
 }
-
 /**
  * 逻辑Sql模型出入参
  */
@@ -502,7 +604,6 @@ export class LogicSystem_7_0 {
     inputParams: LogicSystemParam_7_0[] = [];
     outputParams: LogicSystemParam_7_0[] = [];
 }
-
 /**
  * 系统函数模型出入参数
  */
@@ -511,18 +612,9 @@ export class LogicSystemParam_7_0 extends LogicParamBase<LogicSystemParam_7_0> {
     type: string = 'INPUT';
 }
 
-export class ModelConfigs_7_0 {
-    enable_workflow: string; //是否绑定流程
-    workflow_code: string; //流程编码
-    enable_logic_delete: string; //开启逻辑删除
-    logic_delete_column: string; //逻辑删除字段
-    enable_tenant: string; //开启租户管理
-    tenant_column: string; //租户字段
-    enable_index_config: string; //开启索引管理
-    model_id: string; //模型ID
-}
-
-
+/**
+ * API分类，用来生成Controller的类名
+ */
 export class Api_6_0 {
     moduleType: string; //API类型 ENTITY SQL DTO
     className: string;//Java类名
@@ -532,7 +624,9 @@ export class Api_6_0 {
     workKey: string;//工作流key
     apiDefinitions: ApiDefinition_6_0[];
 }
-
+/**
+ * API接口方法，用来生成Controller的下的每个方法
+ */
 export class ApiDefinition_6_0 {
     exposeApi: boolean;//是否暴露Controller true/false
     base: ApiDefinitionBase_6_0;
@@ -542,20 +636,6 @@ export class ApiDefinition_6_0 {
     sqlNodes: LogicSqlNode_7_0[];
     apiOrders: ApiOrder_6_0[]; // v7.0舍弃
 }
-
-export class SqlDetail_6_0 {
-    sqlType: string;//sql语法,MYBATIS:mybatis语法 , SQL:sql语法
-    sqlStatemen: string;//原始的SQL语句
-    sqlParseStatement: string;//解析后的sql语句
-}
-
-export class ApiOrder_6_0 {
-    orderRule: string;//排序规则 ASC DESC
-    orderIndex: string;//排序索引
-    propertyName: string;//属性名
-    relatedPropertyName: string;//DTO主表PO属性名
-}
-
 /**
  * 参数基类
  */
@@ -563,43 +643,98 @@ export class ApiParamBase<T> {
     id!: string;// Id
     parentId: string;
 
-    name!: string;// 名称
-    propertyType: string;//java类型
-    propertyName: string;//属性名
-    propertyDisplayName: string;//入参显示名
-    relatedPropertyName: string;//DTO主表PO属性名
-    array: boolean;//是否数组true false
+    /**
+     * 逻辑编码
+     */
+    className!: string;
+    /**
+     * java类型
+     */
+    propertyType: string;
+    /**
+     * 属性名
+     */
+    propertyName: string;
+    /**
+     * 入参显示名
+     */
+    propertyDisplayName: string;
+    /**
+     * DTO主表PO属性名
+     */
+    relatedPropertyName: string;
+    /**
+     * 实际生成的对象类型名称
+     */
+    realTypeName: string;
+    /**
+     * 是否数组
+     */
+    array: boolean;
     children: T[] = [];
 }
-
+/**
+ * API入参
+ */
 export class InputParam_6_0 extends ApiParamBase<InputParam_6_0> {
-    requestType: string;//请求类型 BODY QUERY
-    requestSubType: string;//请求类型 BODY：JSON、FORM； QUERY：QUERY_STRING、PATH
-
-    notNull: boolean;//true false
-    buildIn: boolean;//是否内置参数true false
-    searchRule: string;//查询规则
-    validateRule: string;//验证规则
+    /**
+     * 请求类型 BODY QUERY
+     */
+    requestType: string;
+    /**
+     * 请求类型 BODY：JSON、FORM； QUERY：QUERY_STRING、PATH
+     */
+    requestSubType: string;
+    /**
+     * 是否可空
+     */
+    notNull: boolean;
+    /**
+     * 是否内置参数
+     */
+    buildIn: boolean;
+    /**
+     * 查询规则
+     */
+    searchRule: string;
+    /**
+     * 验证规则
+     */
+    validateRule: string;
 }
-
+/**
+ * API出参
+ */
 export class OutParam_6_0 extends ApiParamBase<OutParam_6_0> {
-    returnRule: string;//返回规则
+    /**
+     * 返回规则
+     */
+    returnRule: string;
 }
-
+/**
+ * API基本信息
+ */
 export class ApiDefinitionBase_6_0 {
-    methodName: string;//接口编码
-    className: string;//类名
-    permission: string;//权限控制(authorization:授权访问,登录访问:login,免登录:guest)（只有高级查询会用到，这期不做设置默认值，授权）
+    apiType: string;//API类型
+    status: string;//API完成状态 FINISH UNFINISH
     url: string;//接口地址
     httpType: string;//Http请求方式
+    methodName: string;//接口编码
+    methodDisplayName: string;//接口名称
+    className: string;//类名
+    relatedClassName: string;//关联的类名
+    permission: string;//权限控制(authorization:授权访问,登录访问:login,免登录:guest)（只有高级查询会用到，这期不做设置默认值，授权）
     maxPageSize: number;//分页大小（这期不做，设置默认值200）
     maxRemoveSize: number;//最大删除数量（这期不做，设置默认值200）
     enableLog: boolean;//是否启用日志记录（这期不做，设置默认值false）
     recordInput: boolean;//是否记录入参（这期不做）
     recordOutput: boolean;//是否记录出参（这期不做）
-    relatedClassName: string;//关联的类名
-    methodDisplayName: string;//接口名称
-    apiType: string;//API类型
-    status: string;//API完成状态 FINISH UNFINISH
     sourceCode: string;
+}
+
+export class ApiOrder_6_0 {
+    orderRule: string;//排序规则 ASC DESC
+    orderIndex: string;//排序索引
+    propertyName: string;//属性名
+    relatedPropertyName: string;//DTO主表PO属性名
 }
