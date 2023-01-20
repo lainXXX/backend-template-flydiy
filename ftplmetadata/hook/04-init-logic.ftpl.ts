@@ -557,16 +557,6 @@ export class LogicSqlNode_7_0 {
 }
 
 /**
- * 数据模型
- */
-export class DataModel_7_0 extends LogicParamBase<DataModel_7_0> {
-    /**
-     * 子对象
-     */
-    children: DataModel_7_0[] = [];
-}
-
-/**
  * 逻辑Sql模型
  */
 export class SqlInfo_7_0 {
