@@ -368,7 +368,6 @@ export class LogicInfo_7_0 {
     metadata: string;
     sourceCode: string;
 }
-
 /**
  * 参数基类
  */
@@ -611,17 +610,6 @@ export class LogicSystem_7_0 {
 export class LogicSystemParam_7_0 extends LogicParamBase<LogicSystemParam_7_0> {
     systemId!: string;
     type: string = 'INPUT';
-}
-
-export class ModelConfigs_7_0 {
-    enable_workflow: string; //是否绑定流程
-    workflow_code: string; //流程编码
-    enable_logic_delete: string; //开启逻辑删除
-    logic_delete_column: string; //逻辑删除字段
-    enable_tenant: string; //开启租户管理
-    tenant_column: string; //租户字段
-    enable_index_config: string; //开启索引管理
-    model_id: string; //模型ID
 }
 
 /**
