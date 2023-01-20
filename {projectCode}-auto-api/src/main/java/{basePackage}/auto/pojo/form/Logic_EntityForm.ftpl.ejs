@@ -36,7 +36,7 @@ import java.math.BigDecimal;
  * @version <%= baseDependence.displayName %>
  */
 @ApiModel
-<%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
+<%_ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') { -%>
 @ExcelTarget(value = "<%- util.capFirst(className) %>")
 <%_ } -%>
 public class <%- util.capFirst(className) %> extends FORM implements Serializable {
@@ -44,69 +44,87 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
-    <%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
-        <%_ tables.forEach(entityMetadata => { -%>
-            <%_ if (entityMetadata.table.className == entityName){ -%>
-                <%_ entityMetadata.fields.forEach(field => { -%>
+<%_
+if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
+    tables.forEach(entityMetadata => {
+        if (entityMetadata.table.className === entityName){
+            entityMetadata.fields.forEach(field => {
+-%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
-                <%_ if (field.propertyType == 'Date') { -%>
+    <%_ if (field.propertyType === 'Date') { -%>
     @Excel(name = "<%- field.columnDisplayName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
-                <%_ } else { -%>
+    <%_ } else { -%>
     @Excel(name = "<%- field.columnDisplayName %>")
-                <%_ } -%>
+    <%_ } -%>
     private <%- field.propertyType %> <%- field.propertyName %>;
 
-                <%_ }) -%>
-                <%_ } -%>
-            <%_ }) -%>
-        <%_ } else {-%>
-    <%_ inputParams.forEach(inputParam => { -%>
-        <%_ if(inputParam.buildIn == false) { -%>
+    <%_ });
+        }
+    });
+} else {
+    // 添加Form对象的固定值规则、验证规则、非空规则，添加子对象属性
+    inputParams.forEach(inputParam => {
+        // 添加入参的固定值规则
+        if(inputParam.buildIn === false) { -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
-        <%_ } else { -%>
+    <%_ } else { -%>
     @ApiModelProperty(hidden = true)
-        <%_ } -%>
-        <%_ if (inputParam.validateRule != null && inputParam.validateRule != '') { -%>
+    <%_ }
+        // 添加入参的验证规则
+        if (inputParam.validateRule != null && inputParam.validateRule !== '') {
+    -%>
     <%- inputParam.validateRule %>
-        <%_ } -%>
-        <%_ if (inputParam.notNull && inputParam.propertyType == 'String' && !inputParam.array) { -%>
+    <%_ }
+        // 添加入参的非空规则
+        if (inputParam.notNull && inputParam.propertyType === 'String' && !inputParam.array) {
+    -%>
     @NotBlank(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } else if (inputParam.notNull && inputParam.array) { -%>
+    <%_ } else if (inputParam.notNull && inputParam.array) { -%>
     @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
+    <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } -%>
-            <%_ if (inputParam.propertyType == 'Object') { -%>
-                <%_ if (inputParam.notNull) { return true } -%>
-                <%_ let notNullList = [] -%>
-                <%_ let childrens = inputParam.children -%>
-                <%_ childrens.forEach(children => { -%>
-                    <%_ notNullList.push(children.notNull) -%>
-                <%_ }) -%>
-                <%_ if (notNullList.includes(true)) { -%>
+    <%_ }
+        // 添加入参的子对象及其非空规则
+        if (inputParam.propertyType === 'Object') {
+            if (inputParam.notNull) {
+                return true;
+            }
+            let notNullList = [];
+            let childrens = inputParam.children;
+            childrens.forEach(children => {
+                notNullList.push(children.notNull);
+            });
+            if (notNullList.includes(true)) {
+    -%>
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
-                <%_ } -%>
-    @Valid
-                <%_ if (inputParam.array) { -%>
-    private List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form> <%- inputParam.propertyName %>;
-                <%_ } else { -%>
-                    <%_ if (inputParam.propertyName == 'slaveDeleteIds') { -%>
-    private <%- util.capFirst(inputParam.propertyName) %> <%- inputParam.propertyName %>;
-                    <%_ } else { -%>
-    private <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form <%- inputParam.propertyName %> = new <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form();
-                    <%_ } -%>
-                <%_ } -%>
-            <%_ } else { -%>
-    private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
-            <%_ } -%>
-
-    <%_ }) -%>
     <%_ } -%>
+    @Valid
+    <%_
+            // 添加入参的子对象属性
+            if (inputParam.array) {
+                let listType = `List<${base.relatedClassName}${util.capFirst(base.methodName)}${util.capFirst(inputParam.propertyName)}Form>`;
+    -%>
+    private <%- listType %> <%- inputParam.propertyName %>;
+    <%_ } else {
+            if (inputParam.propertyName === 'slaveDeleteIds') { -%>
+    private <%- util.capFirst(inputParam.propertyName) %> <%- inputParam.propertyName %>;
+        <%_ } else { -%>
+    private <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form <%- inputParam.propertyName %> = new <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form();
+            <%_ }
+            }
+        } else { -%>
+    private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
+<%_ }
+    });
+}
+-%>
     /** setter/getter */
-    <%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
-        <%_ tables.forEach(entityMetadata => { -%>
-            <%_ if (entityMetadata.table.className == entityName){ -%>
-            <%_ entityMetadata.fields.forEach(field => { -%>
+<%_
+// 添加Import导出字段列表的默认属性的Get、Set方法
+if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
+    tables.forEach(entityMetadata => {
+        if (entityMetadata.table.className === entityName){
+            entityMetadata.fields.forEach(field => { -%>
     public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
     return this.<%- field.propertyName %>;
     }
@@ -115,22 +133,25 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     this.<%- field.propertyName %> = <%- field.propertyName %>;
     }
 
-            <%_ }) -%>
-            <%_ } -%>
-        <%_ }) -%>
-    <%_ } else {-%>
-    <%_ inputParams.forEach(inputParam => { -%>
-            <%_ if (inputParam.propertyType == 'Object') { -%>
-            <%_ if (inputParam.array) { -%>
-    public List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form> get<%- util.capFirst(inputParam.propertyName) %>() {
+        <%_ });
+        }
+    });
+} else {
+    // 添加Form对象属性的Get、Set方法
+    inputParams.forEach(inputParam => {
+        if (inputParam.propertyType === 'Object') {
+            if (inputParam.array) {
+                const listType = `List<${base.relatedClassName}${util.capFirst(base.methodName)}${util.capFirst(inputParam.propertyName)}Form>`;
+        -%>
+    public <%- listType %> get<%- util.capFirst(inputParam.propertyName) %>() {
         return this.<%- inputParam.propertyName %>;
     }
 
-    public void set<%- util.capFirst(inputParam.propertyName) %>(List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form> <%- inputParam.propertyName %>) {
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- listType %> <%- inputParam.propertyName %>) {
         this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
     }
-            <%_ } else { -%>
-                <%_ if (inputParam.propertyName == 'slaveDeleteIds') { -%>
+        <%_ } else {
+            if (inputParam.propertyName === 'slaveDeleteIds') { -%>
     public <%- util.capFirst(inputParam.propertyName) %> get<%- util.capFirst(inputParam.propertyName) %>() {
         return this.<%- inputParam.propertyName %>;
     }
@@ -138,7 +159,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     public void set<%- util.capFirst(inputParam.propertyName) %>(<%- util.capFirst(inputParam.propertyName) %> <%- inputParam.propertyName %>) {
         this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
     }
-                <%_ } else { -%>
+        <%_ } else { -%>
     public <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form get<%- util.capFirst(inputParam.propertyName) %>() {
         return this.<%- inputParam.propertyName %>;
     }
@@ -146,10 +167,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     public void set<%- util.capFirst(inputParam.propertyName) %>(<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form <%- inputParam.propertyName %>) {
         this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
     }
-                <%_ } -%>
-            <%_ } -%>
-
-        <%_ } else { -%>
+        <%_ }
+            }
+        } else { -%>
     public <%- inputParam.propertyType %> get<%- util.capFirst(inputParam.propertyName) %>() {
         return this.<%- inputParam.propertyName %>;
     }
@@ -158,41 +178,47 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
     }
 
-        <%_ } -%>
-    <%_ }) -%>
-    <%_ } -%>
+<%_ }
+    });
+}
+-%>
     /** toString() */
     @Override
     public String toString() {
         return "<%- util.capFirst(className) %> ["
-        <%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
-            <%_ tables.forEach(entityMetadata => { -%>
-                <%_ if (entityMetadata.table.className == entityName){ -%>
-                <%_ entityMetadata.fields.forEach(field => { -%>
+<%_
+// 重写Query对象的ToString()方法
+if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
+    tables.forEach(entityMetadata => {
+        if (entityMetadata.table.className === entityName){
+            entityMetadata.fields.forEach(field => { -%>
         + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
-                <%_ }) -%>
-                <%_ } -%>
-            <%_ }) -%>
-        <%_ }else {-%>
-        <%_ inputParams.forEach(inputParam =>{ -%>
+        <%_ });
+        }
+    });
+} else {
+    inputParams.forEach(inputParam =>{ -%>
         + ", <%- inputParam.propertyName %> = " + this.<%- inputParam.propertyName %>
-        <%_ }) -%>
-        <%_ } -%>
+<%_ });
+} -%>
         + "]";
     }
 
-    <%_ inputParams.forEach(inputParam => { -%>
-        <%_ if(inputParam.propertyType == 'Object') { -%>
-            <%_ if (inputParam.propertyName == 'slaveDeleteIds') { -%>
+<%_
+// 添加Form对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
+inputParams.forEach(inputParam => {
+    if(inputParam.propertyType === 'Object') {
+        if (inputParam.propertyName === 'slaveDeleteIds') {
+-%>
     public static class <%- util.capFirst(inputParam.propertyName) %> extends FORM {
-        <%_ const childrens = inputParam.children -%>
-        <%_ childrens.forEach(children => { -%>
+    <%_ const childrens = inputParam.children;
+            childrens.forEach(children => { -%>
         @ApiModelProperty("<%- children.propertyDisplayName %>")
         private List<<%- children.propertyType %>> <%- children.propertyName %>;
 
-        <%_ }) -%>
+    <%_ }); -%>
         /** setter/getter */
-        <%_ childrens.forEach(children => { -%>
+    <%_ childrens.forEach(children => { -%>
         public List<<%- children.propertyType %>> get<%- util.capFirst(children.propertyName) %>() {
             return this.<%- children.propertyName %>;
         }
@@ -201,39 +227,40 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
             this.<%- children.propertyName %> = <%- children.propertyName %>;
         }
 
-        <%_ }) -%>
+    <%_ }); -%>
         /** toString() */
         @Override
         public String toString() {
             return "<%- base.relatedClassName %><%- util.capFirst(base.methodName) %>Form ["
-            <%_ childrens.forEach(children =>{ -%>
+    <%_ childrens.forEach(children =>{ -%>
             + ", <%- children.propertyName %> = " + this.<%- children.propertyName %>
-            <%_ }) -%>
+    <%_ }); -%>
             + "]";
         }
     }
-            <%_ } else { -%>
+<%_ } else { -%>
     public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form extends FORM {
-        <%_ const childrens = inputParam.children -%>
-        <%_ childrens.forEach(children => { -%>
-            <%_ if(children.buildIn == false) { -%>
+    <%_
+        const childrens = inputParam.children;
+        childrens.forEach(children => {
+        if(children.buildIn === false) { -%>
         @ApiModelProperty("<%- children.propertyDisplayName %>")
-            <%_ } else { -%>
+        <%_ } else { -%>
         @ApiModelProperty(hidden = true)
-            <%_ } -%>
-            <%_ if (children.validateRule != null && children.validateRule != '') { -%>
+        <%_ }
+            if (children.validateRule != null && children.validateRule !== '') { -%>
         <%- children.validateRule %>
-            <%_ } -%>
-            <%_ if (children.notNull && children.propertyType == 'String') { -%>
+        <%_ }
+            if (children.notNull && children.propertyType === 'String') { -%>
         @NotBlank
-            <%_ } else if (children.notNull) { -%>
+        <%_ } else if (children.notNull) { -%>
         @NotNull
-            <%_ } -%>
+        <%_ } -%>
         private <%- children.propertyType %> <%- children.propertyName %>;
 
-        <%_ }) -%>
+<%_ }); -%>
         /** setter/getter */
-        <%_ childrens.forEach(children => { -%>
+    <%_ childrens.forEach(children => { -%>
         public <%- children.propertyType %> get<%- util.capFirst(children.propertyName) %>() {
             return this.<%- children.propertyName %>;
         }
@@ -242,19 +269,19 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
             this.<%- children.propertyName %> = <%- children.propertyName %>;
         }
 
-        <%_ }) -%>
+    <%_ }); -%>
         /** toString() */
         @Override
         public String toString() {
             return "<%- base.relatedClassName %><%- util.capFirst(base.methodName) %>Form ["
-            <%_ childrens.forEach(children =>{ -%>
+        <%_ childrens.forEach(children =>{ -%>
             + ", <%- children.propertyName %> = " + this.<%- children.propertyName %>
-            <%_ }) -%>
+        <%_ }); -%>
             + "]";
         }
     }
-            <%_ } -%>
-
-        <%_ } -%>
-    <%_ }) -%>
- }
+    <%_ }
+    }
+});
+-%>
+}
