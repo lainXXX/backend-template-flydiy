@@ -150,6 +150,7 @@ inputParams.forEach(inputParam => {
     public String toString() {
         return "<%- util.capFirst(className) %> ["
 <%_
+// 重写Query对象的ToString()方法
 inputParams.forEach(inputParam =>{ -%>
         + ", <%- util.toCamelCase(inputParam.propertyName, false) %> = " + this.<%- util.toCamelCase(inputParam.propertyName, false) %>
 <%_ }); -%>
@@ -157,11 +158,12 @@ inputParams.forEach(inputParam =>{ -%>
     }
 
 <%_
-// 添加Query对象下子对象属性的Get、Set方法
+// 添加Query对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
 inputParams.forEach(inputParam => {
     if (inputParam.propertyType === 'Object') { -%>
     public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Query extends QUERY {
     <%_
+        // 添加Query子对象的Get、Set方法
         const childrens = inputParam.children;
         childrens.forEach(children => {
             if (children.buildIn === false) {
@@ -213,6 +215,7 @@ inputParams.forEach(inputParam => {
         public String toString() {
             return "<%- base.relatedClassName %><%- util.capFirst(base.methodName) %>Query ["
     <%_
+        // 重写Query子对象的ToString()方法
         childrens.forEach(children =>{ -%>
             + ", <%- util.toCamelCase(children.propertyName, false) %> = " + this.<%- util.toCamelCase(children.propertyName, false) %>
     <%_ }); -%>
