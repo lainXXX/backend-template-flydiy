@@ -5,6 +5,7 @@ const className = apiClassName;
 const inputParams = fn.getUnPackageInputParams(apiDefinition);
 const base = apiDefinition.base
 const DATA_DOMAIN_OBJECT = 'Object';
+const SUFFIX_CLASS_NAME = 'LogicQuery';
 -%>
 
 package <%- basePackage %>.auto.pojo.query;
@@ -86,7 +87,7 @@ inputParams.forEach(inputParam => {
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
         <%_ } -%>
     @Valid
-    private <%- inputParam.realTypeName + 'LogicQuery' %> <%- util.uncapFirst(inputParam.propertyName) %> = new <%- inputParam.realTypeName + 'LogicQuery' %>();
+    private <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- util.uncapFirst(inputParam.propertyName) %> = new <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
 
 <%_ } else {
         if (inputParam.array) { -%>
@@ -116,11 +117,11 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
 // 添加Query对象属性的Get、Set方法
 inputParams.forEach(inputParam => {
     if (inputParam.propertyType === 'Object') { -%>
-    public <%- inputParam.realTypeName + 'LogicQuery' %> get<%- util.capFirst(inputParam.propertyName) %>() {
+    public <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> get<%- util.capFirst(inputParam.propertyName) %>() {
         return this.<%- util.uncapFirst(inputParam.propertyName) %>;
     }
 
-    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.realTypeName + 'LogicQuery' %> <%- util.uncapFirst(inputParam.propertyName) %>) {
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- util.uncapFirst(inputParam.propertyName) %>) {
         this.<%- util.uncapFirst(inputParam.propertyName) %> = <%- util.uncapFirst(inputParam.propertyName) %>;
     }
 
@@ -161,7 +162,7 @@ inputParams.forEach(inputParam =>{ -%>
 // 添加Query对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
 inputParams.forEach(inputParam => {
     if (inputParam.propertyType === 'Object') { -%>
-    public static class <%- inputParam.realTypeName + 'LogicQuery' %> extends QUERY {
+    public static class <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends QUERY {
     <%_
         // 添加Query子对象的Get、Set方法
         const childrens = inputParam.children;
@@ -213,7 +214,7 @@ inputParams.forEach(inputParam => {
         /** toString() */
         @Override
         public String toString() {
-            return "<%- inputParam.realTypeName + 'LogicQuery' %> ["
+            return "<%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> ["
     <%_
         // 重写Query子对象的ToString()方法
         childrens.forEach(children =>{ -%>

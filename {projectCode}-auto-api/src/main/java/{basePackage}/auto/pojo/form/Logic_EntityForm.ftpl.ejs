@@ -5,6 +5,7 @@ const className = apiClassName;
 const inputParams = fn.getUnPackageInputParams(apiDefinition);
 const base = apiDefinition.base
 const DATA_DOMAIN_OBJECT = 'Object';
+const SUFFIX_CLASS_NAME = 'LogicForm';
 -%>
 
 package <%- basePackage %>.auto.pojo.form;
@@ -102,14 +103,14 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     <%_
             // 添加入参的子对象属性
             if (inputParam.array) {
-                let listType = `List<${base.relatedClassName}${util.capFirst(base.methodName)}${util.capFirst(inputParam.propertyName)}Form>`;
+                let listType = `List<${inputParam.realTypeName + SUFFIX_CLASS_NAME}>`;
     -%>
     private <%- listType %> <%- inputParam.propertyName %>;
     <%_ } else {
             if (inputParam.propertyName === 'slaveDeleteIds') { -%>
     private <%- util.capFirst(inputParam.propertyName) %> <%- inputParam.propertyName %>;
         <%_ } else { -%>
-    private <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form <%- inputParam.propertyName %> = new <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form();
+    private <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %> = new <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
             <%_ }
             }
         } else { -%>
@@ -141,7 +142,7 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     inputParams.forEach(inputParam => {
         if (inputParam.propertyType === 'Object') {
             if (inputParam.array) {
-                const listType = `List<${base.relatedClassName}${util.capFirst(base.methodName)}${util.capFirst(inputParam.propertyName)}Form>`;
+                const listType = `List<${inputParam.realTypeName + SUFFIX_CLASS_NAME}>`;
         -%>
     public <%- listType %> get<%- util.capFirst(inputParam.propertyName) %>() {
         return this.<%- inputParam.propertyName %>;
@@ -160,11 +161,11 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
         this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
     }
         <%_ } else { -%>
-    public <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form get<%- util.capFirst(inputParam.propertyName) %>() {
+    public <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> get<%- util.capFirst(inputParam.propertyName) %>() {
         return this.<%- inputParam.propertyName %>;
     }
 
-    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form <%- inputParam.propertyName %>) {
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %>) {
         this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
     }
         <%_ }
@@ -231,7 +232,7 @@ inputParams.forEach(inputParam => {
         /** toString() */
         @Override
         public String toString() {
-            return "<%- base.relatedClassName %><%- util.capFirst(base.methodName) %>Form ["
+            return "<%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> ["
     <%_ childrens.forEach(children =>{ -%>
             + ", <%- children.propertyName %> = " + this.<%- children.propertyName %>
     <%_ }); -%>
@@ -239,7 +240,7 @@ inputParams.forEach(inputParam => {
         }
     }
 <%_ } else { -%>
-    public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form extends FORM {
+    public static class <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends FORM {
     <%_
         const childrens = inputParam.children;
         childrens.forEach(children => {
@@ -273,7 +274,7 @@ inputParams.forEach(inputParam => {
         /** toString() */
         @Override
         public String toString() {
-            return "<%- base.relatedClassName %><%- util.capFirst(base.methodName) %>Form ["
+            return "<%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> ["
         <%_ childrens.forEach(children =>{ -%>
             + ", <%- children.propertyName %> = " + this.<%- children.propertyName %>
         <%_ }); -%>
