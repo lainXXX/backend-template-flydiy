@@ -13,11 +13,11 @@ export async function preHandle(): Promise<void> {
     const tableRelation = new TableRelation_6_0();
 
     const relationBase = new RelationBase_6_0();
-    relationBase.masterClassName = util.capFirst(model.code);
+    relationBase.masterClassName = util.capFirst(model?.code);
     relationBase.classDisplayName = model.displayName + '-主从';
-    relationBase.className = util.capFirst(model.code) + 'Master';
+    relationBase.className = util.capFirst(model?.code) + 'Master';
     tableRelation.base = relationBase;
-    // console.log('-----modelRelation relationBase name: ' + relationBase.className);
+    // console.log(`-----modelRelation relationBase name:  ${relationBase.className}；id: ${model.id}`);
 
     const children: RelationShip_6_0[] = [];
     for (const modelColumn of modelColumns) {
@@ -33,7 +33,7 @@ export async function preHandle(): Promise<void> {
                 relationShip.relationName = 'children';
                 relationShip.masterPropertyName = modelColumn.fieldName;
                 relationShip.slavePropertyName = refModelColumn.fieldName;;
-                relationShip.slaveClassName = util.capFirst(model.code);
+                relationShip.slaveClassName = util.capFirst(model?.code);
                 children.push(relationShip);
               }else {
                 const relationShip = new RelationShip_6_0();
@@ -45,7 +45,8 @@ export async function preHandle(): Promise<void> {
                 relationShip.relationName = modelColumn.fieldName;
                 relationShip.masterPropertyName = modelColumn.fieldName;
                 relationShip.slavePropertyName = refModelColumn.fieldName;
-                relationShip.slaveClassName = util.capFirst(findOneModel(models,modelColumn.refModelId).code);
+                const relatedModel = findOneModel(models,modelColumn.refModelId);
+                relationShip.slaveClassName = util.capFirst(relatedModel?.code);
                 children.push(relationShip);
               }
             }
@@ -59,10 +60,13 @@ export async function preHandle(): Promise<void> {
               }else {
                 relationShip.relationType = 'REF_REF';
               }
-              relationShip.relationName = util.uncapFirst(findOneModel(models,modelColumn.modelId).code) + util.capFirst(modelColumn.fieldName);
+
+              const relatedModel = findOneModel(models,modelColumn.modelId);
+              // console.log(`-----modelRelation【${relationShip.relationType}】被别人引用的:  ${modelColumn.modelId} 对象编码：${relatedModel?.code}`);
+              relationShip.relationName = util.uncapFirst(relatedModel?.code) + util.capFirst(modelColumn.fieldName);
               relationShip.masterPropertyName = refModelColumn.fieldName;
               relationShip.slavePropertyName = modelColumn.fieldName;
-              relationShip.slaveClassName = util.capFirst(findOneModel(models,modelColumn.modelId).code);
+              relationShip.slaveClassName = util.capFirst(relatedModel?.code);
               children.push(relationShip);
             }
         }
