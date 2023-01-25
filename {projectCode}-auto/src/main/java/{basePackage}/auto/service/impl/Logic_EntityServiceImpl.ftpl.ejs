@@ -81,7 +81,6 @@ public class <%= logicServiceType + 'Impl' %>  implements <%= logicServiceType %
 
     private static final String FLOW_STATE_START = "PAUTH";
 <%_ } -%>
-
 <%_
 // 遍历接口定义，导入调用Service层
 api.apiDefinitions.forEach(apiDefinition => {
@@ -112,7 +111,6 @@ api.apiDefinitions.forEach(apiDefinition => {
     -%>
     @Resource
     private <%- upperSqlCode %> <%- util.uncapFirst(upperSqlCode) %>;
-
     <%_
     }
 });
@@ -134,7 +132,6 @@ dtoServices.forEach(service => {
 <%_
 });
 %>
-
 <%_
 // 遍历接口定义，生成对应的Service方法
 api.apiDefinitions.forEach(apiDefinition => {
@@ -283,49 +280,48 @@ api.apiDefinitions.forEach(apiDefinition => {
     }
 
     <%_  } else {-%>
-
     /**
     * <%= methodDisplayName %>
     *
-    <%- inCallParams %>
+<%- inCallParams %>
     * @return outParamType
     */
     @Override
     public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
-        <%- base.sourceCode %>
+<%- base.sourceCode %>
     }
+
     <%_ }
 });
 
 // 生成工作流所需的方法签名
 if (api.workKey && api.workName && api.workTenantId) { -%>
-/**
- * START_WORK_FLOW
- */
-@Override
-public boolean workflowChangeStateById(ProcessHandlerParamsVo params, String state) {
-    // 从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
-    Serializable id = params.getBussinessId();
-    if (id == null) {
-        throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"businessKey不允许为空"});
-    }
+    /**
+     * START_WORK_FLOW
+     */
+    @Override
+    public boolean workflowChangeStateById(ProcessHandlerParamsVo params, String state) {
+        // 从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
+        Serializable id = params.getBussinessId();
+        if (id == null) {
+            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"businessKey不允许为空"});
+        }
 
-    // 获取实体对象
+        // 获取实体对象
     <%_ if (api.logicEnable) { -%>
     <%= className %>PO record = mapper.logicSelectById(id);
     <%_ } else { -%>
     <%= className %>PO record = mapper.selectById(id);
     <%_ } -%>
-    record.setLastModifiedDate(new Date());
-    // 更新实体对象的流程状态
-    record.setFlowStatus(state);
+        record.setLastModifiedDate(new Date());
+        // 更新实体对象的流程状态
+        record.setFlowStatus(state);
 
     <%_ if (api.logicEnable) { -%>
-    return this.logicUpdateById(record);
+        return this.logicUpdateById(record);
     <%_ } else { -%>
-    return this.updateById(record);
+        return this.updateById(record);
     <%_ } -%>
-}
-
+    }
 <%_ } -%>
 }
