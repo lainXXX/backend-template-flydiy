@@ -1,83 +1,87 @@
-import {fs, path, MD, env, ejs, _alias, _fn, util } from '@flydiy/sandbox';
+import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
 import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0} from "./02-init-model.ftpl";
 
 export async function preHandle(): Promise<void> {
 
-  const models: Model_7_0[] = MD.models;
-  const modelColumns: ModelColumn_7_0[] = MD.modelColumns;
-  const modelIndexs: ModelIndex_7_0[] = MD.modelIndexs ? MD.modelIndexs : [];
+    const models: Model_7_0[] = MD.models;
+    const modelColumns: ModelColumn_7_0[] = MD.modelColumns;
+    const modelIndexs: ModelIndex_7_0[] = MD.modelIndexs ? MD.modelIndexs : [];
 
-  const tableRelations: TableRelation_6_0[] = [];
-  // console.log('-----modelRelation models length: ' + models.length);
-  for (const model of models) {
-    const tableRelation = new TableRelation_6_0();
+    const tableRelations: TableRelation_6_0[] = [];
+    // console.log('-----modelRelation models length: ' + models.length);
+    for (const model of models) {
+        const tableRelation = new TableRelation_6_0();
 
-    const relationBase = new RelationBase_6_0();
-    relationBase.masterClassName = util.capFirst(model?.code);
-    relationBase.classDisplayName = model.displayName + '-主从';
-    relationBase.className = util.capFirst(model?.code) + 'Master';
-    tableRelation.base = relationBase;
-    // console.log(`-----modelRelation relationBase name:  ${relationBase.className}；id: ${model.id}`);
+        const relationBase = new RelationBase_6_0();
+        relationBase.masterClassName = util.capFirst(model?.code);
+        relationBase.classDisplayName = model.displayName + '-主从';
+        relationBase.className = util.capFirst(model?.code) + 'Master';
+        tableRelation.base = relationBase;
+        console.log(`-----modelRelation relationBase name:  ${relationBase.className}；id: ${model.id}`);
 
-    const children: RelationShip_6_0[] = [];
-    for (const modelColumn of modelColumns) {
-        if (modelColumn.dataDomainId === 'REF'){
-            //引用别人的
-            if(modelColumn.modelId === model.id){
-              // console.log('-----modelRelation 引用别人的: ');
+        const children: RelationShip_6_0[] = [];
+        for (const modelColumn of modelColumns) {
+            if (modelColumn.dataDomainId === 'REF') {
+                //引用别人的
+                if (modelColumn.modelId === model.id) {
+                    console.log('-----modelRelation 引用别人的: ');
 
-              const refModelColumn = findOneModelColumn(modelColumns,modelColumn.refModelColumnId);
-              if(modelColumn.refModelId === modelColumn.modelId){
-                const relationShip = new RelationShip_6_0();
-                relationShip.relationType = 'LIST_TREE';
-                relationShip.relationName = 'children';
-                relationShip.masterPropertyName = modelColumn.fieldName;
-                relationShip.slavePropertyName = refModelColumn.fieldName;;
-                relationShip.slaveClassName = util.capFirst(model?.code);
-                children.push(relationShip);
-              }else {
-                const relationShip = new RelationShip_6_0();
-                if(isUniqueKey(refModelColumn,modelIndexs)){
-                  relationShip.relationType = 'OBJ';
-                }else {
-                  relationShip.relationType = 'LIST_REF';
+                    const relationShip = new RelationShip_6_0();
+                    const refModelColumn = findOneModelColumn(modelColumns, modelColumn.refModelColumnId);
+                    if (modelColumn.refModelId === modelColumn.modelId) {
+                        const relationShip = new RelationShip_6_0();
+                        relationShip.relationType = 'LIST_TREE';
+                        relationShip.relationName = 'children';
+                        relationShip.masterPropertyName = modelColumn.fieldName;
+                        relationShip.slavePropertyName = refModelColumn.fieldName;
+                        ;
+                        relationShip.slaveClassName = util.capFirst(model?.code);
+                        children.push(relationShip);
+                    } else {
+                        if (isUniqueKey(refModelColumn, modelIndexs)) {
+                            relationShip.relationType = 'OBJ';
+                        } else {
+                            relationShip.relationType = 'LIST_REF';
+                        }
+                        relationShip.relationName = modelColumn.fieldName;
+                        relationShip.masterPropertyName = modelColumn.fieldName;
+                        relationShip.slavePropertyName = refModelColumn.fieldName;
+                        const relatedModel = findOneModel(models, modelColumn.refModelId);
+                        relationShip.slaveClassName = util.capFirst(relatedModel?.code);
+                        children.push(relationShip);
+                    }
+
+                    console.log(`-----modelRelation【${relationShip.relationType}】引用别人的:  对象【${modelColumn.modelId}】 字段：${refModelColumn.fieldName}`);
                 }
-                relationShip.relationName = modelColumn.fieldName;
-                relationShip.masterPropertyName = modelColumn.fieldName;
-                relationShip.slavePropertyName = refModelColumn.fieldName;
-                const relatedModel = findOneModel(models,modelColumn.refModelId);
-                relationShip.slaveClassName = util.capFirst(relatedModel?.code);
-                children.push(relationShip);
-              }
-            }
-            //被别人引用的(又不是自己引用自己的)
-            else if(modelColumn.refModelId === model.id && modelColumn.refModelId !== modelColumn.modelId){
-              // console.log('-----modelRelation 被别人引用的: ');
-              const refModelColumn = findOneModelColumn(modelColumns,modelColumn.refModelColumnId);
-              const relationShip = new RelationShip_6_0();
-              if(isUniqueKey(refModelColumn,modelIndexs)){
-                relationShip.relationType = 'LIST_REF';
-              }else {
-                relationShip.relationType = 'REF_REF';
-              }
+                //被别人引用的(又不是自己引用自己的)
+                else if (modelColumn.refModelId === model.id && modelColumn.refModelId !== modelColumn.modelId) {
+                    console.log('-----modelRelation 被别人引用的: ');
+                    const refModelColumn = findOneModelColumn(modelColumns, modelColumn.refModelColumnId);
+                    const relationShip = new RelationShip_6_0();
+                    if (isUniqueKey(refModelColumn, modelIndexs)) {
+                        relationShip.relationType = 'LIST_REF';
+                    } else {
+                        relationShip.relationType = 'REF_REF';
+                    }
 
-              const relatedModel = findOneModel(models,modelColumn.modelId);
-              // console.log(`-----modelRelation【${relationShip.relationType}】被别人引用的:  ${modelColumn.modelId} 对象编码：${relatedModel?.code}`);
-              relationShip.relationName = util.uncapFirst(relatedModel?.code) + util.capFirst(modelColumn.fieldName);
-              relationShip.masterPropertyName = refModelColumn.fieldName;
-              relationShip.slavePropertyName = modelColumn.fieldName;
-              relationShip.slaveClassName = util.capFirst(relatedModel?.code);
-              children.push(relationShip);
+                    const relatedModel = findOneModel(models, modelColumn.modelId);
+                    relationShip.relationName = util.uncapFirst(relatedModel?.code) + util.capFirst(modelColumn.fieldName);
+                    relationShip.masterPropertyName = refModelColumn.fieldName;
+                    relationShip.slavePropertyName = modelColumn.fieldName;
+                    relationShip.slaveClassName = util.capFirst(relatedModel?.code);
+                    children.push(relationShip);
+
+                    console.log(`-----modelRelation【${relationShip.relationType}】被别人引用的:  对象【${modelColumn.modelId} 】：${relatedModel?.code}下字段：${modelColumn.fieldName}`);
+                }
             }
         }
+        tableRelation.children = children;
+        tableRelations.push(tableRelation);
     }
-    tableRelation.children = children;
-    tableRelations.push(tableRelation);
-  }
-  // MD.tableRelations = tableRelations;
+    // MD.tableRelations = tableRelations;
 
-  MD.setValue('tableRelations', tableRelations);
-  console.log('-----tableRelations length: ' + tableRelations.length);
+    MD.setValue('tableRelations', tableRelations);
+    console.log('-----tableRelations length: ' + tableRelations.length);
 }
 
 /**
@@ -85,13 +89,13 @@ export async function preHandle(): Promise<void> {
  * @param models
  * @param modelId
  */
-function findOneModel(models: Model_7_0[],modelId: string): Model_7_0 {
-  for (const model of models) {
-    if(model.id === modelId){
-      return model;
+function findOneModel(models: Model_7_0[], modelId: string): Model_7_0 {
+    for (const model of models) {
+        if (model.id === modelId) {
+            return model;
+        }
     }
-  }
-  return null;
+    return null;
 }
 
 /**
@@ -99,13 +103,13 @@ function findOneModel(models: Model_7_0[],modelId: string): Model_7_0 {
  * @param modelColumns
  * @param modelColumnId
  */
-function findOneModelColumn(modelColumns: ModelColumn_7_0[],modelColumnId: string): ModelColumn_7_0 {
-  for (const modelColumn of modelColumns) {
-    if(modelColumn.id === modelColumnId){
-      return modelColumn;
+function findOneModelColumn(modelColumns: ModelColumn_7_0[], modelColumnId: string): ModelColumn_7_0 {
+    for (const modelColumn of modelColumns) {
+        if (modelColumn.id === modelColumnId) {
+            return modelColumn;
+        }
     }
-  }
-  return null;
+    return null;
 }
 
 /**
@@ -113,39 +117,39 @@ function findOneModelColumn(modelColumns: ModelColumn_7_0[],modelColumnId: strin
  * @param modelColumn
  * @param modelIndexs
  */
-function isUniqueKey(modelColumn: ModelColumn_7_0,modelIndexs: ModelIndex_7_0[]): boolean {
-  if(modelColumn.fieldName === 'id'){
-    return true;
-  }
-  for (const modelIndex of modelIndexs) {
-    if(modelColumn.modelId === modelIndex.modelId && modelIndex.indexType === 'unique' && modelIndex.columnName === modelColumn.name){
-      return true;
+function isUniqueKey(modelColumn: ModelColumn_7_0, modelIndexs: ModelIndex_7_0[]): boolean {
+    if (modelColumn.fieldName === 'id') {
+        return true;
     }
-  }
-  return false;
+    for (const modelIndex of modelIndexs) {
+        if (modelColumn.modelId === modelIndex.modelId && modelIndex.indexType === 'unique' && modelIndex.columnName === modelColumn.name) {
+            return true;
+        }
+    }
+    return false;
 }
 
-export type RelationType = 'LIST_TREE'|'LIST_REF'|'REF_REF'|'OBJ';
+export type RelationType = 'LIST_TREE' | 'LIST_REF' | 'REF_REF' | 'OBJ';
 
 export class TableRelation_6_0 {
-  base: RelationBase_6_0;
-  children: RelationShip_6_0[];
+    base: RelationBase_6_0;
+    children: RelationShip_6_0[];
 }
 
 export class RelationBase_6_0 {
-  classDisplayName: string;//主从表class显示名称
-  className: string;//类名
-  masterClassName: string;//主表类名
+    classDisplayName: string;//主从表class显示名称
+    className: string;//类名
+    masterClassName: string;//主表类名
 }
 
 export class RelationShip_6_0 {
-  relationType: RelationType;//关系类型
-  relationName: string;//class对应字段名称
-  masterPropertyName: string; //主表属性名
-  slaveClassName: string;//从表类名
-  slavePropertyName: string;//从表属性名
+    relationType: RelationType;//关系类型
+    relationName: string;//class对应字段名称
+    masterPropertyName: string; //主表属性名
+    slaveClassName: string;//从表类名
+    slavePropertyName: string;//从表属性名
 }
 
 export async function postHandle(): Promise<void> {
-  // console.info('postHandle.metadata--->', alias);
+    // console.info('postHandle.metadata--->', alias);
 }
