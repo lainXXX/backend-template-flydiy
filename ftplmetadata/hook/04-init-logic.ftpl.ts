@@ -29,7 +29,7 @@ export async function preHandle(): Promise<void> {
     const modelColumns: ModelColumn_7_0[] = MD.modelColumns;
     const root_parentId = '00000000000000000000000000000000';
 
-    console.log(`---逻辑入参个数：${logicInputParams?.length}；逻辑出参个数：${logicOutputParams?.length}；变量个数：${logicVariables?.length}；系统方法个数: ${sysFunctions?.length}`);
+    // console.log(`---逻辑入参个数：${logicInputParams?.length}；逻辑出参个数：${logicOutputParams?.length}；变量个数：${logicVariables?.length}；系统方法个数: ${sysFunctions?.length}`);
 
     const apis: Api_6_0[] = [];
     //根据类名分类
@@ -126,7 +126,7 @@ export async function preHandle(): Promise<void> {
                 }
             });
             apiDefinition.outParams = outParams;
-            console.log(`---${logic.code}--${logic.name}---inputParams: ${inputParams.length}--outParams: ${outParams.length}`);
+            // console.log(`---${logic.code}--${logic.name}---inputParams: ${inputParams.length}--outParams: ${outParams.length}`);
 
             // 逻辑图形化中的节点数据：actionNodes、sqlNodes
             if (logic.metadata) {
@@ -161,7 +161,7 @@ export async function preHandle(): Promise<void> {
                 });
 
                 apiDefinition.actionNodes = actionNodes;
-                console.log(`-----actionNodes: ${actionNodes.map(m => m.modelType + "--" + m.modelDisplayName + "--" + m.methodDisplayName).join(', ')}`);
+                // console.log(`-----actionNodes: ${actionNodes.map(m => m.modelType + "--" + m.modelDisplayName + "--" + m.methodDisplayName).join(', ')}`);
 
                 // 获取逻辑中的所有Sql节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
                 const sqlNodes: LogicSqlNode_7_0[] = [];
@@ -225,7 +225,7 @@ export async function preHandle(): Promise<void> {
                 });
 
                 apiDefinition.sqlNodes = sqlNodes;
-                console.log(`-----sqlNodes: ${sqlNodes.map(m => m.apiType + "--" + m.className + "--" + m.name + "--" + m.inputParams?.length + "--" + m.outParams?.length).join(', ')}`);
+                // console.log(`-----sqlNodes: ${sqlNodes.map(m => m.apiType + "--" + m.className + "--" + m.name + "--" + m.inputParams?.length + "--" + m.outParams?.length).join(', ')}`);
             }
 
             apiDefinitions.push(apiDefinition);
@@ -303,6 +303,7 @@ function handlerNestParamV6<T extends ApiParamBase<T>>(parent: T, allNodes: T[])
                 ? parent.realTypeName + util.capFirst(m.propertyName)
                 : m.propertyType;
             parent.children.push(m);
+            // console.log(`------parent.realTypeName: ${parent.realTypeName}--m.propertyName: ${m.propertyName}`);
             handlerNestParamV6(m, allNodes);
         });
     }

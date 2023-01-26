@@ -9,6 +9,8 @@ const logicServiceTypeVarName = util.uncapFirst(logicServiceType);
 const controllerDisplayName = api.displayName;
 const DATA_DOMAIN_OBJECT = 'Object';
 const BREAK_LINE = '\r\n';
+const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW' );
+const hasSqlModels = api.apiDefinitions.map(m => m.sqlNodes).length > 0;
 -%>
 
 package <%= basePackage %>.auto.service;
@@ -23,7 +25,15 @@ import <%= basePackage %>.auto.pojo.query.*;
 import <%= basePackage %>.auto.pojo.vo.*;
 import <%= basePackage %>.auto.dao.*;
 import <%= basePackage %>.auto.pojo.po.*;
-
+<%_ if(hasSqlModels) { -%>
+    import <%= basePackage %>.auto.pojo.domain.*;
+<%_ } -%>
+<%_ if(hasWorkflow) { -%>
+import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;
+import cn.flydiy.cloud.plugin.flowcenter.feign.WorkflowFeignClient;
+import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
+import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
+<%_ } -%>
 import java.util.List;
 import java.util.Map;
 
@@ -35,7 +45,6 @@ import java.util.Map;
  * @version <%= baseDependence.displayName %>
  */
 public interface <%= logicServiceType %> {
-
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_
 let flag = false
@@ -70,10 +79,22 @@ api.apiDefinitions.forEach(apiDefinition => {
             // 出参对象的命名
             const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `List<${outObjType}>`;
+            // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
+            const isPaginatedApi = apiType === 'SEARCH';
+            if (isPaginatedApi) {
+                // 如果为分页查询，为分页的包装类
+                outParamType = `PageData<${outObjType}>`;
+            }
         } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT){
             // 出参对象的命名
             const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `${outObjType}`;
+            // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
+            const isPaginatedApi = apiType === 'SEARCH';
+            if (isPaginatedApi) {
+                // 如果为分页查询，为分页的包装类
+                outParamType = `PageData<${outObjType}>`;
+            }
         } else if (outParam && outParam.array){
             outParamType = `List<${outParam.propertyType}>`;
         } else if (outParam){
@@ -128,7 +149,6 @@ api.apiDefinitions.forEach(apiDefinition => {
         Boolean <%= methodName %>(List<<%= pojoClassName + 'Form' %>> form);
 
     <%_  } else {-%>
-
         /**
         * <%= methodDisplayName %>
         *

@@ -85,18 +85,23 @@ inputParams.forEach(inputParam => {
         });
         if (notNullList.includes(true)) { -%>
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } -%>
+        <%_ }
+        if (inputParam.array) {
+            let listType = `List<${inputParam.realTypeName+ SUFFIX_CLASS_NAME}>`;
+        -%>
     @Valid
-    private <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- util.uncapFirst(inputParam.propertyName) %> = new <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
+    private <%- listType %> <%- util.uncapFirst(inputParam.propertyName) %> = new ArrayList<>();
 
-<%_ } else {
-        if (inputParam.array) { -%>
-    private <%- inputParam.propertyType %>[] <%- util.toCamelCase(inputParam.propertyName, false) %>;
+        <%_ } else { -%>
+    @Valid
+    private <%- inputParam.realTypeName %> <%- util.uncapFirst(inputParam.propertyName) %> = new <%- inputParam.realTypeName %>();
 
-    <%_ } else { -%>
+        <%_
+        }
+    } else {-%>
     private <%- inputParam.propertyType %> <%- util.toCamelCase(inputParam.propertyName, false) %>;
 
-    <%_ }
+    <%_
     }
 });-%>
     /** setter/getter */
@@ -116,33 +121,29 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
 }
 // 添加Query对象属性的Get、Set方法
 inputParams.forEach(inputParam => {
-    if (inputParam.propertyType === 'Object') { -%>
-    public <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> get<%- util.capFirst(inputParam.propertyName) %>() {
+    if (inputParam.propertyType === 'Object') {
+        let inParamType = inputParam.realTypeName;
+        if (inputParam.array) {
+            inParamType = `List<${inputParam.realTypeName+ SUFFIX_CLASS_NAME}>`;
+        }
+-%>
+    public <%- inParamType %> get<%- util.capFirst(inputParam.propertyName) %>() {
         return this.<%- util.uncapFirst(inputParam.propertyName) %>;
     }
 
-    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- util.uncapFirst(inputParam.propertyName) %>) {
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inParamType %> <%- util.uncapFirst(inputParam.propertyName) %>) {
         this.<%- util.uncapFirst(inputParam.propertyName) %> = <%- util.uncapFirst(inputParam.propertyName) %>;
     }
 
-<%_ } else {
-        if (inputParam.array) { -%>
-    public <%- inputParam.propertyType %>[] get<%- util.toCamelCase(inputParam.propertyName, true) %>() {
-        return this.<%- util.toCamelCase(inputParam.propertyName, false) %>;
-    }
-
-    public void set<%- util.toCamelCase(inputParam.propertyName, true) %>(<%- inputParam.propertyType %>[] <%- util.toCamelCase(inputParam.propertyName, false) %>) {
-        this.<%- util.toCamelCase(inputParam.propertyName, false) %> = <%- util.toCamelCase(inputParam.propertyName, false) %>;
-    }
-    <%_ } else { -%>
+<%_ } else { -%>
     public <%- inputParam.propertyType %> get<%- util.toCamelCase(inputParam.propertyName, true) %>() {
         return this.<%- util.toCamelCase(inputParam.propertyName, false) %>;
     }
 
-    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.propertyType %> <%- util.toCamelCase(inputParam.propertyName, false) %>) {
+    public void set<%- util.toCamelCase(inputParam.propertyName, true) %>(<%- inputParam.propertyType %> <%- util.toCamelCase(inputParam.propertyName, false) %>) {
         this.<%- util.toCamelCase(inputParam.propertyName, false) %> = <%- util.toCamelCase(inputParam.propertyName, false) %>;
     }
-    <%_ }
+    <%_
     }
 });
 -%>
@@ -161,7 +162,8 @@ inputParams.forEach(inputParam =>{ -%>
 <%_
 // 添加Query对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
 inputParams.forEach(inputParam => {
-    if (inputParam.propertyType === 'Object') { -%>
+    if (inputParam.propertyType === 'Object') {
+    -%>
     public static class <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends QUERY {
     <%_
         // 添加Query子对象的Get、Set方法

@@ -44,11 +44,11 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
 // 添加Export导出字段列表的默认属性的Get、Set方法
 if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     tables.forEach(entityMetadata => {
-        if (entityMetadata.table.className == entityName){
+        if (entityMetadata.table.className === entityName){
             entityMetadata.fields.forEach(field => {
 -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
-                <%_ if (field.propertyType == 'Date') { -%>
+                <%_ if (field.propertyType === 'Date') { -%>
     @Excel(name = "<%- field.propertyName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
                 <%_ } else { -%>
     @Excel(name = "<%- field.propertyName %>")
@@ -84,22 +84,14 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     @ApiModelProperty("<%- outParam.propertyDisplayName %>")
     <%_
         // 添加入参的子对象及其非空规则
-        if (outParam.propertyType === 'Object' && moduleType !== 'SQL') {
+        if (outParam.propertyType === 'Object') {
             if (outParam.array) {
                 let listType = `List<${outParam.realTypeName + SUFFIX_CLASS_NAME}>`;
     -%>
-    private <%- listType %> <%- outParam.propertyName %>;
+    private <%- listType %> <%- outParam.propertyName %> = new ArrayList<>();
 
         <%_ } else { -%>
     private <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- outParam.propertyName %>;
-
-        <%_ } -%>
-    <%_ } else if (outParam.propertyType === 'Object' && moduleType === 'SQL') {
-                if (outParam.array) { -%>
-    private List<Map<String, Object>> <%- outParam.propertyName %>;
-
-        <%_ } else { -%>
-    private Map<String, Object> <%- outParam.propertyName %>;
 
         <%_ } -%>
     <%_ } else { -%>
@@ -142,7 +134,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
 } else {
     // 添加VO对象属性的Get、Set方法
     outParams.forEach(outParam => {
-        if (outParam.propertyType=== 'Object' && moduleType !== 'SQL') {
+        if (outParam.propertyType=== 'Object') {
             if (outParam.array) {
                 let listType = `List<${outParam.realTypeName + SUFFIX_CLASS_NAME}>`;
     -%>
@@ -160,25 +152,6 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
 
     public void set<%- util.capFirst(outParam.propertyName) %>(<%- outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- outParam.propertyName %>) {
         this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
-    }
-            <%_ }
-        } else if (outParam.propertyType=== 'Object' && moduleType === 'SQL') {
-            if (outParam.array) {
-            -%>
-    public List<Map<String, Object>> get<%- util.capFirst(outParam.propertyName) %>() {
-      return this.<%- outParam.propertyName %>;
-    }
-
-    public void set<%- util.capFirst(outParam.propertyName) %>(List<Map<String,Object>> <%- outParam.propertyName %>) {
-      this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
-    }
-            <%_ } else { -%>
-    public Map<String,Object> get<%- util.capFirst(outParam.propertyName) %>() {
-      return this.<%- outParam.propertyName %>;
-    }
-
-    public void set<%- util.capFirst(outParam.propertyName) %>(Map<String,Object> <%- outParam.propertyName %>) {
-      this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
     }
             <%_ }
         } else { -%>
@@ -230,7 +203,7 @@ outParams.forEach(outParam => {
     if (base.apiType === 'EXPORT') {
         return true
     }
-    if(outParam.propertyType=== 'Object' && moduleType !== 'SQL') {
+    if(outParam.propertyType=== 'Object') {
 -%>
 public static class <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> extends VO {
 
