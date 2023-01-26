@@ -11,11 +11,12 @@ const DATA_DOMAIN_OBJECT = 'Object';
 const BREAK_LINE = '\r\n';
 const SPACE_CHAR = '  ';
 const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW' );
-const hasSqlModels = api.apiDefinitions.includes(m => m.sqlNodes.length > 0);
+const hasSqlModels = api.apiDefinitions.map(m => m.sqlNodes).length > 0;
 const isDelete = api.apiDefinitions.includes(m => m.apiType === 'DELETE' || m.apiType === 'BATCH_DELETE' || m.apiType === 'DELETE_BY_PARAM' );
 
 const entityServices = [];
 const dtoServices = [];
+const sqlServices = [];
 -%>
 
 package <%= basePackage %>.auto.service.impl;
@@ -72,9 +73,6 @@ import java.util.stream.Collectors;
 @Service
 public class <%= logicServiceType + 'Impl' %>  implements <%= logicServiceType %>{
 
-    @Resource
-    private <%= className %>Plugin <%= classNameLower %>Plugin;
-
 <%_ if(hasWorkflow) { -%>
     @Resource
     private WorkflowFeignClient workflowFeignClient;
@@ -106,13 +104,12 @@ api.apiDefinitions.forEach(apiDefinition => {
 
     // Sql的服务层
     const sqlNodes = apiDefinition.sqlNodes;
-    if (sqlNodes.length > 0) {
-        const upperSqlCode = util.capFirst(base.className) + 'SqlMapper';
-    -%>
-    @Resource
-    private <%- upperSqlCode %> <%- util.uncapFirst(upperSqlCode) %>;
-    <%_
-    }
+    sqlNodes.forEach(sql => {
+        const upperSqlCode = util.capFirst(base.className);
+        if (!sqlServices.includes(upperSqlCode + 'SqlMapper')) {
+            sqlServices.push(`${upperSqlCode}SqlMapper`);
+        }
+    });
 });
 
 // 数据表的服务层
@@ -125,6 +122,14 @@ entityServices.forEach(service => {
 });
 // 主从表的服务层
 dtoServices.forEach(service => {
+-%>
+    @Resource
+    private <%- service %> <%- util.uncapFirst(service) %>;
+
+<%_
+});
+//Sql的服务层
+sqlServices.forEach(service => {
 -%>
     @Resource
     private <%- service %> <%- util.uncapFirst(service) %>;

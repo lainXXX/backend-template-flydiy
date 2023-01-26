@@ -303,6 +303,7 @@ function handlerNestParamV6<T extends ApiParamBase<T>>(parent: T, allNodes: T[])
                 ? parent.realTypeName + util.capFirst(m.propertyName)
                 : m.propertyType;
             parent.children.push(m);
+            // console.log(`------parent.realTypeName: ${parent.realTypeName}--m.propertyName: ${m.propertyName}`);
             handlerNestParamV6(m, allNodes);
         });
     }
