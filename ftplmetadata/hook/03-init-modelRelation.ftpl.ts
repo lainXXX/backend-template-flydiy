@@ -17,15 +17,13 @@ export async function preHandle(): Promise<void> {
         relationBase.classDisplayName = model.displayName + '-主从';
         relationBase.className = util.capFirst(model?.code) + 'Master';
         tableRelation.base = relationBase;
-        console.log(`-----modelRelation relationBase name:  ${relationBase.className}；id: ${model.id}`);
+        console.log(`=======modelRelation relationBase name:  ${relationBase.className}；id: ${model.id}=========`);
 
         const children: RelationShip_6_0[] = [];
         for (const modelColumn of modelColumns) {
             if (modelColumn.dataDomainId === 'REF') {
                 //引用别人的
                 if (modelColumn.modelId === model.id) {
-                    console.log('-----modelRelation 引用别人的: ');
-
                     const relationShip = new RelationShip_6_0();
                     const refModelColumn = findOneModelColumn(modelColumns, modelColumn.refModelColumnId);
                     if (modelColumn.refModelId === modelColumn.modelId) {
@@ -34,7 +32,6 @@ export async function preHandle(): Promise<void> {
                         relationShip.relationName = 'children';
                         relationShip.masterPropertyName = modelColumn.fieldName;
                         relationShip.slavePropertyName = refModelColumn.fieldName;
-                        ;
                         relationShip.slaveClassName = util.capFirst(model?.code);
                         children.push(relationShip);
                     } else {
@@ -51,11 +48,10 @@ export async function preHandle(): Promise<void> {
                         children.push(relationShip);
                     }
 
-                    console.log(`-----modelRelation【${relationShip.relationType}】引用别人的:  对象【${modelColumn.modelId}】 字段：${refModelColumn.fieldName}`);
+                    console.log(`-----modelRelation【${relationShip.relationType}】引用别人的:  对象【${relationShip.slaveClassName}--${modelColumn.modelId}】下字段：${relationShip.slavePropertyName}`);
                 }
                 //被别人引用的(又不是自己引用自己的)
                 else if (modelColumn.refModelId === model.id && modelColumn.refModelId !== modelColumn.modelId) {
-                    console.log('-----modelRelation 被别人引用的: ');
                     const refModelColumn = findOneModelColumn(modelColumns, modelColumn.refModelColumnId);
                     const relationShip = new RelationShip_6_0();
                     if (isUniqueKey(refModelColumn, modelIndexs)) {
@@ -71,7 +67,7 @@ export async function preHandle(): Promise<void> {
                     relationShip.slaveClassName = util.capFirst(relatedModel?.code);
                     children.push(relationShip);
 
-                    console.log(`-----modelRelation【${relationShip.relationType}】被别人引用的:  对象【${modelColumn.modelId} 】：${relatedModel?.code}下字段：${modelColumn.fieldName}`);
+                    console.log(`-----modelRelation【${relationShip.relationType}】被别人引用的:  对象【${relationShip.slaveClassName}--${modelColumn.modelId} 】下字段：${relationShip.slavePropertyName}`);
                 }
             }
         }
