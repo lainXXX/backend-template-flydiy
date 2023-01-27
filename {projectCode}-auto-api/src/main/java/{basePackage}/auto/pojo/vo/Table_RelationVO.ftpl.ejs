@@ -1,7 +1,9 @@
 <%_
-const basePackage = projectInfo.basePackage
-const masterClassName = tableRelation.base.masterClassName
-const masterTableInfo = fn.getTable(masterClassName)
+const basePackage = projectInfo.basePackage;
+const masterClassName = tableRelation.base.masterClassName;
+const masterTableInfo = fn.getTable(masterClassName);
+const SUFFIX_CLASS_NAME = 'VO';
+const LIST_RELATION_TYPE = ['LIST_TREE', 'LIST_REF', 'REF_REF'];
 -%>
 package <%- basePackage %>.auto.pojo.vo;
 
@@ -16,9 +18,8 @@ import java.io.Serializable;
 import java.util.*;
 import java.math.BigDecimal;
 
-
 /**
- * Form对象
+ * VO对象
  *
  * @author 飞速低代码平台
  * @link
@@ -26,31 +27,33 @@ import java.math.BigDecimal;
  */
 @ApiModel
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
-public class <%- util.capFirst(className) %>VO extends VO implements Serializable {
+public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO implements Serializable {
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
-    <%_ masterTableInfo.fields.forEach(field => { -%>
+<!-- 添加VO对象属性-->
+<%_ masterTableInfo.fields.forEach(field => { -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
     private <%- field.propertyType %> <%- field.propertyName %>;
 
-    <%_ }) -%>
-    <%_ tableRelation.children.forEach(children => { -%>
-    <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
-    <%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
+<%_ }) -%>
+<%_ tableRelation.children.forEach(children => {
+    const slaveTableInfo = fn.getTable(children.slaveClassName);
+    const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
+    let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
+    if (isOneToMany) {
+        relationClassName = `List<${relationClassName}>`;
+    }
+-%>
     @ApiModelProperty("<%- slaveTableInfo.table.tableDisplayName %>")
     @Valid
-    private List<<%= className %><%- children.slaveClassName %>VO> <%- util.uncapFirst(children.slaveClassName) %>;
-    <%_ } else { -%>
-    @ApiModelProperty("<%- slaveTableInfo.table.tableDisplayName %>")
-    @Valid
-    private <%= className %><%- children.slaveClassName %>VO <%- util.uncapFirst(children.slaveClassName) %>;
-    <%_ } -%>
+    private <%- relationClassName %> <%- util.uncapFirst(children.slaveClassName) %>;
 
-    <%_ }) -%>
+<%_ }); -%>
     /** setter/getter */
-    <%_ masterTableInfo.fields.forEach(field => { -%>
+<!-- 添加VO对象属性的Get、Set方法-->
+<%_ masterTableInfo.fields.forEach(field => { -%>
     public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
         return this.<%- field.propertyName %>;
     }
@@ -59,51 +62,50 @@ public class <%- util.capFirst(className) %>VO extends VO implements Serializabl
         this.<%- field.propertyName %> = <%- field.propertyName %>;
     }
 
-    <%_ }) -%>
-    <%_ tableRelation.children.forEach(children => { -%>
-    <%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
-    public List<<%= className %><%- children.slaveClassName %>VO> get<%- util.capFirst(children.slaveClassName) %>() {
+<%_ }); -%>
+<%_ tableRelation.children.forEach(children => {
+    const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
+    let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
+    if (isOneToMany) {
+        relationClassName = `List<${relationClassName}>`;
+    }
+-%>
+    public <%- relationClassName %> get<%- util.capFirst(children.slaveClassName) %>() {
         return this.<%- util.uncapFirst(children.slaveClassName) %>;
     }
 
-    public void set<%- util.capFirst(children.slaveClassName) %>(List<<%= className %><%- children.slaveClassName %>VO> <%- util.uncapFirst(children.slaveClassName) %>) {
+    public void set<%- util.capFirst(children.slaveClassName) %>(<%- relationClassName %> <%- util.uncapFirst(children.slaveClassName) %>) {
         this.<%- util.uncapFirst(children.slaveClassName) %> = <%- util.uncapFirst(children.slaveClassName) %>;
     }
-    <%_ } else { -%>
-    public <%= className %><%- children.slaveClassName %>VO get<%- util.capFirst(children.slaveClassName) %>() {
-        return this.<%- util.uncapFirst(children.slaveClassName) %>;
-    }
-
-    public void set<%- util.capFirst(children.slaveClassName) %>(<%= className %><%- children.slaveClassName %>VO <%- util.uncapFirst(children.slaveClassName) %>) {
-        this.<%- util.uncapFirst(children.slaveClassName) %> = <%- util.uncapFirst(children.slaveClassName) %>;
-    }
-    <%_ } -%>
-
-    <%_ }) -%>
+<%_ }); -%>
     /** toString() */
     @Override
     public String toString() {
-        return "<%- util.capFirst(className) %>VO ["
-        <%_ masterTableInfo.fields.forEach(field => { -%>
+        return "<%- util.capFirst(className) + SUFFIX_CLASS_NAME %> ["
+<!--重写VO对象的ToString()方法-->
+<%_ masterTableInfo.fields.forEach(field => { -%>
         + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
-        <%_ }) -%>
-        <%_ tableRelation.children.forEach(children => { -%>
+<%_ }); -%>
+<%_ tableRelation.children.forEach(children => { -%>
         + ", <%- children.slaveClassName %> = " + this.<%- util.uncapFirst(children.slaveClassName) %>
-        <%_ }) -%>
+<%_ }); -%>
         + "]";
     }
 
-    <%_ tableRelation.children.forEach(children => { -%>
-    public static class <%= className %><%- util.capFirst(children.slaveClassName) %>VO extends VO {
+<!-- 添加VO子对象的类型及其属性-->
+<%_ tableRelation.children.forEach(children => {
+    const slaveTableInfo = fn.getTable(children.slaveClassName);
+    let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
+-%>
+    public static class <%- relationClassName %> extends VO {
 
-        <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
-        <%_ slaveTableInfo.fields.forEach(field => { -%>
+    <%_ slaveTableInfo.fields.forEach(field => { -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
         private <%- field.propertyType %> <%- field.propertyName %>;
 
-        <%_ }) -%>
+    <%_ }); -%>
         /** setter/getter */
-        <%_ slaveTableInfo.fields.forEach(field => { -%>
+    <%_ slaveTableInfo.fields.forEach(field => { -%>
         public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
             return this.<%- field.propertyName %>;
         }
@@ -112,17 +114,17 @@ public class <%- util.capFirst(className) %>VO extends VO implements Serializabl
             this.<%- field.propertyName %> = <%- field.propertyName %>;
         }
 
-        <%_ }) -%>
+    <%_ }); -%>
         /** toString() */
         @Override
         public String toString() {
-            return "<%= className %><%- util.capFirst(children.slaveClassName) %>VO ["
-            <%_ slaveTableInfo.fields.forEach(field => { -%>
+            return "<%- relationClassName %> ["
+    <%_ slaveTableInfo.fields.forEach(field => { -%>
             + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
-            <%_ }) -%>
+    <%_ }); -%>
             + "]";
         }
     }
 
-    <%_ }) -%>
+<%_ }); -%>
  }

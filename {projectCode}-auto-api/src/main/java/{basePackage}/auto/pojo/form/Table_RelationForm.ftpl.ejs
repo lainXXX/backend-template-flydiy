@@ -1,7 +1,9 @@
 <%_
-const basePackage = projectInfo.basePackage
-const masterClassName = tableRelation.base.masterClassName
-const masterTableInfo = fn.getTable(masterClassName)
+const basePackage = projectInfo.basePackage;
+const masterClassName = tableRelation.base.masterClassName;
+const masterTableInfo = fn.getTable(masterClassName);
+const SUFFIX_CLASS_NAME = 'Form';
+const LIST_RELATION_TYPE = ['LIST_TREE', 'LIST_REF', 'REF_REF'];
 -%>
 package <%- basePackage %>.auto.pojo.form;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
@@ -15,7 +17,6 @@ import java.io.Serializable;
 import java.util.*;
 import java.math.BigDecimal;
 
-
 /**
  * Form对象
  *
@@ -25,33 +26,39 @@ import java.math.BigDecimal;
  */
 @ApiModel
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
-public class <%- util.capFirst(className) %>Form extends FORM implements Serializable {
+public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM implements Serializable {
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
-    <%_ masterTableInfo.fields.forEach(field => { -%>
+<!-- 添加Form对象属性-->
+<%_ masterTableInfo.fields.forEach(field => { -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
     private <%- field.propertyType %> <%- field.propertyName %>;
 
-    <%_ }) -%>
-    <%_ tableRelation.children.forEach(children => { -%>
-    <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
-    <%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
+<%_ }); -%>
+<%_ tableRelation.children.forEach(children => {
+    const slaveTableInfo = fn.getTable(children.slaveClassName);
+    const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
+    let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
+    if (isOneToMany) {
+        relationClassName = `List<${relationClassName}>`;
+-%>
     @ApiModelProperty("<%- slaveTableInfo.table.tableDisplayName %>")
     @Valid
-    private List<<%= className %><%- children.slaveClassName %>Form> <%- util.uncapFirst(children.slaveClassName) %>;
+    private <%- relationClassName %> <%- util.uncapFirst(children.slaveClassName) %>;
 
     <%_ } -%>
-    <%_ }) -%>
-    <%_ if (tableRelation.base.className + 'SaveOrUpdate' == className) { -%>
+<%_ }); -%>
+<%_ if (tableRelation.base.className + 'SaveOrUpdate' === className) { -%>
     @ApiModelProperty("删除的子实体id对象")
     @Valid
     private SlaveDeleteIds slaveDeleteIds;
 
-    <%_ } -%>
+<%_ } -%>
     /** setter/getter */
-    <%_ masterTableInfo.fields.forEach(field => { -%>
+<!-- 添加Form对象属性的Get、Set方法-->
+<%_ masterTableInfo.fields.forEach(field => { -%>
     public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
         return this.<%- field.propertyName %>;
     }
@@ -60,20 +67,23 @@ public class <%- util.capFirst(className) %>Form extends FORM implements Seriali
         this.<%- field.propertyName %> = <%- field.propertyName %>;
     }
 
-    <%_ }) -%>
-    <%_ tableRelation.children.forEach(children => { -%>
-    <%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
-    public List<<%= className %><%- children.slaveClassName %>Form> get<%- util.capFirst(children.slaveClassName) %>() {
+<%_ }); -%>
+<%_ tableRelation.children.forEach(children => {
+    const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
+    let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
+    if (isOneToMany) {
+        relationClassName = `List<${relationClassName}>`;
+-%>
+    public <%- relationClassName %> get<%- util.capFirst(children.slaveClassName) %>() {
         return this.<%- util.uncapFirst(children.slaveClassName) %>;
     }
 
-    public void set<%- util.capFirst(children.slaveClassName) %>(List<<%= className %><%- children.slaveClassName %>Form> <%- util.uncapFirst(children.slaveClassName) %>) {
+    public void set<%- util.capFirst(children.slaveClassName) %>(<%- relationClassName %> <%- util.uncapFirst(children.slaveClassName) %>) {
         this.<%- util.uncapFirst(children.slaveClassName) %> = <%- util.uncapFirst(children.slaveClassName) %>;
     }
-
     <%_ } -%>
-    <%_ }) -%>
-    <%_ if (tableRelation.base.className + 'SaveOrUpdate' == className) { -%>
+<%_ }); -%>
+<%_ if (tableRelation.base.className + 'SaveOrUpdate' === className) { -%>
     public SlaveDeleteIds getSlaveDeleteIds() {
         return this.slaveDeleteIds;
     }
@@ -82,37 +92,42 @@ public class <%- util.capFirst(className) %>Form extends FORM implements Seriali
         this.slaveDeleteIds = slaveDeleteIds;
     }
 
-    <%_ } -%>
+<%_ } -%>
     /** toString() */
     @Override
     public String toString() {
-        return "<%- util.capFirst(className) %>Form ["
-        <%_ masterTableInfo.fields.forEach(field => { -%>
+        return "<%- util.capFirst(className) + SUFFIX_CLASS_NAME %> ["
+<!--重写Form对象的ToString()方法-->
+<%_ masterTableInfo.fields.forEach(field => { -%>
         + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
-        <%_ }) -%>
-        <%_ tableRelation.children.forEach(children => { -%>
-        <%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
+<%_ }); -%>
+<%_ tableRelation.children.forEach(children => {
+    const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
+    if (isOneToMany) { -%>
         + ", <%- children.slaveClassName %> = " + this.<%- util.uncapFirst(children.slaveClassName) %>
-        <%_ } -%>
-        <%_ }) -%>
-        <%_ if (tableRelation.base.className + 'SaveOrUpdate' == className) { -%>
+    <%_ } -%>
+<%_ }); -%>
+<%_ if (tableRelation.base.className + 'SaveOrUpdate' === className) { -%>
         + ", slaveDeleteIds = " + this.slaveDeleteIds
-        <%_ } -%>
+<%_ } -%>
         + "]";
     }
 
-    <%_ tableRelation.children.forEach(children => { -%>
-        <%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
-    public static class <%= className %><%- util.capFirst(children.slaveClassName) %>Form extends FORM {
+<!-- 添加Form子对象的类型及其属性-->
+<%_ tableRelation.children.forEach(children => {
+    const slaveTableInfo = fn.getTable(children.slaveClassName);
+    const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
+    let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
+    if (isOneToMany) { -%>
+    public static class <%- relationClassName %> extends FORM {
 
-        <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
-        <%_ slaveTableInfo.fields.forEach(field => { -%>
+    <%_ slaveTableInfo.fields.forEach(field => { -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
         private <%- field.propertyType %> <%- field.propertyName %>;
 
-        <%_ }) -%>
+    <%_ }); -%>
         /** setter/getter */
-        <%_ slaveTableInfo.fields.forEach(field => { -%>
+    <%_ slaveTableInfo.fields.forEach(field => { -%>
         public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
             return this.<%- field.propertyName %>;
         }
@@ -121,32 +136,31 @@ public class <%- util.capFirst(className) %>Form extends FORM implements Seriali
             this.<%- field.propertyName %> = <%- field.propertyName %>;
         }
 
-        <%_ }) -%>
+    <%_ }); -%>
         /** toString() */
         @Override
         public String toString() {
-            return "<%= className %><%- util.capFirst(children.slaveClassName) %>Form ["
-            <%_ slaveTableInfo.fields.forEach(field => { -%>
+            return "<%- relationClassName %> ["
+    <%_ slaveTableInfo.fields.forEach(field => { -%>
             + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
-            <%_ }) -%>
+    <%_ }); -%>
             + "]";
         }
     }
-            <%_ } -%>
+    <%_ } -%>
+<%_ }) -%>
 
-    <%_ }) -%>
-
-    <%_ if (tableRelation.base.className + 'SaveOrUpdate' == className) { -%>
+<%_ if (tableRelation.base.className + 'SaveOrUpdate' === className) { -%>
     public static class SlaveDeleteIds extends FORM {
-        <%_ tableRelation.children.forEach(children => { -%>
-        <%_ let field = fn.getPrimaryKey(children.slaveClassName) -%>
+    <%_ tableRelation.children.forEach(children => {
+        let field = fn.getPrimaryKey(children.slaveClassName) -%>
         @ApiModelProperty("删除的子表ids")
         private List<<%- field.propertyType %>> <%- util.uncapFirst(children.slaveClassName) %>Ids;
 
-        <%_ }) -%>
+    <%_ }); -%>
         /** setter/getter */
-        <%_ tableRelation.children.forEach(children => { -%>
-        <%_ let field = fn.getPrimaryKey(children.slaveClassName) -%>
+    <%_ tableRelation.children.forEach(children => {
+        let field = fn.getPrimaryKey(children.slaveClassName) -%>
         public List<<%- field.propertyType %>> get<%- util.capFirst(children.slaveClassName) %>Ids() {
             return this.<%- util.uncapFirst(children.slaveClassName) %>Ids;
         }
@@ -155,16 +169,16 @@ public class <%- util.capFirst(className) %>Form extends FORM implements Seriali
             this.<%- util.uncapFirst(children.slaveClassName) %>Ids = <%- util.uncapFirst(children.slaveClassName) %>Ids;
         }
 
-        <%_ }) -%>
+    <%_ }); -%>
         /** toString() */
         @Override
         public String toString() {
             return "SlaveDeleteIds ["
-            <%_ tableRelation.children.forEach(children => { -%>
+    <%_ tableRelation.children.forEach(children => { -%>
                 + ", <%- util.uncapFirst(children.slaveClassName) %>Ids = " + this.<%- util.uncapFirst(children.slaveClassName) %>Ids
-            <%_ }) -%>
+    <%_ }); -%>
             + "]";
         }
     }
-    <%_ } -%>
+<%_ } -%>
  }
