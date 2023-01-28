@@ -71,7 +71,7 @@ function getDefaultApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0
     apiDefinition60s.push(getDownloadTemplateApi(className,fields));
     apiDefinition60s.push(getListApi(className,fields));
     apiDefinition60s.push(getSaveBatchApi(className,fields));
-    apiDefinition60s.push(getImportExcelApi(className,fields));
+    // apiDefinition60s.push(getImportExcelApi(className,fields));
     apiDefinition60s.push(getDeleteByIdsApi(className,fields));
     apiDefinition60s.push(getDeleteByParamApi(className,fields));
     apiDefinition60s.push(getAdvanceListApi(className,fields));

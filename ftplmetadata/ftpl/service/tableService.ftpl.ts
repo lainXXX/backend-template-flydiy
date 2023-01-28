@@ -64,14 +64,16 @@ export async function main(){
 
         for (let apiDefinition of apiDefinitions) {
             const base = apiDefinition.base;
+            const outParams = apiDefinition.outParams;
+            const inputParams = apiDefinition.inputParams;
             debugger;
             if (base.status != 'UNFINISH') {
                 // 设置出参类型的命名
                 let outParamType = '';
-                const outParam = apiDefinition.outParams.find(m => m.propertyType === DATA_DOMAIN_OBJECT);
-                if (outParam) {
+                // const outParam = apiDefinition.outParams.find(m => m.propertyType === DATA_DOMAIN_OBJECT);
+                if (outParams.length > 0) {
                     // 出参对象的命名
-                    outParamType = _fn.getOutputObjectRealType(base.apiType, base.className, base.methodName);
+                    outParamType = _fn.getModelOutputObjectRealType(base.apiType, base.className, base.methodName);
 
                     // vo对象
                     if (base.apiType == 'FINDONE'
@@ -87,7 +89,7 @@ export async function main(){
                         || base.apiType == 'DOWNLOAD_TEMPLATE') {
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/${outParamType}.java`,
                             await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/Logic_EntityVO.ftpl.ejs`),
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/Table_VO.ftpl.ejs`),
                                 {
                                     apiDefinition: apiDefinition,
                                     entityName: entityName,
@@ -103,10 +105,10 @@ export async function main(){
 
                 // 设置入参类型的命名
                 let inParamType = '';
-                const inParam = apiDefinition.inputParams.find(m => m.propertyType === DATA_DOMAIN_OBJECT);
-                if (inParam) {
+                // const inParam = apiDefinition.inputParams.find(m => m.propertyType === DATA_DOMAIN_OBJECT);
+                if (inputParams.length > 0) {
                     // 入参对象的命名
-                    inParamType = _fn.getInputObjectRealType(base.apiType, base.className, base.methodName);
+                    inParamType = _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
 
                     // form对象
                     if (base.apiType == 'CREATE'
@@ -119,7 +121,7 @@ export async function main(){
                         || base.apiType == 'SAVE_OR_UPDATE') {
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/${inParamType}.java`,
                             await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/Logic_EntityForm.ftpl.ejs`),
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/Table_Form.ftpl.ejs`),
                                 {
                                     apiDefinition: apiDefinition,
                                     projectInfo: projectInfo,
@@ -144,7 +146,7 @@ export async function main(){
                         || base.apiType == 'DOWNLOAD_TEMPLATE') {
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/${inParamType}.java`,
                             await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Logic_EntityQuery.ftpl.ejs`),
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Table_Query.ftpl.ejs`),
                                 {
                                     tables: tables,
                                     apiDefinition: apiDefinition,
@@ -159,98 +161,5 @@ export async function main(){
                 }
             }
         }
-
-        // form
-        // let saveClassName = className + 'Save';
-        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/${saveClassName}Form.java`,
-        //     await ejs.render(
-        //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/Table_Form.ftpl.ejs`),
-        //         {table: table,apiDefinition: table.apiDefinitions, projectInfo: projectInfo, className: saveClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
-
-        // let udateClassName = className + 'Update';
-        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/${udateClassName}Form.java`,
-        //     await ejs.render(
-        //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/Table_Form.ftpl.ejs`),
-        //         {table: table, projectInfo: projectInfo, className: udateClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
-        //
-        // let saveBatchClassName = className + 'SaveBatch';
-        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/${saveBatchClassName}Form.java`,
-        //     await ejs.render(
-        //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/Table_Form.ftpl.ejs`),
-        //         {table: table, projectInfo: projectInfo, className: saveBatchClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
-
-        // let updateBatchClassName = className + 'UpdateBatch';
-        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/${updateBatchClassName}Form.java`,
-        //     await ejs.render(
-        //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/Table_RelationForm.ftpl.ejs`),
-        //         {tableRelation: tableRelation, projectInfo: projectInfo, className: updateBatchClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
-
-        // let saveOrUpdateClassName = className + 'SaveOrUpdate';
-        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/${saveOrUpdateClassName}Form.java`,
-        //     await ejs.render(
-        //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/Table_Form.ftpl.ejs`),
-        //         {table: table, projectInfo: projectInfo, className: saveOrUpdateClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
-
-        // //query
-        // let deleteByParamClassName = className + 'DeleteByParam';
-        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/${deleteByParamClassName}Query.java`,
-        //     await ejs.render(
-        //         await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Table_RelationQuery.ftpl.ejs`),
-        //         {tableRelation: tableRelation, projectInfo: projectInfo, className: deleteByParamClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
-        //
-        // let pageListClassName = className + 'PageList';
-        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/${pageListClassName}Query.java`,
-        //     await ejs.render(
-        //         await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Table_RelationQuery.ftpl.ejs`),
-        //         {tableRelation: tableRelation, projectInfo: projectInfo, className: pageListClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
-        //
-        // let listOneClassName = className + 'ListOne';
-        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/${listOneClassName}Query.java`,
-        //     await ejs.render(
-        //         await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Table_RelationQuery.ftpl.ejs`),
-        //         {tableRelation: tableRelation, projectInfo: projectInfo, className: listOneClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
-
-        // let listClassName = className + 'List';
-        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/${listClassName}Query.java`,
-        //     await ejs.render(
-        //         await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Table_Query.ftpl.ejs`),
-        //         {table: table, projectInfo: projectInfo, className: listClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
-
-        // let listCountClassName = className + 'ListCount';
-        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/${listCountClassName}Query.java`,
-        //     await ejs.render(
-        //         await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Table_RelationQuery.ftpl.ejs`),
-        //         {tableRelation: tableRelation, projectInfo: projectInfo, className: listCountClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
-
-        // vo
-        // let findByIdsClassName = className + 'FindByIds';
-        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/${findByIdsClassName}VO.java`,
-        //     await ejs.render(
-        //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/Table_RelationVO.ftpl.ejs`),
-        //         {tableRelation: tableRelation, projectInfo: projectInfo, className: findByIdsClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
-        //
-        // let findByIdClassName = className + 'FindById';
-        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/${findByIdClassName}VO.java`,
-        //     await ejs.render(
-        //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/Table_RelationVO.ftpl.ejs`),
-        //         {tableRelation: tableRelation, projectInfo: projectInfo, className: findByIdClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
-        //
-        // let listClassNameVO = className + 'List';
-        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/${listClassNameVO}VO.java`,
-        //     await ejs.render(
-        //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/Table_RelationVO.ftpl.ejs`),
-        //         {tableRelation: tableRelation, projectInfo: projectInfo, className: listClassNameVO, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
-        //
-        // let listOneClassNameVO = className + 'ListOne';
-        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/${listOneClassNameVO}VO.java`,
-        //     await ejs.render(
-        //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/Table_RelationVO.ftpl.ejs`),
-        //         {tableRelation: tableRelation, projectInfo: projectInfo, className: listOneClassNameVO, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
-        //
-        // let pageListClassNameVO = className + 'PageList';
-        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/${pageListClassNameVO}VO.java`,
-        //     await ejs.render(
-        //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/Table_RelationVO.ftpl.ejs`),
-        //         {tableRelation: tableRelation, projectInfo: projectInfo, className: pageListClassNameVO, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
     }
 }

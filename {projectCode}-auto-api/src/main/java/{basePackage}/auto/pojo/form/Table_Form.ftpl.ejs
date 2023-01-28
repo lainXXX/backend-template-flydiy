@@ -1,6 +1,9 @@
-<%_ const basePackage = projectInfo.basePackage -%>
-<%_ const inputParams = apiDefinition.inputParams -%>
-<%_ const base = apiDefinition.base -%>
+<%_
+const basePackage = projectInfo.basePackage
+const inputParams = apiDefinition.inputParams
+const className = apiClassName;
+const base = apiDefinition.base
+-%>
 package <%- basePackage %>.auto.pojo.form;
 <%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
 import cn.afterturn.easypoi.excel.annotation.Excel;
@@ -46,7 +49,7 @@ import java.math.BigDecimal;
 @ExcelTarget(value = "<%- util.capFirst(className) %>Form")
 <%_ } -%>
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
-public class <%- util.capFirst(className) %>Form extends FORM implements Serializable {
+public class <%- util.capFirst(className) %> extends FORM implements Serializable {
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
