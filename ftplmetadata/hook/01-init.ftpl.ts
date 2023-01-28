@@ -1,292 +1,362 @@
-import { fs, path, MD, env, ejs, _alias, _fn, util } from '@flydiy/sandbox';
+import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
 import {ApiDefinition_6_0} from "./04-init-logic.ftpl";
 
 export async function preHandle(): Promise<void> {
-  const projectType: string = MD.projectInfo.projectType;
-  const basePackage: string = MD.projectInfo.basePackage ;
-  const databaseType: string = MD.projectInfo.databaseType;
-  const packageType: string = MD.projectInfo.packageType;
-  const moduleName: string = MD.projectInfo.moduleName;
-  const versionName: string = MD.projectInfo.baseDependence.name;
-  const components: any[] = MD.projectInfo.components;
+    const projectType: string = MD.projectInfo.projectType;
+    const basePackage: string = MD.projectInfo.basePackage;
+    const databaseType: string = MD.projectInfo.databaseType;
+    const packageType: string = MD.projectInfo.packageType;
+    const moduleName: string = MD.projectInfo.moduleName;
+    const versionName: string = MD.projectInfo.baseDependence.name;
+    const components: any[] = MD.projectInfo.components;
 
-  if(MD.debug == true){
-    await fs.addAlias('debug', 'true');
-  }
-
-  //----------------- 定义全局变量 ----------------
-  await fs.addAlias('jar', packageType);
-  await fs.addAlias('projectCode',moduleName);
-  if (projectType == 'gradle') {
-    await fs.addAlias('gradle', 'true');
-  } else {
-    await fs.addAlias('maven', 'true');
-  }
-  if (packageType == 'jar' && projectType == 'maven') {
-    await fs.addAlias('jar', 'true');
-  }
-
-  if(versionName == 'server-gcommon-admin') {
-    if(databaseType == 'ORACLE') {
-      await fs.addAlias('oracle', 'true');
-    } else if(databaseType == 'MYSQL') {
-      await fs.addAlias('mysql', 'true');
-    } else if(databaseType == 'SQLSERVER') {
-      await fs.addAlias('sqlserver', 'true');
+    if (MD.debug == true) {
+        await fs.addAlias('debug', 'true');
     }
-  }
 
-  await fs.addAlias('basePackage',basePackage.replace(/[.]/g, '/'));
-
-  //----------------- 定义全局方法 ----------------
-
-  // 根据类名获取表信息
-  fs.addFn('getTable', function (className) {
-    for (const table of MD.tables) {
-      if(table.table.className === className){
-        return table;
-      }
+    //----------------- 定义全局变量 ----------------
+    await fs.addAlias('jar', packageType);
+    await fs.addAlias('projectCode', moduleName);
+    if (projectType == 'gradle') {
+        await fs.addAlias('gradle', 'true');
+    } else {
+        await fs.addAlias('maven', 'true');
     }
-    return null;
-  });
-
-  // 根据模型Id获取表信息
-  fs.addFn('getTableById', function (id) {
-    for (const table of MD.tables) {
-      if(table.table.id === id){
-        return table;
-      }
+    if (packageType == 'jar' && projectType == 'maven') {
+        await fs.addAlias('jar', 'true');
     }
-    return null;
-  });
 
-  // 根据类名获取API信息
-  fs.addFn('getApi', function (className) {
-    for (const api of MD.apis) {
-      if(api.base.className === className){
-        return api;
-      }
-    }
-    return null;
-  });
-
-  // 根据主实体类名获取主从表信息
-  fs.addFn('getTableRelation', function (masterClassName) {
-    for (const tableRelation of MD.tableRelations) {
-      if(tableRelation.base.masterClassName === masterClassName){
-        return tableRelation;
-      }
-    }
-    return null;
-  });
-
-   // 根据类名和属性名获取字段信息
-   fs.addFn('getField', function (className, propertyName) {
-    for (const table of MD.tables) {
-      if(table.table.className === className) {
-        for (const field of table.fields) {
-          if(field.propertyName === propertyName){
-              return field;
-          }
+    if (versionName == 'server-gcommon-admin') {
+        if (databaseType == 'ORACLE') {
+            await fs.addAlias('oracle', 'true');
+        } else if (databaseType == 'MYSQL') {
+            await fs.addAlias('mysql', 'true');
+        } else if (databaseType == 'SQLSERVER') {
+            await fs.addAlias('sqlserver', 'true');
         }
-      }
     }
-    return null;
-  });
 
-  // 根据主从表模型类名获取主从表信息
-  fs.addFn('getTableRelation', function (className) {
-    for (const tableRelation of MD.tableRelations) {
-      if(tableRelation.base.className === className){
-        return tableRelation;
-      }
-    }
-    return null;
-  });
+    await fs.addAlias('basePackage', basePackage.replace(/[.]/g, '/'));
 
-   // 根据类名获取主从表关系
-   fs.addFn('getTableRelationType', function (masterClassName, masterPropertyName, slavePropertyName) {
-    for (const tableRelation of MD.tableRelations) {
-      if(tableRelation.base.masterClassName === masterClassName) {
-        for (const child of tableRelation.children) {
-          if(child.masterPropertyName == masterPropertyName && child.slavePropertyName == slavePropertyName){
-            return child.relationType;
-          }
+    //----------------- 定义全局方法 ----------------
+
+    // 根据类名获取表信息
+    fs.addFn('getTable', function (className) {
+        for (const table of MD.tables) {
+            if (table.table.className === className) {
+                return table;
+            }
         }
-      }
-    }
-    return null;
-  });
-  // 根据主从表模型类名获取主从表子表信息
-  fs.addFn('getChildren', function (className) {
-    for (const tableRelation of MD.tableRelations) {
-      if(tableRelation.base.className === className) {
-        return tableRelation.children;
-      }
-    }
-    return null;
-  });
+        return null;
+    });
 
-  // 根据子表的Java属性名获取主从表子表信息
-  fs.addFn('getChild', function (className, relationName) {
-    for (const tableRelation of MD.tableRelations) {
-      if(tableRelation.base.className == className) {
-        for (const child of tableRelation.children) {
-          if (child.relationName == relationName) {
-            return child;
-          }
+    // 根据模型Id获取表信息
+    fs.addFn('getTableById', function (id) {
+        for (const table of MD.tables) {
+            if (table.table.id === id) {
+                return table;
+            }
         }
-      }
-    }
-    return null;
-  });
+        return null;
+    });
 
-  // 根据类名获取主键Key
-  fs.addFn('getPrimaryKey', function (className) {
-    for (const item of MD.tables) {
-      if(item.table.className === className){
-        for (const field of item.fields) {
-          if(field.primaryKey){
-            return field;
-          }
+    // 根据类名获取API信息
+    fs.addFn('getApi', function (className) {
+        for (const api of MD.apis) {
+            if (api.base.className === className) {
+                return api;
+            }
         }
-      }
-    }
-    return null;
-  });
+        return null;
+    });
 
-  // 判断属性是否主键Key
-  fs.addFn('isPrimaryKey', function (className, propertyName) {
-    for (const item of MD.tables) {
-      if(item.table.className === className){
-        for (const field of item.fields) {
-          if(field.primaryKey && field.propertyName == propertyName){
-            return true;
-          }
+    // 根据主实体类名获取主从表信息
+    fs.addFn('getTableRelation', function (masterClassName) {
+        for (const tableRelation of MD.tableRelations) {
+            if (tableRelation.base.masterClassName === masterClassName) {
+                return tableRelation;
+            }
         }
-      }
-    }
-    return false;
-  });
+        return null;
+    });
 
-  // 是否管理后台模版
-  fs.addFn('isAdminTemplate', function () {
-    return MD.projectInfo.baseDependence.name == 'server-gcommon-admin';
-  });
-
-  // 是否依赖组件
-  fs.addFn('isDependenceComponent', function (componentName) {
-    if(components == null || components.length <= 0) {
-      return false;
-    }
-    for(const component of components){
-      if(component.name == componentName){
-        return true;
-      }
-    }
-    return false;
-  });
-
-  /**
-   * 根据Api接口类型及变量编码， 获取到入参对象实际定义的类型（声明类型-ClassName）
-   *  1. 查询类型的命名规则：className + code + 'Query'
-   *  2. 新增/更新类型的命名规则为：className + code + 'Form'
-   * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
-   * @param logicClassName 逻辑类名
-   * @param logicCode 逻辑编码
-   * @param subParamName 如果有上一级的递归对象，需要传入子对象属性名，用来生成：mainVar.setXXX所用；
-   * @return string Api接口方法的出入列表
-   */
-  fs.addFn('getInputObjectRealType', function (apiType: string, logicClassName: string, logicCode: string, subParamName: string) {
-    logicClassName = util.capFirst(logicClassName);
-    logicCode = util.capFirst(logicCode);
-    switch (apiType) {
-        // 新增、保存
-      case 'CREATE'://原有类型：SAVE
-      case 'UPDATE':
-      case 'SAVE_OR_UPDATE':
-      case 'BATCH_CREATE':
-      case 'BATCH_UPDATE':
-      case 'UPDATE_OPTIMIZE':
-      case 'START_WORK_FLOW':
-      case 'IMPORT':
-        if (subParamName) {
-          return logicClassName + logicCode +util.capFirst(subParamName)  + 'LogicForm';
+    // 根据类名和属性名获取字段信息
+    fs.addFn('getField', function (className, propertyName) {
+        for (const table of MD.tables) {
+            if (table.table.className === className) {
+                for (const field of table.fields) {
+                    if (field.propertyName === propertyName) {
+                        return field;
+                    }
+                }
+            }
         }
-        return logicClassName + logicCode + 'LogicForm';
-        // 查询
-      case 'SEARCH':
-      case 'FINDALL':
-      case 'COUNT_SEARCH':
-      case 'DELETE_BY_PARAM':
-      case 'FINDONE_BY_PARAM':
-      case 'EXPORT':
-      case 'DOWNLOAD_TEMPLATE':
-        if (subParamName) {
-          return logicClassName + logicCode +util.capFirst(subParamName) + 'LogicQuery';
-        }
-        return logicClassName + logicCode + 'LogicQuery';
-      default:
-        if (subParamName) {
-          return logicClassName + logicCode +util.capFirst(subParamName) + 'LogicVO';
-        }
-        return logicClassName + logicCode + 'LogicVO';
-    }
-  });
+        return null;
+    });
 
-  /**
-   * 获取到出参对象实际定义的类型（声明类型-ClassName）：className + code + 'VO'
-   * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
-   * @param logicClassName 逻辑类名
-   * @param logicCode 逻辑编码
-   * @param subParamName 如果有上一级的递归对象，需要传入子对象属性名，用来生成：mainVar.setXXX所用；
-   * @return string 出参对象的类型
-   */
-  fs.addFn('getOutputObjectRealType', function (apiType: string, logicClassName: string, logicCode: string, subParamName: string) {
-    logicClassName = util.capFirst(logicClassName);
-    logicCode = util.capFirst(logicCode);
-    switch (apiType) {
-        // 新增、保存
-      case 'FINDONE'://原有类型：FIND_BY_ID
-      case 'BATCH_FINDONE':
-      case 'SEARCH':
-      case 'FINDONE_BY_PARAM':
-      case 'FINDALL':
-      case 'EXPORT':
-      case 'ADVANCE_SEARCH':
-      case 'ADVANCE_FINDONE_BY_PARAM':
-      case 'ADVANCE_FINDALL':
-      case 'ADVANCE_COUNT_SEARCH':
-      case 'DOWNLOAD_TEMPLATE':
-        if (subParamName) {
-          return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicVO';
+    // 根据主从表模型类名获取主从表信息
+    fs.addFn('getTableRelation', function (className) {
+        for (const tableRelation of MD.tableRelations) {
+            if (tableRelation.base.className === className) {
+                return tableRelation;
+            }
         }
-        return logicClassName + logicCode + 'LogicVO';
-      default:
-        if (subParamName) {
-          return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicVO';
+        return null;
+    });
+
+    // 根据类名获取主从表关系
+    fs.addFn('getTableRelationType', function (masterClassName, masterPropertyName, slavePropertyName) {
+        for (const tableRelation of MD.tableRelations) {
+            if (tableRelation.base.masterClassName === masterClassName) {
+                for (const child of tableRelation.children) {
+                    if (child.masterPropertyName == masterPropertyName && child.slavePropertyName == slavePropertyName) {
+                        return child.relationType;
+                    }
+                }
+            }
         }
-        return logicClassName + logicCode + 'LogicVO';
-    }
-  });
+        return null;
+    });
+    // 根据主从表模型类名获取主从表子表信息
+    fs.addFn('getChildren', function (className) {
+        for (const tableRelation of MD.tableRelations) {
+            if (tableRelation.base.className === className) {
+                return tableRelation.children;
+            }
+        }
+        return null;
+    });
 
-  // 获取去除包装类的出参参数列表
-  fs.addFn('getUnPackageOutputParams', function (apiDefinition: ApiDefinition_6_0) {
-    if (apiDefinition && apiDefinition.base.apiType === 'SEARCH') {
-      //处理出参
-      const children1 = apiDefinition.outParams[0].children;
-      const inputParams = children1.filter(m => m.propertyName === 'rows' && m.propertyType === 'Object');
-      return inputParams[0].children;
-    } else if (apiDefinition) {
-      //处理出参
-      const outParam = apiDefinition.outParams[0];
-      if (outParam.children.length>0 && outParam.propertyType === 'Object'){
-        return outParam.children
-      }
-    }
-    return apiDefinition ? apiDefinition.outParams : [];
-  });
+    // 根据子表的Java属性名获取主从表子表信息
+    fs.addFn('getChild', function (className, relationName) {
+        for (const tableRelation of MD.tableRelations) {
+            if (tableRelation.base.className == className) {
+                for (const child of tableRelation.children) {
+                    if (child.relationName == relationName) {
+                        return child;
+                    }
+                }
+            }
+        }
+        return null;
+    });
 
+    // 根据类名获取主键Key
+    fs.addFn('getPrimaryKey', function (className) {
+        for (const item of MD.tables) {
+            if (item.table.className === className) {
+                for (const field of item.fields) {
+                    if (field.primaryKey) {
+                        return field;
+                    }
+                }
+            }
+        }
+        return null;
+    });
+
+    // 判断属性是否主键Key
+    fs.addFn('isPrimaryKey', function (className, propertyName) {
+        for (const item of MD.tables) {
+            if (item.table.className === className) {
+                for (const field of item.fields) {
+                    if (field.primaryKey && field.propertyName == propertyName) {
+                        return true;
+                    }
+                }
+            }
+        }
+        return false;
+    });
+
+    // 是否管理后台模版
+    fs.addFn('isAdminTemplate', function () {
+        return MD.projectInfo.baseDependence.name == 'server-gcommon-admin';
+    });
+
+    // 是否依赖组件
+    fs.addFn('isDependenceComponent', function (componentName) {
+        if (components == null || components.length <= 0) {
+            return false;
+        }
+        for (const component of components) {
+            if (component.name == componentName) {
+                return true;
+            }
+        }
+        return false;
+    });
+
+    /**
+     * 根据Api接口类型及变量编码， 获取到入参对象实际定义的类型（声明类型-ClassName）
+     *  1. 查询类型的命名规则：className + code + 'Query'
+     *  2. 新增/更新类型的命名规则为：className + code + 'Form'
+     * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
+     * @param logicClassName 逻辑类名
+     * @param logicCode 逻辑编码
+     * @param subParamName 如果有上一级的递归对象，需要传入子对象属性名，用来生成：mainVar.setXXX所用；
+     * @return string Api接口方法的出入列表
+     */
+    fs.addFn('getInputObjectRealType', function (apiType: string, logicClassName: string, logicCode: string, subParamName: string) {
+        logicClassName = util.capFirst(logicClassName);
+        logicCode = util.capFirst(logicCode);
+        switch (apiType) {
+            // 新增、保存
+            case 'CREATE'://原有类型：SAVE
+            case 'UPDATE':
+            case 'SAVE_OR_UPDATE':
+            case 'BATCH_CREATE':
+            case 'BATCH_UPDATE':
+            case 'UPDATE_OPTIMIZE':
+            case 'START_WORK_FLOW':
+            case 'IMPORT':
+                if (subParamName) {
+                    return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicForm';
+                }
+                return logicClassName + logicCode + 'LogicForm';
+            // 查询
+            case 'SEARCH':
+            case 'FINDALL':
+            case 'COUNT_SEARCH':
+            case 'DELETE_BY_PARAM':
+            case 'FINDONE_BY_PARAM':
+            case 'EXPORT':
+            case 'DOWNLOAD_TEMPLATE':
+                if (subParamName) {
+                    return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicQuery';
+                }
+                return logicClassName + logicCode + 'LogicQuery';
+            default:
+                if (subParamName) {
+                    return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicVO';
+                }
+                return logicClassName + logicCode + 'LogicVO';
+        }
+    });
+
+    /**
+     * 获取到出参对象实际定义的类型（声明类型-ClassName）：className + code + 'VO'
+     * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
+     * @param logicClassName 逻辑类名
+     * @param logicCode 逻辑编码
+     * @param subParamName 如果有上一级的递归对象，需要传入子对象属性名，用来生成：mainVar.setXXX所用；
+     * @return string 出参对象的类型
+     */
+    fs.addFn('getOutputObjectRealType', function (apiType: string, logicClassName: string, logicCode: string, subParamName: string) {
+        logicClassName = util.capFirst(logicClassName);
+        logicCode = util.capFirst(logicCode);
+        switch (apiType) {
+            // 新增、保存
+            case 'FINDONE'://原有类型：FIND_BY_ID
+            case 'BATCH_FINDONE':
+            case 'SEARCH':
+            case 'FINDONE_BY_PARAM':
+            case 'FINDALL':
+            case 'EXPORT':
+            case 'ADVANCE_SEARCH':
+            case 'ADVANCE_FINDONE_BY_PARAM':
+            case 'ADVANCE_FINDALL':
+            case 'ADVANCE_COUNT_SEARCH':
+            case 'DOWNLOAD_TEMPLATE':
+                if (subParamName) {
+                    return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicVO';
+                }
+                return logicClassName + logicCode + 'LogicVO';
+            default:
+                if (subParamName) {
+                    return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicVO';
+                }
+                return logicClassName + logicCode + 'LogicVO';
+        }
+    });
+
+    // 获取去除包装类的出参参数列表
+    fs.addFn('getUnPackageOutputParams', function (apiDefinition: ApiDefinition_6_0) {
+        if (apiDefinition && apiDefinition.base.apiType === 'SEARCH') {
+            //处理出参
+            const children1 = apiDefinition.outParams[0].children;
+            const inputParams = children1.filter(m => m.propertyName === 'rows' && m.propertyType === 'Object');
+            return inputParams[0].children;
+        } else if (apiDefinition) {
+            //处理出参
+            const outParam = apiDefinition.outParams[0];
+            if (outParam.children.length > 0 && outParam.propertyType === 'Object') {
+                return outParam.children
+            }
+        }
+        return apiDefinition ? apiDefinition.outParams : [];
+    });
+
+    // 获取去除包装类的入参参数列表
+    fs.addFn('getUnPackageInputParams', function (apiDefinition: ApiDefinition_6_0) {
+        if (apiDefinition && apiDefinition.base.apiType === 'SEARCH') {
+            //处理入参
+            const inputParams = apiDefinition.inputParams.filter(m => m.propertyType === 'Object');
+            return inputParams[0].children
+        } else if (apiDefinition) {
+            //处理入参
+            return apiDefinition.inputParams[0].children;
+        } else {
+            return [];
+        }
+    });
+
+    /**
+     * 根据变量类型及Api接口类型， 获取到参数对象定义的后缀
+     *  1. 查询类型的命名规则：varName + 'Query'
+     *  2. 新增/更新类型的命名规则为：varName + 'Form'
+     *  3. 返回对象的命名规则为：varName + 'VO'
+     * @param paramType 变量类型：INPUT、OUTPUT
+     * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
+     * @param isModel 是否模型
+     * @return string Api接口方法的出入列表
+     */
+    fs.addFn('getApiTypeSuffix', function (paramType: string, apiType: string, isModel: boolean) {
+        if (paramType === 'INPUT') {
+            switch (apiType) {
+                // 新增、保存
+                case 'CREATE': // 代码模板类型：SAVE
+                case 'UPDATE':
+                case 'SAVE_OR_UPDATE':
+                case 'BATCH_CREATE':
+                case 'BATCH_UPDATE':
+                case 'UPDATE_OPTIMIZE':
+                case 'START_WORK_FLOW':
+                case 'IMPORT':
+                    return isModel ? 'Form' : 'LogicForm';
+                // 查询
+                case 'SEARCH':
+                case 'FINDALL':
+                case 'COUNT_SEARCH':
+                case 'DELETE_BY_PARAM':
+                case 'FINDONE_BY_PARAM':
+                case 'EXPORT':
+                case 'DOWNLOAD_TEMPLATE':
+                    return isModel ? 'Query' : 'LogicQuery';
+                default:
+                    return isModel ? 'VO' : 'LogicVO';
+            }
+        } else if (paramType === 'OUTPUT') {
+            switch (apiType) {
+                // 返回对象
+                case 'FINDONE':// 代码模板类型：FIND_BY_ID
+                case 'BATCH_FINDONE':
+                case 'SEARCH':
+                case 'FINDONE_BY_PARAM':
+                case 'FINDALL':
+                case 'EXPORT':
+                case 'ADVANCE_SEARCH':
+                case 'ADVANCE_FINDONE_BY_PARAM':
+                case 'ADVANCE_FINDALL':
+                case 'ADVANCE_COUNT_SEARCH':
+                case 'DOWNLOAD_TEMPLATE':
+                    return 'LogicVO';
+                default:
+                    return isModel ? 'VO' : 'LogicVO';
+            }
+        }
+        return '';
+    });
   // 获取去除包装类的入参参数列表
   fs.addFn('getUnPackageInputParams', function (apiDefinition: ApiDefinition_6_0) {
     if (apiDefinition && apiDefinition.base.apiType === 'SEARCH'){
@@ -386,5 +456,5 @@ export async function preHandle(): Promise<void> {
 }
 
 export async function postHandle(): Promise<void> {
-  // console.info('postHandle.metadata--->', alias);
+    // console.info('postHandle.metadata--->', alias);
 }

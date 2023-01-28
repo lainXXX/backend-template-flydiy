@@ -11,11 +11,12 @@ const DATA_DOMAIN_OBJECT = 'Object';
 const BREAK_LINE = '\r\n';
 const SPACE_CHAR = '  ';
 const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW' );
-const hasSqlModels = api.apiDefinitions.includes(m => m.sqlNodes.length > 0);
+const hasSqlModels = api.apiDefinitions.map(m => m.sqlNodes).length > 0;
 const isDelete = api.apiDefinitions.includes(m => m.apiType === 'DELETE' || m.apiType === 'BATCH_DELETE' || m.apiType === 'DELETE_BY_PARAM' );
 
 const entityServices = [];
 const dtoServices = [];
+const sqlServices = [];
 -%>
 
 package <%= basePackage %>.auto.service.impl;
@@ -72,16 +73,12 @@ import java.util.stream.Collectors;
 @Service
 public class <%= logicServiceType + 'Impl' %>  implements <%= logicServiceType %>{
 
-    @Resource
-    private <%= className %>Plugin <%= classNameLower %>Plugin;
-
 <%_ if(hasWorkflow) { -%>
     @Resource
     private WorkflowFeignClient workflowFeignClient;
 
     private static final String FLOW_STATE_START = "PAUTH";
 <%_ } -%>
-
 <%_
 // 遍历接口定义，导入调用Service层
 api.apiDefinitions.forEach(apiDefinition => {
@@ -107,14 +104,12 @@ api.apiDefinitions.forEach(apiDefinition => {
 
     // Sql的服务层
     const sqlNodes = apiDefinition.sqlNodes;
-    if (sqlNodes.length > 0) {
-        const upperSqlCode = util.capFirst(base.className) + 'SqlMapper';
-    -%>
-    @Resource
-    private <%- upperSqlCode %> <%- util.uncapFirst(upperSqlCode) %>;
-
-    <%_
-    }
+    sqlNodes.forEach(sql => {
+        const upperSqlCode = util.capFirst(base.className);
+        if (!sqlServices.includes(upperSqlCode + 'SqlMapper')) {
+            sqlServices.push(`${upperSqlCode}SqlMapper`);
+        }
+    });
 });
 
 // 数据表的服务层
@@ -133,8 +128,15 @@ dtoServices.forEach(service => {
 
 <%_
 });
-%>
+//Sql的服务层
+sqlServices.forEach(service => {
+-%>
+    @Resource
+    private <%- service %> <%- util.uncapFirst(service) %>;
 
+<%_
+});
+%>
 <%_
 // 遍历接口定义，生成对应的Service方法
 api.apiDefinitions.forEach(apiDefinition => {
@@ -168,12 +170,24 @@ api.apiDefinitions.forEach(apiDefinition => {
             // 出参对象的命名
             const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `List<${outObjType}>`;
+            // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
+            const isPaginatedApi = apiType === 'SEARCH';
+            if (isPaginatedApi) {
+                // 如果为分页查询，为分页的包装类
+                outParamType = `PageData<${outObjType}>`;
+            }
         } else if (outParam && outParam.array){
             outParamType = `List<${outParam.propertyType}>`;
         } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT){
             // 出参对象的命名
             const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `${outObjType}`;
+            // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
+            const isPaginatedApi = apiType === 'SEARCH';
+            if (isPaginatedApi) {
+                // 如果为分页查询，为分页的包装类
+                outParamType = `PageData<${outObjType}>`;
+            }
         } else if (outParam){
             outParamType = `${outParam.propertyType}`;
         }
@@ -233,8 +247,9 @@ api.apiDefinitions.forEach(apiDefinition => {
         List<<%= className + 'PO' %>> records = mapper.<%= methodName %>(query);
         <%_ } -%>
         if (records == null || records.size() == 0) {
-        // 返回空集合
-        List<<%= pojoClassName + 'VO' %>> results = new ArrayList<>();
+            // 返回空集合
+            List<<%= pojoClassName + 'VO' %>> results = new ArrayList<>();
+        }
 
         // 执行预留后置事件（全部）
         <%= classNameLower %>Plugin.afterOnQuery<%= pojoClassName %>VOList(results, "<%= methodName %>", context);
@@ -282,49 +297,48 @@ api.apiDefinitions.forEach(apiDefinition => {
     }
 
     <%_  } else {-%>
-
     /**
     * <%= methodDisplayName %>
     *
-    <%- inCallParams %>
+<%- inCallParams %>
     * @return outParamType
     */
     @Override
     public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
-        <%- base.sourceCode %>
+<%- base.sourceCode %>
     }
+
     <%_ }
 });
 
 // 生成工作流所需的方法签名
 if (api.workKey && api.workName && api.workTenantId) { -%>
-/**
- * START_WORK_FLOW
- */
-@Override
-public boolean workflowChangeStateById(ProcessHandlerParamsVo params, String state) {
-    // 从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
-    Serializable id = params.getBussinessId();
-    if (id == null) {
-        throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"businessKey不允许为空"});
-    }
+    /**
+     * START_WORK_FLOW
+     */
+    @Override
+    public boolean workflowChangeStateById(ProcessHandlerParamsVo params, String state) {
+        // 从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
+        Serializable id = params.getBussinessId();
+        if (id == null) {
+            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"businessKey不允许为空"});
+        }
 
-    // 获取实体对象
+        // 获取实体对象
     <%_ if (api.logicEnable) { -%>
     <%= className %>PO record = mapper.logicSelectById(id);
     <%_ } else { -%>
     <%= className %>PO record = mapper.selectById(id);
     <%_ } -%>
-    record.setLastModifiedDate(new Date());
-    // 更新实体对象的流程状态
-    record.setFlowStatus(state);
+        record.setLastModifiedDate(new Date());
+        // 更新实体对象的流程状态
+        record.setFlowStatus(state);
 
     <%_ if (api.logicEnable) { -%>
-    return this.logicUpdateById(record);
+        return this.logicUpdateById(record);
     <%_ } else { -%>
-    return this.updateById(record);
+        return this.updateById(record);
     <%_ } -%>
-}
-
+    }
 <%_ } -%>
 }
