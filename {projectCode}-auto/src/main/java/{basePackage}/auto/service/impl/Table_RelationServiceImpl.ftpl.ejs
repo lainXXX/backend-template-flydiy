@@ -858,7 +858,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Integer deleteByParam(<%= className %>DeleteByParamQuery query) {
+    public Long deleteByParam(<%= className %>DeleteByParamQuery query) {
 
         // 查询数据
         <%_ if (masterTableInfo.table.logicEnable) { -%>
@@ -867,14 +867,14 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         List<<%= masterClassName %>PO> records = mapper.<%= util.uncapFirst(className) %>DeleteByParam(query);
         <%_ } -%>
         if(records.size() == 0){
-            return 0;
+            return 0L;
         }
 
         records.forEach(record -> {
             deleteById(record.getId());
         });
 
-        return records.size();
+        return Long.valueOf(records.size());
     }
 
     /**
