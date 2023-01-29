@@ -1,9 +1,10 @@
 import{fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {Table_6_0} from "../../hook/02-init-model.ftpl";
 
 export async function main(){
     const apis: any[] = MD.apis;
     const projectInfo = MD.projectInfo;
-    const tables = MD.tables;
+    const tables: Table_6_0[] = MD.tables;
     const dtos = MD.dto;
     const baseDependence = MD.projectInfo.baseDependence;
 
@@ -71,6 +72,11 @@ export async function main(){
             sqls.push(result);
         }
     }
+
+    for(const table of tables){
+        allPlugins.push(table.className);
+    }
+
     // DefaultAutoEntityPlugin
     await fs.writeFile(`${autoSourceBasePath}/plugin/DefaultAutoPlugin.java`,await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/DefaultAutoPlugin.ftpl.ejs`),
