@@ -21,22 +21,7 @@ export async function main() {
     // entityController
     for (const api of apis) {
         // 主键id数据类型
-        let idType = null;
         const className = api.className;
-        // 获取实体的主键id数据类型
-        if (api.moduleType == 'ENTITY') {
-            // 获取主键类型
-            let field = _fn.getPrimaryKey(api.className);
-            idType = field.propertyType;
-        }
-        // 获取DTO对应主实体的主键id数据类型
-        if (api.moduleType == 'DTO') {
-            // 根据DTO类名获取主从表信息
-            let tableRelation = _fn.getTableRelation(api.className);
-            // 获取主实体的主键信息
-            let field = _fn.getPrimaryKey(tableRelation.base.masterClassName);
-            idType = field.propertyType;
-        }
         await fs.writeFile(`${autoSourceBasePath}/web/${className}LogicController.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/web/Logic_EntityController.ftpl.ejs`),
             {
@@ -55,7 +40,6 @@ export async function main() {
                 projectInfo: projectInfo,
                 baseDependence: baseDependence,
                 apiClassName: className,
-                apiIdType: idType,
                 util: util,
                 fn: _fn
             }));
