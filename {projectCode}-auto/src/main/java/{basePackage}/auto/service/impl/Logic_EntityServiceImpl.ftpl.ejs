@@ -10,6 +10,8 @@ const controllerDisplayName = api.displayName;
 const DATA_DOMAIN_OBJECT = 'Object';
 const BREAK_LINE = '\r\n';
 const SPACE_CHAR = '  ';
+const PARAM_INPUT_PREFIX = 'in';
+const PARAM_LIST_SUFFIX = 's';
 const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW' );
 const hasSqlModels = api.apiDefinitions.map(m => m.sqlNodes).length > 0;
 const isDelete = api.apiDefinitions.includes(m => m.apiType === 'DELETE' || m.apiType === 'BATCH_DELETE' || m.apiType === 'DELETE_BY_PARAM' );
@@ -192,28 +194,28 @@ api.apiDefinitions.forEach(apiDefinition => {
             outParamType = `${outParam.propertyType}`;
         }
         // 生成方法签名的入参，例如：UserMasterQuery query, String pageSize, String pageIndex
-        var inObject = '';
         const inParamTypeList = [];
         const inCallParamList = [];
         if (inParams && inParams.length > 0) {
             inParams.forEach(m => {
-                const lowerPropertyName = util.uncapFirst(m.propertyName);
+                const lowerPropertyName = PARAM_INPUT_PREFIX + util.capFirst(m.propertyName);
                 if(m.array && m.propertyType === DATA_DOMAIN_OBJECT){
                     // 入参对象的命名
                     const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
-                    inParamTypeList.push(`List<${inObjType}> ${lowerPropertyName}`);
-                    inObject = lowerPropertyName;
+                    inParamTypeList.push(`List<${inObjType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
+                    inCallParamList.push(`    * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
                 } else if(m.array){
-                    inParamTypeList.push(`List<${m.propertyType}> ${lowerPropertyName}`);
+                    inParamTypeList.push(`List<${m.propertyType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
+                    inCallParamList.push(`    * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
                 } else if(m.propertyType === DATA_DOMAIN_OBJECT){
                     // 入参对象的命名
                     const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`${inObjType} ${lowerPropertyName}`);
-                    inObject = lowerPropertyName;
+                    inCallParamList.push(`    * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
                 } else {
                     inParamTypeList.push(`${m.propertyType} ${lowerPropertyName}`);
+                    inCallParamList.push(`    * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
                 }
-                inCallParamList.push(`    * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
             });
         }
         inParamType = inParamTypeList.join(', ');
