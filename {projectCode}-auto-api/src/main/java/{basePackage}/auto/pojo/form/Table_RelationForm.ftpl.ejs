@@ -31,7 +31,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
-<!-- 添加Form对象属性-->
+<%# 添加Form对象属性 -%>
 <%_ masterTableInfo.fields.forEach(field => { -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
     private <%- field.propertyType %> <%- field.propertyName %>;
@@ -57,7 +57,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 
 <%_ } -%>
     /** setter/getter */
-<!-- 添加Form对象属性的Get、Set方法-->
+<%# 添加Form对象属性的Get、Set方法 -%>
 <%_ masterTableInfo.fields.forEach(field => { -%>
     public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
         return this.<%- field.propertyName %>;
@@ -97,7 +97,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
     @Override
     public String toString() {
         return "<%- util.capFirst(className) + SUFFIX_CLASS_NAME %> ["
-<!--重写Form对象的ToString()方法-->
+<%# 重写Form对象的ToString()方法 -%>
 <%_ masterTableInfo.fields.forEach(field => { -%>
         + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
 <%_ }); -%>
@@ -113,7 +113,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
         + "]";
     }
 
-<!-- 添加Form子对象的类型及其属性-->
+<%# 添加Form子对象的类型及其属性 -%>
 <%_ tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
     const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
