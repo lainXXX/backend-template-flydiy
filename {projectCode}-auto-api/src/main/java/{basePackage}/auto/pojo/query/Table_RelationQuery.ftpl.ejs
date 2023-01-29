@@ -32,7 +32,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
-<!-- 添加Query对象的属性-->
+<%# 添加Query对象的属性 -%>
 <%_ masterTableInfo.fields.forEach(field => { -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
     private <%- field.propertyType %> <%- field.propertyName %>;
@@ -52,7 +52,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
 
 <%_ }); -%>
     /** setter/getter */
-<!-- 添加Query对象属性的Get、Set方法-->
+<%# 添加Query对象属性的Get、Set方法 -%>
 <%_ masterTableInfo.fields.forEach(field => { -%>
     public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
         return this.<%- field.propertyName %>;
@@ -83,7 +83,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
     @Override
     public String toString() {
         return "<%- util.capFirst(className) + SUFFIX_CLASS_NAME %> ["
-<!--重写Query对象的ToString()方法-->
+<%# 重写Query对象的ToString()方法 -%>
 <%_ masterTableInfo.fields.forEach(field => { -%>
         + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
 <%_ }); -%>
@@ -93,7 +93,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
         + "]";
     }
 
-<!-- 添加Quer子对象的类型及其属性-->
+<%#添加Quer子对象的类型及其属性 -%>
 <%_ tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
     let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
