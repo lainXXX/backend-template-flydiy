@@ -56,6 +56,16 @@ export async function main(){
             await fs.getFtplEjs(`/${autoEjsBasePath}/convert/Mybatis_EntityConvertV7.ftpl.ejs`),
             {fn: _fn, apiDefinitions: table.apiDefinitions, projectInfo: projectInfo, tables: tables, className:className, baseDependence: baseDependence, util: util }));
 
+        //dao
+        await fs.writeFile(`${autoSourceBasePath}/dao/${className}Mapper.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/dao/Table_Mapper.ftpl.ejs`),
+            {projectInfo: projectInfo,apiDefinitions: table.apiDefinitions,table: table, className:className, idType: idType, baseDependence: baseDependence, util: util,fn: _fn}));
+
+        //xml
+        await fs.writeFile(`/${autoXmlBasePath}/${className}Mapper.xml`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/mapper/Table_MapperXml.ftpl.ejs`),
+            { projectInfo: projectInfo,apiDefinitions: table.apiDefinitions, table: table,className:className, idType: idType, baseDependence: baseDependence, util: util,fn: _fn}));
+
         //---------------------------------------------------------pojo-----------------------------------------------------------------------------
 
         const apiDefinitions: ApiDefinition_6_0[] = table.apiDefinitions;
@@ -66,7 +76,6 @@ export async function main(){
             const base = apiDefinition.base;
             const outParams = apiDefinition.outParams;
             const inputParams = apiDefinition.inputParams;
-            debugger;
             if (base.status != 'UNFINISH') {
                 // 设置出参类型的命名
                 let outParamType = '';
@@ -147,6 +156,25 @@ export async function main(){
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/${inParamType}.java`,
                             await ejs.render(
                                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Table_Query.ftpl.ejs`),
+                                {
+                                    tables: tables,
+                                    apiDefinition: apiDefinition,
+                                    projectInfo: projectInfo,
+                                    baseDependence: baseDependence,
+                                    apiClassName: inParamType,
+                                    util: util,
+                                    fn: _fn
+                                }));
+
+                    }
+
+                    // criteria对象
+                    if (base.apiType == 'ADVANCE_FINDALL'
+                        || base.apiType == 'ADVANCE_COUNT_SEARCH'
+                        || base.apiType == 'ADVANCE_SEARCH') {
+                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
+                            await ejs.render(
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Mybatis_AdvanceQueryV7.ftpl.ejs`),
                                 {
                                     tables: tables,
                                     apiDefinition: apiDefinition,

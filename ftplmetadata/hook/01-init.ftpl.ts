@@ -410,6 +410,13 @@ export async function preHandle(): Promise<void> {
           return logicClassName + logicCode +util.capFirst(subParamName) + 'Query';
         }
         return logicClassName + logicCode + 'Query';
+      case 'ADVANCE_FINDALL':
+      case 'ADVANCE_COUNT_SEARCH':
+      case 'ADVANCE_SEARCH':
+          if (subParamName) {
+              return logicClassName + logicCode +util.capFirst(subParamName) + 'Criteria';
+          }
+          return logicClassName + logicCode + 'Criteria';
       default:
         if (subParamName) {
           return logicClassName + logicCode +util.capFirst(subParamName) + 'VO';

@@ -1,0 +1,102 @@
+<%_
+const basePackage = projectInfo.basePackage;
+const inputParams = apiDefinition.inputParams;
+const base = apiDefinition.base;
+const className = apiClassName;
+-%>
+package <%- basePackage %>.auto.pojo.criteria;
+
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.hibernate.validator.constraints.Length;
+import cn.flydiy.cloud.base.data.pojo.criteria.BaseCriteria;
+import cn.flydiy.cloud.base.data.pojo.criteria.filter.*;
+import org.hibernate.validator.constraints.Range;
+import javax.validation.Valid;
+import javax.validation.constraints.*;
+import java.io.Serializable;
+import java.util.*;
+
+
+/**
+ * Criteria对象
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+@ApiModel
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
+public class <%- util.capFirst(className) %> extends BaseCriteria {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+    <%_let table; -%>
+    <%_ table = fn.getTable(apiDefinition.base.className); -%>
+    <%_ if (table != null) { -%>
+        <%_ table.fields.forEach(item => { -%>
+    @ApiModelProperty("<%- item.columnDisplayName %>")
+                <%_ if (util.capFirst(item.propertyType) == 'Java.time.Instant') { -%>
+    private InstantFilter <%= util.uncapFirst(item.propertyName) %>;
+                <%_ } else { -%>
+    private <%= util.capFirst(item.propertyType) %>Filter <%= util.uncapFirst(item.propertyName) %>;
+                <%_ } -%>
+        <%_ }) -%>
+    <%_ } -%>
+
+    private List<<%- util.capFirst(className) %>> _OR_;
+
+    private List<<%- util.capFirst(className) %>> _AND_;
+
+    /** setter/getter */
+    <%_ if (table != null) { -%>
+        <%_ table.fields.forEach(item => { -%>
+            <%_ if (util.capFirst(item.propertyType) == 'Java.time.Instant') { -%>
+    public InstantFilter get<%- util.capFirst(item.propertyName) %>() {
+            <%_ } else { -%>
+    public <%- util.capFirst(item.propertyType) %>Filter get<%- util.capFirst(item.propertyName) %>() {
+            <%_ } -%>
+        return this.<%- item.propertyName %>;
+    }
+
+            <%_ if (util.capFirst(item.propertyType) == 'Java.time.Instant') { -%>
+    public void set<%- util.capFirst(item.propertyName) %>(InstantFilter <%- item.propertyName %>) {
+            <%_ } else { -%>
+    public void set<%- util.capFirst(item.propertyName) %>(<%- util.capFirst(item.propertyType) %>Filter <%- item.propertyName %>) {
+            <%_ } -%>
+
+        this.<%- item.propertyName %> = <%- item.propertyName %>;
+    }
+        <%_ }) -%>
+    <%_ } -%>
+
+    public List<<%- util.capFirst(className) %>> get_OR_() {
+        return _OR_;
+    }
+
+    public void set_OR_(List<<%- util.capFirst(className) %>> _OR_) {
+        this._OR_ = _OR_;
+    }
+
+    public List<<%- util.capFirst(className) %>> get_AND_() {
+        return _AND_;
+    }
+
+    public void set_AND_(List<<%- util.capFirst(className) %>> _AND_) {
+        this._AND_ = _AND_;
+    }
+
+    /** toString() */
+    @Override
+    public String toString() {
+        return "<%- util.capFirst(className) %> ["
+         <%_ if (table != null) { -%>
+            <%_ table.fields.forEach(item => { -%>
+            + ", <%- util.toCamelCase(item.propertyName, false) %> = " + this.<%- util.toCamelCase(item.propertyName, false) %>
+            <%_ }) -%>
+        <%_ } -%>
+        + "]";
+    }
+ }
