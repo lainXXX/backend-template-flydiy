@@ -357,6 +357,109 @@ export async function preHandle(): Promise<void> {
         }
         return '';
     });
+  // 获取去除包装类的入参参数列表
+  fs.addFn('getUnPackageInputParams', function (apiDefinition: ApiDefinition_6_0) {
+    if (apiDefinition && apiDefinition.base.apiType === 'SEARCH'){
+      //处理入参
+      const inputParams = apiDefinition.inputParams.filter(m => m.propertyType === 'Object');
+      return inputParams[0].children
+    } else if (apiDefinition) {
+      //处理入参
+      return apiDefinition.inputParams[0].children;
+    } else {
+      return [];
+    }
+  });
+
+  /**
+   * 根据Api接口类型及变量编码， 获取到入参对象实际定义的类型（声明类型-ClassName）
+   *  1. 查询类型的命名规则：className + code + 'Query'
+   *  2. 新增/更新类型的命名规则为：className + code + 'Form'
+   * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
+   * @param logicClassName 逻辑类名
+   * @param logicCode 逻辑编码
+   * @param subParamName 如果有上一级的递归对象，需要传入子对象属性名，用来生成：mainVar.setXXX所用；
+   * @return string Api接口方法的出入列表
+   */
+  fs.addFn('getModelInputObjectRealType', function (apiType: string, logicClassName: string, logicCode: string, subParamName: string) {
+    logicClassName = util.capFirst(logicClassName);
+    logicCode = util.capFirst(logicCode);
+    switch (apiType) {
+        // 新增、保存
+      case 'CREATE'://原有类型：SAVE
+      case 'UPDATE':
+      case 'SAVE_OR_UPDATE':
+      case 'BATCH_CREATE':
+      case 'BATCH_UPDATE':
+      case 'UPDATE_OPTIMIZE':
+      case 'START_WORK_FLOW':
+      case 'IMPORT':
+        if (subParamName) {
+          return logicClassName + logicCode +util.capFirst(subParamName)  + 'Form';
+        }
+        return logicClassName + logicCode + 'Form';
+        // 查询
+      case 'SEARCH':
+      case 'FINDALL':
+      case 'COUNT_SEARCH':
+      case 'DELETE_BY_PARAM':
+      case 'FINDONE_BY_PARAM':
+      case 'EXPORT':
+      case 'DOWNLOAD_TEMPLATE':
+        if (subParamName) {
+          return logicClassName + logicCode +util.capFirst(subParamName) + 'Query';
+        }
+        return logicClassName + logicCode + 'Query';
+      case 'ADVANCE_FINDALL':
+      case 'ADVANCE_COUNT_SEARCH':
+      case 'ADVANCE_SEARCH':
+          if (subParamName) {
+              return logicClassName + logicCode +util.capFirst(subParamName) + 'Criteria';
+          }
+          return logicClassName + logicCode + 'Criteria';
+      default:
+        if (subParamName) {
+          return logicClassName + logicCode +util.capFirst(subParamName) + 'VO';
+        }
+        return logicClassName + logicCode + 'VO';
+    }
+  });
+
+  /**
+   * 获取到出参对象实际定义的类型（声明类型-ClassName）：className + code + 'VO'
+   * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
+   * @param logicClassName 逻辑类名
+   * @param logicCode 逻辑编码
+   * @param subParamName 如果有上一级的递归对象，需要传入子对象属性名，用来生成：mainVar.setXXX所用；
+   * @return string 出参对象的类型
+   */
+  fs.addFn('getModelOutputObjectRealType', function (apiType: string, logicClassName: string, logicCode: string, subParamName: string) {
+    logicClassName = util.capFirst(logicClassName);
+    logicCode = util.capFirst(logicCode);
+    switch (apiType) {
+        // 新增、保存
+      case 'FINDONE'://原有类型：FIND_BY_ID
+      case 'BATCH_FINDONE':
+      case 'SEARCH':
+      case 'FINDONE_BY_PARAM':
+      case 'FINDALL':
+      case 'EXPORT':
+      case 'ADVANCE_SEARCH':
+      case 'ADVANCE_FINDONE_BY_PARAM':
+      case 'ADVANCE_FINDALL':
+      case 'ADVANCE_COUNT_SEARCH':
+      case 'DOWNLOAD_TEMPLATE':
+        if (subParamName) {
+          return logicClassName + logicCode + util.capFirst(subParamName) + 'VO';
+        }
+        return logicClassName + logicCode + 'VO';
+      default:
+        if (subParamName) {
+          return logicClassName + logicCode + util.capFirst(subParamName) + 'VO';
+        }
+        return logicClassName + logicCode + 'VO';
+    }
+  });
 }
 
 export async function postHandle(): Promise<void> {
