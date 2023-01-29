@@ -32,7 +32,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
-<!-- 添加VO对象属性-->
+<%# 添加VO对象属性 -%>
 <%_ masterTableInfo.fields.forEach(field => { -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
     private <%- field.propertyType %> <%- field.propertyName %>;
@@ -52,7 +52,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
 
 <%_ }); -%>
     /** setter/getter */
-<!-- 添加VO对象属性的Get、Set方法-->
+<%# 添加VO对象属性的Get、Set方法 -%>
 <%_ masterTableInfo.fields.forEach(field => { -%>
     public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
         return this.<%- field.propertyName %>;
@@ -82,7 +82,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
     @Override
     public String toString() {
         return "<%- util.capFirst(className) + SUFFIX_CLASS_NAME %> ["
-<!--重写VO对象的ToString()方法-->
+<%# 重写VO对象的ToString()方法 -%>
 <%_ masterTableInfo.fields.forEach(field => { -%>
         + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
 <%_ }); -%>
@@ -92,7 +92,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
         + "]";
     }
 
-<!-- 添加VO子对象的类型及其属性-->
+<%# 添加VO子对象的类型及其属性 -%>
 <%_ tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
     let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
