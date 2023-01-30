@@ -1,10 +1,11 @@
 import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {SqlInfo_7_0} from "../../hook/04-init-logic.ftpl";
 
 export async function main() {
     const apis = MD.apis;
     const projectInfo = MD.projectInfo;
     const tableRelations = MD.tableRelations;
-    const tables = MD.tables;
+    const sqlInfos: SqlInfo_7_0[] = MD.sqlInfos;
     const baseDependence = MD.projectInfo.baseDependence;
 
     // 主键id数据类型
@@ -20,6 +21,7 @@ export async function main() {
         return;
     }
 
+    const hasSqlModels = sqlInfos.length > 0;
     for (const api of apis) {
         // 获取主键类型
         idType = '';
@@ -36,6 +38,7 @@ export async function main() {
                 apiClassName: className,
                 idType: idType,
                 baseDependence: baseDependence,
+                hasSqlModel: hasSqlModels,
                 util: util,
                 fn: _fn
             }));
@@ -50,6 +53,7 @@ export async function main() {
                 apiClassName: className,
                 idType: idType,
                 baseDependence: baseDependence,
+                hasSqlModel: hasSqlModels,
                 util: util,
                 fn: _fn
             }));
