@@ -165,6 +165,8 @@ api.apiDefinitions.forEach(apiDefinition => {
         outParamType = 'void';
     } else  if (apiType === 'IMPORT') {
         outParamType = `Boolean`;
+    }  else  if (apiType === 'START_WORK_FLOW') {
+        outParamType = `Long`;
     } else {
         // 生成方法签名的出参，例如：Boolean
         const outParam = outParams[0];
@@ -298,6 +300,77 @@ api.apiDefinitions.forEach(apiDefinition => {
         return true;
     }
 
+    <%_  } else  if (apiType === 'START_WORK_FLOW') { -%>
+        /**
+        * START_WORK_FLOW
+        */
+        @Override
+        @Transactional(rollbackFor = Exception.class)
+        public <%- outParamType %> <%= methodName %>(<%= pojoClassName %>Form form) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("form", form);
+
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.beforeOnCreateForm(form, "<%= methodName %>", context);
+
+        // 表单转换PO
+        <%= className %>PO record = <%= className %>Convert.toPo(form);
+
+        // 使用集合透传给钩子
+        List<<%= className %>PO> records = new ArrayList<>();
+        records.add(record);
+
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
+
+        String flowInsertData = form.getFlowInsertData();
+        //如果为null就默认赋值：N，防止后续equals时候，报：空指针异常
+        if(flowInsertData==null){
+        flowInsertData = "N";
+        }
+        // N(默认)：不新增数据，只做更新 Y: 新增数据
+        if (flowInsertData.equals("Y")) {
+        record.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
+        mapper.insert(record);
+        } else {
+        // 校验id
+        Object id = BeanUtil.getFieldValue(form, "id");
+        if (id == null) {
+        throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
+        }
+        // 验证数据是否存在
+        record = mapper.selectById(form.getId());
+        if (record == null) {
+        throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST);
+        }
+        // 更新流程状态
+        record.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
+        mapper.updateById(record);
+        }
+        // 获取当前登录用户信息
+        User user = SecurityUtils.getLoginUser().get();
+        ProcessOperationVO processOperationVO = new ProcessOperationVO();
+        processOperationVO.setProcessCode("<%= api.workKey %>");
+        processOperationVO.setTenantId("<%= api.workTenantId %>");
+        processOperationVO.setBusinessId(record.getId().toString());
+
+        // 访问工作流中心开启流程
+        Map variables = BeanUtil.beanToMap(record);
+        variables.put("creator", user.getUsername());
+        processOperationVO.setVariables(variables);
+        // 判断流程是否已经启动,已启动就不能重新启动了，0未启动
+        if (this.workflowFeignClient.isExists(processOperationVO.getProcessCode(),
+        processOperationVO.getBusinessId()).getData() == 0) {
+        workflowFeignClient.startFlow(processOperationVO);
+    }
+
+    // 执行预留后置事件
+    <%= classNameLower %>Plugin.afterOnCreate(records, "<%= methodName %>", context);
+
+    return record.getId();
+    }
     <%_  } else {-%>
     /**
     * <%= methodDisplayName %>
