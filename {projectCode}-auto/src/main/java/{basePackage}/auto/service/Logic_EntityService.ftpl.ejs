@@ -28,7 +28,7 @@ import <%= basePackage %>.auto.pojo.vo.*;
 import <%= basePackage %>.auto.dao.*;
 import <%= basePackage %>.auto.pojo.po.*;
 <%_ if(hasSqlModels) { -%>
-    import <%= basePackage %>.auto.pojo.domain.*;
+import <%= basePackage %>.auto.pojo.domain.*;
 <%_ } -%>
 <%_ if(hasWorkflow) { -%>
 import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;
@@ -74,6 +74,8 @@ api.apiDefinitions.forEach(apiDefinition => {
         outParamType = 'void';
     } else  if (apiType === 'IMPORT') {
         outParamType = `Boolean`;
+    } else  if (apiType === 'START_WORK_FLOW') {
+        outParamType = `Long`;
     } else {
         // 生成方法签名的出参，例如：Boolean
         const outParam = outParams[0];
@@ -149,6 +151,15 @@ api.apiDefinitions.forEach(apiDefinition => {
         * @return 数据实体id
         */
         Boolean <%= methodName %>(List<<%= pojoClassName + 'Form' %>> form);
+
+    <%_  } else if (apiType === 'START_WORK_FLOW') { -%>
+        /**
+        * <%= methodDisplayName %>
+        *
+        * @param form
+        * @return 数据实体id
+        */
+        <%- outParamType %> <%= methodName %>(<%= pojoClassName %>Form form);
 
     <%_  } else {-%>
         /**

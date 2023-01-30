@@ -44,6 +44,7 @@ export async function main() {
                         || base.apiType == 'FINDONE_BY_PARAM'
                         || base.apiType == 'FINDALL'
                         || base.apiType == 'EXPORT'
+                        || base.apiType == 'START_WORK_FLOW'
                         || base.apiType == 'ADVANCE_SEARCH'
                         || base.apiType == 'ADVANCE_FINDONE_BY_PARAM'
                         || base.apiType == 'ADVANCE_FINDALL'
