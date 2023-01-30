@@ -694,7 +694,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Integer <%= methodName %>(<%= pojoClassName %>Query query) {
+    public Long <%= methodName %>(<%= pojoClassName %>Query query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -715,7 +715,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         <%= classNameLower %>Plugin.beforeOnDelete(records, "<%= methodName %>", context);
 
         if (records.size() == 0){
-            return 0;
+            return 0L;
         }
         if (records.size() > <%= maxRemoveSize %>) {
             throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{<%= maxRemoveSize %>});
@@ -731,7 +731,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         // 执行预留后置事件（已被删除的数据）
         <%= classNameLower %>Plugin.afterOnDelete(records, "<%= methodName %>", context);
 
-        return records.size();
+        return Long.valueOf(records.size());
     }
 
     <%_ } -%>

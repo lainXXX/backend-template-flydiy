@@ -245,7 +245,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                 currentNeedSavedIds.add(slavePO.getId());
             });
             // 获取被移除的从实体
-            List<<%= slaveClassName %>PO> savedPOs = <%= util.uncapFirst(slaveClassName) %>Mapper.get<%= slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(masterRecord.get<%= util.capFirst(children.masterPropertyName) %>());
+            List<<%= slaveClassName %>PO> savedPOs = this.get<%= slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(masterRecord.get<%= util.capFirst(children.masterPropertyName) %>());
             savedPOs.forEach(po -> {
                 if(!currentNeedSavedIds.contains(po.getId())) {
                     <%_ if (slaveTableInfo.table.logicEnable) { -%>
@@ -571,7 +571,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
                         currentNeedSavedIds.add(slavePO.getId());
                 });
                 // 获取被移除的从实体
-                List<<%= slaveClassName %>PO> savedPOs = <%= util.uncapFirst(slaveClassName) %>Mapper.get<%= slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(masterRecord.get<%= util.capFirst(children.masterPropertyName) %>());
+                List<<%= slaveClassName %>PO> savedPOs = this.get<%= slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(masterRecord.get<%= util.capFirst(children.masterPropertyName) %>());
                 savedPOs.forEach(po -> {
                     if(!currentNeedSavedIds.contains(po.getId())){
                         <%_ if (slaveTableInfo.table.logicEnable) { -%>
@@ -656,7 +656,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
         <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
         // 一对多，查询关联数据
-        List<<%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(children.slaveClassName) %>POs = <%- util.uncapFirst(children.slaveClassName) %>Mapper.get<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(record.get<%= util.capFirst(children.masterPropertyName) %>());
+        List<<%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(children.slaveClassName) %>POs = this.get<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(record.get<%= util.capFirst(children.masterPropertyName) %>());
             <%_ convertParamStr = convertParamStr + ", " +  util.uncapFirst(children.slaveClassName) + "POs" -%>
         <%_ } else { -%>
         // 一对一，查询关联数据
@@ -706,7 +706,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             <%_ tableRelation.children.forEach(children => { -%>
             <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
             <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
-            List<<%- util.capFirst(children.slaveClassName) %>PO> <%= util.uncapFirst(children.slaveClassName) %>POs = <%- util.uncapFirst(children.slaveClassName) %>Mapper.get<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(record.get<%= util.capFirst(children.masterPropertyName) %>());
+            List<<%- util.capFirst(children.slaveClassName) %>PO> <%= util.uncapFirst(children.slaveClassName) %>POs = this.get<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(record.get<%= util.capFirst(children.masterPropertyName) %>());
                     <%_ convertParamStr1 = convertParamStr1 + ", " + util.uncapFirst(children.slaveClassName) + "POs" -%>
                 <%_ } else { -%>
             <%_ if (slaveTableInfo.table.logicEnable) { -%>
@@ -858,7 +858,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Integer deleteByParam(<%= className %>DeleteByParamQuery query) {
+    public Long deleteByParam(<%= className %>DeleteByParamQuery query) {
 
         // 查询数据
         <%_ if (masterTableInfo.table.logicEnable) { -%>
@@ -867,14 +867,14 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         List<<%= masterClassName %>PO> records = mapper.<%= util.uncapFirst(className) %>DeleteByParam(query);
         <%_ } -%>
         if(records.size() == 0){
-            return 0;
+            return 0L;
         }
 
         records.forEach(record -> {
             deleteById(record.getId());
         });
 
-        return records.size();
+        return Long.valueOf(records.size());
     }
 
     /**
@@ -912,7 +912,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
         <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
         <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
         // 一对多
-        List<<%- util.capFirst(children.slaveClassName) %>PO> <%= util.uncapFirst(children.slaveClassName) %>POs = <%- util.uncapFirst(children.slaveClassName) %>Mapper.get<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(record.get<%= util.capFirst(children.masterPropertyName) %>());
+        List<<%- util.capFirst(children.slaveClassName) %>PO> <%= util.uncapFirst(children.slaveClassName) %>POs = this.get<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(record.get<%= util.capFirst(children.masterPropertyName) %>());
                 <%_  convertParamStr3 = convertParamStr3 + ", " + util.uncapFirst(children.slaveClassName) + "POs" -%>
             <%_ } else { -%>
         // 一对一
@@ -1057,9 +1057,10 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
             <%_ const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
         // 级联删除关联表数据
                 <%_ if (slaveTableInfo.table.logicEnable) { -%>
-        <%= util.uncapFirst(child.slaveClassName) %>Mapper.logicDeleteBy<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
-                <%_ } else { -%>
-        <%= util.uncapFirst(child.slaveClassName) %>Mapper.deleteBy<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
+        this.logicDeleteBy<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
+
+                 <%_ } else { -%>
+        this.deleteBy<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
                 <%_ } -%>
         <%_ }) -%>
 
@@ -1068,5 +1069,31 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= masterClass
 
         return true;
     }
+
+<%_ tableRelation.children.forEach(children => {
+    const slaveTableInfo = fn.getTable(children.slaveClassName);
+    const deleteMethodName = slaveTableInfo.table.logicEnable
+        ? `logicDeleteBy${util.capFirst(children.slavePropertyName)}`
+        : `deleteBy${util.capFirst(children.slavePropertyName)}`;
+    if(children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
+    /*
+    * 级联查找关联表数据
+    */
+    private List<<%- util.capFirst(children.slaveClassName) %>PO> get<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(<%- idType %> id){
+        LambdaQueryWrapper<<%- util.capFirst(children.slaveClassName) %>PO> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) %>PO>lambdaQuery()
+                .eq(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, id);
+        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.selectList(wrapper);
+    }
+
+    /*
+    * 级联删除关联表数据
+    */
+    private int <%- deleteMethodName %>(<%- idType %> id){
+        LambdaQueryWrapper<<%- util.capFirst(children.slaveClassName) %>PO> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) %>PO>lambdaQuery()
+            .eq(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, id);
+        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.delete(wrapper);
+    }
+    <%_ }
+}); -%>
 
 }
