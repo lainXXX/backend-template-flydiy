@@ -14,6 +14,10 @@ export async function preHandle(): Promise<void> {
         table.tableDisplayName = model.displayName;
         table.logicEnable = (model.enableLogicDelete === '1');
         table.tableName = model.name;
+        //工作流
+        table.workKey = model.workflowCode;
+        table.workName = model.workflowName;
+        table.workTenantId = '';
         tableInfo.table = table;
 
         const fields: Field_6_0[] = [];
@@ -60,6 +64,10 @@ export async function preHandle(): Promise<void> {
         }
         tableInfo.fields = fields;
         tableInfo.apiDefinitions = getDefaultApi(table.className,fields);
+        if (model.enableWorkflow === '1'){
+            const api = getStartFlowApi(table.className,fields);
+            tableInfo.apiDefinitions.push(api);
+        }
         tables.push(tableInfo)
     }
     MD.setValue('tables', tables);
@@ -71,7 +79,8 @@ function getDefaultApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0
     apiDefinition60s.push(getDownloadTemplateApi(className,fields));
     apiDefinition60s.push(getListApi(className,fields));
     apiDefinition60s.push(getSaveBatchApi(className,fields));
-    // apiDefinition60s.push(getImportExcelApi(className,fields));
+    apiDefinition60s.push(getImportExcelApi(className,fields));
+    apiDefinition60s.push(getExportApi(className,fields));
     apiDefinition60s.push(getDeleteByIdsApi(className,fields));
     apiDefinition60s.push(getDeleteByParamApi(className,fields));
     apiDefinition60s.push(getAdvanceListApi(className,fields));
@@ -237,6 +246,120 @@ function getImportExcelApi(className: string,fields: Field_6_0[]) :ApiDefinition
     downloadTemplate.inputParams = [];
     downloadTemplate.apiOrders = [];
     downloadTemplate.outParams = [];
+    for (const field of fields) {
+        const inputParam60 = new InputParam_6_0();
+        inputParam60.buildIn = true;
+        inputParam60.propertyDisplayName = field.columnDisplayName;
+        inputParam60.searchRule = "equals";
+        inputParam60.relatedPropertyName = field.propertyName;
+        inputParam60.validateRule = '';
+        inputParam60.requestType = 'BODY';
+        inputParam60.array = false;
+        inputParam60.children = [];
+        inputParam60.notNull = false;
+        inputParam60.propertyName = field.propertyName;
+        inputParam60.propertyType = field.propertyType;
+        downloadTemplate.inputParams.push(inputParam60);
+    }
+    return downloadTemplate;
+}
+
+/**
+ * 导出API
+ * @param className
+ */
+function getExportApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0{
+    const downloadTemplate = new ApiDefinition_6_0();
+    downloadTemplate.exposeApi = true;
+    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+    apiDefinitionBase60.recordOutput = false;
+    apiDefinitionBase60.maxPageSize = 100;
+    apiDefinitionBase60.methodName = 'export';
+    apiDefinitionBase60.className = className;
+    apiDefinitionBase60.permission = 'authorization';
+    apiDefinitionBase60.url = '/api/v1/'+className.toLowerCase()+'/export';
+    apiDefinitionBase60.maxRemoveSize = 100;
+    apiDefinitionBase60.httpType = 'POST';
+    apiDefinitionBase60.recordInput = false;
+    apiDefinitionBase60.enableLog = false;
+    apiDefinitionBase60.relatedClassName = className;
+    apiDefinitionBase60.methodDisplayName = '导出';
+    apiDefinitionBase60.apiType = 'EXPORT';
+    apiDefinitionBase60.status = 'FINISH';
+    downloadTemplate.base = apiDefinitionBase60;
+    downloadTemplate.inputParams = [];
+    downloadTemplate.apiOrders = [];
+    downloadTemplate.outParams = [];
+    for (const field of fields) {
+        const inputParam60 = new InputParam_6_0();
+        inputParam60.buildIn = true;
+        inputParam60.propertyDisplayName = field.columnDisplayName;
+        inputParam60.searchRule = "equals";
+        inputParam60.relatedPropertyName = field.propertyName;
+        inputParam60.validateRule = '';
+        inputParam60.requestType = 'BODY';
+        inputParam60.array = false;
+        inputParam60.children = [];
+        inputParam60.notNull = false;
+        inputParam60.propertyName = field.propertyName;
+        inputParam60.propertyType = field.propertyType;
+        downloadTemplate.inputParams.push(inputParam60);
+
+        const outParam60 = new OutParam_6_0();
+        outParam60.propertyDisplayName = field.columnDisplayName;
+        outParam60.relatedPropertyName = field.propertyName;
+        outParam60.array = false;
+        outParam60.children = [];
+        outParam60.propertyName = field.propertyName;
+        outParam60.propertyType = field.propertyType;
+        outParam60.returnRule = '';
+        downloadTemplate.outParams.push(outParam60);
+    }
+    return downloadTemplate;
+}
+
+/**
+ * 启动流程
+ * @param className
+ */
+function getStartFlowApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0{
+    const downloadTemplate = new ApiDefinition_6_0();
+    downloadTemplate.exposeApi = true;
+    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+    apiDefinitionBase60.recordOutput = false;
+    apiDefinitionBase60.maxPageSize = 100;
+    apiDefinitionBase60.methodName = 'startFlow';
+    apiDefinitionBase60.className = className;
+    apiDefinitionBase60.permission = 'authorization';
+    apiDefinitionBase60.url = '/api/v1/'+className.toLowerCase()+'/start-flow';
+    apiDefinitionBase60.maxRemoveSize = 100;
+    apiDefinitionBase60.httpType = 'POST';
+    apiDefinitionBase60.recordInput = false;
+    apiDefinitionBase60.enableLog = false;
+    apiDefinitionBase60.relatedClassName = className;
+    apiDefinitionBase60.methodDisplayName = '启动流程';
+    apiDefinitionBase60.apiType = 'START_WORK_FLOW';
+    apiDefinitionBase60.status = 'FINISH';
+    apiDefinitionBase60.status = 'FINISH';
+    downloadTemplate.base = apiDefinitionBase60;
+    downloadTemplate.inputParams = [];
+    downloadTemplate.apiOrders = [];
+    downloadTemplate.outParams = [];
+    for (const field of fields) {
+        const inputParam60 = new InputParam_6_0();
+        inputParam60.buildIn = true;
+        inputParam60.propertyDisplayName = field.columnDisplayName;
+        inputParam60.searchRule = "equals";
+        inputParam60.relatedPropertyName = field.propertyName;
+        inputParam60.validateRule = '';
+        inputParam60.requestType = 'BODY';
+        inputParam60.array = false;
+        inputParam60.children = [];
+        inputParam60.notNull = false;
+        inputParam60.propertyName = field.propertyName;
+        inputParam60.propertyType = field.propertyType;
+        downloadTemplate.inputParams.push(inputParam60);
+    }
     return downloadTemplate;
 }
 
@@ -702,6 +825,9 @@ export class Table_6_0 {
     tableDisplayName: string;
     logicEnable: boolean;
     tableName: string;
+    workTenantId: string;//工作流租户ID
+    workName: string;//工作流名称
+    workKey: string;//工作流key
 }
 
 export class Field_6_0 {

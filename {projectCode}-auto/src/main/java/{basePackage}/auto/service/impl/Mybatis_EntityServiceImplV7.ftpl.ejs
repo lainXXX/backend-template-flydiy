@@ -1028,8 +1028,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         // 获取当前登录用户信息
         User user = SecurityUtils.getLoginUser().get();
         ProcessOperationVO processOperationVO = new ProcessOperationVO();
-        processOperationVO.setProcessCode("<%= api.workKey %>");
-        processOperationVO.setTenantId("<%= api.workTenantId %>");
+        processOperationVO.setProcessCode("<%= table.table.workKey %>");
+        processOperationVO.setTenantId("<%= table.table.workTenantId %>");
         processOperationVO.setBusinessId(record.getId().toString());
 
         // 访问工作流中心开启流程
@@ -1050,7 +1050,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
 
     <%_ } -%>
   <%_ }) -%>
-    <%_ if (table.workKey) { -%>
+    <%_ if (table.table.workKey) { -%>
     /**
      * START_WORK_FLOW
      */
@@ -1063,7 +1063,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         }
 
         // 获取实体对象
-        <%_ if (api.logicEnable) { -%>
+        <%_ if (table.table.logicEnable) { -%>
         <%= className %>PO record = mapper.logicSelectById(id);
         <%_ } else { -%>
         <%= className %>PO record = mapper.selectById(id);
@@ -1072,7 +1072,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         // 更新实体对象的流程状态
         record.setFlowStatus(state);
 
-        <%_ if (api.logicEnable) { -%>
+        <%_ if (table.table.logicEnable) { -%>
         return this.logicUpdateById(record);
         <%_ } else { -%>
         return this.updateById(record);

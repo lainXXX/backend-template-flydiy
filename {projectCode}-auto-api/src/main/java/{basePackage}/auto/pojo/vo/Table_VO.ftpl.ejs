@@ -55,23 +55,7 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
 
         <%_ })
         }
-    }); -%>
-    <%_
-    if (moduleType === 'SQL' || moduleType === 'DTO') {
-        outParams.forEach(outParam => {
-            if (outParam.propertyType === 'Object') {
-                return true
-            } -%>
-    @ApiModelProperty("<%- outParam.propertyDisplayName %>")
-            <%_ if (outParam.propertyType === 'Date') { -%>
-    @Excel(name = "<%- outParam.propertyName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
-            <%_ } else { -%>
-    @Excel(name = "<%- outParam.propertyName %>")
-            <%_ } -%>
-    private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
-
-        <%_ })
-    }
+    });
 } else {
     outParams.forEach(outParam => {
         if (outParam.returnRule !== null && outParam.returnRule !== '') { -%>
@@ -79,7 +63,7 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName %>")
     <%_
-        if (outParam.propertyType === 'Object' && moduleType !== 'SQL') {
+        if (outParam.propertyType === 'Object') {
             if (outParam.array) {
     -%>
     private List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO> <%- outParam.propertyName %>;
@@ -88,7 +72,7 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
     private <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO <%- outParam.propertyName %>;
 
         <%_ } -%>
-    <%_ } else if (outParam.propertyType == 'Object' && moduleType == 'SQL') {
+    <%_ } else if (outParam.propertyType == 'Object') {
                 if (outParam.array) { -%>
     private List<Map<String,Object>> <%- outParam.propertyName %>;
 
@@ -102,7 +86,7 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
     <%_ }
     })
 } -%>
-/** setter/getter */
+    /** setter/getter */
 <%_
 if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
     tables.forEach(entityMetadata => {
@@ -119,22 +103,9 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
     <%_ })
         }
     });
-    if (moduleType == 'SQL' || moduleType == 'DTO') {
-        outParams.forEach(outParam => {
-            if (outParam.propertyType == 'Object' ) { return true }
-    -%>
-    public <%- outParam.propertyType %> get<%- util.capFirst(outParam.propertyName) %>() {
-        return this.<%- outParam.propertyName %>;
-    }
-
-    public void set<%- util.capFirst(outParam.propertyName) %>(<%- outParam.propertyType %> <%- outParam.propertyName %>) {
-        this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
-    }
-    <%_ })
-    }
 } else {
     outParams.forEach(outParam => {
-        if (outParam.propertyType== 'Object' && moduleType != 'SQL') {
+        if (outParam.propertyType== 'Object' ) {
             if (outParam.array) {
     -%>
     public List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO> get<%- util.capFirst(outParam.propertyName) %>() {
@@ -153,7 +124,7 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
         this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
     }
             <%_ }
-        } else if (outParam.propertyType== 'Object' && moduleType == 'SQL') {
+        } else if (outParam.propertyType== 'Object') {
             if (outParam.array) {
             -%>
     public List<Map<String,Object>> get<%- util.capFirst(outParam.propertyName) %>() {
@@ -184,9 +155,9 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
         <%_ }
     })
 } -%>
-/** toString() */
-@Override
-public String toString() {
+    /** toString() */
+    @Override
+    public String toString() {
     return "<%- util.capFirst(className) %> ["
 <%_
 if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
@@ -194,25 +165,17 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
         if (entityMetadata.table.className == entityName){
             entityMetadata.fields.forEach(field => {
 -%>
-    + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
+        + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
             <%_ })
         }
     });
-    if (moduleType == 'SQL' || moduleType == 'DTO') {
-        outParams.forEach(outParam => {
-            if (outParam.propertyType == 'Object') {
-                return true
-            } -%>
-    + ", <%- outParam.propertyName %> = " + this.<%- outParam.propertyName %>
-       <%_ });
-    }
 } else {
     outParams.forEach(outParam =>{ -%>
-    + ", <%- util.toCamelCase(outParam.propertyName, false) %> = " + this.<%- util.toCamelCase(outParam.propertyName, false) %>
+        + ", <%- util.toCamelCase(outParam.propertyName, false) %> = " + this.<%- util.toCamelCase(outParam.propertyName, false) %>
 <%_ })
 } -%>
-    + "]";
-}
+        + "]";
+    }
 
 <%_
 outParams.forEach(outParam => {
