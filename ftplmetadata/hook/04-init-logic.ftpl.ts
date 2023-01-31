@@ -84,7 +84,7 @@ export async function preHandle(): Promise<void> {
         }
         inputParam.buildIn = logicInputParam.isBuildIn;
         inputParam.propertyDisplayName = logicInputParam.displayName;
-        inputParam.searchRule = logicInputParam.searchRule;
+        inputParam.searchRule = 'equals';
         inputParam.validateRule = logicInputParam.validateRule;
         inputParam.requestType = logicInputParam.requestType;
         inputParam.array = logicInputParam.isArray === '0' ? false : true;
@@ -104,7 +104,7 @@ export async function preHandle(): Promise<void> {
             }
             childrenInputParam.buildIn = children.isBuildIn;
             childrenInputParam.propertyDisplayName = children.displayName;
-            childrenInputParam.searchRule = children.searchRule;
+            childrenInputParam.searchRule = 'equals';
             childrenInputParam.validateRule = children.validateRule;
             childrenInputParam.requestType = children.requestType;
             childrenInputParam.array = children.isArray === '0' ? false : true;
