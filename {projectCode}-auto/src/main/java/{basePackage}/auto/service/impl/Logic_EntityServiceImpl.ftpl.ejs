@@ -161,13 +161,13 @@ api.apiDefinitions.forEach(apiDefinition => {
     let inCallParams = '';
     let outParamType = 'void';
     // 拼凑Service方法的出入参设置
-    if (apiType === 'EXPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
-        outParamType = 'void';
-    } else  if (apiType === 'IMPORT') {
-        outParamType = `Boolean`;
-    }  else  if (apiType === 'START_WORK_FLOW') {
-        outParamType = `Long`;
-    } else {
+    // if (apiType === 'EXPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
+    //     outParamType = 'void';
+    // } else  if (apiType === 'IMPORT') {
+    //     outParamType = `Boolean`;
+    // }  else  if (apiType === 'START_WORK_FLOW') {
+    //     outParamType = `Long`;
+    // } else {
         // 生成方法签名的出参，例如：Boolean
         const outParam = outParams[0];
         if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT){
@@ -222,85 +222,9 @@ api.apiDefinitions.forEach(apiDefinition => {
         }
         inParamType = inParamTypeList.join(', ');
         inCallParams = inCallParamList.join(BREAK_LINE);
-    }
+    // }
     // 生成Service层的方法签名
-    if (apiType === 'EXPORT') {
-    -%>
-    /**
-    * <%= methodDisplayName %>
-    *
-    * @param query
-    * @return 数据实体集合
-    */
-    @Override
-    public List<<%= pojoClassName + 'VO' %>> <%= methodName %>(<%= pojoClassName %>Query query) {
-
-        // 构建上下文
-        Map<String, Object> context = new HashMap<>();
-        context.put("query", query);
-
-        // 执行预留前置事件
-        <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>", context);
-
-        // 查询数据
-        <%_ if (api.logicEnable) {
-            let capFirstMethodName = util.capFirst(methodName)
-        -%>
-        List<<%= className + 'PO' %>> records = mapper.logic<%= capFirstMethodName %>(query);
-        <%_ } else { -%>
-        List<<%= className + 'PO' %>> records = mapper.<%= methodName %>(query);
-        <%_ } -%>
-        if (records == null || records.size() == 0) {
-            // 返回空集合
-            List<<%= pojoClassName + 'VO' %>> results = new ArrayList<>();
-        }
-
-        // 执行预留后置事件（全部）
-        <%= classNameLower %>Plugin.afterOnQuery<%= pojoClassName %>VOList(results, "<%= methodName %>", context);
-
-        return results;
-    }
-
-    <%_ } else if (apiType === 'IMPORT') { -%>
-    /**
-    * <%= methodDisplayName %>
-    *
-    * @param form
-    * @return 数据实体id
-    */
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public Boolean <%= methodName %>(List<<%= pojoClassName + 'Form' %>> form) {
-
-        // 构建上下文
-        Map<String, Object> context = new HashMap<>();
-        context.put("forms", forms);
-
-        if (forms == null || forms.size() == 0) {
-        return false;
-        }
-
-        // 执行预留前置事件（全部）
-        <%= classNameLower %>Plugin.beforeOnCreate<%= pojoClassName %>FormList(forms, "<%= methodName %>", context);
-
-        // 表单转换PO
-        List<<%= className + 'PO' %>> records = forms.stream().map(<%= className %>Convert::toPo).collect(Collectors.toList());
-
-        // 执行预留前置事件（全部）
-        <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
-
-        // 循环保存数据库
-        records.forEach(record -> {
-        mapper.insert(record);
-        });
-
-        // 执行预留后置事件（全部）
-        <%= classNameLower %>Plugin.afterOnCreate(records, "<%= methodName %>", context);
-
-        return true;
-    }
-
-    <%_  } else  if (apiType === 'START_WORK_FLOW') { -%>
+    if (apiType === 'START_') { -%>
         /**
         * START_WORK_FLOW
         */
