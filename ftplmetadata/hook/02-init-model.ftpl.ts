@@ -80,7 +80,6 @@ function getDefaultApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0
     apiDefinition60s.push(getListApi(className,fields));
     apiDefinition60s.push(getSaveBatchApi(className,fields));
     apiDefinition60s.push(getImportExcelApi(className,fields));
-    apiDefinition60s.push(getExportApi(className,fields));
     apiDefinition60s.push(getDeleteByIdsApi(className,fields));
     apiDefinition60s.push(getDeleteByParamApi(className,fields));
     apiDefinition60s.push(getAdvanceListApi(className,fields));
@@ -88,9 +87,352 @@ function getDefaultApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0
     apiDefinition60s.push(getAdvanceListCountApi(className,fields));
     apiDefinition60s.push(getDeleteByIdApi(className,fields));
     apiDefinition60s.push(getAdvancePageListApi(className,fields));
+    apiDefinition60s.push(getFindByIdsApi(className,fields));
+    apiDefinition60s.push(getSaveOrUpdateApi(className,fields));
+    apiDefinition60s.push(getBatchUpdateApi(className,fields));
+    apiDefinition60s.push(getPageListApi(className,fields));
+    apiDefinition60s.push(getExportApi(className,fields));
     apiDefinition60s.push(getUpdateApi(className,fields));
+    apiDefinition60s.push(getListOneApi(className,fields));
+    apiDefinition60s.push(getListCountApi(className,fields));
+    apiDefinition60s.push(getListCountApi(className,fields));
+    apiDefinition60s.push(getAdvanceListOneApi(className,fields));
     apiDefinition60s.push(getSaveApi(className,fields));
     return apiDefinition60s;
+}
+
+/**
+ * 根据条件查询数量
+ * @param className
+ */
+function getAdvanceListOneApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
+    const downloadTemplate = new ApiDefinition_6_0();
+    downloadTemplate.exposeApi = true;
+    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+    apiDefinitionBase60.recordOutput = false;
+    apiDefinitionBase60.maxPageSize = 100;
+    apiDefinitionBase60.methodName = 'advanceListOne';
+    apiDefinitionBase60.className = className;
+    apiDefinitionBase60.permission = 'authorization';
+    apiDefinitionBase60.url = '/api/v1/' + className.toLowerCase() + '/advance-list-one';
+    apiDefinitionBase60.maxRemoveSize = 100;
+    apiDefinitionBase60.httpType = 'POST';
+    apiDefinitionBase60.recordInput = false;
+    apiDefinitionBase60.enableLog = false;
+    apiDefinitionBase60.relatedClassName = className;
+    apiDefinitionBase60.methodDisplayName = '高级单条记录查询';
+    apiDefinitionBase60.apiType = 'ADVANCE_FINDONE_BY_PARAM';
+    apiDefinitionBase60.status = 'FINISH';
+    downloadTemplate.base = apiDefinitionBase60;
+    downloadTemplate.inputParams = [];
+    downloadTemplate.apiOrders = [];
+    downloadTemplate.outParams = [];
+    for (const field of fields) {
+        const inputParam60 = new InputParam_6_0();
+        inputParam60.buildIn = true;
+        inputParam60.propertyDisplayName = field.columnDisplayName;
+        inputParam60.searchRule = "equals";
+        inputParam60.relatedPropertyName = field.propertyName;
+        inputParam60.validateRule = '';
+        inputParam60.requestType = 'BODY';
+        inputParam60.array = false;
+        inputParam60.children = [];
+        inputParam60.notNull = false;
+        inputParam60.propertyName = field.propertyName;
+        inputParam60.propertyType = field.propertyType;
+        downloadTemplate.inputParams.push(inputParam60);
+
+        const outParam60 = new OutParam_6_0();
+        outParam60.propertyDisplayName = field.columnDisplayName;
+        outParam60.relatedPropertyName = field.propertyName;
+        outParam60.array = false;
+        outParam60.children = [];
+        outParam60.propertyName = field.propertyName;
+        outParam60.propertyType = field.propertyType;
+        outParam60.returnRule = '';
+        downloadTemplate.outParams.push(outParam60);
+    }
+    return downloadTemplate;
+}
+
+/**
+ * 根据条件查询数量
+ * @param className
+ */
+function getListCountApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
+    const downloadTemplate = new ApiDefinition_6_0();
+    downloadTemplate.exposeApi = true;
+    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+    apiDefinitionBase60.recordOutput = false;
+    apiDefinitionBase60.maxPageSize = 100;
+    apiDefinitionBase60.methodName = 'listCount';
+    apiDefinitionBase60.className = className;
+    apiDefinitionBase60.permission = 'authorization';
+    apiDefinitionBase60.url = '/api/v1/' + className.toLowerCase() + '/list-count';
+    apiDefinitionBase60.maxRemoveSize = 100;
+    apiDefinitionBase60.httpType = 'POST';
+    apiDefinitionBase60.recordInput = false;
+    apiDefinitionBase60.enableLog = false;
+    apiDefinitionBase60.relatedClassName = className;
+    apiDefinitionBase60.methodDisplayName = '根据条件查询数量';
+    apiDefinitionBase60.apiType = 'COUNT_SEARCH';
+    apiDefinitionBase60.status = 'FINISH';
+    downloadTemplate.base = apiDefinitionBase60;
+    downloadTemplate.inputParams = [];
+    downloadTemplate.apiOrders = [];
+    downloadTemplate.outParams = [];
+    for (const field of fields) {
+        const inputParam60 = new InputParam_6_0();
+        inputParam60.buildIn = true;
+        inputParam60.propertyDisplayName = field.columnDisplayName;
+        inputParam60.searchRule = "equals";
+        inputParam60.relatedPropertyName = field.propertyName;
+        inputParam60.validateRule = '';
+        inputParam60.requestType = 'BODY';
+        inputParam60.array = false;
+        inputParam60.children = [];
+        inputParam60.notNull = false;
+        inputParam60.propertyName = field.propertyName;
+        inputParam60.propertyType = field.propertyType;
+        downloadTemplate.inputParams.push(inputParam60);
+    }
+    return downloadTemplate;
+}
+
+/**
+ * 单条记录查询
+ * @param className
+ */
+function getListOneApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
+    const downloadTemplate = new ApiDefinition_6_0();
+    downloadTemplate.exposeApi = true;
+    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+    apiDefinitionBase60.recordOutput = false;
+    apiDefinitionBase60.maxPageSize = 100;
+    apiDefinitionBase60.methodName = 'listOne';
+    apiDefinitionBase60.className = className;
+    apiDefinitionBase60.permission = 'authorization';
+    apiDefinitionBase60.url = '/api/v1/' + className.toLowerCase() + '/list-one';
+    apiDefinitionBase60.maxRemoveSize = 100;
+    apiDefinitionBase60.httpType = 'POST';
+    apiDefinitionBase60.recordInput = false;
+    apiDefinitionBase60.enableLog = false;
+    apiDefinitionBase60.relatedClassName = className;
+    apiDefinitionBase60.methodDisplayName = '单条记录查询';
+    apiDefinitionBase60.apiType = 'FINDONE_BY_PARAM';
+    apiDefinitionBase60.status = 'FINISH';
+    downloadTemplate.base = apiDefinitionBase60;
+    downloadTemplate.inputParams = [];
+    downloadTemplate.apiOrders = [];
+    downloadTemplate.outParams = [];
+    for (const field of fields) {
+        const inputParam60 = new InputParam_6_0();
+        inputParam60.buildIn = true;
+        inputParam60.propertyDisplayName = field.columnDisplayName;
+        inputParam60.searchRule = "equals";
+        inputParam60.relatedPropertyName = field.propertyName;
+        inputParam60.validateRule = '';
+        inputParam60.requestType = 'BODY';
+        inputParam60.array = false;
+        inputParam60.children = [];
+        inputParam60.notNull = false;
+        inputParam60.propertyName = field.propertyName;
+        inputParam60.propertyType = field.propertyType;
+        downloadTemplate.inputParams.push(inputParam60);
+
+        const outParam60 = new OutParam_6_0();
+        outParam60.propertyDisplayName = field.columnDisplayName;
+        outParam60.relatedPropertyName = field.propertyName;
+        outParam60.array = false;
+        outParam60.children = [];
+        outParam60.propertyName = field.propertyName;
+        outParam60.propertyType = field.propertyType;
+        outParam60.returnRule = '';
+        downloadTemplate.outParams.push(outParam60);
+    }
+    return downloadTemplate;
+}
+
+/**
+ * 不分页列表查询API
+ * @param className
+ */
+function getPageListApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
+    const downloadTemplate = new ApiDefinition_6_0();
+    downloadTemplate.exposeApi = true;
+    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+    apiDefinitionBase60.recordOutput = false;
+    apiDefinitionBase60.maxPageSize = 100;
+    apiDefinitionBase60.methodName = 'pageList';
+    apiDefinitionBase60.className = className;
+    apiDefinitionBase60.permission = 'authorization';
+    apiDefinitionBase60.url = '/api/v1/' + className.toLowerCase() + '/page-list';
+    apiDefinitionBase60.maxRemoveSize = 100;
+    apiDefinitionBase60.httpType = 'POST';
+    apiDefinitionBase60.recordInput = false;
+    apiDefinitionBase60.enableLog = false;
+    apiDefinitionBase60.relatedClassName = className;
+    apiDefinitionBase60.methodDisplayName = '分页列表查询';
+    apiDefinitionBase60.apiType = 'SEARCH';
+    apiDefinitionBase60.status = 'FINISH';
+    downloadTemplate.base = apiDefinitionBase60;
+    downloadTemplate.inputParams = [];
+    downloadTemplate.apiOrders = [];
+    downloadTemplate.outParams = [];
+    for (const field of fields) {
+        const inputParam60 = new InputParam_6_0();
+        inputParam60.buildIn = true;
+        inputParam60.propertyDisplayName = field.columnDisplayName;
+        inputParam60.searchRule = "equals";
+        inputParam60.relatedPropertyName = field.propertyName;
+        inputParam60.validateRule = '';
+        inputParam60.requestType = 'BODY';
+        inputParam60.array = false;
+        inputParam60.children = [];
+        inputParam60.notNull = false;
+        inputParam60.propertyName = field.propertyName;
+        inputParam60.propertyType = field.propertyType;
+        downloadTemplate.inputParams.push(inputParam60);
+
+        const outParam60 = new OutParam_6_0();
+        outParam60.propertyDisplayName = field.columnDisplayName;
+        outParam60.relatedPropertyName = field.propertyName;
+        outParam60.array = false;
+        outParam60.children = [];
+        outParam60.propertyName = field.propertyName;
+        outParam60.propertyType = field.propertyType;
+        outParam60.returnRule = '';
+        downloadTemplate.outParams.push(outParam60);
+    }
+    return downloadTemplate;
+}
+
+/**
+ * 批量更新
+ * @param className
+ */
+function getBatchUpdateApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
+    const downloadTemplate = new ApiDefinition_6_0();
+    downloadTemplate.exposeApi = true;
+    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+    apiDefinitionBase60.recordOutput = false;
+    apiDefinitionBase60.maxPageSize = 100;
+    apiDefinitionBase60.methodName = 'updateBatch';
+    apiDefinitionBase60.className = className;
+    apiDefinitionBase60.permission = 'authorization';
+    apiDefinitionBase60.url = '/api/v1/' + className.toLowerCase() + '/update-batch';
+    apiDefinitionBase60.maxRemoveSize = 100;
+    apiDefinitionBase60.httpType = 'PUT';
+    apiDefinitionBase60.recordInput = false;
+    apiDefinitionBase60.enableLog = false;
+    apiDefinitionBase60.relatedClassName = className;
+    apiDefinitionBase60.methodDisplayName = '批量更新';
+    apiDefinitionBase60.apiType = 'BATCH_UPDATE';
+    apiDefinitionBase60.status = 'FINISH';
+    downloadTemplate.base = apiDefinitionBase60;
+    downloadTemplate.inputParams = [];
+    downloadTemplate.apiOrders = [];
+    downloadTemplate.outParams = [];
+    for (const field of fields) {
+        const inputParam60 = new InputParam_6_0();
+        inputParam60.buildIn = true;
+        inputParam60.propertyDisplayName = field.columnDisplayName;
+        inputParam60.searchRule = "equals";
+        inputParam60.relatedPropertyName = field.propertyName;
+        inputParam60.validateRule = '';
+        inputParam60.requestType = 'BODY';
+        inputParam60.array = false;
+        inputParam60.children = [];
+        inputParam60.notNull = false;
+        inputParam60.propertyName = field.propertyName;
+        inputParam60.propertyType = field.propertyType;
+        downloadTemplate.inputParams.push(inputParam60);
+    }
+    return downloadTemplate;
+}
+
+/**
+ * 单条新增或更新
+ * @param className
+ */
+function getSaveOrUpdateApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0{
+    const downloadTemplate = new ApiDefinition_6_0();
+    downloadTemplate.exposeApi = true;
+    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+    apiDefinitionBase60.recordOutput = false;
+    apiDefinitionBase60.maxPageSize = 100;
+    apiDefinitionBase60.methodName = 'saveOrUpdate';
+    apiDefinitionBase60.className = className;
+    apiDefinitionBase60.permission = 'authorization';
+    apiDefinitionBase60.url = '/api/v1/'+className.toLowerCase()+'/save-or-update';
+    apiDefinitionBase60.maxRemoveSize = 100;
+    apiDefinitionBase60.httpType = 'POST';
+    apiDefinitionBase60.recordInput = false;
+    apiDefinitionBase60.enableLog = false;
+    apiDefinitionBase60.relatedClassName = className;
+    apiDefinitionBase60.methodDisplayName = '单条新增或更新';
+    apiDefinitionBase60.apiType = 'SAVE_OR_UPDATE';
+    apiDefinitionBase60.status = 'FINISH';
+    downloadTemplate.base = apiDefinitionBase60;
+    downloadTemplate.inputParams = [];
+    downloadTemplate.apiOrders = [];
+    downloadTemplate.outParams = [];
+    for (const field of fields) {
+        const inputParam60 = new InputParam_6_0();
+        inputParam60.buildIn = true;
+        inputParam60.propertyDisplayName = field.columnDisplayName;
+        inputParam60.searchRule = "equals";
+        inputParam60.relatedPropertyName = field.propertyName;
+        inputParam60.validateRule = '';
+        inputParam60.requestType = 'BODY';
+        inputParam60.array = false;
+        inputParam60.children = [];
+        inputParam60.notNull = false;
+        inputParam60.propertyName = field.propertyName;
+        inputParam60.propertyType = field.propertyType;
+        downloadTemplate.inputParams.push(inputParam60);
+    }
+    return downloadTemplate;
+}
+
+/**
+ * 根据IDS查询
+ * @param className
+ */
+function getFindByIdsApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0{
+    const downloadTemplate = new ApiDefinition_6_0();
+    downloadTemplate.exposeApi = true;
+    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+    apiDefinitionBase60.recordOutput = false;
+    apiDefinitionBase60.maxPageSize = 100;
+    apiDefinitionBase60.methodName = 'findByIds';
+    apiDefinitionBase60.className = className;
+    apiDefinitionBase60.permission = 'authorization';
+    apiDefinitionBase60.url = '/api/v1/'+className.toLowerCase()+'/find-by-ids';
+    apiDefinitionBase60.maxRemoveSize = 100;
+    apiDefinitionBase60.httpType = 'POST';
+    apiDefinitionBase60.recordInput = false;
+    apiDefinitionBase60.enableLog = false;
+    apiDefinitionBase60.relatedClassName = className;
+    apiDefinitionBase60.methodDisplayName = '下载模板';
+    apiDefinitionBase60.apiType = 'BATCH_FINDONE';
+    apiDefinitionBase60.status = 'FINISH';
+    downloadTemplate.base = apiDefinitionBase60;
+    downloadTemplate.inputParams = [];
+    downloadTemplate.apiOrders = [];
+    downloadTemplate.outParams = [];
+    for (const field of fields) {
+        const outParam60 = new OutParam_6_0();
+        outParam60.propertyDisplayName = field.columnDisplayName;
+        outParam60.relatedPropertyName = field.propertyName;
+        outParam60.array = false;
+        outParam60.children = [];
+        outParam60.propertyName = field.propertyName;
+        outParam60.propertyType = field.propertyType;
+        outParam60.returnRule = '';
+        downloadTemplate.outParams.push(outParam60);
+    }
+    return downloadTemplate;
 }
 
 /**
