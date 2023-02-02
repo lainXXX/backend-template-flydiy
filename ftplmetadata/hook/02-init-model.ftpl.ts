@@ -76,7 +76,7 @@ export async function preHandle(): Promise<void> {
 function getDefaultApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0[]{
     const apiDefinition60s: ApiDefinition_6_0[] = [];
 
-    apiDefinition60s.push(getDownloadTemplateApi(className,fields));
+    // apiDefinition60s.push(getDownloadTemplateApi(className,fields));
     apiDefinition60s.push(getListApi(className,fields));
     apiDefinition60s.push(getSaveBatchApi(className,fields));
     apiDefinition60s.push(getImportExcelApi(className,fields));
@@ -95,8 +95,7 @@ function getDefaultApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0
     apiDefinition60s.push(getUpdateApi(className,fields));
     apiDefinition60s.push(getListOneApi(className,fields));
     apiDefinition60s.push(getListCountApi(className,fields));
-    apiDefinition60s.push(getListCountApi(className,fields));
-    apiDefinition60s.push(getAdvanceListOneApi(className,fields));
+    // apiDefinition60s.push(getAdvanceListOneApi(className,fields));
     apiDefinition60s.push(getSaveApi(className,fields));
     return apiDefinition60s;
 }
