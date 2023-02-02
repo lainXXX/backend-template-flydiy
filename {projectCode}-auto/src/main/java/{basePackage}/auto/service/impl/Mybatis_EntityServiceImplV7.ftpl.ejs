@@ -278,7 +278,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
      */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public String <%= methodName %>(<%= pojoClassName %>Form form) {
+    public <%- idType %> <%= methodName %>(<%= pojoClassName %>Form form) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -336,7 +336,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= className %
         <%_ }) -%>
         <%_ }  -%>
         <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
+            <%_ if(idType == 'String'){ -%>
         if (StrUtil.isBlank(form.getId())){
+            <%_ }else { -%>
+        if (null == form.getId()){
+            <%_ } -%>
             // 写入数据库
             mapper.insert(record);
         }else {
