@@ -184,7 +184,11 @@ api.apiDefinitions.forEach(apiDefinition => {
                    inParamTypeList.push(`@RequestBody ${inObjType} ${lowerPropertyName}`);
                    inObject = lowerPropertyName;
                } else {
-                   inParamTypeList.push(`@RequestParam ${m.propertyType} ${lowerPropertyName}`);
+                   if (m.requestSubType === 'PATH') {
+                       inParamTypeList.push(`@PathVariable ${m.propertyType} ${lowerPropertyName}`);
+                   } else {
+                       inParamTypeList.push(`@RequestParam ${m.propertyType} ${lowerPropertyName}`);
+                   }
                }
                inCallParamList.push(`${lowerPropertyName}`);
            });
