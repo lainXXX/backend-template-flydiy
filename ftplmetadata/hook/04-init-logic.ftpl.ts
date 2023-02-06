@@ -253,7 +253,7 @@ function inParamConvertV7ToV6(paramV7: LogicInputParam_7_0, models: Model_7_0[],
     result.searchRule = paramV7.searchRule;
     result.validateRule = paramV7.validateRule;
     result.requestType = paramV7.requestType;
-    result.requestSubType = paramV7.requestSubType;
+    result.requestSubType = paramV7.requestSubtype;
     // 已弃用：设置关联对象的数据模型的编码
     if (paramV7.dataDomainId == 'OBJECT') {
         if (paramV7.name == 'slaveDeleteIds') {
