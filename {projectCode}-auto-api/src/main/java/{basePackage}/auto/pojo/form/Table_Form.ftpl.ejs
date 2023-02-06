@@ -71,7 +71,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
             <%_ }) -%>
         <%_ } else {-%>
     <%_ inputParams.forEach(inputParam => { -%>
-        <%_ if(inputParam.buildIn == false) { -%>
+        <%_ if(inputParam.buildIn == '0') { -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
         <%_ } else { -%>
     @ApiModelProperty(hidden = true)
@@ -226,7 +226,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form extends FORM {
         <%_ const childrens = inputParam.children -%>
         <%_ childrens.forEach(children => { -%>
-            <%_ if(children.buildIn == false) { -%>
+            <%_ if(children.buildIn == '0') { -%>
         @ApiModelProperty("<%- children.propertyDisplayName %>")
             <%_ } else { -%>
         @ApiModelProperty(hidden = true)
