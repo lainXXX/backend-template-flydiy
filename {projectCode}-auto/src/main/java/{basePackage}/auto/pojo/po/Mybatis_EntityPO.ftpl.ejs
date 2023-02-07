@@ -7,7 +7,6 @@ package <%- basePackage %>.auto.pojo.po;
 
 import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
 import com.baomidou.mybatisplus.annotation.*;
-import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -53,37 +52,29 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
             <%_ primaryField = field -%>
             <%_ if (field.primaryKeyGenerationType == 'IDENTITY') { -%>
                 <%_ if (databaseType == 'ORACLE') { -%>
-    @ApiModelProperty(value = "<%- field.columnDisplayName %>")
     @TableId(type = IdType.INPUT, value = "<%- field.columnName %>")
                             <%_ } else { -%>
-    @ApiModelProperty(value = "<%- field.columnDisplayName %>")
     @TableId(type = IdType.AUTO, value = "<%- field.columnName %>")
                             <%_ } -%>
             <%_ } else if (field.primaryKeyGenerationType == 'UUID') { -%>
-    @ApiModelProperty(value = "<%- field.columnDisplayName %>")
     @TableId(type = IdType.ASSIGN_UUID, value = "<%- field.columnName %>")
             <%_ } else if (field.primaryKeyGenerationType == 'SNOWFLAKE') { -%>
-    @ApiModelProperty(value = "<%- field.columnDisplayName %>")
     @TableId(type = IdType.ASSIGN_ID, value = "<%- field.columnName %>")
             <%_ } else { -%>
-    @ApiModelProperty(value = "<%- field.columnDisplayName %>")
     @TableId(type = IdType.INPUT, value = "<%- field.columnName %>")
             <%_ } -%>
     private <%- field.propertyType %> <%- field.propertyName %>;
 
         <%_ } else { -%>
         <%_ if (field.columnName == 'created_by' || field.columnName == 'created_date') { -%>
-    @ApiModelProperty(value = "<%- field.columnDisplayName %>")
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
     private <%- field.propertyType %> <%- field.propertyName %>;
 
         <%_ } else if (field.columnName == 'last_modified_by' || field.columnName == 'last_modified_date') { -%>
-    @ApiModelProperty(value = "<%- field.columnDisplayName %>")
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT_UPDATE)
     private <%- field.propertyType %> <%- field.propertyName %>;
 
         <%_ } else { -%>
-    @ApiModelProperty(value = "<%- field.columnDisplayName %>")
     <%_ if (field.logic) { -%>
     @TableLogicField(value = "<%- field.logicValue %>", delval = "<%- field.logicDelval %>")
     <%_ } -%>
