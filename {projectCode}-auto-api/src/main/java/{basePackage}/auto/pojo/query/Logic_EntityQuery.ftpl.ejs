@@ -53,7 +53,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
 // 添加Query对象的固定值规则、验证规则、非空规则，添加子对象属性
 inputParams.forEach(inputParam => {
     // 添加入参的固定值规则
-    if(inputParam.buildIn === false) {
+    if(inputParam.buildIn === '0') {
 -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
 <%_ } else { -%>
@@ -169,7 +169,7 @@ inputParams.forEach(inputParam => {
         // 添加Query子对象的Get、Set方法
         const childrens = inputParam.children;
         childrens.forEach(children => {
-            if (children.buildIn === false) {
+            if (children.buildIn === '0') {
     -%>
         @ApiModelProperty("<%- children.propertyDisplayName %>")
     <%_ } else { -%>
