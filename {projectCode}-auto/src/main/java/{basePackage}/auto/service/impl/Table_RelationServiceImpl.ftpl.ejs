@@ -1081,10 +1081,10 @@ tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
         // 级联删除关联表数据
 <%_ if (slaveTableInfo.table.logicEnable) { -%>
-        this.logicDeleteBy<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
+        this.logicDelete<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
 
 <%_ } else { -%>
-        this.deleteBy<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
+        this.delete<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
 <%_ }
 }); -%>
 
@@ -1097,8 +1097,8 @@ tableRelation.children.forEach(children => {
 <%_ tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
     const deleteMethodName = slaveTableInfo.table.logicEnable
-        ? `logicDeleteBy${util.capFirst(children.slavePropertyName)}`
-        : `deleteBy${util.capFirst(children.slavePropertyName)}`;
+        ? `logicDelete${children.slaveClassName}By${util.capFirst(children.slavePropertyName)}`
+        : `delete${children.slaveClassName}By${util.capFirst(children.slavePropertyName)}`;
     if(children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
     /*
     * 级联查找关联表数据

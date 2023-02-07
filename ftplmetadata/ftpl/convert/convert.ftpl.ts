@@ -12,7 +12,7 @@ export async function main(){
     const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
 
 
-    if(apis != null && apis.length > 0){
+   /* if(apis != null && apis.length > 0){
         for (const api of apis) {
             const className = util.capFirst(api.className);
             const apiDefinitions = api.apiDefinitions;
@@ -35,7 +35,7 @@ export async function main(){
             }
 
         }
-    }
+    }*/
 
     await fs.writeFile(`${autoSourceBasePath}/convert/AppOperateLogConvert.java`,await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/convert/AppOperateLogConvert.ftpl.ejs`),
