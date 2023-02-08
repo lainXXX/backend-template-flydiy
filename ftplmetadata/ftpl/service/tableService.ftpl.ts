@@ -227,6 +227,8 @@ export async function main(){
                     if (base.apiType == 'ADVANCE_FINDALL'
                         || base.apiType == 'ADVANCE_COUNT_SEARCH'
                         || base.apiType == 'ADVANCE_SEARCH') {
+                        // 入参对象的命名
+                        inParamType = _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
                             await ejs.render(
                                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Mybatis_AdvanceQueryV7.ftpl.ejs`),
