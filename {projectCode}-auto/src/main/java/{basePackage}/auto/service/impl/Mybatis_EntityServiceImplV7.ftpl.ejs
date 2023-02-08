@@ -22,6 +22,9 @@ import <%= basePackage %>.auto.convert.<%= className %>Convert;
 import <%= basePackage %>.auto.dao.<%= className %>Mapper;
 import <%= basePackage %>.auto.plugin.<%= className %>Plugin;
 import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
+import <%= basePackage %>.auto.pojo.form.<%= className %>Form;
+import <%= basePackage %>.auto.pojo.query.<%= className %>Query;
+import <%= basePackage %>.auto.pojo.vo.<%= className %>VO;
 import <%= basePackage %>.auto.service.<%= className %>Service;
 <%_ let hasWorkFlow = false;
 table.apiDefinitions.forEach(apiDefinition => {
@@ -31,34 +34,14 @@ table.apiDefinitions.forEach(apiDefinition => {
     }
     const pojoClassName = className + util.capFirst(base.methodName);
     const apiType = base.apiType;
-    if(apiType === 'CREATE'
-    || apiType === 'UPDATE'
-    || apiType === 'BATCH_CREATE'
-    || apiType === 'BATCH_UPDATE'
-    || apiType === 'START_WORK_FLOW'
-    || apiType === 'IMPORT'
-    || apiType === 'SAVE_OR_UPDATE'){ -%>
+    if(apiType === 'IMPORT'){ -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
 <%_ }
-    if(apiType === 'EXPORT'
-    || apiType === 'SEARCH'
-    || apiType === 'COUNT_SEARCH'
-    || apiType === 'FINDONE_BY_PARAM'
-    || apiType === 'DELETE_BY_PARAM'
-    || apiType === 'FINDALL'){ -%>
+    if(apiType === 'EXPORT'){ -%>
 import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
-<%_ }
-    if(apiType === 'EXPORT'
-    || apiType === 'FINDONE'
-    || apiType === 'BATCH_FINDONE'
-    || apiType === 'SEARCH'
-    || apiType === 'FINDONE_BY_PARAM'
-    || apiType === 'FINDALL'
-    || apiType === 'ADVANCE_SEARCH'
-    || apiType === 'ADVANCE_FINDONE_BY_PARAM'
-    || apiType === 'ADVANCE_FINDALL'){ -%>
 import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
-<%_ }
+<%_ } -%>
+<%_ 
     if(apiType === 'ADVANCE_SEARCH'
     || apiType === 'ADVANCE_FINDONE_BY_PARAM'
     || apiType === 'ADVANCE_FINDALL'
@@ -126,12 +109,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
     const maxPageSize = base.maxPageSize;
     const maxRemoveSize = base.maxRemoveSize;
     if (apiType === 'CREATE') { -%>
-    /**
-     * CREATE
-     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public <%- idType %> <%= methodName %>(<%= pojoFormClassName %> form) {
+    public <%- idType %> <%= methodName %>(<%= className + 'Form' %> form) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -198,12 +178,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
 <%_ }
     if (apiType == 'UPDATE') { -%>
-    /**
-     * UPDATE
-     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean <%= methodName %>(<%= pojoFormClassName %> form) {
+    public boolean <%= methodName %>(<%= className + 'Form' %> form) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -282,12 +259,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
     <%_ }
     if (apiType == 'SAVE_OR_UPDATE') { -%>
-    /**
-     * SAVE_OR_UPDATE
-     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public <%- idType %> <%= methodName %>(<%= pojoFormClassName %> form) {
+    public <%- idType %> <%= methodName %>(<%= className + 'Form' %> form) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -370,12 +344,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
     <%_ }
     if (apiType == 'BATCH_CREATE') { -%>
-    /**
-     * BATCH_CREATE
-     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public List<<%- idType %>> <%= methodName %>(List<<%= pojoFormClassName %>> forms) {
+    public List<<%- idType %>> <%= methodName %>(List<<%= className + 'Form' %>> forms) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -410,9 +381,6 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
     <%_ }
     if (apiType == 'IMPORT') { -%>
-    /**
-    * IMPORT
-    */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean <%= methodName %>(List<<%= pojoFormClassName %>> forms) {
@@ -447,12 +415,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
     <%_ }
     if (apiType == 'BATCH_UPDATE') { -%>
-    /**
-     * BATCH_UPDATE
-     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean <%= methodName %>(List<<%= pojoFormClassName %>> forms) {
+    public boolean <%= methodName %>(List<<%= className + 'Form' %>> forms) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -490,9 +455,6 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
     <%_ }
     if (apiType == 'BATCH_DELETE') { -%>
-    /**
-     * BATCH_DELETE
-     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean <%= methodName %>(List<<%- idType %>> ids) {
@@ -535,11 +497,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
     <%_ }
     if (apiType == 'FINDONE') { -%>
-    /**
-     * FINDONE
-     */
     @Override
-    public <%= pojoVOClassName %> <%= methodName %>(<%- idType %> id) {
+    public <%= className + 'VO' %> <%= methodName %>(<%- idType %> id) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -555,11 +514,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%= classPOName %> record = mapper.selectById(id);
         <%_ } -%>
         if (record == null) {
-            return new <%= pojoVOClassName %>();
+            return new <%= className + 'VO' %>();
         }
 
         // 转换VO
-        <%= pojoVOClassName %> result = <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+        <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
 
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>", context);
@@ -569,11 +528,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
     <%_ }
     if (apiType == 'BATCH_FINDONE') { -%>
-    /**
-     * BATCH_FINDONE
-     */
     @Override
-    public List<<%= pojoVOClassName %>> <%= methodName %>(List<<%- idType %>> ids) {
+    public List<<%= className + 'VO' %>> <%= methodName %>(List<<%- idType %>> ids) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -590,11 +546,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%_ } -%>
 
         // 循环包装
-        List<<%= pojoVOClassName %>> results = new ArrayList<>();
+        List<<%= className + 'VO' %>> results = new ArrayList<>();
 
         records.forEach (record -> {
             if(record != null){
-                <%= pojoVOClassName %> result = <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+                <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
 
                 // 执行预留后置事件（单个）
                 <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>", context);
@@ -611,11 +567,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
     <%_ }
     if (apiType == 'SEARCH') { -%>
-    /**
-     * SEARCH
-     */
     @Override
-    public PageData<<%= pojoVOClassName %>> <%= methodName %>(<%= pojoClassName %>Query query, PageQuery pageQuery) {
+    public PageData<<%= className + 'VO' %>> <%= methodName %>(<%= className %>Query query, PageQuery pageQuery) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -630,7 +583,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>", context);
 
         // 分页查询数据
-        PageData<<%= pojoVOClassName %>> pageResultVO = new PageData<>();
+        PageData<<%= className + 'VO' %>> pageResultVO = new PageData<>();
         pageResultVO.setPageIndex(pageQuery.getPageIndex());
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
@@ -646,7 +599,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
             pageResultVO.setTotal(0L);
 
             // 返回空对象
-            List<<%= pojoVOClassName %>> results = new ArrayList<>();
+            List<<%= className + 'VO' %>> results = new ArrayList<>();
 
             // 执行预留后置事件（全部）
             <%= classNameLower %>Plugin.afterOnQuery<%= pojoVOClassName %>List(results, "<%= methodName %>", context);
@@ -655,8 +608,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         } else {
             pageResultVO.setTotal(pageResult.getTotal());
 
-            List<<%= pojoVOClassName %>> results = records.stream().map(record -> {
-                <%= pojoVOClassName %> result = <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+            List<<%= className + 'VO' %>> results = records.stream().map(record -> {
+                <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
 
                 // 执行预留后置事件
                 <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>", context);
@@ -665,7 +618,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
             }).collect(Collectors.toList());
 
             // 执行预留后置事件（全部）
-            <%= classNameLower %>Plugin.afterOnQuery<%= pojoVOClassName %>List(results, "<%= methodName %>", context);
+            <%= classNameLower %>Plugin.afterOnQuery<%= className + 'VO' %>List(results, "<%= methodName %>", context);
 
             pageResultVO.setRows(results);
         }
@@ -674,11 +627,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
     <%_ }
     if (apiType == 'COUNT_SEARCH') { -%>
-    /**
-     * COUNT_SEARCH
-     */
     @Override
-    public Long <%= methodName %>(<%= pojoClassName %>Query query) {
+    public Long <%= methodName %>(<%= className %>Query query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -702,12 +652,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
     <%_ }
     if (apiType == 'DELETE_BY_PARAM') { -%>
-    /**
-     * DELETE_BY_PARAM
-     */
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Long <%= methodName %>(<%= pojoClassName %>Query query) {
+    public Long <%= methodName %>(<%= className %>Query query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -749,11 +696,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
     <%_ }
     if (apiType == 'FINDONE_BY_PARAM') { -%>
-    /**
-     * FINDONE_BY_PARAM
-     */
     @Override
-    public <%= pojoVOClassName %> <%= methodName %>(<%= pojoClassName %>Query query) {
+    public <%= className + 'VO' %> <%= methodName %>(<%= className %>Query query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -771,7 +715,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%_ } -%>
 
         if (records.size() == 0) {
-            return new <%= pojoVOClassName %>();
+            return new <%= className + 'VO' %>();
         }
         if (records.size() > 1) {
             throw new ValidatorException(ValidatorExceptionEnum.OUT_PARAMETER_IS_MULTIPLE_WHEN_SELECT_ONE);
@@ -781,7 +725,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%= classPOName %> record = records.get(0);
 
         // 转换VO
-        <%= pojoVOClassName %> result = <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+        <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
 
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>", context);
@@ -790,10 +734,52 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
     }
 
     <%_ }
-    if (apiType == 'FINDALL' || apiType == 'EXPORT' ) { -%>
-    /**
-     * FINDALL || EXPORT
-     */
+    if (apiType == 'FINDALL') { -%>
+    @Override
+    public List<<%= className + 'VO' %>> <%= methodName %>(<%= className %>Query query) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>", context);
+
+        // 查询数据
+        <%_ if (table.table.logicEnable) { -%>
+        <%_ let capFirstMethodName = util.capFirst(methodName) -%>
+        List<<%= classPOName %>> records = mapper.logic<%= capFirstMethodName %>(query);
+        <%_ } else { -%>
+        List<<%= classPOName %>> records = mapper.<%= methodName %>(query);
+        <%_ } -%>
+        if(records == null || records.size() == 0) {
+            // 返回空集合
+            List<<%= className + 'VO' %>> results = new ArrayList<>();
+
+            // 执行预留后置事件（全部）
+            <%= classNameLower %>Plugin.afterOnQuery<%= pojoVOClassName %>List(results, "<%= methodName %>", context);
+
+            return results;
+        }
+
+        // 转换数据
+        List<<%= className + 'VO' %>> results = records.stream().map(record -> {
+            <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
+
+            // 执行预留后置事件（单个）
+            <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>", context);
+
+            return result;
+        }).collect(Collectors.toList());
+
+        // 执行预留后置事件（全部）
+        <%= classNameLower %>Plugin.afterOnQuery<%= pojoVOClassName %>List(results, "<%= methodName %>", context);
+
+        return results;
+    }
+
+    <%_ }
+    if (apiType == 'EXPORT' ) { -%>
     @Override
     public List<<%= pojoVOClassName %>> <%= methodName %>(<%= pojoClassName %>Query query) {
 
@@ -823,7 +809,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
         // 转换数据
         List<<%= pojoVOClassName %>> results = records.stream().map(record -> {
-            <%= pojoVOClassName %> result = <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+            <%= pojoVOClassName %> result = <%= className %>Convert.toVo(record);
 
             // 执行预留后置事件（单个）
             <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>", context);
@@ -839,11 +825,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
     <%_ }
     if (apiType == 'ADVANCE_SEARCH') { -%>
-    /**
-     * ADVANCE_SEARCH
-     */
     @Override
-    public PageData<<%= pojoVOClassName %>> <%= methodName %>(<%= pojoClassName %>Criteria query, PageQuery pageQuery) {
+    public PageData<<%= className + 'VO' %>> <%= methodName %>(<%= pojoClassName %>Criteria query, PageQuery pageQuery) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -858,7 +841,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>", context);
 
         // 分页查询数据
-        PageData<<%= pojoVOClassName %>> pageResultVO = new PageData<>();
+        PageData<<%= className + 'VO' %>> pageResultVO = new PageData<>();
         pageResultVO.setPageIndex(pageQuery.getPageIndex());
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
@@ -868,7 +851,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
             pageResultVO.setTotal(0L);
 
             // 返回空对象
-            List<<%= pojoVOClassName %>> results = new ArrayList<>();
+            List<<%= className + 'VO' %>> results = new ArrayList<>();
 
             // 执行预留后置事件（全部）
             <%= classNameLower %>Plugin.afterOnQuery<%= pojoVOClassName %>List(results, "<%= methodName %>", context);
@@ -877,8 +860,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         } else {
             pageResultVO.setTotal(pageResult.getTotal());
 
-            List<<%= pojoVOClassName %>> results = records.stream().map(record -> {
-                <%= pojoVOClassName %> result = <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+            List<<%= className + 'VO' %>> results = records.stream().map(record -> {
+                <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
 
                 // 执行预留后置事件
                 <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>", context);
@@ -897,11 +880,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
     <%_ }
     if (apiType == 'ADVANCE_FINDONE_BY_PARAM') { -%>
-    /**
-     * ADVANCE_FINDONE_BY_PARAM
-     */
     @Override
-    public <%= pojoVOClassName %> <%= methodName %>(<%= pojoClassName %>Criteria query) {
+    public <%= className + 'VO' %> <%= methodName %>(<%= pojoClassName %>Criteria query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -914,7 +894,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%= classPOName %> record = getOne(query);
 
         // 转换
-        <%= pojoVOClassName %> result = <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+        <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
 
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>", context);
@@ -924,11 +904,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
     <%_ }
     if (apiType == 'ADVANCE_FINDALL') { -%>
-    /**
-     * ADVANCE_FINDALL
-     */
     @Override
-    public List<<%= pojoVOClassName %>> <%= methodName %>(<%= pojoClassName %>Criteria query) {
+    public List<<%= className + 'VO' %>> <%= methodName %>(<%= pojoClassName %>Criteria query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -941,7 +918,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         List<<%= classPOName %>> records = list(query);
         if(records == null || records.size() == 0) {
             // 返回空对象
-            List<<%= pojoVOClassName %>> results = new ArrayList<>();
+            List<<%= className + 'VO' %>> results = new ArrayList<>();
 
             // 执行预留后置事件（全部）
             <%= classNameLower %>Plugin.afterOnQuery<%= pojoVOClassName %>List(results, "<%= methodName %>", context);
@@ -950,8 +927,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         }
 
         // 转换数据
-        List<<%= pojoVOClassName %>> results = records.stream().map(record -> {
-            <%= pojoVOClassName %> result = <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+        List<<%= className + 'VO' %>> results = records.stream().map(record -> {
+            <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
 
             // 执行预留后置事件
             <%= classNameLower %>Plugin.afterOnQuery(result, "<%= methodName %>", context);
@@ -967,9 +944,6 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
     <%_ }
     if (apiType == 'ADVANCE_COUNT_SEARCH') { -%>
-    /**
-     * ADVANCE_COUNT_SEARCH
-     */
     @Override
     public Long <%= methodName %>(<%= pojoClassName %>Criteria query) {
 
@@ -990,9 +964,6 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
     <%_ }
     if (apiType == 'START_WORK_FLOW') { -%>
-    /**
-     * START_WORK_FLOW
-     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public <%- idType %> <%= methodName %>(<%= pojoFormClassName %> form) {
@@ -1064,9 +1035,6 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
     <%_ }
 });
 if (table.table.workKey) { -%>
-    /**
-     * START_WORK_FLOW
-     */
     @Override
     public boolean workflowChangeStateById(ProcessHandlerParamsVo params, String state) {
         // 从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
@@ -1094,9 +1062,6 @@ if (table.table.workKey) { -%>
 
 <%_ }
 if (isDelete) { -%>
-    /**
-     * DELETE || BATCH_DELETE || DELETE_BY_PARAM
-     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteById(<%- idType %> id) {
