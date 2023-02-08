@@ -20,7 +20,6 @@ const entityServices = [];
 const dtoServices = [];
 const sqlServices = [];
 -%>
-
 package <%= basePackage %>.auto.service.impl;
 
 import cn.flydiy.cloud.base.context.User;
@@ -138,7 +137,7 @@ sqlServices.forEach(service => {
 
 <%_
 });
-%>
+-%>
 <%_
 // 遍历接口定义，生成对应的Service方法
 api.apiDefinitions.forEach(apiDefinition => {
@@ -225,9 +224,6 @@ api.apiDefinitions.forEach(apiDefinition => {
     // }
     // 生成Service层的方法签名
     if (apiType === 'START_') { -%>
-        /**
-        * START_WORK_FLOW
-        */
         @Override
         @Transactional(rollbackFor = Exception.class)
         public <%- outParamType %> <%= methodName %>(<%= pojoClassName %>Form form) {
@@ -296,12 +292,6 @@ api.apiDefinitions.forEach(apiDefinition => {
     return record.getId();
     }
     <%_  } else {-%>
-    /**
-    * <%= methodDisplayName %>
-    *
-<%- inCallParams %>
-    * @return outParamType
-    */
     @Override
     public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
 <%- base.sourceCode %>
@@ -312,11 +302,9 @@ api.apiDefinitions.forEach(apiDefinition => {
 
 // 生成工作流所需的方法签名
 if (api.workKey && api.workName && api.workTenantId) { -%>
-    /**
-     * START_WORK_FLOW
-     */
     @Override
     public boolean workflowChangeStateById(ProcessHandlerParamsVo params, String state) {
+
         // 从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
         Serializable id = params.getBussinessId();
         if (id == null) {
@@ -340,4 +328,5 @@ if (api.workKey && api.workName && api.workTenantId) { -%>
     <%_ } -%>
     }
 <%_ } -%>
+
 }

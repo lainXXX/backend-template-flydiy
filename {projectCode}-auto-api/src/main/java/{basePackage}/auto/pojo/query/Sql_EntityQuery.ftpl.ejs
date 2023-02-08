@@ -20,8 +20,7 @@ public class <%=util.capFirst(className) %><%=util.capFirst(data.sqlInfo.name) %
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
-
-<% if(data.sqlInputParams != null && data.sqlInputParams.length >0) { %>
+<%_ if(data.sqlInputParams != null && data.sqlInputParams.length >0) { -%>
     <%_ data.sqlInputParams.forEach(function(param){ -%>
 
     @ApiModelProperty("<%=param.name %>")
@@ -31,10 +30,11 @@ public class <%=util.capFirst(className) %><%=util.capFirst(data.sqlInfo.name) %
     @ApiModelProperty(hidden = true)
     @JsonIgnore
     private String <%=util.uncapFirst(param.name) %>HiddenStr;
+
     <%_ } else { -%>
     private <%=util.capFirst(param.codeFieldType) %> <%=util.uncapFirst(param.name) %>;
-     <%_ }}) -%>
 
+     <%_ }}) -%>
     /** setter/getter */
     <%_ data.sqlInputParams.forEach(function(param){ -%>
     <%_ if(param.codeFieldType == 'ENUM') { -%>
