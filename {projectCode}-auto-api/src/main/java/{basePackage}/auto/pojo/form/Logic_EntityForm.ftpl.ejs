@@ -7,7 +7,6 @@ const base = apiDefinition.base
 const DATA_DOMAIN_OBJECT = 'Object';
 const SUFFIX_CLASS_NAME = 'LogicForm';
 -%>
-
 package <%- basePackage %>.auto.pojo.form;
 
 import io.swagger.annotations.ApiModel;
@@ -106,15 +105,19 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
                 let listType = `List<${inputParam.realTypeName + SUFFIX_CLASS_NAME}>`;
     -%>
     private <%- listType %> <%- inputParam.propertyName %> = new ArrayList<>();
+
     <%_ } else {
             if (inputParam.propertyName === 'slaveDeleteIds') { -%>
     private <%- util.capFirst(inputParam.propertyName) %> <%- inputParam.propertyName %>;
+
         <%_ } else { -%>
     private <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %> = new <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
+
             <%_ }
             }
         } else { -%>
     private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
+
 <%_ }
     });
 }

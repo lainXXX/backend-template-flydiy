@@ -47,6 +47,7 @@ public class AppOperateLogServiceImpl extends CrudServiceImpl<AppOperateLogPO,Lo
 
     @Override
     public PageData<AppOperateLogPageListVO> pageList(AppOperateLogPageListQuery query, PageQuery pageDTO) {
+
         if (pageDTO.getPageSize() > 100) {
             throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{100});
         }
@@ -69,6 +70,7 @@ public class AppOperateLogServiceImpl extends CrudServiceImpl<AppOperateLogPO,Lo
                 return result;
             }).collect(Collectors.toList()));
         }
+
         return pageResultVO;
     }
 

@@ -91,9 +91,6 @@ childrens.forEach(children => {
     @Resource
     private <%= className %>Plugin <%= classNameLower %>Plugin;
 
-    /**
-     * CREATE
-     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public <%- idType %> save(<%= className %>SaveForm form) {
@@ -163,9 +160,6 @@ if (table.table.indexJson) { -%>
         return masterRecord.getId();
     }
 
-    /**
-     * UPDATE
-     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean update(<%= className %>UpdateForm form) {
@@ -275,9 +269,6 @@ if (table.table.indexJson) { -%>
         return updateFlag > 0;
     }
 
-    /**
-     * SAVE_OR_UPDATE
-     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public <%- idType %> saveOrUpdate(<%= className %>SaveOrUpdateForm form) {
@@ -436,9 +427,6 @@ if (b) { -%>
         return masterRecord.getId();
     }
 
-    /**
-     * BATCH_CREATE
-     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public List<<%- idType %>> saveBatch(List<<%= className + 'SaveBatchForm' %>> forms) {
@@ -509,9 +497,6 @@ if (b) { -%>
         return ids;
     }
 
-    /**
-     * BATCH_UPDATE
-     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateBatch(List<<%= className + 'UpdateBatchForm' %>> forms) {
@@ -613,9 +598,6 @@ if (b) { -%>
         return true;
     }
 
-    /**
-     * BATCH_DELETE
-     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteByIds(List<<%- idType %>> ids) {
@@ -650,9 +632,6 @@ if (b) { -%>
         return true;
     }
 
-    /**
-     * FINDONE
-     */
     @Override
     public <%= className %>FindByIdVO findById(<%- idType %> id) {
 
@@ -700,9 +679,6 @@ tableRelation.children.forEach(children => {
         return result;
     }
 
-    /**
-     * BATCH_FINDONE
-     */
     @Override
     public List<<%= className + 'FindByIdsVO' %>> findByIds(List<<%- idType %>> ids) {
 
@@ -755,9 +731,6 @@ tableRelation.children.forEach(children => {
         return results;
     }
 
-    /**
-     * SEARCH
-     */
     @Override
     public PageData<<%= className + 'PageListVO' %>> pageList(<%= className %>PageListQuery query, PageQuery pageQuery) {
 
@@ -850,9 +823,6 @@ tableRelation.children.forEach(children => {
         return pageResultVO;
     }
 
-    /**
-     * COUNT_SEARCH
-     */
     @Override
     public Long listCount(<%= className %>ListCountQuery query) {
 
@@ -875,9 +845,6 @@ tableRelation.children.forEach(children => {
         return count;
     }
 
-    /**
-     * DELETE_BY_PARAM
-     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long deleteByParam(<%= className %>DeleteByParamQuery query) {
@@ -899,9 +866,6 @@ tableRelation.children.forEach(children => {
         return Long.valueOf(records.size());
     }
 
-    /**
-     * FINDONE_BY_PARAM
-     */
     @Override
     public <%= className %>ListOneVO listOne(<%= className %>ListOneQuery query) {
 
@@ -956,9 +920,6 @@ tableRelation.children.forEach(children => {
         return result;
     }
 
-    /**
-     * FINDALL
-     */
     @Override
     public List<<%= className + 'ListVO' %>> list(<%= className %>ListQuery query) {
 
@@ -1036,9 +997,6 @@ tableRelation.children.forEach(children => {
         return results;
     }
 
-    /**
-     * DELETE || BATCH_DELETE || DELETE_BY_PARAM
-     */
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteById(<%- idType %> id) {

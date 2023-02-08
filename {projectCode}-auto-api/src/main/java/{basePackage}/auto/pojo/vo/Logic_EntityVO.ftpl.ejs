@@ -7,7 +7,6 @@ const base = apiDefinition.base
 const DATA_DOMAIN_OBJECT = 'Object';
 const SUFFIX_CLASS_NAME = 'LogicVO';
 -%>
-
 package <%- basePackage %>.auto.pojo.vo;
 
 import cn.afterturn.easypoi.excel.annotation.Excel;
@@ -79,9 +78,9 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     outParams.forEach(outParam => {
         // 添加Form对象的返回值规则
         if (outParam.returnRule !== null && outParam.returnRule !== '') { -%>
-    <%- outParam.returnRule %>
+    <%_ outParam.returnRule -%>
     <%_ } -%>
-    @ApiModelProperty("<%- outParam.propertyDisplayName %>")
+    @ApiModelProperty("<%- outParam.propertyDisplayName -%>")
     <%_
         // 添加入参的子对象及其非空规则
         if (outParam.propertyType === 'Object') {
@@ -100,7 +99,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     <%_ }
     });
 } -%>
-/** setter/getter */
+    /** setter/getter */
 <%_
 // 添加Export导出字段列表的默认属性的Get、Set方法
 if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
@@ -166,36 +165,36 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
         <%_ }
     })
 } -%>
-/** toString() */
-@Override
-public String toString() {
-    return "<%- util.capFirst(className) %> ["
-<%_
-// 重写VO对象的ToString()方法
-if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
-    tables.forEach(entityMetadata => {
-        if (entityMetadata.table.className === entityName){
-            entityMetadata.fields.forEach(field => {
--%>
-    + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
-            <%_ })
+    /** toString() */
+    @Override
+    public String toString() {
+        return "<%- util.capFirst(className) %> ["
+    <%_
+    // 重写VO对象的ToString()方法
+    if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
+        tables.forEach(entityMetadata => {
+            if (entityMetadata.table.className === entityName){
+                entityMetadata.fields.forEach(field => {
+    -%>
+        + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
+                <%_ })
+            }
+        });
+        if (moduleType === 'SQL' || moduleType === 'DTO') {
+            outParams.forEach(outParam => {
+                if (outParam.propertyType === 'Object') {
+                    return true
+                } -%>
+        + ", <%- outParam.propertyName %> = " + this.<%- outParam.propertyName %>
+           <%_ });
         }
-    });
-    if (moduleType === 'SQL' || moduleType === 'DTO') {
-        outParams.forEach(outParam => {
-            if (outParam.propertyType === 'Object') {
-                return true
-            } -%>
-    + ", <%- outParam.propertyName %> = " + this.<%- outParam.propertyName %>
-       <%_ });
+    } else {
+        outParams.forEach(outParam =>{ -%>
+        + ", <%- util.toCamelCase(outParam.propertyName, false) %> = " + this.<%- util.toCamelCase(outParam.propertyName, false) %>
+    <%_ })
+    } -%>
+        + "]";
     }
-} else {
-    outParams.forEach(outParam =>{ -%>
-    + ", <%- util.toCamelCase(outParam.propertyName, false) %> = " + this.<%- util.toCamelCase(outParam.propertyName, false) %>
-<%_ })
-} -%>
-    + "]";
-}
 
 <%_
 // 添加VO对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
@@ -205,39 +204,39 @@ outParams.forEach(outParam => {
     }
     if(outParam.propertyType=== 'Object') {
 -%>
-public static class <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> extends VO {
+    public static class <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> extends VO {
 
-<%_
-    const childrens = outParam.children;
-    childrens.forEach(children => {
-        if (children.returnRule != null && children.returnRule !== '') { -%>
-    <%- children.returnRule %>
-    <%_ } -%>
-    @ApiModelProperty("<%- children.propertyDisplayName %>")
-    private <%- children.propertyType %> <%- util.toCamelCase(children.propertyName, false) %>;
+    <%_
+        const childrens = outParam.children;
+        childrens.forEach(children => {
+            if (children.returnRule != null && children.returnRule !== '') { -%>
+        <%- children.returnRule %>
+        <%_ } -%>
+        @ApiModelProperty("<%- children.propertyDisplayName %>")
+        private <%- children.propertyType %> <%- util.toCamelCase(children.propertyName, false) %>;
 
-<%_ }); -%>
-    /** setter/getter */
-<%_ childrens.forEach(children => { -%>
-    public <%- children.propertyType %> get<%- util.toCamelCase(children.propertyName, true) %>() {
-        return this.<%- util.toCamelCase(children.propertyName, false) %>;
+    <%_ }); -%>
+        /** setter/getter */
+    <%_ childrens.forEach(children => { -%>
+        public <%- children.propertyType %> get<%- util.toCamelCase(children.propertyName, true) %>() {
+            return this.<%- util.toCamelCase(children.propertyName, false) %>;
+        }
+
+        public void set<%- util.toCamelCase(children.propertyName, true) %>(<%- children.propertyType %> <%- util.toCamelCase(children.propertyName, false) %>) {
+            this.<%- util.toCamelCase(children.propertyName, false) %> = <%- util.toCamelCase(children.propertyName, false) %>;
+        }
+
+    <%_ }); -%>
+        /** toString() */
+        @Override
+        public String toString() {
+            return "<%- outParam.realTypeName + SUFFIX_CLASS_NAME %> ["
+    <%_ childrens.forEach(children =>{ -%>
+            + ", <%- util.toCamelCase(children.propertyName, false) %> = " + this.<%- util.toCamelCase(children.propertyName, false) %>
+    <%_ }) -%>
+            + "]";
+        }
     }
-
-    public void set<%- util.toCamelCase(children.propertyName, true) %>(<%- children.propertyType %> <%- util.toCamelCase(children.propertyName, false) %>) {
-        this.<%- util.toCamelCase(children.propertyName, false) %> = <%- util.toCamelCase(children.propertyName, false) %>;
-    }
-
-<%_ }); -%>
-    /** toString() */
-    @Override
-    public String toString() {
-        return "<%- outParam.realTypeName + SUFFIX_CLASS_NAME %> ["
-<%_ childrens.forEach(children =>{ -%>
-        + ", <%- util.toCamelCase(children.propertyName, false) %> = " + this.<%- util.toCamelCase(children.propertyName, false) %>
-<%_ }) -%>
-        + "]";
-    }
-}
     <%_ }
     }) -%>
- }
+}
