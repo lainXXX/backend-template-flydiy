@@ -128,7 +128,7 @@ function getAdvanceListOneApi(className: string,fields: Field_6_0[]) :ApiDefinit
     downloadTemplate.outParams = [];
     for (const field of fields) {
         const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = true;
+        inputParam60.buildIn = false;
         inputParam60.propertyDisplayName = field.columnDisplayName;
         inputParam60.searchRule = "equals";
         inputParam60.relatedPropertyName = field.propertyName;
@@ -182,7 +182,7 @@ function getListCountApi(className: string,fields: Field_6_0[]) :ApiDefinition_6
     downloadTemplate.outParams = [];
     for (const field of fields) {
         const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = true;
+        inputParam60.buildIn = false;
         inputParam60.propertyDisplayName = field.columnDisplayName;
         inputParam60.searchRule = "equals";
         inputParam60.relatedPropertyName = field.propertyName;
@@ -226,7 +226,7 @@ function getListOneApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0
     downloadTemplate.outParams = [];
     for (const field of fields) {
         const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = true;
+        inputParam60.buildIn = false;
         inputParam60.propertyDisplayName = field.columnDisplayName;
         inputParam60.searchRule = "equals";
         inputParam60.relatedPropertyName = field.propertyName;
@@ -280,7 +280,7 @@ function getPageListApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_
     downloadTemplate.outParams = [];
     for (const field of fields) {
         const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = true;
+        inputParam60.buildIn = false;
         inputParam60.propertyDisplayName = field.columnDisplayName;
         inputParam60.searchRule = "equals";
         inputParam60.relatedPropertyName = field.propertyName;
@@ -334,7 +334,7 @@ function getBatchUpdateApi(className: string,fields: Field_6_0[]) :ApiDefinition
     downloadTemplate.outParams = [];
     for (const field of fields) {
         const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = true;
+        inputParam60.buildIn = false;
         inputParam60.propertyDisplayName = field.columnDisplayName;
         inputParam60.searchRule = "equals";
         inputParam60.relatedPropertyName = field.propertyName;
@@ -378,7 +378,7 @@ function getSaveOrUpdateApi(className: string,fields: Field_6_0[]) :ApiDefinitio
     downloadTemplate.outParams = [];
     for (const field of fields) {
         const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = true;
+        inputParam60.buildIn = false;
         inputParam60.propertyDisplayName = field.columnDisplayName;
         inputParam60.searchRule = "equals";
         inputParam60.relatedPropertyName = field.propertyName;
@@ -491,7 +491,7 @@ function getListApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
     downloadTemplate.outParams = [];
     for (const field of fields) {
         const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = true;
+        inputParam60.buildIn = false;
         inputParam60.propertyDisplayName = field.columnDisplayName;
         inputParam60.searchRule = "equals";
         inputParam60.relatedPropertyName = field.propertyName;
@@ -543,7 +543,7 @@ function getSaveBatchApi(className: string,fields: Field_6_0[]) :ApiDefinition_6
     downloadTemplate.inputParams = [];
     for (const field of fields) {
         const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = true;
+        inputParam60.buildIn = false;
         inputParam60.propertyDisplayName = field.columnDisplayName;
         inputParam60.searchRule = "equals";
         inputParam60.relatedPropertyName = field.propertyName;
@@ -589,7 +589,7 @@ function getImportExcelApi(className: string,fields: Field_6_0[]) :ApiDefinition
     downloadTemplate.outParams = [];
     for (const field of fields) {
         const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = true;
+        inputParam60.buildIn = false;
         inputParam60.propertyDisplayName = field.columnDisplayName;
         inputParam60.searchRule = "equals";
         inputParam60.relatedPropertyName = field.propertyName;
@@ -633,7 +633,7 @@ function getExportApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0{
     downloadTemplate.outParams = [];
     for (const field of fields) {
         const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = true;
+        inputParam60.buildIn = false;
         inputParam60.propertyDisplayName = field.columnDisplayName;
         inputParam60.searchRule = "equals";
         inputParam60.relatedPropertyName = field.propertyName;
@@ -688,7 +688,7 @@ function getStartFlowApi(className: string,fields: Field_6_0[]) :ApiDefinition_6
     downloadTemplate.outParams = [];
     for (const field of fields) {
         const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = true;
+        inputParam60.buildIn = false;
         inputParam60.propertyDisplayName = field.columnDisplayName;
         inputParam60.searchRule = "equals";
         inputParam60.relatedPropertyName = field.propertyName;
@@ -761,7 +761,7 @@ function getDeleteByParamApi(className: string,fields: Field_6_0[]) :ApiDefiniti
     downloadTemplate.outParams = [];
     for (const field of fields) {
         const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = true;
+        inputParam60.buildIn = false;
         inputParam60.propertyDisplayName = field.columnDisplayName;
         inputParam60.searchRule = "equals";
         inputParam60.relatedPropertyName = field.propertyName;
@@ -805,7 +805,7 @@ function getAdvanceListApi(className: string,fields: Field_6_0[]) :ApiDefinition
     downloadTemplate.outParams = [];
     for (const field of fields) {
         const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = true;
+        inputParam60.buildIn = false;
         inputParam60.propertyDisplayName = field.columnDisplayName;
         inputParam60.searchRule = "equals";
         inputParam60.relatedPropertyName = field.propertyName;
@@ -899,7 +899,7 @@ function getAdvanceListCountApi(className: string,fields: Field_6_0[]) :ApiDefin
     downloadTemplate.outParams = [];
     for (const field of fields) {
         const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = true;
+        inputParam60.buildIn = false;
         inputParam60.propertyDisplayName = field.columnDisplayName;
         inputParam60.searchRule = "equals";
         inputParam60.relatedPropertyName = field.propertyName;
@@ -983,7 +983,7 @@ function getAdvancePageListApi(className: string,fields: Field_6_0[]) :ApiDefini
 
     for (const field of fields) {
         const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = true;
+        inputParam60.buildIn = false;
         inputParam60.propertyDisplayName = field.columnDisplayName;
         inputParam60.searchRule = "equals";
         inputParam60.relatedPropertyName = field.propertyName;
@@ -1038,7 +1038,7 @@ function getUpdateApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 
 
     for (const field of fields) {
         const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = true;
+        inputParam60.buildIn = false;
         inputParam60.propertyDisplayName = field.columnDisplayName;
         inputParam60.searchRule = "equals";
         inputParam60.relatedPropertyName = field.propertyName;
@@ -1083,7 +1083,7 @@ function getSaveApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
 
     for (const field of fields) {
         const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = true;
+        inputParam60.buildIn = false;
         inputParam60.propertyDisplayName = field.columnDisplayName;
         inputParam60.searchRule = "equals";
         inputParam60.relatedPropertyName = field.propertyName;

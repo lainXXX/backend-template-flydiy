@@ -809,7 +809,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
         // 转换数据
         List<<%= pojoVOClassName %>> results = records.stream().map(record -> {
-            <%= pojoVOClassName %> result = <%= className %>Convert.toVo(record);
+            <%= pojoVOClassName %> result = <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
 
             // 执行预留后置事件（单条）
             <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%= methodName %>", context);
