@@ -238,9 +238,12 @@ api.apiDefinitions.forEach(apiDefinition => {
         // 验证入参
         ParameterSupport.validateParameter(<%-  inObject %>);
 
+        <%_ let str = inObjType.substring(inObjType.length-5) -%>
+        <%_ if (str != 'Query') { -%>
         // 验证表单是否完整
         ParameterSupport.validateForm(<%-  inObject %>);
 
+        <%_ } -%>
         // 格式化入参
         ParameterSupport.formatParameter(<%-  inObject %>);
     <%_ } -%>
