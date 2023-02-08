@@ -123,6 +123,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     let inCallParams = '';
     let outParamType = 'void';
     let returnType = '';
+    let inObjType = '';
    if (apiType === 'EXPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
         outParamType = 'void';
     } else  if (apiType === 'IMPORT') {
@@ -172,14 +173,14 @@ api.apiDefinitions.forEach(apiDefinition => {
                const lowerPropertyName = util.uncapFirst(m.propertyName);
                if(m.array && m.propertyType === DATA_DOMAIN_OBJECT){
                    // 入参对象的命名
-                   const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                   inObjType = fn.getInputObjectRealType(apiType, className, methodName);
                    inParamTypeList.push(`@RequestBody List<${inObjType}> ${lowerPropertyName}`);
                    inObject = lowerPropertyName;
                } else if(m.array){
                    inParamTypeList.push(`@RequestBody List<${m.propertyType}> ${lowerPropertyName}`);
                } else if(m.propertyType === DATA_DOMAIN_OBJECT){
                    // 入参对象的命名
-                   const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                   inObjType = fn.getInputObjectRealType(apiType, className, methodName);
                    inParamTypeList.push(`@RequestBody ${inObjType} ${lowerPropertyName}`);
                    inObject = lowerPropertyName;
                } else {
@@ -235,12 +236,16 @@ api.apiDefinitions.forEach(apiDefinition => {
 <%_  } else {-%>
     public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
     <%_ if(inObject){ -%>
+
         // 验证入参
         ParameterSupport.validateParameter(<%-  inObject %>);
 
+        <%_ let str = inObjType.substring(inObjType.length-5) -%>
+        <%_ if (str != 'Query') { -%>
         // 验证表单是否完整
         ParameterSupport.validateForm(<%-  inObject %>);
 
+        <%_ } -%>
         // 格式化入参
         ParameterSupport.formatParameter(<%-  inObject %>);
     <%_ } -%>
