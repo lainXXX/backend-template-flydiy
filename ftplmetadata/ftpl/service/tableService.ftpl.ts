@@ -114,7 +114,7 @@ export async function main(){
                         outParamType = _fn.getModelOutputObjectRealType(base.apiType, base.className, base.methodName);
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/${outParamType}.java`,
                             await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/Table_VO.ftpl.ejs`),
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/Table_Export_VO.ftpl.ejs`),
                                 {
                                     apiDefinition: apiDefinition,
                                     entityName: entityName,
@@ -188,7 +188,7 @@ export async function main(){
                         inParamType = _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/${inParamType}.java`,
                             await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/Table_Form.ftpl.ejs`),
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/Table_Import_Form.ftpl.ejs`),
                                 {
                                     apiDefinition: apiDefinition,
                                     projectInfo: projectInfo,
@@ -209,7 +209,7 @@ export async function main(){
                         inParamType = _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/${inParamType}.java`,
                             await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Table_Query.ftpl.ejs`),
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Table_Export_Query.ftpl.ejs`),
                                 {
                                     tables: tables,
                                     apiDefinition: apiDefinition,

@@ -4,36 +4,21 @@
 package <%= basePackage %>.auto.plugin;
 
 import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
+import <%= basePackage %>.auto.pojo.form.<%= className %>Form;
+import <%= basePackage %>.auto.pojo.query.<%= className %>Query;
+import <%= basePackage %>.auto.pojo.vo.<%= className %>VO;
 <%_ metadata.apiDefinitions.forEach(apiDefinition => { -%>
 <%_ if (apiDefinition.base.status == 'UNFINISH') { return true } -%>
 <%_ const pojoClassName = className + util.capFirst(apiDefinition.base.methodName) -%>
 <%_ const apiType = apiDefinition.base.apiType -%>
-<%_ if(apiType == 'CREATE'
-|| apiType == 'UPDATE'
-|| apiType == 'BATCH_CREATE'
-|| apiType == 'BATCH_UPDATE'
-|| apiType == 'START_WORK_FLOW'
-|| apiType == 'IMPORT'
-|| apiType == 'SAVE_OR_UPDATE'){ -%>
+<%_ if(apiType == 'START_WORK_FLOW'
+|| apiType == 'IMPORT'){ -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
 <%_ } -%>
-<%_ if (apiType == 'EXPORT'
-|| apiType == 'SEARCH'
-|| apiType == 'FINDONE_BY_PARAM'
-|| apiType == 'FINDALL'
-|| apiType == 'COUNT_SEARCH'
-|| apiType == 'DELETE_BY_PARAM') { -%>
+<%_ if (apiType == 'EXPORT') { -%>
 import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
 <%_ } -%>
-<%_ if (apiType == 'EXPORT'
-|| apiType == 'SEARCH'
-|| apiType == 'FINDONE_BY_PARAM'
-|| apiType == 'FINDALL'
-|| apiType == 'FINDONE'
-|| apiType == 'BATCH_FINDONE'
-|| apiType == 'ADVANCE_SEARCH'
-|| apiType == 'ADVANCE_FINDONE_BY_PARAM'
-|| apiType == 'ADVANCE_FINDALL') { -%>
+<%_ if (apiType == 'EXPORT') { -%>
 import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
 <%_ } -%>
 <%_ if (apiType == 'ADVANCE_SEARCH'
@@ -145,8 +130,7 @@ public interface <%= className %>Plugin {
     <%_ if (apiType == 'COUNT_SEARCH' || apiType == 'ADVANCE_COUNT_SEARCH') { -%>
     <%_ isQueryCount = true -%>
     <%_ } -%>
-    <%_ if (apiType == 'EXPORT'
-    || apiType == 'SEARCH'
+    <%_ if (apiType == 'SEARCH'
     || apiType == 'FINDONE_BY_PARAM'
     || apiType == 'FINDALL'
     || apiType == 'COUNT_SEARCH') { -%>
@@ -157,10 +141,19 @@ public interface <%= className %>Plugin {
      * @param query 查询对象（条件）
      * @param methodName 方法名称
      */
-    default void beforeOnQuery(<%= pojoClassName %>Query query, String methodName, Map<String, Object> context) { }
+    default void <%- 'beforeOn' + methodNameUpper + 'Query' %>(<%= className %>Query query, String methodName, Map<String, Object> context) { }
     <%_ } -%>
-    <%_ if (apiType == 'EXPORT'
-        || apiType == 'SEARCH'
+    <%_ if (apiType == 'EXPORT') { -%>
+
+    /**
+     * 查询数据之前的操作
+     *
+     * @param query 查询对象（条件）
+     * @param methodName 方法名称
+     */
+    default void <%- 'beforeOn' + methodNameUpper + 'Query' %>(<%= pojoClassName %>Query query, String methodName, Map<String, Object> context) { }
+    <%_ } -%>
+    <%_ if (apiType == 'SEARCH'
         || apiType == 'FINDONE_BY_PARAM'
         || apiType == 'FINDALL'
         || apiType == 'FINDONE'
@@ -175,10 +168,19 @@ public interface <%= className %>Plugin {
      * @param result 单个结果（VO）
      * @param methodName 方法名称
      */
-    default void afterOnQuery(<%= pojoClassName %>VO result, String methodName, Map<String, Object> context) { }
+    default void <%- 'afterOn' + methodNameUpper + 'Query' %>(<%= className %>VO result, String methodName, Map<String, Object> context) { }
     <%_ } -%>
-    <%_ if (apiType == 'EXPORT'
-        || apiType == 'FINDALL'
+    <%_ if (apiType == 'EXPORT') { -%>
+
+    /**
+     * 查询数据之后的操作（单条记录）
+     *
+     * @param result 单个结果（VO）
+     * @param methodName 方法名称
+     */
+    default void <%- 'afterOn' + methodNameUpper + 'Query' %>(<%= pojoClassName %>VO result, String methodName, Map<String, Object> context) { }
+    <%_ } -%>
+    <%_ if (apiType == 'FINDALL'
         || apiType == 'BATCH_FINDONE'
         || apiType == 'SEARCH'
         || apiType == 'ADVANCE_SEARCH'
@@ -190,7 +192,17 @@ public interface <%= className %>Plugin {
      * @param results 多个结果（VO）
      * @param methodName 方法名称
      */
-    default void afterOnQuery<%= pojoClassName %>VOList(List<<%= pojoClassName %>VO> results, String methodName, Map<String, Object> context) { }
+    default void <%- 'afterOn' + methodNameUpper + 'QueryList' %>(List<<%= className %>VO> results, String methodName, Map<String, Object> context) { }
+    <%_ } -%>
+    <%_ if (apiType == 'EXPORT') { -%>
+
+    /**
+     * 查询数据之后的操作（多条记录）
+     *
+     * @param results 多个结果（VO）
+     * @param methodName 方法名称
+     */
+    default void <%- 'afterOn' + methodNameUpper + 'QueryList' %>(List<<%= pojoClassName %>VO> results, String methodName, Map<String, Object> context) { }
     <%_ } -%>
     <%_ if (apiType == 'BATCH_UPDATE') { -%>
 
@@ -200,9 +212,9 @@ public interface <%= className %>Plugin {
      * @param forms 表单多个
      * @param methodName 方法名称
      */
-    default void beforeOnUpdate<%= pojoClassName %>FormList(List<<%= pojoClassName %>Form> forms, String methodName, Map<String, Object> context) { }
+    default void <%= 'beforeOn' + methodNameUpper + 'FormList' %>(List<<%= className %>Form> forms, String methodName, Map<String, Object> context) { }
     <%_ } -%>
-    <%_ if (apiType == 'BATCH_CREATE' || apiType == 'IMPORT') { -%>
+    <%_ if (apiType == 'BATCH_CREATE') { -%>
 
     /**
      * 保存数据之前的操作（多条记录）
@@ -210,7 +222,17 @@ public interface <%= className %>Plugin {
      * @param forms 表单多个
      * @param methodName 方法名称
      */
-    default void beforeOnCreate<%= pojoClassName %>FormList(List<<%= pojoClassName %>Form> forms, String methodName, Map<String, Object> context) { }
+    default void <%= 'beforeOn' + methodNameUpper + 'FormList' %>(List<<%= className %>Form> forms, String methodName, Map<String, Object> context) { }
+    <%_ } -%>
+    <%_ if (apiType == 'IMPORT') { -%>
+
+    /**
+     * 保存数据之前的操作（多条记录）
+     *
+     * @param forms 表单多个
+     * @param methodName 方法名称
+     */
+    default void <%= 'beforeOn' + methodNameUpper + 'FormList' %>(List<<%= pojoClassName %>Form> forms, String methodName, Map<String, Object> context) { }
     <%_ } -%>
     <%_ if (apiType == 'ADVANCE_SEARCH'
     || apiType == 'ADVANCE_FINDONE_BY_PARAM'
@@ -233,10 +255,9 @@ public interface <%= className %>Plugin {
      * @param query 查询对象
      * @param methodName 方法名称
      */
-    default void beforeOnDelete(<%= pojoClassName %>Query query, String methodName, Map<String, Object> context) { }
+    default void <%- 'beforeOn' + methodNameUpper + 'Query' %>(<%= className %>Query query, String methodName, Map<String, Object> context) { }
     <%_ } -%>
-    <%_ if (apiType == 'CREATE'
-    || apiType == 'START_WORK_FLOW') { -%>
+    <%_ if (apiType == 'CREATE') { -%>
 
     /**
      * 保存数据之前的操作
@@ -244,7 +265,17 @@ public interface <%= className %>Plugin {
      * @param form 表单
      * @param methodName 方法名称
      */
-    default void beforeOnCreateForm(<%= pojoClassName %>Form form, String methodName, Map<String, Object> context) { }
+    default void <%- 'beforeOn' + methodNameUpper + 'Form' %>(<%= className %>Form form, String methodName, Map<String, Object> context) { }
+    <%_ } -%>
+    <%_ if (apiType == 'START_WORK_FLOW') { -%>
+
+    /**
+     * 保存数据之前的操作
+     *
+     * @param form 表单
+     * @param methodName 方法名称
+     */
+    default void <%- 'beforeOn' + methodNameUpper + 'Form' %>(<%= pojoClassName %>Form form, String methodName, Map<String, Object> context) { }
     <%_ } -%>
     <%_ if (apiType == 'UPDATE') { -%>
 
@@ -254,7 +285,7 @@ public interface <%= className %>Plugin {
      * @param form 表单
      * @param methodName 方法名称
      */
-    default void beforeOnUpdateForm(<%= pojoClassName %>Form form, String methodName, Map<String, Object> context) { }
+    default void <%- 'beforeOn' + methodNameUpper + 'Form' %>(<%= className %>Form form, String methodName, Map<String, Object> context) { }
     <%_ } -%>
     <%_ if (apiType == 'SAVE_OR_UPDATE') { -%>
 
@@ -280,7 +311,7 @@ public interface <%= className %>Plugin {
      * @param form 表单
      * @param methodName 方法名称
      */
-    default void beforeOnSaveOrUpdateForm(<%= pojoClassName %>Form form, String methodName, Map<String, Object> context) { }
+    default void <%- 'beforeOn' + methodNameUpper + 'Form' %>(<%= className %>Form form, String methodName, Map<String, Object> context) { }
     <%_ } -%>
 <%_ }) -%>
 <%_ if (isQueryCount) { -%>
