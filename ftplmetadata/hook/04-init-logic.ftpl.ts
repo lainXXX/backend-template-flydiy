@@ -240,6 +240,135 @@ export async function preHandle(): Promise<void> {
     MD.setValue('apis', apis);
 }
 
+//解析入参验证规则注解
+function handlerValidateRule(validateRule: string, displayName: string , dataDomainId: string): string{
+    if (validateRule == undefined){
+        return '';
+    }
+    if (validateRule.startsWith("@length")){
+        const substring: string = validateRule.substring(validateRule.indexOf(":")+1);
+        const split: String[] = substring.split(",");
+        if (split.length==1){
+            return "@Length(max = "+split[0]+",message = \""+displayName+"必须小于等于"+split[0]+"\")";
+        }else if (split.length==2){
+            return "@Length(min = "+split[0]+",max = "+split[1]+",message = \""+displayName+"必须大于等于"+split[0]+"小于等于"+split[1]+"\")";
+        }
+    }else if (validateRule.startsWith("@range")){
+        const substring: string = validateRule.substring(validateRule.indexOf(":")+1);
+        const split: string[] = substring.split(",");
+        if (split.length==1){
+            return "@Range(max = "+split[0]+",message = \""+displayName+"必须小于等于"+split[0]+"\")";
+        }else if (split.length==2){
+            return "@Range(min = "+split[0]+",max = "+split[1]+",message = \""+displayName+"必须大于等于"+split[0]+"小于等于"+split[1]+"\")";
+        }
+    }else if (validateRule.startsWith("@pattern")){
+        const  substring: string = validateRule.substring(validateRule.indexOf(":")+1);
+        const  substring1: string = substring.substring(1, substring.length - 1);
+        return "@BlankOrPattern(regexp = \""+substring1+"\",message = \""+displayName+"不合法\")";
+    }else if (validateRule.startsWith("@IP")){
+        return "@BlankOrPattern(regexp = PatternConstant.IP_PATTERN,message = \"ip不合法\")";
+    }else if (validateRule.startsWith("@IDCard")){
+        return "@BlankOrPattern(regexp = PatternConstant.IDCARD_Pattern,message = \"身份证不合法\")";
+    }else if (validateRule.startsWith("@Url")){
+        return "@BlankOrPattern(regexp = PatternConstant.URL_PATTERN,message = \"url不合法\")";
+    }else if (validateRule.startsWith("@Email")){
+        return "@Email(message = \"邮箱地址不合法\")";
+    }else if (validateRule.startsWith("@PostCode")){
+        return "@BlankOrPattern(regexp = PatternConstant.POSTCODE_PATTERN,message = \"邮政编码不合法\")";
+    }else if (validateRule.startsWith("@Mobile")){
+        return "@BlankOrPattern(regexp = PatternConstant.MOBILE_PATTERN,message = \"电话号码不合法\")";
+    }else if (validateRule.startsWith("@option")){
+        try {
+            let option: string = "\"";
+            if ("TEXT" == dataDomainId){
+                const substring: string = validateRule.substring(validateRule.indexOf(":")+1);
+                const splits: string[] = substring.split(",");
+                for (var s of splits) {
+                    option += s+",";
+                }
+                option = option.substring(0, option.length - 1)+"\"";
+                return "@StringEnumPattern(options = "+option+")";
+            }else if ("NUMBER" == dataDomainId || "LONG"== dataDomainId){
+                const substring: string = validateRule.substring(validateRule.indexOf(":")+1);
+                const splits: string[] = substring.split(",");
+                for (var s of splits) {
+                    option += s+",";
+                }
+                option = option.substring(0, option.length - 1)+"\"";
+                return "@IntegerEnumPattern(options = "+option+")";
+            }
+        } catch (error) {
+            throw new Error('固定值校验解析出错,固定值校验传入有误！"');
+
+        }
+
+    }
+
+    return validateRule;
+}
+
+//解析出参脱敏
+function handlerReturnRule(returnRule: string): string {
+    if (returnRule == undefined){
+        return '';
+    }
+    if (returnRule.startsWith("@desen")){
+        const substring: string = returnRule.substring(returnRule.indexOf(":")+1);
+        if (substring == "Phone"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.Phone)";
+        }else if ((substring == "IdCard" || substring == "Idcard")){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.IdCard)";
+        }else if (substring == "Email"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.Email)";
+        }else if (substring == "Address"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.Address)";
+        }else if (substring == "BankCard"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.BankCard)";
+        }else if (substring == "Degree"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.Degree)";
+        }else if (substring == "DriverLicense"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.DriverLicense)";
+        }else if (substring == "Education"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.Education)";
+        }else if (substring == "Gender"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.Gender)";
+        }else if (substring == "Guid"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.Guid)";
+        }else if (substring == "Iccid"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.Iccid)";
+        }else if (substring == "Imei"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.Imei)";
+        }else if (substring == "Ipv4"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.Ipv4)";
+        }else if (substring == "Ipv6"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.Ipv6)";
+        }else if (substring == "MacAddress"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.MacAddress)";
+        }else if (substring == "MarriageHistory"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.MarriageHistory)";
+        }else if (substring == "Meid"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.Meid)";
+        }else if (substring == "Name"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.Name)";
+        }else if (substring == "Nation"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.Nation)";
+        }else if (substring == "OfficerId"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.OfficerId)";
+        }else if (substring == "Passport"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.Passport)";
+        }else if (substring == "Password"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.Password)";
+        }else if (substring == "Religion"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.Religion)";
+        }else if (substring == "Birthday"){
+            return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.Birthday)";
+        }
+    }
+
+
+    return returnRule;
+}
+
 // 将V7版本的入参转换为V6
 function inParamConvertV7ToV6(paramV7: LogicInputParam_7_0, models: Model_7_0[], modelColumns: ModelColumn_7_0[]): InputParam_6_0 {
     const result = new InputParam_6_0();
@@ -254,7 +383,7 @@ function inParamConvertV7ToV6(paramV7: LogicInputParam_7_0, models: Model_7_0[],
     result.array = paramV7.isArray !== '0';
     result.notNull = paramV7.isNotNull !== '0';
     result.searchRule = paramV7.searchRule;
-    result.validateRule = paramV7.validateRule;
+    result.validateRule = handlerValidateRule(paramV7.validateRule, paramV7.displayName, paramV7.dataDomainId);
     result.requestType = paramV7.requestType;
     result.requestSubType = paramV7.requestSubtype;
     // 已弃用：设置关联对象的数据模型的编码
@@ -283,7 +412,7 @@ function outParamConvertV7ToV6(paramV7: LogicOutputParam_7_0, models: Model_7_0[
     result.propertyName = paramV7.name;
     result.propertyDisplayName = paramV7.displayName;
     result.array = paramV7.isArray !== '0';
-    result.returnRule = paramV7.returnRule;
+    result.returnRule = handlerReturnRule(paramV7.returnRule);
     // 已弃用：设置关联对象的数据模型的编码
     if (paramV7.dataDomainId == 'OBJECT') {
         const model = models.find(m => m.id === paramV7.entityAttrId);
