@@ -131,8 +131,8 @@ if (table.table.indexJson) { -%>
 
 <%_ tableRelation.children.forEach(children => {
     const slaveClassName = children.slaveClassName -%><%# 一对多的主从关系 -%>
-            <%_ if(children.relationType != 'LIST_REF' && children.relationType != 'REF_REF') { return true } -%>
-        if(form.get<%= util.capFirst(slaveClassName) %>() != null) {
+            <%_ if (children.relationType != 'LIST_REF' && children.relationType != 'REF_REF') { return true } -%>
+        if (form.get<%= util.capFirst(slaveClassName) %>() != null) {
             form.get<%= util.capFirst(slaveClassName) %>().forEach(slaveForm -> {
                 <%_ table = fn.getTable(slaveClassName) -%><%#_ 验证字段组合唯一性是否重复 -%>
                 <%_ if (table.table.indexJson) { -%>
@@ -204,11 +204,11 @@ if (table.table.indexJson) { -%>
 <%_ tableRelation.children.forEach(children => {
     const slaveClassName = children.slaveClassName;
     const slaveTableInfo = fn.getTable(slaveClassName);
-    if(children.relationType !== 'LIST_REF' && children.relationType !== 'REF_REF') {
+    if (children.relationType !== 'LIST_REF' && children.relationType !== 'REF_REF') {
         return true;
     } -%>
         // 更新从表
-        if(form.get<%= util.capFirst(slaveClassName) %>() != null) {
+        if (form.get<%= util.capFirst(slaveClassName) %>() != null) {
 <%_
     let field = fn.getPrimaryKey(slaveClassName);
     childIdType = field.propertyType; -%>
@@ -238,7 +238,7 @@ if (table.table.indexJson) { -%>
                 slavePO.set<%= util.capFirst(children.slavePropertyName) %>(masterRecord.get<%= util.capFirst(children.masterPropertyName) %>());
 <%_ } -%>
                 // 如果没有ID，则执行新增操作，否则更新
-                if(slavePO.getId() == null){
+                if (slavePO.getId() == null) {
                     <%= util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
                 } else {
 <%_ if (slaveTableInfo.table.logicEnable) { -%>
@@ -252,7 +252,7 @@ if (table.table.indexJson) { -%>
             // 获取被移除的从实体
             List<<%= slaveClassName + 'PO' %>> savedPOs = this.get<%= slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(masterRecord.get<%= util.capFirst(children.masterPropertyName) %>());
             savedPOs.forEach(po -> {
-                if(!currentNeedSavedIds.contains(po.getId())) {
+                if (!currentNeedSavedIds.contains(po.getId())) {
 <%_ if (slaveTableInfo.table.logicEnable) { -%>
                     <%= util.uncapFirst(slaveClassName) %>Mapper.logicDeleteById(po.getId());
 <%_ } else { -%>
@@ -324,7 +324,7 @@ if (b) { -%>
     if(children.relationType !== 'LIST_REF' && children.relationType !== 'REF_REF') {
         return true;
     } -%>
-            if(form.get<%= util.capFirst(slaveClassName) %>() != null) {
+            if (form.get<%= util.capFirst(slaveClassName) %>() != null) {
                 form.get<%= util.capFirst(slaveClassName) %>().forEach(slaveForm -> {
     <%# 验证字段组合唯一性是否重复 -%>
     <%_ table = fn.getTable(slaveClassName);
@@ -353,7 +353,7 @@ if (b) { -%>
 <%_ } else { -%>
             int updateFlag = mapper.updateById(masterRecord);
 <%_ } -%>
-            if (!(updateFlag > 0)){
+            if (!(updateFlag > 0)) {
                 throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "更新出错", new Object[]{100});
             }
 <%# 一对多的主从关系 -%>
@@ -362,11 +362,11 @@ if (b) { -%>
     const slaveTableInfo = fn.getTable(slaveClassName);
     let field = fn.getPrimaryKey(slaveClassName);
     childIdType = field.propertyType;
-    if(children.relationType !== 'LIST_REF' && children.relationType !== 'REF_REF') {
+    if (children.relationType !== 'LIST_REF' && children.relationType !== 'REF_REF') {
         return true;
     } -%>
             // 更新从表
-            if(form.get<%= util.capFirst(slaveClassName) %>() != null) {
+            if (form.get<%= util.capFirst(slaveClassName) %>() != null) {
                 List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
                 form.get<%= util.capFirst(slaveClassName) %>().forEach(slaveForm -> {
     <%# 验证字段组合唯一性是否重复 -%>
@@ -377,7 +377,7 @@ if (b) { -%>
         <%_ table.table.indexJson.forEach((complexIndex, cidx) => { -%>
                     if (<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%> && <%_ } -%><%_ field = fn.getField(slaveClassName, col) -%> slaveForm.get<%= util.capFirst(field.propertyName) %>() != null<%_ })  -%>) {
                         <%= slaveClassName %>PO exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> = <%= util.uncapFirst(slaveClassName) %>Mapper.getComplexUnique<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(slaveClassName, col) -%>slaveForm.get<%= util.capFirst(field.propertyName) %>()<%_ })  -%>);
-            <%_ if(isContainerId) { %>
+            <%_ if (isContainerId) { %>
                         if (exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> != null && exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %>.getId() != slaveForm.getId()) {
             <%_ } else { -%>
                         if (exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> != null) {
@@ -393,7 +393,7 @@ if (b) { -%>
                     slavePO.set<%= util.capFirst(children.slavePropertyName) %>(masterRecord.get<%= util.capFirst(children.masterPropertyName) %>());
     <%_ } -%>
                     // 如果没有ID，则执行新增操作，否则更新
-                    if(slavePO.getId() == null){
+                    if (slavePO.getId() == null) {
                         <%= util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
                     } else {
     <%_ if (slaveTableInfo.table.logicEnable) { -%>
@@ -408,13 +408,13 @@ if (b) { -%>
 <%_ }); -%>
             // 获取被移除的从实体
             SlaveDeleteIds slaveDeleteIds = form.getSlaveDeleteIds();
-            if (slaveDeleteIds !=null){
+            if (slaveDeleteIds !=null) {
 <%_ tableRelation.children.forEach(children => {
     const slaveClassName = children.slaveClassName;
     let field = fn.getPrimaryKey(slaveClassName);
     childIdType = field.propertyType; -%>
                 List<<%- childIdType %>> <%- util.uncapFirst(slaveClassName) %>Ids = slaveDeleteIds.get<%- util.capFirst(slaveClassName) %>Ids();
-                if (CollectionUtils.isNotEmpty(<%- util.uncapFirst(slaveClassName) %>Ids)){
+                if (CollectionUtils.isNotEmpty(<%- util.uncapFirst(slaveClassName) %>Ids)) {
                     <%- util.uncapFirst(children.slaveClassName) %>Mapper.deleteBatchIds(<%- util.uncapFirst(slaveClassName) %>Ids);
                 }
 <%_ }); -%>
@@ -465,8 +465,8 @@ if (b) { -%>
 <%# 一对多的主从关系 -%>
 <%_ tableRelation.children.forEach(children => {
     const slaveClassName = children.slaveClassName;
-    if(children.relationType !== 'LIST_REF' && children.relationType !== 'REF_REF') { return true } -%>
-            if(form.get<%= util.capFirst(slaveClassName) %>() != null) {
+    if (children.relationType !== 'LIST_REF' && children.relationType !== 'REF_REF') { return true } -%>
+            if (form.get<%= util.capFirst(slaveClassName) %>() != null) {
                 form.get<%= util.capFirst(slaveClassName) %>().forEach(slaveForm -> {
     <%# 验证字段组合唯一性是否重复 -%>
     <%_ table = fn.getTable(slaveClassName) -%>
@@ -535,11 +535,11 @@ if (b) { -%>
     const slaveTableInfo = fn.getTable(slaveClassName);
     let field = fn.getPrimaryKey(slaveClassName);
     childIdType = field.propertyType
-    if(children.relationType !== 'LIST_REF' && children.relationType !== 'REF_REF') {
+    if (children.relationType !== 'LIST_REF' && children.relationType !== 'REF_REF') {
         return true;
     } -%>
             // 更新从表
-            if(form.get<%= util.capFirst(slaveClassName) %>() != null) {
+            if (form.get<%= util.capFirst(slaveClassName) %>() != null) {
                 List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
                 form.get<%= util.capFirst(slaveClassName) %>().forEach(slaveForm -> {
     <%# 验证字段组合唯一性是否重复 -%>
@@ -550,7 +550,7 @@ if (b) { -%>
         <%_ table.table.indexJson.forEach((complexIndex, cidx) => { -%>
                         if (<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%> && <%_ } -%><%_ field0 = fn.getField(slaveClassName, col) -%>slaveForm.get<%= util.capFirst(field0.propertyName) %>() != null<%_ })  -%>) {
                             <%= slaveClassName %>PO exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> = <%= util.uncapFirst(slaveClassName) %>Mapper.getComplexUnique<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field0 = fn.getField(slaveClassName, col) -%>slaveForm.get<%= util.capFirst(field0.propertyName) %>()<%_ })  -%>);
-        <%_ if(isContainerId) { %>
+        <%_ if (isContainerId) { %>
                             if (exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> != null && exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %>.getId() != slaveForm.getId()) {
         <%_ } else { -%>
                             if (exists<%= slaveClassName %>By<%= util.capFirst(complexIndex.indexName) %> != null) {
@@ -566,7 +566,7 @@ if (b) { -%>
                         slavePO.set<%= util.capFirst(children.slavePropertyName) %>(masterRecord.get<%= util.capFirst(children.masterPropertyName) %>());
     <%_ } -%>
                         // 如果没有ID，则执行新增操作，否则更新
-                        if(slavePO.getId() == null){
+                        if (slavePO.getId() == null) {
                             <%= util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
                         } else {
     <%_ if (slaveTableInfo.table.logicEnable) { -%>
@@ -580,7 +580,7 @@ if (b) { -%>
                 // 获取被移除的从实体
                 List<<%= slaveClassName + 'PO' %>> savedPOs = this.get<%= slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(masterRecord.get<%= util.capFirst(children.masterPropertyName) %>());
                 savedPOs.forEach(po -> {
-                    if(!currentNeedSavedIds.contains(po.getId())){
+                    if (!currentNeedSavedIds.contains(po.getId())) {
     <%_ if (slaveTableInfo.table.logicEnable) { -%>
                     <%= util.uncapFirst(slaveClassName) %>Mapper.logicDeleteById(po.getId());
     <%_ } else { -%>
@@ -604,7 +604,7 @@ if (b) { -%>
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
-        if (CollectionUtils.isEmpty(ids)){
+        if (CollectionUtils.isEmpty(ids)) {
             throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR,"入参不允许为空");
         }
         context.put("ids", ids);
@@ -648,14 +648,14 @@ if (b) { -%>
 <%_ } else { -%>
         <%= masterClassPOName %> record = mapper.selectById(id);
 <%_ } -%>
-        if(record == null) {
+        if (record == null) {
             return new <%= className %>FindByIdVO();
         }
 
 <%_ let convertParamStr = "record";
 tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
-    if(children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
+    if (children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
         // 一对多，查询关联数据
         List<<%- util.capFirst(children.slaveClassName) + 'PO' %>> <%- util.uncapFirst(children.slaveClassName) %>POs = this.get<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(record.get<%= util.capFirst(children.masterPropertyName) %>());
             <%_ convertParamStr = convertParamStr + ", " +  util.uncapFirst(children.slaveClassName) + "POs" -%>
@@ -703,7 +703,7 @@ tableRelation.children.forEach(children => {
 <%_ let convertParamStr1 = "record";
 tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
-    if(children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
+    if (children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
             List<<%- util.capFirst(children.slaveClassName) + 'PO' %>> <%= util.uncapFirst(children.slaveClassName) %>POs = this.get<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(record.get<%= util.capFirst(children.masterPropertyName) %>());
                     <%_ convertParamStr1 = convertParamStr1 + ", " + util.uncapFirst(children.slaveClassName) + "POs" -%>
     <%_ } else {
@@ -775,14 +775,14 @@ tableRelation.children.forEach(children => {
 tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
     const refField = fn.getField(children.slaveClassName,children.slavePropertyName);
-    if(children.relationType === 'LIST_REF') {
-        if(distinctAttr.indexOf('masterIds') < 0) { -%>
+    if (children.relationType === 'LIST_REF') {
+        if (distinctAttr.indexOf('masterIds') < 0) { -%>
                 List<<%- idType %>> masterIds = masterRecords.stream().map(<%= masterClassPOName %>::getId).collect(Collectors.toList());
         <%_ distinctAttr.push('masterIds');
         } -%>
                 Map<<%= refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveClassName)) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(masterIds,<%- util.uncapFirst(children.slaveClassName) %>Mapper,<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
-<%_ } else if(children.relationType === 'REF_REF') {
-            if(distinctAttr.indexOf(util.uncapFirst(children.slaveClassName)) < 0) {
+<%_ } else if (children.relationType === 'REF_REF') {
+            if (distinctAttr.indexOf(util.uncapFirst(children.slaveClassName)) < 0) {
                 let refVarName = util.uncapFirst(children.slaveClassName) + util.capFirst(children.masterPropertyName) + "s";
                 let masterField = fn.getField(masterClassName, children.masterPropertyName) -%>
                 List<<%- masterField.propertyType %>> <%- refVarName %> = masterRecords.stream().map(<%= masterClassPOName %>::get<%- util.capFirst(children.masterPropertyName) %>).collect(Collectors.toList());
@@ -796,7 +796,7 @@ tableRelation.children.forEach(children => {
                 for (<%= masterClassPOName %> record: masterRecords){
 <%_ let convertParamStr2 = "record"
 tableRelation.children.forEach(children => {
-    if(children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
+    if (children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
                     List<<%- util.capFirst(children.slaveClassName) + 'PO' %>> <%= util.uncapFirst(children.slaveClassName) %>POs = <%= util.uncapFirst(children.slaveClassName) %>POsMap.get(record.get<%- util.capFirst(children.masterPropertyName) %>());
     <%_ convertParamStr2 = convertParamStr2 + ", " + util.uncapFirst(children.slaveClassName) + "POs"
     } else { -%>
@@ -855,7 +855,7 @@ tableRelation.children.forEach(children => {
 <%_ } else { -%>
         List<<%= masterClassPOName %>> records = mapper.<%= util.uncapFirst(className) %>DeleteByParam(query);
 <%_ } -%>
-        if(records.size() == 0){
+        if (records.size() == 0) {
             return 0L;
         }
 
@@ -883,7 +883,7 @@ tableRelation.children.forEach(children => {
         List<<%= masterClassPOName %>> records = mapper.<%= util.uncapFirst(className) %>ListOne(query);
 <%_ } -%>
 
-        if(records.size() == 0) {
+        if (records.size() == 0) {
             return new <%= className %>ListOneVO();
         }
         if (records.size() > 1) {
@@ -896,7 +896,7 @@ tableRelation.children.forEach(children => {
 <%_ let convertParamStr3 = "record";
 tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
-    if(children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
+    if (children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
         // 一对多
         List<<%- util.capFirst(children.slaveClassName) + 'PO' %>> <%= util.uncapFirst(children.slaveClassName) %>POs = this.get<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(record.get<%= util.capFirst(children.masterPropertyName) %>());
     <%_  convertParamStr3 = convertParamStr3 + ", " + util.uncapFirst(children.slaveClassName) + "POs"
@@ -937,7 +937,7 @@ tableRelation.children.forEach(children => {
         <%_ } else { -%>
         List<<%= masterClassPOName %>> records = mapper.<%= util.uncapFirst(className) %>List(query);
         <%_ } -%>
-        if(records == null || records.size() == 0) {
+        if (records == null || records.size() == 0) {
 
             // 执行预留后置事件（全部）
             <%= classNameLower %>Plugin.afterOnQuery<%= className %>ListVOList(results, "list", context);
@@ -952,14 +952,14 @@ tableRelation.children.forEach(children => {
 tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
     const refField = fn.getField(children.slaveClassName,children.slavePropertyName);
-    if(children.relationType === 'LIST_REF') {
-        if(distinctAttr1.indexOf('masterIds') < 0) { -%>
+    if (children.relationType === 'LIST_REF') {
+        if (distinctAttr1.indexOf('masterIds') < 0) { -%>
             List<<%- idType %>> masterIds = masterRecords.stream().map(<%= masterClassPOName %>::getId).collect(Collectors.toList());
         <%_ distinctAttr1.push('masterIds');
         } -%>
             Map<<%= refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveClassName)) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(masterIds,<%- util.uncapFirst(children.slaveClassName) %>Mapper,<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
-<%_ } else if(children.relationType === 'REF_REF') {
-            if(distinctAttr1.indexOf(util.uncapFirst(children.slaveClassName)) < 0) {
+<%_ } else if (children.relationType === 'REF_REF') {
+            if (distinctAttr1.indexOf(util.uncapFirst(children.slaveClassName)) < 0) {
                 let refVarName = util.uncapFirst(children.slaveClassName) + util.capFirst(children.masterPropertyName) + "s";
                 let masterField = fn.getField(masterClassName, children.masterPropertyName) -%>
             List<<%- masterField.propertyType %>> <%- refVarName %> = masterRecords.stream().map(<%= masterClassPOName %>::get<%- util.capFirst(children.masterPropertyName) %>).collect(Collectors.toList());
@@ -973,7 +973,7 @@ tableRelation.children.forEach(children => {
             for (<%= masterClassPOName %> record: masterRecords){
 <%_ let convertParamStr4 = "record";
 tableRelation.children.forEach(children => {
-    if(children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
+    if (children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
                 List<<%- util.capFirst(children.slaveClassName) + 'PO' %>> <%= util.uncapFirst(children.slaveClassName) %>POs = <%= util.uncapFirst(children.slaveClassName) %>POsMap.get(record.get<%- util.capFirst(children.masterPropertyName) %>());
         <%_ convertParamStr4 = convertParamStr4 + ", " + util.uncapFirst(children.slaveClassName) + "POs";
     } else { -%>
@@ -1033,7 +1033,7 @@ tableRelation.children.forEach(children => {
 
 <%_ } -%>
 <%_ tableRelation.children.forEach(child => {
-    if(child.relationType !== 'LIST_REF' && child.relationType !== 'REF_REF') {
+    if (child.relationType !== 'LIST_REF' && child.relationType !== 'REF_REF') {
         return true
     }
     const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
@@ -1057,7 +1057,7 @@ tableRelation.children.forEach(children => {
     const deleteMethodName = slaveTableInfo.table.logicEnable
         ? `logicDelete${children.slaveClassName}By${util.capFirst(children.slavePropertyName)}`
         : `delete${children.slaveClassName}By${util.capFirst(children.slavePropertyName)}`;
-    if(children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
+    if (children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
     /*
     * 级联查找关联表数据
     */
