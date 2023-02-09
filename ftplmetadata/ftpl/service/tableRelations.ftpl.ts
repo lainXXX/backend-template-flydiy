@@ -33,6 +33,11 @@ export async function main(){
         idType = field.propertyType;
         className = tableRelation.base.className;
 
+        // controller
+        await fs.writeFile(`${autoSourceBasePath}/web/${className}Controller.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/web/Table_RelationController.ftpl.ejs`),
+            {tableRelation: tableRelation, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util }));
+
         // service
         await fs.writeFile(`${autoSourceBasePath}/service/${className}Service.java`,await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/Table_RelationService.ftpl.ejs`),
@@ -62,7 +67,8 @@ export async function main(){
         await fs.writeFile(`/${autoXmlBasePath}/${className}Mapper.xml`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/mapper/Table_RelationMapperXml.ftpl.ejs`),
             {tableRelation: tableRelation, projectInfo: projectInfo, className:className, idType: idType, baseDependence: baseDependence, util: util,fn: _fn}));
-//---------------------------------------------------------pojo-----------------------------------------------------------------------------
+
+//---------------------------------------------------------pojo---------- -------------------------------------------------------------------
 
         // form
         let saveClassName = className + 'Save';
