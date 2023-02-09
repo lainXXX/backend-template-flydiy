@@ -37,23 +37,23 @@ export async function main(){
 
         // service
         await fs.writeFile(`${autoSourceBasePath}/service/${className}Service.java`,await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/Mybatis_EntityServiceV7.ftpl.ejs`),
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/Table_EntityService.ftpl.ejs`),
             { projectInfo: projectInfo, className: className,table: table, idType: idType, baseDependence: baseDependence, util: util }));
 
         // serviceImpl
         await fs.writeFile(`${autoSourceBasePath}/service/impl/${className}ServiceImpl.java`,await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/impl/Mybatis_EntityServiceImplV7.ftpl.ejs`),
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/impl/Table_EntityServiceImpl.ftpl.ejs`),
             { projectInfo: projectInfo, className: className,table: table, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
 
         // Mybatis_EntityPlugin
         await fs.writeFile(`${autoSourceBasePath}/plugin/${className}Plugin.java`,await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/Mybatis_EntityPluginV7.ftpl.ejs`),
+            await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/Table_EntityPlugin.ftpl.ejs`),
             { metadata: table, projectInfo: projectInfo, className:className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
         // convert
         await fs.writeFile(`${autoSourceBasePath}/convert/${className}Convert.java`,await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/convert/Mybatis_EntityConvertV7.ftpl.ejs`),
+            await fs.getFtplEjs(`/${autoEjsBasePath}/convert/Table_EntityConvert.ftpl.ejs`),
             {fn: _fn, apiDefinitions: table.apiDefinitions, projectInfo: projectInfo, tables: tables, className:className, baseDependence: baseDependence, util: util }));
 
         //dao
