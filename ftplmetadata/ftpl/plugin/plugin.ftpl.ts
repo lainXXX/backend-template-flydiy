@@ -28,12 +28,16 @@ export async function main(){
         }
     }
 
-    for(const table of tables){
-        allPlugins.push(table.table.className);
+    for (const table of tables) {
+        if (!allPlugins.includes(table.table.className)) {
+            allPlugins.push(table.table.className);
+        }
     }
 
     for (const tableRelation of tableRelations) {
-        allPlugins.push(tableRelation.base.className);
+        if (!allPlugins.includes(tableRelation.base.className)) {
+            allPlugins.push(tableRelation.base.className);
+        }
     }
     
     // DefaultAutoEntityPlugin
