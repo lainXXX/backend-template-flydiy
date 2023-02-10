@@ -41,8 +41,8 @@ import org.springframework.web.bind.annotation.RequestMapping;
  * API日志切点
  *
  * @author 飞速低代码平台
- * @link
  * @version <%= baseDependence.displayName %>
+ * @link
  */
 @Slf4j
 @Aspect
@@ -53,7 +53,8 @@ public class ApiLogAspect {
             "execution(* com.flydiy.*.*.web.*.*(..)) || " +
             "execution(* com.flydiy.*.*.controller.*.*(..)))&& " +
             "@annotation(io.swagger.annotations.ApiOperation)")
-    public void pointcut(){}
+    public void pointcut() {
+    }
 
     @Value("${spring.application.name:}")
     private String systemName;
@@ -64,6 +65,7 @@ public class ApiLogAspect {
 
     /**
      * 操作日志记录切面
+     *
      * @param point
      * @throws Exception
      */
@@ -77,10 +79,10 @@ public class ApiLogAspect {
         String apiUrl = getUrI();
         ApiOperation logApiOperation = (ApiOperation) getAnnotation(point, ApiOperation.class);
         //获取注解中的参数
-        Map<String,String> paramMap = getParamMap(logApiOperation);
+        Map<String, String> paramMap = getParamMap(logApiOperation);
         String apiName = logApiOperation.value();
-        String apiType = getParamMapValue("apiType",paramMap);
-        String apiModule = getParamMapValue("apiModule",paramMap);
+        String apiType = getParamMapValue("apiType", paramMap);
+        String apiModule = getParamMapValue("apiModule", paramMap);
 
         //异常信息
         String message = "";
@@ -88,34 +90,34 @@ public class ApiLogAspect {
         try {
             responseInfo = (ResponseInfo) point.proceed();
         } catch (Throwable e) {
-            if(responseInfo != null && responseInfo.getException() != null) {
+            if (responseInfo != null && responseInfo.getException() != null) {
                 operatorStatus = 0;
                 message = responseInfo.getMessage();
             }
             //判断操作是否成功
             Integer statusHandle = operatorStatusHandle(responseInfo);
-            if(statusHandle != null) {
+            if (statusHandle != null) {
                 operatorStatus = statusHandle;
             }
             message = e.getMessage();
             exception = new RuntimeException(e);
         }
 
-        if(!API_TYPES.contains(apiType)) {
+        if (!API_TYPES.contains(apiType)) {
             return responseInfo;
         }
 
         String objJson = obj != null ? obj2Json(obj) : "";
         //构建日志对象
-        AppOperateLogPO operatorLog = createApiLog(objJson,apiName,apiType,apiUrl,apiModule,message,operatorStatus,systemName);
+        AppOperateLogPO operatorLog = createApiLog(objJson, apiName, apiType, apiUrl, apiModule, message, operatorStatus, systemName);
 
-        if(operatorLog == null) {
+        if (operatorLog == null) {
             return responseInfo;
         }
         //保存日志
         AsyncManager.me().execute(AsyncFactory.recordOper(operatorLog));
 
-        if(exception != null) {
+        if (exception != null) {
             throw exception;
         }
         return responseInfo;
@@ -123,15 +125,16 @@ public class ApiLogAspect {
 
     /**
      * 判断操作是否成功
+     *
      * @param responseInfo
      */
     private Integer operatorStatusHandle(ResponseInfo responseInfo) {
         Integer operatorStatus = null;
-        if(Objects.nonNull(responseInfo)) {
+        if (Objects.nonNull(responseInfo)) {
             Object data = responseInfo.getData();
-            if(data instanceof Boolean) {
+            if (data instanceof Boolean) {
                 boolean flag = (boolean) data;
-                if(!flag) {
+                if (!flag) {
                     operatorStatus = 0;
                 }
             }
@@ -142,22 +145,22 @@ public class ApiLogAspect {
     /**
      * 从map对象中获取注解参数
      */
-    private String getParamMapValue(String bizName, Map<String,String> paramMap ) {
+    private String getParamMapValue(String bizName, Map<String, String> paramMap) {
         String value = paramMap.get(bizName);
-        return StringUtils.isNoneBlank(value)?value:"";
+        return StringUtils.isNoneBlank(value) ? value : "";
     }
 
     /**
      * 获取注解中的参数信息封装成map
      */
-    private Map<String,String> getParamMap(ApiOperation log) {
+    private Map<String, String> getParamMap(ApiOperation log) {
         HashMap<String, String> paramMap = new HashMap<>();
-        if(log == null) {
+        if (log == null) {
             return paramMap;
         }
         Extension[] extensions = log.extensions();
         for (Extension extension : extensions) {
-            if("apiBaseParams".equals(extension.name())) {
+            if ("apiBaseParams".equals(extension.name())) {
                 for (ExtensionProperty property : extension.properties()) {
                     paramMap.put(property.name(), property.value());
                 }
@@ -170,7 +173,7 @@ public class ApiLogAspect {
      * 构建日志对象
      */
     private AppOperateLogPO createApiLog(String objJson, String apiName, String apiType, String apiUrl, String apiModule,
-                                   String message, int operatorStatus, String systemName) throws Exception {
+                                         String message, int operatorStatus, String systemName) throws Exception {
         User user = getUser();
         AppOperateLogPO log = new AppOperateLogPO();
         log.setOperatorStatus(operatorStatus);
@@ -199,7 +202,7 @@ public class ApiLogAspect {
      */
     private User getUser() {
         User user = SecurityUtils.getLoginUser().get();
-        if(Objects.isNull(user)) {
+        if (Objects.isNull(user)) {
             user = new User();
             user.setUsername("NOLOGINUSER");
         }
@@ -211,7 +214,7 @@ public class ApiLogAspect {
      */
     private Object getArg(ProceedingJoinPoint point) {
         Object[] args = point.getArgs();
-        if(Objects.isNull(args) || args.length < 1) {
+        if (Objects.isNull(args) || args.length < 1) {
             return null;
         }
         return args[0];
@@ -234,7 +237,7 @@ public class ApiLogAspect {
         Signature signature = point.getSignature();
         MethodSignature methodSignature = (MethodSignature) signature;
         Method method = methodSignature.getMethod();
-        if(Objects.nonNull(method)) {
+        if (Objects.nonNull(method)) {
             return method.getAnnotation(clazz);
         }
         return null;
