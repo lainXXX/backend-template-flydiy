@@ -69,10 +69,11 @@ export async function preHandle(): Promise<void> {
 
                     console.log(`-----modelRelation【${relationShip.relationType}】被别人引用的:  对象【${relationShip.slaveClassName}--${modelColumn.modelId} 】下字段：${relationShip.slavePropertyName}`);
                 }
+                tableRelation.children = children;
+                tableRelations.push(tableRelation);
             }
         }
-        tableRelation.children = children;
-        tableRelations.push(tableRelation);
+        
     }
     // MD.tableRelations = tableRelations;
 

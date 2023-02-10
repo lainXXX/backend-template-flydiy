@@ -247,27 +247,27 @@ api.apiDefinitions.forEach(apiDefinition => {
 
         String flowInsertData = form.getFlowInsertData();
         //如果为null就默认赋值：N，防止后续equals时候，报：空指针异常
-        if(flowInsertData==null){
-        flowInsertData = "N";
+        if (flowInsertData==null) {
+            flowInsertData = "N";
         }
         // N(默认)：不新增数据，只做更新 Y: 新增数据
         if (flowInsertData.equals("Y")) {
-        record.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
-        mapper.insert(record);
+            record.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
+            mapper.insert(record);
         } else {
-        // 校验id
-        Object id = BeanUtil.getFieldValue(form, "id");
-        if (id == null) {
-        throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
-        }
-        // 验证数据是否存在
-        record = mapper.selectById(form.getId());
-        if (record == null) {
-        throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST);
-        }
-        // 更新流程状态
-        record.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
-        mapper.updateById(record);
+            // 校验id
+            Object id = BeanUtil.getFieldValue(form, "id");
+            if (id == null) {
+                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
+            }
+            // 验证数据是否存在
+            record = mapper.selectById(form.getId());
+            if (record == null) {
+                throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST);
+            }
+            // 更新流程状态
+            record.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
+            mapper.updateById(record);
         }
         // 获取当前登录用户信息
         User user = SecurityUtils.getLoginUser().get();
@@ -281,20 +281,19 @@ api.apiDefinitions.forEach(apiDefinition => {
         variables.put("creator", user.getUsername());
         processOperationVO.setVariables(variables);
         // 判断流程是否已经启动,已启动就不能重新启动了，0未启动
-        if (this.workflowFeignClient.isExists(processOperationVO.getProcessCode(),
-        processOperationVO.getBusinessId()).getData() == 0) {
-        workflowFeignClient.startFlow(processOperationVO);
-    }
+        if (this.workflowFeignClient.isExists(processOperationVO.getProcessCode(), processOperationVO.getBusinessId()).getData() == 0) {
+            workflowFeignClient.startFlow(processOperationVO);
+        }
 
-    // 执行预留后置事件
-    <%= classNameLower %>Plugin.afterOnCreate(records, "<%= methodName %>", context);
+        // 执行预留后置事件
+        <%= classNameLower %>Plugin.afterOnCreate(records, "<%= methodName %>", context);
 
-    return record.getId();
+        return record.getId();
     }
     <%_  } else {-%>
     @Override
     public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
-<%- base.sourceCode %>
+        <%- base.sourceCode %>
     }
 
     <%_ }
