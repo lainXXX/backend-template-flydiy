@@ -20,14 +20,17 @@ public class AsyncManager {
      */
     private ScheduledExecutorService executor = SpringUtil.getBean(ScheduledExecutorService.class);
 
-    private AsyncManager(){}
+    private AsyncManager() {
+    }
 
     private static AsyncManager me = new AsyncManager();
 
-    public static AsyncManager me() {return me;}
+    public static AsyncManager me() {
+        return me;
+    }
 
     public void execute(TimerTask task) {
-        executor.schedule(task,OPERATE_DELAY_TIME, TimeUnit.MILLISECONDS);
+        executor.schedule(task, OPERATE_DELAY_TIME, TimeUnit.MILLISECONDS);
     }
-    
+
 }
