@@ -8,9 +8,17 @@
     <sql id="Base_Column_List">
     <%_ table.fields.forEach((field, index)  => { -%>
         <%_ if (index == table.fields.length - 1) { -%>
+        <%_ if (field.columnName == 'desc') { -%>
+       `<%- field.columnName %>`
+        <%_ }else { -%>
         <%= field.columnName %>
+        <%_ } -%>
             <%_ } else { -%>
-        <%= field.columnName %>,
+        <%_ if (field.columnName == 'desc') { -%>
+        `<%- field.columnName %>`,
+        <%_ }else { -%>
+         <%= field.columnName %>,
+        <%_ } -%>
         <%_ } -%>
     <%_ }) -%>
     </sql>

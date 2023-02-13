@@ -13,9 +13,17 @@ const tableName = masterTableInfo.table.tableName
     <sql id="Base_Column_List">
     <%_ masterTableInfo.fields.forEach((field, index)  => { -%>
         <%_ if (index == masterTableInfo.fields.length - 1) { -%>
-        <%= field.columnName %>
+        <%_ if (field.columnName == 'desc') { -%>
+            `<%- field.columnName %>`
+        <%_ }else { -%>
+            <%= field.columnName %>
+        <%_ } -%>
             <%_ } else { -%>
-        <%= field.columnName %>,
+        <%_ if (field.columnName == 'desc') { -%>
+            `<%- field.columnName %>`,
+        <%_ }else { -%>
+            <%= field.columnName %>,
+        <%_ } -%>
         <%_ } -%>
     <%_ }) -%>
     </sql>

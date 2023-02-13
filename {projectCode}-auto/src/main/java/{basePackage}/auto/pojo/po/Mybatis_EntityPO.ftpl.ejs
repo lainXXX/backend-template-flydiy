@@ -80,7 +80,11 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
     <%_ if (field.logic) { -%>
     @TableLogicField(value = "<%- field.logicValue %>", delval = "<%- field.logicDelval %>")
     <%_ } -%>
+    <%_ if (field.columnName == 'desc') { -%>
+    @TableField(value = "`<%- field.columnName %>`")
+    <%_ }else { -%>
     @TableField(value = "<%- field.columnName %>")
+    <%_ } -%>
     private <%- field.propertyType %> <%- field.propertyName %>;
 
         <%_ } -%>
