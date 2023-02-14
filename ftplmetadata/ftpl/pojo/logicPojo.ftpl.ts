@@ -38,9 +38,9 @@ export async function main() {
                     outParamType = _fn.getOutputObjectRealType(base.apiType, base.className, base.methodName);
 
                     // vo对象
-                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/${outParamType}.java`,
+                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/logic/${outParamType}.java`,
                         await ejs.render(
-                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/Logic_EntityVO.ftpl.ejs`),
+                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/logic/Logic_EntityVO.ftpl.ejs`),
                             {
                                 apiDefinition: apiDefinition,
                                 entityName: entityName,
@@ -70,9 +70,9 @@ export async function main() {
                         || base.apiType == 'START_WORK_FLOW'
                         || base.apiType == 'IMPORT'
                         || base.apiType == 'SAVE_OR_UPDATE') {
-                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/${inParamType}.java`,
+                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/logic/${inParamType}.java`,
                             await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/Logic_EntityForm.ftpl.ejs`),
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/logic/Logic_EntityForm.ftpl.ejs`),
                                 {
                                     apiDefinition: apiDefinition,
                                     projectInfo: projectInfo,
@@ -85,9 +85,9 @@ export async function main() {
                                     fn: _fn
                                 }));
                     } else {
-                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/${inParamType}.java`,
+                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/logic/${inParamType}.java`,
                             await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Logic_EntityQuery.ftpl.ejs`),
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/logic/Logic_EntityQuery.ftpl.ejs`),
                                 {
                                     tables: tables,
                                     apiDefinition: apiDefinition,

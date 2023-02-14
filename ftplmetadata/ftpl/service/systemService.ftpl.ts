@@ -17,12 +17,12 @@ export async function main(){
     const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
 
     // operate log
-    await fs.writeFile(`${autoSourceBasePath}/service/AppOperateLogService.java`,await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/service/AppOperateLogService.ftpl.ejs`),
+    await fs.writeFile(`${autoSourceBasePath}/service/system/AppOperateLogService.java`,await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/AppOperateLogService.ftpl.ejs`),
         { tableRelations: tableRelations, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
-    await fs.writeFile(`${autoSourceBasePath}/service/impl/AppOperateLogServiceImpl.java`,await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/service/impl/AppOperateLogServiceImpl.ftpl.ejs`),
+    await fs.writeFile(`${autoSourceBasePath}/service/impl/system/AppOperateLogServiceImpl.java`,await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/service/impl/system/AppOperateLogServiceImpl.ftpl.ejs`),
         { tableRelations: tableRelations, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
     //7.0不用此代码逻辑（注释掉）
