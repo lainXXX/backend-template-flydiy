@@ -23,7 +23,7 @@ export async function main(){
         // po
         await fs.writeFile(`${autoSourceBasePath}/pojo/po/${className}PO.java`,
             await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/Mybatis_EntityPO.ftpl.ejs`),
+                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/Table_EntityPO.ftpl.ejs`),
                 {entityMetadata: entityMetadata, projectInfo: projectInfo, baseDependence: baseDependence, className: className,idType: idType, util: util, fn: _fn}));
 
     }
