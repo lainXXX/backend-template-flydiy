@@ -274,7 +274,7 @@ export async function preHandle(): Promise<void> {
     fs.addFn('getUnPackageOutputParams', function (apiDefinition: ApiDefinition_6_0) {
         // 自定义逻辑需要判断是否启用Wrapper，如果未启用，无需去除包装类
         if (apiDefinition.base.subType === 'CUSTOM' && !apiDefinition.base.isWrapper) {
-            return apiDefinition.outParams;
+            return apiDefinition.outParams.filter(m => m.propertyType === 'Object');
         }
 
         if (apiDefinition && apiDefinition.base.apiType === 'SEARCH') {
@@ -296,7 +296,7 @@ export async function preHandle(): Promise<void> {
     fs.addFn('getUnPackageInputParams', function (apiDefinition: ApiDefinition_6_0) {
         // 自定义逻辑需要判断是否启用Wrapper，如果未启用，无需去除包装类
         if (apiDefinition.base.subType === 'CUSTOM' && !apiDefinition.base.isWrapper) {
-            return apiDefinition.outParams;
+            return apiDefinition.inputParams.filter(m => m.propertyType === 'Object');;
         }
 
         if (apiDefinition && apiDefinition.base.apiType === 'SEARCH') {
