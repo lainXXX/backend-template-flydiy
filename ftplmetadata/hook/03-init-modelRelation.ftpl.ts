@@ -73,7 +73,6 @@ export async function preHandle(): Promise<void> {
                 tableRelations.push(tableRelation);
             }
         }
-        
     }
     // MD.tableRelations = tableRelations;
 
