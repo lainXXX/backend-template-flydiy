@@ -15,19 +15,6 @@ export async function main(){
     // 代码源文件的基础路径api包
     const autoSourceApiBasePath = `${fs.getAlias("projectCode")}-auto-api/src/main/java/${fs.getAlias("basePackage")}/auto`;
 
-    for (let entityMetadata of tables) {
-        let className = entityMetadata.table.className;
-        // 获取主键类型
-        let field = _fn.getPrimaryKey(className);
-        let idType = field.propertyType;
-        // po
-        await fs.writeFile(`${autoSourceBasePath}/pojo/po/${className}PO.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/Mybatis_EntityPO.ftpl.ejs`),
-                {entityMetadata: entityMetadata, projectInfo: projectInfo, baseDependence: baseDependence, className: className,idType: idType, util: util, fn: _fn}));
-
-    }
-
     // operate log po
     await fs.writeFile(`${autoSourceBasePath}/pojo/po/AppOperateLogPO.java`,
         await ejs.render(
@@ -35,14 +22,14 @@ export async function main(){
             {projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn}));
 
 
-    await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/AppOperateLogPageListQuery.java`,
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/AppOperateLogPageListQuery.java`,
         await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/AppOperateLogPageListQuery.ftpl.ejs`),
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/AppOperateLogPageListQuery.ftpl.ejs`),
             {projectInfo: projectInfo, tables: tables, baseDependence: baseDependence, util: util}));
 
-    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/AppOperateLogPageListVO.java`,
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/AppOperateLogPageListVO.java`,
         await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/AppOperateLogPageListVO.ftpl.ejs`),
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/AppOperateLogPageListVO.ftpl.ejs`),
             {projectInfo: projectInfo,tables: tables, baseDependence: baseDependence, util: util}));
 
 }

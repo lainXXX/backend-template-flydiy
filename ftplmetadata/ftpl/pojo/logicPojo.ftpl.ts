@@ -38,33 +38,20 @@ export async function main() {
                     outParamType = _fn.getOutputObjectRealType(base.apiType, base.className, base.methodName);
 
                     // vo对象
-                    if (base.apiType == 'FINDONE'
-                        || base.apiType == 'BATCH_FINDONE'
-                        || base.apiType == 'SEARCH'
-                        || base.apiType == 'FINDONE_BY_PARAM'
-                        || base.apiType == 'FINDALL'
-                        || base.apiType == 'EXPORT'
-                        || base.apiType == 'START_WORK_FLOW'
-                        || base.apiType == 'ADVANCE_SEARCH'
-                        || base.apiType == 'ADVANCE_FINDONE_BY_PARAM'
-                        || base.apiType == 'ADVANCE_FINDALL'
-                        || base.apiType == 'ADVANCE_COUNT_SEARCH'
-                        || base.apiType == 'DOWNLOAD_TEMPLATE') {
-                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/${outParamType}.java`,
-                            await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/Logic_EntityVO.ftpl.ejs`),
-                                {
-                                    apiDefinition: apiDefinition,
-                                    entityName: entityName,
-                                    moduleType: moduleType,
-                                    tables: tables,
-                                    projectInfo: projectInfo,
-                                    baseDependence: baseDependence,
-                                    apiClassName: outParamType,
-                                    util: util,
-                                    fn: _fn
-                                }));
-                    }
+                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/logic/${outParamType}.java`,
+                        await ejs.render(
+                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/logic/Logic_EntityVO.ftpl.ejs`),
+                            {
+                                apiDefinition: apiDefinition,
+                                entityName: entityName,
+                                moduleType: moduleType,
+                                tables: tables,
+                                projectInfo: projectInfo,
+                                baseDependence: baseDependence,
+                                apiClassName: outParamType,
+                                util: util,
+                                fn: _fn
+                            }));
                 }
 
                 // 设置入参类型的命名
@@ -83,9 +70,9 @@ export async function main() {
                         || base.apiType == 'START_WORK_FLOW'
                         || base.apiType == 'IMPORT'
                         || base.apiType == 'SAVE_OR_UPDATE') {
-                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/${inParamType}.java`,
+                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/logic/${inParamType}.java`,
                             await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/Logic_EntityForm.ftpl.ejs`),
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/logic/Logic_EntityForm.ftpl.ejs`),
                                 {
                                     apiDefinition: apiDefinition,
                                     projectInfo: projectInfo,
@@ -97,19 +84,10 @@ export async function main() {
                                     util: util,
                                     fn: _fn
                                 }));
-                    }
-
-                    // query对象
-                    if (base.apiType == 'EXPORT'
-                        || base.apiType == 'SEARCH'
-                        || base.apiType == 'COUNT_SEARCH'
-                        || base.apiType == 'FINDONE_BY_PARAM'
-                        || base.apiType == 'DELETE_BY_PARAM'
-                        || base.apiType == 'FINDALL'
-                        || base.apiType == 'DOWNLOAD_TEMPLATE') {
-                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/${inParamType}.java`,
+                    } else {
+                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/logic/${inParamType}.java`,
                             await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Logic_EntityQuery.ftpl.ejs`),
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/logic/Logic_EntityQuery.ftpl.ejs`),
                                 {
                                     tables: tables,
                                     apiDefinition: apiDefinition,

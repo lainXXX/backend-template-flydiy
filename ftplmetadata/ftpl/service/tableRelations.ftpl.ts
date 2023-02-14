@@ -34,8 +34,8 @@ export async function main(){
         className = tableRelation.base.className;
 
         // controller
-        await fs.writeFile(`${autoSourceBasePath}/web/${className}Controller.java`,await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/web/Table_RelationController.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceBasePath}/web/master/${className}Controller.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/web/master/Table_RelationController.ftpl.ejs`),
             {tableRelation: tableRelation, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util }));
 
         // service

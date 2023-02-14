@@ -29,8 +29,8 @@ export async function main() {
         const logicServiceType = api.className + 'LogicService';
 
         // service
-        await fs.writeFile(`${autoSourceBasePath}/service/${logicServiceType}.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/Logic_EntityService.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceBasePath}/service/logic/${logicServiceType}.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/Logic_EntityService.ftpl.ejs`),
             {
                 api: api,
                 tableRelations: tableRelations,
@@ -44,8 +44,8 @@ export async function main() {
             }));
 
         // serviceImpl
-        await fs.writeFile(`${autoSourceBasePath}/service/impl/${logicServiceType}Impl.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/impl/Logic_EntityServiceImpl.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceBasePath}/service/logic/impl/${logicServiceType}Impl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/impl/Logic_EntityServiceImpl.ftpl.ejs`),
             {
                 api: api,
                 tableRelations: tableRelations,
