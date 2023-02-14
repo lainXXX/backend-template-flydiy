@@ -46,7 +46,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 -%>
     @ApiModelProperty("<%- slaveTableInfo.table.tableDisplayName %>")
     @Valid
-    private <%- relationClassName %> <%- util.uncapFirst(children.slaveClassName) %>;
+    private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %>;
 
     <%_ } -%>
 <%_ }); -%>
@@ -74,12 +74,12 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
     if (isOneToMany) {
         relationClassName = `List<${relationClassName}>`;
 -%>
-    public <%- relationClassName %> get<%- util.capFirst(children.slaveClassName) %>() {
-        return this.<%- util.uncapFirst(children.slaveClassName) %>;
+    public <%- relationClassName %> get<%- util.capFirst(children.slaveName) %>() {
+        return this.<%- util.uncapFirst(children.slaveName) %>;
     }
 
-    public void set<%- util.capFirst(children.slaveClassName) %>(<%- relationClassName %> <%- util.uncapFirst(children.slaveClassName) %>) {
-        this.<%- util.uncapFirst(children.slaveClassName) %> = <%- util.uncapFirst(children.slaveClassName) %>;
+    public void set<%- util.capFirst(children.slaveName) %>(<%- relationClassName %> <%- util.uncapFirst(children.slaveName) %>) {
+        this.<%- util.uncapFirst(children.slaveName) %> = <%- util.uncapFirst(children.slaveName) %>;
     }
     <%_ } -%>
 <%_ }); -%>
@@ -104,7 +104,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 <%_ tableRelation.children.forEach(children => {
     const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
     if (isOneToMany) { -%>
-        + ", <%- children.slaveClassName %> = " + this.<%- util.uncapFirst(children.slaveClassName) %>
+        + ", <%- children.slaveName %> = " + this.<%- util.uncapFirst(children.slaveName) %>
     <%_ } -%>
 <%_ }); -%>
 <%_ if (tableRelation.base.className + 'SaveOrUpdate' === className) { -%>
@@ -114,7 +114,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
     }
 
 <%# 添加Form子对象的类型及其属性 -%>
-<%_ tableRelation.children.forEach(children => {
+<%_ fn.distinct(tableRelation.children).forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
     const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
     let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
@@ -155,18 +155,18 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
     <%_ tableRelation.children.forEach(children => {
         let field = fn.getPrimaryKey(children.slaveClassName) -%>
         @ApiModelProperty("删除的子表ids")
-        private List<<%- field.propertyType %>> <%- util.uncapFirst(children.slaveClassName) %>Ids;
+        private List<<%- field.propertyType %>> <%- util.uncapFirst(children.slaveName) %>Ids;
 
     <%_ }); -%>
         /** setter/getter */
     <%_ tableRelation.children.forEach(children => {
         let field = fn.getPrimaryKey(children.slaveClassName) -%>
-        public List<<%- field.propertyType %>> get<%- util.capFirst(children.slaveClassName) %>Ids() {
-            return this.<%- util.uncapFirst(children.slaveClassName) %>Ids;
+        public List<<%- field.propertyType %>> get<%- util.capFirst(children.slaveName) %>Ids() {
+            return this.<%- util.uncapFirst(children.slaveName) %>Ids;
         }
 
-        public void set<%- util.capFirst(children.slaveClassName) %>Ids(List<<%- field.propertyType %>> <%- util.uncapFirst(children.slaveClassName) %>Ids) {
-            this.<%- util.uncapFirst(children.slaveClassName) %>Ids = <%- util.uncapFirst(children.slaveClassName) %>Ids;
+        public void set<%- util.capFirst(children.slaveName) %>Ids(List<<%- field.propertyType %>> <%- util.uncapFirst(children.slaveName) %>Ids) {
+            this.<%- util.uncapFirst(children.slaveName) %>Ids = <%- util.uncapFirst(children.slaveName) %>Ids;
         }
 
     <%_ }); -%>
@@ -175,7 +175,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
         public String toString() {
             return "SlaveDeleteIds ["
     <%_ tableRelation.children.forEach(children => { -%>
-                + ", <%- util.uncapFirst(children.slaveClassName) %>Ids = " + this.<%- util.uncapFirst(children.slaveClassName) %>Ids
+                + ", <%- util.uncapFirst(children.slaveName) %>Ids = " + this.<%- util.uncapFirst(children.slaveName) %>Ids
     <%_ }); -%>
             + "]";
         }
