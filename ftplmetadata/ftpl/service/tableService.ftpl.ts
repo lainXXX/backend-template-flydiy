@@ -231,7 +231,7 @@ export async function main(){
                         inParamType = _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
                             await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Mybatis_AdvanceQueryV7.ftpl.ejs`),
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Table_AdvanceQuery.ftpl.ejs`),
                                 {
                                     tables: tables,
                                     apiDefinition: apiDefinition,
