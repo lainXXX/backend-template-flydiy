@@ -34,9 +34,9 @@ export async function main() {
 }
 
 async function renderQuery(obj: any, className: string) {
-    fs.writeFile(projectCode + '-auto-api/src/main/java/' + basePackageReplace + '/auto/pojo/query/' + util.capFirst(className) + util.capFirst(obj.sqlInfo.name) + 'Query.java',
+    fs.writeFile(projectCode + '-auto-api/src/main/java/' + basePackageReplace + '/auto/pojo/query/master/' + util.capFirst(className) + util.capFirst(obj.sqlInfo.name) + 'Query.java',
         await ejs.render(
-            fs.getFtplEjs('/{projectCode}-auto-api/src/main/java/{basePackage}/auto/pojo/query/Sql_EntityQuery.ftpl.ejs'), {
+            fs.getFtplEjs('/{projectCode}-auto-api/src/main/java/{basePackage}/auto/pojo/query/master/Sql_EntityQuery.ftpl.ejs'), {
                 data: obj,
                 BASE: BASE,
                 baseDependence: baseDependence,
@@ -58,9 +58,9 @@ async function renderDO(obj: any, className: string) {
 }
 
 async function renderPlugin(obj: any, className: string) {
-    fs.writeFile(projectCode + '-auto/src/main/java/' + basePackageReplace + '/auto/plugin/' + util.capFirst(className) + util.capFirst(obj.sqlInfo.name) + 'Plugin.java',
+    fs.writeFile(projectCode + '-auto/src/main/java/' + basePackageReplace + '/auto/plugin/master/' + util.capFirst(className) + util.capFirst(obj.sqlInfo.name) + 'Plugin.java',
         await ejs.render(
-            fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/plugin/SqlModelPlugin.ftpl.ejs'), {
+            fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/plugin/master/SqlModelPlugin.ftpl.ejs'), {
                 data: obj,
                 BASE: BASE,
                 baseDependence: baseDependence,

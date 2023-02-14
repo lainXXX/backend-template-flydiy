@@ -2,15 +2,15 @@
 const basePackage = projectInfo.basePackage;
 const masterClassName = tableRelation.base.masterClassName;
 const masterTableInfo = fn.getTable(masterClassName);
-const SUFFIX_CLASS_NAME = 'VO';
+const SUFFIX_CLASS_NAME = 'Query';
 const LIST_RELATION_TYPE = ['LIST_TREE', 'LIST_REF', 'REF_REF'];
 -%>
-package <%- basePackage %>.auto.pojo.vo;
+package <%- basePackage %>.auto.pojo.query.master;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import cn.flydiy.cloud.base.data.pojo.vo.VO;
+import cn.flydiy.cloud.base.data.pojo.query.QUERY;
 import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
 import javax.validation.Valid;
 import javax.validation.constraints.*;
@@ -19,7 +19,7 @@ import java.util.*;
 import java.math.BigDecimal;
 
 /**
- * VO对象
+ * Query对象
  *
  * @author 飞速低代码平台
  * @link
@@ -27,17 +27,17 @@ import java.math.BigDecimal;
  */
 @ApiModel
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
-public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO implements Serializable {
+public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY implements Serializable {
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
-<%# 添加VO对象属性 -%>
+<%# 添加Query对象的属性 -%>
 <%_ masterTableInfo.fields.forEach(field => { -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
     private <%- field.propertyType %> <%- field.propertyName %>;
 
-<%_ }) -%>
+<%_ }); -%>
 <%_ tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
     const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
@@ -52,7 +52,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
 
 <%_ }); -%>
     /** setter/getter */
-<%# 添加VO对象属性的Get、Set方法 -%>
+<%# 添加Query对象属性的Get、Set方法 -%>
 <%_ masterTableInfo.fields.forEach(field => { -%>
     public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
         return this.<%- field.propertyName %>;
@@ -77,12 +77,13 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
     public void set<%- util.capFirst(children.slaveClassName) %>(<%- relationClassName %> <%- util.uncapFirst(children.slaveClassName) %>) {
         this.<%- util.uncapFirst(children.slaveClassName) %> = <%- util.uncapFirst(children.slaveClassName) %>;
     }
+
 <%_ }); -%>
     /** toString() */
     @Override
     public String toString() {
         return "<%- util.capFirst(className) + SUFFIX_CLASS_NAME %> ["
-<%# 重写VO对象的ToString()方法 -%>
+<%# 重写Query对象的ToString()方法 -%>
 <%_ masterTableInfo.fields.forEach(field => { -%>
         + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
 <%_ }); -%>
@@ -92,20 +93,20 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
         + "]";
     }
 
-<%# 添加VO子对象的类型及其属性 -%>
+<%#添加Quer子对象的类型及其属性 -%>
 <%_ tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
     let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
 -%>
-    public static class <%- relationClassName %> extends VO {
+    public static class <%- relationClassName %> extends QUERY {
 
-    <%_ slaveTableInfo.fields.forEach(field => { -%>
+        <%_ slaveTableInfo.fields.forEach(field => { -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
         private <%- field.propertyType %> <%- field.propertyName %>;
 
-    <%_ }); -%>
+        <%_ }); -%>
         /** setter/getter */
-    <%_ slaveTableInfo.fields.forEach(field => { -%>
+        <%_ slaveTableInfo.fields.forEach(field => { -%>
         public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
             return this.<%- field.propertyName %>;
         }
@@ -114,14 +115,14 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
             this.<%- field.propertyName %> = <%- field.propertyName %>;
         }
 
-    <%_ }); -%>
+        <%_ }); -%>
         /** toString() */
         @Override
         public String toString() {
             return "<%- relationClassName %> ["
-    <%_ slaveTableInfo.fields.forEach(field => { -%>
+        <%_ slaveTableInfo.fields.forEach(field => { -%>
             + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
-    <%_ }); -%>
+        <%_ }); -%>
             + "]";
         }
     }
