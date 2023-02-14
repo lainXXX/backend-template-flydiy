@@ -45,8 +45,8 @@ export async function main() {
             }));
     }
 
-    await fs.writeFile(`${autoSourceBasePath}/web/AppOperateLogController.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/web/AppOperateLogController.ftpl.ejs`),
+    await fs.writeFile(`${autoSourceBasePath}/web/system/AppOperateLogController.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/web/system/AppOperateLogController.ftpl.ejs`),
         {projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn}));
 
 }
