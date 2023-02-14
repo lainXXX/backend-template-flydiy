@@ -22,8 +22,8 @@ export async function main() {
     for (const api of apis) {
         // 主键id数据类型
         const className = api.className;
-        await fs.writeFile(`${autoSourceBasePath}/web/${className}LogicController.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/web/Logic_EntityController.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceBasePath}/web/logic/${className}LogicController.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/Logic_EntityController.ftpl.ejs`),
             {
                 api: api,
                 projectInfo: projectInfo,

@@ -13,7 +13,7 @@
         <%_ controllerDisplayName = apiDefinition.base.methodDisplayName -%>
     <%_ }) -%>
 <%_ } -%>
-package <%= basePackage %>.auto.web;
+package <%= basePackage %>.auto.web.base;
 
 import cn.flydiy.cloud.base.constant.Constant;
 import cn.flydiy.cloud.base.request.PageQuery;
@@ -29,26 +29,26 @@ import cn.flydiy.cloud.security.annotation.Inner;
   <%_ if (base.status == 'UNFINISH' || apiDefinition.exposeApi == false) { return true } -%>
   <%_ const pojoClassName = className + util.capFirst(base.methodName) -%>
   <%_ const apiType = base.apiType -%>
-  <%_ if(apiType == 'CREATE' 
+  <%_ if(apiType == 'CREATE'
   || apiType == 'UPDATE'
   || apiType == 'UPDATE_OPTIMIZE'
-  || apiType == 'BATCH_CREATE' 
+  || apiType == 'BATCH_CREATE'
   || apiType == 'BATCH_UPDATE'
   || apiType == 'START_WORK_FLOW'
   || apiType == 'SAVE_OR_UPDATE'){ -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
   <%_ } -%>
-  <%_ if(apiType == 'SEARCH' 
-  || apiType == 'COUNT_SEARCH' 
-  || apiType == 'FINDONE_BY_PARAM' 
-  || apiType == 'FINDALL' 
+  <%_ if(apiType == 'SEARCH'
+  || apiType == 'COUNT_SEARCH'
+  || apiType == 'FINDONE_BY_PARAM'
+  || apiType == 'FINDALL'
   || apiType == 'DELETE_BY_PARAM'){ -%>
 import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
   <%_ } -%>
-  <%_ if(apiType == 'SEARCH' 
-  || apiType == 'FINDONE' 
-  || apiType == 'BATCH_FINDONE' 
-  || apiType == 'FINDONE_BY_PARAM' 
+  <%_ if(apiType == 'SEARCH'
+  || apiType == 'FINDONE'
+  || apiType == 'BATCH_FINDONE'
+  || apiType == 'FINDONE_BY_PARAM'
   || apiType == 'FINDALL'
   || apiType == 'ADVANCE_SEARCH'
   || apiType == 'ADVANCE_FINDONE_BY_PARAM'
@@ -94,7 +94,7 @@ import java.util.*;
 
 /**
  * Controller控制器
- * 
+ *
  * @author 飞速低代码平台
  * @link
  * @version <%= baseDependence.displayName %>
@@ -242,7 +242,7 @@ public class <%= className %>Controller {
 
         return ResponseInfo.<<%= pojoClassName %>VO>success().data(result);
     }
-    
+
     <%_ } else if (apiType == 'BATCH_FINDONE') { -%>
     public ResponseInfo<List<<%= pojoClassName %>VO>> <%= methodName %>(@RequestBody List<<%- idType %>> ids) {
 
