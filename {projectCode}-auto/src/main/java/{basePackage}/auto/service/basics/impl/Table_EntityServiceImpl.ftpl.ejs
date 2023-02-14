@@ -4,7 +4,7 @@ const basePackage = projectInfo.basePackage
 const classNameLower = util.uncapFirst(className)
 const classPOName = className + 'PO';
 -%>
-package <%= basePackage %>.auto.service.impl;
+package <%= basePackage %>.auto.service.basic.impl;
 
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.common.collection.MapUtils;
@@ -18,14 +18,14 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
-import <%= basePackage %>.auto.convert.<%= className %>Convert;
 import <%= basePackage %>.auto.dao.<%= className %>Mapper;
-import <%= basePackage %>.auto.plugin.<%= className %>Plugin;
 import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
-import <%= basePackage %>.auto.pojo.form.<%= className %>Form;
-import <%= basePackage %>.auto.pojo.query.<%= className %>Query;
-import <%= basePackage %>.auto.pojo.vo.<%= className %>VO;
-import <%= basePackage %>.auto.service.<%= className %>Service;
+import <%= basePackage %>.auto.convert.basic.<%= className %>Convert;
+import <%= basePackage %>.auto.plugin.basic.<%= className %>Plugin;
+import <%= basePackage %>.auto.pojo.form.basic.<%= className %>Form;
+import <%= basePackage %>.auto.pojo.query.basic.<%= className %>Query;
+import <%= basePackage %>.auto.pojo.vo.basic.<%= className %>VO;
+import <%= basePackage %>.auto.service.basic.<%= className %>Service;
 <%_ let hasWorkFlow = false;
 table.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base;
@@ -41,7 +41,7 @@ import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
 import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
 import <%= basePackage %>.auto.pojo.vo.<%= pojoClassName %>VO;
 <%_ } -%>
-<%_ 
+<%_
     if(apiType === 'ADVANCE_SEARCH'
     || apiType === 'ADVANCE_FINDONE_BY_PARAM'
     || apiType === 'ADVANCE_FINDALL'
