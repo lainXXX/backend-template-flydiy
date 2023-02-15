@@ -23,9 +23,9 @@ export async function main() {
     for (const api of apis) {
         // 主键id数据类型
         const className = api.className;
-    
-        await fs.writeFile(`${autoSourceBasePath}/web/${className}LogicController.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/web/Logic_EntityController.ftpl.ejs`),
+
+        await fs.writeFile(`${autoSourceBasePath}/web/logic/${className}LogicController.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/Logic_EntityController.ftpl.ejs`),
             {
                 api: api,
                 projectInfo: projectInfo,
@@ -47,8 +47,8 @@ export async function main() {
             }));
     }
 
-    await fs.writeFile(`${autoSourceBasePath}/web/AppOperateLogController.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/web/AppOperateLogController.ftpl.ejs`),
+    await fs.writeFile(`${autoSourceBasePath}/web/system/AppOperateLogController.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/web/system/AppOperateLogController.ftpl.ejs`),
         {projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn}));
 
     if (tables == null || tables.length == 0) {
@@ -56,24 +56,24 @@ export async function main() {
     }
 
     for (const tableInfo of tables) {
-        
+
         // 主键id数据类型
         const className = tableInfo.table.className;
         let field = _fn.getPrimaryKey(className);
         let idType = field.propertyType;
         // 默认controller
-        await fs.writeFile(`${autoSourceBasePath}/web/${className}Controller.java`,await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/web/Mybatis_EntityControllerV7.ftpl.ejs`),
-            { 
-                projectInfo: projectInfo, 
+        await fs.writeFile(`${autoSourceBasePath}/web/basics/${className}Controller.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/web/basics/Table_EntityController.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
                 className: className,
-                table: tableInfo, 
-                idType: idType, 
-                baseDependence: baseDependence, 
+                table: tableInfo,
+                idType: idType,
+                baseDependence: baseDependence,
                 util: util
             }));
 
     }
-    
+
 
 }
