@@ -33,6 +33,7 @@ export async function preHandle(): Promise<void> {
                         relationShip.masterPropertyName = modelColumn.fieldName;
                         relationShip.slavePropertyName = refModelColumn.fieldName;
                         relationShip.slaveClassName = util.capFirst(model?.code);
+                        relationShip.slaveName =  util.uncapFirst(relationShip.masterPropertyName) + util.capFirst(relationShip.slaveClassName) + util.capFirst(relationShip.slavePropertyName);
                         children.push(relationShip);
                     } else {
                         if (isUniqueKey(refModelColumn, modelIndexs)) {
@@ -45,6 +46,7 @@ export async function preHandle(): Promise<void> {
                         relationShip.slavePropertyName = refModelColumn.fieldName;
                         const relatedModel = findOneModel(models, modelColumn.refModelId);
                         relationShip.slaveClassName = util.capFirst(relatedModel?.code);
+                        relationShip.slaveName =  util.uncapFirst(relationShip.masterPropertyName) + util.capFirst(relationShip.slaveClassName) + util.capFirst(relationShip.slavePropertyName);
                         children.push(relationShip);
                     }
 
@@ -65,12 +67,15 @@ export async function preHandle(): Promise<void> {
                     relationShip.masterPropertyName = refModelColumn.fieldName;
                     relationShip.slavePropertyName = modelColumn.fieldName;
                     relationShip.slaveClassName = util.capFirst(relatedModel?.code);
+                    relationShip.slaveName =  util.uncapFirst(relationShip.masterPropertyName) + util.capFirst(relationShip.slaveClassName) + util.capFirst(relationShip.slavePropertyName);
                     children.push(relationShip);
 
                     console.log(`-----modelRelation【${relationShip.relationType}】被别人引用的:  对象【${relationShip.slaveClassName}--${modelColumn.modelId} 】下字段：${relationShip.slavePropertyName}`);
                 }
                 tableRelation.children = children;
-                tableRelations.push(tableRelation);
+                if (!tableRelations.includes(tableRelation)) {
+                    tableRelations.push(tableRelation);
+                }
             }
         }
     }
@@ -144,6 +149,7 @@ export class RelationShip_6_0 {
     masterPropertyName: string; //主表属性名
     slaveClassName: string;//从表类名
     slavePropertyName: string;//从表属性名
+    slaveName: string;//命名规则：主表属性名+子表类名+子表属性名
 }
 
 export async function postHandle(): Promise<void> {
