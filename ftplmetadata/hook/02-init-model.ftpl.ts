@@ -113,7 +113,7 @@ function getAdvanceListOneApi(className: string,fields: Field_6_0[]) :ApiDefinit
     apiDefinitionBase60.methodName = 'advanceListOne';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/' + className.toLowerCase() + '/advance-list-one';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/advance-list-one';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -167,7 +167,7 @@ function getListCountApi(className: string,fields: Field_6_0[]) :ApiDefinition_6
     apiDefinitionBase60.methodName = 'listCount';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/' + className.toLowerCase() + '/list-count';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/list-count';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -211,7 +211,7 @@ function getListOneApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0
     apiDefinitionBase60.methodName = 'listOne';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/' + className.toLowerCase() + '/list-one';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/list-one';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -265,7 +265,7 @@ function getPageListApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_
     apiDefinitionBase60.methodName = 'pageList';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/' + className.toLowerCase() + '/page-list';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/page-list';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -319,7 +319,7 @@ function getBatchUpdateApi(className: string,fields: Field_6_0[]) :ApiDefinition
     apiDefinitionBase60.methodName = 'updateBatch';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/' + className.toLowerCase() + '/update-batch';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/update-batch';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'PUT';
     apiDefinitionBase60.recordInput = false;
@@ -363,7 +363,7 @@ function getSaveOrUpdateApi(className: string,fields: Field_6_0[]) :ApiDefinitio
     apiDefinitionBase60.methodName = 'saveOrUpdate';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/'+className.toLowerCase()+'/save-or-update';
+    apiDefinitionBase60.url = '/api/v1/table/'+className.toLowerCase()+'/save-or-update';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -407,7 +407,7 @@ function getFindByIdsApi(className: string,fields: Field_6_0[]) :ApiDefinition_6
     apiDefinitionBase60.methodName = 'findByIds';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/'+className.toLowerCase()+'/find-by-ids';
+    apiDefinitionBase60.url = '/api/v1/table/'+className.toLowerCase()+'/find-by-ids';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -447,7 +447,7 @@ function getDownloadTemplateApi(className: string,fields: Field_6_0[]) :ApiDefin
     apiDefinitionBase60.methodName = 'downloadTemplate';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/'+className.toLowerCase()+'/download-template';
+    apiDefinitionBase60.url = '/api/v1/table/'+className.toLowerCase()+'/download-template';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -476,7 +476,7 @@ function getListApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
     apiDefinitionBase60.methodName = 'list';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/' + className.toLowerCase() + '/list';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/list';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -530,7 +530,7 @@ function getSaveBatchApi(className: string,fields: Field_6_0[]) :ApiDefinition_6
     apiDefinitionBase60.methodName = 'saveBatch';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/'+className.toLowerCase()+'/save-batch';
+    apiDefinitionBase60.url = '/api/v1/table/'+className.toLowerCase()+'/save-batch';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -574,7 +574,7 @@ function getImportExcelApi(className: string,fields: Field_6_0[]) :ApiDefinition
     apiDefinitionBase60.methodName = 'importExcel';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/'+className.toLowerCase()+'/import-excel';
+    apiDefinitionBase60.url = '/api/v1/table/'+className.toLowerCase()+'/import-excel';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -618,7 +618,7 @@ function getExportApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0{
     apiDefinitionBase60.methodName = 'export';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/'+className.toLowerCase()+'/export';
+    apiDefinitionBase60.url = '/api/v1/table/'+className.toLowerCase()+'/export';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -672,7 +672,7 @@ function getStartFlowApi(className: string,fields: Field_6_0[]) :ApiDefinition_6
     apiDefinitionBase60.methodName = 'startFlow';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/'+className.toLowerCase()+'/start-flow';
+    apiDefinitionBase60.url = '/api/v1/table/'+className.toLowerCase()+'/start-flow';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -717,7 +717,7 @@ function getDeleteByIdsApi(className: string,fields: Field_6_0[]) :ApiDefinition
     apiDefinitionBase60.methodName = 'deleteByIds';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/' + className.toLowerCase() + '/delete-by-ids';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/delete-by-ids';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -746,7 +746,7 @@ function getDeleteByParamApi(className: string,fields: Field_6_0[]) :ApiDefiniti
     apiDefinitionBase60.methodName = 'deleteByParam';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/' + className.toLowerCase() + '/delete-by-param';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/delete-by-param';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -790,7 +790,7 @@ function getAdvanceListApi(className: string,fields: Field_6_0[]) :ApiDefinition
     apiDefinitionBase60.methodName = 'advanceList';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/' + className.toLowerCase() + '/advance-list';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/advance-list';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -844,7 +844,7 @@ function getFindByIdApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_
     apiDefinitionBase60.methodName = 'findById';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/' + className.toLowerCase() + '/{id}';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/{id}';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'GET';
     apiDefinitionBase60.recordInput = false;
@@ -884,7 +884,7 @@ function getAdvanceListCountApi(className: string,fields: Field_6_0[]) :ApiDefin
     apiDefinitionBase60.methodName = 'advanceListCount';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/' + className.toLowerCase() + '/advance-list-count';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/advance-list-count';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -938,7 +938,7 @@ function getDeleteByIdApi(className: string,fields: Field_6_0[]) :ApiDefinition_
     apiDefinitionBase60.methodName = 'deleteById';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/' + className.toLowerCase() + '/{id}';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/{id}';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'DELETE';
     apiDefinitionBase60.recordInput = false;
@@ -967,7 +967,7 @@ function getAdvancePageListApi(className: string,fields: Field_6_0[]) :ApiDefini
     apiDefinitionBase60.methodName = 'advancePageList';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/' + className.toLowerCase() + '/advance-page-list';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/advance-page-list';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -1022,7 +1022,7 @@ function getUpdateApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 
     apiDefinitionBase60.methodName = 'update';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/' + className.toLowerCase() ;
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() ;
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'PUT';
     apiDefinitionBase60.recordInput = false;
@@ -1067,7 +1067,7 @@ function getSaveApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
     apiDefinitionBase60.methodName = 'save';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/' + className.toLowerCase();
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase();
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
