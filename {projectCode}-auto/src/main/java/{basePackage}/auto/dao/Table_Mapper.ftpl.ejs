@@ -129,14 +129,14 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
     <%_ if (table.indexJson) { -%>
     <%_ table.indexJson.forEach((complexIndex, cidx) => { -%>
     /**
-    * 根据<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(table.className, col) -%><%= field.propertyName %><%_ })  -%>查询数据
-    *
-    <%_ complexIndex.columns.forEach((col, idx) => { -%>
-    <%_ field = fn.getField(table.className, col) -%>
-    * @param <%= field.propertyName %>
+     * 根据<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(table.className, col) -%><%= field.propertyName %><%_ })  -%>查询数据
+     *
+     <%_ complexIndex.columns.forEach((col, idx) => { -%>
+     <%_ field = fn.getField(table.className, col) -%>
+     * @param <%= field.propertyName %>
     <%_ })  -%>
-    * @return 数据实体集合
-    */
+     * @return 数据实体集合
+     */
     <%= className %>PO getComplexUnique<%= className %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(table.className, col) -%><%= field.propertyType %> <%= field.propertyName %><%_ })  -%>);
     <%_ }) -%>
     <%_ } -%>
