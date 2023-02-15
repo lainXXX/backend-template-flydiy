@@ -1064,11 +1064,14 @@ tableRelation.children.forEach(children => {
     const deleteMethodName = slaveTableInfo.table.logicEnable
         ? `logicDeleteBy${util.capFirst(children.slaveName)}`
         : `deleteBy${util.capFirst(children.slaveName)}`;
-    if(children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
+    if(children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') {
+        const field = fn.getField(children.slaveClassName, children.slavePropertyName);
+        const fieldType = field ? field.propertyType : idType;
+-%>
     /*
     * 级联查找关联表数据
     */
-    private List<<%- util.capFirst(children.slaveClassName) + 'PO' %>> get<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(<%- idType %> id){
+    private List<<%- util.capFirst(children.slaveClassName) + 'PO' %>> get<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(<%- fieldType %> id){
         LambdaQueryWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaQuery()
                 .eq(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, id);
         return <%- util.uncapFirst(children.slaveClassName) %>Mapper.selectList(wrapper);
@@ -1077,7 +1080,7 @@ tableRelation.children.forEach(children => {
     /*
     * 级联删除关联表数据
     */
-    private int <%- deleteMethodName %>(<%- idType %> id){
+    private int <%- deleteMethodName %>(<%- fieldType %> id){
         LambdaQueryWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaQuery()
             .eq(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, id);
         return <%- util.uncapFirst(children.slaveClassName) %>Mapper.delete(wrapper);
