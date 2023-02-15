@@ -1,5 +1,6 @@
 import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
 import {ApiDefinition_6_0} from "./04-init-logic.ftpl";
+import {RelationShip_6_0} from "./03-init-modelRelation.ftpl";
 
 export async function preHandle(): Promise<void> {
     const projectType: string = MD.projectInfo.projectType;
@@ -185,6 +186,16 @@ export async function preHandle(): Promise<void> {
             }
         }
         return false;
+    });
+
+    // 子类去重
+    fs.addFn('distinct', function (children:RelationShip_6_0[]) {
+        const relationShip = children.filter((item, index, self) =>
+            index === self.findIndex(obj => (
+                obj.slaveClassName === item.slaveClassName
+            ))
+        );
+        return relationShip;
     });
 
     /**

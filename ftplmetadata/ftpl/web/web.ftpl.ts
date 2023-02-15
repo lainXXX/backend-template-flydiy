@@ -1,9 +1,11 @@
 import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {ApiDefinition_6_0, TableInfo_6_0} from "../../hook/02-init-model.ftpl";
 
 export async function main() {
     const apis: any[] = MD.apis;
     const projectInfo = MD.projectInfo;
     const baseDependence = MD.projectInfo.baseDependence;
+    const tables :TableInfo_6_0[] = MD.tables;
 
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
@@ -13,7 +15,6 @@ export async function main() {
     const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
     // 代码源文件的基础路径api包
     const autoSourceApiBasePath = `${fs.getAlias("projectCode")}-auto-api/src/main/java/${fs.getAlias("basePackage")}/auto`;
-
     if (apis === null || apis.length === 0) {
         return;
     }
@@ -22,8 +23,9 @@ export async function main() {
     for (const api of apis) {
         // 主键id数据类型
         const className = api.className;
-        await fs.writeFile(`${autoSourceBasePath}/web/logic/${className}LogicController.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/Logic_EntityController.ftpl.ejs`),
+    
+        await fs.writeFile(`${autoSourceBasePath}/web/${className}LogicController.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/web/Logic_EntityController.ftpl.ejs`),
             {
                 api: api,
                 projectInfo: projectInfo,
@@ -45,8 +47,33 @@ export async function main() {
             }));
     }
 
-    await fs.writeFile(`${autoSourceBasePath}/web/system/AppOperateLogController.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/web/system/AppOperateLogController.ftpl.ejs`),
+    await fs.writeFile(`${autoSourceBasePath}/web/AppOperateLogController.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/web/AppOperateLogController.ftpl.ejs`),
         {projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn}));
+
+    if (tables == null || tables.length == 0) {
+        return;
+    }
+
+    for (const tableInfo of tables) {
+        
+        // 主键id数据类型
+        const className = tableInfo.table.className;
+        let field = _fn.getPrimaryKey(className);
+        let idType = field.propertyType;
+        // 默认controller
+        await fs.writeFile(`${autoSourceBasePath}/web/${className}Controller.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/web/Mybatis_EntityControllerV7.ftpl.ejs`),
+            { 
+                projectInfo: projectInfo, 
+                className: className,
+                table: tableInfo, 
+                idType: idType, 
+                baseDependence: baseDependence, 
+                util: util
+            }));
+
+    }
+    
 
 }

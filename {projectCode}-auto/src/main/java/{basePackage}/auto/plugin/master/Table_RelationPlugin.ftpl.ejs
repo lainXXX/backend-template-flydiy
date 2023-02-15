@@ -2,7 +2,7 @@
 <%_ const basePackage = projectInfo.basePackage
 const classNameLower = util.uncapFirst(className)
 const masterClassName = util.capFirst(tableRelation.base.masterClassName) -%>
-package <%= basePackage %>.auto.plugin.master;
+package <%= basePackage %>.auto.plugin;
 
 import <%= basePackage %>.auto.pojo.form.<%= className %>SaveForm;
 import <%= basePackage %>.auto.pojo.form.<%= className %>UpdateForm;
@@ -24,13 +24,13 @@ import <%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO;
 import java.io.Serializable;
 import java.util.*;
 
- /**
-  * 主从表预留的钩子事件
-  *
-  * @author 飞速低代码平台
-  * @link
-  * @version <%= baseDependence.displayName %>
-  */
+/**
+ * 主从表预留的钩子事件
+ * 
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
 public interface <%= className %>Plugin {
 
     /**
@@ -111,7 +111,7 @@ public interface <%= className %>Plugin {
      * @param ids 即将删除的IDS
      * @param methodName 方法名称
      */
-    default void beforeOnDeleteByIds(List<<%- idType %>> ids, String methodName, Map<String, Object> context) { }
+    default void beforeOnDeleteByIds(List<<%- idType %>> ids, String methodName, Map<String, Object> context) { }    
 
     /**
      * 查询数据之后的操作（单条记录）

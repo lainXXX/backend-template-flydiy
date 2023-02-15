@@ -12,7 +12,7 @@ import <%= basePackage %>.auto.pojo.vo.basics.<%= className %>VO;
     <%_ const methodNameUpper = util.capFirst(element.base.methodName) -%>
     <%_ const pojoClassName = className + methodNameUpper -%>
     <%_ const apiType = element.base.apiType -%>
-    <%_ if (apiType == 'IMPORT' || apiType == 'START_WORK_FLOW') { -%>
+    <%_ if (apiType == 'IMPORT') { -%>
 import <%= basePackage %>.auto.pojo.form.<%= pojoClassName %>Form;
     <%_ } -%>
     <%_ if (apiType == 'EXPORT') { -%>
@@ -38,6 +38,7 @@ public class <%= className %>Convert {
 
     /**
      * Form转PO对象
+     *
      * @param source
      * @return
      */
@@ -67,6 +68,7 @@ public class <%= className %>Convert {
 
     /**
      * PO转VO对象
+     *
      * @param source
      * @return
      */
@@ -86,31 +88,11 @@ public class <%= className %>Convert {
         return target;
     }
     <%_ } -%>
-    <%_ if(apiType == 'START_WORK_FLOW'){ -%>
-    /**
-     * Form转PO对象
-     * @param source
-     * @return
-     */
-    public static <%= className %>PO toPo(<%= pojoClassName %>Form source) {
-
-        <%= className %>PO target = new <%= className %>PO();
-        if (source == null) {
-            return target;
-        }
-        <%_ element.inputParams.forEach(item => { -%>
-            <%_ if (item.relatedPropertyName != null && item.relatedPropertyName != '' && item.type != 'Object'){ -%>
-        target.set<%= util.capFirst(item.relatedPropertyName) %>(source.get<%= util.capFirst(item.propertyName) %>());
-            <%_ } -%>
-        <%_ }) -%>
-
-        return target;
-    }
-    <%_ } -%>
 <%_ }) -%>
 
     /**
      * Form转PO对象
+     *
      * @param source
      * @return
      */
@@ -138,6 +120,7 @@ public class <%= className %>Convert {
 
     /**
      * PO转VO对象
+     *
      * @param source
      * @return
      */
