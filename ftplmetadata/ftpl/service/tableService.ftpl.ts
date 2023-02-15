@@ -139,7 +139,8 @@ export async function main(){
                         || base.apiType == 'UPDATE_OPTIMIZE'
                         || base.apiType == 'BATCH_CREATE'
                         || base.apiType == 'BATCH_UPDATE'
-                        || base.apiType == 'SAVE_OR_UPDATE') {
+                        || base.apiType == 'SAVE_OR_UPDATE'
+                        || base.apiType == 'START_WORK_FLOW') {
                         inParamType = util.capFirst(entityName) + 'Form';
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/${inParamType}.java`,
                             await ejs.render(
@@ -182,8 +183,7 @@ export async function main(){
                     }
 
                     // 导入和工作流form对象
-                    if (base.apiType == 'START_WORK_FLOW'
-                        || base.apiType == 'IMPORT') {
+                    if (base.apiType == 'IMPORT') {
                         // 入参对象的命名
                         inParamType = _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/${inParamType}.java`,
