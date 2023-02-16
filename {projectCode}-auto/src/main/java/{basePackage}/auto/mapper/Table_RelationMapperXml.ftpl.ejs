@@ -51,7 +51,7 @@ const tableName = masterTableInfo.table.tableName
         <%_ let masterField = fn.getField(masterClassName, children.masterPropertyName) -%>
         <%_ let childField = fn.getField(children.slaveClassName, children.slavePropertyName) -%>
 
-        <if test="query.<%- util.uncapFirst(children.slaveClassName) %> != null and query.<%- util.uncapFirst(children.slaveClassName) %>.size > 0">
+        <if test="@cn.hutool.core.bean.BeanUtil@isNotEmpty(query.<%- util.uncapFirst(children.slaveName) %>,null)">
             and exists(select 1 from <%- slaveTableInfo.table.tableName %> s
             where m.<%- masterField.columnName %> = s.<%- childField.columnName %>
             <%_ if (slaveTableInfo.table.logicEnable) { -%>
@@ -59,10 +59,11 @@ const tableName = masterTableInfo.table.tableName
             <%_ } -%>
             <%_ slaveTableInfo.fields.forEach(field => { -%>
 
-            <if test="query.<%- util.uncapFirst(children.slaveClassName) %>.<%= field.propertyName %> != null and query.<%= util.uncapFirst(children.slaveClassName) %>.<%= field.propertyName %> != ''">
-                <![CDATA[ and s.<%- field.columnName %> = #{query.<%= util.uncapFirst(children.slaveClassName) %>.<%= field.propertyName %>} ]]>
+            <if test="query.<%- util.uncapFirst(children.slaveName) %>.<%= field.propertyName %> != null and query.<%= util.uncapFirst(children.slaveName) %>.<%= field.propertyName %> != ''">
+                <![CDATA[ and s.<%- field.columnName %> = #{query.<%= util.uncapFirst(children.slaveName) %>.<%= field.propertyName %>} ]]>
             </if>
             <%_ }) -%>
+            )
         </if>
         <%_ }) -%>
     </select>
@@ -90,7 +91,7 @@ const tableName = masterTableInfo.table.tableName
         <%_ let masterField = fn.getField(masterClassName, children.masterPropertyName) -%>
         <%_ let childField = fn.getField(children.slaveClassName, children.slavePropertyName) -%>
 
-        <if test="query.<%- util.uncapFirst(children.slaveClassName) %> != null and query.<%- util.uncapFirst(children.slaveClassName) %>.size > 0">
+        <if test="@cn.hutool.core.bean.BeanUtil@isNotEmpty(query.<%- util.uncapFirst(children.slaveName) %>,null)">
             and exists(select 1 from <%- slaveTableInfo.table.tableName %> s
             where m.<%- masterField.columnName %> = s.<%- childField.columnName %>
             <%_ if (slaveTableInfo.table.logicEnable) { -%>
@@ -98,10 +99,11 @@ const tableName = masterTableInfo.table.tableName
             <%_ } -%>
             <%_ slaveTableInfo.fields.forEach(field => { -%>
 
-                <if test="query.<%- util.uncapFirst(children.slaveClassName) %>.<%= field.propertyName %> != null and query.<%= util.uncapFirst(children.slaveClassName) %>.<%= field.propertyName %> != ''">
-                    <![CDATA[ and s.<%- field.columnName %> = #{query.<%= util.uncapFirst(children.slaveClassName) %>.<%= field.propertyName %>} ]]>
+                <if test="query.<%- util.uncapFirst(children.slaveName) %>.<%= field.propertyName %> != null and query.<%= util.uncapFirst(children.slaveName) %>.<%= field.propertyName %> != ''">
+                    <![CDATA[ and s.<%- field.columnName %> = #{query.<%= util.uncapFirst(children.slaveName) %>.<%= field.propertyName %>} ]]>
                 </if>
             <%_ }) -%>
+            )
         </if>
         <%_ }) -%>
     </select>
@@ -129,7 +131,7 @@ const tableName = masterTableInfo.table.tableName
         <%_ let masterField = fn.getField(masterClassName, children.masterPropertyName) -%>
         <%_ let childField = fn.getField(children.slaveClassName, children.slavePropertyName) -%>
 
-        <if test="query.<%- util.uncapFirst(children.slaveClassName) %> != null and query.<%- util.uncapFirst(children.slaveClassName) %>.size > 0">
+        <if test="@cn.hutool.core.bean.BeanUtil@isNotEmpty(query.<%- util.uncapFirst(children.slaveName) %>,null)">
             and exists(select 1 from <%- slaveTableInfo.table.tableName %> s
             where m.<%- masterField.columnName %> = s.<%- childField.columnName %>
             <%_ if (slaveTableInfo.table.logicEnable) { -%>
@@ -137,10 +139,11 @@ const tableName = masterTableInfo.table.tableName
             <%_ } -%>
             <%_ slaveTableInfo.fields.forEach(field => { -%>
 
-                <if test="query.<%- util.uncapFirst(children.slaveClassName) %>.<%= field.propertyName %> != null and query.<%= util.uncapFirst(children.slaveClassName) %>.<%= field.propertyName %> != ''">
-                    <![CDATA[ and s.<%- field.columnName %> = #{query.<%= util.uncapFirst(children.slaveClassName) %>.<%= field.propertyName %>} ]]>
+                <if test="query.<%- util.uncapFirst(children.slaveName) %>.<%= field.propertyName %> != null and query.<%= util.uncapFirst(children.slaveName) %>.<%= field.propertyName %> != ''">
+                    <![CDATA[ and s.<%- field.columnName %> = #{query.<%= util.uncapFirst(children.slaveName) %>.<%= field.propertyName %>} ]]>
                 </if>
             <%_ }) -%>
+            )
         </if>
         <%_ }) -%>
     </select>
@@ -168,7 +171,7 @@ const tableName = masterTableInfo.table.tableName
         <%_ let masterField = fn.getField(masterClassName, children.masterPropertyName) -%>
         <%_ let childField = fn.getField(children.slaveClassName, children.slavePropertyName) -%>
 
-        <if test="query.<%- util.uncapFirst(children.slaveClassName) %> != null and query.<%- util.uncapFirst(children.slaveClassName) %>.size > 0">
+        <if test="@cn.hutool.core.bean.BeanUtil@isNotEmpty(query.<%- util.uncapFirst(children.slaveName) %>,null)">
             and exists(select 1 from <%- slaveTableInfo.table.tableName %> s
             where m.<%- masterField.columnName %> = s.<%- childField.columnName %>
             <%_ if (slaveTableInfo.table.logicEnable) { -%>
@@ -176,10 +179,11 @@ const tableName = masterTableInfo.table.tableName
             <%_ } -%>
             <%_ slaveTableInfo.fields.forEach(field => { -%>
 
-                <if test="query.<%- util.uncapFirst(children.slaveClassName) %>.<%= field.propertyName %> != null and query.<%= util.uncapFirst(children.slaveClassName) %>.<%= field.propertyName %> != ''">
-                    <![CDATA[ and s.<%- field.columnName %> = #{query.<%= util.uncapFirst(children.slaveClassName) %>.<%= field.propertyName %>} ]]>
+                <if test="query.<%- util.uncapFirst(children.slaveName) %>.<%= field.propertyName %> != null and query.<%= util.uncapFirst(children.slaveName) %>.<%= field.propertyName %> != ''">
+                    <![CDATA[ and s.<%- field.columnName %> = #{query.<%= util.uncapFirst(children.slaveName) %>.<%= field.propertyName %>} ]]>
                 </if>
             <%_ }) -%>
+            )
         </if>
         <%_ }) -%>
     </select>
@@ -207,7 +211,7 @@ const tableName = masterTableInfo.table.tableName
         <%_ let masterField = fn.getField(masterClassName, children.masterPropertyName) -%>
         <%_ let childField = fn.getField(children.slaveClassName, children.slavePropertyName) -%>
 
-        <if test="query.<%- util.uncapFirst(children.slaveClassName) %> != null and query.<%- util.uncapFirst(children.slaveClassName) %>.size > 0">
+        <if test="@cn.hutool.core.bean.BeanUtil@isNotEmpty(query.<%- util.uncapFirst(children.slaveName) %>,null)">
             and exists(select 1 from <%- slaveTableInfo.table.tableName %> s
             where m.<%- masterField.columnName %> = s.<%- childField.columnName %>
             <%_ if (slaveTableInfo.table.logicEnable) { -%>
@@ -215,10 +219,11 @@ const tableName = masterTableInfo.table.tableName
             <%_ } -%>
             <%_ slaveTableInfo.fields.forEach(field => { -%>
 
-                <if test="query.<%- util.uncapFirst(children.slaveClassName) %>.<%= field.propertyName %> != null and query.<%= util.uncapFirst(children.slaveClassName) %>.<%= field.propertyName %> != ''">
-                    <![CDATA[ and s.<%- field.columnName %> = #{query.<%= util.uncapFirst(children.slaveClassName) %>.<%= field.propertyName %>} ]]>
+                <if test="query.<%- util.uncapFirst(children.slaveName) %>.<%= field.propertyName %> != null and query.<%= util.uncapFirst(children.slaveName) %>.<%= field.propertyName %> != ''">
+                    <![CDATA[ and s.<%- field.columnName %> = #{query.<%= util.uncapFirst(children.slaveName) %>.<%= field.propertyName %>} ]]>
                 </if>
             <%_ }) -%>
+            )
         </if>
         <%_ }) -%>
     </select>
