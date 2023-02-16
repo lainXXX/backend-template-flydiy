@@ -31,6 +31,11 @@ export async function main() {
         let hasForm: boolean = false;
         let hasQuery: boolean = false;
         let hasVo: boolean = false;
+        let hasTableRelation: boolean = false;
+
+        if (tableRelations != null && tableRelations.length > 0) {
+            hasTableRelation = true;
+        }
         for (const apiDefinition of api.apiDefinitions) {
             if (apiDefinition.outParams != null && apiDefinition.outParams.length > 0) {
                 hasVo = true;
@@ -85,7 +90,8 @@ export async function main() {
                 fn: _fn,
                 hasForm: hasForm,
                 hasQuery: hasQuery,
-                hasVo: hasVo
+                hasVo: hasVo,
+                hasTableRelation : hasTableRelation
             }));
 
     }
