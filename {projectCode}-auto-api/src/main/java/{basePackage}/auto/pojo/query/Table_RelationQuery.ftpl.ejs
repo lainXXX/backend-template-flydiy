@@ -3,7 +3,6 @@ const basePackage = projectInfo.basePackage;
 const masterClassName = tableRelation.base.masterClassName;
 const masterTableInfo = fn.getTable(masterClassName);
 const SUFFIX_CLASS_NAME = 'Query';
-const LIST_RELATION_TYPE = ['LIST_TREE', 'LIST_REF', 'REF_REF'];
 -%>
 package <%- basePackage %>.auto.pojo.query;
 
@@ -40,15 +39,11 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
 <%_ }); -%>
 <%_ tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
-    const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
     let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
-    if (isOneToMany) {
-        relationClassName = `List<${relationClassName}>`;
-    }
 -%>
     @ApiModelProperty("<%- slaveTableInfo.table.tableDisplayName %>")
     @Valid
-    private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %>;
+    private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %> = new <%- relationClassName %>();
 
 <%_ }); -%>
     /** setter/getter */
@@ -64,11 +59,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
 
 <%_ }); -%>
 <%_ tableRelation.children.forEach(children => {
-    const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
     let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
-    if (isOneToMany) {
-        relationClassName = `List<${relationClassName}>`;
-    }
 -%>
     public <%- relationClassName %> get<%- util.capFirst(children.slaveName) %>() {
         return this.<%- util.uncapFirst(children.slaveName) %>;
