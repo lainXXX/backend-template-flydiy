@@ -48,8 +48,13 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
 -%>
     @ApiModelProperty("<%- slaveTableInfo.table.tableDisplayName %>")
     @Valid
-    private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %>;
+    <%_ if (isOneToMany) { -%>
+    private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %> = new ArrayList<>();
 
+    <%_ } else {-%>
+    private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %> = new <%- relationClassName %>();
+
+    <%_ } -%>
 <%_ }); -%>
     /** setter/getter */
 <%# 添加VO对象属性的Get、Set方法 -%>
