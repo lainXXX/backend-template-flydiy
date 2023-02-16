@@ -1,0 +1,269 @@
+<%_
+// 定义页面模版全局变量
+const basePackage = projectInfo.basePackage;
+const className = apiClassName;
+const logicControllerType = className + 'LogicController';
+const logicServiceType = className + 'LogicService';
+const logicServiceTypeVarName = util.uncapFirst(logicServiceType);
+const controllerDisplayName = api.displayName;
+const DATA_DOMAIN_OBJECT = 'Object';
+-%>
+package <%= basePackage %>.auto.web.logic;
+
+import cn.flydiy.cloud.base.constant.Constant;
+import cn.flydiy.cloud.base.request.PageQuery;
+import cn.flydiy.cloud.base.response.data.PageData;
+import cn.flydiy.cloud.base.response.ResponseInfo;
+import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
+import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
+import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
+import cn.flydiy.cloud.security.annotation.Inner;
+import cn.flydiy.cloud.log.annotation.WebLog;
+import cn.flydiy.cloud.log.enums.Body;
+import cn.flydiy.cloud.log.enums.Level;
+
+import <%= basePackage %>.auto.service.logic.<%= logicServiceType %>;
+<%_ if (hasForm) { -%>
+import <%= basePackage %>.auto.pojo.form.logic.*;
+<%_ } -%>
+<%_ if (hasQuery) { -%>
+import <%= basePackage %>.auto.pojo.query.logic.*;
+<%_ } -%>
+<%_ if (hasVo) { -%>
+import <%= basePackage %>.auto.pojo.vo.logic.*;
+<%_ } -%>
+
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.Extension;
+import io.swagger.annotations.ExtensionProperty;
+import org.springframework.web.bind.annotation.*;
+import org.springframework.web.multipart.MultipartFile;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+import javax.annotation.Resource;
+import java.lang.reflect.Field;
+import java.util.*;
+
+/**
+ * Controller控制器
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+@Api(tags = "<%= controllerDisplayName %>")
+@RestController
+public class <%= logicControllerType %> {
+
+    @Resource
+    private <%= logicServiceType %> <%= logicServiceTypeVarName %>;
+<%# 遍历接口定义，生成对应的控制器方法 %>
+<%_
+let flag = false
+api.apiDefinitions.forEach(apiDefinition => {
+    const base = apiDefinition.base
+    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) {
+        return true
+    }
+
+    const methodDisplayName = util.capFirst(base.methodDisplayName)
+    const apiType = base.apiType
+    const httpType = base.httpType
+    const url = base.url
+    if(apiType === 'EXPORT' || apiType === 'IMPORT' || apiType === 'DOWNLOAD_TEMPLATE'){
+        if(flag === false){
+-%>
+    @Resource
+    private ExcelTemplate excelTemplate;
+
+<%_ }
+        flag = true
+    }
+    // 权限控制：guest、login、DELETE、PUT
+    if(base.permission === 'guest'){
+-%>
+    @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_GUEST_DEFAULT})
+<%_
+    }
+    if(base.permission === 'login'){
+-%>
+    @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_LOGIN_DEFAULT})
+<%_ }
+    if(base.enableLog){
+-%>
+    @WebLog(value = "<%= base.logDescription %>", level = Level.<%= base.logLevel %>, body = Body.JSON, inPrint = <%= base.recordInput %>, outPrint = <%= base.recordOutput %>)
+<%_ } -%>
+    @ApiOperation(value="<%= methodDisplayName %>", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "<%= base.apiType %>")
+            })
+    })
+<%_
+    if(base.permission === 'guest'){ -%>
+    @Inner(needLoginUser = false, injectLoginUser = true)
+<%_ } else {-%>
+    @Inner(needLoginUser = true)
+<%_ }
+    // 请求类型：POST、GET、DELETE、PUT
+    if (httpType === 'POST') {
+-%>
+    @PostMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
+<%_ } else if (httpType === 'GET') { -%>
+    @GetMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
+<%_ } else if (httpType === 'DELETE') { -%>
+    @DeleteMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
+<%_ } else if (httpType === 'PUT') { -%>
+    @PutMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
+<%_ } -%>
+<%_
+    // 生成方法签名
+    const methodName = util.uncapFirst(base.methodName);
+    const methodNameUpper = util.capFirst(base.methodName);
+    const pojoClassName = className + methodNameUpper + 'Logic';
+    const inParams = apiDefinition.inputParams;
+    const outParams = apiDefinition.outParams;
+    let inParamType = '';
+    let inCallParams = '';
+    let outParamType = 'void';
+    let returnType = '';
+    let inObjType = '';
+   if (apiType === 'EXPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
+        outParamType = 'void';
+    } else  if (apiType === 'IMPORT') {
+       outParamType = `ResponseInfo<Boolean>`;
+       returnType = `ResponseInfo.<Boolean>`;
+   } else {
+       // 生成方法签名的出参，例如：ResponseInfo<Boolean>
+       const outParam = outParams[0];
+       if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT){
+           // 出参对象的命名
+           const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
+           outParamType = `ResponseInfo<List<${outObjType}>>`;
+           returnType = `ResponseInfo.<List<${outObjType}>>`;
+           // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
+           const isPaginatedApi = apiType === 'SEARCH';
+           if (isPaginatedApi) {
+               // 如果为分页查询，为分页的包装类
+               outParamType = `ResponseInfo<PageData<${outObjType}>>`;
+               returnType = `ResponseInfo.<PageData<${outObjType}>>`;
+           }
+       } else if (outParam && outParam.array){
+           outParamType = `ResponseInfo<List<${outParam.propertyType}>>`;
+           returnType = `ResponseInfo.<List<${outParam.propertyType}>>`;
+       } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT){
+           // 出参对象的命名
+           const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
+           outParamType = `ResponseInfo<${outObjType}>`;
+           returnType = `ResponseInfo.<${outObjType}>`;
+           // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
+           const isPaginatedApi = apiType === 'SEARCH';
+           if (isPaginatedApi) {
+               // 如果为分页查询，为分页的包装类
+               outParamType = `ResponseInfo<PageData<${outObjType}>>`;
+               returnType = `ResponseInfo.<PageData<${outObjType}>>`;
+           }
+       } else if (outParam){
+           outParamType = `ResponseInfo<${outParam.propertyType}>`;
+           returnType = `ResponseInfo.<${outParam.propertyType}>`;
+       }
+       // 生成方法签名的入参，例如：@RequestBody UserMasterQuery query, @RequestParam String pageSize, @RequestParam String pageIndex
+       var inObject = '';
+       const inParamTypeList = [];
+       const inCallParamList = [];
+
+       if (inParams && inParams.length > 0) {
+           inParams.forEach(m => {
+               const lowerPropertyName = util.uncapFirst(m.propertyName);
+               if(m.array && m.propertyType === DATA_DOMAIN_OBJECT){
+                   // 入参对象的命名
+                   inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                   inParamTypeList.push(`@RequestBody List<${inObjType}> ${lowerPropertyName}`);
+                   inObject = lowerPropertyName;
+               } else if(m.array){
+                   inParamTypeList.push(`@RequestBody List<${m.propertyType}> ${lowerPropertyName}`);
+               } else if(m.propertyType === DATA_DOMAIN_OBJECT){
+                   // 入参对象的命名
+                   inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                   inParamTypeList.push(`@RequestBody ${inObjType} ${lowerPropertyName}`);
+                   inObject = lowerPropertyName;
+               } else {
+                   if (m.requestSubType === 'PATH') {
+                       inParamTypeList.push(`@PathVariable ${m.propertyType} ${lowerPropertyName}`);
+                   } else {
+                       inParamTypeList.push(`@RequestParam ${m.propertyType} ${lowerPropertyName}`);
+                   }
+               }
+               inCallParamList.push(`${lowerPropertyName}`);
+           });
+       }
+       inParamType = inParamTypeList.join(', ');
+       inCallParams = inCallParamList.join(', ');
+    }
+    if (apiType === 'EXPORT') {
+-%>
+    public void <%= methodName %>(@RequestBody <%= pojoClassName %>Query query, HttpServletRequest request, HttpServletResponse response){
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        List<<%- pojoClassName + 'VO' %>> results = <%= logicServiceTypeVarName %>.<%= methodName %>(query);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(results);
+
+        // 导出
+        excelTemplate.exportExcel(response,"<%= methodDisplayName %>",query.getTitleList(), results, <%= pojoClassName %>VO.class);
+    }
+
+<%_ } else if (apiType === 'DOWNLOAD_TEMPLATE') { -%>
+    public void <%= methodName %>(@RequestBody <%= pojoClassName %>Query query, HttpServletResponse response){
+
+        // 导出表头
+        excelTemplate.exportExcel(response,"<%= methodDisplayName %>",query.getTitleList(), new ArrayList<>(), <%= pojoClassName %>VO.class);
+    }
+
+<%_ } else if (apiType === 'IMPORT') { -%>
+    public <%-  outParamType %> <%= methodName %>(MultipartFile file){
+
+        //导入
+        List<<%= pojoClassName + 'Form' %>> results = excelTemplate.importExcel(file,0,1,<%= pojoClassName %>Form.class);
+
+        // 调用Service
+        return <%-  returnType %>success().data(<%= logicServiceTypeVarName %>.<%= methodName %>(results));
+    }
+
+<%_  } else {-%>
+    public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
+    <%_ if(inObject){ -%>
+
+        // 验证入参
+        ParameterSupport.validateParameter(<%-  inObject %>);
+
+        <%_ let str = inObjType.substring(inObjType.length-5) -%>
+        <%_ if (str != 'Query') { -%>
+        // 验证表单是否完整
+        ParameterSupport.validateForm(<%-  inObject %>);
+
+        <%_ } -%>
+        // 格式化入参
+        ParameterSupport.formatParameter(<%-  inObject %>);
+    <%_ } -%>
+
+        // 调用Service
+    <%_ if(outParamType==='void'){ -%>
+        <%= logicServiceTypeVarName %>.<%= methodName %>(<%- inCallParams%>);
+    <%_  } else {-%>
+        return <%-  returnType %>success().data(<%= logicServiceTypeVarName %>.<%= methodName %>(<%- inCallParams%>));
+    <%_ } -%>
+
+    }
+
+<%_ }
+    }) -%>
+}

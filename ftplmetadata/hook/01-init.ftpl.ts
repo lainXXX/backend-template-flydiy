@@ -283,6 +283,11 @@ export async function preHandle(): Promise<void> {
 
     // 获取去除包装类的出参参数列表
     fs.addFn('getUnPackageOutputParams', function (apiDefinition: ApiDefinition_6_0) {
+        // 自定义逻辑需要判断是否启用Wrapper，如果未启用，无需去除包装类
+        if (apiDefinition.base.subType === 'CUSTOM' && !apiDefinition.base.isWrapper) {
+            return apiDefinition.outParams.filter(m => m.propertyType === 'Object');
+        }
+
         if (apiDefinition && apiDefinition.base.apiType === 'SEARCH') {
             //处理出参
             const children1 = apiDefinition.outParams[0].children;
@@ -295,11 +300,16 @@ export async function preHandle(): Promise<void> {
                 return outParam.children
             }
         }
-        return apiDefinition ? apiDefinition.outParams : [];
+        return [];
     });
 
     // 获取去除包装类的入参参数列表
     fs.addFn('getUnPackageInputParams', function (apiDefinition: ApiDefinition_6_0) {
+        // 自定义逻辑需要判断是否启用Wrapper，如果未启用，无需去除包装类
+        if (apiDefinition.base.subType === 'CUSTOM' && !apiDefinition.base.isWrapper) {
+            return apiDefinition.inputParams.filter(m => m.propertyType === 'Object');;
+        }
+
         if (apiDefinition && apiDefinition.base.apiType === 'SEARCH') {
             //处理入参
             const inputParams = apiDefinition.inputParams.filter(m => m.propertyType === 'Object');

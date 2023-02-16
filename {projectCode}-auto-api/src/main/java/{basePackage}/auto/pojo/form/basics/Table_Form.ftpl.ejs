@@ -1,0 +1,90 @@
+<%_
+const basePackage = projectInfo.basePackage
+const inputParams = apiDefinition.inputParams
+const className = apiClassName;
+const base = apiDefinition.base
+-%>
+package <%- basePackage %>.auto.pojo.form.basics;
+
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.hibernate.validator.constraints.Length;
+import org.hibernate.validator.constraints.Range;
+import cn.flydiy.cloud.base.data.pojo.form.FORM;
+import cn.flydiy.cloud.plugin.validator.constant.PatternConstant;
+import cn.flydiy.cloud.plugin.validator.annotation.BlankOrPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.IntegerEnumPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
+import cn.flydiy.cloud.plugin.validator.annotation.StringEnumPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy.DesenTypeEnum;
+import javax.validation.Valid;
+import javax.validation.constraints.*;
+import java.io.Serializable;
+import java.util.*;
+<%_ let f = false -%>
+<%_ tables.forEach(entityMetadata => { -%>
+    <%_ entityMetadata.fields.forEach(field => { -%>
+        <%_ if(field.propertyType == "BigDecimal"){ -%>
+            <%_  f = true -%>
+        <%_ }  -%>
+    <%_ }) -%>
+<%_ }) -%>
+<%_ if( f == true){ -%>
+import java.math.BigDecimal;
+<%_ } -%>
+
+/**
+ * Form对象
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+@ApiModel
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
+public class <%- util.capFirst(className) %> extends FORM implements Serializable {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+    <%_ inputParams.forEach(inputParam => { -%>
+        <%_ if(inputParam.buildIn == '0') { -%>
+    @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
+        <%_ } else { -%>
+    @ApiModelProperty(hidden = true)
+        <%_ } -%>
+        <%_ if (inputParam.validateRule != null && inputParam.validateRule != '') { -%>
+    <%- inputParam.validateRule %>
+        <%_ } -%>
+        <%_ if (inputParam.notNull && inputParam.propertyType == 'String' && !inputParam.array) { -%>
+    @NotBlank(message = "<%- inputParam.propertyName %>不能为空")
+        <%_ } else if (inputParam.notNull && inputParam.array) { -%>
+    @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
+        <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
+    @NotNull(message = "<%- inputParam.propertyName %>不能为空")
+        <%_ } -%>
+    private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
+
+    <%_ }) -%>
+    /** setter/getter */
+    <%_ inputParams.forEach(inputParam => { -%>
+    public <%- inputParam.propertyType %> get<%- util.capFirst(inputParam.propertyName) %>() {
+        return this.<%- inputParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.propertyType %> <%- inputParam.propertyName %>) {
+        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+    }
+
+    <%_ }) -%>
+    /** toString() */
+    @Override
+    public String toString() {
+        return "<%- util.capFirst(className) %>Form ["
+        <%_ inputParams.forEach(inputParam =>{ -%>
+        + ", <%- inputParam.propertyName %> = " + this.<%- inputParam.propertyName %>
+        <%_ }) -%>
+        + "]";
+    }
+ }

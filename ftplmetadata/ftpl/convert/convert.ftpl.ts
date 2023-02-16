@@ -37,8 +37,4 @@ export async function main(){
         }
     }*/
 
-    await fs.writeFile(`${autoSourceBasePath}/convert/AppOperateLogConvert.java`,await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/convert/AppOperateLogConvert.ftpl.ejs`),
-        {fn: _fn, projectInfo: projectInfo, baseDependence: baseDependence, util: util }));
-
 }

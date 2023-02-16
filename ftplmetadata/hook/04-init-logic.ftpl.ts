@@ -75,12 +75,15 @@ export async function preHandle(): Promise<void> {
             // base：基本信息
             {
                 const apiBase = new ApiDefinitionBase_6_0();
+                apiBase.mainType = logic.mainType;
+                apiBase.subType = logic.subType;
                 apiBase.apiType = convertApiType(logic.apiType);
                 apiBase.className = util.capFirst(logic.className);
                 apiBase.httpType = logic.methodType;
                 apiBase.url = logic.url;
                 apiBase.methodName = logic.code;
                 apiBase.methodDisplayName = logic.name;
+                apiBase.isWrapper = logic.isWrapper === '1';
                 apiBase.status = logic.status === '0' ? "UNFINISH" : "FINISH";
                 apiBase.relatedClassName = util.capFirst(logic.className);
                 // 7.0当前版本没有实现，设置默认值
@@ -487,6 +490,7 @@ export class LogicInfo_7_0 {
     className: string;//JAVA类名
     status: string;//状态（0：未完成；1：完成）
     isPublic: string;//是否公开
+    isWrapper: string;//是否启用包装类
     methodType: string;//方法类型（POST、GET、PUT、DELETE）
     url: string;//接口地址
     referenceId: string;//引用模型Id
@@ -836,12 +840,15 @@ export class OutParam_6_0 extends ApiParamBase<OutParam_6_0> {
  */
 export class ApiDefinitionBase_6_0 {
     apiType: string;//API类型
+    mainType: string;//主类型：FRONTEND、BACKEND
+    subType: string;//子类型：BACKEND：CUSTOM、MODEL、SWAGGER、REFERENCE
     status: string;//API完成状态 FINISH UNFINISH
     url: string;//接口地址
     httpType: string;//Http请求方式
     methodName: string;//接口编码
     methodDisplayName: string;//接口名称
     className: string;//类名
+    isWrapper: boolean;//是否启用包装类
     relatedClassName: string;//关联的类名
     permission: string;//权限控制(authorization:授权访问,登录访问:login,免登录:guest)（只有高级查询会用到，这期不做设置默认值，授权）
     maxPageSize: number;//分页大小（这期不做，设置默认值200）

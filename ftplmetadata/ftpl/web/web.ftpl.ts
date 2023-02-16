@@ -23,16 +23,42 @@ export async function main() {
     for (const api of apis) {
         // 主键id数据类型
         const className = api.className;
-    
-        await fs.writeFile(`${autoSourceBasePath}/web/${className}LogicController.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/web/Logic_EntityController.ftpl.ejs`),
+        let hasForm: boolean = false;
+        let hasQuery: boolean = false;
+        let hasVo: boolean = false;
+        for (const apiDefinition of api.apiDefinitions) {
+            if (apiDefinition.outParams != null && apiDefinition.outParams.length > 0) {
+                hasVo = true;
+            }
+            if (apiDefinition.inputParams!= null && apiDefinition.inputParams.length > 0) {
+
+                if (apiDefinition.base.apiType == "CREATE" || apiDefinition.base.apiType == "UPDATE"
+                || apiDefinition.base.apiType == "BATCH_CREATE" || apiDefinition.base.apiType == "BATCH_UPDATE"
+                || apiDefinition.base.apiType == "UPDATE_OPTIMIZE" || apiDefinition.base.apiType == "BATCH_UPDATE_OPTIMIZE"
+                || apiDefinition.base.apiType == "START_WORK_FLOW" || apiDefinition.base.apiType == "IMPORT") {
+                    hasForm = true;
+                }
+
+                if (apiDefinition.base.apiType == "SEARCH" || apiDefinition.base.apiType == "COUNT_SEARCH"
+                || apiDefinition.base.apiType == "FINDONE_BY_PARAM" || apiDefinition.base.apiType == "DELETE_BY_PARAM"
+                || apiDefinition.base.apiType == "FINDALL" || apiDefinition.base.apiType == "EXPORT") {
+                    hasQuery = true;
+                }
+            }   
+        }
+
+        await fs.writeFile(`${autoSourceBasePath}/web/logic/${className}LogicController.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/Logic_EntityController.ftpl.ejs`),
             {
                 api: api,
                 projectInfo: projectInfo,
                 baseDependence: baseDependence,
                 apiClassName: className,
                 util: util,
-                fn: _fn
+                fn: _fn,
+                hasForm: hasForm,
+                hasQuery: hasQuery,
+                hasVo: hasVo
             }));
 
         await fs.writeFile(`${autoSourceApiBasePath}/api/${className}Api.java`, await ejs.render(
@@ -47,8 +73,8 @@ export async function main() {
             }));
     }
 
-    await fs.writeFile(`${autoSourceBasePath}/web/AppOperateLogController.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/web/AppOperateLogController.ftpl.ejs`),
+    await fs.writeFile(`${autoSourceBasePath}/web/system/AppOperateLogController.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/web/system/AppOperateLogController.ftpl.ejs`),
         {projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn}));
 
     if (tables == null || tables.length == 0) {
@@ -56,24 +82,24 @@ export async function main() {
     }
 
     for (const tableInfo of tables) {
-        
+
         // 主键id数据类型
         const className = tableInfo.table.className;
         let field = _fn.getPrimaryKey(className);
         let idType = field.propertyType;
         // 默认controller
-        await fs.writeFile(`${autoSourceBasePath}/web/${className}Controller.java`,await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/web/Mybatis_EntityControllerV7.ftpl.ejs`),
-            { 
-                projectInfo: projectInfo, 
+        await fs.writeFile(`${autoSourceBasePath}/web/basics/${className}Controller.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/web/basics/Table_EntityController.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
                 className: className,
-                table: tableInfo, 
-                idType: idType, 
-                baseDependence: baseDependence, 
+                table: tableInfo,
+                idType: idType,
+                baseDependence: baseDependence,
                 util: util
             }));
 
     }
-    
+
 
 }
