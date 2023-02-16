@@ -23,6 +23,29 @@ export async function main() {
     for (const api of apis) {
         // 主键id数据类型
         const className = api.className;
+        let hasForm: boolean = false;
+        let hasQuery: boolean = false;
+        let hasVo: boolean = false;
+        for (const apiDefinition of api.apiDefinitions) {
+            if (apiDefinition.outParams != null && apiDefinition.outParams.length > 0) {
+                hasVo = true;
+            }
+            if (apiDefinition.inputParams!= null && apiDefinition.inputParams.length > 0) {
+
+                if (apiDefinition.base.apiType == "CREATE" || apiDefinition.base.apiType == "UPDATE"
+                || apiDefinition.base.apiType == "BATCH_CREATE" || apiDefinition.base.apiType == "BATCH_UPDATE"
+                || apiDefinition.base.apiType == "UPDATE_OPTIMIZE" || apiDefinition.base.apiType == "BATCH_UPDATE_OPTIMIZE"
+                || apiDefinition.base.apiType == "START_WORK_FLOW" || apiDefinition.base.apiType == "IMPORT") {
+                    hasForm = true;
+                }
+
+                if (apiDefinition.base.apiType == "SEARCH" || apiDefinition.base.apiType == "COUNT_SEARCH"
+                || apiDefinition.base.apiType == "FINDONE_BY_PARAM" || apiDefinition.base.apiType == "DELETE_BY_PARAM"
+                || apiDefinition.base.apiType == "FINDALL" || apiDefinition.base.apiType == "EXPORT") {
+                    hasQuery = true;
+                }
+            }   
+        }
 
         await fs.writeFile(`${autoSourceBasePath}/web/logic/${className}LogicController.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/Logic_EntityController.ftpl.ejs`),
@@ -32,7 +55,10 @@ export async function main() {
                 baseDependence: baseDependence,
                 apiClassName: className,
                 util: util,
-                fn: _fn
+                fn: _fn,
+                hasForm: hasForm,
+                hasQuery: hasQuery,
+                hasVo: hasVo
             }));
 
         await fs.writeFile(`${autoSourceApiBasePath}/api/${className}Api.java`, await ejs.render(

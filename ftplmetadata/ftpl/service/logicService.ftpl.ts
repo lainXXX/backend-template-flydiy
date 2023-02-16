@@ -28,6 +28,30 @@ export async function main() {
         className = api.className;
         const logicServiceType = api.className + 'LogicService';
 
+        let hasForm: boolean = false;
+        let hasQuery: boolean = false;
+        let hasVo: boolean = false;
+        for (const apiDefinition of api.apiDefinitions) {
+            if (apiDefinition.outParams != null && apiDefinition.outParams.length > 0) {
+                hasVo = true;
+            }
+            if (apiDefinition.inputParams!= null && apiDefinition.inputParams.length > 0) {
+
+                if (apiDefinition.base.apiType == "CREATE" || apiDefinition.base.apiType == "UPDATE"
+                || apiDefinition.base.apiType == "BATCH_CREATE" || apiDefinition.base.apiType == "BATCH_UPDATE"
+                || apiDefinition.base.apiType == "UPDATE_OPTIMIZE" || apiDefinition.base.apiType == "BATCH_UPDATE_OPTIMIZE"
+                || apiDefinition.base.apiType == "START_WORK_FLOW" || apiDefinition.base.apiType == "IMPORT") {
+                    hasForm = true;
+                }
+
+                if (apiDefinition.base.apiType == "SEARCH" || apiDefinition.base.apiType == "COUNT_SEARCH"
+                || apiDefinition.base.apiType == "FINDONE_BY_PARAM" || apiDefinition.base.apiType == "DELETE_BY_PARAM"
+                || apiDefinition.base.apiType == "FINDALL" || apiDefinition.base.apiType == "EXPORT") {
+                    hasQuery = true;
+                }
+            }   
+        }
+
         // service
         await fs.writeFile(`${autoSourceBasePath}/service/logic/${logicServiceType}.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/Logic_EntityService.ftpl.ejs`),
@@ -40,7 +64,10 @@ export async function main() {
                 baseDependence: baseDependence,
                 hasSqlModel: hasSqlModels,
                 util: util,
-                fn: _fn
+                fn: _fn,
+                hasForm: hasForm,
+                hasQuery: hasQuery,
+                hasVo: hasVo
             }));
 
         // serviceImpl
@@ -55,7 +82,10 @@ export async function main() {
                 baseDependence: baseDependence,
                 hasSqlModel: hasSqlModels,
                 util: util,
-                fn: _fn
+                fn: _fn,
+                hasForm: hasForm,
+                hasQuery: hasQuery,
+                hasVo: hasVo
             }));
 
     }
