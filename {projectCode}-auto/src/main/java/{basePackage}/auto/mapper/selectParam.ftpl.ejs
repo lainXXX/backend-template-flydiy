@@ -339,7 +339,7 @@
                 <%_ let masterField = fn.getField(className, child.masterPropertyName) -%>
                 <%_ let childField = fn.getField(child.slaveClassName, child.slavePropertyName) -%>
 
-        <if test="query.<%= inParam.propertyName %> != null and query.<%= inParam.propertyName %>.size > 0">
+        <if test="@cn.hutool.core.bean.BeanUtil@isNotEmpty(query.<%= inParam.propertyName %>,null)">
             and exists(select 1 from <%- childTable.table.tableName %> s 
             where m.<%- masterField.columnName %> = s.<%- childField.columnName %>
             <%_ if (childTable.table.logicEnable) { -%>
