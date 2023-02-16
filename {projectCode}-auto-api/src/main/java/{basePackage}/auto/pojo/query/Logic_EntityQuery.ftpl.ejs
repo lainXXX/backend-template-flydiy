@@ -94,7 +94,7 @@ inputParams.forEach(inputParam => {
 
         <%_ } else { -%>
     @Valid
-    private <%- inputParam.realTypeName %> <%- util.uncapFirst(inputParam.propertyName) %> = new <%- inputParam.realTypeName %>();
+    private <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- util.uncapFirst(inputParam.propertyName) %> = new <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
 
         <%_
         }
@@ -122,9 +122,9 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
 // 添加Query对象属性的Get、Set方法
 inputParams.forEach(inputParam => {
     if (inputParam.propertyType === 'Object') {
-        let inParamType = inputParam.realTypeName;
+        let inParamType = inputParam.realTypeName + SUFFIX_CLASS_NAME;
         if (inputParam.array) {
-            inParamType = `List<${inputParam.realTypeName+ SUFFIX_CLASS_NAME}>`;
+            inParamType = `List<${inputParam.realTypeName + SUFFIX_CLASS_NAME}>`;
         }
 -%>
     public <%- inParamType %> get<%- util.capFirst(inputParam.propertyName) %>() {
