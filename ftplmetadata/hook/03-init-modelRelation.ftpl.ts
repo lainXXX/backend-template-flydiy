@@ -36,10 +36,16 @@ export async function preHandle(): Promise<void> {
                         relationShip.slaveName =  util.uncapFirst(relationShip.masterPropertyName) + util.capFirst(relationShip.slaveClassName) + util.capFirst(relationShip.slavePropertyName);
                         children.push(relationShip);
                     } else {
-                        if (isUniqueKey(refModelColumn, modelIndexs)) {
-                            relationShip.relationType = 'OBJ';
-                        } else {
+                        //先判断模型本身字段是否是主键
+                        if (isUniqueKey(modelColumn, modelIndexs)){
                             relationShip.relationType = 'LIST_REF';
+                        } else {
+                            //在判断关联的模型的字段是否是主键
+                            if (isUniqueKey(refModelColumn, modelIndexs)) {
+                                relationShip.relationType = 'OBJ';
+                            } else {
+                                relationShip.relationType = 'REF_REF';
+                            }
                         }
                         relationShip.relationName = modelColumn.fieldName;
                         relationShip.masterPropertyName = modelColumn.fieldName;
@@ -80,7 +86,7 @@ export async function preHandle(): Promise<void> {
         }
     }
     // MD.tableRelations = tableRelations;
-
+debugger
     MD.setValue('tableRelations', tableRelations);
     console.log('-----tableRelations length: ' + tableRelations.length);
 }
