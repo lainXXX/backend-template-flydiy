@@ -105,12 +105,7 @@ public class <%= className %>Convert {
         <%_ tables.forEach(entityMetadata => { -%>
             <%_ if (entityMetadata.table.className == util.capFirst(className)){ -%>
                 <%_ entityMetadata.fields.forEach(field => { -%>
-                <%_ let primaryKey = fn.getPrimaryKey(className) -%>
-                <%_ if (primaryKey.propertyName == field.propertyName) { -%>
-        target.set<%= util.capFirst(field.propertyName) %>(null);
-                <%_ } else { -%>
         target.set<%= util.capFirst(field.propertyName) %>(source.get<%= util.capFirst(field.propertyName) %>());
-                <%_ } -%>
                 <%_ }) -%>
             <%_ } -%>
         <%_ }) -%>
