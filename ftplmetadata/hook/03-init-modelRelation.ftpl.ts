@@ -1,5 +1,5 @@
-import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
-import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0} from "./02-init-model.ftpl";
+import { fs, path, MD, env, ejs, _alias, _fn, util } from '@flydiy/sandbox';
+import { Model_7_0, ModelColumn_7_0, ModelIndex_7_0 } from "./02-init-model.ftpl";
 
 export async function preHandle(): Promise<void> {
 
@@ -33,20 +33,26 @@ export async function preHandle(): Promise<void> {
                         relationShip.masterPropertyName = modelColumn.fieldName;
                         relationShip.slavePropertyName = refModelColumn.fieldName;
                         relationShip.slaveClassName = util.capFirst(model?.code);
-                        relationShip.slaveName =  util.uncapFirst(relationShip.masterPropertyName) + util.capFirst(relationShip.slaveClassName) + util.capFirst(relationShip.slavePropertyName);
+                        relationShip.slaveName = util.uncapFirst(relationShip.masterPropertyName) + util.capFirst(relationShip.slaveClassName) + util.capFirst(relationShip.slavePropertyName);
                         children.push(relationShip);
                     } else {
-                        if (isUniqueKey(refModelColumn, modelIndexs)) {
-                            relationShip.relationType = 'OBJ';
-                        } else {
+                        //先判断模型本身字段是否是主键
+                        if (isUniqueKey(modelColumn, modelIndexs)) {
                             relationShip.relationType = 'LIST_REF';
+                        } else {
+                            //在判断关联的模型的字段是否是主键
+                            if (isUniqueKey(refModelColumn, modelIndexs)) {
+                                relationShip.relationType = 'OBJ';
+                            } else {
+                                relationShip.relationType = 'REF_REF';
+                            }
                         }
                         relationShip.relationName = modelColumn.fieldName;
                         relationShip.masterPropertyName = modelColumn.fieldName;
                         relationShip.slavePropertyName = refModelColumn.fieldName;
                         const relatedModel = findOneModel(models, modelColumn.refModelId);
                         relationShip.slaveClassName = util.capFirst(relatedModel?.code);
-                        relationShip.slaveName =  util.uncapFirst(relationShip.masterPropertyName) + util.capFirst(relationShip.slaveClassName) + util.capFirst(relationShip.slavePropertyName);
+                        relationShip.slaveName = util.uncapFirst(relationShip.masterPropertyName) + util.capFirst(relationShip.slaveClassName) + util.capFirst(relationShip.slavePropertyName);
                         children.push(relationShip);
                     }
 
@@ -67,7 +73,7 @@ export async function preHandle(): Promise<void> {
                     relationShip.masterPropertyName = refModelColumn.fieldName;
                     relationShip.slavePropertyName = modelColumn.fieldName;
                     relationShip.slaveClassName = util.capFirst(relatedModel?.code);
-                    relationShip.slaveName =  util.uncapFirst(relationShip.masterPropertyName) + util.capFirst(relationShip.slaveClassName) + util.capFirst(relationShip.slavePropertyName);
+                    relationShip.slaveName = util.uncapFirst(relationShip.masterPropertyName) + util.capFirst(relationShip.slaveClassName) + util.capFirst(relationShip.slavePropertyName);
                     children.push(relationShip);
 
                     console.log(`-----modelRelation【${relationShip.relationType}】被别人引用的:  对象【${relationShip.slaveClassName}--${modelColumn.modelId} 】下字段：${relationShip.slavePropertyName}`);
@@ -80,7 +86,6 @@ export async function preHandle(): Promise<void> {
         }
     }
     // MD.tableRelations = tableRelations;
-
     MD.setValue('tableRelations', tableRelations);
     console.log('-----tableRelations length: ' + tableRelations.length);
 }
