@@ -38,7 +38,7 @@ let masterLogicField = null
     <%_ } else { -%>
     <select id="<%= classNameLower %>ListCount" resultType="java.lang.Long">
     <%_ } -%>
-        select count(1) 
+        select count(1)
         from <%= tableName %> m
         where 1=1
         <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
@@ -58,7 +58,7 @@ let masterLogicField = null
         <if test="@cn.hutool.core.bean.BeanUtil@isNotEmpty(query.<%- util.uncapFirst(children.slaveName) %>,null)">
             and exists(select 1 from <%- slaveTableInfo.table.tableName %> s
             where m.<%- masterField.columnName %> = s.<%- childField.columnName %>
-            <%_ if (slaveTableInfo.table.logicEnable) { -%>
+            <%_ if (slaveTableInfo.table.logicEnable && slaveTableInfo.table.fields) { -%>
                 <%_ slaveTableInfo.table.fields.forEach(field => { -%>
                     <%_ if (field.logic) { -%>
                 and s.<%= field.columnName %> = '<%= field.logicDelval %>'
@@ -102,7 +102,7 @@ let masterLogicField = null
         <if test="@cn.hutool.core.bean.BeanUtil@isNotEmpty(query.<%- util.uncapFirst(children.slaveName) %>,null)">
             and exists(select 1 from <%- slaveTableInfo.table.tableName %> s
             where m.<%- masterField.columnName %> = s.<%- childField.columnName %>
-            <%_ if (slaveTableInfo.table.logicEnable) { -%>
+            <%_ if (slaveTableInfo.table.logicEnable && slaveTableInfo.table.fields) { -%>
                 <%_ slaveTableInfo.table.fields.forEach(field => { -%>
                     <%_ if (field.logic) { -%>
                 and s.<%= field.columnName %> = '<%= field.logicDelval %>'
@@ -146,7 +146,7 @@ let masterLogicField = null
         <if test="@cn.hutool.core.bean.BeanUtil@isNotEmpty(query.<%- util.uncapFirst(children.slaveName) %>,null)">
             and exists(select 1 from <%- slaveTableInfo.table.tableName %> s
             where m.<%- masterField.columnName %> = s.<%- childField.columnName %>
-            <%_ if (slaveTableInfo.table.logicEnable) { -%>
+            <%_ if (slaveTableInfo.table.logicEnable && slaveTableInfo.table.fields) { -%>
                 <%_ slaveTableInfo.table.fields.forEach(field => { -%>
                     <%_ if (field.logic) { -%>
                 and s.<%= field.columnName %> = '<%= field.logicDelval %>'
@@ -190,7 +190,7 @@ let masterLogicField = null
         <if test="@cn.hutool.core.bean.BeanUtil@isNotEmpty(query.<%- util.uncapFirst(children.slaveName) %>,null)">
             and exists(select 1 from <%- slaveTableInfo.table.tableName %> s
             where m.<%- masterField.columnName %> = s.<%- childField.columnName %>
-            <%_ if (slaveTableInfo.table.logicEnable) { -%>
+            <%_ if (slaveTableInfo.table.logicEnable && slaveTableInfo.table.fields) { -%>
                 <%_ slaveTableInfo.table.fields.forEach(field => { -%>
                     <%_ if (field.logic) { -%>
                 and s.<%= field.columnName %> = '<%= field.logicDelval %>'
@@ -234,7 +234,7 @@ let masterLogicField = null
         <if test="@cn.hutool.core.bean.BeanUtil@isNotEmpty(query.<%- util.uncapFirst(children.slaveName) %>,null)">
             and exists(select 1 from <%- slaveTableInfo.table.tableName %> s
             where m.<%- masterField.columnName %> = s.<%- childField.columnName %>
-            <%_ if (slaveTableInfo.table.logicEnable) { -%>
+            <%_ if (slaveTableInfo.table.logicEnable && slaveTableInfo.table.fields) { -%>
                 <%_ slaveTableInfo.table.fields.forEach(field => { -%>
                     <%_ if (field.logic) { -%>
                 and s.<%= field.columnName %> = '<%= field.logicDelval %>'
