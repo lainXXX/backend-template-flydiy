@@ -129,7 +129,7 @@ export async function preHandle(): Promise<void> {
                 }
             });
             apiDefinition.outParams = outParams;
-            // console.log(`---${logic.code}--${logic.name}---inputParams: ${inputParams.length}--outParams: ${outParams.length}`);
+            console.log(`---${logic.code}--${logic.name}---inputParams: ${inputParams.length}--outParams: ${outParams.length}`);
 
             // 逻辑图形化中的节点数据：actionNodes、sqlNodes
             if (logic.metadata) {

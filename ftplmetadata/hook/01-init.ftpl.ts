@@ -241,7 +241,7 @@ export async function preHandle(): Promise<void> {
                 if (subParamName) {
                     return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicVO';
                 }
-                return logicClassName + logicCode + 'LogicVO';
+                return logicClassName + logicCode + 'LogicQuery';
         }
     });
 
@@ -285,14 +285,15 @@ export async function preHandle(): Promise<void> {
     fs.addFn('getUnPackageOutputParams', function (apiDefinition: ApiDefinition_6_0) {
         // 自定义逻辑需要判断是否启用Wrapper，如果未启用，无需去除包装类
         if (apiDefinition.base.subType === 'CUSTOM' && !apiDefinition.base.isWrapper) {
-            return apiDefinition.outParams.filter(m => m.propertyType === 'Object');
+            const objectParam = apiDefinition.outParams.find(m => m.propertyType === 'Object');
+            return objectParam.children;
         }
 
         if (apiDefinition && apiDefinition.base.apiType === 'SEARCH') {
             //处理出参
             const children1 = apiDefinition.outParams[0].children;
-            const inputParams = children1.filter(m => m.propertyName === 'rows' && m.propertyType === 'Object');
-            return inputParams[0].children;
+            const inputParam = children1.find(m => m.propertyName === 'rows' && m.propertyType === 'Object');
+            return inputParam.children;
         } else if (apiDefinition) {
             //处理出参
             const outParam = apiDefinition.outParams[0];
@@ -307,13 +308,14 @@ export async function preHandle(): Promise<void> {
     fs.addFn('getUnPackageInputParams', function (apiDefinition: ApiDefinition_6_0) {
         // 自定义逻辑需要判断是否启用Wrapper，如果未启用，无需去除包装类
         if (apiDefinition.base.subType === 'CUSTOM' && !apiDefinition.base.isWrapper) {
-            return apiDefinition.inputParams.filter(m => m.propertyType === 'Object');;
+            const objectParam = apiDefinition.inputParams.find(m => m.propertyType === 'Object');
+            return objectParam.children;
         }
 
         if (apiDefinition && apiDefinition.base.apiType === 'SEARCH') {
             //处理入参
-            const inputParams = apiDefinition.inputParams.filter(m => m.propertyType === 'Object');
-            return inputParams[0].children
+            const inputParam = apiDefinition.inputParams.find(m => m.propertyType === 'Object');
+            return inputParam.children
         } else if (apiDefinition) {
             //处理入参
             return apiDefinition.inputParams[0].children;
