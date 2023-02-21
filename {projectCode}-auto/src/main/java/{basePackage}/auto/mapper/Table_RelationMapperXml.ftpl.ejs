@@ -6,12 +6,16 @@ const classNameLower = util.uncapFirst(className)
 const masterClassName = tableRelation.base.masterClassName
 const masterTableInfo = fn.getTable(masterClassName)
 const tableName = masterTableInfo.table.tableName
+let masterLogicField = null
 -%>
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="<%= basePackage %>.auto.dao.<%= className %>Mapper">
     <sql id="Base_Column_List">
     <%_ masterTableInfo.fields.forEach((field, index)  => { -%>
+        <%_ if (field.logic) { -%>
+           <%_ masterLogicField = field -%> 
+        <%_ } -%>
         <%_ if (index == masterTableInfo.fields.length - 1) { -%>
         <%_ if (field.columnName == 'desc') { -%>
             `<%- field.columnName %>`
@@ -37,8 +41,8 @@ const tableName = masterTableInfo.table.tableName
         select count(1) 
         from <%= tableName %> m
         where 1=1
-        <%_ if (masterTableInfo.table.logicEnable) { -%>
-        AND m.<%= masterTableInfo.table.logicField.columnName %> = '<%= masterTableInfo.table.logicField.logicValue %>'
+        <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
+            AND m.<%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
         <%_ } -%>
         <%_ masterTableInfo.fields.forEach(field => { -%>
 
@@ -55,7 +59,13 @@ const tableName = masterTableInfo.table.tableName
             and exists(select 1 from <%- slaveTableInfo.table.tableName %> s
             where m.<%- masterField.columnName %> = s.<%- childField.columnName %>
             <%_ if (slaveTableInfo.table.logicEnable) { -%>
-            and s.<%= slaveTableInfole.table.logicField.columnName %> = '<%= slaveTableInfo.table.logicField.logicValue %>'
+                <%_ if (slaveTableInfo.table.fields != null && slaveTableInfo.table.fields.length > 0) { -%>
+                    <%_ slaveTableInfo.table.fields.forEach(field => { -%>
+                        <%_ if (field.logic) { -%>
+                and s.<%= field.columnName %> = '<%= field.logicDelval %>'
+                        <%_ } -%>
+                    <%_ }) -%>
+                <%_ } -%>
             <%_ } -%>
             <%_ slaveTableInfo.fields.forEach(field => { -%>
 
@@ -77,8 +87,8 @@ const tableName = masterTableInfo.table.tableName
         select <include refid="Base_Column_List" />
         from <%= tableName %> m
         where 1=1
-        <%_ if (masterTableInfo.table.logicEnable) { -%>
-        AND m.<%= masterTableInfo.table.logicField.columnName %> = '<%= masterTableInfo.table.logicField.logicValue %>'
+        <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
+            AND m.<%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
         <%_ } -%>
         <%_ masterTableInfo.fields.forEach(field => { -%>
 
@@ -95,7 +105,13 @@ const tableName = masterTableInfo.table.tableName
             and exists(select 1 from <%- slaveTableInfo.table.tableName %> s
             where m.<%- masterField.columnName %> = s.<%- childField.columnName %>
             <%_ if (slaveTableInfo.table.logicEnable) { -%>
-            and s.<%= slaveTableInfo.table.logicField.columnName %> = '<%= slaveTableInfo.table.logicField.logicValue %>'
+                <%_ if (slaveTableInfo.table.fields != null && slaveTableInfo.table.fields.length > 0) { -%>
+                    <%_ slaveTableInfo.table.fields.forEach(field => { -%>
+                        <%_ if (field.logic) { -%>
+                and s.<%= field.columnName %> = '<%= field.logicDelval %>'
+                        <%_ } -%>
+                    <%_ }) -%>
+                <%_ } -%>
             <%_ } -%>
             <%_ slaveTableInfo.fields.forEach(field => { -%>
 
@@ -117,8 +133,8 @@ const tableName = masterTableInfo.table.tableName
         select <include refid="Base_Column_List" />
         from <%= tableName %> m
         where 1=1
-        <%_ if (masterTableInfo.table.logicEnable) { -%>
-            AND m.<%= masterTableInfo.table.logicField.columnName %> = '<%= masterTableInfo.table.logicField.logicValue %>'
+        <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
+            AND m.<%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
         <%_ } -%>
         <%_ masterTableInfo.fields.forEach(field => { -%>
 
@@ -135,7 +151,13 @@ const tableName = masterTableInfo.table.tableName
             and exists(select 1 from <%- slaveTableInfo.table.tableName %> s
             where m.<%- masterField.columnName %> = s.<%- childField.columnName %>
             <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                and s.<%= slaveTableInfo.table.logicField.columnName %> = '<%= slaveTableInfo.table.logicField.logicValue %>'
+                <%_ if (slaveTableInfo.table.fields != null && slaveTableInfo.table.fields.length > 0) { -%>
+                    <%_ slaveTableInfo.table.fields.forEach(field => { -%>
+                        <%_ if (field.logic) { -%>
+                and s.<%= field.columnName %> = '<%= field.logicDelval %>'
+                        <%_ } -%>
+                    <%_ }) -%>
+                <%_ } -%>
             <%_ } -%>
             <%_ slaveTableInfo.fields.forEach(field => { -%>
 
@@ -157,8 +179,8 @@ const tableName = masterTableInfo.table.tableName
         select <include refid="Base_Column_List" />
         from <%= tableName %> m
         where 1=1
-        <%_ if (masterTableInfo.table.logicEnable) { -%>
-            AND m.<%= masterTableInfo.table.logicField.columnName %> = '<%= masterTableInfo.table.logicField.logicValue %>'
+        <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
+            AND m.<%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
         <%_ } -%>
         <%_ masterTableInfo.fields.forEach(field => { -%>
 
@@ -175,7 +197,13 @@ const tableName = masterTableInfo.table.tableName
             and exists(select 1 from <%- slaveTableInfo.table.tableName %> s
             where m.<%- masterField.columnName %> = s.<%- childField.columnName %>
             <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                and s.<%= slaveTableInfo.table.logicField.columnName %> = '<%= slaveTableInfo.table.logicField.logicValue %>'
+                <%_ if (slaveTableInfo.table.fields != null && slaveTableInfo.table.fields.length > 0) { -%>
+                    <%_ slaveTableInfo.table.fields.forEach(field => { -%>
+                        <%_ if (field.logic) { -%>
+                and s.<%= field.columnName %> = '<%= field.logicDelval %>'
+                        <%_ } -%>
+                    <%_ }) -%>
+                <%_ } -%>
             <%_ } -%>
             <%_ slaveTableInfo.fields.forEach(field => { -%>
 
@@ -197,8 +225,8 @@ const tableName = masterTableInfo.table.tableName
         select <include refid="Base_Column_List" />
         from <%= tableName %> m
         where 1=1
-        <%_ if (masterTableInfo.table.logicEnable) { -%>
-            AND m.<%= masterTableInfo.table.logicField.columnName %> = '<%= masterTableInfo.table.logicField.logicValue %>'
+        <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
+            AND m.<%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
         <%_ } -%>
         <%_ masterTableInfo.fields.forEach(field => { -%>
 
@@ -215,7 +243,13 @@ const tableName = masterTableInfo.table.tableName
             and exists(select 1 from <%- slaveTableInfo.table.tableName %> s
             where m.<%- masterField.columnName %> = s.<%- childField.columnName %>
             <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                and s.<%= slaveTableInfo.table.logicField.columnName %> = '<%= slaveTableInfo.table.logicField.logicValue %>'
+                <%_ if (slaveTableInfo.table.fields != null && slaveTableInfo.table.fields.length > 0) { -%>
+                    <%_ slaveTableInfo.table.fields.forEach(field => { -%>
+                        <%_ if (field.logic) { -%>
+                and s.<%= field.columnName %> = '<%= field.logicDelval %>'
+                        <%_ } -%>
+                    <%_ }) -%>
+                <%_ } -%>
             <%_ } -%>
             <%_ slaveTableInfo.fields.forEach(field => { -%>
 
@@ -248,8 +282,8 @@ const tableName = masterTableInfo.table.tableName
         select <include refid="Base_Column_List" />
         from <%= masterTableInfo.table.tableName %>
         where <%- field.columnName %> = #{<%- field.propertyName %>}
-        <%_ if (masterTableInfo.table.logicEnable) { -%>
-        and <%= masterTableInfo.table.logicField.columnName %> = '<%= masterTableInfo.table.logicField.logicValue %>'
+        <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
+            AND m.<%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
         <%_ } -%>
     </select>
      <%_ }) -%>
@@ -261,8 +295,8 @@ const tableName = masterTableInfo.table.tableName
         select <include refid="Base_Column_List" />
         from <%= masterTableInfo.table.tableName %>
         where <%_ complexIndex.columns.forEach((col, idx) => { -%> <%_ if (idx > 0) { -%> AND <%_ } -%> <%_ field = fn.getField(masterTableInfo.table.className, col) -%> <%= field.columnName %> = #{<%= field.propertyName %>}<%_ })  %>
-        <%_ if (masterTableInfo.table.logicEnable) { -%>
-            and <%= masterTableInfo.table.logicField.columnName %> = '<%= masterTableInfo.table.logicField.logicValue %>'
+        <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
+            AND m.<%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
         <%_ } -%>
     </select>
     <%_ }) -%>
