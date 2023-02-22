@@ -22,17 +22,17 @@ public class MasterRefUtil {
     /**
      * 一对一
      */
-    public static <F,T,M> Map<F, T> getObjectRefMap(List<M> masterRecords, SFunction<? super M,F> masterField, BaseMapper<T> refMapper, SFunction<T,F> refField, Boolean logicEnabled) {
+    public static <F, T, M> Map<F, T> getObjectRefMap(List<M> masterRecords, SFunction<? super M, F> masterField, BaseMapper<T> refMapper, SFunction<T, F> refField, Boolean logicEnabled) {
         List<F> refIds = masterRecords.stream().<F>map(masterField).distinct().collect(Collectors.toList());
         List<T> list;
-        if(logicEnabled) {
+        if (logicEnabled) {
             list = refMapper.logicSelectList(Wrappers.<T>lambdaQuery().in(refField, refIds));
         } else {
             list = refMapper.selectList(Wrappers.<T>lambdaQuery().in(refField, refIds));
         }
         Map<F, T> map = new HashMap<>();
-        if(CollUtil.isNotEmpty(list)) {
-            map = list.stream().collect(Collectors.toMap(refField,t -> t));
+        if (CollUtil.isNotEmpty(list)) {
+            map = list.stream().collect(Collectors.toMap(refField, t -> t));
         }
         return map;
     }
@@ -40,15 +40,15 @@ public class MasterRefUtil {
     /**
      * 一对多
      */
-    public static <F,T> Map<F, List<T>> getListRefMap(List<F> masterIds, BaseMapper<T> refMapper, SFunction<T,F> refField, Boolean logicEnabled) {
+    public static <F, T> Map<F, List<T>> getListRefMap(List<F> masterIds, BaseMapper<T> refMapper, SFunction<T, F> refField, Boolean logicEnabled) {
         Map<F, List<T>> map = new HashMap<>();
         List<T> list;
-        if(logicEnabled){
+        if (logicEnabled) {
             list = refMapper.logicSelectList(Wrappers.<T>lambdaQuery().in(refField, masterIds));
         } else {
             list = refMapper.selectList(Wrappers.<T>lambdaQuery().in(refField, masterIds));
         }
-        if(CollUtil.isNotEmpty(list)) {
+        if (CollUtil.isNotEmpty(list)) {
             map = list.stream().collect(Collectors.groupingBy(refField));
         }
         return map;

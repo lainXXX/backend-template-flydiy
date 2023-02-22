@@ -14,7 +14,7 @@ let masterLogicField = null
     <sql id="Base_Column_List">
     <%_ masterTableInfo.fields.forEach((field, index)  => { -%>
         <%_ if (field.logic) { -%>
-           <%_ masterLogicField = field -%> 
+            <%_ masterLogicField = field -%>
         <%_ } -%>
         <%_ if (index == masterTableInfo.fields.length - 1) { -%>
         <%_ if (field.columnName == 'desc') { -%>
@@ -38,11 +38,11 @@ let masterLogicField = null
     <%_ } else { -%>
     <select id="<%= classNameLower %>ListCount" resultType="java.lang.Long">
     <%_ } -%>
-        select count(1) 
+        select count(1)
         from <%= tableName %> m
         where 1=1
         <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
-            AND m.<%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
+        AND m.<%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
         <%_ } -%>
         <%_ masterTableInfo.fields.forEach(field => { -%>
 
@@ -88,7 +88,7 @@ let masterLogicField = null
         from <%= tableName %> m
         where 1=1
         <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
-            AND m.<%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
+        AND m.<%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
         <%_ } -%>
         <%_ masterTableInfo.fields.forEach(field => { -%>
 
@@ -283,7 +283,7 @@ let masterLogicField = null
         from <%= masterTableInfo.table.tableName %>
         where <%- field.columnName %> = #{<%- field.propertyName %>}
         <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
-            AND m.<%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
+        and <%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
         <%_ } -%>
     </select>
      <%_ }) -%>
@@ -296,7 +296,7 @@ let masterLogicField = null
         from <%= masterTableInfo.table.tableName %>
         where <%_ complexIndex.columns.forEach((col, idx) => { -%> <%_ if (idx > 0) { -%> AND <%_ } -%> <%_ field = fn.getField(masterTableInfo.table.className, col) -%> <%= field.columnName %> = #{<%= field.propertyName %>}<%_ })  %>
         <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
-            AND m.<%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
+            and <%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
         <%_ } -%>
     </select>
     <%_ }) -%>

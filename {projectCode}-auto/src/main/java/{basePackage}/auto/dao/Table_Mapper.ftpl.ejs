@@ -10,15 +10,11 @@ import cn.flydiy.cloud.data.mybatis.mapper.BaseMapper;
     <%_ let pojoClassName =  util.capFirst(base.methodName) -%>
     <%_ pojoClassName = className + pojoClassName -%>
     <%_ const apiType = base.apiType -%>
-    <%_ if(apiType == 'EXPORT'
-    || apiType == 'SEARCH'
-    || apiType == 'COUNT_SEARCH'
-    || apiType == 'FINDONE_BY_PARAM'
-    || apiType == 'DELETE_BY_PARAM'
-    || apiType == 'FINDALL'){ -%>
-import <%= basePackage %>.auto.pojo.query.<%= pojoClassName %>Query;
+    <%_ if(apiType == 'EXPORT'){ -%>
+import <%= basePackage %>.auto.pojo.query.basics.<%= pojoClassName %>Query;
     <%_ } -%>
  <%_ }) -%>
+import <%= basePackage %>.auto.pojo.query.basics.<%= className %>Query;
 import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.apache.ibatis.annotations.Mapper;
@@ -56,9 +52,9 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
      */
     <%_ if (table.table.logicEnable) { -%>
     <%_ let capFirstMethodName = util.capFirst(methodName) -%>
-    IPage<<%= className %>PO> logic<%= capFirstMethodName %>(@Param("query")<%= pojoClassName %>Query query, IPage<<%= className %>PO> page);
+    IPage<<%= className %>PO> logic<%= capFirstMethodName %>(@Param("query")<%= className %>Query query, IPage<<%= className %>PO> page);
     <%_ } else { -%>
-    IPage<<%= className %>PO> <%= methodName %>(@Param("query")<%= pojoClassName %>Query query, IPage<<%= className %>PO> page);
+    IPage<<%= className %>PO> <%= methodName %>(@Param("query")<%= className %>Query query, IPage<<%= className %>PO> page);
     <%_ } -%>
     <%_ } else if (apiType == 'COUNT_SEARCH') { -%>
 <%_ -%>
@@ -71,14 +67,28 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
      */
     <%_ if (table.table.logicEnable) { -%>
     <%_ let capFirstMethodName = util.capFirst(methodName) -%>
-    Long logic<%= capFirstMethodName %>(@Param("query")<%= pojoClassName %>Query query);
+    Long logic<%= capFirstMethodName %>(@Param("query")<%= className %>Query query);
     <%_ } else { -%>
-    Long <%= methodName %>(@Param("query")<%= pojoClassName %>Query query);
+    Long <%= methodName %>(@Param("query")<%= className %>Query query);
     <%_ } -%>
     <%_ } else if (apiType == 'FINDONE_BY_PARAM'
     || apiType == 'FINDALL'
-    || apiType == 'EXPORT'
     || apiType == 'DELETE_BY_PARAM') { -%>
+<%_ -%>
+
+    /**
+     * <%= methodDisplayName %>
+     *
+     * @param query
+     * @return 数据实体集合
+     */
+    <%_ if (table.table.logicEnable) { -%>
+    <%_ let capFirstMethodName = util.capFirst(methodName) -%>
+    List<<%= className %>PO> logic<%= capFirstMethodName %>(@Param("query")<%= className %>Query query);
+    <%_ } else { -%>
+    List<<%= className %>PO> <%= methodName %>(@Param("query")<%= className %>Query query);
+    <%_ } -%>
+    <%_ } else if (apiType == 'EXPORT') { -%>
 <%_ -%>
 
     /**
@@ -119,14 +129,14 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
     <%_ if (table.indexJson) { -%>
     <%_ table.indexJson.forEach((complexIndex, cidx) => { -%>
     /**
-    * 根据<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(table.className, col) -%><%= field.propertyName %><%_ })  -%>查询数据
-    *
-    <%_ complexIndex.columns.forEach((col, idx) => { -%>
-    <%_ field = fn.getField(table.className, col) -%>
-    * @param <%= field.propertyName %>
+     * 根据<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(table.className, col) -%><%= field.propertyName %><%_ })  -%>查询数据
+     *
+     <%_ complexIndex.columns.forEach((col, idx) => { -%>
+     <%_ field = fn.getField(table.className, col) -%>
+     * @param <%= field.propertyName %>
     <%_ })  -%>
-    * @return 数据实体集合
-    */
+     * @return 数据实体集合
+     */
     <%= className %>PO getComplexUnique<%= className %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(table.className, col) -%><%= field.propertyType %> <%= field.propertyName %><%_ })  -%>);
     <%_ }) -%>
     <%_ } -%>

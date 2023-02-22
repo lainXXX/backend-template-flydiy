@@ -2,7 +2,7 @@
 <%_ const basePackage = projectInfo.basePackage -%>
 <%_ const databaseType = projectInfo.databaseType -%>
 <%_ const selectParamsPath = '/{projectCode}-auto/src/main/java/{basePackage}/auto/mapper/selectParam.ftpl.ejs' -%>
-<%_ let logicField = null -%>
+<%_ let logicField = null _%>
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="<%= basePackage %>.auto.dao.<%= className %>Mapper">
@@ -50,7 +50,7 @@
         from <%= tableName %> m
         where 1=1
         <%_ if (table.table.logicEnable && logicField != null) { -%>
-            AND m.<%= logicField.columnName %> = '<%= logicField.logicDelval %>'
+        AND m.<%= logicField.columnName %> = '<%= logicField.logicDelval %>'
         <%_ } -%>
         <%_ if (apiDefinition.inputParams != null && apiDefinition.inputParams.length >0 ) { -%>
         <%- include(selectParamsPath, {className: className, apiDefinition: apiDefinition, databaseType: databaseType, fn: fn}); -%>
@@ -67,7 +67,7 @@
         from <%= tableName %> m
         where 1=1
         <%_ if (table.table.logicEnable && logicField != null) { -%>
-            AND m.<%= logicField.columnName %> = '<%= logicField.logicDelval %>'
+        AND m.<%= logicField.columnName %> = '<%= logicField.logicDelval %>'
         <%_ } -%>
         <%_ if (apiDefinition.inputParams != null && apiDefinition.inputParams.length >0 ) { -%>
         <%- include(selectParamsPath, {className: className, apiDefinition: apiDefinition, databaseType: databaseType, fn: fn}); -%>
@@ -113,7 +113,7 @@
         from <%= table.table.tableName %>
         where <%- field.columnName %> = #{<%- field.propertyName %>}
         <%_ if (table.table.logicEnable && logicField != null) { -%>
-            AND m.<%= logicField.columnName %> = '<%= logicField.logicDelval %>'
+        and <%= logicField.columnName %> = '<%= logicField.logicDelval %>'
         <%_ } -%>
     </select>
      <%_ }) -%>
@@ -126,7 +126,7 @@
         from <%= table.table.tableName %>
         where <%_ complexIndex.columns.forEach((col, idx) => { -%> <%_ if (idx > 0) { -%> AND <%_ } -%> <%_ field = fn.getField(table.table.className, col) -%> <%= field.columnName %> = #{<%= field.propertyName %>}<%_ })  %>
         <%_ if (table.table.logicEnable && logicField != null) { -%>
-            AND m.<%= logicField.columnName %> = '<%= logicField.logicDelval %>'
+            and <%= logicField.columnName %> = '<%= logicField.logicDelval %>'
         <%_ } -%>
     </select>
     <%_ }) -%>

@@ -1,0 +1,350 @@
+<%# 定义页面模版变量 -%>
+<%_
+const basePackage = projectInfo.basePackage
+const classNameLower = util.uncapFirst(className)
+const masterClassName = util.uncapFirst(tableRelation.base.masterClassName) + '-master'
+-%>
+package <%= basePackage %>.auto.web.master;
+
+import cn.flydiy.cloud.base.constant.Constant;
+import cn.flydiy.cloud.base.request.PageQuery;
+import cn.flydiy.cloud.base.response.data.PageData;
+import cn.flydiy.cloud.base.response.ResponseInfo;
+import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
+import cn.flydiy.cloud.security.annotation.Inner;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.Extension;
+import io.swagger.annotations.ExtensionProperty;
+import org.springframework.web.bind.annotation.*;
+import <%= basePackage %>.auto.service.master.<%= className %>Service;
+import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveForm;
+import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateForm;
+import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveBatchForm;
+import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateBatchForm;
+import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveOrUpdateForm;
+import <%= basePackage %>.auto.pojo.query.master.<%= className %>DeleteByParamQuery;
+import <%= basePackage %>.auto.pojo.query.master.<%= className %>PageListQuery;
+import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListOneQuery;
+import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListQuery;
+import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListCountQuery;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>FindByIdsVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>FindByIdVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListOneVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>PageListVO;
+
+import javax.annotation.Resource;
+import java.util.*;
+
+/**
+ * Controller控制器
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+@Api(tags = "<%= tableRelation.base.classDisplayName %>")
+@RestController
+public class <%= className %>Controller {
+
+    @Resource
+    private <%= className %>Service <%= classNameLower %>Service;
+
+    @ApiOperation(value="单条新增", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "CREATE")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>"})
+    public ResponseInfo<<%- idType %>> save(@RequestBody <%= className %>SaveForm form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 验证表单是否完整
+        ParameterSupport.validateForm(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.save(form));
+
+    }
+
+    @ApiOperation(value="单条更新", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "UPDATE")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PutMapping({"/api/v1/table-relation/<%- masterClassName %>", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>"})
+    public ResponseInfo<Boolean> update(@RequestBody <%= className %>UpdateForm form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 验证表单是否完整
+        ParameterSupport.validateForm(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.update(form));
+
+    }
+
+    @ApiOperation(value="单条新增或更新", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "SAVE_OR_UPDATE")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/save-or-update", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/save-or-update"})
+    public ResponseInfo<<%- idType %>> saveOrUpdate(@RequestBody <%= className %>SaveOrUpdateForm form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 验证表单是否完整
+        ParameterSupport.validateForm(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.saveOrUpdate(form));
+
+    }
+
+    @ApiOperation(value="批量新增", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "BATCH_CREATE")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/save-batch", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/save-batch"})
+    public ResponseInfo<List<<%- idType %>>> saveBatch(@RequestBody List<<%= className %>SaveBatchForm> forms){
+
+        // 验证入参
+        ParameterSupport.validateParameter(forms);
+
+        // 验证表单是否完整
+        forms.forEach(form -> ParameterSupport.validateForm(form));
+
+        // 格式化入参
+        ParameterSupport.formatParameter(forms);
+
+        // 调用Service
+        return ResponseInfo.<List<<%- idType %>>>success().data(<%= classNameLower %>Service.saveBatch(forms));
+
+    }
+
+    @ApiOperation(value="批量更新", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "BATCH_UPDATE")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PutMapping({"/api/v1/table-relation/<%- masterClassName %>/update-batch", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/update-batch"})
+    public ResponseInfo<Boolean> updateBatch(@RequestBody List<<%= className %>UpdateBatchForm> forms){
+
+        // 验证入参
+        ParameterSupport.validateParameter(forms);
+
+        // 验证表单是否完整
+        forms.forEach(form -> ParameterSupport.validateForm(form));
+
+        // 格式化入参
+        ParameterSupport.formatParameter(forms);
+
+        // 调用Service
+        return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.updateBatch(forms));
+
+    }
+
+    @ApiOperation(value="根据ID删除", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "DELETE")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @DeleteMapping({"/api/v1/table-relation/<%- masterClassName %>/{id}", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/{id}"})
+    public ResponseInfo<Boolean> deleteById(@PathVariable("id") <%- idType %> id) {
+
+        // 调用Service
+        return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.deleteById(id));
+
+    }
+
+    @ApiOperation(value="根据IDS删除", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "BATCH_DELETE")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/delete-by-ids", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/delete-by-ids"})
+    public ResponseInfo<Boolean> deleteByIds(@RequestBody List<<%- idType %>> ids) {
+
+        // 调用Service
+        return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.deleteByIds(ids));
+
+    }
+
+    @ApiOperation(value="根据ID查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "FINDONE")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @GetMapping({"/api/v1/table-relation/<%- masterClassName %>/{id}", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/{id}"})
+    public ResponseInfo<<%= className %>FindByIdVO> findById(@PathVariable("id") <%- idType %> id) {
+
+        // 调用Service
+        <%= className %>FindByIdVO result = <%= classNameLower %>Service.findById(id);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(result);
+
+        return ResponseInfo.<<%= className %>FindByIdVO>success().data(result);
+
+    }
+
+    @ApiOperation(value="根据IDS查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "BATCH_FINDONE")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/find-by-ids", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/find-by-ids"})
+    public ResponseInfo<List<<%= className %>FindByIdsVO>> findByIds(@RequestBody List<<%- idType %>> ids) {
+
+        // 调用Service
+        List<<%= className %>FindByIdsVO> results = <%= classNameLower %>Service.findByIds(ids);
+
+        // 格式化出参
+        results.stream().forEach(data -> ParameterSupport.formatParameter(data));
+
+        return ResponseInfo.<List<<%= className %>FindByIdsVO>>success().data(results);
+
+    }
+
+    @ApiOperation(value="分页列表查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "SEARCH")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/page-list", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/page-list"})
+    public ResponseInfo<PageData<<%= className %>PageListVO>> pageList(PageQuery pageQuery, @RequestBody <%= className %>PageListQuery query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        PageData<<%= className %>PageListVO> pageResult = <%= classNameLower %>Service.pageList(query, pageQuery);
+
+        // 格式化出参
+        pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
+
+        return ResponseInfo.<PageData<<%= className %>PageListVO>>success().data(pageResult);
+
+    }
+
+    @ApiOperation(value="根据条件查询数量", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "COUNT_SEARCH")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list-count", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/list-count"})
+    public ResponseInfo<Long> listCount(@RequestBody <%= className %>ListCountQuery query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        return ResponseInfo.<Long>success().data(<%= classNameLower %>Service.listCount(query));
+
+    }
+
+    @ApiOperation(value="根据条件删除", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "DELETE_BY_PARAM")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/delete-by-param", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/delete-by-param"})
+    public ResponseInfo<Long> deleteByParam(@RequestBody <%= className %>DeleteByParamQuery query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        return ResponseInfo.<Long>success().data(<%= classNameLower %>Service.deleteByParam(query));
+
+    }
+
+    @ApiOperation(value="单条记录查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "FINDONE_BY_PARAM")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list-one", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/list-one"})
+    public ResponseInfo<<%= className %>ListOneVO> listOne(@RequestBody <%= className %>ListOneQuery query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        <%= className %>ListOneVO result = <%= classNameLower %>Service.listOne(query);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(result);
+
+        return ResponseInfo.<<%= className %>ListOneVO>success().data(result);
+
+    }
+
+    @ApiOperation(value="不分页列表查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "FINDALL")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/list"})
+    public ResponseInfo<List<<%= className %>ListVO>> list(@RequestBody <%= className %>ListQuery query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        List<<%= className %>ListVO> results = <%= classNameLower %>Service.list(query);
+
+        // 格式化出参
+        results.stream().forEach(data -> ParameterSupport.formatParameter(data));
+
+        return ResponseInfo.<List<<%= className %>ListVO>>success().data(results);
+
+    }
+
+}

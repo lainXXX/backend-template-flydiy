@@ -1,0 +1,242 @@
+<%_
+// 定义页面模版全局变量
+const basePackage = projectInfo.basePackage;
+const className = apiClassName;
+const outParams = fn.getUnPackageOutputParams(apiDefinition);
+const base = apiDefinition.base
+const DATA_DOMAIN_OBJECT = 'Object';
+const SUFFIX_CLASS_NAME = 'LogicVO';
+-%>
+package <%- basePackage %>.auto.pojo.vo.logic;
+
+import cn.afterturn.easypoi.excel.annotation.Excel;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.hibernate.validator.constraints.Length;
+import org.hibernate.validator.constraints.Range;
+import cn.flydiy.cloud.base.data.pojo.vo.VO;
+import cn.flydiy.cloud.plugin.validator.constant.PatternConstant;
+import cn.flydiy.cloud.plugin.validator.annotation.BlankOrPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.IntegerEnumPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
+import cn.flydiy.cloud.plugin.validator.annotation.StringEnumPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy.DesenTypeEnum;
+import javax.validation.constraints.*;
+import java.io.Serializable;
+import java.util.*;
+import java.math.BigDecimal;
+
+/**
+ * VO对象
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+@ApiModel
+public class <%- util.capFirst(className) %> extends VO implements Serializable {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+<%_
+// 添加Export导出字段列表的默认属性的Get、Set方法
+if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
+    tables.forEach(entityMetadata => {
+        if (entityMetadata.table.className === entityName){
+            entityMetadata.fields.forEach(field => {
+-%>
+    @ApiModelProperty("<%- field.columnDisplayName %>")
+                <%_ if (field.propertyType === 'Date') { -%>
+    @Excel(name = "<%- field.propertyName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
+                <%_ } else { -%>
+    @Excel(name = "<%- field.propertyName %>")
+                <%_ } -%>
+    private <%- field.propertyType %> <%- field.propertyName %>;
+
+        <%_ })
+        }
+    }); -%>
+    <%_
+    if (moduleType === 'SQL' || moduleType === 'DTO') {
+        outParams.forEach(outParam => {
+            if (outParam.propertyType === 'Object') {
+                return true
+            } -%>
+    @ApiModelProperty("<%- outParam.propertyDisplayName %>")
+            <%_ if (outParam.propertyType === 'Date') { -%>
+    @Excel(name = "<%- outParam.propertyName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
+            <%_ } else { -%>
+    @Excel(name = "<%- outParam.propertyName %>")
+            <%_ } -%>
+    private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
+
+        <%_ })
+    }
+} else {
+    // 添加Form对象的返回值规则、验证规则、非空规则，添加子对象属性
+    outParams.forEach(outParam => {
+        // 添加Form对象的返回值规则
+        if (outParam.returnRule !== null && outParam.returnRule !== '') { -%>
+    <%_ outParam.returnRule -%>
+    <%_ } -%>
+    @ApiModelProperty("<%- outParam.propertyDisplayName -%>")
+    <%_
+        // 添加入参的子对象及其非空规则
+        if (outParam.propertyType === 'Object') {
+            if (outParam.array) {
+                let listType = `List<${outParam.realTypeName + SUFFIX_CLASS_NAME}>`;
+    -%>
+    private <%- listType %> <%- outParam.propertyName %> = new ArrayList<>();
+
+        <%_ } else { -%>
+    private <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- outParam.propertyName %>;
+
+        <%_ } -%>
+    <%_ } else { -%>
+    private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
+
+    <%_ }
+    });
+} -%>
+    /** setter/getter */
+<%_
+// 添加Export导出字段列表的默认属性的Get、Set方法
+if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
+    tables.forEach(entityMetadata => {
+        if (entityMetadata.table.className === entityName){
+            entityMetadata.fields.forEach(field => {
+-%>
+    public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
+        return this.<%- field.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
+        this.<%- field.propertyName %> = <%- field.propertyName %>;
+    }
+    <%_ })
+        }
+    });
+    if (moduleType === 'SQL' || moduleType === 'DTO') {
+        outParams.forEach(outParam => {
+            if (outParam.propertyType === 'Object' ) { return true }
+    -%>
+    public <%- outParam.propertyType %> get<%- util.capFirst(outParam.propertyName) %>() {
+        return this.<%- outParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(outParam.propertyName) %>(<%- outParam.propertyType %> <%- outParam.propertyName %>) {
+        this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
+    }
+    <%_ })
+    }
+} else {
+    // 添加VO对象属性的Get、Set方法
+    outParams.forEach(outParam => {
+        if (outParam.propertyType=== 'Object') {
+            if (outParam.array) {
+                let listType = `List<${outParam.realTypeName + SUFFIX_CLASS_NAME}>`;
+    -%>
+    public <%- listType %> get<%- util.capFirst(outParam.propertyName) %>() {
+        return this.<%- outParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(outParam.propertyName) %>(<%- listType %> <%- outParam.propertyName %>) {
+        this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
+    }
+            <%_ } else { -%>
+    public <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> get<%- util.capFirst(outParam.propertyName) %>() {
+        return this.<%- outParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(outParam.propertyName) %>(<%- outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- outParam.propertyName %>) {
+        this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
+    }
+            <%_ }
+        } else { -%>
+    public <%- outParam.propertyType %> get<%- util.toCamelCase(outParam.propertyName, true) %>() {
+        return this.<%- util.toCamelCase(outParam.propertyName, false) %>;
+    }
+
+    public void set<%- util.toCamelCase(outParam.propertyName, true) %>(<%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>) {
+        this.<%- util.toCamelCase(outParam.propertyName, false) %> = <%- util.toCamelCase(outParam.propertyName, false) %>;
+    }
+
+        <%_ }
+    })
+} -%>
+    /** toString() */
+    @Override
+    public String toString() {
+        return "<%- util.capFirst(className) %> ["
+    <%_
+    // 重写VO对象的ToString()方法
+    if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
+        tables.forEach(entityMetadata => {
+            if (entityMetadata.table.className === entityName){
+                entityMetadata.fields.forEach(field => {
+    -%>
+        + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
+                <%_ })
+            }
+        });
+        if (moduleType === 'SQL' || moduleType === 'DTO') {
+            outParams.forEach(outParam => {
+                if (outParam.propertyType === 'Object') {
+                    return true
+                } -%>
+        + ", <%- outParam.propertyName %> = " + this.<%- outParam.propertyName %>
+           <%_ });
+        }
+    } else {
+        outParams.forEach(outParam =>{ -%>
+        + ", <%- util.toCamelCase(outParam.propertyName, false) %> = " + this.<%- util.toCamelCase(outParam.propertyName, false) %>
+    <%_ })
+    } -%>
+        + "]";
+    }
+
+<%_
+// 添加VO对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
+outParams.forEach(outParam => {
+    if (base.apiType === 'EXPORT') {
+        return true
+    }
+    if(outParam.propertyType=== 'Object') {
+-%>
+    public static class <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> extends VO {
+
+    <%_
+        const childrens = outParam.children;
+        childrens.forEach(children => {
+            if (children.returnRule != null && children.returnRule !== '') { -%>
+        <%- children.returnRule %>
+        <%_ } -%>
+        @ApiModelProperty("<%- children.propertyDisplayName %>")
+        private <%- children.propertyType %> <%- util.toCamelCase(children.propertyName, false) %>;
+
+    <%_ }); -%>
+        /** setter/getter */
+    <%_ childrens.forEach(children => { -%>
+        public <%- children.propertyType %> get<%- util.toCamelCase(children.propertyName, true) %>() {
+            return this.<%- util.toCamelCase(children.propertyName, false) %>;
+        }
+
+        public void set<%- util.toCamelCase(children.propertyName, true) %>(<%- children.propertyType %> <%- util.toCamelCase(children.propertyName, false) %>) {
+            this.<%- util.toCamelCase(children.propertyName, false) %> = <%- util.toCamelCase(children.propertyName, false) %>;
+        }
+
+    <%_ }); -%>
+        /** toString() */
+        @Override
+        public String toString() {
+            return "<%- outParam.realTypeName + SUFFIX_CLASS_NAME %> ["
+    <%_ childrens.forEach(children =>{ -%>
+            + ", <%- util.toCamelCase(children.propertyName, false) %> = " + this.<%- util.toCamelCase(children.propertyName, false) %>
+    <%_ }) -%>
+            + "]";
+        }
+    }
+    <%_ }
+    }) -%>
+}

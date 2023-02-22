@@ -17,53 +17,54 @@
     </sql>
 
     <select id="pageList" resultType="<%= basePackage %>.auto.pojo.po.AppOperateLogPO">
-        select <include refid="Base_Column_List" />
+        select
+        <include refid="Base_Column_List"/>
         from t_app_operate_log m
         <where>
-        <if test="query.error != null and query.error != ''">
-            <![CDATA[ and m.error = #{query.error} ]]>
-        </if>
-
-        <if test="query.operatorType != null and query.operatorType != ''">
-            <![CDATA[ and m.operator_type = #{query.operatorType} ]]>
-        </if>
-
-        <if test="query.url != null and query.url != ''">
-            <![CDATA[ and m.url = #{query.url} ]]>
-        </if>
-
-        <if test="query.operatorStatus != null">
-            <![CDATA[ and m.operator_status = #{query.operatorStatus} ]]>
-        </if>
-
-        <if test="query.startDate != null and query.startDate != ''">
-            <![CDATA[ and m.created_date >= #{query.startDate} ]]>
-        </if>
-
-        <if test="query.endDate != null and query.endDate != ''">
-            <![CDATA[ and m.created_date <= #{query.endDate} ]]>
-        </if>
-
-        <if test="query.business != null and query.business != ''">
-            <![CDATA[ and m.business = #{query.business} ]]>
-        </if>
-
-        <if test="query.systemName != null and query.systemName != ''">
-            <![CDATA[ and m.system_name = #{query.systemName} ]]>
-        </if>
-
-        <if test="query.id != null">
-            <![CDATA[ and m.id = #{query.id} ]]>
-        </if>
-
-        <if test="query.param != null and query.param != ''">
-            <![CDATA[ and m.param = #{query.param} ]]>
-        </if>
+            <if test="query.error != null and query.error != ''">
+                <![CDATA[ and m.error = #{query.error} ]]>
+            </if>
+    
+            <if test="query.operatorType != null and query.operatorType != ''">
+                <![CDATA[ and m.operator_type = #{query.operatorType} ]]>
+            </if>
+    
+            <if test="query.url != null and query.url != ''">
+                <![CDATA[ and m.url = #{query.url} ]]>
+            </if>
+    
+            <if test="query.operatorStatus != null">
+                <![CDATA[ and m.operator_status = #{query.operatorStatus} ]]>
+            </if>
+    
+            <if test="query.startDate != null and query.startDate != ''">
+                <![CDATA[ and m.created_date >= #{query.startDate} ]]>
+            </if>
+    
+            <if test="query.endDate != null and query.endDate != ''">
+                <![CDATA[ and m.created_date <= #{query.endDate} ]]>
+            </if>
+    
+            <if test="query.business != null and query.business != ''">
+                <![CDATA[ and m.business = #{query.business} ]]>
+            </if>
+    
+            <if test="query.systemName != null and query.systemName != ''">
+                <![CDATA[ and m.system_name = #{query.systemName} ]]>
+            </if>
+    
+            <if test="query.id != null">
+                <![CDATA[ and m.id = #{query.id} ]]>
+            </if>
+    
+            <if test="query.param != null and query.param != ''">
+                <![CDATA[ and m.param = #{query.param} ]]>
+            </if>
         </where>
-
+    
         order by
-            id desc
-
+        id desc
+    
     </select>
-        
+
 </mapper>

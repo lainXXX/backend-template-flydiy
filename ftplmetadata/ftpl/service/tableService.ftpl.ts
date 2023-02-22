@@ -36,24 +36,24 @@ export async function main(){
         className = table.table.className;
 
         // service
-        await fs.writeFile(`${autoSourceBasePath}/service/${className}Service.java`,await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/Mybatis_EntityServiceV7.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceBasePath}/service/basics/${className}Service.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/Table_EntityService.ftpl.ejs`),
             { projectInfo: projectInfo, className: className,table: table, idType: idType, baseDependence: baseDependence, util: util }));
 
         // serviceImpl
-        await fs.writeFile(`${autoSourceBasePath}/service/impl/${className}ServiceImpl.java`,await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/impl/Mybatis_EntityServiceImplV7.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceImpl.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_EntityServiceImpl.ftpl.ejs`),
             { projectInfo: projectInfo, className: className,table: table, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
 
         // Mybatis_EntityPlugin
-        await fs.writeFile(`${autoSourceBasePath}/plugin/${className}Plugin.java`,await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/Mybatis_EntityPluginV7.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceBasePath}/plugin/basics/${className}Plugin.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/basics/Table_EntityPlugin.ftpl.ejs`),
             { metadata: table, projectInfo: projectInfo, className:className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
         // convert
-        await fs.writeFile(`${autoSourceBasePath}/convert/${className}Convert.java`,await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/convert/Mybatis_EntityConvertV7.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceBasePath}/convert/basics/${className}Convert.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/convert/basics/Table_EntityConvert.ftpl.ejs`),
             {fn: _fn, apiDefinitions: table.apiDefinitions, projectInfo: projectInfo, tables: tables, className:className, baseDependence: baseDependence, util: util }));
 
         //dao
@@ -81,24 +81,40 @@ export async function main(){
                 let outParamType = '';
                 // const outParam = apiDefinition.outParams.find(m => m.propertyType === DATA_DOMAIN_OBJECT);
                 if (outParams.length > 0) {
-                    // 出参对象的命名
-                    outParamType = _fn.getModelOutputObjectRealType(base.apiType, base.className, base.methodName);
 
-                    // vo对象
+                    // 默认vo对象
                     if (base.apiType == 'FINDONE'
                         || base.apiType == 'BATCH_FINDONE'
                         || base.apiType == 'SEARCH'
                         || base.apiType == 'FINDONE_BY_PARAM'
                         || base.apiType == 'FINDALL'
-                        || base.apiType == 'EXPORT'
                         || base.apiType == 'ADVANCE_SEARCH'
                         || base.apiType == 'ADVANCE_FINDONE_BY_PARAM'
                         || base.apiType == 'ADVANCE_FINDALL'
-                        || base.apiType == 'ADVANCE_COUNT_SEARCH'
-                        || base.apiType == 'DOWNLOAD_TEMPLATE') {
-                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/${outParamType}.java`,
+                        || base.apiType == 'ADVANCE_COUNT_SEARCH') {
+                        outParamType = util.capFirst(entityName) + 'VO';
+                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
                             await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/Table_VO.ftpl.ejs`),
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_VO.ftpl.ejs`),
+                                {
+                                    apiDefinition: apiDefinition,
+                                    entityName: entityName,
+                                    tables: tables,
+                                    projectInfo: projectInfo,
+                                    baseDependence: baseDependence,
+                                    apiClassName: outParamType,
+                                    util: util,
+                                    fn: _fn
+                                }));
+                    }
+
+                    // 导出接口vo对象
+                    if (base.apiType == 'EXPORT') {
+                        // 出参对象的命名
+                        outParamType = _fn.getModelOutputObjectRealType(base.apiType, base.className, base.methodName);
+                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                            await ejs.render(
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_Export_VO.ftpl.ejs`),
                                 {
                                     apiDefinition: apiDefinition,
                                     entityName: entityName,
@@ -116,21 +132,19 @@ export async function main(){
                 let inParamType = '';
                 // const inParam = apiDefinition.inputParams.find(m => m.propertyType === DATA_DOMAIN_OBJECT);
                 if (inputParams.length > 0) {
-                    // 入参对象的命名
-                    inParamType = _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
 
-                    // form对象
+                    // 默认form对象
                     if (base.apiType == 'CREATE'
                         || base.apiType == 'UPDATE'
                         || base.apiType == 'UPDATE_OPTIMIZE'
                         || base.apiType == 'BATCH_CREATE'
                         || base.apiType == 'BATCH_UPDATE'
-                        || base.apiType == 'START_WORK_FLOW'
-                        || base.apiType == 'IMPORT'
-                        || base.apiType == 'SAVE_OR_UPDATE') {
-                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/${inParamType}.java`,
+                        || base.apiType == 'SAVE_OR_UPDATE'
+                        || base.apiType == 'START_WORK_FLOW') {
+                        inParamType = util.capFirst(entityName) + 'Form';
+                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
                             await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/Table_Form.ftpl.ejs`),
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_Form.ftpl.ejs`),
                                 {
                                     apiDefinition: apiDefinition,
                                     projectInfo: projectInfo,
@@ -145,21 +159,62 @@ export async function main(){
 
                     }
 
-                    // query对象
-                    if (base.apiType == 'EXPORT'
-                        || base.apiType == 'SEARCH'
+                    // 默认query对象
+                    if (base.apiType == 'SEARCH'
                         || base.apiType == 'COUNT_SEARCH'
                         || base.apiType == 'FINDONE_BY_PARAM'
                         || base.apiType == 'DELETE_BY_PARAM'
-                        || base.apiType == 'FINDALL'
-                        || base.apiType == 'DOWNLOAD_TEMPLATE') {
-                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/${inParamType}.java`,
+                        || base.apiType == 'FINDALL') {
+                        inParamType = util.capFirst(entityName) + 'Query';
+                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
                             await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Table_Query.ftpl.ejs`),
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_Query.ftpl.ejs`),
                                 {
                                     tables: tables,
                                     apiDefinition: apiDefinition,
                                     projectInfo: projectInfo,
+                                    entityName: entityName,
+                                    baseDependence: baseDependence,
+                                    apiClassName: inParamType,
+                                    util: util,
+                                    fn: _fn
+                                }));
+
+                    }
+
+                    // 导入和工作流form对象
+                    if (base.apiType == 'IMPORT') {
+                        // 入参对象的命名
+                        inParamType = _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
+                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
+                            await ejs.render(
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_Import_Form.ftpl.ejs`),
+                                {
+                                    apiDefinition: apiDefinition,
+                                    projectInfo: projectInfo,
+                                    entityName: entityName,
+                                    moduleType: moduleType,
+                                    tables: tables,
+                                    baseDependence: baseDependence,
+                                    apiClassName: inParamType,
+                                    util: util,
+                                    fn: _fn
+                                }));
+
+                    }
+
+                    // 导出接口query对象
+                    if (base.apiType == 'EXPORT') {
+                        // 入参对象的命名
+                        inParamType = _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
+                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
+                            await ejs.render(
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_Export_Query.ftpl.ejs`),
+                                {
+                                    tables: tables,
+                                    apiDefinition: apiDefinition,
+                                    projectInfo: projectInfo,
+                                    entityName: entityName,
                                     baseDependence: baseDependence,
                                     apiClassName: inParamType,
                                     util: util,
@@ -172,9 +227,11 @@ export async function main(){
                     if (base.apiType == 'ADVANCE_FINDALL'
                         || base.apiType == 'ADVANCE_COUNT_SEARCH'
                         || base.apiType == 'ADVANCE_SEARCH') {
+                        // 入参对象的命名
+                        inParamType = _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
                             await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/Mybatis_AdvanceQueryV7.ftpl.ejs`),
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_AdvanceQuery.ftpl.ejs`),
                                 {
                                     tables: tables,
                                     apiDefinition: apiDefinition,

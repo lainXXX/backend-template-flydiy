@@ -3,7 +3,7 @@ package <%- BASE.basePackage %>.auto.dao;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 <%_ data.details.forEach(function(defVO){ -%>
 import <%- BASE.basePackage %>.auto.pojo.domain.<%=util.capFirst(data.className) %><%=util.capFirst(defVO.sqlInfo.name) %>DO;
-import <%- BASE.basePackage %>.auto.pojo.query.<%=util.capFirst(data.className) %><%=util.capFirst(defVO.sqlInfo.name) %>Query;
+import <%- BASE.basePackage %>.auto.pojo.query.master.<%=util.capFirst(data.className) %><%=util.capFirst(defVO.sqlInfo.name) %>Query;
 <%_ }) -%>
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
@@ -24,25 +24,32 @@ public interface <%=util.capFirst(data.className) %>SqlMapper {
     <%_ if(apiDefinitionVO.sqlInfo.apiType == 'FINDALL' || apiDefinitionVO.sqlInfo.apiType == 'EXPORT'){ -%>
     /**
      * 全部查询
+     *
      * @param query
      * @return
      */
     List<<%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>DO> <%=util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("query") <%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query query);
 
     <%_ } -%>
-
     <%_ if(apiDefinitionVO.sqlInfo.apiType == 'SEARCH'){ -%>
     /**
      * 分页查询
+     *
      * @param page
      * @return
      */
     Page<<%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>DO> <%=util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("page") Page<<%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>DO> page, @Param("query") <%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query query);
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if(apiDefinitionVO.sqlInfo.apiType == 'FINDONE_BY_PARAM'){ -%>
+    /**
+     * 单条记录查询
+     *
+     * @param query
+     * @return
+     */
     <%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>DO <%=util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("query") <%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query query);
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ }) -%>
 }
