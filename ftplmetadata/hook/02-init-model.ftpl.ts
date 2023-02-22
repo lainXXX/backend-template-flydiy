@@ -413,7 +413,7 @@ function getFindByIdsApi(className: string,fields: Field_6_0[]) :ApiDefinition_6
     apiDefinitionBase60.recordInput = false;
     apiDefinitionBase60.enableLog = false;
     apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '下载模板';
+    apiDefinitionBase60.methodDisplayName = '根据ID批量查询';
     apiDefinitionBase60.apiType = 'BATCH_FINDONE';
     apiDefinitionBase60.status = 'FINISH';
     downloadTemplate.base = apiDefinitionBase60;
