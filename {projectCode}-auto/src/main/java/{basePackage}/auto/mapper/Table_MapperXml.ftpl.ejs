@@ -2,11 +2,15 @@
 <%_ const basePackage = projectInfo.basePackage -%>
 <%_ const databaseType = projectInfo.databaseType -%>
 <%_ const selectParamsPath = '/{projectCode}-auto/src/main/java/{basePackage}/auto/mapper/selectParam.ftpl.ejs' -%>
+<%_ let logicField = null -%>
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="<%= basePackage %>.auto.dao.<%= className %>Mapper">
     <sql id="Base_Column_List">
     <%_ table.fields.forEach((field, index)  => { -%>
+        <%_ if (field.logic) { -%>
+            <%_ logicField = field -%>
+        <%_ } -%>
         <%_ if (index == table.fields.length - 1) { -%>
         <%_ if (field.columnName == 'desc') { -%>
        `<%- field.columnName %>`
@@ -45,8 +49,8 @@
         select count(1)
         from <%= tableName %> m
         where 1=1
-        <%_ if (table.table.logicEnable) { -%>
-        AND m.<%= table.table.logicField.columnName %> = '<%= table.table.logicField.logicValue %>'
+        <%_ if (table.table.logicEnable && logicField != null) { -%>
+            AND m.<%= logicField.columnName %> = '<%= logicField.logicDelval %>'
         <%_ } -%>
         <%_ if (apiDefinition.inputParams != null && apiDefinition.inputParams.length >0 ) { -%>
         <%- include(selectParamsPath, {className: className, apiDefinition: apiDefinition, databaseType: databaseType, fn: fn}); -%>
@@ -62,8 +66,8 @@
         select <include refid="Base_Column_List" />
         from <%= tableName %> m
         where 1=1
-        <%_ if (table.table.logicEnable) { -%>
-        AND m.<%= table.table.logicField.columnName %> = '<%= table.table.logicField.logicValue %>'
+        <%_ if (table.table.logicEnable && logicField != null) { -%>
+            AND m.<%= logicField.columnName %> = '<%= logicField.logicDelval %>'
         <%_ } -%>
         <%_ if (apiDefinition.inputParams != null && apiDefinition.inputParams.length >0 ) { -%>
         <%- include(selectParamsPath, {className: className, apiDefinition: apiDefinition, databaseType: databaseType, fn: fn}); -%>
@@ -108,8 +112,8 @@
         select <include refid="Base_Column_List" />
         from <%= table.table.tableName %>
         where <%- field.columnName %> = #{<%- field.propertyName %>}
-        <%_ if (table.table.logicEnable) { -%>
-        and <%= table.table.logicField.columnName %> = '<%= table.table.logicField.logicValue %>'
+        <%_ if (table.table.logicEnable && logicField != null) { -%>
+            AND m.<%= logicField.columnName %> = '<%= logicField.logicDelval %>'
         <%_ } -%>
     </select>
      <%_ }) -%>
@@ -121,8 +125,8 @@
         select <include refid="Base_Column_List" />
         from <%= table.table.tableName %>
         where <%_ complexIndex.columns.forEach((col, idx) => { -%> <%_ if (idx > 0) { -%> AND <%_ } -%> <%_ field = fn.getField(table.table.className, col) -%> <%= field.columnName %> = #{<%= field.propertyName %>}<%_ })  %>
-        <%_ if (table.table.logicEnable) { -%>
-            and <%= table.table.logicField.columnName %> = '<%= table.table.logicField.logicValue %>'
+        <%_ if (table.table.logicEnable && logicField != null) { -%>
+            AND m.<%= logicField.columnName %> = '<%= logicField.logicDelval %>'
         <%_ } -%>
     </select>
     <%_ }) -%>
