@@ -4,16 +4,7 @@ import cn.flydiy.cloud.base.data.pojo.domain.DO;
 import io.swagger.annotations.ApiModelProperty;
 import java.io.Serializable;
 import java.util.*;
-<%_ let f = false -%>
-<%_ data.outParams.forEach(function(param){ -%>
-    <%_ if(param.propertyType == "BigDecimal"){ -%>
-        <%_  f = true -%>
-    <%_ }  -%>
-<%_ }) -%>
-<%_ if( f == true){ -%>
 import java.math.BigDecimal;
-<%_ } -%>
-
 
 /**
  * DO对象
@@ -22,54 +13,56 @@ import java.math.BigDecimal;
  * @link
  * @version <%= baseDependence.displayName %>
  */
-public class <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(data.base.methodName) %>DO extends DO implements Serializable {
+public class <%=util.capFirst(className) %><%=util.capFirst(data.sqlInfo.name) %>DO extends DO implements Serializable {
 
     /**
      * default serialVersionUID
      */
     private static final long serialVersionUID = 1L;
 
-    <%_ data.outParams.forEach(function(column){ -%>
-    @ApiModelProperty("<%=column.propertyName %>")
-        <%_ if (column.propertyType == 'Object') { -%>
-            <%_ if (column.array) { -%>
-    private List<Map<String,Object>> <%- column.propertyName %>;
+<% if(data.sqlInputParams != null && data.sqlInputParams.length >0) { %>
+    <%_ data.sqlOutputParams.forEach(function(column){ -%>
+    @ApiModelProperty("<%=column.displayName %>")
+        <%_ if (column.codeFieldType == 'Object') { -%>
+            <%_ if (column.isArray == '1') { -%>
+    private List<Map<String,Object>> <%- column.name %>;
             <%_ } else { -%>
-    private Map<String,Object> <%- column.propertyName %>;
+    private Map<String,Object> <%- column.name %>;
             <%_ } -%>
         <%_ } else { -%>
-    private <%= column.propertyType %> <%=util.toCamelCase(column.propertyName, false) %>;
+    private <%= column.codeFieldType %> <%=util.toCamelCase(column.name, false) %>;
         <%_ } -%>
 
     <%_ }) -%>
     /** setter/getter */
-    <%_ data.outParams.forEach(function(column){ -%>
-        <%_ if (column.propertyType== 'Object') { -%>
-            <%_ if (column.array) { -%>
-    public List<Map<String,Object>> get<%- util.capFirst(column.propertyName) %>() {
-      return this.<%- column.propertyName %>;
+    <%_ data.sqlOutputParams.forEach(function(column){ -%>
+        <%_ if (column.codeFieldType== 'Object') { -%>
+            <%_ if (column.isArray == '1') { -%>
+    public List<Map<String,Object>> get<%- util.capFirst(column.name) %>() {
+        return this.<%- column.name %>;
     }
 
-    public void set<%- util.capFirst(column.propertyName) %>(List<Map<String,Object>> <%- column.propertyName %>) {
-      this.<%- column.propertyName %> = <%- column.propertyName %>;
+    public void set<%- util.capFirst(column.name) %>(List<Map<String,Object>> <%- column.name %>) {
+        this.<%- column.name %> = <%- column.name %>;
     }
+    
             <%_ } else { -%>
-    public Map<String,Object> get<%- util.capFirst(column.propertyName) %>() {
-      return this.<%- column.propertyName %>;
+    public Map<String,Object> get<%- util.capFirst(column.name) %>() {
+        return this.<%- column.name %>;
     }
 
-    public void set<%- util.capFirst(column.propertyName) %>(Map<String,Object> <%- column.propertyName %>) {
-      this.<%- column.propertyName %> = <%- column.propertyName %>;
+    public void set<%- util.capFirst(column.name) %>(Map<String,Object> <%- column.name %>) {
+        this.<%- column.name %> = <%- column.name %>;
     }
 
             <%_ } -%>
         <%_ } else { -%>
-    public void set<%=util.toCamelCase(column.propertyName) %>(<%=column.propertyType %> <%=util.toCamelCase(column.propertyName, false) %>) {
-        this.<%=util.toCamelCase(column.propertyName, false) %> = <%=util.toCamelCase(column.propertyName, false) %>;
+    public void set<%=util.toCamelCase(column.name) %>(<%=column.codeFieldType %> <%=util.toCamelCase(column.name, false) %>) {
+        this.<%=util.toCamelCase(column.name, false) %> = <%=util.toCamelCase(column.name, false) %>;
     }
 
-    public <%=column.propertyType %> get<%=util.toCamelCase(column.propertyName) %>() {
-        return this.<%=util.toCamelCase(column.propertyName, false) %>;
+    public <%=column.codeFieldType %> get<%=util.toCamelCase(column.name) %>() {
+        return this.<%=util.toCamelCase(column.name, false) %>;
     }
 
         <%_ } -%>
@@ -77,10 +70,11 @@ public class <%=util.capFirst(BASE.interfaceName) %><%=util.capFirst(data.base.m
     /** toString() */
     @Override
     public String toString() {
-        return "<%=util.capFirst(BASE.interfaceName) %>DO ["
-    <%_ for(var i=0;i<data.outParams.length;i++){ -%>
-                + "<%=util.toCamelCase(data.outParams[i].propertyName, false) %>=" + this.<%=util.toCamelCase(data.outParams[i].propertyName, false) %> + ", "
+        return "<%=util.capFirst(data.sqlInfo.name) %>DO ["
+    <%_ for(var i=0;i<data.sqlOutputParams.length;i++){ -%>
+            + "<%=util.toCamelCase(data.sqlOutputParams[i].name, false) %>=" + this.<%=util.toCamelCase(data.sqlOutputParams[i].name, false) %> + ", "
     <%_ } -%>
             + "]";
     }
+<% } %>
 }

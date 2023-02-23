@@ -1,0 +1,76 @@
+<%# 定义页面模版变量 -%>
+<%_
+const basePackage = projectInfo.basePackage
+const classNameLower = util.uncapFirst(className)
+const masterClassName = tableRelation.base.masterClassName
+const masterTableInfo = fn.getTable(masterClassName)
+-%>
+package <%= basePackage %>.auto.dao;
+
+import cn.flydiy.cloud.data.mybatis.mapper.BaseMapper;
+
+import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListCountQuery;
+import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListQuery;
+import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListOneQuery;
+import <%= basePackage %>.auto.pojo.query.master.<%= className %>DeleteByParamQuery;
+import <%= basePackage %>.auto.pojo.query.master.<%= className %>PageListQuery;
+import <%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+import java.util.Date;
+
+/**
+ * DAO层数据表模型接口定义
+ * 
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+@Mapper
+public interface <%= className %>Mapper extends BaseMapper<<%= masterClassName %>PO> {
+
+    /**
+     * 根据条件查询数量
+     *
+     * @param query 查询对象
+     * @return 记录数
+     */
+    Long <%= classNameLower %>ListCount(@Param("query")<%= className %>ListCountQuery query);
+
+    /**
+     * 不分页列表查询
+     *
+     * @param query 查询对象
+     * @return 数据实体集合
+     */
+    List<<%= masterClassName %>PO> <%= classNameLower %>List(@Param("query")<%= className %>ListQuery query);
+
+    /**
+     * 单条记录查询
+     *
+     * @param query 查询对象
+     * @return 数据实体集合
+     */
+    List<<%= masterClassName %>PO> <%= classNameLower %>ListOne(@Param("query")<%= className %>ListOneQuery query);
+
+    /**
+     * 根据条件删除
+     *
+     * @param query 查询对象
+     * @return 数据实体集合
+     */
+    List<<%= masterClassName %>PO> <%= classNameLower %>DeleteByParam(@Param("query")<%= className %>DeleteByParamQuery query);
+
+    /**
+     * 分页查询数据
+     *
+     * @param query 查询对象
+     * @param page 分页信息
+     * @return 数据实体集合
+     */
+    IPage<<%= masterClassName %>PO> <%= classNameLower %>PageList(@Param("query")<%= className %>PageListQuery query, IPage<<%= masterClassName %>PO> page);
+
+}

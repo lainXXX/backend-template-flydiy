@@ -4,14 +4,16 @@ package <%= basePackage %>.auto.plugin;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.stereotype.Component;
+import <%= basePackage %>.auto.plugin.basics.*;
+import <%= basePackage %>.auto.plugin.master.*;
 
- /**
-  * 默认钩子事件
-  * 
-  * @author 飞速低代码平台
-  * @link
-  * @version <%= baseDependence.displayName %>
-  */
+/**
+ * 默认钩子事件
+ * 
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
 @Component
 public class DefaultAutoPlugin {
 
@@ -19,6 +21,12 @@ public class DefaultAutoPlugin {
     @Component
     @ConditionalOnMissingBean(value = <%= element %>Plugin.class)
     public class Default<%= element %>Plugin implements <%= element %>Plugin {}
+
+<%_ }) -%>
+<%_ sqls.forEach(element => { -%>
+    @Component
+    @ConditionalOnMissingBean(value = <%=util.capFirst(element.sqlInfo.className) %><%=util.capFirst(element.sqlInfo.name) %>Plugin.class)
+    public class Default<%=util.capFirst(element.sqlInfo.className) %><%=util.capFirst(element.sqlInfo.name) %>Plugin implements <%=util.capFirst(element.sqlInfo.className) %><%=util.capFirst(element.sqlInfo.name) %>Plugin {}
 
 <%_ }) -%>
 }

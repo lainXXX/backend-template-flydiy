@@ -1,0 +1,291 @@
+<%_
+// 定义页面模版全局变量
+const basePackage = projectInfo.basePackage;
+const className = apiClassName;
+const inputParams = fn.getUnPackageInputParams(apiDefinition);
+const base = apiDefinition.base
+const DATA_DOMAIN_OBJECT = 'Object';
+const SUFFIX_CLASS_NAME = 'LogicForm';
+-%>
+package <%- basePackage %>.auto.pojo.form.logic;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.hibernate.validator.constraints.Length;
+import org.hibernate.validator.constraints.Range;
+import cn.flydiy.cloud.base.data.pojo.form.FORM;
+import cn.flydiy.cloud.plugin.validator.constant.PatternConstant;
+import cn.flydiy.cloud.plugin.validator.annotation.BlankOrPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.IntegerEnumPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
+import cn.flydiy.cloud.plugin.validator.annotation.StringEnumPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy.DesenTypeEnum;
+import cn.afterturn.easypoi.excel.annotation.Excel;
+import cn.afterturn.easypoi.excel.annotation.ExcelTarget;
+import javax.validation.Valid;
+import javax.validation.constraints.*;
+import java.io.Serializable;
+import java.util.*;
+import java.math.BigDecimal;
+
+/**
+ * Form对象
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+@ApiModel
+<%_ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') { -%>
+@ExcelTarget(value = "<%- util.capFirst(className) %>")
+<%_ } -%>
+public class <%- util.capFirst(className) %> extends FORM implements Serializable {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+<%_
+if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
+    tables.forEach(entityMetadata => {
+        if (entityMetadata.table.className === entityName){
+            entityMetadata.fields.forEach(field => {
+-%>
+    @ApiModelProperty("<%- field.columnDisplayName %>")
+    <%_ if (field.propertyType === 'Date') { -%>
+    @Excel(name = "<%- field.columnDisplayName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
+    <%_ } else { -%>
+    @Excel(name = "<%- field.columnDisplayName %>")
+    <%_ } -%>
+    private <%- field.propertyType %> <%- field.propertyName %>;
+
+    <%_ });
+        }
+    });
+} else {
+    // 添加Form对象的固定值规则、验证规则、非空规则，添加子对象属性
+    inputParams.forEach(inputParam => {
+        // 添加入参的固定值规则
+        if(inputParam.buildIn === '0') { -%>
+    @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
+    <%_ } else { -%>
+    @ApiModelProperty(hidden = true)
+    <%_ }
+        // 添加入参的验证规则
+        if (inputParam.validateRule != null && inputParam.validateRule !== '') {
+    -%>
+    <%- inputParam.validateRule %>
+    <%_ }
+        // 添加入参的非空规则
+        if (inputParam.notNull && inputParam.propertyType === 'String' && !inputParam.array) {
+    -%>
+    @NotBlank(message = "<%- inputParam.propertyName %>不能为空")
+    <%_ } else if (inputParam.notNull && inputParam.array) { -%>
+    @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
+    <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
+    @NotNull(message = "<%- inputParam.propertyName %>不能为空")
+    <%_ }
+        // 添加入参的子对象及其非空规则
+        if (inputParam.propertyType === 'Object') {
+            if (inputParam.notNull) {
+                return true;
+            }
+            let notNullList = [];
+            let childrens = inputParam.children;
+            childrens.forEach(children => {
+                notNullList.push(children.notNull);
+            });
+            if (notNullList.includes(true)) {
+    -%>
+    @NotNull(message = "<%- inputParam.propertyName %>不能为空")
+    <%_ } -%>
+    @Valid
+    <%_
+            // 添加入参的子对象属性
+            if (inputParam.array) {
+                let listType = `List<${inputParam.realTypeName + SUFFIX_CLASS_NAME}>`;
+    -%>
+    private <%- listType %> <%- inputParam.propertyName %> = new ArrayList<>();
+
+    <%_ } else {
+            if (inputParam.propertyName === 'slaveDeleteIds') { -%>
+    private <%- util.capFirst(inputParam.propertyName) %> <%- inputParam.propertyName %>;
+
+        <%_ } else { -%>
+    private <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %> = new <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
+
+            <%_ }
+            }
+        } else { -%>
+    private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
+
+<%_ }
+    });
+}
+-%>
+    /** setter/getter */
+<%_
+// 添加Import导出字段列表的默认属性的Get、Set方法
+if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
+    tables.forEach(entityMetadata => {
+        if (entityMetadata.table.className === entityName){
+            entityMetadata.fields.forEach(field => { -%>
+    public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
+    return this.<%- field.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
+    this.<%- field.propertyName %> = <%- field.propertyName %>;
+    }
+
+        <%_ });
+        }
+    });
+} else {
+    // 添加Form对象属性的Get、Set方法
+    inputParams.forEach(inputParam => {
+        if (inputParam.propertyType === 'Object') {
+            if (inputParam.array) {
+                const listType = `List<${inputParam.realTypeName + SUFFIX_CLASS_NAME}>`;
+        -%>
+    public <%- listType %> get<%- util.capFirst(inputParam.propertyName) %>() {
+        return this.<%- inputParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- listType %> <%- inputParam.propertyName %>) {
+        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+    }
+        <%_ } else {
+            if (inputParam.propertyName === 'slaveDeleteIds') { -%>
+    public <%- util.capFirst(inputParam.propertyName) %> get<%- util.capFirst(inputParam.propertyName) %>() {
+        return this.<%- inputParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- util.capFirst(inputParam.propertyName) %> <%- inputParam.propertyName %>) {
+        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+    }
+        <%_ } else { -%>
+    public <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> get<%- util.capFirst(inputParam.propertyName) %>() {
+        return this.<%- inputParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %>) {
+        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+    }
+        <%_ }
+            }
+        } else { -%>
+    public <%- inputParam.propertyType %> get<%- util.capFirst(inputParam.propertyName) %>() {
+        return this.<%- inputParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.propertyType %> <%- inputParam.propertyName %>) {
+        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+    }
+
+<%_ }
+    });
+}
+-%>
+    /** toString() */
+    @Override
+    public String toString() {
+        return "<%- util.capFirst(className) %> ["
+<%_
+// 重写Form对象的ToString()方法
+if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
+    tables.forEach(entityMetadata => {
+        if (entityMetadata.table.className === entityName){
+            entityMetadata.fields.forEach(field => { -%>
+        + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
+        <%_ });
+        }
+    });
+} else {
+    inputParams.forEach(inputParam =>{ -%>
+        + ", <%- inputParam.propertyName %> = " + this.<%- inputParam.propertyName %>
+<%_ });
+} -%>
+        + "]";
+    }
+
+<%_
+// 添加Form对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
+inputParams.forEach(inputParam => {
+    if(inputParam.propertyType === 'Object') {
+        if (inputParam.propertyName === 'slaveDeleteIds') {
+-%>
+    public static class <%- util.capFirst(inputParam.propertyName) %> extends FORM {
+    <%_ const childrens = inputParam.children;
+            childrens.forEach(children => { -%>
+        @ApiModelProperty("<%- children.propertyDisplayName %>")
+        private List<<%- children.propertyType %>> <%- children.propertyName %>;
+
+    <%_ }); -%>
+        /** setter/getter */
+    <%_ childrens.forEach(children => { -%>
+        public List<<%- children.propertyType %>> get<%- util.capFirst(children.propertyName) %>() {
+            return this.<%- children.propertyName %>;
+        }
+
+        public void set<%- util.capFirst(children.propertyName) %>(List<<%- children.propertyType %>> <%- children.propertyName %>) {
+            this.<%- children.propertyName %> = <%- children.propertyName %>;
+        }
+
+    <%_ }); -%>
+        /** toString() */
+        @Override
+        public String toString() {
+            return "<%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> ["
+    <%_ childrens.forEach(children =>{ -%>
+            + ", <%- children.propertyName %> = " + this.<%- children.propertyName %>
+    <%_ }); -%>
+            + "]";
+        }
+    }
+<%_ } else { -%>
+    public static class <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends FORM {
+    <%_
+        const childrens = inputParam.children;
+        childrens.forEach(children => {
+        if(children.buildIn === '0') { -%>
+        @ApiModelProperty("<%- children.propertyDisplayName %>")
+        <%_ } else { -%>
+        @ApiModelProperty(hidden = true)
+        <%_ }
+            if (children.validateRule != null && children.validateRule !== '') { -%>
+        <%- children.validateRule %>
+        <%_ }
+            if (children.notNull && children.propertyType === 'String') { -%>
+        @NotBlank
+        <%_ } else if (children.notNull) { -%>
+        @NotNull
+        <%_ } -%>
+        private <%- children.propertyType %> <%- children.propertyName %>;
+
+<%_ }); -%>
+        /** setter/getter */
+    <%_ childrens.forEach(children => { -%>
+        public <%- children.propertyType %> get<%- util.capFirst(children.propertyName) %>() {
+            return this.<%- children.propertyName %>;
+        }
+
+        public void set<%- util.capFirst(children.propertyName) %>(<%- children.propertyType %> <%- children.propertyName %>) {
+            this.<%- children.propertyName %> = <%- children.propertyName %>;
+        }
+
+    <%_ }); -%>
+        /** toString() */
+        @Override
+        public String toString() {
+            return "<%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> ["
+        <%_ childrens.forEach(children =>{ -%>
+            + ", <%- children.propertyName %> = " + this.<%- children.propertyName %>
+        <%_ }); -%>
+            + "]";
+        }
+    }
+    <%_ }
+    }
+});
+-%>
+}
