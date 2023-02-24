@@ -35,15 +35,21 @@ export async function preHandle(): Promise<void> {
     //根据类名分类
     const map: Map<string, LogicInfo_7_0[]> = new Map();
     for (const logic of logicInfos) {
-        if (logic.type === 'LOGIC' && logic.mainType === 'BACKEND') {
-            let logicArray = map.get(logic.className);
+        if (logic.mainType === 'BACKEND') {
+            const capClassName = util.capFirst(logic.className);
+            let logicArray = map.get(capClassName);
             if (logicArray == null) {
                 logicArray = [];
             }
             logicArray.push(logic);
-            map.set(logic.className, logicArray);
+            map.set(capClassName, logicArray);
         }
     }
+    const keyList: string[] = [];
+    map.forEach((value: LogicInfo_7_0[], key: string) => {
+        keyList.push(key + '==' + value.map(m => m.code).join(', '));
+    });
+    console.log(`=====logic map: ${keyList.join(', ')}`);
 
     // 处理元数据，生成：逻辑基本信息、出入参信息、逻辑执行服务、逻辑Sql模型数据
     let value: string[] = Array.from(map.keys());
@@ -51,7 +57,7 @@ export async function preHandle(): Promise<void> {
         const logicArray: LogicInfo_7_0[] = map.get(logicClassName);
         const api = new Api_6_0();
         api.workTenantId = 'default';
-        api.className = util.capFirst(logicClassName);
+        api.className = logicClassName;
         api.moduleType = logicArray[0].moduleType; // 类型 ENTITY DTO SQL
 
         //工作流信息
@@ -129,7 +135,7 @@ export async function preHandle(): Promise<void> {
                 }
             });
             apiDefinition.outParams = outParams;
-            console.log(`---${logic.code}--${logic.name}---inputParams: ${inputParams.length}--outParams: ${outParams.length}`);
+            // console.log(`---${logic.code}--${logic.name}---inputParams: ${inputParams.length}--outParams: ${outParams.length}`);
 
             // 逻辑图形化中的节点数据：actionNodes、sqlNodes
             if (logic.metadata) {
