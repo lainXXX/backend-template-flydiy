@@ -28,7 +28,7 @@ export async function main() {
 
         for (let apiDefinition of apiDefinitions) {
             const base = apiDefinition.base;
-            console.log(`---${base.className}--${base.methodName}---inputParams: ${apiDefinition.inputParams.length}--outParams: ${apiDefinition.outParams.length}`);
+            // console.log(`---${base.className}--${base.methodName}---inputParams: ${apiDefinition.inputParams.length}--outParams: ${apiDefinition.outParams.length}`);
 
             if (base.status != 'UNFINISH') {
                 // 设置出参类型的命名
