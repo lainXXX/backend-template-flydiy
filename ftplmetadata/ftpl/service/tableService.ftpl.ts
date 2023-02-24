@@ -27,8 +27,6 @@ export async function main(){
         return;
     }
 
-    let allPlugins: any[] = [];
-
     for (const table of tables) {
         // 获取主键类型
         let field = _fn.getPrimaryKey(table.table.className);
@@ -56,15 +54,25 @@ export async function main(){
             await fs.getFtplEjs(`/${autoEjsBasePath}/convert/basics/Table_EntityConvert.ftpl.ejs`),
             {fn: _fn, apiDefinitions: table.apiDefinitions, projectInfo: projectInfo, tables: tables, className:className, baseDependence: baseDependence, util: util }));
 
+        // util
+        await fs.writeFile(`${autoSourceBasePath}/util/${className}SearchUtil.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_SearchUtil.ftpl.ejs`),
+            {fn: _fn, projectInfo: projectInfo, className:className, baseDependence: baseDependence, util: util }));
+
+        // LogicQuery
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/logic/${className}LogicQuery.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/logic/Table_LogicQuery.ftpl.ejs`),
+            {fn: _fn, projectInfo: projectInfo, className:className, baseDependence: baseDependence, util: util }));
+
         //dao
         await fs.writeFile(`${autoSourceBasePath}/dao/${className}Mapper.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/dao/Table_Mapper.ftpl.ejs`),
             {projectInfo: projectInfo,apiDefinitions: table.apiDefinitions,table: table, className:className, idType: idType, baseDependence: baseDependence, util: util,fn: _fn}));
 
         //xml
-        await fs.writeFile(`/${autoXmlBasePath}/${className}Mapper.xml`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/mapper/Table_MapperXml.ftpl.ejs`),
-            { projectInfo: projectInfo,apiDefinitions: table.apiDefinitions, table: table,className:className, idType: idType, baseDependence: baseDependence, util: util,fn: _fn}));
+        // await fs.writeFile(`/${autoXmlBasePath}/${className}Mapper.xml`, await ejs.render(
+        //     await fs.getFtplEjs(`/${autoEjsBasePath}/mapper/Table_MapperXml.ftpl.ejs`),
+        //     { projectInfo: projectInfo,apiDefinitions: table.apiDefinitions, table: table,className:className, idType: idType, baseDependence: baseDependence, util: util,fn: _fn}));
 
         //---------------------------------------------------------pojo-----------------------------------------------------------------------------
 
