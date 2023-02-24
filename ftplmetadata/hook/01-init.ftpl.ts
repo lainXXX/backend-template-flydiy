@@ -246,6 +246,30 @@ export async function preHandle(): Promise<void> {
     });
 
     /**
+     * 根据Api接口类型， 判断是否为Form对象
+     *  查询类型返回：false；
+     *  新增/更新类型返回：true
+     * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
+     * @return boolean Api接口方法的出入列表
+     */
+    fs.addFn('isInputObjectForm', function (apiType: string) {
+        switch (apiType) {
+            // 新增、保存
+            case 'CREATE'://原有类型：SAVE
+            case 'UPDATE':
+            case 'SAVE_OR_UPDATE':
+            case 'BATCH_CREATE':
+            case 'BATCH_UPDATE':
+            case 'UPDATE_OPTIMIZE':
+            case 'START_WORK_FLOW':
+            case 'IMPORT':
+                return true;
+            default:
+                return false;
+        }
+    });
+
+    /**
      * 获取到出参对象实际定义的类型（声明类型-ClassName）：className + code + 'VO'
      * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
      * @param logicClassName 逻辑类名

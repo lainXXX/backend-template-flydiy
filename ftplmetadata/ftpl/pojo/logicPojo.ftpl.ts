@@ -28,6 +28,7 @@ export async function main() {
 
         for (let apiDefinition of apiDefinitions) {
             const base = apiDefinition.base;
+            // console.log(`---${base.className}--${base.methodName}---inputParams: ${apiDefinition.inputParams.length}--outParams: ${apiDefinition.outParams.length}`);
 
             if (base.status != 'UNFINISH') {
                 // 设置出参类型的命名
@@ -62,14 +63,7 @@ export async function main() {
                     inParamType = _fn.getInputObjectRealType(base.apiType, base.className, base.methodName);
 
                     // form对象
-                    if (base.apiType == 'CREATE'
-                        || base.apiType == 'UPDATE'
-                        || base.apiType == 'UPDATE_OPTIMIZE'
-                        || base.apiType == 'BATCH_CREATE'
-                        || base.apiType == 'BATCH_UPDATE'
-                        || base.apiType == 'START_WORK_FLOW'
-                        || base.apiType == 'IMPORT'
-                        || base.apiType == 'SAVE_OR_UPDATE') {
+                    if (_fn.isInputObjectForm(base.apiType)) {
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/logic/${inParamType}.java`,
                             await ejs.render(
                                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/logic/Logic_EntityForm.ftpl.ejs`),
