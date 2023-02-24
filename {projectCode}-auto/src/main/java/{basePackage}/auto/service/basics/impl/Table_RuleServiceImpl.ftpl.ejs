@@ -31,7 +31,6 @@ table.apiDefinitions.forEach(apiDefinition => {
     const pojoClassName = className + util.capFirst(base.methodName);
     const apiType = base.apiType;
     if(apiType === 'EXPORT'){ -%>
-import <%= basePackage %>.auto.pojo.query.basics.<%= pojoClassName %>Query;
 import <%= basePackage %>.auto.pojo.vo.basics.<%= pojoClassName %>VO;
 <%_ } -%>
 <%_ }) -%>
@@ -276,24 +275,23 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
     }
 
     <%_ }
-    if (apiType == 'EXPORT' ) { -%>
+    if (apiType == 'EXPORT') { -%>
     @Override
-    public List<<%= pojoVOClassName %>> <%= methodName %>(<%= pojoClassName %>Query query) {
+    public List<<%= pojoVOClassName %>> <%= methodName %>(List<<%= className %>RuleQuery> ruleQueryList) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
-        context.put("query", query);
+        context.put("ruleQueryList", ruleQueryList);
 
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'RuleQuery' %>(ruleQueryList, "<%= methodName %>", context);
 
         // 查询数据
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(ruleQueryList);
         <%_ if (table.table.logicEnable) { -%>
-        <%_ let capFirstMethodName = util.capFirst(methodName) -%>
-        List<<%= classPOName %>> records = mapper.logic<%= capFirstMethodName %>(query);
-        <%_ } else { -%>
-        List<<%= classPOName %>> records = mapper.<%= methodName %>(query);
+        // TODO: add logic
         <%_ } -%>
+        List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
         if (records == null || records.size() == 0) {
             // 返回空集合
             List<<%= pojoVOClassName %>> results = new ArrayList<>();

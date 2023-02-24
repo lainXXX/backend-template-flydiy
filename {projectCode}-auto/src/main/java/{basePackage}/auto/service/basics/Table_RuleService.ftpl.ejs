@@ -13,7 +13,6 @@ import <%= basePackage %>.auto.dao.<%= className %>Mapper;
   <%_ const pojoClassName = className + util.capFirst(base.methodName) -%>
   <%_ const apiType = base.apiType -%>
   <%_ if(apiType == 'EXPORT'){ -%>
-import <%= basePackage %>.auto.pojo.query.basics.<%= pojoClassName %>Query;
 import <%= basePackage %>.auto.pojo.vo.basics.<%= pojoClassName %>VO;
   <%_ } -%>
 <%_ }) -%>
@@ -96,10 +95,10 @@ public interface <%= className %>RuleService extends CrudService<<%= className %
     /**
      * <%= methodDisplayName %>
      *
-     * @param query
+     * @param ruleQueryList
      * @return 数据实体集合
      */
-    List<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Query query);
+    List<<%= pojoClassName %>VO> <%= methodName %>(List<<%= className %>RuleQuery> ruleQueryList);
     <%_ } -%>
     <%_ }) -%> 
 }

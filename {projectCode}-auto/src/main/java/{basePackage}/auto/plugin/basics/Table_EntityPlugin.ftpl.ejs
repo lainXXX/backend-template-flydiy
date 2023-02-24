@@ -147,7 +147,7 @@ public interface <%= className %>Plugin {
     /**
      * 查询数据之前的操作
      *
-     * @param query 查询对象（条件）
+     * @param ruleQueryList 查询对象（条件）
      * @param methodName 方法名称
      */
      default void <%- 'beforeOn' + methodNameUpper + 'RuleQuery' %>(List<<%= className %>RuleQuery> ruleQueryList, String methodName, Map<String, Object> context) { }
@@ -161,6 +161,14 @@ public interface <%= className %>Plugin {
      * @param methodName 方法名称
      */
     default void <%- 'beforeOn' + methodNameUpper + 'Query' %>(<%= pojoClassName %>Query query, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 查询数据之前的操作
+     *
+     * @param ruleQueryList 查询对象（条件）
+     * @param methodName 方法名称
+     */
+     default void <%- 'beforeOn' + methodNameUpper + 'RuleQuery' %>(List<<%= className %>RuleQuery> ruleQueryList, String methodName, Map<String, Object> context) { }
     <%_ } -%>
     <%_ if (apiType == 'SEARCH'
         || apiType == 'FINDONE_BY_PARAM'
