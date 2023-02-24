@@ -66,9 +66,9 @@ export async function main(){
             await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_SearchUtil.ftpl.ejs`),
             {fn: _fn, projectInfo: projectInfo, className:className, baseDependence: baseDependence, util: util }));
 
-        // LogicQuery
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${className}LogicQuery.java`,await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_LogicQuery.ftpl.ejs`),
+        // RuleQuery
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${className}RuleQuery.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_RuleQuery.ftpl.ejs`),
             {fn: _fn, projectInfo: projectInfo, className:className, baseDependence: baseDependence, util: util }));
 
         //dao

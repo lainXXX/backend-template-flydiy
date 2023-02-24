@@ -6,6 +6,7 @@ package <%= basePackage %>.auto.plugin.basics;
 import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
 import <%= basePackage %>.auto.pojo.form.basics.<%= className %>Form;
 import <%= basePackage %>.auto.pojo.query.basics.<%= className %>Query;
+import <%= basePackage %>.auto.pojo.query.basics.<%= className %>RuleQuery;
 import <%= basePackage %>.auto.pojo.vo.basics.<%= className %>VO;
 <%_ metadata.apiDefinitions.forEach(apiDefinition => { -%>
 <%_ if (apiDefinition.base.status == 'UNFINISH') { return true } -%>
@@ -132,7 +133,8 @@ public interface <%= className %>Plugin {
     <%_ if (apiType == 'SEARCH'
     || apiType == 'FINDONE_BY_PARAM'
     || apiType == 'FINDALL'
-    || apiType == 'COUNT_SEARCH') { -%>
+    || apiType == 'COUNT_SEARCH'
+    || apiType == 'DELETE_BY_PARAM') { -%>
 
     /**
      * 查询数据之前的操作
@@ -141,6 +143,14 @@ public interface <%= className %>Plugin {
      * @param methodName 方法名称
      */
     default void <%- 'beforeOn' + methodNameUpper + 'Query' %>(<%= className %>Query query, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 查询数据之前的操作
+     *
+     * @param query 查询对象（条件）
+     * @param methodName 方法名称
+     */
+     default void <%- 'beforeOn' + methodNameUpper + 'RuleQuery' %>(List<<%= className %>RuleQuery> ruleQueryList, String methodName, Map<String, Object> context) { }
     <%_ } -%>
     <%_ if (apiType == 'EXPORT') { -%>
 
@@ -245,16 +255,6 @@ public interface <%= className %>Plugin {
      * @param methodName 方法名称
      */
     default void beforeOnQuery(<%= pojoClassName %>Criteria query, String methodName, Map<String, Object> context) { }
-    <%_ } -%>
-    <%_ if (apiType == 'DELETE_BY_PARAM') { -%>
-
-    /**
-     * 查询数据之前的操作
-     *
-     * @param query 查询对象
-     * @param methodName 方法名称
-     */
-    default void <%- 'beforeOn' + methodNameUpper + 'Query' %>(<%= className %>Query query, String methodName, Map<String, Object> context) { }
     <%_ } -%>
     <%_ if (apiType == 'CREATE') { -%>
 
