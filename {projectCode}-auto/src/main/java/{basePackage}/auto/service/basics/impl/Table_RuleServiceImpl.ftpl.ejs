@@ -1,0 +1,470 @@
+<%# 定义页面模版变量 -%>
+<%_
+const basePackage = projectInfo.basePackage
+const classNameLower = util.uncapFirst(className)
+const classPOName = className + 'PO';
+-%>
+package <%= basePackage %>.auto.service.basics.impl;
+
+import cn.flydiy.cloud.base.request.PageQuery;
+import cn.flydiy.cloud.base.response.data.PageData;
+import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
+import cn.flydiy.cloud.base.exception.plugin.ValidatorException;
+import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import <%= basePackage %>.auto.dao.<%= className %>Mapper;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
+import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
+import <%= basePackage %>.auto.convert.basics.<%= className %>Convert;
+import <%= basePackage %>.auto.plugin.basics.<%= className %>Plugin;
+import <%= basePackage %>.auto.pojo.query.basics.<%= className %>LogicQuery;
+import <%= basePackage %>.auto.pojo.vo.basics.<%= className %>VO;
+import <%= basePackage %>.auto.service.basics.<%= className %>RuleService;
+import <%= basePackage %>.auto.util.<%- className%>SearchUtil;
+<%_ let hasWorkFlow = false;
+table.apiDefinitions.forEach(apiDefinition => {
+    const base = apiDefinition.base;
+    if (base.status === 'UNFINISH') {
+        return true
+    }
+    const pojoClassName = className + util.capFirst(base.methodName);
+    const apiType = base.apiType;
+    if(apiType === 'EXPORT'){ -%>
+import <%= basePackage %>.auto.pojo.query.basics.<%= pojoClassName %>Query;
+import <%= basePackage %>.auto.pojo.vo.basics.<%= pojoClassName %>VO;
+<%_ } -%>
+<%_
+    if(apiType === 'ADVANCE_SEARCH'
+    || apiType === 'ADVANCE_FINDONE_BY_PARAM'
+    || apiType === 'ADVANCE_FINDALL'
+    || apiType === 'ADVANCE_COUNT_SEARCH'){ -%>
+import <%= basePackage %>.auto.pojo.criteria.<%= pojoClassName %>Criteria;
+<%_ } -%>
+<%_ }) -%>
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+
+import javax.annotation.Resource;
+import java.util.*;
+import java.util.stream.Collectors;
+
+/**
+ * Service层数据表接口实现
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+@Service
+public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPOName %>, <%- idType %>, <%= className %>Mapper> implements <%= className %>RuleService {
+
+    @Resource
+    private <%= className %>Plugin <%= classNameLower %>Plugin;
+
+<%_ let isDelete = false -%>
+<%_ table.apiDefinitions.forEach(apiDefinition => {
+    const base = apiDefinition.base;
+    if (base.status === 'UNFINISH') {
+        return true;
+    }
+    const methodName = util.uncapFirst(base.methodName);
+    const methodDisplayName = util.uncapFirst(base.methodDisplayName);
+    const methodNameUpper = util.capFirst(base.methodName);
+    const pojoClassName = className + methodNameUpper;
+    const pojoVOClassName = pojoClassName + 'VO';
+    const pojoFormClassName = pojoClassName + 'Form';
+    const apiType = base.apiType;
+    const maxPageSize = base.maxPageSize;
+    const maxRemoveSize = base.maxRemoveSize;
+    if (apiType == 'SEARCH') { -%>
+    @Override
+    public PageData<<%= className + 'VO' %>> <%= methodName %>(List<<%= className %>LogicQuery> logicQueryList, PageQuery pageQuery) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+        context.put("pageQuery", pageQuery);
+
+        if (pageQuery.getPageSize() > <%= maxPageSize %>) {
+            throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{<%= maxPageSize %>});
+        }
+
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%= methodName %>", context);
+
+        // 分页查询数据
+        PageData<<%= className + 'VO' %>> pageResultVO = new PageData<>();
+        pageResultVO.setPageIndex(pageQuery.getPageIndex());
+        pageResultVO.setPageSize(pageQuery.getPageSize());
+
+        IPage<<%= classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(logicQueryList);
+        <%_ if (table.table.logicEnable) { -%>
+        // TODO: add logic
+        <%_ } -%>
+        IPage<<%= classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+        List<<%= classPOName %>> records = pageResult.getRecords();
+        if (records == null || records.isEmpty()) {
+            pageResultVO.setTotal(0L);
+
+            // 返回空对象
+            List<<%= className + 'VO' %>> results = new ArrayList<>();
+
+            // 执行预留后置事件（全部）
+            <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%= methodName %>", context);
+
+            pageResultVO.setRows(results);
+        } else {
+            pageResultVO.setTotal(pageResult.getTotal());
+
+            List<<%= className + 'VO' %>> results = records.stream().map(record -> {
+                <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
+
+                // 执行预留后置事件（单条）
+                <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%= methodName %>", context);
+
+                return result;
+            }).collect(Collectors.toList());
+
+            // 执行预留后置事件（全部）
+            <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%= methodName %>", context);
+
+            pageResultVO.setRows(results);
+        }
+        return pageResultVO;
+    }
+
+    <%_ }
+    if (apiType == 'COUNT_SEARCH') { -%>
+    @Override
+    public Long <%= methodName %>(List<<%= className %>LogicQuery> logicQueryList) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%= methodName %>", context);
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(logicQueryList);
+        <%_ if (table.table.logicEnable) { -%>
+        // TODO: add logic
+        <%_ } -%>
+        Long count = mapper.selectCount(queryWrapper);
+        // 执行预留后置事件
+        <%= classNameLower %>Plugin.afterOnQueryCount(count, "<%= methodName %>", context);
+
+        return count;
+    }
+
+    <%_ }
+    if (apiType == 'DELETE_BY_PARAM') { -%>
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Long <%= methodName %>(List<<%= className %>LogicQuery> logicQueryList) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 执行预留前置事件（查询参数）
+        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%= methodName %>", context);
+
+        // 查询要删除数据
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(logicQueryList);
+        <%_ if (table.table.logicEnable) { -%>
+        // TODO: add logic
+        <%_ } -%>
+        List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
+        // 执行预留前置事件（将要被删除的数据）
+        <%= classNameLower %>Plugin.beforeOnDelete(records, "<%= methodName %>", context);
+
+        if (records.size() == 0) {
+            return 0L;
+        }
+        if (records.size() > <%= maxRemoveSize %>) {
+            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{<%= maxRemoveSize %>});
+        }
+
+        // 删除数据
+        <%_ if (table.table.logicEnable) { -%>
+        mapper.logicDeleteBatchIds(records.stream().map(<%= classPOName %>::getId).collect(Collectors.toList()));
+        <%_ } else { -%>
+        mapper.deleteBatchIds(records.stream().map(<%= classPOName %>::getId).collect(Collectors.toList()));
+        <%_ } -%>
+
+        // 执行预留后置事件（已被删除的数据）
+        <%= classNameLower %>Plugin.afterOnDelete(records, "<%= methodName %>", context);
+
+        return Long.valueOf(records.size());
+    }
+
+    <%_ }
+    if (apiType == 'FINDONE_BY_PARAM') { -%>
+    @Override
+    public <%= className + 'VO' %> <%= methodName %>(List<<%= className %>LogicQuery> logicQueryList) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%= methodName %>", context);
+
+        // 查询数据
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(logicQueryList);
+        <%_ if (table.table.logicEnable) { -%>
+        // TODO: add logic
+        <%_ } -%>
+        List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
+
+        if (records.size() == 0) {
+            return new <%= className + 'VO' %>();
+        }
+        if (records.size() > 1) {
+            throw new ValidatorException(ValidatorExceptionEnum.OUT_PARAMETER_IS_MULTIPLE_WHEN_SELECT_ONE);
+        }
+
+        // 获取第一条数据
+        <%= classPOName %> record = records.get(0);
+
+        // 转换VO
+        <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
+
+        // 执行预留后置事件
+        <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%= methodName %>", context);
+
+        return result;
+    }
+
+    <%_ }
+    if (apiType == 'FINDALL') { -%>
+    @Override
+    public List<<%= className + 'VO' %>> <%= methodName %>(List<<%= className %>LogicQuery> logicQueryList) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%= methodName %>", context);
+
+        // 查询数据
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(logicQueryList);
+        <%_ if (table.table.logicEnable) { -%>
+        // TODO: add logic
+        <%_ } -%>
+        List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
+        if (records == null || records.size() == 0) {
+            // 返回空集合
+            List<<%= className + 'VO' %>> results = new ArrayList<>();
+
+            // 执行预留后置事件（全部）
+            <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%= methodName %>", context);
+
+            return results;
+        }
+
+        // 转换数据
+        List<<%= className + 'VO' %>> results = records.stream().map(record -> {
+            <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
+
+            // 执行预留后置事件（单条）
+            <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%= methodName %>", context);
+
+            return result;
+        }).collect(Collectors.toList());
+
+        // 执行预留后置事件（全部）
+        <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%= methodName %>", context);
+
+        return results;
+    }
+
+    <%_ }
+    if (apiType == 'EXPORT' ) { -%>
+    @Override
+    public List<<%= pojoVOClassName %>> <%= methodName %>(<%= pojoClassName %>Query query) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%= methodName %>", context);
+
+        // 查询数据
+        <%_ if (table.table.logicEnable) { -%>
+        <%_ let capFirstMethodName = util.capFirst(methodName) -%>
+        List<<%= classPOName %>> records = mapper.logic<%= capFirstMethodName %>(query);
+        <%_ } else { -%>
+        List<<%= classPOName %>> records = mapper.<%= methodName %>(query);
+        <%_ } -%>
+        if (records == null || records.size() == 0) {
+            // 返回空集合
+            List<<%= pojoVOClassName %>> results = new ArrayList<>();
+
+            // 执行预留后置事件（全部）
+            <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%= methodName %>", context);
+
+            return results;
+        }
+
+        // 转换数据
+        List<<%= pojoVOClassName %>> results = records.stream().map(record -> {
+            <%= pojoVOClassName %> result = <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
+
+            // 执行预留后置事件（单条）
+            <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%= methodName %>", context);
+
+            return result;
+        }).collect(Collectors.toList());
+
+        // 执行预留后置事件（全部）
+        <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%= methodName %>", context);
+
+        return results;
+    }
+
+    <%_ }
+    if (apiType == 'ADVANCE_SEARCH') { -%>
+    @Override
+    public PageData<<%= className + 'VO' %>> <%= methodName %>(<%= pojoClassName %>Criteria query, PageQuery pageQuery) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+        context.put("pageQuery", pageQuery);
+
+        if (pageQuery.getPageSize() > <%= maxPageSize %>) {
+            throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{<%= maxPageSize %>});
+        }
+
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>", context);
+
+        // 分页查询数据
+        PageData<<%= className + 'VO' %>> pageResultVO = new PageData<>();
+        pageResultVO.setPageIndex(pageQuery.getPageIndex());
+        pageResultVO.setPageSize(pageQuery.getPageSize());
+
+        IPage<<%= classPOName %>> pageResult = page(pageQuery, query);
+        List<<%= classPOName %>> records = pageResult.getRecords();
+        if (records == null || records.isEmpty()) {
+            pageResultVO.setTotal(0L);
+
+            // 返回空对象
+            List<<%= className + 'VO' %>> results = new ArrayList<>();
+
+            // 执行预留后置事件（全部）
+            <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%= methodName %>", context);
+
+            pageResultVO.setRows(results);
+        } else {
+            pageResultVO.setTotal(pageResult.getTotal());
+
+            List<<%= className + 'VO' %>> results = records.stream().map(record -> {
+                <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
+
+                // 执行预留后置事件（单条）
+                <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%= methodName %>", context);
+
+                return result;
+            }).collect(Collectors.toList());
+
+            // 执行预留后置事件（全部）
+            <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%= methodName %>", context);
+
+            pageResultVO.setRows(results);
+        }
+
+        return pageResultVO;
+    }
+
+    <%_ }
+    if (apiType == 'ADVANCE_FINDONE_BY_PARAM') { -%>
+    @Override
+    public <%= className + 'VO' %> <%= methodName %>(<%= pojoClassName %>Criteria query) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%= methodName %>", context);
+
+        // 查询数据
+        <%= classPOName %> record = getOne(query);
+
+        // 转换
+        <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
+
+        // 执行预留后置事件
+        <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%= methodName %>", context);
+
+        return result;
+    }
+
+    <%_ }
+    if (apiType == 'ADVANCE_FINDALL') { -%>
+    @Override
+    public List<<%= className + 'VO' %>> <%= methodName %>(<%= pojoClassName %>Criteria query) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>", context);
+
+        // 查询数据
+        List<<%= classPOName %>> records = list(query);
+        if (records == null || records.size() == 0) {
+            // 返回空对象
+            List<<%= className + 'VO' %>> results = new ArrayList<>();
+
+            // 执行预留后置事件（全部）
+            <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%= methodName %>", context);
+
+            return results;
+        }
+
+        // 转换数据
+        List<<%= className + 'VO' %>> results = records.stream().map(record -> {
+            <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
+
+            // 执行预留后置事件（单条）
+            <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%= methodName %>", context);
+
+            return result;
+        }).collect(Collectors.toList());
+
+        // 执行预留后置事件（全部）
+        <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%= methodName %>", context);
+
+        return results;
+    }
+
+    <%_ }
+    if (apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+    @Override
+    public Long <%= methodName %>(<%= pojoClassName %>Criteria query) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>", context);
+
+        Long count = count(query);
+
+        // 执行预留后置事件
+        <%= classNameLower %>Plugin.afterOnQueryCount(count, "<%= methodName %>", context);
+
+        return count;
+    }
+
+    <%_ } 
+});-%>
+}

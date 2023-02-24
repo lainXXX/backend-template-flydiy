@@ -38,11 +38,18 @@ export async function main(){
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/Table_EntityService.ftpl.ejs`),
             { projectInfo: projectInfo, className: className,table: table, idType: idType, baseDependence: baseDependence, util: util }));
 
+        await fs.writeFile(`${autoSourceBasePath}/service/basics/${className}RuleService.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/Table_RuleService.ftpl.ejs`),
+            { projectInfo: projectInfo, className: className,table: table, idType: idType, baseDependence: baseDependence, util: util }));
+
         // serviceImpl
         await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceImpl.java`,await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_EntityServiceImpl.ftpl.ejs`),
             { projectInfo: projectInfo, className: className,table: table, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
+        await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}RuleServiceImpl.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_RuleServiceImpl.ftpl.ejs`),
+            { projectInfo: projectInfo, className: className,table: table, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
         // Mybatis_EntityPlugin
         await fs.writeFile(`${autoSourceBasePath}/plugin/basics/${className}Plugin.java`,await ejs.render(
@@ -60,8 +67,8 @@ export async function main(){
             {fn: _fn, projectInfo: projectInfo, className:className, baseDependence: baseDependence, util: util }));
 
         // LogicQuery
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/logic/${className}LogicQuery.java`,await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/logic/Table_LogicQuery.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${className}LogicQuery.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_LogicQuery.ftpl.ejs`),
             {fn: _fn, projectInfo: projectInfo, className:className, baseDependence: baseDependence, util: util }));
 
         //dao

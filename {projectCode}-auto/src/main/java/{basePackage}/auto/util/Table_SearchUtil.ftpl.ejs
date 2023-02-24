@@ -5,8 +5,8 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import <%- basePackage %>.auto.enums.SearchType;
-import <%- basePackage %>.auto.pojo.po.ModelTestOnePO;
-import <%- basePackage %>.auto.pojo.query.logic.<%- className + 'LogicQuery' %>;
+import <%- basePackage %>.auto.pojo.po.<%- className%>PO;
+import <%- basePackage %>.auto.pojo.query.basics.<%- className + 'LogicQuery' %>;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -19,7 +19,7 @@ import java.util.List;
  * @link
  * @version <%= baseDependence.displayName %>
  */
-public class ModelTestOneSearchUtil {
+public class <%- className%>SearchUtil {
  
     public static QueryWrapper<<%- className + 'PO' %>> parseWhereSql(List<<%- className + 'LogicQuery' %>> logicQueryList) {
 
@@ -29,10 +29,10 @@ public class ModelTestOneSearchUtil {
             return queryWrapper;
         }
 
-        for (ModelTestOneLogicQuery logicQuery : logicQueryList) {
+        for (<%- className + 'LogicQuery' %> logicQuery : logicQueryList) {
 
             switch (SearchType.valueOf(logicQuery.getSearchType())) {
-                
+
                 case EQ:
                     queryWrapper.eq(StrUtil.isNotBlank(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
