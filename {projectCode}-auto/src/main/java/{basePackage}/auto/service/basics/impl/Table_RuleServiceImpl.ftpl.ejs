@@ -3,6 +3,12 @@
 const basePackage = projectInfo.basePackage
 const classNameLower = util.uncapFirst(className)
 const classPOName = className + 'PO';
+let logicField = null
+table.fields.forEach((field, index)  => {
+    if (field.logic) {
+        logicField = field
+    }
+})
 -%>
 package <%= basePackage %>.auto.service.basics.impl;
 
@@ -92,8 +98,8 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
 
         IPage<<%= classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(ruleQueryList);
-        <%_ if (table.table.logicEnable) { -%>
-        // TODO: add logic
+        <%_ if (table.table.logicEnable && logicField != null) { -%>
+        queryWrapper.eq("<%= logicField.columnName %>", <%= logicField.logicDelval %>);
         <%_ } -%>
         IPage<<%= classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
         List<<%= classPOName %>> records = pageResult.getRecords();
@@ -140,8 +146,8 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
         <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'RuleQuery' %>(ruleQueryList, "<%= methodName %>", context);
 
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(ruleQueryList);
-        <%_ if (table.table.logicEnable) { -%>
-        // TODO: add logic
+        <%_ if (table.table.logicEnable && logicField != null) { -%>
+        queryWrapper.eq("<%= logicField.columnName %>", <%= logicField.logicDelval %>);
         <%_ } -%>
         Long count = mapper.selectCount(queryWrapper);
         // 执行预留后置事件
@@ -165,8 +171,8 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
 
         // 查询要删除数据
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(ruleQueryList);
-        <%_ if (table.table.logicEnable) { -%>
-        // TODO: add logic
+        <%_ if (table.table.logicEnable && logicField != null) { -%>
+        queryWrapper.eq("<%= logicField.columnName %>", <%= logicField.logicDelval %>);
         <%_ } -%>
         List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
         // 执行预留前置事件（将要被删除的数据）
@@ -206,8 +212,8 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
 
         // 查询数据
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(ruleQueryList);
-        <%_ if (table.table.logicEnable) { -%>
-        // TODO: add logic
+        <%_ if (table.table.logicEnable && logicField != null) { -%>
+        queryWrapper.eq("<%= logicField.columnName %>", <%= logicField.logicDelval %>);
         <%_ } -%>
         List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
 
@@ -244,8 +250,8 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
 
         // 查询数据
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(ruleQueryList);
-        <%_ if (table.table.logicEnable) { -%>
-        // TODO: add logic
+        <%_ if (table.table.logicEnable && logicField != null) { -%>
+        queryWrapper.eq("<%= logicField.columnName %>", <%= logicField.logicDelval %>);
         <%_ } -%>
         List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
         if (records == null || records.size() == 0) {
@@ -288,8 +294,8 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
 
         // 查询数据
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(ruleQueryList);
-        <%_ if (table.table.logicEnable) { -%>
-        // TODO: add logic
+        <%_ if (table.table.logicEnable && logicField != null) { -%>
+        queryWrapper.eq("<%= logicField.columnName %>", <%= logicField.logicDelval %>);
         <%_ } -%>
         List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
         if (records == null || records.size() == 0) {
