@@ -278,7 +278,7 @@ let masterLogicField = null
     <%_ masterTableInfo.fields.forEach(field => { -%>
         <%_ if (!field.unique || field.primaryKey) { return true } -%>
 
-    <select id="getUnique<%- util.capFirst(masterTableInfo.table.className) %>By<%- util.capFirst(field.propertyName) %>" resultType="<%= basePackage %>.auto.pojo.po.<%= className %>PO">
+    <select id="getUnique<%- util.capFirst(masterTableInfo.table.className) %>By<%- util.capFirst(field.propertyName) %>" resultType="<%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO">
         select <include refid="Base_Column_List" />
         from <%= masterTableInfo.table.tableName %>
         where <%- field.columnName %> = #{<%- field.propertyName %>}
@@ -291,7 +291,7 @@ let masterLogicField = null
     <%_ if (masterTableInfo.table.indexJson) { -%>
     <%# START 组合唯一键查询数据 %>
     <%_ masterTableInfo.table.indexJson.forEach((complexIndex, cidx) => { -%>
-    <select id="getComplexUnique<%- util.capFirst(masterTableInfo.table.className) %>By<%- util.capFirst(complexIndex.indexName) %>" resultType="<%= basePackage %>.auto.pojo.po.<%= className %>PO">
+    <select id="getComplexUnique<%- util.capFirst(masterTableInfo.table.className) %>By<%- util.capFirst(complexIndex.indexName) %>" resultType="<%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO">
         select <include refid="Base_Column_List" />
         from <%= masterTableInfo.table.tableName %>
         where <%_ complexIndex.columns.forEach((col, idx) => { -%> <%_ if (idx > 0) { -%> AND <%_ } -%> <%_ field = fn.getField(masterTableInfo.table.className, col) -%> <%= field.columnName %> = #{<%= field.propertyName %>}<%_ })  %>
