@@ -58,6 +58,12 @@ export async function main(){
             await fs.getFtplEjs(`/${autoEjsBasePath}/convert/master/Table_RelationConvert.ftpl.ejs`),
             {tableRelation: tableRelation, projectInfo: projectInfo, className:className, idType: idType, baseDependence: baseDependence, util: util,fn: _fn}));
 
+        // util
+        let utilClassName = className + 'SearchUtil';
+        await fs.writeFile(`${autoSourceBasePath}/util/${utilClassName}.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_RelationSearchUtil.ftpl.ejs`),
+            {tableRelation: tableRelation, projectInfo: projectInfo, className: utilClassName, idType: idType, baseDependence: baseDependence, util: util,fn: _fn}));
+
         //dao
         await fs.writeFile(`${autoSourceBasePath}/dao/${className}Mapper.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/dao/Table_RelationMapper.ftpl.ejs`),
