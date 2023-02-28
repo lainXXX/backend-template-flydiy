@@ -1,16 +1,18 @@
 <%# 定义页面模版变量 -%>
-<%_ const basePackage = projectInfo.basePackage -%>
-<%_ const classNameLower = util.uncapFirst(className) -%>
+<%_
+const basePackage = projectInfo.basePackage;
+const classNameLower = util.uncapFirst(className);
+-%>
 package <%= basePackage %>.auto.dao;
 
 import cn.flydiy.cloud.data.mybatis.mapper.BaseMapper;
 <%_ apiDefinitions.forEach(apiDefinition => { -%>
     <%_ const base = apiDefinition.base -%>
-    <%_ if (base.status == 'UNFINISH') { return true } -%>
+    <%_ if (base.status === 'UNFINISH') { return true } -%>
     <%_ let pojoClassName =  util.capFirst(base.methodName) -%>
     <%_ pojoClassName = className + pojoClassName -%>
     <%_ const apiType = base.apiType -%>
-    <%_ if(apiType == 'EXPORT'){ -%>
+    <%_ if(apiType === 'EXPORT'){ -%>
 import <%= basePackage %>.auto.pojo.query.basics.<%= pojoClassName %>Query;
     <%_ } -%>
  <%_ }) -%>
@@ -34,13 +36,13 @@ import java.util.Date;
 public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
 <%# 生成根据API模型创建的接口 -%>
 <%_ apiDefinitions.forEach(apiDefinition => { -%>
-    <%_ if (apiDefinition.base.status == 'UNFINISH') { return true } -%>
+    <%_ if (apiDefinition.base.status === 'UNFINISH') { return true } -%>
     <%_ let methodName = util.uncapFirst(apiDefinition.base.methodName) -%>
     <%_ const methodDisplayName = util.uncapFirst(apiDefinition.base.methodDisplayName) -%>
     <%_ let pojoClassName =  util.capFirst(apiDefinition.base.methodName) -%>
     <%_ pojoClassName = className + pojoClassName -%>
     <%_ const apiType = apiDefinition.base.apiType -%>
-    <%_ if (apiType == 'SEARCH') { -%>
+    <%_ if (apiType === 'SEARCH') { -%>
 <%_ -%>
 
     /**
@@ -56,7 +58,7 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
     <%_ } else { -%>
     IPage<<%= className %>PO> <%= methodName %>(@Param("query")<%= className %>Query query, IPage<<%= className %>PO> page);
     <%_ } -%>
-    <%_ } else if (apiType == 'COUNT_SEARCH') { -%>
+    <%_ } else if (apiType === 'COUNT_SEARCH') { -%>
 <%_ -%>
 
     /**
@@ -71,9 +73,9 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
     <%_ } else { -%>
     Long <%= methodName %>(@Param("query")<%= className %>Query query);
     <%_ } -%>
-    <%_ } else if (apiType == 'FINDONE_BY_PARAM'
-    || apiType == 'FINDALL'
-    || apiType == 'DELETE_BY_PARAM') { -%>
+    <%_ } else if (apiType === 'FINDONE_BY_PARAM'
+    || apiType === 'FINDALL'
+    || apiType === 'DELETE_BY_PARAM') { -%>
 <%_ -%>
 
     /**
@@ -88,7 +90,7 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
     <%_ } else { -%>
     List<<%= className %>PO> <%= methodName %>(@Param("query")<%= className %>Query query);
     <%_ } -%>
-    <%_ } else if (apiType == 'EXPORT') { -%>
+    <%_ } else if (apiType === 'EXPORT') { -%>
 <%_ -%>
 
     /**
