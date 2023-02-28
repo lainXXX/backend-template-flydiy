@@ -221,29 +221,22 @@ public class <%- util.capFirst(className) %> {
 
                 case BETWEEN:
                     List<String> betweenList = new ArrayList<>();
-
                     if (StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue())) {
                         betweenList = Arrays.asList(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue().split(","));
                     }
-
                     if (CollUtil.isNotEmpty(betweenList) && betweenList.size() == 2) {
                         lambdaWrapper.between(slaveColumnName, betweenList.get(0), betweenList.get(1));
                     }
-
                     break;
 
                 case NOT_BETWEEN:
-
                     List<String> notBetweenList = new ArrayList<>();
-
                     if (StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue())) {
                         notBetweenList = Arrays.asList(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue().split(","));
                     }
-
                     if (CollUtil.isNotEmpty(notBetweenList) && notBetweenList.size() == 2) {
                         lambdaWrapper.notBetween(slaveColumnName, notBetweenList.get(0), notBetweenList.get(1));
                     }
-
                     break;
 
                 case IN:
