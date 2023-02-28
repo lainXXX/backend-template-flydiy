@@ -101,6 +101,13 @@ export async function main(){
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
                 {tableRelation: tableRelation, projectInfo: projectInfo, className: saveOrUpdateClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
+        // ruleQuery
+        let ruleQueryClassName = className + 'RuleQuery';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${ruleQueryClassName}.java`,
+            await ejs.render(
+                await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationRuleQuery.ftpl.ejs`),
+                {tableRelation: tableRelation, projectInfo: projectInfo, className: ruleQueryClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+        
         //query
         let deleteByParamClassName = className + 'DeleteByParam';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${deleteByParamClassName}Query.java`,
