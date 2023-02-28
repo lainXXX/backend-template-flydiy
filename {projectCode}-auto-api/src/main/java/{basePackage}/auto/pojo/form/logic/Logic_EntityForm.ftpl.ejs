@@ -116,7 +116,11 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
             <%_ }
             }
         } else { -%>
+        <%_ if (inputParam.array) {  -%>
+    private List<<%- inputParam.propertyType %>> <%- inputParam.propertyName %>;
+        <%_ } else { -%>
     private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
+    <%_ } -%>
 
 <%_ }
     });
@@ -174,6 +178,15 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
         <%_ }
             }
         } else { -%>
+    <%_ if (inputParam.array) {  -%>
+    public List<<%- inputParam.propertyType %>> get<%- util.capFirst(inputParam.propertyName) %>() {
+        return this.<%- inputParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(List<<%- inputParam.propertyType %>> <%- inputParam.propertyName %>) {
+        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+    }
+    <%_ } else { -%>
     public <%- inputParam.propertyType %> get<%- util.capFirst(inputParam.propertyName) %>() {
         return this.<%- inputParam.propertyName %>;
     }
@@ -181,6 +194,7 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.propertyType %> <%- inputParam.propertyName %>) {
         this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
     }
+    <%_ } -%>
 
 <%_ }
     });

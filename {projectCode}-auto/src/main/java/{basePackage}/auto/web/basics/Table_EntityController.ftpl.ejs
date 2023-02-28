@@ -26,6 +26,9 @@ import <%= basePackage %>.auto.pojo.vo.basics.<%= className %>VO;
   || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
 import <%= basePackage %>.auto.pojo.criteria.<%= pojoClassName %>Criteria;
     <%_ } -%>
+<%_ if(apiType == 'WORK_FLOW_APPROVAL'){ -%>
+import <%= basePackage %>.auto.pojo.form.basics.ApprovalForm;
+<%_ } -%>
   <%_ if(apiType == 'EXPORT'){ -%>
 import <%= basePackage %>.auto.pojo.query.basics.<%= pojoClassName %>Query;
 import <%= basePackage %>.auto.pojo.vo.basics.<%= pojoClassName %>VO;
@@ -333,6 +336,19 @@ public class <%= className %>Controller {
         // 调用Service
         return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
     }
+
+    <%_ } else if (apiType == 'WORK_FLOW_APPROVAL') { -%>
+        public ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody ApprovalForm form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
+        }
 
     <%_ } else if (apiType == 'ADVANCE_SEARCH') { -%>
     public ResponseInfo<PageData<<%= className %>VO>> <%= methodName %>(PageQuery pageDTO, @RequestBody <%= pojoClassName %>Criteria query) {
