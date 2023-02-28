@@ -159,6 +159,26 @@ export async function main(){
 
                     }
 
+                    // 默认form对象
+                    if (base.apiType == 'WORK_FLOW_APPROVAL') {
+                        inParamType = 'ApprovalForm';
+                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
+                            await ejs.render(
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_Approve_Form.ftpl.ejs`),
+                                {
+                                    apiDefinition: apiDefinition,
+                                    projectInfo: projectInfo,
+                                    entityName: entityName,
+                                    moduleType: moduleType,
+                                    tables: tables,
+                                    baseDependence: baseDependence,
+                                    apiClassName: inParamType,
+                                    util: util,
+                                    fn: _fn
+                                }));
+
+                    }
+
                     // 默认query对象
                     if (base.apiType == 'SEARCH'
                         || base.apiType == 'COUNT_SEARCH'

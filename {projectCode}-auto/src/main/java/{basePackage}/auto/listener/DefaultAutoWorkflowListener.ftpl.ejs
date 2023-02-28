@@ -2,7 +2,7 @@
 <%_ const basePackage = projectInfo.basePackage -%>
 package <%= basePackage %>.auto.listener;
 
-import cn.flydiy.cloud.plugin.flowcenter.hook.IWorkflowOpertionHook;
+import cn.flydiy.cloud.plugin.flowcenter.hook.IFlowCenterOperationHook;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Bean;
@@ -15,13 +15,13 @@ import org.springframework.context.annotation.Bean;
  * @version <%= baseDependence.displayName %>
  */
 @Configuration
-public class DefaultAutoWorkflowListener {
+public class DefaultAutoFlowCenterListener {
 
 <%_ metadata.forEach(element => { -%>
     @Bean
     @ConditionalOnMissingBean
-    public IWorkflowOpertionHook <%= util.uncapFirst(element) %>WorkflowListener() {
-        return new <%= element %>WorkflowListener();
+    public IFlowCenterOperationHook <%= util.uncapFirst(element) %>FlowCenterListener() {
+        return new <%= element %>FlowCenterListener();
     }
 
 <%_ }) -%>
