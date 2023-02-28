@@ -77,9 +77,9 @@ export async function main(){
             {projectInfo: projectInfo,apiDefinitions: table.apiDefinitions,table: table, className:className, idType: idType, baseDependence: baseDependence, util: util,fn: _fn}));
 
         //xml
-        // await fs.writeFile(`/${autoXmlBasePath}/${className}Mapper.xml`, await ejs.render(
-        //     await fs.getFtplEjs(`/${autoEjsBasePath}/mapper/Table_MapperXml.ftpl.ejs`),
-        //     { projectInfo: projectInfo,apiDefinitions: table.apiDefinitions, table: table,className:className, idType: idType, baseDependence: baseDependence, util: util,fn: _fn}));
+        await fs.writeFile(`/${autoXmlBasePath}/${className}Mapper.xml`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/mapper/Table_MapperXml.ftpl.ejs`),
+            { projectInfo: projectInfo,apiDefinitions: table.apiDefinitions, table: table,className:className, idType: idType, baseDependence: baseDependence, util: util,fn: _fn}));
 
         //---------------------------------------------------------pojo-----------------------------------------------------------------------------
 
