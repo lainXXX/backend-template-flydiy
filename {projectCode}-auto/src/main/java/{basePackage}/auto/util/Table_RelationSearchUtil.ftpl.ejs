@@ -22,6 +22,7 @@ import <%- basePackage %>.auto.pojo.query.basics.<%- util.capFirst(child.slaveCl
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
+import java.util.Objects;
 
 /**
  * 主从表模型QueryWrapper构造工具类
@@ -44,11 +45,11 @@ public class <%- util.capFirst(className) %> {
         
         if (CollUtil.isNotEmpty(masterRuleQuery.<%- 'get' + util.capFirst(masterClassName) + 'RuleQueryList' %>())) {
 
-            for (ClassInfoRuleQuery ruleQuery : masterRuleQuery.<%- 'get' + util.capFirst(masterClassName) + 'RuleQueryList' %>()) {
+            for (<%- util.capFirst(masterClassName) + 'RuleQuery' %> ruleQuery : masterRuleQuery.<%- 'get' + util.capFirst(masterClassName) + 'RuleQueryList' %>()) {
 
-                String masterColumnName = "t." + ruleQuery.getColumnName();
+                String masterColumnName = String.format("t.%s", ruleQuery.getColumnName());
 
-                switch (SearchType.getByCode(ruleQuery.getSearchType())) {
+                switch (Objects.requireNonNull(SearchType.getByCode(ruleQuery.getSearchType()))) {
 
                     case EQ:
                         lambdaWrapper.eq(StrUtil.isNotBlank(ruleQuery.getSearchValue()), masterColumnName, ruleQuery.getSearchValue());
@@ -170,13 +171,13 @@ public class <%- util.capFirst(className) %> {
      */
     private static void parseWhereSql(List<<%- util.capFirst(child.slaveClassName) + 'RuleQuery' %>> ruleQuery, MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper) {
 
-        lambdaWrapper.leftJoin(<%- util.capFirst(child.slaveClassName) %>PO.class, "<%- t %>", <%- util.capFirst(child.slaveClassName) %>PO::getStuClaId, <%- util.capFirst(masterClassName) %>PO::getId);
+        lambdaWrapper.leftJoin(<%- util.capFirst(child.slaveClassName) %>PO.class, "<%- t %>", <%- util.capFirst(child.slaveClassName) %>PO::<%- 'get' + util.capFirst(child.slavePropertyName) %>, <%- util.capFirst(masterClassName) %>PO::<%- 'get' + util.capFirst(child.masterPropertyName) %>);
 
         for (<%- util.capFirst(child.slaveClassName) + 'RuleQuery' %> <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %> : ruleQuery) {
 
-            String slaveColumnName = "<%- t + '.' %>" + <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getColumnName();
+            String slaveColumnName = String.format("<%- t + '.%s' %>", <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getColumnName());
 
-            switch (SearchType.getByCode(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchType())) {
+            switch (Objects.requireNonNull(SearchType.getByCode(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchType()))) {
 
                 case EQ:
                     lambdaWrapper.eq(StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue()), slaveColumnName, <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue());
