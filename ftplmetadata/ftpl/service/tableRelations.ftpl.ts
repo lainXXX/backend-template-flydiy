@@ -43,9 +43,17 @@ export async function main(){
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/Table_RelationService.ftpl.ejs`),
             {tableRelation: tableRelation, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util }));
 
+        await fs.writeFile(`${autoSourceBasePath}/service/master/${className}RuleService.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/Table_RelationRuleService.ftpl.ejs`),
+            {tableRelation: tableRelation, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util }));
+
         // serviceImpl
         await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceImpl.java`,await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceImpl.ftpl.ejs`),
+            {tableRelation: tableRelation, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+
+        await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}RuleServiceImpl.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationRuleServiceImpl.ftpl.ejs`),
             {tableRelation: tableRelation, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
         //plugin
