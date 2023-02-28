@@ -42,7 +42,7 @@ let masterLogicField = null
         from <%= tableName %> m
         where 1=1
         <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
-        AND m.<%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
+        AND m.<%= masterLogicField.columnName %> = '0'
         <%_ } -%>
         <%_ masterTableInfo.fields.forEach(field => { -%>
 
@@ -62,7 +62,7 @@ let masterLogicField = null
                 <%_ if (slaveTableInfo.table.fields != null && slaveTableInfo.table.fields.length > 0) { -%>
                     <%_ slaveTableInfo.table.fields.forEach(field => { -%>
                         <%_ if (field.logic) { -%>
-                and s.<%= field.columnName %> = '<%= field.logicDelval %>'
+                and s.<%= field.columnName %> = '0'
                         <%_ } -%>
                     <%_ }) -%>
                 <%_ } -%>
@@ -88,7 +88,7 @@ let masterLogicField = null
         from <%= tableName %> m
         where 1=1
         <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
-        AND m.<%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
+        AND m.<%= masterLogicField.columnName %> = '0'
         <%_ } -%>
         <%_ masterTableInfo.fields.forEach(field => { -%>
 
@@ -108,7 +108,7 @@ let masterLogicField = null
                 <%_ if (slaveTableInfo.table.fields != null && slaveTableInfo.table.fields.length > 0) { -%>
                     <%_ slaveTableInfo.table.fields.forEach(field => { -%>
                         <%_ if (field.logic) { -%>
-                and s.<%= field.columnName %> = '<%= field.logicDelval %>'
+                and s.<%= field.columnName %> = '0'
                         <%_ } -%>
                     <%_ }) -%>
                 <%_ } -%>
@@ -134,7 +134,7 @@ let masterLogicField = null
         from <%= tableName %> m
         where 1=1
         <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
-            AND m.<%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
+            AND m.<%= masterLogicField.columnName %> = '0'
         <%_ } -%>
         <%_ masterTableInfo.fields.forEach(field => { -%>
 
@@ -154,7 +154,7 @@ let masterLogicField = null
                 <%_ if (slaveTableInfo.table.fields != null && slaveTableInfo.table.fields.length > 0) { -%>
                     <%_ slaveTableInfo.table.fields.forEach(field => { -%>
                         <%_ if (field.logic) { -%>
-                and s.<%= field.columnName %> = '<%= field.logicDelval %>'
+                and s.<%= field.columnName %> = '0'
                         <%_ } -%>
                     <%_ }) -%>
                 <%_ } -%>
@@ -180,7 +180,7 @@ let masterLogicField = null
         from <%= tableName %> m
         where 1=1
         <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
-            AND m.<%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
+            AND m.<%= masterLogicField.columnName %> = '0'
         <%_ } -%>
         <%_ masterTableInfo.fields.forEach(field => { -%>
 
@@ -200,7 +200,7 @@ let masterLogicField = null
                 <%_ if (slaveTableInfo.table.fields != null && slaveTableInfo.table.fields.length > 0) { -%>
                     <%_ slaveTableInfo.table.fields.forEach(field => { -%>
                         <%_ if (field.logic) { -%>
-                and s.<%= field.columnName %> = '<%= field.logicDelval %>'
+                and s.<%= field.columnName %> = '0'
                         <%_ } -%>
                     <%_ }) -%>
                 <%_ } -%>
@@ -226,7 +226,7 @@ let masterLogicField = null
         from <%= tableName %> m
         where 1=1
         <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
-            AND m.<%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
+            AND m.<%= masterLogicField.columnName %> = '0'
         <%_ } -%>
         <%_ masterTableInfo.fields.forEach(field => { -%>
 
@@ -246,7 +246,7 @@ let masterLogicField = null
                 <%_ if (slaveTableInfo.table.fields != null && slaveTableInfo.table.fields.length > 0) { -%>
                     <%_ slaveTableInfo.table.fields.forEach(field => { -%>
                         <%_ if (field.logic) { -%>
-                and s.<%= field.columnName %> = '<%= field.logicDelval %>'
+                and s.<%= field.columnName %> = '0'
                         <%_ } -%>
                     <%_ }) -%>
                 <%_ } -%>
@@ -283,7 +283,7 @@ let masterLogicField = null
         from <%= masterTableInfo.table.tableName %>
         where <%- field.columnName %> = #{<%- field.propertyName %>}
         <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
-        and <%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
+        and <%= masterLogicField.columnName %> = '0'
         <%_ } -%>
     </select>
      <%_ }) -%>
@@ -296,7 +296,7 @@ let masterLogicField = null
         from <%= masterTableInfo.table.tableName %>
         where <%_ complexIndex.columns.forEach((col, idx) => { -%> <%_ if (idx > 0) { -%> AND <%_ } -%> <%_ field = fn.getField(masterTableInfo.table.className, col) -%> <%= field.columnName %> = #{<%= field.propertyName %>}<%_ })  %>
         <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
-            and <%= masterLogicField.columnName %> = '<%= masterLogicField.logicDelval %>'
+            and <%= masterLogicField.columnName %> = '0'
         <%_ } -%>
     </select>
     <%_ }) -%>
