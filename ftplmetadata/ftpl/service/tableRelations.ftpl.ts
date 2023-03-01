@@ -132,6 +132,31 @@ export async function main(){
                 await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationQuery.ftpl.ejs`),
                 {tableRelation: tableRelation, projectInfo: projectInfo, className: listCountClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
+        let advancePageListClassName = className + 'AdvancePageListCriteria';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${advancePageListClassName}.java`,
+            await ejs.render(
+                await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_Relation_AdvanceQuery.ftpl.ejs`),
+                {tableRelation: tableRelation, projectInfo: projectInfo, className: advancePageListClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+
+        let advanceListClassName = className + 'AdvanceListCriteria';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${advanceListClassName}.java`,
+            await ejs.render(
+                await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_Relation_AdvanceQuery.ftpl.ejs`),
+                {tableRelation: tableRelation, projectInfo: projectInfo, className: advanceListClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+
+        let advanceListOneClassName = className + 'AdvanceListOneCriteria';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${advanceListOneClassName}.java`,
+            await ejs.render(
+                await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_Relation_AdvanceQuery.ftpl.ejs`),
+                {tableRelation: tableRelation, projectInfo: projectInfo, className: advanceListOneClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+
+        let advanceListCountClassName = className + 'AdvanceListCountCriteria';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${advanceListCountClassName}.java`,
+            await ejs.render(
+                await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_Relation_AdvanceQuery.ftpl.ejs`),
+                {tableRelation: tableRelation, projectInfo: projectInfo, className: advanceListCountClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+
+
         // vo
         let findByIdsClassName = className + 'FindByIds';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${findByIdsClassName}VO.java`,
@@ -162,5 +187,24 @@ export async function main(){
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
                 {tableRelation: tableRelation, projectInfo: projectInfo, className: pageListClassNameVO, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+
+        let advancePageListClassNameVO = className + 'AdvanceSearch';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${advancePageListClassNameVO}VO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
+                {tableRelation: tableRelation, projectInfo: projectInfo, className: advancePageListClassNameVO, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+
+        let advanceListClassNameVO = className + 'AdvanceFindall';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${advanceListClassNameVO}VO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
+                {tableRelation: tableRelation, projectInfo: projectInfo, className: advanceListClassNameVO, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+
+        let advanceListOneClassNameVO = className + 'AdvanceFindoneByParam';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${advanceListOneClassNameVO}VO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
+                {tableRelation: tableRelation, projectInfo: projectInfo, className: advanceListOneClassNameVO, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+
     }
 }

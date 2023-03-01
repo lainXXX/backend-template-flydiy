@@ -33,6 +33,13 @@ import <%= basePackage %>.auto.pojo.vo.master.<%= className %>FindByIdVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListOneVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>PageListVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceSearchVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceFindallVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceFindoneByParamVO;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvancePageListCriteria;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListCriteria;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListOneCriteria;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListCountCriteria;
 
 import javax.annotation.Resource;
 import java.util.*;
@@ -344,6 +351,101 @@ public class <%= className %>Controller {
         results.stream().forEach(data -> ParameterSupport.formatParameter(data));
 
         return ResponseInfo.<List<<%= className %>ListVO>>success().data(results);
+
+    }
+
+    @ApiOperation(value="高级分页列表查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "ADVANCE_SEARCH")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-page-list", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/advance-page-list"})
+    public ResponseInfo<PageData<<%= className %>AdvanceSearchVO>> advanceSearch(PageQuery pageQuery, @RequestBody <%= className %>AdvancePageListCriteria query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        PageData<<%= className %>AdvanceSearchVO> pageResult = <%= classNameLower %>Service.advanceSearch(query, pageQuery);
+
+        // 格式化出参
+        pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
+
+        return ResponseInfo.<PageData<<%= className %>AdvanceSearchVO>>success().data(pageResult);
+
+    }
+
+    @ApiOperation(value="高级不分页查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "ADVANCE_FINDALL")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/advance-list"})
+    public ResponseInfo<List<<%= className %>AdvanceFindallVO>> advanceFindall(@RequestBody <%= className %>AdvanceListCriteria query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        List<<%= className %>AdvanceFindallVO> results = <%= classNameLower %>Service.advanceFindall(query);
+
+        // 格式化出参
+        results.stream().forEach(data -> ParameterSupport.formatParameter(data));
+
+        return ResponseInfo.<List<<%= className %>AdvanceFindallVO>>success().data(results);
+
+    }
+
+    @ApiOperation(value="高级单条记录查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "ADVANCE_FINDONE_BY_PARAM")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list-one", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/advance-list-one"})
+    public ResponseInfo<<%= className %>AdvanceFindoneByParamVO> advanceFindoneByParam(@RequestBody <%= className %>AdvanceListOneCriteria query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        <%= className %>AdvanceFindoneByParamVO result = <%= classNameLower %>Service.advanceFindoneByParam(query);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(result);
+
+        return ResponseInfo.<<%= className %>AdvanceFindoneByParamVO>success().data(result);
+
+    }
+
+    @ApiOperation(value="高级根据条件查询数量", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "ADVANCE_COUNT_SEARCH")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list-count", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/advance-list-count"})
+    public ResponseInfo<Long> advanceCountSearch(@RequestBody <%= className %>AdvanceListCountCriteria query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        return ResponseInfo.<Long>success().data(<%= classNameLower %>Service.advanceCountSearch(query));
 
     }
 

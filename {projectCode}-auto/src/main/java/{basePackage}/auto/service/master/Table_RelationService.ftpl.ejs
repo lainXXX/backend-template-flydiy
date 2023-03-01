@@ -26,6 +26,13 @@ import <%= basePackage %>.auto.pojo.vo.master.<%= className %>FindByIdVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListOneVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>PageListVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceSearchVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceFindallVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceFindoneByParamVO;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvancePageListCriteria;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListCriteria;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListOneCriteria;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListCountCriteria;
 import java.util.List;
 
 /**
@@ -149,5 +156,38 @@ public interface <%= className %>Service extends CrudService<<%= masterClassName
      * @return 是否成功
      */
     boolean deleteById(<%- idType %> id);
+
+    /**
+     * 高级分页列表查询
+     *
+     * @param query 查询对象
+     * @param pageQuery 分页信息对象
+     * @return 数据实体集合
+     */
+    PageData<<%= className %>AdvanceSearchVO> advanceSearch(<%= className %>AdvancePageListCriteria query, PageQuery pageQuery);
+
+    /**
+     * 高级不分页列表查询
+     *
+     * @param query 查询对象
+     * @return 数据实体集合
+     */
+    List<<%= className %>AdvanceFindallVO> advanceFindall(<%= className %>AdvanceListCriteria query);
+
+    /**
+     * 高级单条记录查询
+     *
+     * @param query 查询对象
+     * @return 数据实体
+     */
+    <%= className %>AdvanceFindoneByParamVO advanceFindoneByParam(<%= className %>AdvanceListOneCriteria query);
+
+    /**
+     * 高级根据条件查询数量
+     *
+     * @param query 查询对象
+     * @return 数量
+     */
+    Long advanceCountSearch(<%= className %>AdvanceListCountCriteria query);
 
 }
