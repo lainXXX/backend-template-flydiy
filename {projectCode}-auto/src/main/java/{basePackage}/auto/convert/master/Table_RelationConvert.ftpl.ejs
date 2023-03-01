@@ -9,35 +9,35 @@ package <%- basePackage %>.auto.convert.master;
 
 import cn.hutool.core.collection.CollUtil;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveForm;
-<%_ tableRelation.children.forEach(children => { -%>
-<%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
+<%_ tableRelation.children.forEach(children => {
+ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveForm.<%= className %>Save<%- util.capFirst(children.slaveClassName) -%>Form;
-<%_ } -%>
-<%_ }) -%>
+<%_ }
+ }) -%>
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateForm;
 <%_ tableRelation.children.forEach(children => { -%>
 <%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateForm.<%= className %>Update<%- util.capFirst(children.slaveClassName) -%>Form;
-<%_ } -%>
-<%_ }) -%>
+<%_ }
+ }) -%>
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveBatchForm;
-<%_ tableRelation.children.forEach(children => { -%>
-<%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
+<%_ tableRelation.children.forEach(children => {
+ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveBatchForm.<%= className %>SaveBatch<%= util.capFirst(children.slaveClassName) -%>Form;
-<%_ } -%>
-<%_ }) -%>
+<%_ }
+ }) -%>
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateBatchForm;
-<%_ tableRelation.children.forEach(children => { -%>
-<%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
+<%_ tableRelation.children.forEach(children => {
+ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateBatchForm.<%= className %>UpdateBatch<%= util.capFirst(children.slaveClassName) -%>Form;
-<%_ } -%>
-<%_ }) -%>
+<%_ }
+ }) -%>
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveOrUpdateForm;
-<%_ tableRelation.children.forEach(children => { -%>
-<%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
+<%_ tableRelation.children.forEach(children => {
+ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveOrUpdateForm.<%= className %>SaveOrUpdate<%= util.capFirst(children.slaveClassName) -%>Form;
-<%_ } -%>
-<%_ }) -%>
+<%_ }
+ }) -%>
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>FindByIdsVO;
 <%_ tableRelation.children.forEach(children => { -%>
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>FindByIdsVO.<%= className %>FindByIds<%= util.capFirst(children.slaveClassName) -%>VO;
@@ -87,8 +87,8 @@ public class <%- className %>Convert {
         return target;
     }
 
-    <%_ fn.distinct(tableRelation.children).forEach(children => { -%>
-        <%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
+    <%_ fn.distinct(tableRelation.children).forEach(children => {
+         if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
     /**
      * Form转PO对象
      *
@@ -100,15 +100,15 @@ public class <%- className %>Convert {
             return null;
         }
         <%- util.capFirst(children.slaveClassName) %>PO target = new <%- util.capFirst(children.slaveClassName) %>PO();
-        <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
-        <%_ slaveTableInfo.fields.forEach(field => { -%>
+        <%_ const slaveTableInfo = fn.getTable(children.slaveClassName)
+         slaveTableInfo.fields.forEach(field => { -%>
         target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
         <%_ }) -%>
         return target;
     }
 
-        <%_ } -%>
-    <%_ }) -%>
+        <%_ }
+     }) -%>
     /**
      * Form转PO对象
      *
@@ -126,8 +126,8 @@ public class <%- className %>Convert {
         return target;
     }
 
-    <%_ fn.distinct(tableRelation.children).forEach(children => { -%>
-        <%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
+    <%_ fn.distinct(tableRelation.children).forEach(children => {
+         if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
     /**
      * Form转PO对象
      *
@@ -139,15 +139,15 @@ public class <%- className %>Convert {
             return null;
         }
         <%- util.capFirst(children.slaveClassName) %>PO target = new <%- util.capFirst(children.slaveClassName) %>PO();
-        <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
-        <%_ slaveTableInfo.fields.forEach(field => { -%>
+        <%_ const slaveTableInfo = fn.getTable(children.slaveClassName)
+         slaveTableInfo.fields.forEach(field => { -%>
         target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
         <%_ }) -%>
         return target;
     }
 
-        <%_ } -%>
-    <%_ }) -%>
+        <%_ }
+     }) -%>
     /**
      * Form转PO对象
      *
@@ -165,8 +165,8 @@ public class <%- className %>Convert {
         return target;
     }
 
-    <%_ fn.distinct(tableRelation.children).forEach(children => { -%>
-        <%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
+    <%_ fn.distinct(tableRelation.children).forEach(children => {
+         if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
     /**
      * Form转PO对象
      *
@@ -178,14 +178,14 @@ public class <%- className %>Convert {
             return null;
         }
         <%- util.capFirst(children.slaveClassName) %>PO target = new <%- util.capFirst(children.slaveClassName) %>PO();
-        <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
-        <%_ slaveTableInfo.fields.forEach(field => { -%>
+        <%_ const slaveTableInfo = fn.getTable(children.slaveClassName)
+         slaveTableInfo.fields.forEach(field => { -%>
         target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
         <%_ }) -%>
         return target;
     }
-        <%_ } -%>
-    <%_ }) -%>
+        <%_ }
+     }) -%>
     /**
      * Form转PO对象
      *
@@ -203,8 +203,8 @@ public class <%- className %>Convert {
         return target;
     }
 
-    <%_ fn.distinct(tableRelation.children).forEach(children => { -%>
-        <%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
+    <%_ fn.distinct(tableRelation.children).forEach(children => {
+         if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
     /**
      * Form转PO对象
      *
@@ -216,15 +216,15 @@ public class <%- className %>Convert {
             return null;
         }
         <%- util.capFirst(children.slaveClassName) %>PO target = new <%- util.capFirst(children.slaveClassName) %>PO();
-        <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
-        <%_ slaveTableInfo.fields.forEach(field => { -%>
+        <%_ const slaveTableInfo = fn.getTable(children.slaveClassName)
+         slaveTableInfo.fields.forEach(field => { -%>
         target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
         <%_ }) -%>
         return target;
     }
 
-        <%_ } -%>
-    <%_ }) -%>
+        <%_ }
+     }) -%>
     /**
      * Form转PO对象
      *
@@ -242,8 +242,8 @@ public class <%- className %>Convert {
         return target;
     }
 
-    <%_ fn.distinct(tableRelation.children).forEach(children => { -%>
-        <%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
+    <%_ fn.distinct(tableRelation.children).forEach(children => {
+         if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
     /**
      * Form转PO对象
      *
@@ -255,15 +255,15 @@ public class <%- className %>Convert {
             return null;
         }
         <%- util.capFirst(children.slaveClassName) %>PO target = new <%- util.capFirst(children.slaveClassName) %>PO();
-        <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
-        <%_ slaveTableInfo.fields.forEach(field => { -%>
+        <%_ const slaveTableInfo = fn.getTable(children.slaveClassName)
+         slaveTableInfo.fields.forEach(field => { -%>
         target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
         <%_ }) -%>
         return target;
     }
 
-        <%_ } -%>
-    <%_ }) -%>
+        <%_ }
+     }) -%>
 
     /**
      * PO转VO对象
@@ -278,10 +278,10 @@ public class <%- className %>Convert {
         <%- className %>FindByIdsVO target = new <%- className %>FindByIdsVO();
         <%_ masterTableInfo.fields.forEach(field => { -%>
         target.set<%- util.capFirst(field.propertyName) %>(<%- util.uncapFirst(masterClassName) %>PO.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
-        <%_ tableRelation.children.forEach(children => { -%>
-        <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
-            <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
+        <%_ })
+         tableRelation.children.forEach(children => {
+         const slaveTableInfo = fn.getTable(children.slaveClassName)
+             if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
         List<<%- className %>FindByIds<%- util.capFirst(children.slaveClassName) %>VO> <%- util.uncapFirst(children.slaveName) %> = new ArrayList<>();
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(children.slaveName) %>POs)) {
             <%- util.uncapFirst(children.slaveName) %>POs.stream().forEach(source -> {
@@ -301,8 +301,8 @@ public class <%- className %>Convert {
         <%_ }) -%>
         }
         target.set<%- util.capFirst(children.slaveName) %>(<%- util.uncapFirst(children.slaveName) %>);
-            <%_ } -%>
-        <%_ }) -%>
+            <%_ }
+         }) -%>
         return target;
     }
 
@@ -319,10 +319,10 @@ public class <%- className %>Convert {
         <%- className %>FindByIdVO target = new <%- className %>FindByIdVO();
         <%_ masterTableInfo.fields.forEach(field => { -%>
         target.set<%- util.capFirst(field.propertyName) %>(<%- util.uncapFirst(masterClassName) %>PO.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
-        <%_ tableRelation.children.forEach(children => { -%>
-            <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
-            <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
+        <%_ })
+         tableRelation.children.forEach(children => {
+             const slaveTableInfo = fn.getTable(children.slaveClassName)
+             if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
         List<<%- className %>FindById<%- util.capFirst(children.slaveClassName) %>VO> <%- util.uncapFirst(children.slaveName) %> = new ArrayList<>();
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(children.slaveName) %>POs)) {
             <%- util.uncapFirst(children.slaveName) %>POs.stream().forEach(source -> {
@@ -342,8 +342,8 @@ public class <%- className %>Convert {
         <%_ }) -%>
         }
         target.set<%- util.capFirst(children.slaveName) %>(<%- util.uncapFirst(children.slaveName) %>);
-            <%_ } -%>
-        <%_ }) -%>
+            <%_ }
+         }) -%>
         return target;
     }
 
@@ -360,10 +360,10 @@ public class <%- className %>Convert {
         <%- className %>ListVO target = new <%- className %>ListVO();
         <%_ masterTableInfo.fields.forEach(field => { -%>
         target.set<%- util.capFirst(field.propertyName) %>(<%- util.uncapFirst(masterClassName) %>PO.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
-        <%_ tableRelation.children.forEach(children => { -%>
-            <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
-            <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
+        <%_ })
+         tableRelation.children.forEach(children => {
+             const slaveTableInfo = fn.getTable(children.slaveClassName)
+             if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
         List<<%- className %>List<%- util.capFirst(children.slaveClassName) %>VO> <%- util.uncapFirst(children.slaveName) %> = new ArrayList<>();
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(children.slaveName) %>POs)) {
             <%- util.uncapFirst(children.slaveName) %>POs.stream().forEach(source -> {
@@ -383,8 +383,8 @@ public class <%- className %>Convert {
         <%_ }) -%>
         }
         target.set<%- util.capFirst(children.slaveName) %>(<%- util.uncapFirst(children.slaveName) %>);
-            <%_ } -%>
-        <%_ }) -%>
+            <%_ }
+         }) -%>
         return target;
     }
 
@@ -401,10 +401,10 @@ public class <%- className %>Convert {
         <%- className %>ListOneVO target = new <%- className %>ListOneVO();
         <%_ masterTableInfo.fields.forEach(field => { -%>
         target.set<%- util.capFirst(field.propertyName) %>(<%- util.uncapFirst(masterClassName) %>PO.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
-        <%_ tableRelation.children.forEach(children => { -%>
-            <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
-            <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
+        <%_ })
+         tableRelation.children.forEach(children => {
+             const slaveTableInfo = fn.getTable(children.slaveClassName)
+             if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
         List<<%- className %>ListOne<%- util.capFirst(children.slaveClassName) %>VO> <%- util.uncapFirst(children.slaveName) %> = new ArrayList<>();
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(children.slaveName) %>POs)) {
             <%- util.uncapFirst(children.slaveName) %>POs.stream().forEach(source -> {
@@ -424,8 +424,8 @@ public class <%- className %>Convert {
         <%_ }) -%>
         }
         target.set<%- util.capFirst(children.slaveName) %>(<%- util.uncapFirst(children.slaveName) %>);
-            <%_ } -%>
-        <%_ }) -%>
+            <%_ }
+         }) -%>
         return target;
     }
 
@@ -442,10 +442,10 @@ public class <%- className %>Convert {
         <%- className %>PageListVO target = new <%- className %>PageListVO();
         <%_ masterTableInfo.fields.forEach(field => { -%>
         target.set<%- util.capFirst(field.propertyName) %>(<%- util.uncapFirst(masterClassName) %>PO.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
-        <%_ tableRelation.children.forEach(children => { -%>
-            <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
-            <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
+        <%_ })
+         tableRelation.children.forEach(children => {
+             const slaveTableInfo = fn.getTable(children.slaveClassName)
+             if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
         List<<%- className %>PageList<%- util.capFirst(children.slaveClassName) %>VO> <%- util.uncapFirst(children.slaveName) %> = new ArrayList<>();
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(children.slaveName) %>POs)) {
             <%- util.uncapFirst(children.slaveName) %>POs.stream().forEach(source -> {
@@ -465,8 +465,8 @@ public class <%- className %>Convert {
         <%_ }) -%>
         }
         target.set<%- util.capFirst(children.slaveName) %>(<%- util.uncapFirst(children.slaveName) %>);
-            <%_ } -%>
-        <%_ }) -%>
+            <%_ }
+         }) -%>
         return target;
     }
 
