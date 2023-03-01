@@ -88,10 +88,10 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
     private WorkflowFeignClient workflowFeignClient;
 
     private static final String FLOW_STATE_START = "PAUTH";
-<%_ } -%>
+<%_ }
 
-<%_ let isDelete = false -%>
-<%_ table.apiDefinitions.forEach(apiDefinition => {
+ let isDelete = false
+ table.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base;
     if (base.status === 'UNFINISH') {
         return true;
@@ -280,23 +280,23 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnSaveOrUpdate(records, "<%= methodName %>", context);
 
-        <%_ let existSavedField = false -%>
-        <%_ apiDefinition.inputParams.forEach(inputParam => { -%>
-            <%_ field = fn.getField(className, inputParam.propertyName) -%>
-            <%_ if (field == null) {return true} -%>
-            <%_ if (!field.primaryKey) { existSavedField = true } -%>
-        <%_ })  -%>
+        <%_ let existSavedField = false
+         apiDefinition.inputParams.forEach(inputParam => {
+             field = fn.getField(className, inputParam.propertyName)
+             if (field == null) {return true}
+             if (!field.primaryKey) { existSavedField = true }
+         })  -%>
         <%# 验证字段组合唯一性是否重复 -%>
-        <%_ table = fn.getTable(className) %>
-        <%_ if (table.table.indexJson) { -%>
+        <%_ table = fn.getTable(className)
+         if (table.table.indexJson) { -%>
         // 验证字段组合唯一性是否重复
-        <%_ table.table.indexJson.forEach((complexIndex, cidx) => { -%>
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+         if (table.table.logicEnable) { -%>
         LambdaQueryWrapper<<%= classPOName %>> wrapperBy<%= util.capFirst(complexIndex.indexName) %> = Wrappers.lambdaQuery();
-        <%_ complexIndex.columns.forEach((col, idx) => { -%>
-        <%_ field = fn.getField(table.table.className, col) -%>
-        <%_ const uniqueName = util.capFirst(field.propertyName) -%>
-        <%_ const uniqueValue = 'record.get' + uniqueName + '()' -%>
+        <%_ complexIndex.columns.forEach((col, idx) => {
+         field = fn.getField(table.table.className, col)
+         const uniqueName = util.capFirst(field.propertyName)
+         const uniqueValue = 'record.get' + uniqueName + '()' -%>
         wrapperBy<%= util.capFirst(complexIndex.indexName) %>.eq(<%= classPOName %>::get<%= uniqueName %>,<%= uniqueValue %>);
         <%_ })  -%>
         if (StrUtil.isNotBlank(form.getId())) {
@@ -315,9 +315,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
                 new Object[]{<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ field = fn.getField(table.table.className, col) -%><%_ const uniqueName = util.capFirst(field.propertyName) -%><%_ const uniqueValue = 'record.get' + uniqueName + '()' -%><%_ if (idx > 0) { -%> + ", " +  <%_ } -%>"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %><%_ })  -%>});
             }
         }
-        <%_ } -%>
-        <%_ }) -%>
-        <%_ }  -%>
+        <%_ }
+         })
+         }  -%>
         <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
             <%_ if(idType == 'String'){ -%>
         if (StrUtil.isBlank(form.getId())) {
@@ -588,8 +588,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
         IPage<<%= classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
-        <%_ if (table.table.logicEnable) { -%>
-        <%_ let capFirstMethodName = util.capFirst(methodName) -%>
+        <%_ if (table.table.logicEnable) {
+         let capFirstMethodName = util.capFirst(methodName) -%>
         IPage<<%= classPOName %>> pageResult = mapper.logic<%= capFirstMethodName %>(query,page);
         <%_ } else { -%>
         IPage<<%= classPOName %>> pageResult = mapper.<%= methodName %>(query, page);
@@ -637,8 +637,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 执行预留前置事件
         <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%= methodName %>", context);
 
-        <%_ if (table.table.logicEnable) { -%>
-        <%_ let capFirstMethodName = util.capFirst(methodName) -%>
+        <%_ if (table.table.logicEnable) {
+         let capFirstMethodName = util.capFirst(methodName) -%>
         Long count = mapper.logic<%= capFirstMethodName %>(query);
         <%_ } else { -%>
         Long count = mapper.<%= methodName %>(query);
@@ -664,8 +664,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%= methodName %>", context);
 
         // 查询要删除数据
-        <%_ if (table.table.logicEnable) { -%>
-        <%_ let capFirstMethodName = util.capFirst(methodName) -%>
+        <%_ if (table.table.logicEnable) {
+         let capFirstMethodName = util.capFirst(methodName) -%>
         List<<%= classPOName %>> records = mapper.logic<%= capFirstMethodName %>(query);
         <%_ } else { -%>
         List<<%= classPOName %>> records = mapper.<%= methodName %>(query);
@@ -707,8 +707,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%= methodName %>", context);
 
         // 查询数据
-        <%_ if (table.table.logicEnable) { -%>
-        <%_ let capFirstMethodName = util.capFirst(methodName) -%>
+        <%_ if (table.table.logicEnable) {
+         let capFirstMethodName = util.capFirst(methodName) -%>
         List<<%= classPOName %>> records = mapper.logic<%= capFirstMethodName %>(query);
         <%_ } else { -%>
         List<<%= classPOName %>> records = mapper.<%= methodName %>(query);
@@ -746,8 +746,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%= methodName %>", context);
 
         // 查询数据
-        <%_ if (table.table.logicEnable) { -%>
-        <%_ let capFirstMethodName = util.capFirst(methodName) -%>
+        <%_ if (table.table.logicEnable) {
+         let capFirstMethodName = util.capFirst(methodName) -%>
         List<<%= classPOName %>> records = mapper.logic<%= capFirstMethodName %>(query);
         <%_ } else { -%>
         List<<%= classPOName %>> records = mapper.<%= methodName %>(query);
@@ -791,8 +791,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%= methodName %>", context);
 
         // 查询数据
-        <%_ if (table.table.logicEnable) { -%>
-        <%_ let capFirstMethodName = util.capFirst(methodName) -%>
+        <%_ if (table.table.logicEnable) {
+         let capFirstMethodName = util.capFirst(methodName) -%>
         List<<%= classPOName %>> records = mapper.logic<%= capFirstMethodName %>(query);
         <%_ } else { -%>
         List<<%= classPOName %>> records = mapper.<%= methodName %>(query);
