@@ -87,10 +87,10 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
             if (outParam.array) {
                 let listType = `List<${outParam.realTypeName + SUFFIX_CLASS_NAME}>`;
     -%>
-    private <%- listType %> <%- outParam.propertyName %> = new ArrayList<>();
+    private <%- listType %> <%- util.toCamelCase(outParam.propertyName, false) %> = new ArrayList<>();
 
         <%_ } else { -%>
-    private <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- outParam.propertyName %>;
+    private <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- util.toCamelCase(outParam.propertyName, false) %>;
 
         <%_ } -%>
     <%_ } else { -%>
@@ -122,11 +122,11 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
             if (outParam.propertyType === 'Object' ) { return true }
     -%>
     public <%- outParam.propertyType %> get<%- util.capFirst(outParam.propertyName) %>() {
-        return this.<%- outParam.propertyName %>;
+        return this.<%- util.toCamelCase(outParam.propertyName, false) %>;
     }
 
-    public void set<%- util.capFirst(outParam.propertyName) %>(<%- outParam.propertyType %> <%- outParam.propertyName %>) {
-        this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
+    public void set<%- util.capFirst(outParam.propertyName) %>(<%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>) {
+        this.<%- util.toCamelCase(outParam.propertyName, false) %> = <%- util.toCamelCase(outParam.propertyName, false) %>;
     }
     <%_ })
     }
@@ -138,11 +138,11 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
                 let listType = `List<${outParam.realTypeName + SUFFIX_CLASS_NAME}>`;
     -%>
     public <%- listType %> get<%- util.capFirst(outParam.propertyName) %>() {
-        return this.<%- outParam.propertyName %>;
+        return this.<%- util.toCamelCase(outParam.propertyName, false) %>;
     }
 
-    public void set<%- util.capFirst(outParam.propertyName) %>(<%- listType %> <%- outParam.propertyName %>) {
-        this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
+    public void set<%- util.capFirst(outParam.propertyName) %>(<%- listType %> <%- util.toCamelCase(outParam.propertyName, false) %>) {
+        this.<%- util.toCamelCase(outParam.propertyName, false) %> = <%- util.toCamelCase(outParam.propertyName, false) %>;
     }
             <%_ } else { -%>
     public <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> get<%- util.capFirst(outParam.propertyName) %>() {
