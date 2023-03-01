@@ -43,9 +43,17 @@ export async function main(){
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/Table_RelationService.ftpl.ejs`),
             {tableRelation: tableRelation, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util }));
 
+        await fs.writeFile(`${autoSourceBasePath}/service/master/${className}RuleService.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/Table_RelationRuleService.ftpl.ejs`),
+            {tableRelation: tableRelation, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util }));
+
         // serviceImpl
         await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceImpl.java`,await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceImpl.ftpl.ejs`),
+            {tableRelation: tableRelation, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+
+        await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}RuleServiceImpl.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationRuleServiceImpl.ftpl.ejs`),
             {tableRelation: tableRelation, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
         //plugin
@@ -57,6 +65,12 @@ export async function main(){
         await fs.writeFile(`${autoSourceBasePath}/convert/master/${className}Convert.java`,await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/convert/master/Table_RelationConvert.ftpl.ejs`),
             {tableRelation: tableRelation, projectInfo: projectInfo, className:className, idType: idType, baseDependence: baseDependence, util: util,fn: _fn}));
+
+        // util
+        let utilClassName = className + 'SearchUtil';
+        await fs.writeFile(`${autoSourceBasePath}/util/${utilClassName}.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_RelationSearchUtil.ftpl.ejs`),
+            {tableRelation: tableRelation, projectInfo: projectInfo, className: utilClassName, idType: idType, baseDependence: baseDependence, util: util,fn: _fn}));
 
         //dao
         await fs.writeFile(`${autoSourceBasePath}/dao/${className}Mapper.java`, await ejs.render(
@@ -101,6 +115,13 @@ export async function main(){
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
                 {tableRelation: tableRelation, projectInfo: projectInfo, className: saveOrUpdateClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
+        // ruleQuery
+        let ruleQueryClassName = className + 'RuleQuery';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${ruleQueryClassName}.java`,
+            await ejs.render(
+                await  fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationRuleQuery.ftpl.ejs`),
+                {tableRelation: tableRelation, projectInfo: projectInfo, className: ruleQueryClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+        
         //query
         let deleteByParamClassName = className + 'DeleteByParam';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${deleteByParamClassName}Query.java`,

@@ -1,0 +1,66 @@
+<%_
+const basePackage = projectInfo.basePackage;
+const masterClassName = tableRelation.base.masterClassName;
+const children = tableRelation.children;
+-%>
+package <%- basePackage %>.auto.pojo.query.master;
+
+import <%- basePackage %>.auto.pojo.query.basics.<%- util.capFirst(masterClassName) + 'RuleQuery' %>;
+<%_ if (children != null && children.length > 0) { -%>
+    <%_ children.forEach(child => { -%>
+import <%- basePackage %>.auto.pojo.query.basics.<%- util.capFirst(child.slaveClassName) + 'RuleQuery' %>;
+    <%_ }) -%>
+<%_ } -%>
+
+import java.io.Serializable;
+import java.util.List;
+
+/**
+ * RuleQuery对象
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+ public class <%- util.capFirst(className) %> implements Serializable {
+
+    /**
+     * default serialVersionUID
+     */
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * <%- util.capFirst(masterClassName) + 'RuleQuery' %>
+     */
+    private List<<%- util.capFirst(masterClassName) + 'RuleQuery' %>> <%- util.uncapFirst(masterClassName) + 'RuleQueryList' %>;
+
+    <%_ if (children != null && children.length > 0) { -%>
+        <%_ children.forEach(child => { -%>
+    /**
+     * <%- util.capFirst(child.slaveClassName) + 'RuleQuery' %>
+     */
+    private List<<%- util.capFirst(child.slaveClassName) + 'RuleQuery' %>> <%- util.uncapFirst(child.slaveClassName) + 'RuleQueryList' %>;
+    
+        <%_ }) -%>
+    <%_ } -%>
+    public List<<%- util.capFirst(masterClassName) + 'RuleQuery' %>> <%- 'get' + util.capFirst(masterClassName) + 'RuleQueryList' %>() {
+        return <%- util.uncapFirst(masterClassName) + 'RuleQueryList' %>;
+    }
+
+    public void <%- 'set' + util.capFirst(masterClassName) + 'RuleQueryList' %>(List<<%- util.capFirst(masterClassName) + 'RuleQuery' %>> <%- util.uncapFirst(masterClassName) + 'RuleQueryList' %>) {
+        this.<%- util.uncapFirst(masterClassName) + 'RuleQueryList' %> = <%- util.uncapFirst(masterClassName) + 'RuleQueryList' %>;
+    }
+
+    <%_ if (children != null && children.length > 0) { -%>
+        <%_ children.forEach(child => { -%>
+    public List<<%- util.capFirst(child.slaveClassName) + 'RuleQuery' %>> <%- 'get' + util.capFirst(child.slaveClassName) + 'RuleQueryList' %>() {
+        return <%- util.uncapFirst(child.slaveClassName) + 'RuleQueryList' %>;
+    }
+
+    public void <%- 'set' + util.capFirst(child.slaveClassName) + 'RuleQueryList' %>(List<<%- util.capFirst(child.slaveClassName) + 'RuleQuery' %>> <%- util.uncapFirst(child.slaveClassName) + 'RuleQueryList' %>) {
+        this.<%- util.uncapFirst(child.slaveClassName) + 'RuleQueryList' %> = <%- util.uncapFirst(child.slaveClassName) + 'RuleQueryList' %>;
+    }
+
+        <%_ }) -%>
+    <%_ } -%>
+ }

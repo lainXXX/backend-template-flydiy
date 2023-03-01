@@ -1,0 +1,144 @@
+package <%- MD.projectInfo.basePackage %>.auto.enums;
+
+import cn.hutool.core.util.ObjectUtil;
+
+/**
+ * 查询条件枚举类
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= MD.projectInfo.baseDependence.displayName %>
+ */
+public enum SearchType {
+
+    /**
+     * 等于
+     */
+    EQ("等于 =", "eq"),
+
+    /**
+     * 不等于
+     */
+    NE("不等于 <>", "ne"),
+
+    /**
+     * 大于
+     */
+    GT("大于 >", "gt"),
+
+    /**
+     * 大于等于
+     */
+    GE("大于等于 >=", "ge"),
+
+    /**
+     * 小于
+     */
+    LT("小于 <", "lt"),
+
+    /**
+     * 小于等于
+     */
+    LE("小于等于 <=", "le"),
+
+    /**
+     * 在范围内
+     */
+    BETWEEN("在范围内 between value1 and value2", "between"),
+
+    /**
+     * 不在范围内
+     */
+    NOT_BETWEEN("不在范围内 not between value1 and value2", "notBetween"),
+
+    /**
+     * 模糊匹配
+     */
+    LIKE("模糊匹配 like %value%", "like"),
+
+    /**
+     * 不模糊匹配
+     */
+    NOT_LIKE("不模糊匹配 not like %value%", "notLike"),
+
+    /**
+     * 左模糊匹配
+     */
+    LIKE_LEFT("左模糊匹配 like %value", "likeLeft"),
+
+    /**
+     * 右模糊匹配
+     */
+    LIKE_RIGHT("右模糊匹配 like value%", "likeRight"),
+
+    /**
+     * 为空
+     */
+    IS_NULL("为空", "isNull"),
+
+    /**
+     * 不为空
+     */
+    IS_NOT_NULL("不为空", "isNotNull"),
+
+    /**
+     * 包含
+     */
+    IN("包含", "in"),
+
+    /**
+     * 不包含
+     */
+    NOT_IN("不包含", "notIn"),
+
+    /**
+     * 正序排序
+     */
+    ORDER_BY_ASC("正序排序", "orderByAsc"),
+
+    /**
+     * 倒序序排序
+     */
+    ORDER_BY_DESC("倒序序排序", "orderByDesc"),
+    ;
+
+    private String name;
+
+    private String code;
+
+    SearchType(String name, String code) {
+        this.name = name;
+        this.code = code;
+    }
+
+    public String getName() {
+        return name;
+    }
+
+    public void setName(String name) {
+        this.name = name;
+    }
+
+    public String getCode() {
+        return code;
+    }
+
+    public void setCode(String code) {
+        this.code = code;
+    }
+
+    /**
+     * 获取查询规则
+     *
+     * @param code
+     * @return
+     */
+    public static SearchType getByCode(String code) {
+        for (SearchType value : SearchType.values()) {
+            if (ObjectUtil.equal(value.getCode(), code)) {
+                return value;
+            }
+        }
+        return null;
+    }
+}

@@ -1,0 +1,274 @@
+<%_ 
+const basePackage = projectInfo.basePackage
+const masterClassName = tableRelation.base.masterClassName;
+const children = tableRelation.children;
+-%>
+package <%- basePackage %>.auto.util;
+
+import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import <%- basePackage %>.auto.enums.SearchType;
+import <%- basePackage %>.auto.pojo.query.master.<%- util.capFirst(masterClassName) + 'MasterRuleQuery' %>;
+import <%- basePackage %>.auto.pojo.po.<%- util.capFirst(masterClassName) %>PO;
+import <%- basePackage %>.auto.pojo.query.basics.<%- util.capFirst(masterClassName) + 'RuleQuery' %>;
+<%_ if (children != null && children.length > 0) { -%>
+    <%_ children.forEach(child => { -%>
+import <%- basePackage %>.auto.pojo.po.<%- util.capFirst(child.slaveClassName) %>PO;
+import <%- basePackage %>.auto.pojo.query.basics.<%- util.capFirst(child.slaveClassName) + 'RuleQuery' %>;
+    <%_ }) -%>
+<%_ } -%>
+
+import java.util.ArrayList;
+import java.util.Arrays;
+import java.util.List;
+import java.util.Objects;
+
+/**
+ * 主从表模型QueryWrapper构造工具类
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+public class <%- util.capFirst(className) %> {
+
+    /**
+     * 构造主表查询条件
+     * 
+     * @param masterRuleQuery
+     * @return
+     */
+    public static MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> parseWhereSql(<%- util.capFirst(masterClassName) + 'MasterRuleQuery' %> masterRuleQuery) {
+        
+        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = new MPJLambdaWrapper<>();
+        
+        if (CollUtil.isNotEmpty(masterRuleQuery.<%- 'get' + util.capFirst(masterClassName) + 'RuleQueryList' %>())) {
+
+            for (<%- util.capFirst(masterClassName) + 'RuleQuery' %> ruleQuery : masterRuleQuery.<%- 'get' + util.capFirst(masterClassName) + 'RuleQueryList' %>()) {
+
+                String masterColumnName = String.format("t.%s", ruleQuery.getColumnName());
+
+                switch (Objects.requireNonNull(SearchType.getByCode(ruleQuery.getSearchType()))) {
+
+                    case EQ:
+                        lambdaWrapper.eq(StrUtil.isNotBlank(ruleQuery.getSearchValue()), masterColumnName, ruleQuery.getSearchValue());
+                        break;
+
+                    case NE:
+                        lambdaWrapper.ne(StrUtil.isNotBlank(ruleQuery.getSearchValue()), masterColumnName, ruleQuery.getSearchValue());
+                        break;
+
+                    case LIKE:
+                        lambdaWrapper.like(StrUtil.isNotBlank(ruleQuery.getSearchValue()), masterColumnName, ruleQuery.getSearchValue());
+                        break;
+
+                    case LIKE_LEFT:
+                        lambdaWrapper.likeLeft(StrUtil.isNotBlank(ruleQuery.getSearchValue()), masterColumnName, ruleQuery.getSearchValue());
+                        break;
+
+                    case LIKE_RIGHT:
+                        lambdaWrapper.likeRight(StrUtil.isNotBlank(ruleQuery.getSearchValue()), masterColumnName, ruleQuery.getSearchValue());
+                        break;
+
+                    case NOT_LIKE:
+                        lambdaWrapper.notLike(StrUtil.isNotBlank(ruleQuery.getSearchValue()), masterColumnName, ruleQuery.getSearchValue());
+                        break;
+
+                    case GT:
+                        lambdaWrapper.gt(StrUtil.isNotBlank(ruleQuery.getSearchValue()), masterColumnName, ruleQuery.getSearchValue());
+                        break;
+
+                    case LT:
+                        lambdaWrapper.lt(StrUtil.isNotBlank(ruleQuery.getSearchValue()), masterColumnName, ruleQuery.getSearchValue());
+                        break;
+
+                    case GE:
+                        lambdaWrapper.ge(StrUtil.isNotBlank(ruleQuery.getSearchValue()), masterColumnName, ruleQuery.getSearchValue());
+                        break;
+
+                    case LE:
+                        lambdaWrapper.le(StrUtil.isNotBlank(ruleQuery.getSearchValue()), masterColumnName, ruleQuery.getSearchValue());
+                        break;
+
+                    case BETWEEN:
+                        List<String> betweenList = new ArrayList<>();
+                        if (StrUtil.isNotBlank(ruleQuery.getSearchValue())) {
+                            betweenList = Arrays.asList(ruleQuery.getSearchValue().split(","));
+                        }
+                        if (CollUtil.isNotEmpty(betweenList) && betweenList.size() == 2) {
+                            lambdaWrapper.between(masterColumnName, betweenList.get(0), betweenList.get(1));
+                        }
+                        break;
+
+                    case NOT_BETWEEN:
+                        List<String> notBetweenList = new ArrayList<>();
+                        if (StrUtil.isNotBlank(ruleQuery.getSearchValue())) {
+                            notBetweenList = Arrays.asList(ruleQuery.getSearchValue().split(","));
+                        }
+                        if (CollUtil.isNotEmpty(notBetweenList) && notBetweenList.size() == 2) {
+                            lambdaWrapper.notBetween(masterColumnName, notBetweenList.get(0), notBetweenList.get(1));
+                        }
+                        break;
+
+                    case IN:
+                        List<String> inList = new ArrayList<>();
+                        if (StrUtil.isNotBlank(ruleQuery.getSearchValue())) {
+                            inList = Arrays.asList(ruleQuery.getSearchValue().split(","));
+                        }
+                        lambdaWrapper.in(CollUtil.isNotEmpty(inList), masterColumnName, inList);
+                        break;
+
+                    case NOT_IN:
+                        List<String> notInList = new ArrayList<>();
+                        if (StrUtil.isNotBlank(ruleQuery.getSearchValue())) {
+                            notInList = Arrays.asList(ruleQuery.getSearchValue().split(","));
+                        }
+                        lambdaWrapper.notIn(CollUtil.isNotEmpty(notInList), masterColumnName, notInList);
+                        break;
+
+                    case IS_NULL:
+                        lambdaWrapper.isNull(masterColumnName);
+                        break;
+
+                    case IS_NOT_NULL:
+                        lambdaWrapper.isNotNull(masterColumnName);
+                        break;
+
+                    case ORDER_BY_ASC:
+                        lambdaWrapper.orderByAsc(masterColumnName);
+                        break;
+
+                    case ORDER_BY_DESC:
+                        lambdaWrapper.orderByDesc(masterColumnName);
+                        break;
+
+                    default:
+                        break;
+                }
+            }
+        }
+        <%_ if (children != null && children.length > 0) { -%>
+            <%_ children.forEach(child => { -%>
+        if (CollUtil.isNotEmpty(masterRuleQuery.<%- 'get' + util.capFirst(child.slaveClassName) + 'RuleQueryList' %>())) {
+            parseWhereSql(masterRuleQuery.<%- 'get' + util.capFirst(child.slaveClassName) + 'RuleQueryList' %>(), lambdaWrapper);
+        }
+            <%_ }) -%>
+        <%_ } -%>
+        return lambdaWrapper;
+    }
+
+    <%_ let i = 1; -%>
+    <%_ if (children != null && children.length > 0) { -%>
+        <%_ children.forEach(child => { -%>
+            <%_ let t = 't' + i; -%>
+    /**
+     * 构造子表查询条件
+     * 
+     * @param ruleQuery
+     * @param lambdaWrapper
+     * @return
+     */
+    private static void parseWhereSql(List<<%- util.capFirst(child.slaveClassName) + 'RuleQuery' %>> ruleQuery, MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper) {
+
+        lambdaWrapper.leftJoin(<%- util.capFirst(child.slaveClassName) %>PO.class, "<%- t %>", <%- util.capFirst(child.slaveClassName) %>PO::<%- 'get' + util.capFirst(child.slavePropertyName) %>, <%- util.capFirst(masterClassName) %>PO::<%- 'get' + util.capFirst(child.masterPropertyName) %>);
+
+        for (<%- util.capFirst(child.slaveClassName) + 'RuleQuery' %> <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %> : ruleQuery) {
+
+            String slaveColumnName = String.format("<%- t + '.%s' %>", <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getColumnName());
+
+            switch (Objects.requireNonNull(SearchType.getByCode(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchType()))) {
+
+                case EQ:
+                    lambdaWrapper.eq(StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue()), slaveColumnName, <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue());
+                    break;
+
+                case NE:
+                    lambdaWrapper.ne(StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue()), slaveColumnName, <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue());
+                    break;
+
+                case LIKE:
+                    lambdaWrapper.like(StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue()), slaveColumnName, <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue());
+                    break;
+
+                case LIKE_LEFT:
+                    lambdaWrapper.likeLeft(StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue()), slaveColumnName, <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue());
+                    break;
+
+                case LIKE_RIGHT:
+                    lambdaWrapper.likeRight(StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue()), slaveColumnName, <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue());
+                    break;
+
+                case NOT_LIKE:
+                    lambdaWrapper.notLike(StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue()), slaveColumnName, <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue());
+                    break;
+
+                case GT:
+                    lambdaWrapper.gt(StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue()), slaveColumnName, <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue());
+                    break;
+
+                case LT:
+                    lambdaWrapper.lt(StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue()), slaveColumnName, <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue());
+                    break;
+
+                case GE:
+                    lambdaWrapper.ge(StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue()), slaveColumnName, <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue());
+                    break;
+
+                case LE:
+                    lambdaWrapper.le(StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue()), slaveColumnName, <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue());
+                    break;
+
+                case BETWEEN:
+                    List<String> betweenList = new ArrayList<>();
+                    if (StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue())) {
+                        betweenList = Arrays.asList(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue().split(","));
+                    }
+                    if (CollUtil.isNotEmpty(betweenList) && betweenList.size() == 2) {
+                        lambdaWrapper.between(slaveColumnName, betweenList.get(0), betweenList.get(1));
+                    }
+                    break;
+
+                case NOT_BETWEEN:
+                    List<String> notBetweenList = new ArrayList<>();
+                    if (StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue())) {
+                        notBetweenList = Arrays.asList(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue().split(","));
+                    }
+                    if (CollUtil.isNotEmpty(notBetweenList) && notBetweenList.size() == 2) {
+                        lambdaWrapper.notBetween(slaveColumnName, notBetweenList.get(0), notBetweenList.get(1));
+                    }
+                    break;
+
+                case IN:
+                    List<String> inList = new ArrayList<>();
+                    if (StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue())) {
+                        inList = Arrays.asList(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue().split(","));
+                    }
+                    lambdaWrapper.in(CollUtil.isNotEmpty(inList), slaveColumnName, inList);
+                    break;
+
+                case NOT_IN:
+                    List<String> notInList = new ArrayList<>();
+                    if (StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue())) {
+                        notInList = Arrays.asList(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue().split(","));
+                    }
+                    lambdaWrapper.notIn(CollUtil.isNotEmpty(notInList), slaveColumnName, notInList);
+                    break;
+
+                case IS_NULL:
+                    lambdaWrapper.isNull(slaveColumnName);
+                    break;
+
+                case IS_NOT_NULL:
+                    lambdaWrapper.isNotNull(slaveColumnName);
+                    break;
+
+                default:
+                    break;
+            }
+        }
+    }
+            <%_ i = i + 1; -%>
+        <%_ }) -%>
+    <%_ } -%> 
+}

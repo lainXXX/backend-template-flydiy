@@ -1,0 +1,68 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage
+const classNameLower = util.uncapFirst(className)
+const masterClassName = util.capFirst(tableRelation.base.masterClassName) -%>
+package <%= basePackage %>.auto.service.master;
+
+import cn.flydiy.cloud.base.request.PageQuery;
+import cn.flydiy.cloud.base.response.data.PageData;
+import cn.flydiy.cloud.data.mybatis.service.CrudService;
+import <%= basePackage %>.auto.dao.<%= className %>Mapper;
+import <%= basePackage %>.auto.pojo.query.master.<%= className %>RuleQuery;
+import <%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListOneVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>PageListVO;
+import java.util.List;
+
+/**
+ * RuleService层接口定义
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+public interface <%= className %>RuleService extends CrudService<<%= masterClassName %>PO, <%- idType %>, <%= className %>Mapper> {
+
+    /**
+     * 根据条件查询数量
+     *
+     * @param query 查询对象
+     * @return 数量
+     */
+    Long listCount(<%= className %>RuleQuery query);
+
+    /**
+     * 不分页列表查询
+     *
+     * @param query 查询对象
+     * @return 数据实体集合
+     */
+    List<<%= className %>ListVO> list(<%= className %>RuleQuery query);
+
+    /**
+     * 单条记录查询
+     *
+     * @param query 查询对象
+     * @return 数据实体
+     */
+    <%= className %>ListOneVO listOne(<%= className %>RuleQuery query);
+
+    /**
+     * 根据条件删除
+     *
+     * @param query 删除对象
+     * @return 删除的条数
+     */
+    Long deleteByParam(<%= className %>RuleQuery query);
+
+    /**
+     * 分页列表查询
+     *
+     * @param query 查询对象
+     * @param pageQuery 分页信息对象
+     * @return 数据实体集合
+     */
+    PageData<<%= className %>PageListVO> pageList(<%= className %>RuleQuery query, PageQuery pageQuery);
+
+}

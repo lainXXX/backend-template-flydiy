@@ -475,7 +475,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
         // 查询数据库
         <%_ if (table.table.logicEnable) { -%>
-        List<<%= classPOName %>> records = mapper.logicSelectBatchIds(ids);
+        List<<%= classPOName %>> records = mapper.logicSelectBatchByIds(ids);
         <%_ } else { -%>
         List<<%= classPOName %>> records = mapper.selectBatchIds(ids);
         <%_ } -%>
@@ -484,7 +484,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%= classNameLower %>Plugin.beforeOnDelete(records, "<%= methodName %>", context);
 
         <%_ if (table.table.logicEnable) { -%>
-        mapper.logicDeleteBatchIds(ids);
+        mapper.logicDeleteBatchByIds(ids);
         <%_ } else { -%>
         mapper.deleteBatchIds(ids);
         <%_ } -%>
@@ -540,7 +540,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
         // 查询数据库
         <%_ if (table.table.logicEnable) { -%>
-        List<<%= classPOName %>> records = mapper.logicSelectBatchIds(ids);
+        List<<%= classPOName %>> records = mapper.logicSelectBatchByIds(ids);
         <%_ } else { -%>
         List<<%= classPOName %>> records = mapper.selectBatchIds(ids);
         <%_ } -%>
@@ -683,7 +683,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
         // 删除数据
         <%_ if (table.table.logicEnable) { -%>
-        mapper.logicDeleteBatchIds(records.stream().map(<%= classPOName %>::getId).collect(Collectors.toList()));
+        mapper.logicDeleteBatchByIds(records.stream().map(<%= classPOName %>::getId).collect(Collectors.toList()));
         <%_ } else { -%>
         mapper.deleteBatchIds(records.stream().map(<%= classPOName %>::getId).collect(Collectors.toList()));
         <%_ } -%>
