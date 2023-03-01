@@ -6,16 +6,20 @@ const classNameLower = util.uncapFirst(className);
 package <%= basePackage %>.auto.dao;
 
 import cn.flydiy.cloud.data.mybatis.mapper.BaseMapper;
-<%_ apiDefinitions.forEach(apiDefinition => { -%>
-    <%_ const base = apiDefinition.base -%>
-    <%_ if (base.status === 'UNFINISH') { return true } -%>
-    <%_ let pojoClassName =  util.capFirst(base.methodName) -%>
-    <%_ pojoClassName = className + pojoClassName -%>
-    <%_ const apiType = base.apiType -%>
-    <%_ if(apiType === 'EXPORT'){ -%>
+<%_
+    apiDefinitions.forEach(apiDefinition => {
+        const base = apiDefinition.base
+        if (base.status === 'UNFINISH') { return true }
+        let pojoClassName =  util.capFirst(base.methodName)
+        pojoClassName = className + pojoClassName
+        const apiType = base.apiType
+        if(apiType === 'EXPORT'){
+-%>
 import <%= basePackage %>.auto.pojo.query.basics.<%= pojoClassName %>Query;
-    <%_ } -%>
- <%_ }) -%>
+<%_
+        }
+    })
+-%>
 import <%= basePackage %>.auto.pojo.query.basics.<%= className %>Query;
 import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
@@ -35,14 +39,16 @@ import java.util.Date;
 @Mapper
 public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
 <%# 生成根据API模型创建的接口 -%>
-<%_ apiDefinitions.forEach(apiDefinition => { -%>
-    <%_ if (apiDefinition.base.status === 'UNFINISH') { return true } -%>
-    <%_ let methodName = util.uncapFirst(apiDefinition.base.methodName) -%>
-    <%_ const methodDisplayName = util.uncapFirst(apiDefinition.base.methodDisplayName) -%>
-    <%_ let pojoClassName =  util.capFirst(apiDefinition.base.methodName) -%>
-    <%_ pojoClassName = className + pojoClassName -%>
-    <%_ const apiType = apiDefinition.base.apiType -%>
-    <%_ if (apiType === 'SEARCH') { -%>
+<%_
+    apiDefinitions.forEach(apiDefinition => {
+        if (apiDefinition.base.status === 'UNFINISH') { return true }
+        let methodName = util.uncapFirst(apiDefinition.base.methodName)
+        const methodDisplayName = util.uncapFirst(apiDefinition.base.methodDisplayName)
+        let pojoClassName =  util.capFirst(apiDefinition.base.methodName)
+        pojoClassName = className + pojoClassName
+        const apiType = apiDefinition.base.apiType
+        if (apiType === 'SEARCH') {
+-%>
 <%_ -%>
 
     /**
@@ -52,8 +58,10 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
      * @param page
      * @return 数据实体集合
      */
-    <%_ if (table.table.logicEnable) { -%>
-    <%_ let capFirstMethodName = util.capFirst(methodName) -%>
+    <%_
+    if (table.table.logicEnable) {
+        let capFirstMethodName = util.capFirst(methodName)
+    -%>
     IPage<<%= className %>PO> logic<%= capFirstMethodName %>(@Param("query")<%= className %>Query query, IPage<<%= className %>PO> page);
     <%_ } else { -%>
     IPage<<%= className %>PO> <%= methodName %>(@Param("query")<%= className %>Query query, IPage<<%= className %>PO> page);
@@ -67,8 +75,10 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
      * @param query
      * @return 记录数
      */
-    <%_ if (table.table.logicEnable) { -%>
-    <%_ let capFirstMethodName = util.capFirst(methodName) -%>
+    <%_
+    if (table.table.logicEnable) {
+        let capFirstMethodName = util.capFirst(methodName)
+    -%>
     Long logic<%= capFirstMethodName %>(@Param("query")<%= className %>Query query);
     <%_ } else { -%>
     Long <%= methodName %>(@Param("query")<%= className %>Query query);
@@ -84,8 +94,10 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
      * @param query
      * @return 数据实体集合
      */
-    <%_ if (table.table.logicEnable) { -%>
-    <%_ let capFirstMethodName = util.capFirst(methodName) -%>
+    <%_
+    if (table.table.logicEnable) {
+        let capFirstMethodName = util.capFirst(methodName)
+    -%>
     List<<%= className %>PO> logic<%= capFirstMethodName %>(@Param("query")<%= className %>Query query);
     <%_ } else { -%>
     List<<%= className %>PO> <%= methodName %>(@Param("query")<%= className %>Query query);
@@ -99,9 +111,11 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
      * @param query
      * @return 数据实体集合
      */
-    <%_ if (table.table.logicEnable) { -%>
-    <%_ let capFirstMethodName = util.capFirst(methodName) -%>
-    List<<%= className %>PO> logic<%= capFirstMethodName %>(@Param("query")<%= pojoClassName %>Query query);
+    <%_
+    if (table.table.logicEnable) {
+        let capFirstMethodName = util.capFirst(methodName)
+    -%>
+        List<<%= className %>PO> logic<%= capFirstMethodName %>(@Param("query")<%= pojoClassName %>Query query);
     <%_ } else { -%>
     List<<%= className %>PO> <%= methodName %>(@Param("query")<%= pojoClassName %>Query query);
     <%_ } -%>
@@ -116,8 +130,10 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
      */
     int updateByPrimaryKeySelective(<%= className %>PO record);
 <%# 生成根据唯一键查询数据 -%>
-<%_ table.fields.forEach(field => { -%>
-    <%_ if (!field.unique || field.primaryKey) { return true } -%>
+    <%_
+    table.fields.forEach(field => {
+    if (!field.unique || field.primaryKey) { return true }
+    -%>
 
     /**
      * 根据<%= field.propertyName %>查询数据
@@ -128,13 +144,17 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
     <%= className %>PO getUnique<%= className %>By<%= util.capFirst(field.propertyName) %>(<%= field.propertyType %> <%= field.propertyName %>);
 <%_ }) -%>
 <%# 生成根据唯一组合键查询数据 -%>
-    <%_ if (table.indexJson) { -%>
-    <%_ table.indexJson.forEach((complexIndex, cidx) => { -%>
+    <%_
+    if (table.indexJson) {
+        table.indexJson.forEach((complexIndex, cidx) => {
+    -%>
     /**
      * 根据<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(table.className, col) -%><%= field.propertyName %><%_ })  -%>查询数据
      *
-     <%_ complexIndex.columns.forEach((col, idx) => { -%>
-     <%_ field = fn.getField(table.className, col) -%>
+     <%_
+     complexIndex.columns.forEach((col, idx) => {
+         field = fn.getField(table.className, col)
+     -%>
      * @param <%= field.propertyName %>
     <%_ })  -%>
      * @return 数据实体集合
