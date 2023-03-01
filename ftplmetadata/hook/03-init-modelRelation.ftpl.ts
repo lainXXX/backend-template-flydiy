@@ -37,11 +37,11 @@ export async function preHandle(): Promise<void> {
                         children.push(relationShip);
                     } else {
                         //先判断模型本身字段是否是主键
-                        if (isUniqueKey(modelColumn, modelIndexs)) {
+                        if (modelColumn.fieldName === 'id') {
                             relationShip.relationType = 'LIST_REF';
                         } else {
                             //在判断关联的模型的字段是否是主键
-                            if (isUniqueKey(refModelColumn, modelIndexs)) {
+                            if (refModelColumn.fieldName === 'id') {
                                 relationShip.relationType = 'OBJ';
                             } else {
                                 relationShip.relationType = 'REF_REF';
@@ -62,7 +62,7 @@ export async function preHandle(): Promise<void> {
                 else if (modelColumn.refModelId === model.id && modelColumn.refModelId !== modelColumn.modelId) {
                     const refModelColumn = findOneModelColumn(modelColumns, modelColumn.refModelColumnId);
                     const relationShip = new RelationShip_6_0();
-                    if (isUniqueKey(refModelColumn, modelIndexs)) {
+                    if (refModelColumn.fieldName === 'id') {
                         relationShip.relationType = 'LIST_REF';
                     } else {
                         relationShip.relationType = 'REF_REF';
