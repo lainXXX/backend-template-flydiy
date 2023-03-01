@@ -92,7 +92,7 @@ inputParams.forEach(inputParam => {
 
         <%_ } else { -%>
     @Valid
-    private <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- util.uncapFirst(inputParam.propertyName) %> = new <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
+    private <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- util.toCamelCase(inputParam.propertyName, false) %> = new <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
 
         <%_
         }
@@ -126,11 +126,11 @@ inputParams.forEach(inputParam => {
         }
 -%>
     public <%- inParamType %> get<%- util.capFirst(inputParam.propertyName) %>() {
-        return this.<%- util.uncapFirst(inputParam.propertyName) %>;
+        return this.<%- util.toCamelCase(inputParam.propertyName, false) %>;
     }
 
-    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inParamType %> <%- util.uncapFirst(inputParam.propertyName) %>) {
-        this.<%- util.uncapFirst(inputParam.propertyName) %> = <%- util.uncapFirst(inputParam.propertyName) %>;
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inParamType %> <%- util.toCamelCase(inputParam.propertyName, false) %>) {
+        this.<%- util.toCamelCase(inputParam.propertyName, false) %> = <%- util.toCamelCase(inputParam.propertyName, false) %>;
     }
 
 <%_ } else { -%>
