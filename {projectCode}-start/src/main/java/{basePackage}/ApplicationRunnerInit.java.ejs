@@ -1,0 +1,32 @@
+package <%= MD.projectInfo.basePackage %>;
+
+import cn.flydiy.cloud.plugin.validator.rule.RequiredRuleSupport;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.ApplicationArguments;
+import org.springframework.boot.ApplicationRunner;
+import org.springframework.stereotype.Component;
+<%
+const baseDependence = MD.projectInfo.baseDependence;
+const requiredRules = MD.requiredRules;
+%>
+/**
+ * 启动初始化类
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+@Component
+@Slf4j
+public class ApplicationRunnerInit implements ApplicationRunner {
+
+    @Override
+    public void run(ApplicationArguments args){
+        log.info("execute-->ApplicationRunner");
+        <%_ requiredRules.forEach(requiredRule => {
+            if (requiredRule.requiredRuleStr){
+        -%>
+        RequiredRuleSupport.registerRequiredRule(<%- requiredRule.requiredRuleStr %>);
+        <%_ }}) -%>
+    }
+}

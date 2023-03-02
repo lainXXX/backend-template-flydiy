@@ -16,6 +16,7 @@ import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
+import cn.flydiy.cloud.plugin.validator.rule.RequiredRuleSupport;
 import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
 import cn.flydiy.cloud.security.annotation.Inner;
 import cn.flydiy.cloud.log.annotation.WebLog;
@@ -249,6 +250,9 @@ api.apiDefinitions.forEach(apiDefinition => {
         <%_ if (str != 'Query' && apiType != 'START_WORK_FLOW') { -%>
         // 验证表单是否完整
         ParameterSupport.validateForm(<%-  inObject %>);
+
+        // 验证表单必填规则
+        RequiredRuleSupport.validateForm(<%-  inObject %>);
 
         <%_ } -%>
         // 格式化入参

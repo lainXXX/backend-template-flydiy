@@ -6,6 +6,8 @@ export async function preHandle(): Promise<void> {
     const modelColumns: ModelColumn_7_0[] = MD.modelColumns;
     const modelIndexs: ModelIndex_7_0[] = MD.modelIndexs ? MD.modelIndexs : [];
 
+    const requiredRules: RequiredRule_7_0[] = MD.requiredRules;
+
     const tables: TableInfo_6_0[] = [];
     for (const model of models) {
         const tableInfo = new TableInfo_6_0();
@@ -78,6 +80,7 @@ export async function preHandle(): Promise<void> {
         tables.push(tableInfo)
     }
     MD.setValue('tables', tables);
+    MD.setValue('requiredRules',requiredRules);
 }
 
 function getDefaultApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0[]{
@@ -1361,6 +1364,18 @@ export class LogicSqlNode_7_0 {
     sqlParseStatement: string; // 解析之后返回的sql语句
     inputParams: InputParam_6_0[];
     outParams: OutParam_6_0[];
+}
+
+/**
+ * 必填规则
+ */
+export class RequiredRule_7_0 {
+    requiredJson: string;
+    requiredModelIds: string;
+    conditionJson: string;
+    requiredRuleStr: string; //实际上只用这个
+    conditionModelIds: string;
+    logicalOperator: string;
 }
 
 export async function postHandle(): Promise<void> {
