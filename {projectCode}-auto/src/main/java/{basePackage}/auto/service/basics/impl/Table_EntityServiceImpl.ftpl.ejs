@@ -53,6 +53,7 @@ import <%= basePackage %>.auto.pojo.criteria.<%= pojoClassName %>Criteria;
     }
 });
 if(hasWorkFlow) { -%>
+import com.fasterxml.jackson.databind.ObjectMapper;
 import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;
 import cn.flydiy.cloud.plugin.flowcenter.feign.FlowCenterFeignClient;
 import cn.flydiy.cloud.plugin.flowcenter.service.FlowCenterService;
@@ -1041,7 +1042,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
     if (apiType == 'WORK_FLOW_APPROVAL') { -%>
         @Override
         public boolean flowCenterChangeStateById(ProcessHandlerParamsVo processHandlerParamsVo, String state) {
-            Map<String,Object> variables = processHandlerParamsVo.getFormData();
+            Map variables =  new ObjectMapper().convertValue(processHandlerParamsVo.getFormData(), Map.class);
             // 从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
             Serializable id = processHandlerParamsVo.getBussinessId();
             if (id == null) {
@@ -1070,7 +1071,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
             String bussinessId = processHandlerParamsVo.getBussinessId();
             flowCenterService.userHandle(processHandlerParamsVo);
             try {
-        <%= classPOName %> record = MapUtils.toObject(<%= classPOName %>.class,processHandlerParamsVo.getFormData());
+        <%= classPOName %> record = new ObjectMapper().convertValue(processHandlerParamsVo.getFormData(), <%= classPOName %>.class);
             return record.getId();
             }catch (Exception e){
             logger.error("类型转换失败，bussinessId :{}",bussinessId);
