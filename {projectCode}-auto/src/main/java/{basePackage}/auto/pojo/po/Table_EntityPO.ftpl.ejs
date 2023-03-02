@@ -76,14 +76,25 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT_UPDATE)
     private <%- field.propertyType %> <%- field.propertyName %>;
 
+        <%_ } else if (field.logic) { -%>
+    @TableLogicField(value = "0", delval = "1")
+    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
+    private <%- field.propertyType %> <%- field.propertyName %>;
+    
         <%_ } else { -%>
-    <%_ if (field.logic) { -%>
-    @TableLogicField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
-    <%_ } -%>
+    <%_ 
+    let fill = '';
+    if (field.extendJson != undefined && field.extendJson != null) {
+        if (field.extendJson.extendJson.fill != undefined 
+        && field.extendJson.extendJson.fill != null
+        && field.extendJson.extendJson.fill != '') {
+            fill = ', fill = ' + field.extendJson.extendJson.fill;
+        }
+    } -%>
     <%_ if (field.columnName == 'desc') { -%>
-    @TableField(value = "`<%- field.columnName %>`")
+    @TableField(value = "`<%- field.columnName %>`"<%- fill %>)
     <%_ }else { -%>
-    @TableField(value = "<%- field.columnName %>")
+    @TableField(value = "<%- field.columnName %>"<%- fill %>)
     <%_ } -%>
     private <%- field.propertyType %> <%- field.propertyName %>;
 

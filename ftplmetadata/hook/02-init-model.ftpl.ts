@@ -59,6 +59,11 @@ export async function preHandle(): Promise<void> {
                 field.columnName = column.name;
                 field.primaryKey = (column.isPrimaryKey === '1');
                 field.logicDelval = 1;
+                let extendJson_6_0: ExtendJson_6_0 = null;
+                if (column.extendJson != undefined && column.extendJson!= null) {
+                    extendJson_6_0 = JSON.parse(column.extendJson);
+                }
+                field.extendJson = extendJson_6_0;
                 fields.push(field);
             }
         }
@@ -1145,6 +1150,7 @@ export class ModelColumn_7_0 {
     refModelColumnId: string;//引用模型字段ID
     isSysColumn: string;//是否系统字段
     sort: number;//排序值
+    extendJson: string; // 拓展注解对象
 }
 
 export class ModelIndex_7_0 {
@@ -1186,6 +1192,11 @@ export class Field_6_0 {
     columnName: string; //数据字段名
     primaryKey: boolean;//主键
     logicDelval: number;//
+    extendJson: ExtendJson_6_0; // 拓展注解对象
+}
+
+export class ExtendJson_6_0 {
+    fill: string; //自动填充注解
 }
 
 export class ApiDefinition_6_0 {
