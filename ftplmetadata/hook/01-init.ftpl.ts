@@ -509,6 +509,40 @@ export async function preHandle(): Promise<void> {
                 return logicClassName + logicCode + 'VO';
         }
     });
+
+
+    /**
+     * 通过逻辑获取对应的模型code(标识符)
+     * referenceId 引用模型id
+     */
+    fs.addFn('getModelCodeByLogicRefId', function (referenceId: string) {
+        if (referenceId == undefined){
+            return null;
+        }
+        for (const table of MD.models) {
+            if (table.id === referenceId) {
+                return table.code;
+            }
+        }
+        return null;
+    });
+
+    // 根据类名和属性名获取字段信息
+    /**
+     * 通过逻辑关联模型字段id获取模型字段
+     * attrId 模型字段id
+     */
+    fs.addFn('getFieldNameByAttrId', function (attrId: string) {
+        if (attrId == undefined){
+            return null;
+        }
+        for (const column of MD.modelColumns) {
+            if (column.id === attrId) {
+                return column.fieldName;
+            }
+        }
+        return null;
+    });
 }
 
 export async function postHandle(): Promise<void> {

@@ -70,8 +70,10 @@ export async function preHandle(): Promise<void> {
         tableInfo.fields = fields;
         tableInfo.apiDefinitions = getDefaultApi(table.className,fields);
         if (model.enableWorkflow === '1'){
-            const api = getStartFlowApi(table.className,fields);
-            tableInfo.apiDefinitions.push(api);
+            const api1 = getStartFlowApi(table.className,fields);
+            const api2 = getApprovalFlowApi(table.className,fields);
+            tableInfo.apiDefinitions.push(api1);
+            tableInfo.apiDefinitions.push(api2);
         }
         tables.push(tableInfo)
     }
@@ -660,6 +662,51 @@ function getExportApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0{
         outParam60.propertyType = field.propertyType;
         outParam60.returnRule = '';
         downloadTemplate.outParams.push(outParam60);
+    }
+    return downloadTemplate;
+}
+
+/**
+ * 流程审批
+ * @param className
+ */
+function getApprovalFlowApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0{
+    const downloadTemplate = new ApiDefinition_6_0();
+    downloadTemplate.exposeApi = true;
+    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+    apiDefinitionBase60.recordOutput = false;
+    apiDefinitionBase60.maxPageSize = 100;
+    apiDefinitionBase60.methodName = 'flowApproval';
+    apiDefinitionBase60.className = className;
+    apiDefinitionBase60.permission = 'authorization';
+    apiDefinitionBase60.url = '/api/v1/table/'+className.toLowerCase()+'/flow-approval';
+    apiDefinitionBase60.maxRemoveSize = 100;
+    apiDefinitionBase60.httpType = 'POST';
+    apiDefinitionBase60.recordInput = false;
+    apiDefinitionBase60.enableLog = false;
+    apiDefinitionBase60.relatedClassName = className;
+    apiDefinitionBase60.methodDisplayName = '流程审批';
+    apiDefinitionBase60.apiType = 'WORK_FLOW_APPROVAL';
+    apiDefinitionBase60.status = 'FINISH';
+    apiDefinitionBase60.status = 'FINISH';
+    downloadTemplate.base = apiDefinitionBase60;
+    downloadTemplate.inputParams = [];
+    downloadTemplate.apiOrders = [];
+    downloadTemplate.outParams = [];
+    for (const field of fields) {
+        const inputParam60 = new InputParam_6_0();
+        inputParam60.buildIn = false;
+        inputParam60.propertyDisplayName = field.columnDisplayName;
+        inputParam60.searchRule = "equals";
+        inputParam60.relatedPropertyName = field.propertyName;
+        inputParam60.validateRule = '';
+        inputParam60.requestType = 'BODY';
+        inputParam60.array = false;
+        inputParam60.children = [];
+        inputParam60.notNull = false;
+        inputParam60.propertyName = field.propertyName;
+        inputParam60.propertyType = field.propertyType;
+        downloadTemplate.inputParams.push(inputParam60);
     }
     return downloadTemplate;
 }
