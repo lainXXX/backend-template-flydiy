@@ -23,6 +23,7 @@ const sqlServices = [];
 -%>
 package <%= basePackage %>.auto.service.logic.impl;
 
+import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.common.collection.MapUtils;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
@@ -67,7 +68,6 @@ import <%= basePackage %>.auto.pojo.domain.*;
 <%_ if(hasWorkflow) { -%>
 import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;
 import cn.flydiy.cloud.plugin.flowcenter.feign.WorkflowFeignClient;
-import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
 <%_ } -%>
 import org.springframework.stereotype.Service;
@@ -340,8 +340,8 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%_ }
 });
 
-// 生成工作流所需的方法签名
-if (api.workKey && api.workName && api.workTenantId) { -%>
+// 生成工作流所需的方法签名  先false关闭
+if (api.workKey && api.workName && api.workTenantId && false) { -%>
     @Override
     public boolean workflowChangeStateById(ProcessHandlerParamsVo params, String state) {
 

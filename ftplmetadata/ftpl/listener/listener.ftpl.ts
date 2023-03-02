@@ -35,7 +35,7 @@ export async function main(){
 
             if(processCode && processName && workTenantId){
                 // Workflowlistener
-                await fs.writeFile(`${autoSourceBasePath}/listener/${className}WorkflowListener.java`,await ejs.render(
+                await fs.writeFile(`${autoSourceBasePath}/listener/${className}FlowCenterListener.java`,await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsBasePath}/listener/Workflow_Listener.ftpl.ejs`),
                     { projectInfo: projectInfo, processCode: processCode, workName: processName, className: className, baseDependence: baseDependence, util: util,}));
                 allListeners.push(className);
@@ -46,7 +46,7 @@ export async function main(){
 
     // DefaultAutoWorkflowListener
     if(allListeners != null && allListeners.length > 0){
-        await fs.writeFile(`${autoSourceBasePath}/listener/DefaultAutoWorkflowListener.java`,await ejs.render(
+        await fs.writeFile(`${autoSourceBasePath}/listener/DefaultAutoFlowCenterListener.java`,await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/listener/DefaultAutoWorkflowListener.ftpl.ejs`),
             { metadata: allListeners, projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn}));
 

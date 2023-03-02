@@ -48,15 +48,18 @@ import <%= basePackage %>.auto.pojo.vo.basics.<%= pojoClassName %>VO;
     || apiType === 'ADVANCE_COUNT_SEARCH'){ -%>
 import <%= basePackage %>.auto.pojo.criteria.<%= pojoClassName %>Criteria;
 <%_ }
-    if(apiType === 'START_WORK_FLOW' ){
+    if(apiType === 'START_WORK_FLOW' || apiType === 'WORK_FLOW_APPROVAL'){
         hasWorkFlow = true;
     }
 });
 if(hasWorkFlow) { -%>
+import com.fasterxml.jackson.databind.ObjectMapper;
 import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;
-import cn.flydiy.cloud.plugin.flowcenter.feign.WorkflowFeignClient;
+import cn.flydiy.cloud.plugin.flowcenter.feign.FlowCenterFeignClient;
+import cn.flydiy.cloud.plugin.flowcenter.service.FlowCenterService;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
+import com.flydiy.example.auto.pojo.form.basics.ApprovalForm;
 <%_ } -%>
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -85,7 +88,10 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 <%_ if(hasWorkFlow) { -%>
 
     @Resource
-    private WorkflowFeignClient workflowFeignClient;
+    private FlowCenterFeignClient flowCenterFeignClient;
+
+    @Resource
+    private FlowCenterService flowCenterService;
 
     private static final String FLOW_STATE_START = "PAUTH";
 <%_ } -%>
@@ -475,7 +481,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
         // 查询数据库
         <%_ if (table.table.logicEnable) { -%>
-        List<<%= classPOName %>> records = mapper.logicSelectBatchIds(ids);
+        List<<%= classPOName %>> records = mapper.logicSelectBatchByIds(ids);
         <%_ } else { -%>
         List<<%= classPOName %>> records = mapper.selectBatchIds(ids);
         <%_ } -%>
@@ -484,7 +490,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%= classNameLower %>Plugin.beforeOnDelete(records, "<%= methodName %>", context);
 
         <%_ if (table.table.logicEnable) { -%>
-        mapper.logicDeleteBatchIds(ids);
+        mapper.logicDeleteBatchByIds(ids);
         <%_ } else { -%>
         mapper.deleteBatchIds(ids);
         <%_ } -%>
@@ -540,7 +546,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
         // 查询数据库
         <%_ if (table.table.logicEnable) { -%>
-        List<<%= classPOName %>> records = mapper.logicSelectBatchIds(ids);
+        List<<%= classPOName %>> records = mapper.logicSelectBatchByIds(ids);
         <%_ } else { -%>
         List<<%= classPOName %>> records = mapper.selectBatchIds(ids);
         <%_ } -%>
@@ -683,7 +689,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
         // 删除数据
         <%_ if (table.table.logicEnable) { -%>
-        mapper.logicDeleteBatchIds(records.stream().map(<%= classPOName %>::getId).collect(Collectors.toList()));
+        mapper.logicDeleteBatchByIds(records.stream().map(<%= classPOName %>::getId).collect(Collectors.toList()));
         <%_ } else { -%>
         mapper.deleteBatchIds(records.stream().map(<%= classPOName %>::getId).collect(Collectors.toList()));
         <%_ } -%>
@@ -1021,9 +1027,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         variables.put("creator", user.getUsername());
         processOperationVO.setVariables(variables);
         // 判断流程是否已经启动,已启动就不能重新启动了，0未启动
-        if (this.workflowFeignClient.isExists(processOperationVO.getProcessCode(),
+        if (this.flowCenterFeignClient.isExists(processOperationVO.getProcessCode(),
                 processOperationVO.getBusinessId()).getData() == 0) {
-            workflowFeignClient.startFlow(processOperationVO);
+            flowCenterFeignClient.startFlow(processOperationVO);
         }
 
         // 执行预留后置事件
@@ -1033,6 +1039,47 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
     }
 
     <%_ }
+    if (apiType == 'WORK_FLOW_APPROVAL') { -%>
+        @Override
+        public boolean flowCenterChangeStateById(ProcessHandlerParamsVo processHandlerParamsVo, String state) {
+            Map variables =  new ObjectMapper().convertValue(processHandlerParamsVo.getFormData(), Map.class);
+            // 从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
+            Serializable id = processHandlerParamsVo.getBussinessId();
+            if (id == null) {
+                throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"businessKey不允许为空"});
+            }
+            // 获取实体对象
+        <%= classPOName %> record = mapper.selectById(id);
+            String flowInsertData = (String) variables.getOrDefault("flowInsertData", record.getFlowInsertData());
+            // A:使用同意流程表单更新的数据
+            if ("A".equals(flowInsertData)) {
+                BeanUtil.copyProperties(variables, record, true);
+                record.setLastModifiedDate(new Date());
+            } else {
+                logger.info("workflowChangeStateById record:{}",record);
+            }
+            // 更新实体对象的流程状态
+            record.setFlowStatus(state);
+            return this.updateById(record);
+        }
+
+        @Override
+        @Transactional(rollbackFor = Exception.class)
+        public <%- idType %> <%= methodName %>(ApprovalForm form) {
+            ProcessHandlerParamsVo processHandlerParamsVo = new ProcessHandlerParamsVo();
+            BeanUtil.copyProperties(form,processHandlerParamsVo);
+            String bussinessId = processHandlerParamsVo.getBussinessId();
+            flowCenterService.userHandle(processHandlerParamsVo);
+            try {
+        <%= classPOName %> record = new ObjectMapper().convertValue(processHandlerParamsVo.getFormData(), <%= classPOName %>.class);
+            return record.getId();
+            }catch (Exception e){
+            logger.error("类型转换失败，bussinessId :{}",bussinessId);
+            return <%- idType %>.valueOf(bussinessId);
+            }
+        }
+
+<%_ }
 });
 if (table.table.workKey) { -%>
     @Override

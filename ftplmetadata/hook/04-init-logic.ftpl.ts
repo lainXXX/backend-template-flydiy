@@ -1,4 +1,4 @@
-import { MD, util } from '@flydiy/sandbox';
+import {_fn, MD, util} from '@flydiy/sandbox';
 import { Model_7_0, ModelColumn_7_0 } from "./02-init-model.ftpl";
 // import {
 //     Api_6_0, ApiDefinition_6_0, ApiDefinitionBase_6_0, ApiParamBase,
@@ -77,10 +77,10 @@ export async function preHandle(): Promise<void> {
         for (let logic of logicArray) {
             const apiDefinition = new ApiDefinition_6_0();
             apiDefinition.exposeApi = logic.isPublic === "1";
-
+            const apiBase = new ApiDefinitionBase_6_0();
             // base：基本信息
             {
-                const apiBase = new ApiDefinitionBase_6_0();
+
                 apiBase.mainType = logic.mainType;
                 apiBase.subType = logic.subType;
                 apiBase.apiType = convertApiType(logic.apiType);
@@ -99,6 +99,7 @@ export async function preHandle(): Promise<void> {
                 apiBase.recordInput = false;
                 apiBase.recordOutput = false;
                 apiBase.sourceCode = logic.sourceCode;
+                apiBase.refModelCode = _fn.getModelCodeByLogicRefId(logic.referenceId);
                 apiDefinition.base = apiBase;
             }
 
@@ -110,10 +111,11 @@ export async function preHandle(): Promise<void> {
             inputAllParams.forEach(m => {
                 if (m.parentId === root_parentId) {
                     // 设置入参属性的ClassType
+                    m.refModelCode = apiBase.refModelCode;
                     m.realTypeName = m.propertyType === 'Object'
                         ? util.capFirst(logic.className) + util.capFirst(logic.code)
                         : m.propertyType;
-                    handlerNestParamV6(m, inputAllParams);
+                    handlerNestParamV6(m, inputAllParams, apiBase.refModelCode);
                     inputParams.push(m);
                 }
             });
@@ -127,10 +129,12 @@ export async function preHandle(): Promise<void> {
             outAllParams.forEach(m => {
                 if (m.parentId === root_parentId) {
                     // 设置出参属性的ClassType
+                    //设置空串，出参不处理
+                    let temp = '';
                     m.realTypeName = m.propertyType === 'Object'
                         ? util.capFirst(logic.className) + util.capFirst(logic.code)
                         : m.propertyType;
-                    handlerNestParamV6(m, outAllParams);
+                    handlerNestParamV6(m, outAllParams,temp);
                     outParams.push(m);
                 }
             });
@@ -419,6 +423,7 @@ function inParamConvertV7ToV6(paramV7: LogicInputParam_7_0, models: Model_7_0[],
     result.validateRule = handlerValidateRule(paramV7.validateRule, paramV7.displayName, paramV7.dataDomainId);
     result.requestType = paramV7.requestType;
     result.requestSubType = paramV7.requestSubtype;
+    result.entityAttrId = paramV7.entityAttrId;
     // 已弃用：设置关联对象的数据模型的编码
     if (paramV7.dataDomainId == 'OBJECT') {
         if (paramV7.name == 'slaveDeleteIds') {
@@ -459,17 +464,22 @@ function outParamConvertV7ToV6(paramV7: LogicOutputParam_7_0, models: Model_7_0[
 }
 
 // 将扁平的出参列表转换为树状的列表
-function handlerNestParamV6<T extends ApiParamBase<T>>(parent: T, allNodes: T[]) {
+function handlerNestParamV6<T extends ApiParamBase<T>>(parent: T, allNodes: T[], refModelCode:string) {
     const children = allNodes.filter(m => m.parentId === parent.id);
     if (children) {
         children.forEach(m => {
+            let refCode = refModelCode;
+            if (m.propertyType === 'Object'){
+                refCode = _fn.getModelCodeByLogicRefId(m.entityAttrId);
+            }
+            m.refModelCode = refCode;
             // 设置子属性的ClassType
             m.realTypeName = m.propertyType === 'Object'
                 ? parent.realTypeName + util.capFirst(m.propertyName)
                 : m.propertyType;
             parent.children.push(m);
             // console.log(`------parent.realTypeName: ${parent.realTypeName}--m.propertyName: ${m.propertyName}`);
-            handlerNestParamV6(m, allNodes);
+            handlerNestParamV6(m, allNodes, refCode);
         });
     }
 }
@@ -879,6 +889,16 @@ export class InputParam_6_0 extends ApiParamBase<InputParam_6_0> {
      * 验证规则
      */
     validateRule: string;
+
+    /**
+     * 引用模型code(标识符)
+     */
+    refModelCode: string;
+
+    /**
+     * 引用模型字段id
+     */
+    entityAttrId: string;
 }
 /**
  * API出参
@@ -911,6 +931,7 @@ export class ApiDefinitionBase_6_0 {
     recordInput: boolean;//是否记录入参（这期不做）
     recordOutput: boolean;//是否记录出参（这期不做）
     sourceCode: string;
+    refModelCode: string;//引用模型code
 }
 
 export class ApiOrder_6_0 {
