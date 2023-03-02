@@ -18,6 +18,7 @@ const isDelete = api.apiDefinitions.includes(m => m.apiType === 'DELETE' || m.ap
 
 const entityServices = [];
 const dtoServices = [];
+const logicServices = [];
 const sqlServices = [];
 -%>
 package <%= basePackage %>.auto.service.logic.impl;
@@ -120,6 +121,15 @@ api.apiDefinitions.forEach(apiDefinition => {
         }
     });
 
+    // 调用的逻辑的Service层
+    const funcNodes = apiDefinition.funcNodes;
+    funcNodes.forEach(action => {
+        const upperModelCode = util.capFirst(action.modelClassName);
+        if (!logicServices.includes(upperModelCode + 'LogicService')) {
+            logicServices.push(`${upperModelCode}LogicService`);
+        }
+    });
+
     // Sql的服务层
     const sqlNodes = apiDefinition.sqlNodes;
     sqlNodes.forEach(sql => {
@@ -140,6 +150,14 @@ entityServices.forEach(service => {
 });
 // 主从表的服务层
 dtoServices.forEach(service => {
+-%>
+    @Resource
+    private <%- service %> <%- util.uncapFirst(service) %>;
+
+<%_
+});
+// 逻辑的服务层
+logicServices.forEach(service => {
 -%>
     @Resource
     private <%- service %> <%- util.uncapFirst(service) %>;
