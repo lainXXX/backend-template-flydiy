@@ -59,9 +59,9 @@ import <%= basePackage %>.auto.pojo.vo.master.<%= className %>FindByIdVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListOneVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>PageListVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceSearchVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceFindallVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceFindoneByParamVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvancePageListVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceListVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceListOneVO;
 import <%= basePackage %>.auto.dao.<%= className %>Mapper;
 import <%= basePackage %>.auto.pojo.po.<%= masterClassPOName %>;
 <%_
@@ -1083,7 +1083,7 @@ tableRelation.children.forEach(children => {
     }
 
     @Override
-    public PageData<<%= className + 'AdvanceSearchVO' %>> advanceSearch(<%= className %>AdvancePageListCriteria query, PageQuery pageQuery) {
+    public PageData<<%= className + 'AdvancePageListVO' %>> advancePageList(<%= className %>AdvancePageListCriteria query, PageQuery pageQuery) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -1094,7 +1094,7 @@ tableRelation.children.forEach(children => {
         <%= classNameLower %>Plugin.beforeOnQueryAdvancePageList(query, "advancePageList", context);
 
         // 执行查询逻辑
-        PageData<<%= className + 'AdvanceSearchVO' %>> pageResultVO = new PageData<>();
+        PageData<<%= className + 'AdvancePageListVO' %>> pageResultVO = new PageData<>();
         pageResultVO.setPageIndex(pageQuery.getPageIndex());
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
@@ -1108,7 +1108,7 @@ tableRelation.children.forEach(children => {
             pageResultVO.setTotal(0L);
 
             // 返回空对象
-            List<<%= className + 'AdvanceSearchVO' %>> results = new ArrayList<>();
+            List<<%= className + 'AdvancePageListVO' %>> results = new ArrayList<>();
 
             // 执行预留后置事件（全部）
             <%= classNameLower %>Plugin.afterOnQueryAdvancePageListBatch(results, "advancePageList", context);
@@ -1116,7 +1116,7 @@ tableRelation.children.forEach(children => {
             pageResultVO.setRows(results);
         } else {
             pageResultVO.setTotal(pageResult.getTotal());
-            List<<%= className + 'AdvanceSearchVO' %>> results = new ArrayList<>();
+            List<<%= className + 'AdvancePageListVO' %>> results = new ArrayList<>();
             List<List<<%= masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
             masterSplitList.forEach(masterRecords -> {
 <%_ let distinctAttrs = [];
@@ -1153,7 +1153,7 @@ tableRelation.children.forEach(children => {
     }
 }); -%>
 
-                    <%= className %>AdvanceSearchVO result = <%= className %>Convert.toAdvanceSearchVO(<%- convertParamStr5 %>);
+                    <%= className %>AdvancePageListVO result = <%= className %>Convert.toAdvancePageListVO(<%- convertParamStr5 %>);
 
                     // 执行预留后置事件
                     <%= classNameLower %>Plugin.afterOnQueryAdvancePageList(result, "advancePageList", context);
@@ -1172,7 +1172,7 @@ tableRelation.children.forEach(children => {
     }
 
     @Override
-    public List<<%= className + 'AdvanceFindallVO' %>> advanceFindall(<%= className %>AdvanceListCriteria query) {
+    public List<<%= className + 'AdvanceListVO' %>> advanceList(<%= className %>AdvanceListCriteria query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -1182,7 +1182,7 @@ tableRelation.children.forEach(children => {
         <%= classNameLower %>Plugin.beforeOnQueryAdvanceList(query, "advanceList", context);
 
         // 执行查询逻辑
-        List<<%= className + 'AdvanceFindallVO' %>> results = new ArrayList<>();
+        List<<%= className + 'AdvanceListVO' %>> results = new ArrayList<>();
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         List<<%= masterClassPOName %>> records = logicList(query);
         <%_ } else { -%>
@@ -1233,7 +1233,7 @@ tableRelation.children.forEach(children => {
     }
 }); -%>
 
-                <%= className %>AdvanceFindallVO result = <%= className %>Convert.toAdvanceFindallVO(<%- convertParamStr6 %>);
+                <%= className %>AdvanceListVO result = <%= className %>Convert.toAdvanceListVO(<%- convertParamStr6 %>);
 
                 // 执行预留后置事件
                 <%= classNameLower %>Plugin.afterOnQueryAdvanceList(result, "advanceList", context);
@@ -1249,7 +1249,7 @@ tableRelation.children.forEach(children => {
     }
 
     @Override
-    public <%= className %>AdvanceFindoneByParamVO advanceFindoneByParam(<%= className %>AdvanceListOneCriteria query) {
+    public <%= className %>AdvanceListOneVO advanceListOne(<%= className %>AdvanceListOneCriteria query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -1266,7 +1266,7 @@ tableRelation.children.forEach(children => {
 <%_ } -%>
 
         if (records.size() == 0) {
-            return new <%= className %>AdvanceFindoneByParamVO();
+            return new <%= className %>AdvanceListOneVO();
         }
         if (records.size() > 1) {
             throw new ValidatorException(ValidatorExceptionEnum.OUT_PARAMETER_IS_MULTIPLE_WHEN_SELECT_ONE);
@@ -1294,7 +1294,7 @@ tableRelation.children.forEach(children => {
 }); -%>
 
         // 转换VO
-        <%= className %>AdvanceFindoneByParamVO result = <%= className %>Convert.toAdvanceFindoneByParamVO(<%- convertParamStr7 %>);
+        <%= className %>AdvanceListOneVO result = <%= className %>Convert.toAdvanceListOneVO(<%- convertParamStr7 %>);
 
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnQueryAdvanceListOne(result, "advanceListOne", context);
@@ -1303,7 +1303,7 @@ tableRelation.children.forEach(children => {
     }
 
     @Override
-    public Long advanceCountSearch(<%= className %>AdvanceListCountCriteria query) {
+    public Long advanceListCount(<%= className %>AdvanceListCountCriteria query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();

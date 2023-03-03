@@ -28,8 +28,9 @@ export async function main() {
         className = api.className;
         const logicServiceType = api.className + 'LogicService';
         const hasTableRelation: boolean = tableRelations != null && tableRelations.length > 0;
-        const hasForm: boolean = api.apiDefinitions.filter(m =>_fn.isInputObjectForm(m.base.apiType)).some(m => m.inputParams);
-        const hasQuery: boolean = api.apiDefinitions.filter(m =>!_fn.isInputObjectForm(m.base.apiType)).some(m => m.inputParams);
+        const hasForm: boolean = api.apiDefinitions.filter(m =>_fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams);
+        const hasQuery: boolean = api.apiDefinitions.filter(m =>_fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams);
+        const hasAdvanceQuery: boolean = api.apiDefinitions.filter(m =>_fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams);
         const hasVo: boolean = api.apiDefinitions.some(m => m.outParams);
 
         // service
@@ -47,6 +48,7 @@ export async function main() {
                 fn: _fn,
                 hasForm: hasForm,
                 hasQuery: hasQuery,
+                hasAdvanceQuery: hasAdvanceQuery,
                 hasVo: hasVo
             }));
 
@@ -65,6 +67,7 @@ export async function main() {
                 fn: _fn,
                 hasForm: hasForm,
                 hasQuery: hasQuery,
+                hasAdvanceQuery: hasAdvanceQuery,
                 hasVo: hasVo,
                 hasTableRelation : hasTableRelation
             }));
