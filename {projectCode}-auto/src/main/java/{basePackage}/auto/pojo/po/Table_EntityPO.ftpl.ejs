@@ -23,7 +23,7 @@ import java.util.*;
 
 /**
  * <%- className %>PO对象
- * 
+ *
  * @author 飞速低代码平台
  * @link
  * @version <%= baseDependence.displayName %>
@@ -41,7 +41,7 @@ import java.util.*;
     <%_ } -%>
 <%_ } -%>
 public class <%- className %>PO extends BasePO<<%- idType %>> {
-    
+
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
@@ -49,7 +49,7 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
     <%_ fields.forEach(field =>{ -%>
     /**
      * <%- field.columnDisplayName %>
-     */  
+     */
         <%_ if(field.primaryKey){ -%>
             <%_ primaryField = field -%>
             <%_ if (field.primaryKeyGenerationType == 'IDENTITY') { -%>
@@ -80,15 +80,15 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
     @TableLogicField(value = "0", delval = "1")
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
     private <%- field.propertyType %> <%- field.propertyName %>;
-    
+
         <%_ } else { -%>
-    <%_ 
+    <%_
     let fill = '';
     if (field.extendJson != undefined && field.extendJson != null) {
-        if (field.extendJson.fill != undefined 
+        if (field.extendJson.fill != undefined
         && field.extendJson.fill != null
         && field.extendJson.fill != '') {
-            fill = ', fill = ' + field.extendJson.extendJson.fill;
+            fill = ', fill = ' + field.extendJson.fill;
         }
     } -%>
     <%_ if (field.columnName == 'desc') { -%>
