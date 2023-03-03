@@ -16,6 +16,9 @@ import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveBatchForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateBatchForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveOrUpdateForm;
+<%_ if (workFlow) { -%>
+import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartFlowForm;
+<%_ } -%>
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>DeleteByParamQuery;
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>PageListQuery;
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListOneQuery;
@@ -190,4 +193,13 @@ public interface <%= className %>Service extends CrudService<<%= masterClassName
      */
     Long advanceCountSearch(<%= className %>AdvanceListCountCriteria query);
 
+    <%_ if (workFlow) { -%>
+    /**
+     * 开启流程
+     *
+     * @param form
+     * @return 数据实体id
+     */
+    <%- idType %> startFlow(<%= className %>StartFlowForm form);
+    <%_ } -%>
 }

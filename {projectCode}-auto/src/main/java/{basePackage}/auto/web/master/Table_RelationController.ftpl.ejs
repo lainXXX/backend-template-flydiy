@@ -23,6 +23,9 @@ import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveBatchForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateBatchForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveOrUpdateForm;
+<%_ if (workFlow) { -%>
+import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartFlowForm;
+<%_ } -%>
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>DeleteByParamQuery;
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>PageListQuery;
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListOneQuery;
@@ -449,4 +452,27 @@ public class <%= className %>Controller {
 
     }
 
+    <%_ if (workFlow) { -%>
+    @ApiOperation(value="启动流程", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "START_WORK_FLOW")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/start-flow", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/start-flow"})
+    public ResponseInfo<<%- idType %>> startFlow(@RequestBody <%= className %>StartFlowForm form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 验证表单是否完整
+        ParameterSupport.validateForm(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.startFlow(form));
+    }
+    <%_ } -%>
 }

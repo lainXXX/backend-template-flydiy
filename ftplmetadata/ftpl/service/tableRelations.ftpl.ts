@@ -11,6 +11,8 @@ export async function main(){
     let idType = null;
     // 类名
     let className = null;
+    // 主表对应类名
+    let masterClassName = null;
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // Ejs模版文件基础路径api包
@@ -32,31 +34,34 @@ export async function main(){
         let field = _fn.getPrimaryKey(tableRelation.base.masterClassName);
         idType = field.propertyType;
         className = tableRelation.base.className;
+        masterClassName = tableRelation.base.masterClassName;
+        // 查询主从表流程字段
+        let workFlow = _fn.getField(masterClassName, "flowStatus");
 
         // controller
         await fs.writeFile(`${autoSourceBasePath}/web/master/${className}Controller.java`,await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/web/master/Table_RelationController.ftpl.ejs`),
-            {tableRelation: tableRelation, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util }));
+            {tableRelation: tableRelation, projectInfo: projectInfo, className: className, idType: idType,workFlow: workFlow, baseDependence: baseDependence, util: util }));
 
         // service
         await fs.writeFile(`${autoSourceBasePath}/service/master/${className}Service.java`,await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/Table_RelationService.ftpl.ejs`),
-            {tableRelation: tableRelation, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util }));
+            {tableRelation: tableRelation, projectInfo: projectInfo, className: className,workFlow: workFlow, idType: idType, baseDependence: baseDependence, util: util }));
 
         // serviceImpl
         await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceImpl.java`,await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceImpl.ftpl.ejs`),
-            {tableRelation: tableRelation, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+            {tableRelation: tableRelation, projectInfo: projectInfo, className: className,workFlow: workFlow, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
         //plugin
         await fs.writeFile(`${autoSourceBasePath}/plugin/master/${className}Plugin.java`,await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/master/Table_RelationPlugin.ftpl.ejs`),
-            {tableRelation: tableRelation, projectInfo: projectInfo, className:className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+            {tableRelation: tableRelation, projectInfo: projectInfo, className:className, idType: idType,workFlow: workFlow, baseDependence: baseDependence, util: util, fn: _fn}));
 
         //convert
         await fs.writeFile(`${autoSourceBasePath}/convert/master/${className}Convert.java`,await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/convert/master/Table_RelationConvert.ftpl.ejs`),
-            {tableRelation: tableRelation, projectInfo: projectInfo, className:className, idType: idType, baseDependence: baseDependence, util: util,fn: _fn}));
+            {tableRelation: tableRelation, projectInfo: projectInfo, className:className, idType: idType,workFlow: workFlow, baseDependence: baseDependence, util: util,fn: _fn}));
 
         //dao
         await fs.writeFile(`${autoSourceBasePath}/dao/${className}Mapper.java`, await ejs.render(
@@ -100,6 +105,14 @@ export async function main(){
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
                 {tableRelation: tableRelation, projectInfo: projectInfo, className: saveOrUpdateClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+
+        if(workFlow) {
+            let startFlowClassName = className + 'StartFlow';
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/master/${startFlowClassName}Form.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
+                    {tableRelation: tableRelation, projectInfo: projectInfo, className: startFlowClassName, idType: idType, startFlow: true, baseDependence: baseDependence, util: util, fn: _fn}));
+        }
 
         //query
         let deleteByParamClassName = className + 'DeleteByParam';
