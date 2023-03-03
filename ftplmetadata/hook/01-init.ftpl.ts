@@ -253,8 +253,9 @@ export async function preHandle(): Promise<void> {
 
     /**
      * 根据Api接口类型， 判断是否为Form对象
-     *  查询类型返回：false；
-     *  新增/更新类型返回：true
+     *  普通查询类型返回：query；
+     *  普通新增/更新类型返回：update
+     *  高级查询类型返回：advance_query
      * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
      * @return boolean Api接口方法的出入列表
      */
@@ -271,9 +272,14 @@ export async function preHandle(): Promise<void> {
             case 'START_MASTER_WORK_FLOW':
             case 'WORK_FLOW_APPROVAL':
             case 'IMPORT':
-                return true;
+                return 'update';
+            case 'ADVANCE_SEARCH':
+            case 'ADVANCE_FINDONE_BY_PARAM':
+            case 'ADVANCE_FINDALL':
+            case 'ADVANCE_COUNT_SEARCH':
+                return 'advance_query';
             default:
-                return false;
+                return 'query';
         }
     });
 

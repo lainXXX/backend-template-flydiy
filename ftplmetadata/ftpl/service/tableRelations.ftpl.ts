@@ -201,19 +201,19 @@ export async function main(){
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
                 {tableRelation: tableRelation, projectInfo: projectInfo, className: pageListClassNameVO, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
-        let advancePageListClassNameVO = className + 'AdvanceSearch';
+        let advancePageListClassNameVO = className + 'AdvancePageList';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${advancePageListClassNameVO}VO.java`,
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
                 {tableRelation: tableRelation, projectInfo: projectInfo, className: advancePageListClassNameVO, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
-        let advanceListClassNameVO = className + 'AdvanceFindall';
+        let advanceListClassNameVO = className + 'AdvanceList';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${advanceListClassNameVO}VO.java`,
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
                 {tableRelation: tableRelation, projectInfo: projectInfo, className: advanceListClassNameVO, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
-        let advanceListOneClassNameVO = className + 'AdvanceFindoneByParam';
+        let advanceListOneClassNameVO = className + 'AdvanceListOne';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${advanceListOneClassNameVO}VO.java`,
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
