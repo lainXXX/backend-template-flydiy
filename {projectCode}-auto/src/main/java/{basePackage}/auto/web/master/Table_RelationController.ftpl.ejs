@@ -36,9 +36,9 @@ import <%= basePackage %>.auto.pojo.vo.master.<%= className %>FindByIdVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListOneVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>PageListVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceSearchVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceFindallVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceFindoneByParamVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvancePageListVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceListVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceListOneVO;
 import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvancePageListCriteria;
 import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListCriteria;
 import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListOneCriteria;
@@ -364,7 +364,7 @@ public class <%= className %>Controller {
     })
     @Inner(needLoginUser = true)
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-page-list", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/advance-page-list"})
-    public ResponseInfo<PageData<<%= className %>AdvanceSearchVO>> advanceSearch(PageQuery pageQuery, @RequestBody <%= className %>AdvancePageListCriteria query) {
+    public ResponseInfo<PageData<<%= className %>AdvancePageListVO>> advancePageList(PageQuery pageQuery, @RequestBody <%= className %>AdvancePageListCriteria query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -373,12 +373,12 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        PageData<<%= className %>AdvanceSearchVO> pageResult = <%= classNameLower %>Service.advanceSearch(query, pageQuery);
+        PageData<<%= className %>AdvancePageListVO> pageResult = <%= classNameLower %>Service.advancePageList(query, pageQuery);
 
         // 格式化出参
         pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
 
-        return ResponseInfo.<PageData<<%= className %>AdvanceSearchVO>>success().data(pageResult);
+        return ResponseInfo.<PageData<<%= className %>AdvancePageListVO>>success().data(pageResult);
 
     }
 
@@ -389,7 +389,7 @@ public class <%= className %>Controller {
     })
     @Inner(needLoginUser = true)
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/advance-list"})
-    public ResponseInfo<List<<%= className %>AdvanceFindallVO>> advanceFindall(@RequestBody <%= className %>AdvanceListCriteria query) {
+    public ResponseInfo<List<<%= className %>AdvanceListVO>> advanceList(@RequestBody <%= className %>AdvanceListCriteria query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -398,12 +398,12 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        List<<%= className %>AdvanceFindallVO> results = <%= classNameLower %>Service.advanceFindall(query);
+        List<<%= className %>AdvanceListVO> results = <%= classNameLower %>Service.advanceList(query);
 
         // 格式化出参
         results.stream().forEach(data -> ParameterSupport.formatParameter(data));
 
-        return ResponseInfo.<List<<%= className %>AdvanceFindallVO>>success().data(results);
+        return ResponseInfo.<List<<%= className %>AdvanceListVO>>success().data(results);
 
     }
 
@@ -414,7 +414,7 @@ public class <%= className %>Controller {
     })
     @Inner(needLoginUser = true)
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list-one", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/advance-list-one"})
-    public ResponseInfo<<%= className %>AdvanceFindoneByParamVO> advanceFindoneByParam(@RequestBody <%= className %>AdvanceListOneCriteria query) {
+    public ResponseInfo<<%= className %>AdvanceListOneVO> advanceListOne(@RequestBody <%= className %>AdvanceListOneCriteria query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -423,12 +423,12 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        <%= className %>AdvanceFindoneByParamVO result = <%= classNameLower %>Service.advanceFindoneByParam(query);
+        <%= className %>AdvanceListOneVO result = <%= classNameLower %>Service.advanceListOne(query);
 
         // 格式化出参
         ParameterSupport.formatParameter(result);
 
-        return ResponseInfo.<<%= className %>AdvanceFindoneByParamVO>success().data(result);
+        return ResponseInfo.<<%= className %>AdvanceListOneVO>success().data(result);
 
     }
 
@@ -439,7 +439,7 @@ public class <%= className %>Controller {
     })
     @Inner(needLoginUser = true)
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list-count", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/advance-list-count"})
-    public ResponseInfo<Long> advanceCountSearch(@RequestBody <%= className %>AdvanceListCountCriteria query) {
+    public ResponseInfo<Long> advanceListCount(@RequestBody <%= className %>AdvanceListCountCriteria query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -448,7 +448,7 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        return ResponseInfo.<Long>success().data(<%= classNameLower %>Service.advanceCountSearch(query));
+        return ResponseInfo.<Long>success().data(<%= classNameLower %>Service.advanceListCount(query));
 
     }
 

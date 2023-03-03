@@ -63,7 +63,7 @@ export async function main() {
                     inParamType = _fn.getInputObjectRealType(base.apiType, base.className, base.methodName);
 
                     // form对象
-                    if (_fn.isInputObjectForm(base.apiType)) {
+                    if (_fn.isInputObjectForm(base.apiType) === 'update') {
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/logic/${inParamType}.java`,
                             await ejs.render(
                                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/logic/Logic_EntityForm.ftpl.ejs`),
