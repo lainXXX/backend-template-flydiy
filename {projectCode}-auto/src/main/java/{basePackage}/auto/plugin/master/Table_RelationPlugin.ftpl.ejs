@@ -10,7 +10,7 @@ import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveBatchForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateBatchForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveOrUpdateForm;
 <%_ if (workFlow) { -%>
-import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartFlowForm;
+import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartMasterFlowForm;
 <%_ } -%>
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>DeleteByParamQuery;
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>PageListQuery;
@@ -379,7 +379,7 @@ public interface <%= className %>Plugin {
      * @param form 表单
      * @param methodName 方法名称
      */
-    default void beforeOnCreateStartFlowForm(<%= className %>StartFlowForm form, String methodName, Map<String, Object> context) { }
+    default void beforeOnCreateStartMasterFlowForm(<%= className %>StartMasterFlowForm form, String methodName, Map<String, Object> context) { }
 
     /**
      * 保存数据之前的操作（多条记录）
@@ -387,7 +387,7 @@ public interface <%= className %>Plugin {
      * @param records 多个记录
      * @param methodName 方法名称
      */
-    default void beforeOnCreateStartFlowFormBatch(List<<%= masterClassName %>PO> records, String methodName, Map<String, Object> context) { }
+    default void beforeOnCreateStartMasterFlowFormBatch(List<<%= masterClassName %>PO> records, String methodName, Map<String, Object> context) { }
 
     /**
      * 新增或更新数据后的操作
@@ -395,7 +395,7 @@ public interface <%= className %>Plugin {
      * @param records 创建后的记录
      * @param methodName 方法名称
      */
-    default void afterOnCreateStartFlow(List<<%= masterClassName %>PO> records, String methodName, Map<String, Object> context) { }
+    default void afterOnCreateStartMasterFlow(List<<%= masterClassName %>PO> records, String methodName, Map<String, Object> context) { }
 
     <%_ } -%>
 }

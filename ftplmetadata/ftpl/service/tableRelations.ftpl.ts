@@ -107,7 +107,7 @@ export async function main(){
                 {tableRelation: tableRelation, projectInfo: projectInfo, className: saveOrUpdateClassName, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
         if(workFlow) {
-            let startFlowClassName = className + 'StartFlow';
+            let startFlowClassName = className + 'StartMasterFlow';
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/master/${startFlowClassName}Form.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Table_RelationForm.ftpl.ejs`),
