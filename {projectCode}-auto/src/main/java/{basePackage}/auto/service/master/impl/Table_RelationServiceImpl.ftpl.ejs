@@ -30,10 +30,10 @@ import cn.flydiy.cloud.base.exception.plugin.ValidatorException;
 import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
 <%_ if (workFlow) { -%>
 import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;
-import cn.flydiy.cloud.plugin.flowcenter.feign.WorkflowFeignClient;
+import cn.flydiy.cloud.plugin.flowcenter.feign.FlowCenterFeignClient;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
-import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartFlowForm;
+import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartMasterFlowForm;
 <%_ } -%>
 import <%= basePackage %>.auto.util.MasterRefUtil;
 import <%= basePackage %>.auto.service.master.<%- util.capFirst(className) %>Service;
@@ -109,7 +109,7 @@ childrens.forEach(children => {
 
 <%_ if (workFlow) { -%>
     @Resource
-    private WorkflowFeignClient workflowFeignClient;
+    private FlowCenterFeignClient flowCenterFeignClient;
 
     private static final String FLOW_STATE_START = "PAUTH";
 <%_ } -%>
@@ -1327,24 +1327,24 @@ tableRelation.children.forEach(children => {
     <%_ if (workFlow) { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public <%- idType %> startFlow(<%= className %>StartFlowForm form) {
+    public <%- idType %> startMasterFlow(<%= className %>StartMasterFlowForm form) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("form", form);
 
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.beforeOnCreateStartFlowForm(form, "startFlow", context);
+        <%= classNameLower %>Plugin.beforeOnCreateStartMasterFlowForm(form, "startMasterFlow", context);
 
         // 表单转换PO
-        final <%= masterClassPOName %> masterRecord = <%= className %>Convert.toPo(form);
+        <%= masterClassPOName %> masterRecord = <%= className %>Convert.toPo(form);
 
         // 使用集合透传给钩子
         List<<%= masterClassPOName %>> records = new ArrayList<>();
         records.add(masterRecord);
 
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.beforeOnCreateStartFlowFormBatch(records, "startFlow", context);
+        <%= classNameLower %>Plugin.beforeOnCreateStartMasterFlowFormBatch(records, "startMasterFlow", context);
 
         String flowInsertData = form.getFlowInsertData();
         //如果为null就默认赋值：N，防止后续equals时候，报：空指针异常
@@ -1475,13 +1475,13 @@ if (table.table.indexJson) { -%>
         variables.put("creator", user.getUsername());
         processOperationVO.setVariables(variables);
         // 判断流程是否已经启动,已启动就不能重新启动了，0未启动
-        if (this.workflowFeignClient.isExists(processOperationVO.getProcessCode(),
+        if (this.flowCenterFeignClient.isExists(processOperationVO.getProcessCode(),
                 processOperationVO.getBusinessId()).getData() == 0) {
-            workflowFeignClient.startFlow(processOperationVO);
+            flowCenterFeignClient.startFlow(processOperationVO);
         }
 
         // 执行预留后置事件
-        <%= classNameLower %>Plugin.afterOnCreateStartFlow(records, "startFlow", context);
+        <%= classNameLower %>Plugin.afterOnCreateStartMasterFlow(records, "startMasterFlow", context);
 
         return masterRecord.getId();
     }

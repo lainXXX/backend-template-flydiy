@@ -39,10 +39,10 @@ import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveOrUpdateForm
 <%_ } -%>
 <%_ }) -%>
 <%_ if (workFlow) { -%>
-import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartFlowForm;
+import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartMasterFlowForm;
 <%_ tableRelation.children.forEach(children => { -%>
 <%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
-import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartFlowForm.<%= className %>StartFlow<%= util.capFirst(children.slaveClassName) -%>Form;
+import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartMasterFlowForm.<%= className %>StartFlow<%= util.capFirst(children.slaveClassName) -%>Form;
 <%_ } -%>
 <%_ }) -%>
 <%_ } -%>
@@ -292,7 +292,7 @@ public class <%- className %>Convert {
      * @param source
      * @return
      */
-    public static <%- util.capFirst(masterClassName) %>PO toPo(<%- className %>StartFlowForm source) {
+    public static <%- util.capFirst(masterClassName) %>PO toPo(<%- className %>StartMasterFlowForm source) {
         if (source == null) {
             return null;
         }
