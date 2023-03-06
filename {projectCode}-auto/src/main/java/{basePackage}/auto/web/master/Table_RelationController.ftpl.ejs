@@ -24,7 +24,7 @@ import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveBatchForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateBatchForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveOrUpdateForm;
 <%_ if (workFlow) { -%>
-import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartFlowForm;
+import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartMasterFlowForm;
 <%_ } -%>
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>DeleteByParamQuery;
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>PageListQuery;
@@ -460,7 +460,7 @@ public class <%= className %>Controller {
     })
     @Inner(needLoginUser = true)
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/start-flow", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/start-flow"})
-    public ResponseInfo<<%- idType %>> startFlow(@RequestBody <%= className %>StartFlowForm form) {
+    public ResponseInfo<<%- idType %>> startMasterFlow(@RequestBody <%= className %>StartMasterFlowForm form) {
 
         // 验证入参
         ParameterSupport.validateParameter(form);
@@ -472,7 +472,7 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(form);
 
         // 调用Service
-        return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.startFlow(form));
+        return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.startMasterFlow(form));
     }
     <%_ } -%>
 }
