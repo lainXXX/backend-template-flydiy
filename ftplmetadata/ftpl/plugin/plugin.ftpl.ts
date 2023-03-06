@@ -43,5 +43,5 @@ export async function main(){
     // DefaultAutoEntityPlugin
     await fs.writeFile(`${autoSourceBasePath}/plugin/DefaultAutoPlugin.java`,await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/DefaultAutoPlugin.ftpl.ejs`),
-        { metadata: allPlugins, projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn, sqls: sqls}));
+        { tableRelations:tableRelations, metadata: allPlugins, projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn, sqls: sqls}));
 }
