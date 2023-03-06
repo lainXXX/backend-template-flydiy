@@ -30,10 +30,10 @@ import cn.flydiy.cloud.base.exception.plugin.ValidatorException;
 import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
 <%_ if (workFlow) { -%>
 import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;
-import cn.flydiy.cloud.plugin.flowcenter.feign.WorkflowFeignClient;
+import cn.flydiy.cloud.plugin.flowcenter.feign.FlowCenterFeignClient;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
-import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartFlowForm;
+import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartMasterFlowForm;
 <%_ } -%>
 import <%= basePackage %>.auto.util.MasterRefUtil;
 import <%= basePackage %>.auto.service.master.<%- util.capFirst(className) %>Service;
@@ -109,7 +109,7 @@ childrens.forEach(children => {
 
 <%_ if (workFlow) { -%>
     @Resource
-    private WorkflowFeignClient workflowFeignClient;
+    private FlowCenterFeignClient flowCenterFeignClient;
 
     private static final String FLOW_STATE_START = "PAUTH";
 <%_ } -%>
@@ -1327,24 +1327,24 @@ tableRelation.children.forEach(children => {
     <%_ if (workFlow) { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public <%- idType %> startFlow(<%= className %>StartFlowForm form) {
+    public <%- idType %> startMasterFlow(<%= className %>StartMasterFlowForm form) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("form", form);
 
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.beforeOnCreateStartFlowForm(form, "startFlow", context);
+        <%= classNameLower %>Plugin.beforeOnCreateStartMasterFlowForm(form, "startMasterFlow", context);
 
         // 表单转换PO
-        final <%= masterClassPOName %> masterRecord = <%= className %>Convert.toPo(form);
+        <%= masterClassPOName %> masterRecord = <%= className %>Convert.toPo(form);
 
         // 使用集合透传给钩子
         List<<%= masterClassPOName %>> records = new ArrayList<>();
         records.add(masterRecord);
 
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.beforeOnCreateStartFlowFormBatch(records, "startFlow", context);
+        <%= classNameLower %>Plugin.beforeOnCreateStartMasterFlowFormBatch(records, "startMasterFlow", context);
 
         String flowInsertData = form.getFlowInsertData();
         //如果为null就默认赋值：N，防止后续equals时候，报：空指针异常
@@ -1375,7 +1375,7 @@ if (table.table.indexJson) { -%>
         const slaveName = children.slaveName -%><%# 一对多的主从关系 -%>
                 <%_ if(children.relationType != 'LIST_REF' && children.relationType != 'REF_REF') { return true } -%>
             if(form.get<%= util.capFirst(children.slaveName) %>() != null) {
-                form.get<%= util.capFirst(children.slaveName) %>().forEach(slaveForm -> {
+                for (<%= className %>StartMasterFlowForm.<%= className %>StartMasterFlow<%= slaveClassName %>Form slaveForm : form.get<%= util.capFirst(children.slaveName) %>()) {
                     <%_ table = fn.getTable(slaveClassName) -%><%#_ 验证字段组合唯一性是否重复 -%>
                     <%_ if (table.table.indexJson) { -%>
                     // 验证字段组合唯一性是否重复
@@ -1392,7 +1392,7 @@ if (table.table.indexJson) { -%>
                     <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(slaveForm);
                     slavePO.set<%= util.capFirst(children.slavePropertyName) %>(masterRecord.get<%= util.capFirst(children.masterPropertyName) %>());
                     <%= util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
-                });
+                }
             }
     <%_ }); -%>
 
@@ -1403,13 +1403,13 @@ if (table.table.indexJson) { -%>
                 throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
             }
             // 验证数据是否存在
-            masterRecord = mapper.selectById(form.getId());
-            if (masterRecord == null) {
+            <%= masterClassPOName %> mRecord = mapper.selectById(form.getId());
+            if (mRecord == null) {
                 throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST);
             }
             // 更新流程状态
-            masterRecord.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
-            mapper.updateById(masterRecord);
+            mRecord.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
+            mapper.updateById(mRecord);
 
 <%# 一对多的主从关系 -%>
 <%_ tableRelation.children.forEach(children => {
@@ -1424,7 +1424,7 @@ if (table.table.indexJson) { -%>
             // 更新从表
             if (form.get<%= util.capFirst(slaveName) %>() != null) {
                 List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
-                form.get<%= util.capFirst(slaveName) %>().forEach(slaveForm -> {
+                for (<%= className %>StartMasterFlowForm.<%= className %>StartMasterFlow<%= slaveClassName %>Form slaveForm : form.get<%= util.capFirst(slaveName) %>()) {
     <%# 验证字段组合唯一性是否重复 -%>
     <%_ let isContainerId = true;
     table = fn.getTable(slaveClassName)
@@ -1446,7 +1446,7 @@ if (table.table.indexJson) { -%>
     }  -%>
                     <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(slaveForm);
     <%_ if (children.masterPropertyName === 'id') { -%>
-                    slavePO.set<%= util.capFirst(children.slavePropertyName) %>(masterRecord.get<%= util.capFirst(children.masterPropertyName) %>());
+                    slavePO.set<%= util.capFirst(children.slavePropertyName) %>(mRecord.get<%= util.capFirst(children.masterPropertyName) %>());
     <%_ } -%>
                     // 如果没有ID，则执行新增操作，否则更新
                     if (slavePO.getId() == null) {
@@ -1459,7 +1459,7 @@ if (table.table.indexJson) { -%>
     <%_ } -%>
                     }
                     currentNeedSavedIds.add(slavePO.getId());
-                });
+                }
             }
 <%_ }); -%>
         }
@@ -1475,13 +1475,13 @@ if (table.table.indexJson) { -%>
         variables.put("creator", user.getUsername());
         processOperationVO.setVariables(variables);
         // 判断流程是否已经启动,已启动就不能重新启动了，0未启动
-        if (this.workflowFeignClient.isExists(processOperationVO.getProcessCode(),
+        if (this.flowCenterFeignClient.isExists(processOperationVO.getProcessCode(),
                 processOperationVO.getBusinessId()).getData() == 0) {
-            workflowFeignClient.startFlow(processOperationVO);
+            flowCenterFeignClient.startFlow(processOperationVO);
         }
 
         // 执行预留后置事件
-        <%= classNameLower %>Plugin.afterOnCreateStartFlow(records, "startFlow", context);
+        <%= classNameLower %>Plugin.afterOnCreateStartMasterFlow(records, "startMasterFlow", context);
 
         return masterRecord.getId();
     }
