@@ -198,6 +198,16 @@ export async function preHandle(): Promise<void> {
         return relationShip;
     });
 
+    // VO对象子类去重
+    fs.addFn('distinctVO', function (children:RelationShip_6_0[]) {
+        const relationShip = children.filter((item, index, self) =>
+                index === self.findIndex(obj => (
+                    obj.slaveClassName === item.slaveClassName
+                ))
+        );
+        return relationShip;
+    });
+
     /**
      * 根据Api接口类型及变量编码， 获取到入参对象实际定义的类型（声明类型-ClassName）
      *  1. 查询类型的命名规则：className + code + 'Query'
