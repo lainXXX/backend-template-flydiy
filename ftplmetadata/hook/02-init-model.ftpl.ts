@@ -105,7 +105,7 @@ function getDefaultApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0
     apiDefinition60s.push(getUpdateApi(className,fields));
     apiDefinition60s.push(getListOneApi(className,fields));
     apiDefinition60s.push(getListCountApi(className,fields));
-    // apiDefinition60s.push(getAdvanceListOneApi(className,fields));
+    apiDefinition60s.push(getAdvanceListOneApi(className,fields));
     apiDefinition60s.push(getSaveApi(className,fields));
     return apiDefinition60s;
 }
