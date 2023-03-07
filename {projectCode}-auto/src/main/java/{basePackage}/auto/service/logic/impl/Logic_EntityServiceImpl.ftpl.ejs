@@ -18,10 +18,12 @@ const isDelete = api.apiDefinitions.includes(m => m.apiType === 'DELETE' || m.ap
 
 const entityServices = [];
 const dtoServices = [];
+const logicServices = [];
 const sqlServices = [];
 -%>
 package <%= basePackage %>.auto.service.logic.impl;
 
+import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.common.collection.MapUtils;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
@@ -49,6 +51,9 @@ import <%= basePackage %>.auto.pojo.query.basics.*;
 import <%= basePackage %>.auto.pojo.vo.logic.*;
 import <%= basePackage %>.auto.pojo.vo.basics.*;
 <%_ } -%>
+<%_ if (hasAdvanceQuery) { -%>
+import <%= basePackage %>.auto.pojo.criteria.*;
+<%_ } -%>
 import <%= basePackage %>.auto.convert.basics.*;
 import <%= basePackage %>.auto.service.basics.*;
 import <%= basePackage %>.auto.service.logic.*;
@@ -66,7 +71,6 @@ import <%= basePackage %>.auto.pojo.domain.*;
 <%_ if(hasWorkflow) { -%>
 import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;
 import cn.flydiy.cloud.plugin.flowcenter.feign.WorkflowFeignClient;
-import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
 <%_ } -%>
 import org.springframework.stereotype.Service;
@@ -120,6 +124,15 @@ api.apiDefinitions.forEach(apiDefinition => {
         }
     });
 
+    // 调用的逻辑的Service层
+    const funcNodes = apiDefinition.funcNodes;
+    funcNodes.forEach(action => {
+        const upperModelCode = util.capFirst(action.modelClassName);
+        if (!logicServices.includes(upperModelCode + 'LogicService')) {
+            logicServices.push(`${upperModelCode}LogicService`);
+        }
+    });
+
     // Sql的服务层
     const sqlNodes = apiDefinition.sqlNodes;
     sqlNodes.forEach(sql => {
@@ -140,6 +153,14 @@ entityServices.forEach(service => {
 });
 // 主从表的服务层
 dtoServices.forEach(service => {
+-%>
+    @Resource
+    private <%- service %> <%- util.uncapFirst(service) %>;
+
+<%_
+});
+// 逻辑的服务层
+logicServices.forEach(service => {
 -%>
     @Resource
     private <%- service %> <%- util.uncapFirst(service) %>;
@@ -191,7 +212,7 @@ api.apiDefinitions.forEach(apiDefinition => {
             const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `List<${outObjType}>`;
             // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-            const isPaginatedApi = apiType === 'SEARCH';
+            const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH');
             if (isPaginatedApi) {
                 // 如果为分页查询，为分页的包装类
                 outParamType = `PageData<${outObjType}>`;
@@ -203,7 +224,7 @@ api.apiDefinitions.forEach(apiDefinition => {
             const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `${outObjType}`;
             // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-            const isPaginatedApi = apiType === 'SEARCH';
+            const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH');
             if (isPaginatedApi) {
                 // 如果为分页查询，为分页的包装类
                 outParamType = `PageData<${outObjType}>`;
@@ -322,8 +343,8 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%_ }
 });
 
-// 生成工作流所需的方法签名
-if (api.workKey && api.workName && api.workTenantId) { -%>
+// 生成工作流所需的方法签名  先false关闭
+if (api.workKey && api.workName && api.workTenantId && false) { -%>
     @Override
     public boolean workflowChangeStateById(ProcessHandlerParamsVo params, String state) {
 

@@ -3,13 +3,13 @@
 package <%= basePackage %>.auto.listener;
 
 import cn.flydiy.cloud.core.utils.SpringContext;
-import cn.flydiy.cloud.plugin.flowcenter.listener.AbstractWorkflowTaskEventListener;
+import cn.flydiy.cloud.plugin.flowcenter.annotation.FlowCenter;
+import cn.flydiy.cloud.plugin.flowcenter.listener.AbstractFlowCenterTaskEventListener;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
+import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;
 
-import cn.flydiy.cloud.plugin.flowcenter.annotation.Workflow;
 import java.util.Map;
-import <%= basePackage %>.auto.service.*;
-
+import <%= basePackage %>.auto.service.basics.*;
 /**
  * 默认流程事件监听器
  *
@@ -17,17 +17,26 @@ import <%= basePackage %>.auto.service.*;
  * @link
  * @version <%= baseDependence.displayName %>
  */
-@Workflow(processCode = "<%= processCode %>", processName = "<%= workName %>", order = 0)
-public class <%= className %>WorkflowListener extends AbstractWorkflowTaskEventListener {
+@FlowCenter(processCode = "<%= processCode %>", processName = "<%= workName %>", order = 0)
+public class <%= className %>FlowCenterListener extends AbstractFlowCenterTaskEventListener {
 
     /**
-     * 审核方法
-     *
+     * 审核中方法
      * @param params
      * @return
      */
+    @Override
     public boolean userHandle(ProcessHandlerParamsVo params, String status) {
-        return SpringContext.getBean(<%= className %>Service.class).workflowChangeStateById(params, status);
+        return SpringContext.getBean(<%= className %>Service.class).flowCenterChangeStateById(params, ProcessStatusEnum.APPROVALING.name());
     }
 
+    /**
+    * 审核通过方法
+    * @param params
+    * @return
+    */
+    @Override
+    public boolean lastApprove(ProcessHandlerParamsVo params) {
+        return SpringContext.getBean(<%= className %>Service.class).flowCenterChangeStateById(params, ProcessStatusEnum.APPROVAL_AGREE.name());
+    }
 }

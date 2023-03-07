@@ -38,7 +38,11 @@ public interface <%= className %>Mapper extends BaseMapper<<%= masterClassName %
      * @param query 查询对象
      * @return 记录数
      */
+    <%_ if (masterTableInfo.table.logicEnable) { -%>
+    Long logic<%= className %>ListCount(@Param("query")<%= className %>ListCountQuery query);
+    <%_ } else { -%>
     Long <%= classNameLower %>ListCount(@Param("query")<%= className %>ListCountQuery query);
+    <%_ } -%>
 
     /**
      * 不分页列表查询
@@ -46,7 +50,11 @@ public interface <%= className %>Mapper extends BaseMapper<<%= masterClassName %
      * @param query 查询对象
      * @return 数据实体集合
      */
+    <%_ if (masterTableInfo.table.logicEnable) { -%>
+    List<<%= masterClassName %>PO> logic<%= className %>List(@Param("query")<%= className %>ListQuery query);
+    <%_ } else { -%>
     List<<%= masterClassName %>PO> <%= classNameLower %>List(@Param("query")<%= className %>ListQuery query);
+    <%_ } -%>
 
     /**
      * 单条记录查询
@@ -54,7 +62,11 @@ public interface <%= className %>Mapper extends BaseMapper<<%= masterClassName %
      * @param query 查询对象
      * @return 数据实体集合
      */
+    <%_ if (masterTableInfo.table.logicEnable) { -%>
+    List<<%= masterClassName %>PO> logic<%= className %>ListOne(@Param("query")<%= className %>ListOneQuery query);
+    <%_ } else { -%>
     List<<%= masterClassName %>PO> <%= classNameLower %>ListOne(@Param("query")<%= className %>ListOneQuery query);
+    <%_ } -%>
 
     /**
      * 根据条件删除
@@ -62,7 +74,11 @@ public interface <%= className %>Mapper extends BaseMapper<<%= masterClassName %
      * @param query 查询对象
      * @return 数据实体集合
      */
+    <%_ if (masterTableInfo.table.logicEnable) { -%>
+    List<<%= masterClassName %>PO> logic<%= className %>DeleteByParam(@Param("query")<%= className %>DeleteByParamQuery query);
+    <%_ } else { -%>
     List<<%= masterClassName %>PO> <%= classNameLower %>DeleteByParam(@Param("query")<%= className %>DeleteByParamQuery query);
+    <%_ } -%>
 
     /**
      * 分页查询数据
@@ -71,6 +87,10 @@ public interface <%= className %>Mapper extends BaseMapper<<%= masterClassName %
      * @param page 分页信息
      * @return 数据实体集合
      */
+    <%_ if (masterTableInfo.table.logicEnable) { -%>
+    IPage<<%= masterClassName %>PO> logic<%= className %>PageList(@Param("query")<%= className %>PageListQuery query, IPage<<%= masterClassName %>PO> page);
+    <%_ } else { -%>
     IPage<<%= masterClassName %>PO> <%= classNameLower %>PageList(@Param("query")<%= className %>PageListQuery query, IPage<<%= masterClassName %>PO> page);
+    <%_ } -%>
 
 }

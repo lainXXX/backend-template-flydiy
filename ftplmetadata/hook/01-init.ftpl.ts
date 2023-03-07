@@ -192,8 +192,18 @@ export async function preHandle(): Promise<void> {
     fs.addFn('distinct', function (children:RelationShip_6_0[]) {
         const relationShip = children.filter((item, index, self) =>
             index === self.findIndex(obj => (
-                obj.slaveClassName === item.slaveClassName
+                obj.relationType === item.relationType && obj.slaveClassName === item.slaveClassName
             ))
+        );
+        return relationShip;
+    });
+
+    // VO对象子类去重
+    fs.addFn('distinctVO', function (children:RelationShip_6_0[]) {
+        const relationShip = children.filter((item, index, self) =>
+                index === self.findIndex(obj => (
+                    obj.slaveClassName === item.slaveClassName
+                ))
         );
         return relationShip;
     });
@@ -220,6 +230,8 @@ export async function preHandle(): Promise<void> {
             case 'BATCH_UPDATE':
             case 'UPDATE_OPTIMIZE':
             case 'START_WORK_FLOW':
+            case 'START_MASTER_WORK_FLOW':
+            case 'WORK_FLOW_APPROVAL':
             case 'IMPORT':
                 if (subParamName) {
                     return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicForm';
@@ -233,6 +245,10 @@ export async function preHandle(): Promise<void> {
             case 'FINDONE_BY_PARAM':
             case 'EXPORT':
             case 'DOWNLOAD_TEMPLATE':
+            case 'ADVANCE_SEARCH': // 高级分页列表查询，advanceSearch
+            case 'ADVANCE_FINDALL': // 高级不分页查询，advanceFindall
+            case 'ADVANCE_COUNT_SEARCH': // 高级根据条件查询数量，advanceCountSearch
+            case 'ADVANCE_FINDONE_BY_PARAM': // 高级单条记录查询，advanceFindoneByParam
                 if (subParamName) {
                     return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicQuery';
                 }
@@ -242,6 +258,38 @@ export async function preHandle(): Promise<void> {
                     return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicVO';
                 }
                 return logicClassName + logicCode + 'LogicQuery';
+        }
+    });
+
+    /**
+     * 根据Api接口类型， 判断是否为Form对象
+     *  普通查询类型返回：query；
+     *  普通新增/更新类型返回：update
+     *  高级查询类型返回：advance_query
+     * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
+     * @return boolean Api接口方法的出入列表
+     */
+    fs.addFn('isInputObjectForm', function (apiType: string) {
+        switch (apiType) {
+            // 新增、保存
+            case 'CREATE'://原有类型：SAVE
+            case 'UPDATE':
+            case 'SAVE_OR_UPDATE':
+            case 'BATCH_CREATE':
+            case 'BATCH_UPDATE':
+            case 'UPDATE_OPTIMIZE':
+            case 'START_WORK_FLOW':
+            case 'START_MASTER_WORK_FLOW':
+            case 'WORK_FLOW_APPROVAL':
+            case 'IMPORT':
+                return 'update';
+            case 'ADVANCE_SEARCH':
+            case 'ADVANCE_FINDONE_BY_PARAM':
+            case 'ADVANCE_FINDALL':
+            case 'ADVANCE_COUNT_SEARCH':
+                return 'advance_query';
+            default:
+                return 'query';
         }
     });
 
@@ -264,11 +312,11 @@ export async function preHandle(): Promise<void> {
             case 'FINDONE_BY_PARAM':
             case 'FINDALL':
             case 'EXPORT':
-            case 'ADVANCE_SEARCH':
-            case 'ADVANCE_FINDONE_BY_PARAM':
-            case 'ADVANCE_FINDALL':
-            case 'ADVANCE_COUNT_SEARCH':
             case 'DOWNLOAD_TEMPLATE':
+            case 'ADVANCE_SEARCH': // 高级分页列表查询，advanceSearch
+            case 'ADVANCE_FINDALL': // 高级不分页查询，advanceFindall
+            case 'ADVANCE_COUNT_SEARCH': // 高级根据条件查询数量，advanceCountSearch
+            case 'ADVANCE_FINDONE_BY_PARAM': // 高级单条记录查询，advanceFindoneByParam
                 if (subParamName) {
                     return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicVO';
                 }
@@ -289,7 +337,7 @@ export async function preHandle(): Promise<void> {
             return objectParam.children;
         }
 
-        if (apiDefinition && apiDefinition.base.apiType === 'SEARCH') {
+        if (apiDefinition && (apiDefinition.base.apiType === 'SEARCH' || apiDefinition.base.apiType === 'ADVANCE_SEARCH')) {
             //处理出参
             const children1 = apiDefinition.outParams[0].children;
             const inputParam = children1.find(m => m.propertyName === 'rows' && m.propertyType === 'Object');
@@ -312,7 +360,7 @@ export async function preHandle(): Promise<void> {
             return objectParam.children;
         }
 
-        if (apiDefinition && apiDefinition.base.apiType === 'SEARCH') {
+        if (apiDefinition && (apiDefinition.base.apiType === 'SEARCH' || apiDefinition.base.apiType === 'ADVANCE_SEARCH')) {
             //处理入参
             const inputParam = apiDefinition.inputParams.find(m => m.propertyType === 'Object');
             return inputParam.children
@@ -345,6 +393,8 @@ export async function preHandle(): Promise<void> {
                 case 'BATCH_UPDATE':
                 case 'UPDATE_OPTIMIZE':
                 case 'START_WORK_FLOW':
+                case 'START_MASTER_WORK_FLOW':
+                case 'WORK_FLOW_APPROVAL':
                 case 'IMPORT':
                     return isModel ? 'Form' : 'LogicForm';
                 // 查询
@@ -355,9 +405,13 @@ export async function preHandle(): Promise<void> {
                 case 'FINDONE_BY_PARAM':
                 case 'EXPORT':
                 case 'DOWNLOAD_TEMPLATE':
+                case 'ADVANCE_SEARCH': // 高级分页列表查询，advanceSearch
+                case 'ADVANCE_FINDALL': // 高级不分页查询，advanceFindall
+                case 'ADVANCE_COUNT_SEARCH': // 高级根据条件查询数量，advanceCountSearch
+                case 'ADVANCE_FINDONE_BY_PARAM': // 高级单条记录查询，advanceFindoneByParam
                     return isModel ? 'Query' : 'LogicQuery';
                 default:
-                    return isModel ? 'VO' : 'LogicVO';
+                    return isModel ? 'Query' : 'LogicQuery';
             }
         } else if (paramType === 'OUTPUT') {
             switch (apiType) {
@@ -368,11 +422,11 @@ export async function preHandle(): Promise<void> {
                 case 'FINDONE_BY_PARAM':
                 case 'FINDALL':
                 case 'EXPORT':
-                case 'ADVANCE_SEARCH':
-                case 'ADVANCE_FINDONE_BY_PARAM':
-                case 'ADVANCE_FINDALL':
-                case 'ADVANCE_COUNT_SEARCH':
                 case 'DOWNLOAD_TEMPLATE':
+                case 'ADVANCE_SEARCH': // 高级分页列表查询，advanceSearch
+                case 'ADVANCE_FINDALL': // 高级不分页查询，advanceFindall
+                case 'ADVANCE_COUNT_SEARCH': // 高级根据条件查询数量，advanceCountSearch
+                case 'ADVANCE_FINDONE_BY_PARAM': // 高级单条记录查询，advanceFindoneByParam
                     return 'LogicVO';
                 default:
                     return isModel ? 'VO' : 'LogicVO';
@@ -420,18 +474,19 @@ export async function preHandle(): Promise<void> {
                     return logicClassName + logicCode + util.capFirst(subParamName) + 'Query';
                 }
                 return logicClassName + logicCode + 'Query';
-            case 'ADVANCE_FINDALL':
-            case 'ADVANCE_COUNT_SEARCH':
-            case 'ADVANCE_SEARCH':
+            case 'ADVANCE_SEARCH': // 高级分页列表查询，advanceSearch
+            case 'ADVANCE_FINDALL': // 高级不分页查询，advanceFindall
+            case 'ADVANCE_COUNT_SEARCH': // 高级根据条件查询数量，advanceCountSearch
+            case 'ADVANCE_FINDONE_BY_PARAM': // 高级单条记录查询，advanceFindoneByParam
                 if (subParamName) {
                     return logicClassName + logicCode + util.capFirst(subParamName) + 'Criteria';
                 }
                 return logicClassName + logicCode + 'Criteria';
             default:
                 if (subParamName) {
-                    return logicClassName + logicCode + util.capFirst(subParamName) + 'VO';
+                    return logicClassName + logicCode + util.capFirst(subParamName) + 'Query';
                 }
-                return logicClassName + logicCode + 'VO';
+                return logicClassName + logicCode + 'Query';
         }
     });
 
@@ -454,11 +509,11 @@ export async function preHandle(): Promise<void> {
             case 'FINDONE_BY_PARAM':
             case 'FINDALL':
             case 'EXPORT':
-            case 'ADVANCE_SEARCH':
-            case 'ADVANCE_FINDONE_BY_PARAM':
-            case 'ADVANCE_FINDALL':
-            case 'ADVANCE_COUNT_SEARCH':
             case 'DOWNLOAD_TEMPLATE':
+            case 'ADVANCE_SEARCH': // 高级分页列表查询，advanceSearch
+            case 'ADVANCE_FINDALL': // 高级不分页查询，advanceFindall
+            case 'ADVANCE_COUNT_SEARCH': // 高级根据条件查询数量，advanceCountSearch
+            case 'ADVANCE_FINDONE_BY_PARAM': // 高级单条记录查询，advanceFindoneByParam
                 if (subParamName) {
                     return logicClassName + logicCode + util.capFirst(subParamName) + 'VO';
                 }
@@ -469,6 +524,40 @@ export async function preHandle(): Promise<void> {
                 }
                 return logicClassName + logicCode + 'VO';
         }
+    });
+
+
+    /**
+     * 通过逻辑获取对应的模型code(标识符)
+     * referenceId 引用模型id
+     */
+    fs.addFn('getModelCodeByLogicRefId', function (referenceId: string) {
+        if (referenceId == undefined){
+            return null;
+        }
+        for (const table of MD.models) {
+            if (table.id === referenceId) {
+                return table.code;
+            }
+        }
+        return null;
+    });
+
+    // 根据类名和属性名获取字段信息
+    /**
+     * 通过逻辑关联模型字段id获取模型字段
+     * attrId 模型字段id
+     */
+    fs.addFn('getFieldNameByAttrId', function (attrId: string) {
+        if (attrId == undefined){
+            return null;
+        }
+        for (const column of MD.modelColumns) {
+            if (column.id === attrId) {
+                return column.fieldName;
+            }
+        }
+        return null;
     });
 }
 

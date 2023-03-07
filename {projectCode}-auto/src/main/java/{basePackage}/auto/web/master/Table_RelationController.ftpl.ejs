@@ -23,6 +23,9 @@ import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveBatchForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateBatchForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveOrUpdateForm;
+<%_ if (workFlow) { -%>
+import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartMasterFlowForm;
+<%_ } -%>
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>DeleteByParamQuery;
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>PageListQuery;
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListOneQuery;
@@ -33,6 +36,13 @@ import <%= basePackage %>.auto.pojo.vo.master.<%= className %>FindByIdVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListOneVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>PageListVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvancePageListVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceListVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceListOneVO;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvancePageListCriteria;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListCriteria;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListOneCriteria;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListCountCriteria;
 
 import javax.annotation.Resource;
 import java.util.*;
@@ -347,4 +357,122 @@ public class <%= className %>Controller {
 
     }
 
+    @ApiOperation(value="高级分页列表查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "ADVANCE_SEARCH")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-page-list", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/advance-page-list"})
+    public ResponseInfo<PageData<<%= className %>AdvancePageListVO>> advancePageList(PageQuery pageQuery, @RequestBody <%= className %>AdvancePageListCriteria query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        PageData<<%= className %>AdvancePageListVO> pageResult = <%= classNameLower %>Service.advancePageList(query, pageQuery);
+
+        // 格式化出参
+        pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
+
+        return ResponseInfo.<PageData<<%= className %>AdvancePageListVO>>success().data(pageResult);
+
+    }
+
+    @ApiOperation(value="高级不分页查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "ADVANCE_FINDALL")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/advance-list"})
+    public ResponseInfo<List<<%= className %>AdvanceListVO>> advanceList(@RequestBody <%= className %>AdvanceListCriteria query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        List<<%= className %>AdvanceListVO> results = <%= classNameLower %>Service.advanceList(query);
+
+        // 格式化出参
+        results.stream().forEach(data -> ParameterSupport.formatParameter(data));
+
+        return ResponseInfo.<List<<%= className %>AdvanceListVO>>success().data(results);
+
+    }
+
+    @ApiOperation(value="高级单条记录查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "ADVANCE_FINDONE_BY_PARAM")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list-one", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/advance-list-one"})
+    public ResponseInfo<<%= className %>AdvanceListOneVO> advanceListOne(@RequestBody <%= className %>AdvanceListOneCriteria query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        <%= className %>AdvanceListOneVO result = <%= classNameLower %>Service.advanceListOne(query);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(result);
+
+        return ResponseInfo.<<%= className %>AdvanceListOneVO>success().data(result);
+
+    }
+
+    @ApiOperation(value="高级根据条件查询数量", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "ADVANCE_COUNT_SEARCH")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list-count", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/advance-list-count"})
+    public ResponseInfo<Long> advanceListCount(@RequestBody <%= className %>AdvanceListCountCriteria query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        return ResponseInfo.<Long>success().data(<%= classNameLower %>Service.advanceListCount(query));
+
+    }
+
+    <%_ if (workFlow) { -%>
+    @ApiOperation(value="启动流程", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "START_WORK_FLOW")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/start-flow", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/start-flow"})
+    public ResponseInfo<<%- idType %>> startMasterFlow(@RequestBody <%= className %>StartMasterFlowForm form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 验证表单是否完整
+        ParameterSupport.validateForm(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.startMasterFlow(form));
+    }
+    <%_ } -%>
 }
