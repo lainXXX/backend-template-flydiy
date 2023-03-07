@@ -38,7 +38,8 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
     private <%- field.propertyType %> <%- field.propertyName %>;
 
 <%_ }); -%>
-<%_ tableRelation.children.forEach(children => {
+<%_ fn.distinct(tableRelation.children).forEach(children => {
+    debugger
     const slaveTableInfo = fn.getTable(children.slaveClassName);
     const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
     let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
@@ -69,7 +70,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
     }
 
 <%_ }); -%>
-<%_ tableRelation.children.forEach(children => {
+<%_ fn.distinct(tableRelation.children).forEach(children => {
     const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
     let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
     if (isOneToMany) {
@@ -102,7 +103,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 <%_ masterTableInfo.fields.forEach(field => { -%>
         + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
 <%_ }); -%>
-<%_ tableRelation.children.forEach(children => {
+<%_ fn.distinct(tableRelation.children).forEach(children => {
     const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
     if (isOneToMany) { -%>
         + ", <%- children.slaveName %> = " + this.<%- util.uncapFirst(children.slaveName) %>
@@ -116,6 +117,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 
 <%# 添加Form子对象的类型及其属性 -%>
 <%_ fn.distinct(tableRelation.children).forEach(children => {
+    debugger
     const slaveTableInfo = fn.getTable(children.slaveClassName);
     const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
     let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;

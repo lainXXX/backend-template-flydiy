@@ -192,7 +192,7 @@ export async function preHandle(): Promise<void> {
     fs.addFn('distinct', function (children:RelationShip_6_0[]) {
         const relationShip = children.filter((item, index, self) =>
             index === self.findIndex(obj => (
-                obj.slaveClassName === item.slaveClassName
+                obj.relationType === item.relationType && obj.slaveClassName === item.slaveClassName
             ))
         );
         return relationShip;
