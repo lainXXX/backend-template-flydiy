@@ -327,7 +327,7 @@ export async function preHandle(): Promise<void> {
             return objectParam.children;
         }
 
-        if (apiDefinition && apiDefinition.base.apiType === 'SEARCH') {
+        if (apiDefinition && (apiDefinition.base.apiType === 'SEARCH' || apiDefinition.base.apiType === 'ADVANCE_SEARCH')) {
             //处理出参
             const children1 = apiDefinition.outParams[0].children;
             const inputParam = children1.find(m => m.propertyName === 'rows' && m.propertyType === 'Object');
@@ -350,7 +350,7 @@ export async function preHandle(): Promise<void> {
             return objectParam.children;
         }
 
-        if (apiDefinition && apiDefinition.base.apiType === 'SEARCH') {
+        if (apiDefinition && (apiDefinition.base.apiType === 'SEARCH' || apiDefinition.base.apiType === 'ADVANCE_SEARCH')) {
             //处理入参
             const inputParam = apiDefinition.inputParams.find(m => m.propertyType === 'Object');
             return inputParam.children

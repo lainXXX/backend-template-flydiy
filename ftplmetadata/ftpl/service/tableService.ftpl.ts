@@ -246,6 +246,7 @@ export async function main(){
                     // criteria对象
                     if (base.apiType == 'ADVANCE_FINDALL'
                         || base.apiType == 'ADVANCE_COUNT_SEARCH'
+                        || base.apiType == 'ADVANCE_FINDONE_BY_PARAM'
                         || base.apiType == 'ADVANCE_SEARCH') {
                         // 入参对象的命名
                         inParamType = _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
