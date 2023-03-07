@@ -144,7 +144,7 @@ api.apiDefinitions.forEach(apiDefinition => {
            outParamType = `ResponseInfo<List<${outObjType}>>`;
            returnType = `ResponseInfo.<List<${outObjType}>>`;
            // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-           const isPaginatedApi = apiType === 'SEARCH';
+           const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH');
            if (isPaginatedApi) {
                // 如果为分页查询，为分页的包装类
                outParamType = `ResponseInfo<PageData<${outObjType}>>`;
@@ -159,7 +159,7 @@ api.apiDefinitions.forEach(apiDefinition => {
            outParamType = `ResponseInfo<${outObjType}>`;
            returnType = `ResponseInfo.<${outObjType}>`;
            // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-           const isPaginatedApi = apiType === 'SEARCH';
+           const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH');
            if (isPaginatedApi) {
                // 如果为分页查询，为分页的包装类
                outParamType = `ResponseInfo<PageData<${outObjType}>>`;

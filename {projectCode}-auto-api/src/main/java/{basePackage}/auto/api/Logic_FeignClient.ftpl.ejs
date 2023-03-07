@@ -88,6 +88,12 @@ api.apiDefinitions.forEach(apiDefinition => {
             const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `ResponseInfo<List<${outObjType}>>`;
             returnType = `ResponseInfo.<List<${outObjType}>>`;
+            // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
+            const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH');
+            if (isPaginatedApi) {
+                // 如果为分页查询，为分页的包装类
+                outParamType = `PageData<${outObjType}>`;
+            }
         } else if (outParam && outParam.array){
             outParamType = `ResponseInfo<List<${outParam.propertyType}>>`;
             returnType = `ResponseInfo.<List<${outParam.propertyType}>>`;
@@ -96,6 +102,12 @@ api.apiDefinitions.forEach(apiDefinition => {
             const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `ResponseInfo<${outObjType}>`;
             returnType = `ResponseInfo.<${outObjType}>`;
+            // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
+            const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH');
+            if (isPaginatedApi) {
+                // 如果为分页查询，为分页的包装类
+                outParamType = `PageData<${outObjType}>`;
+            }
         } else if (outParam){
             outParamType = `ResponseInfo<${outParam.propertyType}>`;
             returnType = `ResponseInfo.<${outParam.propertyType}>`;
