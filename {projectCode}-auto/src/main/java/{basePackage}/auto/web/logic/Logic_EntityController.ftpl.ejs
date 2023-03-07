@@ -130,6 +130,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     let outParamType = 'void';
     let returnType = '';
     let inObjType = '';
+    let listFlag = false;
    if (apiType === 'EXPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
         outParamType = 'void';
     } else  if (apiType === 'IMPORT') {
@@ -189,6 +190,7 @@ api.apiDefinitions.forEach(apiDefinition => {
                    inObjType = fn.getInputObjectRealType(apiType, className, methodName);
                    inParamTypeList.push(`@RequestBody ${inObjType} ${lowerPropertyName}`);
                    inObject = lowerPropertyName;
+                   listFlag = true;
                } else {
                    if (m.requestSubType === 'PATH') {
                        inParamTypeList.push(`@PathVariable ${m.propertyType} ${lowerPropertyName}`);
@@ -247,7 +249,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         ParameterSupport.validateParameter(<%-  inObject %>);
 
         <%_ let str = inObjType.substring(inObjType.length-5) -%>
-        <%_ if (str != 'Query' && apiType != 'START_WORK_FLOW') { -%>
+        <%_ if (str != 'Query' && apiType != 'START_WORK_FLOW' && listFlag) { -%>
         // 验证表单是否完整
         ParameterSupport.validateForm(<%-  inObject %>);
 
