@@ -48,8 +48,9 @@ export async function main() {
     for (const api of apis) {
         // 主键id数据类型
         const className = api.className;
-        const hasForm: boolean = api.apiDefinitions.filter(m =>_fn.isInputObjectForm(m.base.apiType)).some(m => m.inputParams);
-        const hasQuery: boolean = api.apiDefinitions.filter(m =>!_fn.isInputObjectForm(m.base.apiType)).some(m => m.inputParams);
+        const hasForm: boolean = api.apiDefinitions.filter(m =>_fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams);
+        const hasQuery: boolean = api.apiDefinitions.filter(m =>_fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams);
+        const hasAdvanceQuery: boolean = api.apiDefinitions.filter(m =>_fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams);
         const hasVo: boolean = api.apiDefinitions.some(m => m.outParams);
 
         await fs.writeFile(`${autoSourceBasePath}/web/logic/${className}LogicController.java`, await ejs.render(
@@ -63,6 +64,7 @@ export async function main() {
                 fn: _fn,
                 hasForm: hasForm,
                 hasQuery: hasQuery,
+                hasAdvanceQuery: hasAdvanceQuery,
                 hasVo: hasVo
             }));
 

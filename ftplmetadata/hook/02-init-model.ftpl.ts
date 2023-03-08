@@ -6,6 +6,8 @@ export async function preHandle(): Promise<void> {
     const modelColumns: ModelColumn_7_0[] = MD.modelColumns;
     const modelIndexs: ModelIndex_7_0[] = MD.modelIndexs ? MD.modelIndexs : [];
 
+    const requiredRules: RequiredRule_7_0[] = MD.requiredRules;
+
     const tables: TableInfo_6_0[] = [];
     for (const model of models) {
         const tableInfo = new TableInfo_6_0();
@@ -70,12 +72,15 @@ export async function preHandle(): Promise<void> {
         tableInfo.fields = fields;
         tableInfo.apiDefinitions = getDefaultApi(table.className,fields);
         if (model.enableWorkflow === '1'){
-            const api = getStartFlowApi(table.className,fields);
-            tableInfo.apiDefinitions.push(api);
+            const api1 = getStartFlowApi(table.className,fields);
+            const api2 = getApprovalFlowApi(table.className,fields);
+            tableInfo.apiDefinitions.push(api1);
+            tableInfo.apiDefinitions.push(api2);
         }
         tables.push(tableInfo)
     }
     MD.setValue('tables', tables);
+    MD.setValue('requiredRules',requiredRules);
 }
 
 function getDefaultApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0[]{
@@ -100,7 +105,7 @@ function getDefaultApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0
     apiDefinition60s.push(getUpdateApi(className,fields));
     apiDefinition60s.push(getListOneApi(className,fields));
     apiDefinition60s.push(getListCountApi(className,fields));
-    // apiDefinition60s.push(getAdvanceListOneApi(className,fields));
+    apiDefinition60s.push(getAdvanceListOneApi(className,fields));
     apiDefinition60s.push(getSaveApi(className,fields));
     return apiDefinition60s;
 }
@@ -660,6 +665,51 @@ function getExportApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0{
         outParam60.propertyType = field.propertyType;
         outParam60.returnRule = '';
         downloadTemplate.outParams.push(outParam60);
+    }
+    return downloadTemplate;
+}
+
+/**
+ * 流程审批
+ * @param className
+ */
+function getApprovalFlowApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0{
+    const downloadTemplate = new ApiDefinition_6_0();
+    downloadTemplate.exposeApi = true;
+    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+    apiDefinitionBase60.recordOutput = false;
+    apiDefinitionBase60.maxPageSize = 100;
+    apiDefinitionBase60.methodName = 'flowApproval';
+    apiDefinitionBase60.className = className;
+    apiDefinitionBase60.permission = 'authorization';
+    apiDefinitionBase60.url = '/api/v1/table/'+className.toLowerCase()+'/flow-approval';
+    apiDefinitionBase60.maxRemoveSize = 100;
+    apiDefinitionBase60.httpType = 'POST';
+    apiDefinitionBase60.recordInput = false;
+    apiDefinitionBase60.enableLog = false;
+    apiDefinitionBase60.relatedClassName = className;
+    apiDefinitionBase60.methodDisplayName = '流程审批';
+    apiDefinitionBase60.apiType = 'WORK_FLOW_APPROVAL';
+    apiDefinitionBase60.status = 'FINISH';
+    apiDefinitionBase60.status = 'FINISH';
+    downloadTemplate.base = apiDefinitionBase60;
+    downloadTemplate.inputParams = [];
+    downloadTemplate.apiOrders = [];
+    downloadTemplate.outParams = [];
+    for (const field of fields) {
+        const inputParam60 = new InputParam_6_0();
+        inputParam60.buildIn = false;
+        inputParam60.propertyDisplayName = field.columnDisplayName;
+        inputParam60.searchRule = "equals";
+        inputParam60.relatedPropertyName = field.propertyName;
+        inputParam60.validateRule = '';
+        inputParam60.requestType = 'BODY';
+        inputParam60.array = false;
+        inputParam60.children = [];
+        inputParam60.notNull = false;
+        inputParam60.propertyName = field.propertyName;
+        inputParam60.propertyType = field.propertyType;
+        downloadTemplate.inputParams.push(inputParam60);
     }
     return downloadTemplate;
 }
@@ -1314,6 +1364,18 @@ export class LogicSqlNode_7_0 {
     sqlParseStatement: string; // 解析之后返回的sql语句
     inputParams: InputParam_6_0[];
     outParams: OutParam_6_0[];
+}
+
+/**
+ * 必填规则
+ */
+export class RequiredRule_7_0 {
+    requiredJson: string;
+    requiredModelIds: string;
+    conditionJson: string;
+    requiredRuleStr: string; //实际上只用这个
+    conditionModelIds: string;
+    logicalOperator: string;
 }
 
 export async function postHandle(): Promise<void> {

@@ -192,8 +192,18 @@ export async function preHandle(): Promise<void> {
     fs.addFn('distinct', function (children:RelationShip_6_0[]) {
         const relationShip = children.filter((item, index, self) =>
             index === self.findIndex(obj => (
-                obj.slaveClassName === item.slaveClassName
+                obj.relationType === item.relationType && obj.slaveClassName === item.slaveClassName
             ))
+        );
+        return relationShip;
+    });
+
+    // VO对象子类去重
+    fs.addFn('distinctVO', function (children:RelationShip_6_0[]) {
+        const relationShip = children.filter((item, index, self) =>
+                index === self.findIndex(obj => (
+                    obj.slaveClassName === item.slaveClassName
+                ))
         );
         return relationShip;
     });
@@ -253,8 +263,9 @@ export async function preHandle(): Promise<void> {
 
     /**
      * 根据Api接口类型， 判断是否为Form对象
-     *  查询类型返回：false；
-     *  新增/更新类型返回：true
+     *  普通查询类型返回：query；
+     *  普通新增/更新类型返回：update
+     *  高级查询类型返回：advance_query
      * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
      * @return boolean Api接口方法的出入列表
      */
@@ -271,9 +282,14 @@ export async function preHandle(): Promise<void> {
             case 'START_MASTER_WORK_FLOW':
             case 'WORK_FLOW_APPROVAL':
             case 'IMPORT':
-                return true;
+                return 'update';
+            case 'ADVANCE_SEARCH':
+            case 'ADVANCE_FINDONE_BY_PARAM':
+            case 'ADVANCE_FINDALL':
+            case 'ADVANCE_COUNT_SEARCH':
+                return 'advance_query';
             default:
-                return false;
+                return 'query';
         }
     });
 
@@ -321,7 +337,7 @@ export async function preHandle(): Promise<void> {
             return objectParam.children;
         }
 
-        if (apiDefinition && apiDefinition.base.apiType === 'SEARCH') {
+        if (apiDefinition && (apiDefinition.base.apiType === 'SEARCH' || apiDefinition.base.apiType === 'ADVANCE_SEARCH')) {
             //处理出参
             const children1 = apiDefinition.outParams[0].children;
             const inputParam = children1.find(m => m.propertyName === 'rows' && m.propertyType === 'Object');
@@ -344,7 +360,7 @@ export async function preHandle(): Promise<void> {
             return objectParam.children;
         }
 
-        if (apiDefinition && apiDefinition.base.apiType === 'SEARCH') {
+        if (apiDefinition && (apiDefinition.base.apiType === 'SEARCH' || apiDefinition.base.apiType === 'ADVANCE_SEARCH')) {
             //处理入参
             const inputParam = apiDefinition.inputParams.find(m => m.propertyType === 'Object');
             return inputParam.children
@@ -508,6 +524,40 @@ export async function preHandle(): Promise<void> {
                 }
                 return logicClassName + logicCode + 'VO';
         }
+    });
+
+
+    /**
+     * 通过逻辑获取对应的模型code(标识符)
+     * referenceId 引用模型id
+     */
+    fs.addFn('getModelCodeByLogicRefId', function (referenceId: string) {
+        if (referenceId == undefined){
+            return null;
+        }
+        for (const table of MD.models) {
+            if (table.id === referenceId) {
+                return table.code;
+            }
+        }
+        return null;
+    });
+
+    // 根据类名和属性名获取字段信息
+    /**
+     * 通过逻辑关联模型字段id获取模型字段
+     * attrId 模型字段id
+     */
+    fs.addFn('getFieldNameByAttrId', function (attrId: string) {
+        if (attrId == undefined){
+            return null;
+        }
+        for (const column of MD.modelColumns) {
+            if (column.id === attrId) {
+                return column.fieldName;
+            }
+        }
+        return null;
     });
 }
 

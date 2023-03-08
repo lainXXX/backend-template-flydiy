@@ -15,7 +15,7 @@ import lombok.ToString;
 <%_
 let f = false
 fields.forEach(field =>{
-     if(field.propertyType === "BigDecimal"){
+     if (field.propertyType === "BigDecimal") {
          f = true
      }
  }) -%>
@@ -59,22 +59,22 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
      * <%- field.columnDisplayName %>
      */
      <%_
-     if(field.primaryKey){
+     if (field.primaryKey) {
      primaryField = field
          if (field.primaryKeyGenerationType === 'IDENTITY') {
              if (databaseType === 'ORACLE') {
    -%>
     @TableId(type = IdType.INPUT, value = "<%- field.columnName %>")
-    <%_ } else { -%>
+            <%_ } else { -%>
     @TableId(type = IdType.AUTO, value = "<%- field.columnName %>")
-    <%_ } -%>
-    <%_ } else if (field.primaryKeyGenerationType === 'UUID') { -%>
+            <%_ } -%>
+        <%_ } else if (field.primaryKeyGenerationType === 'UUID') { -%>
     @TableId(type = IdType.ASSIGN_UUID, value = "<%- field.columnName %>")
-    <%_ } else if (field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
+        <%_ } else if (field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
     @TableId(type = IdType.ASSIGN_ID, value = "<%- field.columnName %>")
-    <%_ } else { -%>
+        <%_ } else { -%>
     @TableId(type = IdType.INPUT, value = "<%- field.columnName %>")
-    <%_ } -%>
+        <%_ } -%>
     private <%- field.propertyType %> <%- field.propertyName %>;
 
     <%_ } else { -%>
@@ -90,12 +90,12 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
     @TableLogicField(value = "0", delval = "1")
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
     private <%- field.propertyType %> <%- field.propertyName %>;
-    
+
         <%_ } else { -%>
-    <%_ 
+    <%_
     let fill = '';
     if (field.extendJson != undefined && field.extendJson != null) {
-        if (field.extendJson.fill != undefined 
+        if (field.extendJson.fill != undefined
         && field.extendJson.fill != null
         && field.extendJson.fill != '') {
             fill = ', fill = ' + field.extendJson.fill;

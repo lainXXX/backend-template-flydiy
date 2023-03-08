@@ -9,6 +9,9 @@ import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveBatchForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateBatchForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveOrUpdateForm;
+<%_ if (workFlow) { -%>
+import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartMasterFlowForm;
+<%_ } -%>
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>DeleteByParamQuery;
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>PageListQuery;
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListOneQuery;
@@ -21,6 +24,13 @@ import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListOneVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>PageListVO;
 import <%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO;
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>RuleQuery;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvancePageListVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceListVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceListOneVO;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvancePageListCriteria;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListCriteria;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListOneCriteria;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListCountCriteria;
 
 import java.io.Serializable;
 import java.util.*;
@@ -290,6 +300,113 @@ public interface <%= className %>Plugin {
      */
     default void afterOnQueryCount(Long count, String methodName, Map<String, Object> context) { }
 
+
+    /**
+     * 查询数据之前的操作
+     *
+     * @param query 查询对象（条件）
+     * @param methodName 方法名称
+     */
+    default void beforeOnQueryAdvancePageList(<%= className %>AdvancePageListCriteria query, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 查询数据之后的操作（单条记录）
+     *
+     * @param result 单个结果（VO）
+     * @param methodName 方法名称
+     */
+    default void afterOnQueryAdvancePageList(<%= className %>AdvancePageListVO result, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 查询数据之后的操作（多条记录）
+     *
+     * @param results 多个结果（VO）
+     * @param methodName 方法名称
+     */
+    default void afterOnQueryAdvancePageListBatch(List<<%= className %>AdvancePageListVO> results, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 查询数据之前的操作
+     *
+     * @param query 查询对象（条件）
+     * @param methodName 方法名称
+     */
+    default void beforeOnQueryAdvanceList(<%= className %>AdvanceListCriteria query, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 查询数据之后的操作（单条记录）
+     *
+     * @param result 单个结果（VO）
+     * @param methodName 方法名称
+     */
+    default void afterOnQueryAdvanceList(<%= className %>AdvanceListVO result, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 查询数据之后的操作（多条记录）
+     *
+     * @param results 多个结果（VO）
+     * @param methodName 方法名称
+     */
+    default void afterOnQueryAdvanceListBatch(List<<%= className %>AdvanceListVO> results, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 查询数据之前的操作
+     *
+     * @param query 查询对象（条件）
+     * @param methodName 方法名称
+     */
+    default void beforeOnQueryAdvanceListOne(<%= className %>AdvanceListOneCriteria query, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 查询数据之后的操作（单条记录）
+     *
+     * @param result 单个结果（VO）
+     * @param methodName 方法名称
+     */
+    default void afterOnQueryAdvanceListOne(<%= className %>AdvanceListOneVO result, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 查询数据之前的操作
+     *
+     * @param query 查询对象（条件）
+     * @param methodName 方法名称
+     */
+    default void beforeOnQueryAdvanceCount(<%= className %>AdvanceListCountCriteria query, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 查询数据之后的操作
+     *
+     * @param count 数量
+     * @param methodName 方法名称
+     */
+    default void afterOnQueryAdvanceCount(Long count, String methodName, Map<String, Object> context) { }
+
+    <%_ if (workFlow) { -%>
+    /**
+     * 保存数据之前的操作
+     *
+     * @param form 表单
+     * @param methodName 方法名称
+     */
+    default void beforeOnCreateStartMasterFlowForm(<%= className %>StartMasterFlowForm form, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 保存数据之前的操作（多条记录）
+     *
+     * @param records 多个记录
+     * @param methodName 方法名称
+     */
+    default void beforeOnCreateStartMasterFlowFormBatch(List<<%= masterClassName %>PO> records, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 新增或更新数据后的操作
+     *
+     * @param records 创建后的记录
+     * @param methodName 方法名称
+     */
+    default void afterOnCreateStartMasterFlow(List<<%= masterClassName %>PO> records, String methodName, Map<String, Object> context) { }
+
+    <%_ } -%>
 }
 
 

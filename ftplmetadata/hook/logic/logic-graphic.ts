@@ -88,6 +88,16 @@ export interface ActionNodeData extends LogicNodeData {
     rows: AssignRow[];
 }
 
+/**
+ * 画布数据-执行服务组件数据
+ */
+export interface FuncNodeData extends LogicNodeData {
+    refType: string; // 引用方法类型（LogicActionRefType：Logic--逻辑、Model--模型逻辑、System--系统逻辑）
+    refFunId: string; // 调用逻辑的Id：LogicSystemId
+    returnVarId: string; // 返回变量的Id
+    rows: AssignRow[];
+}
+
 /*
 * 画布数据-条件判断组件数据
 *  当“true条件分支“和”false的条件分支”的edge线段交汇后的节点，即为if条件后的方法体；

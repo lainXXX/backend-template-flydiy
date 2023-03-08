@@ -102,7 +102,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 <%_ masterTableInfo.fields.forEach(field => { -%>
         + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
 <%_ }); -%>
-<%_ tableRelation.children.forEach(children => {
+<%_ fn.distinct(tableRelation.children).forEach(children => {
     const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
     if (isOneToMany) { -%>
         + ", <%- children.slaveName %> = " + this.<%- util.uncapFirst(children.slaveName) %>

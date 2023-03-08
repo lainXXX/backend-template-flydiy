@@ -9,20 +9,23 @@ import java.util.Map;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.CrudService;
-import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 import <%= basePackage %>.auto.dao.<%= className %>Mapper;
 <%_ table.apiDefinitions.forEach(apiDefinition => {
    const base = apiDefinition.base
    if (base.status == 'UNFINISH') { return true }
    const pojoClassName = className + util.capFirst(base.methodName)
-   const apiType = base.apiType 
+   const apiType = base.apiType
    if(apiType == 'IMPORT'){ -%>
 import <%= basePackage %>.auto.pojo.form.basics.<%= pojoClassName %>Form;
   <%_ }
    if(apiType == 'EXPORT'){ -%>
 import <%= basePackage %>.auto.pojo.query.basics.<%= pojoClassName %>Query;
 import <%= basePackage %>.auto.pojo.vo.basics.<%= pojoClassName %>VO;
-  <%_ }
+  <%_ } -%>
+<%_ if(apiType == 'WORK_FLOW_APPROVAL'){ -%>
+import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
+import com.flydiy.example.auto.pojo.form.basics.ApprovalForm;
+<%_ }
    if(apiType == 'ADVANCE_SEARCH'
   || apiType == 'ADVANCE_FINDONE_BY_PARAM'
   || apiType == 'ADVANCE_FINDALL'
@@ -239,7 +242,24 @@ public interface <%= className %>Service extends CrudService<<%= className %>PO,
      */
     <%- idType %> <%= methodName %>(<%= className %>Form form);
     <%_ }
-     if (apiType == 'IMPORT') { -%>
+
+    if (apiType == 'WORK_FLOW_APPROVAL') { -%>
+    /**
+    *  修改流程状态（流程）
+    * @return 数据实体id
+    */
+    boolean flowCenterChangeStateById(ProcessHandlerParamsVo processHandlerParamsVo, String state);
+
+    /**
+    * <%= methodDisplayName %>
+    *
+    * @param form
+    * @return 数据实体id
+    */
+    <%- idType %> <%= methodName %>(ApprovalForm form);
+    <%_ } -%>
+
+    <%_ if (apiType == 'IMPORT') { -%>
 
     /**
      * <%= methodDisplayName %>
