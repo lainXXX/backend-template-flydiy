@@ -38,6 +38,14 @@ import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveOrUpdateForm
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveOrUpdateForm.<%= className %>SaveOrUpdate<%= util.capFirst(children.slaveClassName) -%>Form;
 <%_ }
  }) -%>
+<%_ if (workFlow) { -%>
+import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartMasterFlowForm;
+<%_ tableRelation.children.forEach(children => { -%>
+<%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
+import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartMasterFlowForm.<%= className %>StartMasterFlow<%= util.capFirst(children.slaveClassName) -%>Form;
+<%_ } -%>
+<%_ }) -%>
+<%_ } -%>
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>FindByIdsVO;
 <%_ tableRelation.children.forEach(children => { -%>
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>FindByIdsVO.<%= className %>FindByIds<%= util.capFirst(children.slaveClassName) -%>VO;
