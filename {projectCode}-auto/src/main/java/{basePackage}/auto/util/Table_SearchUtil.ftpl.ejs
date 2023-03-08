@@ -117,6 +117,12 @@ public class <%- className%>SearchUtil {
                     queryWrapper.isNotNull(logicQuery.getColumnName());
                     break;
 
+                case IS_NULL_OR_EQ:
+                    queryWrapper.isNotNull(logicQuery.getColumnName())
+                                .or()
+                                .eq(StrUtil.isNotBlank(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    break;
+
                 case ORDER_BY_ASC:
                     queryWrapper.orderByAsc(logicQuery.getColumnName());
                     break;

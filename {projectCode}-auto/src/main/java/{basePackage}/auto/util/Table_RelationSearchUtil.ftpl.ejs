@@ -135,6 +135,10 @@ public class <%- util.capFirst(className) %> {
                         lambdaWrapper.isNotNull(masterColumnName);
                         break;
 
+                    case IS_NULL_OR_EQ:
+                        lambdaWrapper.eq(StrUtil.isNotBlank(ruleQuery.getSearchValue()), masterColumnName, ruleQuery.getSearchValue()).or().isNull(masterColumnName);
+                        break;
+
                     case ORDER_BY_ASC:
                         lambdaWrapper.orderByAsc(masterColumnName);
                         break;
@@ -261,6 +265,12 @@ public class <%- util.capFirst(className) %> {
 
                 case IS_NOT_NULL:
                     lambdaWrapper.isNotNull(slaveColumnName);
+                    break;
+
+                case IS_NULL_OR_EQ:
+                    lambdaWrapper.eq(StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue()), slaveColumnName, <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue())
+                                 .or()
+                                 .isNull(slaveColumnName);
                     break;
 
                 default:
