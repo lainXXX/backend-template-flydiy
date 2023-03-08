@@ -55,11 +55,11 @@ export async function main(){
         // serviceImpl
         await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceImpl.java`,await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceImpl.ftpl.ejs`),
-            {tableRelation: tableRelation, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+            {tableRelation: tableRelation, projectInfo: projectInfo, className: className, workFlow: workFlow, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
         await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}RuleServiceImpl.java`,await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationRuleServiceImpl.ftpl.ejs`),
-            {tableRelation: tableRelation, projectInfo: projectInfo, className: className, workFlow: workFlow, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+            {tableRelation: tableRelation, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
         //plugin
         await fs.writeFile(`${autoSourceBasePath}/plugin/master/${className}Plugin.java`,await ejs.render(
