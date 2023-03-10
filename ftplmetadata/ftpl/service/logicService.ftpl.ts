@@ -22,16 +22,32 @@ export async function main() {
     }
 
     const hasSqlModels = sqlInfos.length > 0;
+    let hasVo: boolean = false;
+    let hasForm: boolean = false;
+    let hasQuery: boolean = false;
+    let hasAdvanceQuery: boolean = false;
     for (const api of apis) {
         // 获取主键类型
         idType = '';
         className = api.className;
         const logicServiceType = api.className + 'LogicService';
         const hasTableRelation: boolean = tableRelations != null && tableRelations.length > 0;
-        const hasForm: boolean = api.apiDefinitions.filter(m =>_fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams);
-        const hasQuery: boolean = api.apiDefinitions.filter(m =>_fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams);
-        const hasAdvanceQuery: boolean = api.apiDefinitions.filter(m =>_fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams);
-        const hasVo: boolean = api.apiDefinitions.some(m => m.outParams);
+        const apiHasVo = api.apiDefinitions.some(m => m.outParams);
+        if (apiHasVo) {
+            hasVo = true;
+        }
+        const apiHasForm = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams);
+        if (apiHasForm) {
+            hasForm = true;
+        }
+        const apiHasQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams);
+        if (apiHasQuery) {
+            hasQuery = true;
+        }
+        const apiHasAdvanceQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams);
+        if (apiHasAdvanceQuery) {
+            hasAdvanceQuery = true;
+        }
 
         // service
         await fs.writeFile(`${autoSourceBasePath}/service/logic/${logicServiceType}.java`, await ejs.render(
@@ -69,7 +85,7 @@ export async function main() {
                 hasQuery: hasQuery,
                 hasAdvanceQuery: hasAdvanceQuery,
                 hasVo: hasVo,
-                hasTableRelation : hasTableRelation
+                hasTableRelation: hasTableRelation
             }));
 
     }
