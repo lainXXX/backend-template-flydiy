@@ -45,13 +45,29 @@ export async function main() {
     }
 
     // entityController
+    let hasVo: boolean = false;
+    let hasForm: boolean = false;
+    let hasQuery: boolean = false;
+    let hasAdvanceQuery: boolean = false;
     for (const api of apis) {
         // 主键id数据类型
         const className = api.className;
-        const hasForm: boolean = api.apiDefinitions.filter(m =>_fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams);
-        const hasQuery: boolean = api.apiDefinitions.filter(m =>_fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams);
-        const hasAdvanceQuery: boolean = api.apiDefinitions.filter(m =>_fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams);
-        const hasVo: boolean = api.apiDefinitions.some(m => m.outParams);
+        const apiHasVo = api.apiDefinitions.some(m => m.outParams);
+        if (apiHasVo) {
+            hasVo = true;
+        }
+        const apiHasForm = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams);
+        if (apiHasForm) {
+            hasForm = true;
+        }
+        const apiHasQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams);
+        if (apiHasQuery) {
+            hasQuery = true;
+        }
+        const apiHasAdvanceQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams);
+        if (apiHasAdvanceQuery) {
+            hasAdvanceQuery = true;
+        }
 
         await fs.writeFile(`${autoSourceBasePath}/web/logic/${className}LogicController.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/Logic_EntityController.ftpl.ejs`),
