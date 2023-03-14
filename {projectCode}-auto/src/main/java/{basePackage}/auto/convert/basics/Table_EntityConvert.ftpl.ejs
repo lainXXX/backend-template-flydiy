@@ -8,6 +8,7 @@ package <%= basePackage %>.auto.convert.basics;
 import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
 import <%= basePackage %>.auto.pojo.form.basics.<%= className %>Form;
 import <%= basePackage %>.auto.pojo.vo.basics.<%= className %>VO;
+import <%= basePackage %>.auto.pojo.query.basics.*;
 <%_ apiDefinitions.forEach(element => {
      if (element.base.status == 'UNFINISH') { return true }
      const methodName = util.uncapFirst(element.base.methodName)
@@ -21,6 +22,11 @@ import <%= basePackage %>.auto.pojo.form.basics.<%= pojoClassName %>Form;
 import <%= basePackage %>.auto.pojo.vo.basics.<%= pojoClassName %>VO;
     <%_ }
  }) -%>
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 数据表POJO模型转换器
@@ -137,4 +143,44 @@ public class <%= className %>Convert {
         return target;
     }
 
+    /**
+    * Query对象转ruleQueryList集合
+    *
+    * @param query
+    * @param map
+    * @return
+    */
+    public static List<<%= className %>RuleQuery> toRuleQueryList(<%= className %>Query query , Map<String,String> map) {
+
+        List<<%= className %>RuleQuery> ruleQueryList = new ArrayList<>();
+        if (query == null) {
+            return ruleQueryList;
+        }
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+    <%_let num = 1
+    if (table != null) {
+    table.fields.forEach(item => { -%>
+        <%= className %>RuleQuery ruleQuery<%= num %> = new <%= className %>RuleQuery();
+        ruleQuery<%= num %>.setColumnName("<%= item.columnName %>");
+        ruleQuery<%= num %>.setSearchType(map.get("<%= item.propertyName %>"));
+        <%_if ( item.propertyType === "String" ) {-%>
+        ruleQuery<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
+        <%_} else if ( item.propertyType === "Boolean" ){-%>
+        if (query.get<%= util.capFirst(item.propertyName) %>() != null && query.get<%= util.capFirst(item.propertyName) %>()){
+        ruleQuery<%= num %>.setSearchValue("1");
+        }else if (query.get<%= util.capFirst(item.propertyName) %>() != null && !query.get<%= util.capFirst(item.propertyName) %>()){
+        ruleQuery<%= num %>.setSearchValue("0");
+        }
+        <%_}else if ( item.propertyType === "Date" ) {-%>
+        ruleQuery<%= num %>.setSearchValue(sdf.format(query.get<%= util.capFirst(item.propertyName) %>()));
+        <%_} else {-%>
+        ruleQuery<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>().toString());
+        <%_}-%>
+        ruleQueryList.add(ruleQuery<%= num %>);
+
+    <%_ num = num + 1;
+        })
+    } -%>
+        return ruleQueryList;
+    }
 }
