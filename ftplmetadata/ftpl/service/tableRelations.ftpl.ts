@@ -69,7 +69,7 @@ export async function main(){
         //convert
         await fs.writeFile(`${autoSourceBasePath}/convert/master/${className}Convert.java`,await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/convert/master/Table_RelationConvert.ftpl.ejs`),
-            {tableRelation: tableRelation, projectInfo: projectInfo, className:className, idType: idType, workFlow: workFlow, baseDependence: baseDependence, util: util,fn: _fn}));
+            {tableRelation: tableRelation, projectInfo: projectInfo, className:className, idType: idType, workFlow: workFlow, baseDependence: baseDependence, util: util,fn: _fn ,fs:fs}));
 
         // util
         let utilClassName = className + 'SearchUtil';
