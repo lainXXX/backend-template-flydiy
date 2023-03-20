@@ -1,6 +1,6 @@
-import{fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
 
-export async function main(){
+export async function main() {
 
     // liquibase的changelogs为元数据的incrementalGroupSchema
     const changelogs = MD.ddl.incrementalGroupSchema;
@@ -12,7 +12,7 @@ export async function main(){
 
     let allChangelogPaths: any[] = [];
 
-    if(changelogs != null && changelogs.length > 0) {
+    if (changelogs != null && changelogs.length > 0) {
         // 渲染sql文件
         for (const changelog of changelogs) {
             // 日期 （目前是按年月日进行切割changelog）
@@ -20,11 +20,11 @@ export async function main(){
             // 对应liquibase的changelog文件下的changeset（多个）
             let changesets = changelog.sqlList;
 
-            if(date && changesets){
+            if (date && changesets) {
                 // sql
                 await fs.writeFile(`${liquibaseBasePath}/changelog/${date}.sql`, await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsBasePath}/changelog/changelog.sql.ftpl.ejs`),
-                    { changesets: changesets, util: util,}));
+                    {changesets: changesets, util: util,}));
                 allChangelogPaths.push(date);
             }
 
@@ -32,8 +32,12 @@ export async function main(){
     }
 
     // db.changelog-master.xml
-    await fs.writeFile(`${liquibaseBasePath}/db.changelog-master.xml`,await ejs.render(
+    await fs.writeFile(`${liquibaseBasePath}/db.changelog-master.xml`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/db.changelog-master.xml.ftpl.ejs`),
-        { metadata: allChangelogPaths, util: util, fn: _fn}));
+        {
+            metadata: allChangelogPaths,
+            util: util,
+            fn: _fn
+        }));
 
 }

@@ -189,17 +189,17 @@ export async function preHandle(): Promise<void> {
     });
 
     // 子类去重
-    fs.addFn('distinct', function (children:RelationShip_6_0[]) {
+    fs.addFn('distinct', function (children: RelationShip_6_0[]) {
         const relationShip = children.filter((item, index, self) =>
-            index === self.findIndex(obj => (
-                obj.relationType === item.relationType && obj.slaveClassName === item.slaveClassName
-            ))
+                index === self.findIndex(obj => (
+                    obj.relationType === item.relationType && obj.slaveClassName === item.slaveClassName
+                ))
         );
         return relationShip;
     });
 
     // VO对象子类去重
-    fs.addFn('distinctVO', function (children:RelationShip_6_0[]) {
+    fs.addFn('distinctVO', function (children: RelationShip_6_0[]) {
         const relationShip = children.filter((item, index, self) =>
                 index === self.findIndex(obj => (
                     obj.slaveClassName === item.slaveClassName
@@ -532,7 +532,7 @@ export async function preHandle(): Promise<void> {
      * referenceId 引用模型id
      */
     fs.addFn('getModelCodeByLogicRefId', function (referenceId: string) {
-        if (referenceId == undefined){
+        if (referenceId == undefined) {
             return null;
         }
         for (const table of MD.models) {
@@ -549,7 +549,7 @@ export async function preHandle(): Promise<void> {
      * attrId 模型字段id
      */
     fs.addFn('getFieldNameByAttrId', function (attrId: string) {
-        if (attrId == undefined){
+        if (attrId == undefined) {
             return null;
         }
         for (const column of MD.modelColumns) {

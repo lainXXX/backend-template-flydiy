@@ -1,26 +1,26 @@
-import { fs, path, MD, env, ejs, _alias, _fn, util } from '@flydiy/sandbox';
+import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
 
 export async function preHandle(): Promise<void> {
 
     const project: Project_7_0 = MD.project[0];
     const component70s: Component_7_0[] = MD.components;
     const lowcodeConfigs: BasicConfig_7_0[] = MD.lowcodeConfigs;
-    const properties:Map<string,string> = new Map();
+    const properties: Map<string, string> = new Map();
     for (const lowcodeConfig of lowcodeConfigs) {
-        properties.set(lowcodeConfig.k,lowcodeConfig.v);
+        properties.set(lowcodeConfig.k, lowcodeConfig.v);
     }
 
     const basicConfigs: BasicConfig_7_0[] = MD.basicConfigs;
-    const basicConfigMap:Map<string,string> = new Map();
+    const basicConfigMap: Map<string, string> = new Map();
     for (const basicConfig of basicConfigs) {
-        basicConfigMap.set(basicConfig.k,basicConfig.v);
+        basicConfigMap.set(basicConfig.k, basicConfig.v);
     }
 
     const projectInfo = new ProjectInfo_6_0();
     projectInfo.creator = project.createdBy;
     projectInfo.projectType = project.type;
     projectInfo.javaVersion = basicConfigMap.get("javaVersion") ? basicConfigMap.get("javaVersion") : '8';
-    projectInfo.basePackage = basicConfigMap.get("basePackage") ? basicConfigMap.get("basePackage") :'com.flydiy.example';
+    projectInfo.basePackage = basicConfigMap.get("basePackage") ? basicConfigMap.get("basePackage") : 'com.flydiy.example';
     projectInfo.moduleName = project.code;
     projectInfo.projectType = basicConfigMap.get("projectType") ? basicConfigMap.get("projectType") : 'maven';
     projectInfo.appCode = '';
@@ -37,7 +37,7 @@ export async function preHandle(): Promise<void> {
     baseDependence.name = project.templateName;
     baseDependence.id = project.templateId;
 
-    const components: {[key in ComponentType]?: Component_6_0[]} = {};
+    const components: { [key in ComponentType]?: Component_6_0[] } = {};
     const components60: Component_6_0[] = [];
     for (const component70 of component70s) {
         const component60 = new Component_6_0();
@@ -49,7 +49,7 @@ export async function preHandle(): Promise<void> {
         component60.module = component70.module;
         component60.version = component70.dependency.version;
         const exclusion70s = component70.dependency.exclusions;
-        if(exclusion70s){
+        if (exclusion70s) {
             const exclusions: ExclusionsDependencie_6_0[] = [];
             for (const exclusion of exclusion70s) {
                 const exclusionsDependencie60 = new ExclusionsDependencie_6_0();
@@ -98,12 +98,12 @@ export async function preHandle(): Promise<void> {
     MD.setValue('projectInfo', projectInfo);
     MD.setValue('permissionConfig', permissionConfig);
     MD.setValue('depCiConfigUrl', 'https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundation-deployment/ext/api/v3/gitlab/getConfig');
-    MD.setValue('projectProperties',{});
-    if(!MD.ddl){
-        MD.setValue('ddl',{});
+    MD.setValue('projectProperties', {});
+    if (!MD.ddl) {
+        MD.setValue('ddl', {});
     }
-    MD.setValue('templateConfig',templateConfig);
-    MD.setValue('securityConfig',securityConfig);
+    MD.setValue('templateConfig', templateConfig);
+    MD.setValue('securityConfig', securityConfig);
 }
 
 export async function postHandle(): Promise<void> {
@@ -157,7 +157,7 @@ export class Dependency_7_0 {
 }
 
 export class Exclusion_7_0 {
-    exclusion: {groupId: string,artifactId: string};
+    exclusion: { groupId: string, artifactId: string };
 }
 
 export class ProjectInfo_6_0 {
@@ -174,10 +174,10 @@ export class ProjectInfo_6_0 {
     dbAccount: string;//数据库账号
     moduleDisplayName: string;//后端模块描述
     baseDependence: BaseDependence_6_0;
-    components: {[key in ComponentType]?: Component_6_0[]};
+    components: { [key in ComponentType]?: Component_6_0[] };
 }
 
-export type ComponentType = 'auto'|'ext'|'auto-api'|'ext-api';
+export type ComponentType = 'auto' | 'ext' | 'auto-api' | 'ext-api';
 
 export class BaseDependence_6_0 {
     shaId: string;//SHA值

@@ -1,10 +1,8 @@
 import {fs, path, MD, env, ejs, util} from '@flydiy/sandbox';
 
-const dockerUrl = "flydiysz.cn";
 const basePackage: string = `${MD.projectInfo.basePackage}`;
 const projectCode: string = `${MD.projectInfo.moduleName}`;
 const basePackageReplace: string = basePackage.replace(/[.]/g, '/');
-const pageCode: string = projectCode.replace(/[-]/g, '/');
 const baseDependence = MD.projectInfo.baseDependence;
 
 const BASE = {"basePackage": basePackage, "pageCode": projectCode, "projectCode": projectCode.replace(/[-]/g, '/')};
@@ -36,7 +34,8 @@ export async function main() {
 async function renderQuery(obj: any, className: string) {
     fs.writeFile(projectCode + '-auto-api/src/main/java/' + basePackageReplace + '/auto/pojo/query/master/' + util.capFirst(className) + util.capFirst(obj.sqlInfo.name) + 'Query.java',
         await ejs.render(
-            fs.getFtplEjs('/{projectCode}-auto-api/src/main/java/{basePackage}/auto/pojo/query/master/Sql_EntityQuery.ftpl.ejs'), {
+            fs.getFtplEjs('/{projectCode}-auto-api/src/main/java/{basePackage}/auto/pojo/query/master/Sql_EntityQuery.ftpl.ejs'),
+            {
                 data: obj,
                 BASE: BASE,
                 baseDependence: baseDependence,
@@ -60,7 +59,8 @@ async function renderDO(obj: any, className: string) {
 async function renderPlugin(obj: any, className: string) {
     fs.writeFile(projectCode + '-auto/src/main/java/' + basePackageReplace + '/auto/plugin/master/' + util.capFirst(className) + util.capFirst(obj.sqlInfo.name) + 'Plugin.java',
         await ejs.render(
-            fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/plugin/master/SqlModelPlugin.ftpl.ejs'), {
+            fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/plugin/master/SqlModelPlugin.ftpl.ejs'),
+            {
                 data: obj,
                 BASE: BASE,
                 baseDependence: baseDependence,
@@ -74,7 +74,12 @@ async function renderMapper(obj: any) {
     fs.writeFile(projectCode + '-auto/src/main/java/' + basePackageReplace + '/auto/dao/' + util.capFirst(obj.className) + 'SqlMapper.java',
         await ejs.render(
             fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/dao/Sql_EntityMapper.ftpl.ejs'),
-            {data: obj, BASE: BASE, baseDependence: baseDependence, util: util}));
+            {
+                data: obj,
+                BASE: BASE,
+                baseDependence: baseDependence,
+                util: util
+            }));
 }
 
 async function renderMapperXml(obj: any) {
@@ -83,7 +88,13 @@ async function renderMapperXml(obj: any) {
 
     fs.writeFile(projectCode + '-auto/src/main/resources/mapper/auto/' + util.capFirst(obj.className) + 'SqlMapper.xml', await ejs.render(
         fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/mapper/Sql_EntityMapperXml.ftpl.ejs'),
-        {data: obj, BASE: BASE, sqlReplaceArr: sqlReplaceArr, baseDependence: baseDependence, util: util}));
+        {
+            data: obj,
+            BASE: BASE,
+            sqlReplaceArr: sqlReplaceArr,
+            baseDependence: baseDependence,
+            util: util
+        }));
 }
 
 
