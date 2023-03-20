@@ -3,6 +3,7 @@ package <%- basePackage %>.auto.util;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import <%- basePackage %>.auto.enums.SearchType;
 import <%- basePackage %>.auto.pojo.po.<%- className%>PO;
@@ -27,12 +28,12 @@ public class <%- className %>SearchUtil {
         QueryWrapper<<%- className + 'PO' %>> queryWrapper = new QueryWrapper<>();
         <%_ let fields = table.fields -%>
         <%_ if (fields != null && fields.length > 0) { -%>
-            <%_ for (field in fields) { -%>
+            <%_ for (const field of fields) { -%>
                 <%_ if (field.searchType == null || field.searchType == '' || field.searchType == undefined) { continue } -%>
                 <%_ if (field.searchType == 'equals') { -%>
-        queryWrapper.eq(StrUtil.isNotBlank(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        queryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
                 <%_ } else if (field.searchType == 'notEquals') { -%>
-        queryWrapper.ne(StrUtil.isNotBlank(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        queryWrapper.ne(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
                 <%_ } else if (field.searchType == 'greaterThan') { -%>
         queryWrapper.gt("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
                 <%_ } else if (field.searchType == 'greaterOrEqualThan') { -%>
@@ -46,19 +47,19 @@ public class <%- className %>SearchUtil {
                 <%_ } else if (field.searchType == 'notBetween') { -%>
         queryWrapper.Between("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
                 <%_ } else if (field.searchType == 'contains') { -%>
-        queryWrapper.like(StrUtil.isNotBlank(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        queryWrapper.like(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
                 <%_ } else if (field.searchType == 'notLike') { -%>
-        queryWrapper.notLike(StrUtil.isNotBlank(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        queryWrapper.notLike(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
                 <%_ } else if (field.searchType == 'endsWith') { -%>
-        queryWrapper.likeLeft(StrUtil.isNotBlank(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        queryWrapper.likeLeft(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
                 <%_ } else if (field.searchType == 'startsWith') { -%>
-        queryWrapper.likeRight(StrUtil.isNotBlank(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        queryWrapper.likeRight(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
                 <%_ } else if (field.searchType == 'isNull') { -%>
         queryWrapper.isNull("<%- field.columnName -%>");
                 <%_ } else if (field.searchType == 'isNotNull') { -%>
         queryWrapper.isNotNull("<%- field.columnName -%>");
                 <%_ } else if (field.searchType == 'equalsOrIsNull') { -%>
-        queryWrapper.eq(StrUtil.isNotBlank(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>())
+        queryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>())
                     .or()
                     .isNull("<%- field.columnName -%>");
                 <%_ } else if (field.searchType == 'in') { -%>
