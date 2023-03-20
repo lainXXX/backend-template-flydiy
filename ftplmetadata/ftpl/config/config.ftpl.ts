@@ -1,4 +1,4 @@
-import{fs, path, MD, env, ejs, util,_fn} from '@flydiy/sandbox';
+import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
 
 export async function main() {
     const projectInfo = MD.projectInfo;

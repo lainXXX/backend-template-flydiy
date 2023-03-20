@@ -1,10 +1,8 @@
-import{fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
 
-export async function main(){
-    const apis = MD.apis;
+export async function main() {
     const projectInfo = MD.projectInfo;
     const tableRelations = MD.tableRelations;
-    const tables = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
 
     // 主键id数据类型
@@ -17,11 +15,27 @@ export async function main(){
     const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
 
     // operate log
-    await fs.writeFile(`${autoSourceBasePath}/service/system/AppOperateLogService.java`,await ejs.render(
+    await fs.writeFile(`${autoSourceBasePath}/service/system/AppOperateLogService.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/AppOperateLogService.ftpl.ejs`),
-        { tableRelations: tableRelations, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+        {
+            tableRelations: tableRelations,
+            projectInfo: projectInfo,
+            className: className,
+            idType: idType,
+            baseDependence: baseDependence,
+            util: util,
+            fn: _fn
+        }));
 
-    await fs.writeFile(`${autoSourceBasePath}/service/system/impl/AppOperateLogServiceImpl.java`,await ejs.render(
+    await fs.writeFile(`${autoSourceBasePath}/service/system/impl/AppOperateLogServiceImpl.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/AppOperateLogServiceImpl.ftpl.ejs`),
-        { tableRelations: tableRelations, projectInfo: projectInfo, className: className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+        {
+            tableRelations: tableRelations,
+            projectInfo: projectInfo,
+            className: className,
+            idType: idType,
+            baseDependence: baseDependence,
+            util: util,
+            fn: _fn
+        }));
 }

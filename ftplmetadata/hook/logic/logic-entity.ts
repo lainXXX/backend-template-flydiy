@@ -1,4 +1,3 @@
-
 export class LogicInfo_7_0 {
     id: string; //逻辑ID
     type: string;//类型：GROUP、LOGIC
@@ -194,7 +193,6 @@ export class ModelConfigs_7_0 {
 }
 
 
-
 export class Api_6_0 {
     moduleType: string; //API类型 ENTITY SQL DTO
     className: string;//Java类名
@@ -245,7 +243,7 @@ export class ApiParamBase<T> {
     children: ApiParamBase<T>[] = [];
 }
 
-export class InputParam_6_0 extends ApiParamBase<InputParam_6_0>{
+export class InputParam_6_0 extends ApiParamBase<InputParam_6_0> {
     requestType: string;//请求类型 BODY QUERY
     requestSubType: string;//请求类型 BODY：JSON、FORM； QUERY：QUERY_STRING、PATH
 
@@ -255,7 +253,7 @@ export class InputParam_6_0 extends ApiParamBase<InputParam_6_0>{
     validateRule: string;//验证规则
 }
 
-export class OutParam_6_0  extends ApiParamBase<OutParam_6_0>{
+export class OutParam_6_0 extends ApiParamBase<OutParam_6_0> {
     returnRule: string;//返回规则
 }
 
