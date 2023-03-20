@@ -108,12 +108,25 @@ export async function main() {
         // util
         await fs.writeFile(`${autoSourceBasePath}/util/${className}SearchUtil.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_SearchUtil.ftpl.ejs`),
-            {fn: _fn, projectInfo: projectInfo, className: className, baseDependence: baseDependence, util: util}));
+            {
+                fn: _fn,
+                projectInfo: projectInfo,
+                className: className,
+                table: table,
+                baseDependence: baseDependence,
+                util: util
+            }));
 
         // RuleQuery
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${className}RuleQuery.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_RuleQuery.ftpl.ejs`),
-            {fn: _fn, projectInfo: projectInfo, className: className, baseDependence: baseDependence, util: util}));
+            {
+                fn: _fn,
+                projectInfo: projectInfo,
+                className: className,
+                baseDependence: baseDependence,
+                util: util
+            }));
 
         //dao
         await fs.writeFile(`${autoSourceBasePath}/dao/${className}Mapper.java`, await ejs.render(

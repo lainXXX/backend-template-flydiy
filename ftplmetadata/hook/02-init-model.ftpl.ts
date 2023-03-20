@@ -31,9 +31,9 @@ export async function preHandle(): Promise<void> {
                 field.notNull = (column.nullable === '0');
                 field.primaryKeyGenerationType = column.primaryKeyPolicy;
                 field.dataPrecision = column.numberPrecision;
-                // field.columnType
                 field.propertyName = column.fieldName;
                 field.propertyType = column.codeFieldType;
+                field.searchType = column.searchType;
                 if (column.dataDomainId === 'REF') {
                     for (const modelColumn of modelColumns) {
                         if (modelColumn.id === column.refModelColumnId) {
@@ -42,7 +42,6 @@ export async function preHandle(): Promise<void> {
                         }
                     }
                 }
-
                 field.unique = false;
                 for (const index of modelIndexs) {
                     if (index.modelId === column.modelId
@@ -1201,6 +1200,7 @@ export class ModelColumn_7_0 {
     isSysColumn: string;//是否系统字段
     sort: number;//排序值
     extendJson: string; // 拓展注解对象
+    searchType: string; // 查询规则
 }
 
 export class ModelIndex_7_0 {
@@ -1243,6 +1243,7 @@ export class Field_6_0 {
     primaryKey: boolean;//主键
     logicDelval: number;//
     extendJson: ExtendJson_6_0; // 拓展注解对象
+    searchType: string; // 查询规则
 }
 
 export class ExtendJson_6_0 {
