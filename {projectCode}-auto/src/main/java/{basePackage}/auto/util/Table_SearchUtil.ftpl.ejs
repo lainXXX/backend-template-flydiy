@@ -67,6 +67,7 @@ public class <%- className %>SearchUtil {
                 <%_ } else if (field.searchType == 'not in') { -%>
         queryWrapper.notIn("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
                 <%_ } -%>
+                <%_ if (field.orderType == null || field.orderType == '' || field.orderType == undefined) { continue } -%>
                 <%_ if (field.orderType == 'orderByAsc') { -%>
         queryWrapper.orderByAsc("<%- field.columnName -%>");
                 <%_ } else if (field.orderType == 'orderByDesc') { -%>
