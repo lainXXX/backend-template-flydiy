@@ -66,9 +66,10 @@ public class <%- className %>SearchUtil {
         queryWrapper.in("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
                 <%_ } else if (field.searchType == 'not in') { -%>
         queryWrapper.notIn("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
-                <%_ } else if (field.searchType == 'orderByAsc') { -%>
+                <%_ } -%>
+                <%_ if (field.orderType == 'orderByAsc') { -%>
         queryWrapper.orderByAsc("<%- field.columnName -%>");
-                <%_ } else if (field.searchType == 'orderByDesc') { -%>
+                <%_ } else if (field.orderType == 'orderByDesc') { -%>
         queryWrapper.orderByDesc("<%- field.columnName -%>");
                 <%_ } -%>
             <%_ } -%>

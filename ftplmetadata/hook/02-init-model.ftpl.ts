@@ -34,6 +34,7 @@ export async function preHandle(): Promise<void> {
                 field.propertyName = column.fieldName;
                 field.propertyType = column.codeFieldType;
                 field.searchType = column.searchType;
+                field.orderType = column.orderType;
                 if (column.dataDomainId === 'REF') {
                     for (const modelColumn of modelColumns) {
                         if (modelColumn.id === column.refModelColumnId) {
@@ -1201,6 +1202,7 @@ export class ModelColumn_7_0 {
     sort: number;//排序值
     extendJson: string; // 拓展注解对象
     searchType: string; // 查询规则
+    orderType: string; // 排序规则
 }
 
 export class ModelIndex_7_0 {
@@ -1244,6 +1246,7 @@ export class Field_6_0 {
     logicDelval: number;//
     extendJson: ExtendJson_6_0; // 拓展注解对象
     searchType: string; // 查询规则
+    orderType: string; // 排序规则
 }
 
 export class ExtendJson_6_0 {
