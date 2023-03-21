@@ -99,7 +99,7 @@ export async function main() {
                 fn: _fn
             }));
 
-        //plugin
+        // plugin
         await fs.writeFile(`${autoSourceBasePath}/plugin/master/${className}Plugin.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/master/Table_RelationPlugin.ftpl.ejs`),
             {
@@ -113,7 +113,7 @@ export async function main() {
                 fn: _fn
             }));
 
-        //convert
+        // convert
         await fs.writeFile(`${autoSourceBasePath}/convert/master/${className}Convert.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/convert/master/Table_RelationConvert.ftpl.ejs`),
             {
@@ -135,14 +135,15 @@ export async function main() {
             {
                 tableRelation: tableRelation,
                 projectInfo: projectInfo,
-                className: utilClassName,
+                utilClassName: utilClassName,
+                className: className,
                 idType: idType,
                 baseDependence: baseDependence,
                 util: util,
                 fn: _fn
             }));
 
-        //dao
+        // dao
         await fs.writeFile(`${autoSourceBasePath}/dao/${className}Mapper.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/dao/Table_RelationMapper.ftpl.ejs`),
             {
@@ -155,7 +156,7 @@ export async function main() {
                 fn: _fn
             }));
 
-        //xml
+        // xml
         await fs.writeFile(`/${autoXmlBasePath}/${className}Mapper.xml`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/mapper/Table_RelationMapperXml.ftpl.ejs`),
             {
@@ -168,7 +169,7 @@ export async function main() {
                 fn: _fn
             }));
 
-//---------------------------------------------------------pojo---------- -------------------------------------------------------------------
+//---------------------------------------------------------pojo-----------------------------------------------------------------------------
 
         // form
         let saveClassName = className + 'Save';
@@ -273,15 +274,30 @@ export async function main() {
                     }));
         }
 
-        //query
-        let deleteByParamClassName = className + 'DeleteByParam';
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${deleteByParamClassName}Query.java`,
+        // query
+        let masterQueryName = className;
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${masterQueryName}Query.java`,
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationQuery.ftpl.ejs`),
                 {
                     tableRelation: tableRelation,
                     projectInfo: projectInfo,
+                    className: masterQueryName,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    util: util,
+                    fn: _fn
+                }));
+
+        let deleteByParamClassName = className + 'DeleteByParam';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${deleteByParamClassName}Query.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
+                {
+                    tableRelation: tableRelation,
+                    projectInfo: projectInfo,
                     className: deleteByParamClassName,
+                    masterQueryName: masterQueryName,
                     idType: idType,
                     baseDependence: baseDependence,
                     util: util,
@@ -291,11 +307,12 @@ export async function main() {
         let pageListClassName = className + 'PageList';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${pageListClassName}Query.java`,
             await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationQuery.ftpl.ejs`),
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
                 {
                     tableRelation: tableRelation,
                     projectInfo: projectInfo,
                     className: pageListClassName,
+                    masterQueryName: masterQueryName,
                     idType: idType,
                     baseDependence: baseDependence,
                     util: util,
@@ -305,11 +322,12 @@ export async function main() {
         let listOneClassName = className + 'ListOne';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${listOneClassName}Query.java`,
             await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationQuery.ftpl.ejs`),
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
                 {
                     tableRelation: tableRelation,
                     projectInfo: projectInfo,
                     className: listOneClassName,
+                    masterQueryName: masterQueryName,
                     idType: idType,
                     baseDependence: baseDependence,
                     util: util,
@@ -319,11 +337,12 @@ export async function main() {
         let listClassName = className + 'List';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${listClassName}Query.java`,
             await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationQuery.ftpl.ejs`),
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
                 {
                     tableRelation: tableRelation,
                     projectInfo: projectInfo,
                     className: listClassName,
+                    masterQueryName: masterQueryName,
                     idType: idType,
                     baseDependence: baseDependence,
                     util: util,
@@ -333,11 +352,12 @@ export async function main() {
         let listCountClassName = className + 'ListCount';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${listCountClassName}Query.java`,
             await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationQuery.ftpl.ejs`),
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
                 {
                     tableRelation: tableRelation,
                     projectInfo: projectInfo,
                     className: listCountClassName,
+                    masterQueryName: masterQueryName,
                     idType: idType,
                     baseDependence: baseDependence,
                     util: util,

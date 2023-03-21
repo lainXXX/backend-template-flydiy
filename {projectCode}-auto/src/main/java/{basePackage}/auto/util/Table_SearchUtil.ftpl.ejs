@@ -3,10 +3,12 @@ package <%- basePackage %>.auto.util;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import <%- basePackage %>.auto.enums.SearchType;
 import <%- basePackage %>.auto.pojo.po.<%- className%>PO;
 import <%- basePackage %>.auto.pojo.query.basics.<%- className + 'RuleQuery' %>;
+import <%- basePackage %>.auto.pojo.query.basics.<%- className + 'Query' %>;
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -19,8 +21,94 @@ import java.util.List;
  * @link
  * @version <%= baseDependence.displayName %>
  */
-public class <%- className%>SearchUtil {
- 
+public class <%- className %>SearchUtil {
+
+    /**
+     * 默认接口查询条件构造
+     *
+     * @param query
+     * @return QueryWrapper对象
+     */
+    public static QueryWrapper<<%- className + 'PO' %>> constructWrapper(<%- className + 'Query' %> query) {
+
+        QueryWrapper<<%- className + 'PO' %>> queryWrapper = new QueryWrapper<>();
+
+        <%_ let fields = table.fields -%>
+        <%_ if (fields != null && fields.length > 0) { -%>
+            <%_ for (const field of fields) { -%>
+                <%_ if (field.searchType == null || field.searchType == '' || field.searchType == undefined) { continue } -%>
+                <%_ if (field.searchType == 'equals') { -%>
+        queryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
+                <%_ } else if (field.searchType == 'notEquals') { -%>
+        queryWrapper.ne(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
+                <%_ } else if (field.searchType == 'greaterThan') { -%>
+        queryWrapper.gt("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
+                <%_ } else if (field.searchType == 'greaterOrEqualThan') { -%>
+        queryWrapper.ge("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
+                <%_ } else if (field.searchType == 'lessThan') { -%>
+        queryWrapper.lt("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
+                <%_ } else if (field.searchType == 'lessThanOrEqualThan') { -%>
+        queryWrapper.le("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
+                <%_ } else if (field.searchType == 'range') { -%>
+        queryWrapper.between("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
+                <%_ } else if (field.searchType == 'notBetween') { -%>
+        queryWrapper.notBetween("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
+                <%_ } else if (field.searchType == 'contains') { -%>
+        queryWrapper.like(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
+                <%_ } else if (field.searchType == 'notLike') { -%>
+        queryWrapper.notLike(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
+                <%_ } else if (field.searchType == 'endsWith') { -%>
+        queryWrapper.likeLeft(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
+                <%_ } else if (field.searchType == 'startsWith') { -%>
+        queryWrapper.likeRight(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
+                <%_ } else if (field.searchType == 'isNull') { -%>
+        queryWrapper.isNull("<%- field.columnName -%>");
+
+                <%_ } else if (field.searchType == 'isNotNull') { -%>
+        queryWrapper.isNotNull("<%- field.columnName -%>");
+
+                <%_ } else if (field.searchType == 'equalsOrIsNull') { -%>
+        queryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>())
+                    .or().isNull("<%- field.columnName -%>");
+
+                <%_ } else if (field.searchType == 'in') { -%>
+        queryWrapper.in("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
+                <%_ } else if (field.searchType == 'not in') { -%>
+        queryWrapper.notIn("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
+                <%_ } -%>
+                <%_ if (field.orderType == null || field.orderType == '' || field.orderType == undefined) { continue } -%>
+                <%_ if (field.orderType == 'orderByAsc') { -%>
+        queryWrapper.orderByAsc("<%- field.columnName -%>");
+
+                <%_ } else if (field.orderType == 'orderByDesc') { -%>
+        queryWrapper.orderByDesc("<%- field.columnName -%>");
+
+                <%_ } -%>
+            <%_ } -%>
+        <%_ } -%>
+        return queryWrapper;
+    }
+
+    /**
+     * 逻辑节点接口查询条件构造
+     *
+     * @param logicQueryList
+     * @return QueryWrapper对象
+     */
     public static QueryWrapper<<%- className + 'PO' %>> parseWhereSql(List<<%- className + 'RuleQuery' %>> logicQueryList) {
 
         QueryWrapper<<%- className + 'PO' %>> queryWrapper = new QueryWrapper<>();

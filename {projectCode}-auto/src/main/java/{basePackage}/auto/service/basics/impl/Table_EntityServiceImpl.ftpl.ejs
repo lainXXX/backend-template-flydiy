@@ -26,6 +26,8 @@ import <%= basePackage %>.auto.pojo.form.basics.<%= className %>Form;
 import <%= basePackage %>.auto.pojo.query.basics.<%= className %>Query;
 import <%= basePackage %>.auto.pojo.vo.basics.<%= className %>VO;
 import <%= basePackage %>.auto.service.basics.<%= className %>Service;
+import <%= basePackage %>.auto.util.<%- className%>SearchUtil;
+import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 <%_ let hasWorkFlow = false;
 table.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base;
@@ -593,12 +595,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
         IPage<<%= classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
-        <%_ if (table.table.logicEnable) {
-         let capFirstMethodName = util.capFirst(methodName) -%>
-        IPage<<%= classPOName %>> pageResult = mapper.logic<%= capFirstMethodName %>(query,page);
-        <%_ } else { -%>
-        IPage<<%= classPOName %>> pageResult = mapper.<%= methodName %>(query, page);
-        <%_ } -%>
+
+        // 构造QueryWrapper
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+
+        IPage<<%= classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
         List<<%= classPOName %>> records = pageResult.getRecords();
         if (records == null || records.isEmpty()) {
             pageResultVO.setTotal(0L);
@@ -642,12 +643,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 执行预留前置事件
         <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%= methodName %>", context);
 
-        <%_ if (table.table.logicEnable) {
-         let capFirstMethodName = util.capFirst(methodName) -%>
-        Long count = mapper.logic<%= capFirstMethodName %>(query);
-        <%_ } else { -%>
-        Long count = mapper.<%= methodName %>(query);
-        <%_ } -%>
+        // 构造QueryWrapper
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+        Long count = mapper.selectCount(queryWrapper);
 
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnQueryCount(count, "<%= methodName %>", context);
@@ -668,13 +666,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 执行预留前置事件（查询参数）
         <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%= methodName %>", context);
 
+        // 构造QueryWrapper
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+
         // 查询要删除数据
-        <%_ if (table.table.logicEnable) {
-         let capFirstMethodName = util.capFirst(methodName) -%>
-        List<<%= classPOName %>> records = mapper.logic<%= capFirstMethodName %>(query);
-        <%_ } else { -%>
-        List<<%= classPOName %>> records = mapper.<%= methodName %>(query);
-        <%_ } -%>
+        List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
 
         // 执行预留前置事件（将要被删除的数据）
         <%= classNameLower %>Plugin.beforeOnDelete(records, "<%= methodName %>", context);
@@ -711,13 +707,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 执行预留前置事件
         <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%= methodName %>", context);
 
+        // 构造QueryWrapper
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+
         // 查询数据
-        <%_ if (table.table.logicEnable) {
-         let capFirstMethodName = util.capFirst(methodName) -%>
-        List<<%= classPOName %>> records = mapper.logic<%= capFirstMethodName %>(query);
-        <%_ } else { -%>
-        List<<%= classPOName %>> records = mapper.<%= methodName %>(query);
-        <%_ } -%>
+        List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
 
         if (records.size() == 0) {
             return new <%= className + 'VO' %>();
@@ -750,13 +744,12 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 执行预留前置事件
         <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%= methodName %>", context);
 
+        // 构造QueryWrapper
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+
         // 查询数据
-        <%_ if (table.table.logicEnable) {
-         let capFirstMethodName = util.capFirst(methodName) -%>
-        List<<%= classPOName %>> records = mapper.logic<%= capFirstMethodName %>(query);
-        <%_ } else { -%>
-        List<<%= classPOName %>> records = mapper.<%= methodName %>(query);
-        <%_ } -%>
+        List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
+
         if (records == null || records.size() == 0) {
             // 返回空集合
             List<<%= className + 'VO' %>> results = new ArrayList<>();
@@ -795,13 +788,12 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 执行预留前置事件
         <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%= methodName %>", context);
 
+        // 构造QueryWrapper
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+
         // 查询数据
-        <%_ if (table.table.logicEnable) {
-         let capFirstMethodName = util.capFirst(methodName) -%>
-        List<<%= classPOName %>> records = mapper.logic<%= capFirstMethodName %>(query);
-        <%_ } else { -%>
-        List<<%= classPOName %>> records = mapper.<%= methodName %>(query);
-        <%_ } -%>
+        List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
+
         if (records == null || records.size() == 0) {
             // 返回空集合
             List<<%= pojoVOClassName %>> results = new ArrayList<>();
