@@ -1,0 +1,120 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+package <%= basePackage %>.auto.pojo.po;
+
+import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
+import java.util.*;
+
+/**
+ * AppSequenceConfigPO对象
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@TableName("t_app_sequence_config")
+public class AppSequenceConfigPO extends BasePO<Long> {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 主键
+     */
+    @TableId(type = IdType.AUTO, value = "id")
+    private Long id;
+
+    /**
+     * 创建人
+     */
+    @TableField(value = "created_by", fill = FieldFill.INSERT)
+    private String createdBy;
+
+    /**
+     * 创建时间
+     */
+    @TableField(value = "created_date", fill = FieldFill.INSERT)
+    private Date createdDate;
+
+    /**
+     * 最后更新人
+     */
+    @TableField(value = "last_modified_by", fill = FieldFill.INSERT_UPDATE)
+    private String lastModifiedBy;
+
+    /**
+     * 最后更新时间
+     */
+    @TableField(value = "last_modified_date", fill = FieldFill.INSERT_UPDATE)
+    private Date lastModifiedDate;
+
+    /**
+     * 应用id
+     */
+    @TableField(value = "work_id")
+    private String workId;
+
+    /**
+     * 模块id
+     */
+    @TableField(value = "project_id")
+    private String projectId;
+
+    /**
+     * 表名
+     */
+    @TableField(value = "table_name")
+    private String tableName;
+
+    /**
+     * 列名
+     */
+    @TableField(value = "column_name")
+    private String columnName;
+
+    /**
+     * 序列号类型
+     */
+    @TableField(value = "sequence_type")
+    private String sequenceType;
+
+    /**
+     * 序列号大小
+     */
+    @TableField(value = "sequence_size")
+    private Integer sequenceSize;
+
+    /**
+     * 序号
+     */
+    @TableField(value = "sequence_number")
+    private Long sequenceNumber;
+
+    /**
+     * 序列号步长
+     */
+    @TableField(value = "sequence_step")
+    private Integer sequenceStep;
+
+    /**
+     * 日期记录
+     */
+    @TableField(value = "date_record")
+    private String dateRecord;
+
+
+    public AppSequenceConfigPO() {
+        super(null);
+    }
+
+    public AppSequenceConfigPO(Long id) {
+        super(id);
+    }
+
+}

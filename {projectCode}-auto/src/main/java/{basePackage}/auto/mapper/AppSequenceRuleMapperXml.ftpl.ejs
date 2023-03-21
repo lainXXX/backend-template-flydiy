@@ -1,0 +1,299 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="<%= basePackage %>.auto.dao.AppSequenceRuleMapper">
+    <sql id="Base_Column_List">
+         id,
+         created_by,
+         created_date,
+         last_modified_by,
+         last_modified_date,
+         work_id,
+         project_id,
+         table_name,
+         column_name,
+        rule_content
+    </sql>
+
+
+    <select id="list" resultType="<%= basePackage %>.auto.pojo.po.AppSequenceRulePO">
+        select <include refid="Base_Column_List" />
+        from t_app_sequence_rule m
+        where 1=1
+        
+        <if test="query.id != null and query.id != ''">
+            <![CDATA[ and m.id = #{query.id} ]]>
+        </if>
+
+        <if test="query.createdBy != null and query.createdBy != ''">
+            <![CDATA[ and m.created_by = #{query.createdBy} ]]>
+        </if>
+
+        <if test="query.createdDate != null">
+            <![CDATA[ and m.created_date = #{query.createdDate} ]]>
+        </if>
+
+        <if test="query.lastModifiedBy != null and query.lastModifiedBy != ''">
+            <![CDATA[ and m.last_modified_by = #{query.lastModifiedBy} ]]>
+        </if>
+
+        <if test="query.lastModifiedDate != null">
+            <![CDATA[ and m.last_modified_date = #{query.lastModifiedDate} ]]>
+        </if>
+
+        <if test="query.workId != null and query.workId != ''">
+            <![CDATA[ and m.work_id = #{query.workId} ]]>
+        </if>
+
+        <if test="query.projectId != null and query.projectId != ''">
+            <![CDATA[ and m.project_id = #{query.projectId} ]]>
+        </if>
+
+        <if test="query.tableName != null and query.tableName != ''">
+            <![CDATA[ and m.table_name = #{query.tableName} ]]>
+        </if>
+
+        <if test="query.columnName != null and query.columnName != ''">
+            <![CDATA[ and m.column_name = #{query.columnName} ]]>
+        </if>
+
+        <if test="query.ruleContent != null and query.ruleContent != ''">
+            <![CDATA[ and m.rule_content = #{query.ruleContent} ]]>
+        </if>
+
+        order by
+            id desc
+
+    </select>
+    <select id="deleteByParam" resultType="<%= basePackage %>.auto.pojo.po.AppSequenceRulePO">
+        select <include refid="Base_Column_List" />
+        from t_app_sequence_rule m
+        where 1=1
+        
+        <if test="query.id != null and query.id != ''">
+            <![CDATA[ and m.id = #{query.id} ]]>
+        </if>
+
+        <if test="query.createdBy != null and query.createdBy != ''">
+            <![CDATA[ and m.created_by = #{query.createdBy} ]]>
+        </if>
+
+        <if test="query.createdDate != null">
+            <![CDATA[ and m.created_date = #{query.createdDate} ]]>
+        </if>
+
+        <if test="query.lastModifiedBy != null and query.lastModifiedBy != ''">
+            <![CDATA[ and m.last_modified_by = #{query.lastModifiedBy} ]]>
+        </if>
+
+        <if test="query.lastModifiedDate != null">
+            <![CDATA[ and m.last_modified_date = #{query.lastModifiedDate} ]]>
+        </if>
+
+        <if test="query.workId != null and query.workId != ''">
+            <![CDATA[ and m.work_id = #{query.workId} ]]>
+        </if>
+
+        <if test="query.projectId != null and query.projectId != ''">
+            <![CDATA[ and m.project_id = #{query.projectId} ]]>
+        </if>
+
+        <if test="query.tableName != null and query.tableName != ''">
+            <![CDATA[ and m.table_name = #{query.tableName} ]]>
+        </if>
+
+        <if test="query.columnName != null and query.columnName != ''">
+            <![CDATA[ and m.column_name = #{query.columnName} ]]>
+        </if>
+
+        <if test="query.ruleContent != null and query.ruleContent != ''">
+            <![CDATA[ and m.rule_content = #{query.ruleContent} ]]>
+        </if>
+
+        order by
+            id desc
+
+    </select>
+    <select id="pageList" resultType="<%= basePackage %>.auto.pojo.po.AppSequenceRulePO">
+        select <include refid="Base_Column_List" />
+        from t_app_sequence_rule m
+        where 1=1
+        
+        <if test="query.id != null and query.id != ''">
+            <![CDATA[ and m.id = #{query.id} ]]>
+        </if>
+
+        <if test="query.createdBy != null and query.createdBy != ''">
+            <![CDATA[ and m.created_by = #{query.createdBy} ]]>
+        </if>
+
+        <if test="query.createdDate != null">
+            <![CDATA[ and m.created_date = #{query.createdDate} ]]>
+        </if>
+
+        <if test="query.lastModifiedBy != null and query.lastModifiedBy != ''">
+            <![CDATA[ and m.last_modified_by = #{query.lastModifiedBy} ]]>
+        </if>
+
+        <if test="query.lastModifiedDate != null">
+            <![CDATA[ and m.last_modified_date = #{query.lastModifiedDate} ]]>
+        </if>
+
+        <if test="query.workId != null and query.workId != ''">
+            <![CDATA[ and m.work_id = #{query.workId} ]]>
+        </if>
+
+        <if test="query.projectId != null and query.projectId != ''">
+            <![CDATA[ and m.project_id = #{query.projectId} ]]>
+        </if>
+
+        <if test="query.tableName != null and query.tableName != ''">
+            <![CDATA[ and m.table_name = #{query.tableName} ]]>
+        </if>
+
+        <if test="query.columnName != null and query.columnName != ''">
+            <![CDATA[ and m.column_name = #{query.columnName} ]]>
+        </if>
+
+        <if test="query.ruleContent != null and query.ruleContent != ''">
+            <![CDATA[ and m.rule_content = #{query.ruleContent} ]]>
+        </if>
+
+        order by
+            id desc
+
+    </select>
+
+    <select id="listOne" resultType="<%= basePackage %>.auto.pojo.po.AppSequenceRulePO">
+        select <include refid="Base_Column_List" />
+        from t_app_sequence_rule m
+        where 1=1
+        
+        <if test="query.id != null and query.id != ''">
+            <![CDATA[ and m.id = #{query.id} ]]>
+        </if>
+
+        <if test="query.createdBy != null and query.createdBy != ''">
+            <![CDATA[ and m.created_by = #{query.createdBy} ]]>
+        </if>
+
+        <if test="query.createdDate != null">
+            <![CDATA[ and m.created_date = #{query.createdDate} ]]>
+        </if>
+
+        <if test="query.lastModifiedBy != null and query.lastModifiedBy != ''">
+            <![CDATA[ and m.last_modified_by = #{query.lastModifiedBy} ]]>
+        </if>
+
+        <if test="query.lastModifiedDate != null">
+            <![CDATA[ and m.last_modified_date = #{query.lastModifiedDate} ]]>
+        </if>
+
+        <if test="query.workId != null and query.workId != ''">
+            <![CDATA[ and m.work_id = #{query.workId} ]]>
+        </if>
+
+        <if test="query.projectId != null and query.projectId != ''">
+            <![CDATA[ and m.project_id = #{query.projectId} ]]>
+        </if>
+
+        <if test="query.tableName != null and query.tableName != ''">
+            <![CDATA[ and m.table_name = #{query.tableName} ]]>
+        </if>
+
+        <if test="query.columnName != null and query.columnName != ''">
+            <![CDATA[ and m.column_name = #{query.columnName} ]]>
+        </if>
+
+        <if test="query.ruleContent != null and query.ruleContent != ''">
+            <![CDATA[ and m.rule_content = #{query.ruleContent} ]]>
+        </if>
+
+        order by
+            id desc
+
+    </select>
+
+    <select id="listCount" resultType="java.lang.Long">
+        select count(1)
+        from t_app_sequence_rule m
+        where 1=1
+        
+        <if test="query.id != null and query.id != ''">
+            <![CDATA[ and m.id = #{query.id} ]]>
+        </if>
+
+        <if test="query.createdBy != null and query.createdBy != ''">
+            <![CDATA[ and m.created_by = #{query.createdBy} ]]>
+        </if>
+
+        <if test="query.createdDate != null">
+            <![CDATA[ and m.created_date = #{query.createdDate} ]]>
+        </if>
+
+        <if test="query.lastModifiedBy != null and query.lastModifiedBy != ''">
+            <![CDATA[ and m.last_modified_by = #{query.lastModifiedBy} ]]>
+        </if>
+
+        <if test="query.lastModifiedDate != null">
+            <![CDATA[ and m.last_modified_date = #{query.lastModifiedDate} ]]>
+        </if>
+
+        <if test="query.workId != null and query.workId != ''">
+            <![CDATA[ and m.work_id = #{query.workId} ]]>
+        </if>
+
+        <if test="query.projectId != null and query.projectId != ''">
+            <![CDATA[ and m.project_id = #{query.projectId} ]]>
+        </if>
+
+        <if test="query.tableName != null and query.tableName != ''">
+            <![CDATA[ and m.table_name = #{query.tableName} ]]>
+        </if>
+
+        <if test="query.columnName != null and query.columnName != ''">
+            <![CDATA[ and m.column_name = #{query.columnName} ]]>
+        </if>
+
+        <if test="query.ruleContent != null and query.ruleContent != ''">
+            <![CDATA[ and m.rule_content = #{query.ruleContent} ]]>
+        </if>
+    </select>
+
+    <update id="updateByPrimaryKeySelective">
+        update t_app_sequence_rule
+        <set >
+            <if test = "createdBy != null">
+                created_by = #{createdBy},
+            </if>
+            <if test = "createdDate != null">
+                created_date = #{createdDate},
+            </if>
+            <if test = "lastModifiedBy != null">
+                last_modified_by = #{lastModifiedBy},
+            </if>
+            <if test = "lastModifiedDate != null">
+                last_modified_date = #{lastModifiedDate},
+            </if>
+            <if test = "workId != null">
+                work_id = #{workId},
+            </if>
+            <if test = "projectId != null">
+                project_id = #{projectId},
+            </if>
+            <if test = "tableName != null">
+                table_name = #{tableName},
+            </if>
+            <if test = "columnName != null">
+                column_name = #{columnName},
+            </if>
+            <if test = "ruleContent != null">
+                rule_content = #{ruleContent},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+        
+    
+</mapper>

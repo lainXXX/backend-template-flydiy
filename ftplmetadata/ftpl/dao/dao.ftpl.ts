@@ -28,4 +28,40 @@ export async function main() {
             util: util,
             fn: _fn
         }));
+
+    await fs.writeFile(`${autoSourceBasePath}/dao/AppSequenceRuleMapper.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/dao/AppSequenceRuleMapper.ftpl.ejs`),
+        {
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            util: util,
+            fn: _fn
+        }));
+
+    await fs.writeFile(`${autoSourceBasePath}/dao/AppSequenceConfigMapper.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/dao/AppSequenceConfigMapper.ftpl.ejs`),
+        {
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            util: util,
+            fn: _fn
+        }));
+
+    await fs.writeFile(`/${autoXmlBasePath}/AppSequenceRuleMapper.xml`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/mapper/AppSequenceRuleMapperXml.ftpl.ejs`),
+        {
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            util: util,
+            fn: _fn
+        }));
+
+    await fs.writeFile(`/${autoXmlBasePath}/AppSequenceConfigMapper.xml`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/mapper/AppSequenceConfigMapperXml.ftpl.ejs`),
+        {
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            util: util,
+            fn: _fn
+        }));
 }
