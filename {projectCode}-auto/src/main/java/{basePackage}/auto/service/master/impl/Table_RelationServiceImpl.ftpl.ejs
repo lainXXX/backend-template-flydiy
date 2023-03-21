@@ -28,6 +28,8 @@ import cn.flydiy.cloud.common.utils.SecurityUtils;
 import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
 import cn.flydiy.cloud.base.exception.plugin.ValidatorException;
 import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
+import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
+import <%= basePackage %>.auto.util.<%= className %>SearchUtil;
 <%_ if (workFlow) { -%>
 import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;
 import cn.flydiy.cloud.plugin.flowcenter.feign.FlowCenterFeignClient;
@@ -779,11 +781,10 @@ tableRelation.children.forEach(children => {
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
         Page<<%= masterClassPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
-<%_ if (masterTableInfo.table.logicEnable) { -%>
-        IPage<<%= masterClassPOName %>> pageResult = mapper.logic<%= util.capFirst(className) %>PageList(query, page);
-<%_ } else { -%>
-        IPage<<%= masterClassPOName %>> pageResult = mapper.<%= util.uncapFirst(className) %>PageList(query, page);
-<%_ } -%>
+
+        MPJLambdaWrapper<<%- masterClassPOName %>> lambdaWrapper = <%= className %>SearchUtil.constructMasterWrapper(query);
+
+        Page<<%= masterClassPOName %>> pageResult = mapper.selectPage(page, lambdaWrapper);
 
         List<<%= masterClassPOName %>> records = pageResult.getRecords();
         if (records == null || records.isEmpty()) {
@@ -863,11 +864,9 @@ tableRelation.children.forEach(children => {
         // 预留钩子事件
         <%= classNameLower %>Plugin.beforeOnQuery(query, "listCount", context);
 
-<%_ if (masterTableInfo.table.logicEnable) { -%>
-        Long count = mapper.logic<%= util.capFirst(className) %>ListCount(query);
-<%_ } else { -%>
-        Long count = mapper.<%= util.uncapFirst(className) %>ListCount(query);
-<%_ } -%>
+        MPJLambdaWrapper<<%- masterClassPOName %>> lambdaWrapper = <%= className %>SearchUtil.constructMasterWrapper(query);
+
+        Long count = mapper.selectCount(lambdaWrapper);
 
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnQueryCount(count, "listCount", context);
@@ -880,11 +879,10 @@ tableRelation.children.forEach(children => {
     public Long deleteByParam(<%= className %>DeleteByParamQuery query) {
 
         // 查询数据
-<%_ if (masterTableInfo.table.logicEnable) { -%>
-        List<<%= masterClassPOName %>> records = mapper.logic<%= util.capFirst(className) %>DeleteByParam(query);
-<%_ } else { -%>
-        List<<%= masterClassPOName %>> records = mapper.<%= util.uncapFirst(className) %>DeleteByParam(query);
-<%_ } -%>
+        MPJLambdaWrapper<<%= masterClassPOName %>> lambdaWrapper = <%= className %>SearchUtil.constructMasterWrapper(query);
+
+        List<<%= masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
+
         if (records.size() == 0) {
             return 0L;
         }
@@ -907,11 +905,9 @@ tableRelation.children.forEach(children => {
         <%= classNameLower %>Plugin.beforeOnQuery(query, "listOne", context);
 
         // 查询数据
-<%_ if (masterTableInfo.table.logicEnable) { -%>
-        List<<%= masterClassPOName %>> records = mapper.logic<%= util.capFirst(className) %>ListOne(query);
-<%_ } else { -%>
-        List<<%= masterClassPOName %>> records = mapper.<%= util.uncapFirst(className) %>ListOne(query);
-<%_ } -%>
+        MPJLambdaWrapper<<%= masterClassPOName %>> lambdaWrapper = <%= className %>SearchUtil.constructMasterWrapper(query);
+
+        List<<%= masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
 
         if (records.size() == 0) {
             return new <%= className %>ListOneVO();
@@ -962,11 +958,11 @@ tableRelation.children.forEach(children => {
 
         // 执行查询逻辑
         List<<%= className + 'ListVO' %>> results = new ArrayList<>();
-        <%_ if (masterTableInfo.table.logicEnable) { -%>
-        List<<%= masterClassPOName %>> records = mapper.logic<%= util.capFirst(className) %>List(query);
-        <%_ } else { -%>
-        List<<%= masterClassPOName %>> records = mapper.<%= util.uncapFirst(className) %>List(query);
-        <%_ } -%>
+
+        MPJLambdaWrapper<<%= masterClassPOName %>> lambdaWrapper = <%= className %>SearchUtil.constructMasterWrapper(query);
+
+        List<<%= masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
+
         if (records == null || records.size() == 0) {
 
             // 执行预留后置事件（全部）
