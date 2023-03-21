@@ -38,46 +38,64 @@ public class <%- className %>SearchUtil {
                 <%_ if (field.searchType == null || field.searchType == '' || field.searchType == undefined) { continue } -%>
                 <%_ if (field.searchType == 'equals') { -%>
         queryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
                 <%_ } else if (field.searchType == 'notEquals') { -%>
         queryWrapper.ne(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
                 <%_ } else if (field.searchType == 'greaterThan') { -%>
         queryWrapper.gt("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
                 <%_ } else if (field.searchType == 'greaterOrEqualThan') { -%>
         queryWrapper.ge("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
                 <%_ } else if (field.searchType == 'lessThan') { -%>
         queryWrapper.lt("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
                 <%_ } else if (field.searchType == 'lessThanOrEqualThan') { -%>
         queryWrapper.le("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
                 <%_ } else if (field.searchType == 'range') { -%>
         queryWrapper.between("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
                 <%_ } else if (field.searchType == 'notBetween') { -%>
-        queryWrapper.Between("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        queryWrapper.notBetween("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
                 <%_ } else if (field.searchType == 'contains') { -%>
         queryWrapper.like(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
                 <%_ } else if (field.searchType == 'notLike') { -%>
         queryWrapper.notLike(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
                 <%_ } else if (field.searchType == 'endsWith') { -%>
         queryWrapper.likeLeft(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
                 <%_ } else if (field.searchType == 'startsWith') { -%>
         queryWrapper.likeRight(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
                 <%_ } else if (field.searchType == 'isNull') { -%>
         queryWrapper.isNull("<%- field.columnName -%>");
+
                 <%_ } else if (field.searchType == 'isNotNull') { -%>
         queryWrapper.isNotNull("<%- field.columnName -%>");
+
                 <%_ } else if (field.searchType == 'equalsOrIsNull') { -%>
         queryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>())
-                    .or()
-                    .isNull("<%- field.columnName -%>");
+                    .or().isNull("<%- field.columnName -%>");
+
                 <%_ } else if (field.searchType == 'in') { -%>
         queryWrapper.in("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
                 <%_ } else if (field.searchType == 'not in') { -%>
         queryWrapper.notIn("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
                 <%_ } -%>
                 <%_ if (field.orderType == null || field.orderType == '' || field.orderType == undefined) { continue } -%>
                 <%_ if (field.orderType == 'orderByAsc') { -%>
         queryWrapper.orderByAsc("<%- field.columnName -%>");
+
                 <%_ } else if (field.orderType == 'orderByDesc') { -%>
         queryWrapper.orderByDesc("<%- field.columnName -%>");
+
                 <%_ } -%>
             <%_ } -%>
         <%_ } -%>
