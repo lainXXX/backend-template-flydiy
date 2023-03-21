@@ -142,6 +142,7 @@ public class <%- util.capFirst(utilClassName) %> {
     private static void <%- slaveConstructName %>(<%- relationClassName %> slaveQuery, MPJLambdaWrapper<<%- masterClassName + 'PO' %>> lambdaWrapper) {
 
         lambdaWrapper.leftJoin(<%- util.capFirst(child.slaveClassName) %>PO.class, "<%- t %>", <%- util.capFirst(child.slaveClassName) %>PO::<%- 'get' + util.capFirst(child.slavePropertyName) %>, <%- util.capFirst(masterClassName) %>PO::<%- 'get' + util.capFirst(child.masterPropertyName) %>);
+
         <%_ let slaveFields = slaveTableInfo.fields -%>
         <%_ if (slaveFields != null && slaveFields.length > 0) { -%>
             <%_ for (const slaveField of slaveFields) { -%>
