@@ -35,6 +35,7 @@ export async function preHandle(): Promise<void> {
                 field.propertyType = column.codeFieldType;
                 field.searchType = column.searchType;
                 field.orderType = column.orderType;
+                field.dataDomainId = column.dataDomainId;
                 if (column.dataDomainId === 'REF') {
                     for (const modelColumn of modelColumns) {
                         if (modelColumn.id === column.refModelColumnId) {
@@ -43,6 +44,8 @@ export async function preHandle(): Promise<void> {
                         }
                     }
                 }
+                field.sequenceRule = column.sequenceRule;
+                field.sequenceRuleStatus = column.sequenceRuleStatus;
                 field.unique = false;
                 for (const index of modelIndexs) {
                     if (index.modelId === column.modelId
@@ -1200,6 +1203,8 @@ export class ModelColumn_7_0 {
     refModelColumnId: string;//引用模型字段ID
     isSysColumn: string;//是否系统字段
     sort: number;//排序值
+    sequenceRule: string;//序列号规则
+    sequenceRuleStatus: string;//序列号规则状态
     extendJson: string; // 拓展注解对象
     searchType: string; // 查询规则
     orderType: string; // 排序规则
@@ -1230,6 +1235,9 @@ export class Table_6_0 {
 }
 
 export class Field_6_0 {
+    dataDomainId: string;//数据域ID
+    sequenceRule: string;  //序列号规则
+    sequenceRuleStatus: string; //序列号规则状态
     orderNo: number;  //排序序号
     columnDisplayName: string; //属性名称
     notNull: boolean; //是否允许为空

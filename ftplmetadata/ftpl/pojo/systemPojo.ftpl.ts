@@ -46,5 +46,45 @@ export async function main() {
                 util: util
             }));
 
+
+    // sequence rule
+    await fs.writeFile(`${autoSourceBasePath}/pojo/po/AppSequenceRulePO.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/AppSequenceRulePO.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                util: util,
+                fn: _fn
+            }));
+
+    await fs.writeFile(`${autoSourceBasePath}/pojo/po/AppSequenceConfigPO.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/AppSequenceConfigPO.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                util: util,
+                fn: _fn
+            }));
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/AppSequenceRuleQuery.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/AppSequenceRuleQuery.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                util: util,
+                fn: _fn
+            }));
+
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/AppSequenceConfigQuery.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/AppSequenceConfigQuery.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                util: util,
+                fn: _fn
+            }));
 }
 
