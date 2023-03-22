@@ -111,10 +111,13 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
             if (inputParam.propertyName === 'slaveDeleteIds') { -%>
     private <%- util.capFirst(inputParam.propertyName) %> <%- inputParam.propertyName %>;
 
-        <%_ } else { -%>
+        <%_ } else {
+            if (base.apiType === 'WORK_FLOW_APPROVAL') {-%>
+    private Object <%- inputParam.propertyName %> = new Object();
+        <% } else { -%>
     private <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %> = new <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
-
-            <%_ }
+            <%_}
+             }
             }
         } else { -%>
         <%_ if (inputParam.array) {  -%>
@@ -174,15 +177,25 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     public void set<%- util.capFirst(inputParam.propertyName) %>(<%- util.capFirst(inputParam.propertyName) %> <%- inputParam.propertyName %>) {
         this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
     }
-        <%_ } else { -%>
+        <%_ } else {
+            if (base.apiType === 'WORK_FLOW_APPROVAL'){-%>
+    public Object get<%- util.capFirst(inputParam.propertyName) %>() {
+    return this.<%- inputParam.propertyName %>;
+            }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(Object <%- inputParam.propertyName %>) {
+    this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+            }
+        <%_ }else { -%>
     public <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> get<%- util.capFirst(inputParam.propertyName) %>() {
-        return this.<%- inputParam.propertyName %>;
-    }
+    return this.<%- inputParam.propertyName %>;
+            }
 
     public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %>) {
-        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
-    }
+    this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+            }
         <%_ }
+            }
             }
         } else { -%>
     <%_ if (inputParam.array) {  -%>

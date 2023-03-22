@@ -85,9 +85,7 @@ export async function preHandle(): Promise<void> {
             }
         }
     }
-    // MD.tableRelations = tableRelations;
     MD.setValue('tableRelations', tableRelations);
-    // console.log('-----tableRelations length: ' + tableRelations.length);
 }
 
 /**

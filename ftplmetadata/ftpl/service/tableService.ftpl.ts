@@ -27,8 +27,6 @@ export async function main(){
         return;
     }
 
-    let allPlugins: any[] = [];
-
     for (const table of tables) {
         // 获取主键类型
         let field = _fn.getPrimaryKey(table.table.className);
@@ -40,11 +38,18 @@ export async function main(){
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/Table_EntityService.ftpl.ejs`),
             { projectInfo: projectInfo, className: className,table: table, idType: idType, baseDependence: baseDependence, util: util }));
 
+        await fs.writeFile(`${autoSourceBasePath}/service/basics/${className}RuleService.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/Table_RuleService.ftpl.ejs`),
+            { projectInfo: projectInfo, className: className,table: table, idType: idType, baseDependence: baseDependence, util: util }));
+
         // serviceImpl
         await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceImpl.java`,await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_EntityServiceImpl.ftpl.ejs`),
             { projectInfo: projectInfo, className: className,table: table, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
+        await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}RuleServiceImpl.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_RuleServiceImpl.ftpl.ejs`),
+            { projectInfo: projectInfo, className: className,table: table, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
 
         // Mybatis_EntityPlugin
         await fs.writeFile(`${autoSourceBasePath}/plugin/basics/${className}Plugin.java`,await ejs.render(
@@ -55,6 +60,16 @@ export async function main(){
         await fs.writeFile(`${autoSourceBasePath}/convert/basics/${className}Convert.java`,await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/convert/basics/Table_EntityConvert.ftpl.ejs`),
             {fn: _fn, apiDefinitions: table.apiDefinitions, projectInfo: projectInfo, tables: tables, className:className, baseDependence: baseDependence, util: util }));
+
+        // util
+        await fs.writeFile(`${autoSourceBasePath}/util/${className}SearchUtil.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_SearchUtil.ftpl.ejs`),
+            {fn: _fn, projectInfo: projectInfo, className:className, baseDependence: baseDependence, util: util }));
+
+        // RuleQuery
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${className}RuleQuery.java`,await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_RuleQuery.ftpl.ejs`),
+            {fn: _fn, projectInfo: projectInfo, className:className, baseDependence: baseDependence, util: util }));
 
         //dao
         await fs.writeFile(`${autoSourceBasePath}/dao/${className}Mapper.java`, await ejs.render(

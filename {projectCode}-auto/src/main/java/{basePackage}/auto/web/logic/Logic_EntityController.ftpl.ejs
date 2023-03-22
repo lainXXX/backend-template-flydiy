@@ -26,11 +26,11 @@ import cn.flydiy.cloud.log.enums.Level;
 import <%= basePackage %>.auto.service.logic.<%= logicServiceType %>;
 <%_ if (hasForm) { -%>
 import <%= basePackage %>.auto.pojo.form.logic.*;
-<%_ } -%>
-<%_ if (hasQuery) { -%>
+<%_ }
+    if (hasQuery) { -%>
 import <%= basePackage %>.auto.pojo.query.logic.*;
-<%_ } -%>
-<%_ if (hasVo) { -%>
+<%_ }
+    if (hasVo) { -%>
 import <%= basePackage %>.auto.pojo.vo.logic.*;
 <%_ } -%>
 
@@ -117,8 +117,8 @@ api.apiDefinitions.forEach(apiDefinition => {
     @DeleteMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
 <%_ } else if (httpType === 'PUT') { -%>
     @PutMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
-<%_ } -%>
-<%_
+<%_ }
+
     // 生成方法签名
     const methodName = util.uncapFirst(base.methodName);
     const methodNameUpper = util.capFirst(base.methodName);
@@ -248,8 +248,8 @@ api.apiDefinitions.forEach(apiDefinition => {
         // 验证入参
         ParameterSupport.validateParameter(<%-  inObject %>);
 
-        <%_ let str = inObjType.substring(inObjType.length-5) -%>
-        <%_ if (str != 'Query' && apiType != 'START_WORK_FLOW' && listFlag) { -%>
+        <%_ let str = inObjType.substring(inObjType.length-5)
+            if (str != 'Query' && apiType != 'START_WORK_FLOW' && listFlag) { -%>
         // 验证表单是否完整
         ParameterSupport.validateForm(<%-  inObject %>);
 
