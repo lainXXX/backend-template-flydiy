@@ -173,7 +173,7 @@ public class <%= className %>Convert {
             <%= className %>RuleQuery ruleQuery<%= num %> = new <%= className %>RuleQuery();
             ruleQuery<%= num %>.setColumnName("<%= item.columnName %>");
             ruleQuery<%= num %>.setSearchType(map.get("<%= item.propertyName %>"));
-            <%_if ( item.propertyType === "String" ) {-%>
+            if(query.get<%= util.capFirst(item.propertyName) %>() != null){<%_if ( item.propertyType === "String" ) {-%>
             ruleQuery<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
             <%_} else if ( item.propertyType === "Boolean" ){-%>
             if (query.get<%= util.capFirst(item.propertyName) %>() != null && query.get<%= util.capFirst(item.propertyName) %>()){
@@ -185,7 +185,7 @@ public class <%= className %>Convert {
             ruleQuery<%= num %>.setSearchValue(sdf.format(query.get<%= util.capFirst(item.propertyName) %>()));
             <%_} else {-%>
             ruleQuery<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>().toString());
-            <%_}-%>
+            <%_}-%>}
             ruleQueryList.add(ruleQuery<%= num %>);
 
         <%_ num = num + 1;
