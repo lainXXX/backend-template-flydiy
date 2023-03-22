@@ -68,9 +68,10 @@ public class <%= className %>Convert {
                 <%_ }
 
                 if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
-        //序列号规则解析赋值
-        target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse("<%=projectInfo.workId %>","<%=projectInfo.moduleName %>","<%= entityMetadata.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>"));
-                <%_}else{-%>
+        //序列号规则解析赋值,只在数据新增时生成序列号
+        if(StringUtils.isNotBlank(source.getId())){
+            target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse("<%=projectInfo.workId %>","<%=projectInfo.moduleName %>","<%= entityMetadata.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>"));
+        }               <%_}else{-%>
         target.set<%= util.capFirst(field.propertyName) %>(source.get<%= util.capFirst(field.propertyName) %>());
                 <%_}
                  })
@@ -122,8 +123,10 @@ public class <%= className %>Convert {
              if (entityMetadata.table.className === util.capFirst(className)){
                  entityMetadata.fields.forEach(field => {
                  if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
-        //序列号规则解析赋值
-        target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse("<%=projectInfo.workId %>","<%=projectInfo.moduleName %>","<%= entityMetadata.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>"));
+        //序列号规则解析赋值,只在数据新增时生成序列号
+        if(StringUtils.isNotBlank(source.getId())){
+            target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse("<%=projectInfo.workId %>","<%=projectInfo.moduleName %>","<%= entityMetadata.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>"));
+        }
                  <%_}else{-%>
         target.set<%= util.capFirst(field.propertyName) %>(source.get<%= util.capFirst(field.propertyName) %>());
                  <%_}
