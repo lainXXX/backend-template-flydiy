@@ -1,0 +1,113 @@
+package <%- MD.projectInfo.basePackage %>.auto.util;
+
+import cn.flydiy.cloud.base.exception.plugin.ValidatorException;
+import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
+import cn.flydiy.cloud.data.mybatis.mapper.BaseMapper;
+import cn.hutool.core.collection.CollUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * DB数据校验工具
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
+public class DataCheckUtil {
+
+    /**
+     * 检查组合索引数据是否已存在， 存在则报错
+     *
+     * @param refMapper 实体对应的mapper
+     * @param logicEnabled 是否开启逻辑删除
+     * @param eq 查询条件，等于
+     * @param <T> PO类
+     */
+    public static <T> void checkUniIndex(BaseMapper<T> refMapper, Boolean logicEnabled, List<Pair> eq) {
+
+        checkUniIndex(refMapper, logicEnabled, eq, null);
+    }
+
+    /**
+     * 针对数据库表的组合唯一索引，检查数据是否已存在， 存在则报错
+     *
+     * @param refMapper 实体对应的mapper
+     * @param logicEnabled 是否开启逻辑删除
+     * @param eq 查询条件，等于
+     * @param ne 查询条件，不等于
+     * @param <T> PO类
+     */
+    public static <T> void checkUniIndex(BaseMapper<T> refMapper, Boolean logicEnabled, List<Pair> eq, List<Pair> ne) {
+
+        LambdaQueryWrapper wrapper = Wrappers.<T>lambdaQuery();
+        for (Pair pair : eq) {
+            wrapper.eq(pair.getColumn(), pair.getValue());
+        }
+
+        if (CollUtil.isNotEmpty(ne)) {
+            for (Pair pair : ne) {
+                wrapper.ne(pair.getColumn(), pair.getValue());
+            }
+        }
+
+        long count = 0;
+        if (logicEnabled) {
+            count = refMapper.logicSelectCount(wrapper);
+        } else {
+            count = refMapper.selectCount(wrapper);
+        }
+        if (count > 0) {
+            List<Object> indexColumns = eq.stream().map(Pair::getValue).collect(Collectors.toList());
+            throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[] {CollUtil.join(indexColumns, ",")});
+        }
+    }
+
+    public static class Pair<T> {
+
+        // PO 字段
+        private SFunction<T, ?> column;
+
+        // 值
+        private Object value;
+
+        public static <T> Pair of(SFunction<T, ?> column, Object value) {
+            Pair pair = new Pair();
+            pair.column = column;
+            pair.value = value;
+            return pair;
+        }
+
+        public SFunction<T, ?> getColumn() {
+            return column;
+        }
+
+        public void setColumn(SFunction<T, ?> column) {
+            this.column = column;
+        }
+
+        public Object getValue() {
+            return value;
+        }
+
+        public void setValue(Object value) {
+            this.value = value;
+        }
+    }
+
+    public static List<Pair> of(Pair... pairs) {
+        List<Pair> pairList = new ArrayList<>();
+
+        for(int i = 0; i < pairs.length; ++i) {
+            Pair pair = pairs[i];
+            pairList.add(pair);
+        }
+
+        return pairList;
+    }
+}
