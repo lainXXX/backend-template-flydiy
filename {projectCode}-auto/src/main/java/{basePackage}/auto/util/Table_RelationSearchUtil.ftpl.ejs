@@ -47,6 +47,8 @@ public class <%- util.capFirst(utilClassName) %> {
 
         MPJLambdaWrapper<<%- masterClassName + 'PO' %>> lambdaWrapper = new MPJLambdaWrapper<>();
 
+        lambdaWrapper.selectAll(<%- masterClassName + 'PO.class' %>, "t");
+
         <%_ let masterFields = masterTableInfo.fields -%>
         <%_ if (masterFields != null && masterFields.length > 0) { -%>
         <%_ for (const masterField of masterFields) { -%>
@@ -215,14 +217,14 @@ public class <%- util.capFirst(utilClassName) %> {
     public static MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> parseWhereSql(<%- util.capFirst(masterClassName) + 'MasterRuleQuery' %> masterRuleQuery) {
         
         MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = new MPJLambdaWrapper<>();
+
+        lambdaWrapper.selectAll(<%- util.capFirst(masterClassName) %>PO.class, "t");
         
         if (CollUtil.isNotEmpty(masterRuleQuery.<%- 'get' + util.capFirst(masterClassName) + 'RuleQueryList' %>())) {
 
             for (<%- util.capFirst(masterClassName) + 'RuleQuery' %> ruleQuery : masterRuleQuery.<%- 'get' + util.capFirst(masterClassName) + 'RuleQueryList' %>()) {
 
                 String masterColumnName = String.format("t.%s", ruleQuery.getColumnName());
-
-                lambdaWrapper.select(masterColumnName);
 
                 switch (Objects.requireNonNull(SearchType.getByCode(ruleQuery.getSearchType()))) {
 
