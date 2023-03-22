@@ -187,8 +187,10 @@ public class <%- util.capFirst(utilClassName) %> {
 
                 <%_ } else if (slaveField.searchType == 'isNull') { -%>
         lambdaWrapper.isNull("<%- t + '.' + slaveField.columnName -%>");
+
                 <%_ } else if (slaveField.searchType == 'isNotNull') { -%>
         lambdaWrapper.isNotNull("<%- t + '.' + slaveField.columnName -%>");
+
                 <%_ } else if (slaveField.searchType == 'equalsOrIsNull') { -%>
         lambdaWrapper.eq(ObjectUtil.isNotEmpty(slaveQuery.get<%- util.capFirst(slaveField.propertyName) %>()), "<%- t + '.' + slaveField.columnName -%>", slaveQuery.get<%- util.capFirst(slaveField.propertyName) %>())
                      .or(ObjectUtil.isNotEmpty(slaveQuery.get<%- util.capFirst(slaveField.propertyName) %>())
