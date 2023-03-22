@@ -1,4 +1,5 @@
 import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
+import {LogicInfo_7_0} from "./04-init-logic.ftpl";
 
 export async function preHandle(): Promise<void> {
 
@@ -12,6 +13,7 @@ export async function preHandle(): Promise<void> {
     for (const model of models) {
         const tableInfo = new TableInfo_6_0();
         const table = new Table_6_0();
+        const indexJson: IndexJson_6_0[] = [];
         table.className = util.capFirst(model.code);
         table.tableDisplayName = model.displayName;
         table.logicEnable = (model.enableLogicDelete === '1');
@@ -20,6 +22,35 @@ export async function preHandle(): Promise<void> {
         table.workKey = model.workflowCode;
         table.workName = model.workflowName;
         table.workTenantId = '';
+
+        // 组合唯一索引，一个实体可能有多个
+        const uniIndexMap: Map<string, string[]> = new Map();
+        for (const index of modelIndexs) {
+            if (index.modelId === model.id && index.indexType === 'unique') {
+                let columns = uniIndexMap.get(index.indexName);
+                if(columns == null) {
+                    columns = [];
+                }
+                for (const cl of modelColumns) {
+                    if (cl.modelId === model.id && cl.name === index.columnName) {
+                        columns.push(cl.fieldName);
+                    }
+                }
+                uniIndexMap.set(index.indexName, columns);
+            }
+        }
+
+        if (uniIndexMap.size > 0) {
+            uniIndexMap.forEach((value: string[], key: string) => {
+                const index = new IndexJson_6_0();
+                index.indexName = key;
+                index.columns = value;
+                indexJson.push(index);
+            });
+
+            table.indexJson = indexJson;
+        }
+
         tableInfo.table = table;
 
         const fields: Field_6_0[] = [];
@@ -1229,9 +1260,15 @@ export class Table_6_0 {
     tableDisplayName: string;
     logicEnable: boolean;
     tableName: string;
+    indexJson: IndexJson_6_0[];
     workTenantId: string;//工作流租户ID
     workName: string;//工作流名称
     workKey: string;//工作流key
+}
+
+export class IndexJson_6_0 {
+    indexName: string; // 组合索引名
+    columns: string[]; // 组合索引字段
 }
 
 export class Field_6_0 {

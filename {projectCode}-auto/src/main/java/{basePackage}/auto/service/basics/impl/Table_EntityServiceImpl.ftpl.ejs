@@ -18,6 +18,9 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.util.ObjectUtil;
+import <%= basePackage %>.auto.util.DataCheckUtil;
+import <%= basePackage %>.auto.util.DataCheckUtil.Pair;
 import <%= basePackage %>.auto.dao.<%= className %>Mapper;
 import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
 import <%= basePackage %>.auto.convert.basics.<%= className %>Convert;
@@ -145,34 +148,25 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%# 验证字段组合唯一性是否重复 -%>
     <%_ table = fn.getTable(className);
     if (table.table.indexJson) { -%>
+
         // 验证字段组合唯一性是否重复
     <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
-        if (table.table.logicEnable) { -%>
-        LambdaQueryWrapper<<%= classPOName %>> wrapperBy<%= util.capFirst(complexIndex.indexName) %> = Wrappers.lambdaQuery();
-        <%_ complexIndex.columns.forEach((col, idx) => {
+        let pairStr = "";
+        complexIndex.columns.forEach((col, idx) => {
             field = fn.getField(table.table.className, col);
             const uniqueName = util.capFirst(field.propertyName);
-            const uniqueValue = 'record.get' + uniqueName + '()' -%>
-        wrapperBy<%= util.capFirst(complexIndex.indexName) %>.eq(<%= classPOName %>::get<%= uniqueName %>,<%= uniqueValue %>);
-        <%_ });  -%>
-        List<<%= classPOName %>> exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> = mapper.logicSelectList(wrapperBy<%= util.capFirst(complexIndex.indexName) %>);
-        if (CollectionUtils.isNotEmpty(exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %>)) {
-            throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
-            new Object[]{<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ field = fn.getField(table.table.className, col) -%><%_ const uniqueName = util.capFirst(field.propertyName) -%><%_ const uniqueValue = 'record.get' + uniqueName + '()' -%><%_ if (idx > 0) { -%> + ", " +  <%_ } -%>"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %><%_ })  -%>});
-        }
-    <%_ } else { -%>
-        if (<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%> && <%_ } -%><%_ field = fn.getField(table.table.className, col) -%> record.get<%= util.capFirst(field.propertyName) %>() != null<%_ })  -%>) {
-            <%= classPOName %> exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> = mapper.getComplexUnique<%= className %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(table.table.className, col) -%>record.get<%= util.capFirst(field.propertyName) %>()<%_ })  -%>);
-            if (exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> != null) {
-                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
-                new Object[]{<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ field = fn.getField(table.table.className, col) -%><%_ const uniqueName = util.capFirst(field.propertyName) -%><%_ const uniqueValue = 'record.get' + uniqueName + '()' -%><%_ if (idx > 0) { -%> + ", " +  <%_ } -%>"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %><%_ })  -%>});
+            const uniqueValue = 'record.get' + uniqueName + '()'
+            if(pairStr) {
+                pairStr = pairStr + ',';
             }
-        }
-    <%_ }
-        });
-    }  -%>
+            pairStr = pairStr + 'Pair.of(' + classPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+         });  -%>
+        DataCheckUtil.checkUniIndex(mapper, <%= table.table.logicEnable -%>, DataCheckUtil.of(<%=pairStr %>));
+    <%_ });
+    } -%>
     <%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
     <%_ if(existSavedField) { -%>
+
         // 写入数据库
         mapper.insert(record);
 
@@ -221,33 +215,22 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%# 验证字段组合唯一性是否重复 -%>
     <%_ table = fn.getTable(className);
     if (table.table.indexJson) { -%>
+
         // 验证字段组合唯一性是否重复
     <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
-        if (table.table.logicEnable) { -%>
-        LambdaQueryWrapper<<%= classPOName %>> wrapperBy<%= util.capFirst(complexIndex.indexName) %> = Wrappers.lambdaQuery();
-        <%_ complexIndex.columns.forEach((col, idx) => {
+        let pairStr = "";
+        complexIndex.columns.forEach((col, idx) => {
             field = fn.getField(table.table.className, col);
             const uniqueName = util.capFirst(field.propertyName);
-            const uniqueValue = 'record.get' + uniqueName + '()' -%>
-        wrapperBy<%= util.capFirst(complexIndex.indexName) %>.eq(<%= classPOName %>::get<%= uniqueName %>,<%= uniqueValue %>);
-        <%_ });  -%>
-        wrapperBy<%= util.capFirst(complexIndex.indexName) %>.ne(<%= classPOName %>::getId,record.getId());
-        List<<%= classPOName %>> exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> = mapper.logicSelectList(wrapperBy<%= util.capFirst(complexIndex.indexName) %>);
-        if (CollectionUtils.isNotEmpty(exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %>)) {
-            throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
-            new Object[]{<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ field = fn.getField(table.table.className, col) -%><%_ const uniqueName = util.capFirst(field.propertyName) -%><%_ const uniqueValue = 'record.get' + uniqueName + '()' -%><%_ if (idx > 0) { -%> + ", " +  <%_ } -%>"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %><%_ })  -%>});
-        }
-    <%_ } else { -%>
-        if (<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%> && <%_ } -%><%_ field = fn.getField(table.table.className, col) -%> record.get<%= util.capFirst(field.propertyName) %>() != null<%_ })  -%>) {
-            <%= classPOName %> exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> = mapper.getComplexUnique<%= className %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(table.table.className, col) -%>record.get<%= util.capFirst(field.propertyName) %>()<%_ })  -%>);
-            if (exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> != null && !form.getId().equals(exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %>.getId())) {
-                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
-                new Object[]{<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ field = fn.getField(table.table.className, col) -%><%_ const uniqueName = util.capFirst(field.propertyName) -%><%_ const uniqueValue = 'record.get' + uniqueName + '()' -%><%_ if (idx > 0) { -%> + ", " +  <%_ } -%>"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %><%_ })  -%>});
+            const uniqueValue = 'record.get' + uniqueName + '()'
+            if(pairStr) {
+                pairStr = pairStr + ',';
             }
-        }
-    <%_ }
-        });
-    }  %>
+            pairStr = pairStr + 'Pair.of(' + classPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+         });  -%>
+        DataCheckUtil.checkUniIndex(mapper, <%= table.table.logicEnable -%>, DataCheckUtil.of(<%=pairStr %>), DataCheckUtil.of(Pair.of(<%= classPOName %>::getId,record.getId())));
+    <%_ });
+    } -%>
         int updateFlag = 0;
     <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
         // 更新数据库
@@ -298,32 +281,22 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
          if (table.table.indexJson) { -%>
         // 验证字段组合唯一性是否重复
         <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
-         if (table.table.logicEnable) { -%>
-        LambdaQueryWrapper<<%= classPOName %>> wrapperBy<%= util.capFirst(complexIndex.indexName) %> = Wrappers.lambdaQuery();
-        <%_ complexIndex.columns.forEach((col, idx) => {
-         field = fn.getField(table.table.className, col)
-         const uniqueName = util.capFirst(field.propertyName)
-         const uniqueValue = 'record.get' + uniqueName + '()' -%>
-        wrapperBy<%= util.capFirst(complexIndex.indexName) %>.eq(<%= classPOName %>::get<%= uniqueName %>,<%= uniqueValue %>);
-        <%_ })  -%>
-        if (StrUtil.isNotBlank(form.getId())) {
-            wrapperBy<%= util.capFirst(complexIndex.indexName) %>.ne(<%= classPOName %>::getId,record.getId());
-        }
-        List<<%= classPOName %>> exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> = mapper.logicSelectList(wrapperBy<%= util.capFirst(complexIndex.indexName) %>);
-        if (CollectionUtils.isNotEmpty(exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %>)) {
-            throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
-            new Object[]{<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ field = fn.getField(table.table.className, col) -%><%_ const uniqueName = util.capFirst(field.propertyName) -%><%_ const uniqueValue = 'record.get' + uniqueName + '()' -%><%_ if (idx > 0) { -%> + ", " +  <%_ } -%>"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %><%_ })  -%>});
-        }
-        <%_ } else { -%>
-        if (<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%> && <%_ } -%><%_ field = fn.getField(table.table.className, col) -%> record.get<%= util.capFirst(field.propertyName) %>() != null<%_ })  -%>) {
-            <%= classPOName %> exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> = mapper.getComplexUnique<%= className %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(table.table.className, col) -%>record.get<%= util.capFirst(field.propertyName) %>()<%_ })  -%>);
-            if (exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %> != null && !form.getId().equals(exists<%= className %>By<%= util.capFirst(complexIndex.indexName) %>.getId())) {
-                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "",
-                new Object[]{<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ field = fn.getField(table.table.className, col) -%><%_ const uniqueName = util.capFirst(field.propertyName) -%><%_ const uniqueValue = 'record.get' + uniqueName + '()' -%><%_ if (idx > 0) { -%> + ", " +  <%_ } -%>"<%= className %>.<%= uniqueName %>:" + <%= uniqueValue %><%_ })  -%>});
+        let pairStr = "";
+        complexIndex.columns.forEach((col, idx) => {
+            field = fn.getField(table.table.className, col)
+            const uniqueName = util.capFirst(field.propertyName)
+            const uniqueValue = 'record.get' + uniqueName + '()'
+            if(pairStr) {
+                pairStr = pairStr + ',';
             }
+            pairStr = pairStr + 'Pair.of(' + classPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+        })  -%>
+        if (ObjectUtil.isEmpty(form.getId())) {
+            DataCheckUtil.checkUniIndex(mapper, <%= table.table.logicEnable -%>, DataCheckUtil.of(<%=pairStr %>), DataCheckUtil.of(Pair.of(<%= classPOName %>::getId,record.getId())));
+        } else {
+            DataCheckUtil.checkUniIndex(mapper, <%= table.table.logicEnable -%>, DataCheckUtil.of(<%=pairStr %>));
         }
-        <%_ }
-         })
+        <%_ })
          }  -%>
         <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
             <%_ if(idType == 'String'){ -%>
