@@ -221,6 +221,8 @@ public class <%- util.capFirst(utilClassName) %> {
 
                 String masterColumnName = String.format("t.%s", ruleQuery.getColumnName());
 
+                lambdaWrapper.select(masterColumnName);
+
                 switch (Objects.requireNonNull(SearchType.getByCode(ruleQuery.getSearchType()))) {
 
                     case EQ:
@@ -308,7 +310,11 @@ public class <%- util.capFirst(utilClassName) %> {
                         break;
 
                     case IS_NULL_OR_EQ:
-                        lambdaWrapper.eq(StrUtil.isNotBlank(ruleQuery.getSearchValue()), masterColumnName, ruleQuery.getSearchValue()).or().isNull(masterColumnName);
+                        if(ruleQuery.getSearchValue() == null){
+                            lambdaWrapper.isNull(masterColumnName);
+                        }else{
+                            lambdaWrapper.eq(StrUtil.isNotBlank(ruleQuery.getSearchValue()), masterColumnName, ruleQuery.getSearchValue()).or().isNull(masterColumnName);
+                        }
                         break;
 
                     case ORDER_BY_ASC:
@@ -440,9 +446,13 @@ public class <%- util.capFirst(utilClassName) %> {
                     break;
 
                 case IS_NULL_OR_EQ:
-                    lambdaWrapper.eq(StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue()), slaveColumnName, <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue())
-                                 .or()
-                                 .isNull(slaveColumnName);
+                    if(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue() == null){
+                        lambdaWrapper.isNull(slaveColumnName);
+                    }else{
+                        lambdaWrapper.eq(StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue()), slaveColumnName, <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue())
+                        .or()
+                        .isNull(slaveColumnName);
+                    }
                     break;
 
                 default:
