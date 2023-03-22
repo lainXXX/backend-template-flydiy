@@ -8,6 +8,7 @@ package <%= basePackage %>.auto.convert.basics;
 import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
 import <%= basePackage %>.auto.pojo.form.basics.<%= className %>Form;
 import <%= basePackage %>.auto.pojo.vo.basics.<%= className %>VO;
+import <%= basePackage %>.auto.util.SequenceRuleUtil;
 import <%= basePackage %>.auto.pojo.query.basics.*;
 <%_ apiDefinitions.forEach(element => {
      if (element.base.status == 'UNFINISH') { return true }
@@ -65,6 +66,13 @@ public class <%= className %>Convert {
                 <%_ } else { -%>
         target.set<%= util.capFirst(field.propertyName) %>(source.get<%= util.capFirst(field.propertyName) %>());
                 <%_ }
+
+                if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+        //序列号规则解析赋值
+        target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse("<%=projectInfo.workId %>","<%=projectInfo.moduleName %>","<%= entityMetadata.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>"));
+                <%_}else{-%>
+        target.set<%= util.capFirst(field.propertyName) %>(source.get<%= util.capFirst(field.propertyName) %>());
+                <%_}
                  })
              }
          }) -%>
@@ -111,10 +119,15 @@ public class <%= className %>Convert {
             return target;
         }
         <%_ tables.forEach(entityMetadata => {
-             if (entityMetadata.table.className == util.capFirst(className)){
-                 entityMetadata.fields.forEach(field => { -%>
+             if (entityMetadata.table.className === util.capFirst(className)){
+                 entityMetadata.fields.forEach(field => {
+                 if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+        //序列号规则解析赋值
+        target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse("<%=projectInfo.workId %>","<%=projectInfo.moduleName %>","<%= entityMetadata.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>"));
+                 <%_}else{-%>
         target.set<%= util.capFirst(field.propertyName) %>(source.get<%= util.capFirst(field.propertyName) %>());
-                <%_ })
+                 <%_}
+                })
              }
           }) -%>
 

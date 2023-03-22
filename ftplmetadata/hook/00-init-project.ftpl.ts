@@ -28,6 +28,7 @@ export async function preHandle(): Promise<void> {
     projectInfo.databaseType = basicConfigMap.get("databaseType") ? basicConfigMap.get("databaseType").toUpperCase() : 'MYSQL';
     projectInfo.groupName = basicConfigMap.get("groupId") ? basicConfigMap.get("groupId").toLowerCase() : 'com.flydiy';
     projectInfo.dbAccount = project.code;
+    projectInfo.workId = project.workId;
 
     const baseDependence = new BaseDependence_6_0();
     baseDependence.shaId = project.sha;
@@ -123,6 +124,7 @@ export class Project_7_0 {
     sha: string;
     description: string;
     templateName: string;
+    workId: string;
 }
 
 //平台配置
@@ -161,6 +163,7 @@ export class Exclusion_7_0 {
 }
 
 export class ProjectInfo_6_0 {
+    workId: string; //应用id
     creator: string; //创建者
     moduleType: string; //前后端标识，front前端，server后端
     javaVersion: string;// 工程依赖中的java版本
