@@ -81,7 +81,8 @@ public class <%- className %>SearchUtil {
 
                 <%_ } else if (field.searchType == 'equalsOrIsNull') { -%>
         queryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>())
-                    .or().isNull("<%- field.columnName -%>");
+                    .or(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>())
+                    .isNull("<%- field.columnName -%>");
 
                 <%_ } else if (field.searchType == 'in') { -%>
         queryWrapper.in("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());

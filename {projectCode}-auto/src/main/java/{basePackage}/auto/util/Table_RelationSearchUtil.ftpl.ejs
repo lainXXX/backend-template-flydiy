@@ -95,7 +95,8 @@ public class <%- util.capFirst(utilClassName) %> {
 
                 <%_ } else if (masterField.searchType == 'equalsOrIsNull') { -%>
         lambdaWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>()), "<%- 't.' + masterField.columnName -%>", query.get<%- util.capFirst(masterField.propertyName) %>())
-        .or().isNull("<%- 't.' + masterField.columnName -%>");
+                     .or(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>())
+                     .isNull("<%- 't.' + masterField.columnName -%>");
 
                 <%_ } else if (masterField.searchType == 'in') { -%>
         lambdaWrapper.in(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>()), "<%- 't.' + masterField.columnName -%>", query.get<%- util.capFirst(masterField.propertyName) %>());
@@ -188,7 +189,8 @@ public class <%- util.capFirst(utilClassName) %> {
         lambdaWrapper.isNotNull("<%- t + '.' + slaveField.columnName -%>");
                 <%_ } else if (slaveField.searchType == 'equalsOrIsNull') { -%>
         lambdaWrapper.eq(ObjectUtil.isNotEmpty(slaveQuery.get<%- util.capFirst(slaveField.propertyName) %>()), "<%- t + '.' + slaveField.columnName -%>", slaveQuery.get<%- util.capFirst(slaveField.propertyName) %>())
-            .or().isNull("<%- t + '.' + slaveField.columnName -%>");
+                     .or(ObjectUtil.isNotEmpty(slaveQuery.get<%- util.capFirst(slaveField.propertyName) %>())
+                     .isNull("<%- t + '.' + slaveField.columnName -%>");
 
                 <%_ } else if (slaveField.searchType == 'in') { -%>
         lambdaWrapper.in(ObjectUtil.isNotEmpty(slaveQuery.get<%- util.capFirst(slaveField.propertyName) %>()), "<%- t + '.' + slaveField.columnName -%>", slaveQuery.get<%- util.capFirst(slaveField.propertyName) %>());
