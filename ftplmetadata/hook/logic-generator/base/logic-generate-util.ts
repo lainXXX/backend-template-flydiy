@@ -1,0 +1,843 @@
+import { DataModelVO, LogicInputParamVO, LogicOutputParamVO, LogicParamBase, LogicSqlParamVO, LogicVariableVO, LogicVO } from '../logic-vo';
+import { LogicGenerateData } from '../logic-node';
+import { AssignRow, AssignRowDetail, LogicGetByIdVO } from '../interface';
+import { StringBuilder } from './string-builder';
+import { LogicManagerUtil } from '../logic-manager';
+
+export class LogicGenerateUtil {
+  /**
+   *  列表对象默认的后缀：xxx + ‘es’
+   */
+  public static PARAM_LIST_SUFFIX = 'es';
+  /**
+   * 默认的缩进字符串倍数
+   */
+  public static DEFAULT_TIMES_SPACE = 2;
+
+  /**
+   * 分页查询接口的模型类型：SEARCH
+   */
+  public static DEFAULT_PAGE_TYPE = ['SEARCH', 'ADVANCE_SEARCH'];
+
+  /**
+   *  高级查询
+   */
+  public static DEFAULT_ADVANCE = ['ADVANCE_SEARCH', 'ADVANCE_FINDONE_BY_PARAM', 'ADVANCE_FINDALL', 'ADVANCE_COUNT_SEARCH'];
+  /**
+   *  使用查询规则的Api类型
+   */
+  public static DEFAULT_SEARCH_RULE = ['SEARCH', 'FINDALL', 'FINDONE_BY_PARAM', 'COUNT_SEARCH'];
+  /**
+   *  使用查询规则的Api类型
+   */
+  public static DEFAULT_RETURN_TYPE = ['FINDALL', 'ADVANCE_FINDALL', 'BATCH_FINDONE', 'BATCH_CREATE', 'EXPORT'];
+
+  public static ADVANCE = 'Advance';
+
+  public static DEFAULT_EXPORT_TYPE = 'EXPORT';
+  public static DEFAULT_IMPORT_TYPE = 'IMPORT';
+  /**
+   * 分页查询接口的默认方法后缀名称：pagelistMetood
+   */
+  public static DEFAULT_PAGE_METHOD = 'pagelistMetood';
+  /**
+   * DTO对象的后缀：Master
+   */
+  public static DEFAULT_DTO_SUFFIX = 'Master';
+
+  /**
+   * 需要排除的字段类型：引用关系-REF、选项列表(多选)、选项列表(单选)
+   */
+  public static DATA_DOMAIN_EXCEPTS = ['SELECT MULTIPLE', 'SELECT_SINGLE'];
+
+  /**
+   * 针对列表对象进行赋值时，当前循环对象变量名的前缀：current_，避免与出入参、其他变量重复
+   */
+  public static DEFAULT_EACH_PARAM_PREFIX = 'current_';
+
+  /**
+   根据参数类型及变量引用对象Id，获取参数的定义
+   @param paramType 参数类型：INPUT、OUTPUT、VARIABLE、SQL、MODEL
+   @param paramId 参数Id
+   @param logicData 逻辑定义数据，包括：出入参、变量、Sql模型等数据
+   @return LogicParamBase 参数的定义
+   */
+  public static getParamById<T extends LogicParamBase<T>>(paramType: string, paramId: string, logicData: LogicGenerateData): T | undefined {
+    const varMap = new Map();
+    switch (paramType) {
+    case 'INPUT':
+      this.getAllTreeNode(logicData.inputParams, varMap);
+      break;
+    case 'OUTPUT':
+      this.getAllTreeNode(logicData.outputParams, varMap);
+      break;
+    case 'VARIABLE':
+      this.getAllTreeNode(logicData.variables, varMap);
+      break;
+    case 'MODEL':
+      this.getAllTreeNode(logicData.dataModels, varMap);
+      break;
+    case 'SQL':
+      for (const sqlModel of logicData.sqlModels) {
+        sqlModel.inputParams.forEach(m => varMap.set(m.id, m));
+        sqlModel.outputParams.forEach(m => varMap.set(m.id, m));
+      }
+      break;
+    }
+    return varMap.get(paramId);
+  }
+
+  /**
+   * 根据属性Id，递归查找参数下的参数对象
+   * @param params 所有的参数列表
+   * @param result 转换后的Map
+   */
+  private static getAllTreeNode<T extends LogicParamBase<T>>(params: T[], result: Map<string, T>) {
+    for (const param of params) {
+      result.set(param.id, param);
+      if (param.children && param.children.length > 0) {
+        this.getAllTreeNode(param.children, result);
+      }
+    }
+  }
+
+  /**
+   * 获取参数的数据类型
+   * @param logicType  逻辑类型：BACKEND、FRONTEND
+   * @param paramType  变量类型：INPUT、OUTPUT、VARIABLE
+   * @param paramBase 参数对象
+   * @param logicData 逻辑定义数据，包括：出入参、变量、Sql模型等数据
+   * @param mainAssign 上一级的递归对象，用例生成：mainVar.setXXX所用；
+   */
+  public static getParamDataType<T extends LogicParamBase<T>>(logicType: string, paramType: string, paramBase: T, logicData: LogicGenerateData, mainAssign: string | undefined): string {
+    if (logicType === 'BACKEND') {
+      const isPaginatedApi = this.DEFAULT_PAGE_TYPE.includes(logicData.apiType);
+      const isApprovalFlowApi = logicData.apiType === 'WORK_FLOW_APPROVAL';
+      const domainData = logicData.dataTypes.find(m => m.id === paramBase.dataDomainId);
+      if (domainData) {
+        if (domainData.id === LogicManagerUtil.DATA_DOMAIN_OBJECT) {
+          const logicClassName = LogicManagerUtil.toUpperFirstCase(logicData.className);
+          const logicCode = LogicManagerUtil.toUpperFirstCase(logicData.code);
+          const subParamName = mainAssign ? LogicManagerUtil.toUpperFirstCase(paramBase.name) : '';
+          const upperMainAssign = mainAssign ? LogicManagerUtil.toUpperFirstCase(mainAssign) : '';
+          switch (paramType) {
+          case 'INPUT':
+            // eslint-disable-next-line no-case-declarations
+            const inSuffix = LogicManagerUtil.getApiTypeSuffix(paramType, logicData.apiType, false);
+            // eslint-disable-next-line no-case-declarations
+            return mainAssign
+              ? `${logicClassName + logicCode + inSuffix}.${logicClassName + logicCode + subParamName + inSuffix}`
+              : `${logicClassName + logicCode + subParamName + inSuffix}`;
+          case 'OUTPUT':
+            // eslint-disable-next-line no-case-declarations
+            const outSuffix = LogicManagerUtil.getApiTypeSuffix(paramType, logicData.apiType, false);
+            paramBase.name = this.getVarRawName(paramBase.name);
+            // 分页查询接口特殊处理：去除出参包装类类型时，不能将Rows的类型包含进去
+            if (isPaginatedApi) {
+              const main = logicClassName + logicCode + outSuffix;
+              const submain = logicClassName + logicCode + upperMainAssign + subParamName + outSuffix;
+              return (mainAssign === 'data' && subParamName === 'Rows') || (paramBase.name === 'data') ||
+              main === submain
+                ? `${logicClassName + logicCode + outSuffix}`
+                : `${logicClassName + logicCode + outSuffix}.${logicClassName + logicCode + upperMainAssign + subParamName + outSuffix}`;
+            }
+
+            return mainAssign
+              ? `${logicClassName + logicCode + outSuffix}.${logicClassName + logicCode + subParamName + outSuffix}`
+              : `${logicClassName + logicCode + subParamName + outSuffix}`;
+          case 'VARIABLE':
+            // eslint-disable-next-line no-case-declarations
+            let varSuffix = 'VO';
+            // eslint-disable-next-line no-case-declarations
+            const paramRealType = paramBase as LogicVariableVO;
+            // 处理分页包装类，去除包装类，获取实际的返回对象
+            if (isPaginatedApi && paramRealType.children.length > 0) {
+              const childType = paramRealType.children.find(m => m.dataDomainId === LogicManagerUtil.DATA_DOMAIN_OBJECT);
+              if (childType) {
+                // paramRealType = childType as LogicVariableVO;
+              }
+            }
+            if (paramRealType) {
+              const varParamType = paramRealType.refParamType ? paramRealType.refParamType : 'OUTPUT';
+              const varObjectType = paramRealType.refObjectType ? paramRealType.refObjectType : 'ENTITY';
+              const method = logicData.dataModelMethods.find(m => m.subType === logicData.apiType);
+              const methodCode = method ? LogicManagerUtil.toUpperFirstCase(method.name) : '';
+              varSuffix = LogicManagerUtil.getApiTypeSuffix(varParamType, logicData.apiType, true);
+              if (paramRealType.refObjectType) {
+                // 处理引用对象为数据模型规则：数据模型--模型Code+后缀；主从模型--模型Code+Master+后缀
+                const model = logicData.dataModels.find(m => m.id === paramRealType.refObjectId);
+                const upperModelName = model ? LogicManagerUtil.toUpperFirstCase(model.name) : '';
+                if (varObjectType === 'ENTITY') {
+                  // 分页查询接口特殊处理：去除出参包装类类型时，不能将Rows的类型包含进去
+                  if (isPaginatedApi && varParamType === 'OUTPUT') {
+                    return mainAssign === this.DEFAULT_PAGE_METHOD || upperMainAssign === upperModelName + varSuffix
+                      ? `${upperModelName + varSuffix}`
+                      : `${upperMainAssign + upperModelName + varSuffix}`;
+                    // return mainAssign === this.DEFAULT_PAGE_METHOD
+                    //   ? `${upperModelName + methodCode + varSuffix}`
+                    //   : `${upperMainAssign + methodCode + upperModelName + varSuffix}`;
+                  }
+                  // 导入导出接口特殊处理：需要添加方法名称，用来区分类型不同调用对象
+                  // eslint-disable-next-line no-mixed-operators
+                  if (((logicData.apiType === this.DEFAULT_EXPORT_TYPE || logicData.apiType === this.DEFAULT_IMPORT_TYPE) && varParamType === 'INPUT') ||
+                    // eslint-disable-next-line no-mixed-operators
+                    (logicData.apiType === this.DEFAULT_EXPORT_TYPE && varParamType === 'OUTPUT')) {
+                    return mainAssign
+                      ? `${upperMainAssign + methodCode + upperModelName + varSuffix}`
+                      : `${upperModelName + methodCode + varSuffix}`;
+                  }
+                  return mainAssign
+                    ? `${upperMainAssign + upperModelName + varSuffix}`
+                    : `${upperModelName + varSuffix}`;
+                  // return mainAssign
+                  //   ? `${upperMainAssign + methodCode + upperModelName + varSuffix}`
+                  //   : `${upperModelName + methodCode + varSuffix}`;
+                } else if (varObjectType === 'DTO') {
+                  // 分页查询接口特殊处理：去除出参包装类类型时，不能将Rows的类型包含进去
+                  if (isPaginatedApi && varParamType === 'OUTPUT') {
+                    if (mainAssign) {
+                      return mainAssign === this.DEFAULT_PAGE_METHOD
+                        ? `${upperModelName + this.DEFAULT_DTO_SUFFIX + methodCode + varSuffix}`
+                        : `${upperMainAssign + this.DEFAULT_DTO_SUFFIX + methodCode + varSuffix}.${upperMainAssign + this.DEFAULT_DTO_SUFFIX + methodCode + upperModelName + varSuffix}`;
+                    } else {
+                      return `${upperModelName + this.DEFAULT_DTO_SUFFIX + methodCode + varSuffix}`;
+                    }
+                  }
+
+                  return mainAssign
+                    ? `${upperMainAssign + this.DEFAULT_DTO_SUFFIX + methodCode + varSuffix}.${upperMainAssign + this.DEFAULT_DTO_SUFFIX + methodCode + upperModelName + varSuffix}`
+                    : `${upperModelName + this.DEFAULT_DTO_SUFFIX + methodCode + varSuffix}`;
+                }
+
+                // 处理引用对象为Sql模型规则：数据模型--模型Code+后缀；
+                const sql = logicData.sqlModels.find(m => m.id === paramRealType.refObjectId);
+                if (sql) {
+                  return sql.name + varSuffix;
+                }
+              }
+
+              if (isApprovalFlowApi) {
+                return 'ApprovalForm';
+              }
+            }
+            return logicClassName + logicCode + varSuffix;
+          default:
+            return logicClassName + logicCode;
+          }
+        }
+        return domainData.codeFieldType!;
+      }
+    }
+    return ``;
+  }
+
+  /**
+   * 根据赋值对象的设置，获取赋值对象定义的名称
+   * @param assignData 节点配置的赋值数据
+   * @param logicData 逻辑定义数据，包括：出入参、变量、Sql模型等数据
+   * @return string 赋值对象定义的名称
+   */
+  public static getAssignValue(assignData: AssignRow, logicData: LogicGenerateData): string {
+    switch (assignData.assignType) {
+    case 'Dynamic':
+      return this.getVarNameById(assignData.dynamicType, assignData.dynamicFieldId, logicData);
+    case 'Static':
+      return `"${assignData.staticValue}"`;
+    case 'Expression':
+      return assignData.expression;
+    default:
+      return ``;
+    }
+  }
+
+  /**
+   * 根据变量对象的设置及变量引用对象Id，获取变量定义的名称（带前缀：in、out、var、sql、mdl）
+   * @param paramType 变量类型：INPUT、OUTPUT、VARIABLE、SQL、MODEL
+   * @param varId 变量Id
+   * @param logicData 逻辑定义数据，包括：出入参、变量、Sql模型等数据
+   * @return string 赋值对象定义的名称
+   */
+  public static getVarNameById(paramType: string, varId: string, logicData: LogicGenerateData): string {
+    switch (paramType) {
+    case 'INPUT':
+      // eslint-disable-next-line no-case-declarations
+      const inParam = this.getParamById<LogicInputParamVO>(paramType, varId, logicData);
+      if (inParam) {
+        return LogicManagerUtil.PARAM_INPUT_PREFIX + LogicManagerUtil.toUpperFirstCase(inParam.name);
+        // return inParam.isArray
+        //   ? LogicManagerUtil.PARAM_INPUT_PREFIX + LogicManagerUtil.toUpperFirstCase(inParam.name) + this.PARAM_LIST_SUFFIX
+        //   : LogicManagerUtil.PARAM_INPUT_PREFIX + LogicManagerUtil.toUpperFirstCase(inParam.name);
+      }
+      break;
+    case 'OUTPUT':
+      // eslint-disable-next-line no-case-declarations
+      const outParam = this.getParamById<LogicOutputParamVO>(paramType, varId, logicData);
+      if (outParam) {
+        return LogicManagerUtil.PARAM_OUTPUT_PREFIX + LogicManagerUtil.toUpperFirstCase(outParam.name);
+        // return outParam.isArray
+        //   ? LogicManagerUtil.PARAM_OUTPUT_PREFIX + LogicManagerUtil.toUpperFirstCase(outParam.name) + this.PARAM_LIST_SUFFIX
+        //   : LogicManagerUtil.PARAM_OUTPUT_PREFIX + LogicManagerUtil.toUpperFirstCase(outParam.name);
+      }
+      break;
+    case 'VARIABLE':
+      // eslint-disable-next-line no-case-declarations
+      const varParam = this.getParamById<LogicVariableVO>(paramType, varId, logicData);
+      if (varParam) {
+        // 防止重复varOut
+        if (varParam.name.startsWith(LogicManagerUtil.PARAM_VARIABLE_PREFIX + 'Out')) {
+          return varParam.name;
+        }
+
+        const varParamName = varParam.refParamType === 'INPUT'
+          ? LogicManagerUtil.PARAM_VARIABLE_PREFIX + 'In' + LogicManagerUtil.toUpperFirstCase(varParam.name)
+          : LogicManagerUtil.PARAM_VARIABLE_PREFIX + 'Out' + LogicManagerUtil.toUpperFirstCase(varParam.name);
+
+        return varParamName;
+        // return varParam.isArray
+        //   ? varParamName + this.PARAM_LIST_SUFFIX
+        //   : varParamName;
+      }
+      break;
+    case 'SQL':
+      // eslint-disable-next-line no-case-declarations
+      const sqlParam = this.getParamById<LogicSqlParamVO>(paramType, varId, logicData);
+      if (sqlParam) {
+        return LogicManagerUtil.PARAM_SQL_PREFIX + LogicManagerUtil.toUpperFirstCase(sqlParam.name);
+        // return sqlParam.isArray
+        //   ? LogicManagerUtil.PARAM_SQL_PREFIX + LogicManagerUtil.toUpperFirstCase(sqlParam.name) + this.PARAM_LIST_SUFFIX
+        //   : LogicManagerUtil.PARAM_SQL_PREFIX + LogicManagerUtil.toUpperFirstCase(sqlParam.name);
+      }
+      break;
+    case 'MODEL':// eslint-disable-next-line no-case-declarations
+      const modelParam = this.getParamById<DataModelVO>(paramType, varId, logicData);
+      if (modelParam) {
+        return LogicManagerUtil.PARAM_MODEL_PREFIX + LogicManagerUtil.toUpperFirstCase(modelParam.name);
+        // return modelParam.isArray
+        //   ? LogicManagerUtil.PARAM_MODEL_PREFIX + LogicManagerUtil.toUpperFirstCase(modelParam.name) + this.PARAM_LIST_SUFFIX
+        //   : LogicManagerUtil.PARAM_MODEL_PREFIX + LogicManagerUtil.toUpperFirstCase(modelParam.name);
+      }
+      break;
+    }
+    return ``;
+  }
+
+  /**
+   * 根据变量对象的设置及变量引用对象Id，获取变量定义的名称（不带前缀：in、out、var、sql、mdl）
+   * @param paramType 变量类型：INPUT、OUTPUT、VARIABLE、SQL、MODEL
+   * @param varId 变量Id
+   * @param logicData 逻辑定义数据，包括：出入参、变量、Sql模型等数据
+   * @return string 赋值对象定义的名称
+   */
+  private static getRawVarNameById(paramType: string, varId: string, logicData: LogicGenerateData): string {
+    const param = this.getParamById(paramType, varId, logicData);
+    switch (paramType) {
+    case 'INPUT':
+      if (param) {
+        return LogicManagerUtil.toUpperFirstCase(param.name);
+      }
+      break;
+    case 'OUTPUT':
+      if (param) {
+        return LogicManagerUtil.toUpperFirstCase(param.name);
+      }
+      break;
+    case 'VARIABLE':
+      if (param) {
+        return LogicManagerUtil.toUpperFirstCase(param.name);
+      }
+      break;
+    case 'SQL':
+      if (param) {
+        return LogicManagerUtil.toUpperFirstCase(param.name);
+      }
+      break;
+    case 'MODEL':
+      if (param) {
+        return LogicManagerUtil.toUpperFirstCase(param.name);
+      }
+      break;
+    }
+    return ``;
+  }
+
+  /**
+   * 根据前后端的不同，通过递归方法给赋值列表对象（rows）赋值，包括其子属性及子对象的属性赋值
+   * 1.  如果传入主对象：mainAssign
+   *    生成规则：mainVar.setXXX(mainAssign.getYYY())，XXX表示变量子对象的属性、YYY表示赋值子对象的属性
+   * 2.  如果不传入主对象：mainAssign
+   *    生成规则：mainVar = mainAssign
+   * @param logicType  逻辑类型：BACKEND、FRONTEND
+   * @param ownCode  生成代码的存放地方
+   * @param rows  树形的赋值列表，递归生成赋值代码
+   * @param logicData 逻辑定义数据，包括：出入参、变量、Sql模型等数据
+   * @param mainAssign 上一级的递归对象，用例生成：mainVar.setXXX所用；
+   * @param nTimesSpace N倍首行缩进
+   */
+  public static assignNestVarList(logicType: string, ownCode: StringBuilder, rows: AssignRow[], logicData: LogicGenerateData, mainAssign: AssignRow | undefined, nTimesSpace: number, advancePrefix?: string, getRefLogic?: LogicGetByIdVO): void {
+    for (const row of rows) {
+      const varIsObject = row.varIsObject;
+      const varIsArray = row.varIsArray;
+      const rowDetail: AssignRowDetail = this.getAssignDetail(logicType, row, logicData, mainAssign, nTimesSpace, getRefLogic);
+      const assignIsArray = rowDetail.assignParam ? rowDetail.assignParam.isArray : false;
+      const assignIsObject = rowDetail.assignParam ? rowDetail.assignParam.dataDomainId === LogicManagerUtil.DATA_DOMAIN_OBJECT : false;
+      if (!rowDetail.varParam) {
+        continue;
+      }
+      // 如果变量为数组，需要对数组进行赋值
+      if (varIsArray && varIsObject) { // List<SaveForm> items 的赋值
+        if (row.children) {
+          // 两种情况：
+          //  1. 将List对象赋值给List对象，需要循环赋值列表对象后，拼凑出每个赋值对象后add至列表变量
+          //  2. 将对象赋值给List对象，拼凑出每个对象而后add至列表变量
+          if (assignIsArray) {
+            this.assignListObjectToListObject(logicType, ownCode, rowDetail, logicData, mainAssign, nTimesSpace);
+          } else {
+            this.assignObjectToListObject(logicType, ownCode, rowDetail, logicData, mainAssign, nTimesSpace);
+          }
+        }
+      } else if (varIsArray) { /*  List<String> strItems 的赋值 */
+        this.assignListToList(logicType, ownCode, rowDetail, logicData, mainAssign, nTimesSpace);
+      } else if (varIsObject) { /*  SaveForm formItem 的赋值 */
+        this.assignObjectToObject(logicType, ownCode, rowDetail, logicData, mainAssign, nTimesSpace);
+      } else { /*  String Item 的赋值 */
+        // TODO: 需要处理超过三层的多层对象的结构
+        const code = this.getDiffLogicTypeCode(logicType, rowDetail, mainAssign, nTimesSpace, advancePrefix);
+        if (code !== '') {
+          LogicManagerUtil.appendWithSpace(logicData.level, ownCode, code, true);
+        }
+      }
+    }
+  }
+
+  /**
+   * 特殊处理带5位随机数变量名的情况，
+   *  例如：随机变量名（name_randxx），当有主对象时，需要将后缀的随机参数去除以便生成：mainParamVarName.getName()，
+   *            否则为错误的：mainParamVarName.getName_randxx()
+   * @param varRawName 上一级的递归对象，用例生成：mainVar.setXXX所用；
+   * @param result N倍首行缩进
+   */
+  public static getVarRawName(varRawName: string): string {
+    if (!varRawName) {
+      return '';
+    }
+    const test = varRawName.substring(varRawName.length - 6, varRawName.length);
+    if (test && test.startsWith('_')) {
+      varRawName = varRawName.substring(0, varRawName.length - 6);
+    }
+    return varRawName;
+  }
+
+  /**
+   * 根据前后端的不同，获取变量赋值对象的详情
+   * @param logicType  逻辑类型：BACKEND、FRONTEND
+   * @param row  树形的赋值列表，递归生成赋值代码
+   * @param logicData 逻辑定义数据，包括：出入参、变量、Sql模型等数据
+   * @param mainAssign 上一级的递归对象，用例生成：mainVar.setXXX所用；
+   * @param nTimesSpace N倍首行缩进
+   */
+  public static getAssignDetail(logicType: string, row: AssignRow, logicData: LogicGenerateData, mainAssign: AssignRow | undefined, nTimesSpace: number, getRefLogic?: LogicGetByIdVO): AssignRowDetail {
+    const isPaginatedApi = this.DEFAULT_PAGE_TYPE.includes(logicData.apiType);
+    let mainVarParam = mainAssign ? this.getParamById(mainAssign.varType, mainAssign.varFieldId, logicData) : undefined;
+    let mainVarName = mainAssign ? this.getVarNameById(mainAssign.varType, mainAssign.varFieldId, logicData) : '';
+    let mainVarRawName = mainAssign ? this.getRawVarNameById(mainAssign.varType, mainAssign.varFieldId, logicData) : '';
+    // 对象的属性值变量是，varPath(variableRoot/xxx/yyy)，需要重新解析主对象xxx
+    if (!mainAssign && row.varPath && row.varPath.split('/').length === 3) {
+      const varPaths = row.varPath.split('/');
+      mainVarParam = this.getParamById(row.varType, varPaths[1], logicData);
+      mainVarName = this.getVarNameById(row.varType, varPaths[1], logicData);
+      mainVarRawName = this.getRawVarNameById(row.varType, varPaths[1], logicData);
+    }
+
+    const varIsObject = row.varIsObject;
+    const varIsArray = row.varIsArray;
+    const varPath = row.varPath;
+    const searchRule = row.searchRule;
+    const varParam = this.getParamById(row.varType, row.varFieldId, logicData);
+    const varIsInputOrOutput = (row.varType === 'INPUT' || row.varType === 'OUTPUT') && !mainAssign;
+    const varName = this.getVarNameById(row.varType, row.varFieldId, logicData);
+    let varRawName = this.getRawVarNameById(row.varType, row.varFieldId, logicData);
+    varRawName = this.getVarRawName(varRawName);
+    let varRealType = '';
+    if (getRefLogic) {
+      varRealType = varParam ? this.getParamDataType(logicType, 'INPUT', varParam, logicData, mainVarParam?.name) : '';
+    } else {
+      varRealType = varParam ? this.getParamDataType(logicType, row.varType, varParam, logicData, mainVarParam?.name) : '';
+    }
+    let mainAssignParam = mainAssign ? this.getParamById(mainAssign.dynamicType, mainAssign.dynamicFieldId, logicData) : undefined;
+    let mainAssignName = mainAssign ? this.getVarNameById(mainAssign.dynamicType, mainAssign.dynamicFieldId, logicData) : '';
+    let mainAssignRawName = mainAssign ? this.getRawVarNameById(mainAssign.dynamicType, mainAssign.dynamicFieldId, logicData) : '';
+    // 对象的属性值赋值是，dynamicPath(variableRoot/xxx/yyy)，需要重新解析主对象xxx
+    if (!mainAssignParam && row.dynamicPath && row.dynamicPath.split('/').length === 3) {
+      const assignPaths = row.dynamicPath.split('/');
+      mainAssignParam = this.getParamById(row.dynamicType, assignPaths[1], logicData);
+      mainAssignName = this.getVarNameById(row.dynamicType, assignPaths[1], logicData);
+      mainAssignRawName = this.getRawVarNameById(row.dynamicType, assignPaths[1], logicData);
+    }
+
+    const assignParam = this.getParamById(row.dynamicType, row.dynamicFieldId, logicData);
+    const assignIsArray = assignParam ? assignParam.isArray : false;
+    const assignIsObject = assignParam ? assignParam.dataDomainId === LogicManagerUtil.DATA_DOMAIN_OBJECT : false;
+    const assignName = this.getVarNameById(row.dynamicType, row.dynamicFieldId, logicData);
+    const assignRawName = this.getRawVarNameById(row.dynamicType, row.dynamicFieldId, logicData);
+    const assignRealType = assignParam ? this.getParamDataType(logicType, row.dynamicType, assignParam, logicData, mainAssignParam?.name) : '';
+    const assignValue = this.getAssignValue(row, logicData);
+    const thisNTimesSpace = nTimesSpace === 0 ? this.DEFAULT_TIMES_SPACE : this.DEFAULT_TIMES_SPACE + nTimesSpace;
+    const child: AssignRowDetail[] = [];
+    if (LogicManagerUtil.isIterable(row.children)) {
+      row.children.forEach(m => {
+        child.push(this.getAssignDetail(logicType, m, logicData, row, thisNTimesSpace));
+      });
+    }
+    return {
+      isPaginatedApi: isPaginatedApi,
+
+      mainVarParam: mainVarParam,
+      mainVarName: mainVarName,
+      mainVarRawName: mainVarRawName,
+
+      varFieldId: row.varFieldId,
+      varType: row.varType,
+      varIsObject: varIsObject,
+      varIsArray: varIsArray,
+      varIsInputOrOutput: varIsInputOrOutput,
+      varName: varName,
+      varRawName: varRawName,
+      varRealType: varRealType,
+      varParam: varParam,
+      varPath: varPath,
+      searchRule: searchRule,
+
+      assignType: row.assignType,
+      staticValue: row.staticValue,
+      dynamicType: row.dynamicType,
+      dynamicFieldId: row.dynamicFieldId,
+      dynamicPath: row.dynamicPath,
+      expression: row.expression,
+
+      mainAssignParam: mainAssignParam,
+      mainAssignName: mainAssignName,
+      mainAssignRawName: mainAssignRawName,
+
+      assignName: assignName,
+      assignRawName: assignRawName,
+      assignParam: assignParam,
+      assignRealType: assignRealType,
+      assignValue: assignValue,
+      assignIsObject: assignIsObject,
+      assignIsArray: assignIsArray,
+      thisNTimesSpace: thisNTimesSpace,
+
+      children: child,
+      parentAssignName: row.parentAssignName,
+    };
+  }
+
+  /**
+   * 将List对象赋值给List对象，需要循环赋值列表对象后，拼凑出每个赋值对象后add至列表变量
+   *  示例如下：
+   *    List<Department> varDepartments = new ArrayList<>();
+   *    for(DepartmentQuery userId in root.getUserIds()) {
+   *      DepartmentQuery varDepartment = new  DepartmentQuery();
+   *      varDepartment.setId(userId.getId());
+   *      varDepartment.setXXX(userId.getXXX());
+   *      varDepartments.add(varDepartment);
+   *    }
+   *    varUser.setDepartments(varDepartments);
+   */
+  private static assignListObjectToListObject(logicType: string, ownCode: StringBuilder, row: AssignRowDetail, logicData: LogicGenerateData, mainAssign: AssignRow | undefined, nTimesSpace: number) {
+    // 1.1 赋值的列表对象的预定义：List<Department> varDepartments = new ArrayList<>();
+    // 如果变量为出入参时，无需声明
+    if (!row.varIsInputOrOutput) {
+      LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `List<${row.varRealType}> ${row.varName}es = new ArrayList<>();`, true);
+    }
+    // 1.2 列表对象的赋值过程：for(DepartmentQuery userId in root.getUserIds())
+    if (mainAssign) {
+      const mainAssignName = row.mainAssignName;
+      const upperAssignName = LogicManagerUtil.toUpperFirstCase(row.assignRawName);
+      let mainEachVar = `${mainAssignName}.get${upperAssignName}()`;
+      const isPaginatedApi = row.isPaginatedApi;
+      // 分页查询接口特殊处理：分页出参包装类固定字段名称为：Rows
+      if (isPaginatedApi && row.mainAssignParam && row.mainAssignParam.name === this.DEFAULT_PAGE_METHOD) {
+        mainEachVar = `${mainAssignName}.getRows()`;
+      }
+      LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `for (${row.assignRealType} ${row.assignName} : ${mainEachVar}) {`, true);
+      logicData.level = logicData.level + 1;
+    } else {
+      LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `for (${row.assignRealType} ${row.assignName} : ${row.assignName + this.PARAM_LIST_SUFFIX}) {`, true);
+      logicData.level = logicData.level + 1;
+    }
+
+    // 1.3 单个对象的预定义：DepartmentQuery varDepartment = new  DepartmentQuery();
+    LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `${row.varRealType} ${row.varName} = new ${row.varRealType}();`, true);
+    // 单个对象的赋值：varDepartment.setId(userId.getId());
+    this.assignNestVarList(logicType, ownCode, row.children, logicData, row, nTimesSpace + row.thisNTimesSpace - 1);
+    // 单个对象添加至列表对象：varDepartments.add(varDepartment);
+    LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `${row.varName + this.PARAM_LIST_SUFFIX}.add(${row.varName});`, true);
+    logicData.level = logicData.level - 1;
+    LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `}`, true);
+
+    // 1.4 列表对象的赋值：varUser.setDepartments(varDepartments);
+    if (mainAssign) {
+      const mainVarName = row.mainVarName;
+      const upperVarName = LogicManagerUtil.toUpperFirstCase(row.varRawName);
+      LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `${mainVarName}.set${upperVarName}(${row.varName + this.PARAM_LIST_SUFFIX});`, true);
+    }
+  }
+
+  /**
+   * 将对象赋值给List对象，拼凑出每个对象而后add至列表变量
+   *  示例如下：
+   *      DepartmentQuery varDepartment = new  DepartmentQuery();
+   *      varDepartment.setId(userId.getId());
+   *      varDepartment.setXXX(userId.getXXX());
+   *      varDepartments.add(varDepartment);
+   */
+  private static assignObjectToListObject(logicType: string, ownCode: StringBuilder, row: AssignRowDetail, logicData: LogicGenerateData, mainAssign: AssignRow | undefined, nTimesSpace: number) {
+    // 2.1 单个对象的预定义：DepartmentQuery varDepartment = new  DepartmentQuery();
+    LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `${row.varRealType} ${row.varName} = new ${row.varRealType}();`, true);
+    // 单个对象的赋值：varDepartment.setId(userId.getId());
+    this.assignNestVarList(logicType, ownCode, row.children, logicData, row, nTimesSpace);
+    if (row.mainVarParam) {
+      // 变量对象有主对象时，先通过主对象获取子对象后将赋值添加至列表对象: varDepartment.getUsers().add(varUser);
+      const mainVarName = row.mainVarName;
+      const upperVarName = LogicManagerUtil.toUpperFirstCase(row.varRawName);
+      LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `${mainVarName}.get${upperVarName}().add(${row.varName});`, true);
+    } else {
+      // 变量对象没有主对象时，直接将赋值添加至列表对象：varDepartments.add(varDepartment);
+      LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `${row.varName + this.PARAM_LIST_SUFFIX}.add(${row.varName});`, true);
+      // 2.2 列表对象的赋值：varUser.setDepartments(varDepartments);
+      if (mainAssign) {
+        const mainVarName = row.mainVarName;
+        const upperVarName = LogicManagerUtil.toUpperFirstCase(row.varRawName);
+        LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `${mainVarName}.set${upperVarName}(${row.varName + this.PARAM_LIST_SUFFIX});`, true);
+      }
+    }
+  }
+
+  /**
+   * 将List对象赋值给List对象，需要循环赋值列表对象后，拼凑出每个赋值对象后add至列表变量
+   *  示例如下：
+   *    List<String> varUserIds = new ArrayList<>();
+   *    for(String userId in root.getUserIds())
+   *      varUserIds.add(userId);
+   *    }
+   *    varUser.setUserIds(varUserIds);
+   */
+  private static assignListToList(logicType: string, ownCode: StringBuilder, row: AssignRowDetail, logicData: LogicGenerateData, mainAssign: AssignRow | undefined, nTimesSpace: number) {
+    // each中循环参数的属性名称添加前缀：current_
+    const currentAssignName = this.DEFAULT_EACH_PARAM_PREFIX + row.assignName;
+    // 赋值的列表对象的预定义：List<String> varUserIds = new ArrayList<>();
+    // 如果变量为出入参时，无需声明
+    if (!row.varIsInputOrOutput) {
+      LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `List<${row.varRealType}> ${row.varName + this.PARAM_LIST_SUFFIX} = new ArrayList<>();`, true);
+    }
+    // 列表对象的赋值过程：
+    if (mainAssign) {
+      // 如果有主对象：for(String userId in root.getUserIds())
+      const mainAssignName = row.mainAssignName;
+      const upperAssignName = LogicManagerUtil.toUpperFirstCase(row.assignRawName);
+      const mainEachVar = `${mainAssignName}.get${upperAssignName}()`;
+      LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `for (${row.assignRealType} ${currentAssignName} : ${mainEachVar}) {`, true);
+      logicData.level = logicData.level + 1;
+    } else {
+      // 如果没有主对象：for(String userId in userIds)
+      LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `for (${row.assignRealType} ${currentAssignName} : ${row.assignName + this.PARAM_LIST_SUFFIX}) {`, true);
+      logicData.level = logicData.level + 1;
+    }
+    // 单个对象添加至列表对象：varUserIds.add(userId);
+    LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `${row.varName + this.PARAM_LIST_SUFFIX}.add(${currentAssignName});`, true);
+    logicData.level = logicData.level - 1;
+    LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `}`, true);
+    // 列表对象的赋值：varUser.setUserIds(varUserIds);
+    if (mainAssign) {
+      const mainVarName = row.mainVarName;
+      const upperVarName = LogicManagerUtil.toUpperFirstCase(row.varRawName);
+      if (row.mainVarParam?.isArray) {
+        LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `${mainVarName}.set${upperVarName}(${row.varName + this.PARAM_LIST_SUFFIX});`, true);
+      } else {
+        LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `${mainVarName}.set${upperVarName}(${row.varName + this.PARAM_LIST_SUFFIX});`, true);
+      }
+    }
+  }
+
+  /**
+   * 将对象赋值给对象
+   *  示例如下：
+   *      DepartmentQuery varDepartment = new  DepartmentQuery();
+   *      varDepartment.setId(userId.getId());
+   *      varDepartment.setXXX(userId.getXXX());
+   *      varDepartments.add(varDepartment);
+   */
+  private static assignObjectToObject(logicType: string, ownCode: StringBuilder, row: AssignRowDetail, logicData: LogicGenerateData, mainAssign: AssignRow | undefined, nTimesSpace: number) {
+    // 如果赋值对象不为空，且没有配置子属性，直接进行赋值，否则针对子属性赋值
+    if (row.children.length === 0) {
+      const code = this.getDiffLogicTypeCode(logicType, row, mainAssign, nTimesSpace);
+      if (code !== '') {
+        LogicManagerUtil.appendWithSpace(logicData.level, ownCode, code, true);
+      }
+    } else {
+      // 生成入参定义
+      const varCode = this.getLogicParamDefinition(logicType, row);
+      LogicManagerUtil.appendWithSpace(logicData.level, ownCode, varCode, true);
+      // 变量赋值为空的话，无需进行赋值
+      // if (!assignValue) {
+      //   continue;
+      // }
+      if (mainAssign) {
+        row.parentAssignName = row.mainAssignName;
+      }
+      this.assignNestVarList(logicType, ownCode, row.children, logicData, row, nTimesSpace);
+      if (mainAssign) {
+        const mainVarName = row.mainVarName;
+        const upperVarName = LogicManagerUtil.toUpperFirstCase(row.varRawName);
+        LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `${mainVarName}.set${upperVarName}(${row.varName});`, true);
+      }
+    }
+  }
+
+  /**
+   * 根据赋值设置数据及传入主对象数据，生成对象属性赋值的代码
+   * 1.  如果传入主对象：mainAssign
+   *    生成规则：
+   *    1.1 赋值对象不为空：mainVar.setXXX(mainAssign.getYYY())，XXX表示变量子对象的属性、YYY表示赋值子对象的属性
+   *    1.2 赋值对象为空：mainVar.setXXX(YYY))，XXX表示变量子对象的属性、YYY表示赋值的值
+   * 2.  如果不传入主对象：mainAssign
+   *    生成规则：mainVar = mainAssign
+   */
+  private static getDiffLogicTypeCode(logicType: string, assignData: AssignRowDetail, mainAssign: AssignRow | undefined, nTimesSpace: number, advancePrefix?: string): string {
+    const hasNTimesSpace = nTimesSpace && nTimesSpace > 0;
+    const varName = assignData.varName;
+    const assignValue = assignData.assignValue;
+    const assignMainParam = assignData.mainAssignParam;
+    if (logicType === 'BACKEND') { // 后端Java：生成逻辑代码
+      const upperVarName = LogicManagerUtil.toUpperFirstCase(assignData.varRawName);
+      const upperAssignName = this.getVarRawName(LogicManagerUtil.toUpperFirstCase(assignData.assignRawName));
+      // 如果有主对象，需要对主对象的属性进行赋值：mainVar.setXXX(mainAssign.getYYY())
+      if (mainAssign) {
+        const mainVarRawName = assignData.mainVarRawName;
+        const mainVarName = assignData.mainVarName;
+        switch (assignData.assignType) {
+        case 'Dynamic':
+          // eslint-disable-next-line no-case-declarations
+          const mainAssignRawName = LogicManagerUtil.toUpperFirstCase(assignData.mainAssignRawName);
+          // eslint-disable-next-line no-case-declarations
+          let mainAssignName = assignData.mainAssignName;
+          if (mainAssign.parentAssignName) {
+            mainAssignName = `${mainAssign.parentAssignName}.get${mainAssignRawName}()`;
+          }
+          // console.log(`${mainAssign.varFieldId}-${mainVarName}.set${assignData.varFieldId}-${upperVarName}(${mainAssign.dynamicFieldId}-${mainAssignName}.get${upperAssignName}());`);
+          // 判断赋值对象的是否存在主对象，存在使用生成规则：mainVar.setXXX(mainAssign.getYYY())，不存在则使用规则：mainVar.setXXX(assignValue)
+          if (mainAssignName) {
+            if (!upperAssignName) {
+              return '';
+            }
+            return `${mainVarName}.set${upperVarName}(${mainAssignName}.get${upperAssignName}());`;
+          } else {
+            if (!assignValue) {
+              return '';
+            }
+            return `${mainVarName}.set${upperVarName}(${assignValue});`;
+          }
+        case 'Static':
+        case 'Expression':
+          if (!assignValue) {
+            return '';
+          }
+          return `${mainVarName}.set${upperVarName}(${assignValue});`;
+        }
+      }
+      // 如果没有主对象，直接进行属性赋值
+      if (varName !== '' && assignValue !== '') {
+        // 高级查询
+        if (assignData.assignRawName === this.ADVANCE) {
+          const className = advancePrefix + 'Criteria';
+
+          return `${className} ${varName} = cn.hutool.json.JSONUtil.toBean(${assignValue}, ${className}.class);`;
+        }
+
+        // 赋值对象有主对象，赋值示例：mainParamName.getXXX();
+        if (assignMainParam) {
+          const assignVarRawName = this.getVarRawName(assignData.assignRawName);
+          const mainAssignValue = `${assignData.mainAssignName}.get${assignVarRawName}()`;
+          return `${varName} = ${mainAssignValue};`;
+        }
+
+        return `${varName} = ${assignValue};`;
+      } else {
+        return ``;
+      }
+    } else { // 前端JavaScript：生成逻辑代码
+      const lowerVarName = LogicManagerUtil.toLowerFirstCase(varName);
+      const lowerAssignName = LogicManagerUtil.toLowerFirstCase(varName);
+      // 如果有主对象，需要对主对象的属性进行赋值：mainVar.xXX = mainAssign.yYY
+      if (mainAssign) {
+        const mainVarName = assignData.mainVarName;
+        switch (assignData.assignType) {
+        case 'Dynamic':
+          // eslint-disable-next-line no-case-declarations
+          const mainAssignName = assignData.mainAssignName;
+          return `${mainVarName}.${lowerVarName} = ${mainAssignName}.${lowerAssignName};`;
+        case 'Static':
+        case 'Expression':
+          return `${mainVarName}.${lowerVarName} = ${assignValue};`;
+        }
+      }
+      // 如果没有主对象，直接进行属性赋值
+      if (varName !== '' && assignValue !== '') {
+        return `${varName} = ${assignValue};`;
+      } else {
+        return ``;
+      }
+    }
+  }
+
+  /**
+   * 根据前后端的不同，生成对象定义数据
+   * 1.  如果传入主对象：variableVO
+   *    生成规则：mainVar.setXXX(mainAssign.getYYY())，XXX表示变量子对象的属性、YYY表示赋值子对象的属性
+   * 2.  如果不传入主对象：logicData
+   *    生成规则：mainVar = mainAssign
+   * @param logicType  逻辑类型：BACKEND、FRONTEND
+   * @param row  赋值详细对象
+   */
+  private static getLogicParamDefinition(logicType: string, row: AssignRowDetail): string {
+    let varCode = '';
+    const param = row.varParam;
+    if (!param) {
+      return '';
+    }
+    const varName = row.varName;
+    // TODO: 去除分页对象后，导致子对象类名不正确的问题
+    let varRealType = row.varRealType;
+    if (logicType === 'BACKEND') { // 后端Java：生成逻辑代码
+      const varIsInputOrOutput = row.varIsInputOrOutput;
+      // 如果变量为出入参时，无需声明
+      if (!varIsInputOrOutput) {
+        if (param.isArray && param.dataDomainId === LogicManagerUtil.DATA_DOMAIN_OBJECT) {
+          varCode = `List<${varRealType}> ${varName}es = new ArrayList<>();`;
+        } else if (param.isArray) {
+          varCode = `List<${varRealType}> ${varName}es = new ArrayList<>();`;
+        } else if (param.dataDomainId === LogicManagerUtil.DATA_DOMAIN_OBJECT) {
+          // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
+          const isPaginatedApi = row.isPaginatedApi;
+          if (isPaginatedApi && row.varType === 'OUTPUT') {
+            // 如果为分页查询，为分页的包装类
+            varRealType = `PageData<${varRealType}>`;
+          }
+          varCode = `${varRealType} ${varName} = new ${varRealType}();`;
+        } else {
+          varCode = `${varRealType} ${varName} = null;`;
+        }
+      }
+    } else { // 前端JavaScript：生成逻辑代码
+      if (param.isArray) {
+        varCode = `let ${varName} = new Array();`;
+      } else if (param.dataDomainId === LogicManagerUtil.DATA_DOMAIN_OBJECT) {
+        varCode = `let ${varName} = new ${varRealType}();`;
+      } else {
+        varCode = `let ${varName} = null;`;
+      }
+    }
+    return varCode;
+  }
+}
