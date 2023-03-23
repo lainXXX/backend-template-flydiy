@@ -1,4 +1,11 @@
-import { LogicGraphicNodeData, LogicNodeData, LogicGraphicEdgeData, LogicEdgeData, DataDomainListVO } from './interface';
+import {
+  LogicGraphicNodeData,
+  LogicNodeData,
+  LogicGraphicEdgeData,
+  LogicEdgeData,
+  DataDomainListVO,
+  LogicGetByIdVO
+} from './interface';
 import { LogicSqlVO, LogicVariableVO, LogicInputParamVO, LogicOutputParamVO, LogicSystemVO, DataModelVO } from './logic-vo';
 
 /**
@@ -126,6 +133,7 @@ export class LogicGenerateData {
   subType?: string; // 数据-逻辑类型：LogicSubType：CUSTOM: 自定义逻辑、MODEL: 模型导入、SWAGGER: Swagger导入、Reference：引用逻辑
   apiType: string = 'NONE'; // 数据-api类型：LogicApiType：SEARCH、FINDONE、CREATE、UPDATE
   level: number = 2; // 代码缩进层级
+  logics: LogicGetByIdVO[] = [];
   inputParams: LogicInputParamVO[] = []; // 数据-入参列表
   outputParams: LogicOutputParamVO[] = []; // 数据-出参列表
   variables: LogicVariableVO[] = []; // 数据-变量列表

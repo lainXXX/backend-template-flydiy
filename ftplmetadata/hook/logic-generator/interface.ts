@@ -150,6 +150,10 @@ export interface AssignRowDetail extends AssignRow {
   children: AssignRowDetail[];
 }
 
+export type StartNodeData = LogicNodeData
+
+export type EndNodeData = LogicNodeData
+
 export interface AssignLogicNodeData extends LogicNodeData {
   rows: AssignRow[];
 }

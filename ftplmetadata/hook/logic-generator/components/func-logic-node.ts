@@ -19,7 +19,7 @@ export class FuncLogicNode extends LogicNode<FuncNodeData> {
    */
   public override async generateCode(logicData: LogicGenerateData): Promise<string> {
     //const getRefLogic = await this.logicManager.getLogic(this.data.refFunId);
-    const getRefLogic = await logicData;
+    const getRefLogic = logicData.logics.find(m => m.id === this.data.refFunId);
     let strCode = '';
     const ownCode = new StringBuilder();
     strCode = `// ${this.data.label}: 生成的代码-->`;
