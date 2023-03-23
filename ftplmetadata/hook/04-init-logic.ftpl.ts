@@ -887,6 +887,9 @@ export class ApiParamBase<T> {
      * 是否数组
      */
     array: boolean;
+
+    entityAttrId: string;
+    refModelCode: string;
     children: T[] = [];
 }
 
