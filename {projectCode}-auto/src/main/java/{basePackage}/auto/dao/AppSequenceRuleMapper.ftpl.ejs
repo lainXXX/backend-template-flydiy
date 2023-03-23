@@ -1,0 +1,73 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+package <%= basePackage %>.auto.dao;
+
+import cn.flydiy.cloud.data.mybatis.mapper.BaseMapper;
+import <%= basePackage %>.auto.pojo.query.basics.AppSequenceRuleQuery;
+import <%= basePackage %>.auto.pojo.po.AppSequenceRulePO;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.Param;
+
+import java.util.List;
+import java.util.Date;
+
+/**
+ * DAO层数据表模型接口定义
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
+@Mapper
+public interface AppSequenceRuleMapper extends BaseMapper<AppSequenceRulePO> {
+    
+    /**
+     * 不分页列表查询
+     *
+     * @param query
+     * @return 数据实体集合
+     */
+    List<AppSequenceRulePO> list(@Param("query")AppSequenceRuleQuery query);
+
+    /**
+     * 根据条件删除
+     *
+     * @param query
+     * @return 数据实体集合
+     */
+    List<AppSequenceRulePO> deleteByParam(@Param("query")AppSequenceRuleQuery query);
+
+    /**
+     * 分页查询数据
+     *
+     * @param query
+     * @param page
+     * @return 数据实体集合
+     */
+    IPage<AppSequenceRulePO> pageList(@Param("query")AppSequenceRuleQuery query, IPage<AppSequenceRulePO> page);
+
+    /**
+     * 单条记录查询
+     *
+     * @param query
+     * @return 数据实体集合
+     */
+    List<AppSequenceRulePO> listOne(@Param("query")AppSequenceRuleQuery query);
+
+    /**
+     * 根据条件查询数量
+     *
+     * @param query
+     * @return 记录数
+     */
+    Long listCount(@Param("query")AppSequenceRuleQuery query);
+
+    /**
+     * 更新数据
+     *
+     * @param record
+     * @return
+     */
+    int updateByPrimaryKeySelective(AppSequenceRulePO record);
+            }

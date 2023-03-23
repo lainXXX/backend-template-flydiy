@@ -8,6 +8,7 @@ package <%= basePackage %>.auto.convert.basics;
 import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
 import <%= basePackage %>.auto.pojo.form.basics.<%= className %>Form;
 import <%= basePackage %>.auto.pojo.vo.basics.<%= className %>VO;
+import <%= basePackage %>.auto.util.SequenceRuleUtil;
 import <%= basePackage %>.auto.pojo.query.basics.*;
 <%_ apiDefinitions.forEach(element => {
      if (element.base.status == 'UNFINISH') { return true }
@@ -65,6 +66,14 @@ public class <%= className %>Convert {
                 <%_ } else { -%>
         target.set<%= util.capFirst(field.propertyName) %>(source.get<%= util.capFirst(field.propertyName) %>());
                 <%_ }
+
+                if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+        //序列号规则解析赋值,只在数据新增时生成序列号
+        if(StringUtils.isNotBlank(source.getId())){
+            target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse("<%=projectInfo.workId %>","<%=projectInfo.moduleName %>","<%= entityMetadata.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>"));
+        }               <%_}else{-%>
+        target.set<%= util.capFirst(field.propertyName) %>(source.get<%= util.capFirst(field.propertyName) %>());
+                <%_}
                  })
              }
          }) -%>
@@ -111,10 +120,17 @@ public class <%= className %>Convert {
             return target;
         }
         <%_ tables.forEach(entityMetadata => {
-             if (entityMetadata.table.className == util.capFirst(className)){
-                 entityMetadata.fields.forEach(field => { -%>
+             if (entityMetadata.table.className === util.capFirst(className)){
+                 entityMetadata.fields.forEach(field => {
+                 if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+        //序列号规则解析赋值,只在数据新增时生成序列号
+        if(StringUtils.isNotBlank(source.getId())){
+            target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse("<%=projectInfo.workId %>","<%=projectInfo.moduleName %>","<%= entityMetadata.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>"));
+        }
+                 <%_}else{-%>
         target.set<%= util.capFirst(field.propertyName) %>(source.get<%= util.capFirst(field.propertyName) %>());
-                <%_ })
+                 <%_}
+                })
              }
           }) -%>
 
@@ -144,42 +160,42 @@ public class <%= className %>Convert {
     }
 
     /**
-    * Query对象转ruleQueryList集合
-    *
-    * @param query
-    * @param map
-    * @return
-    */
+     * Query对象转ruleQueryList集合
+     *
+     * @param query
+     * @param map
+     * @return
+     */
     public static List<<%= className %>RuleQuery> toRuleQueryList(<%= className %>Query query , Map<String,String> map) {
 
         List<<%= className %>RuleQuery> ruleQueryList = new ArrayList<>();
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-    <%_let num = 1
-    if (table != null) {
-    table.fields.forEach(item => { -%>
+        <%_ let num = 1
+        if (table != null) {
+        table.fields.forEach(item => { -%>
         <%= className %>RuleQuery ruleQuery<%= num %> = new <%= className %>RuleQuery();
         ruleQuery<%= num %>.setColumnName("<%= item.columnName %>");
         ruleQuery<%= num %>.setSearchType(map.get("<%= item.propertyName %>"));
-        if(query.get<%= util.capFirst(item.propertyName) %>() != null){
+        if (query.get<%= util.capFirst(item.propertyName) %>() != null) {
         <%_if ( item.propertyType === "String" ) {-%>
             ruleQuery<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
         <%_} else if ( item.propertyType === "Boolean" ){-%>
-            if (query.get<%= util.capFirst(item.propertyName) %>() != null && query.get<%= util.capFirst(item.propertyName) %>()){
+            if (query.get<%= util.capFirst(item.propertyName) %>() != null && query.get<%= util.capFirst(item.propertyName) %>()) {
                 ruleQuery<%= num %>.setSearchValue("1");
-            }else if (query.get<%= util.capFirst(item.propertyName) %>() != null && !query.get<%= util.capFirst(item.propertyName) %>()){
+            } else if (query.get<%= util.capFirst(item.propertyName) %>() != null && !query.get<%= util.capFirst(item.propertyName) %>()) {
                 ruleQuery<%= num %>.setSearchValue("0");
             }
         <%_}else if ( item.propertyType === "Date" ) {-%>
             ruleQuery<%= num %>.setSearchValue(sdf.format(query.get<%= util.capFirst(item.propertyName) %>()));
         <%_} else {-%>
             ruleQuery<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>().toString());
-        <%_}-%>
+        <%_} -%>
         }
         ruleQueryList.add(ruleQuery<%= num %>);
 
-    <%_ num = num + 1;
-        })
-    } -%>
+        <%_ num = num + 1;
+            })
+        } -%>
         return ruleQueryList;
     }
 }
