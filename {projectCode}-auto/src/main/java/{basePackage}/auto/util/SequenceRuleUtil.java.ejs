@@ -1,5 +1,26 @@
 package <%- MD.projectInfo.basePackage %>.auto.util;
 
+import cn.flydiy.cloud.base.lock.Callback;
+import cn.flydiy.cloud.common.lang.StringUtils;
+import cn.flydiy.cloud.core.utils.SpringContext;
+import cn.flydiy.cloud.common.utils.SecurityUtils;
+import cn.flydiy.cloud.plugin.lock.redisLock.RedisDistributedLockTemplate;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.util.RandomUtil;
+import <%- MD.projectInfo.basePackage %>.auto.enums.DomainSequenceRuleEnum;
+import <%- MD.projectInfo.basePackage %>.auto.pojo.po.AppSequenceInfoPO;
+import <%- MD.projectInfo.basePackage %>.auto.dao.AppSequenceInfoMapper;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.collections4.MapUtils;
+import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
+import org.springframework.boot.autoconfigure.data.redis.RedisProperties;
+import redis.clients.jedis.JedisPool;
+
+import java.util.Date;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
 /**
  * 序列号规则工具
  *
@@ -7,20 +28,315 @@ package <%- MD.projectInfo.basePackage %>.auto.util;
  * @link
  * @version 飞速后端模版
  */
+@Slf4j
 public class SequenceRuleUtil {
+
+    //默认日期格式
+    public static final String DEFAULT_DETAFORMAT = "yyyyMMdd";
+    //自增时，默认起始序列号
+    public static final long DEFAULT_INC_START_SEQUENCE = 1;
+    //自减时，默认起始序列号
+    public static final long DEFAULT_DEC_START_SEQUENCE = 1000000;
+    //默认步长
+    public static final int DEFAULT_STEP = 1;
+    //自增时，默认最大序列号
+    public static final long DEFAULT_INC_END_SEQUENCE = 1000000;
+    //自减时，默认最小序列号
+    public static final long DEFAULT_DEC_END_SEQUENCE = 0;
+    //默认序列长度
+    public static final String DEFAULT_SEQUENCE_LENGTH = "6";
+
+    //序列号规则的正则表达式
+    private static final String PATTERN = "\\{\\{([\\w]+):([\\w]+):?([\\w]+)?}}";
+    private static final Pattern COMPILE = Pattern.compile(PATTERN);
 
     /**
      * @description: 解析序列号规则
-     * @param: workId   应用id
-     * @param: projectId    模块id
+     * @param: workId       应用id
+     * @param: projectCode  模块id
      * @param: tableName    表名
      * @param: columnName   字段名
-     * @param: ruleContent  规则内容
+     * @param: rule         规则内容
+     * @param: formMap      保存的表单数据
      * @return: java.lang.String
      */
-    public static String parse(String workId,String projectId,String tableName,String columnName,String ruleContent) {
-        //todo
-        return "";
+    public static String parse(String workId, String projectCode, String tableName, String columnName, String rule, Map<String,Object> formMap) {
+        String sequenceValue = null;
+        if (StringUtils.isBlank(rule)) {
+            return sequenceValue;
+        }
+
+        AppSequenceInfoPO sequenceInfo = new AppSequenceInfoPO();
+        sequenceInfo.setWorkId(workId);
+        sequenceInfo.setProjectCode(projectCode);
+        sequenceInfo.setTableName(tableName);
+        sequenceInfo.setColumnName(columnName);
+        sequenceInfo.setRule(rule);
+
+        sequenceValue = generateSequence(sequenceInfo,formMap);
+        return sequenceValue;
     }
 
+    /**
+     * @description: 根据序列号规则生成序列号
+     * @param: sequenceInfo  序列号规则
+     * @param: formMap       保存的表单数据
+     * @return: java.lang.String
+     */
+    public static String generateSequence(AppSequenceInfoPO sequenceInfo, Map<String,Object> formMap) {
+
+        String projectCode = sequenceInfo.getProjectCode();
+        String tableName = sequenceInfo.getTableName();
+        String columnName = sequenceInfo.getColumnName();
+
+        //复制一份规则，后面会对 sequenceValue 进行替换操作
+        String sequenceValue = sequenceInfo.getRule();
+
+        Matcher matcher = COMPILE.matcher(sequenceInfo.getRule());
+        while (matcher.find()) {
+            String sequencePart = "";//解析出的序列号规则片段
+            //循环对规则片段进行处理
+            String rule = matcher.group(0);//{{STRING:code}}获取的是序列号规则内容：{{STRING:code}}
+            String type = matcher.group(1);//{{STRING:code}} 中获取的是序列号规则类型：STRING
+            switch (type) {
+                case "INCSEQ": {
+                    String len = matcher.group(2); // {{INCSEQ:6}}获取的是自增序列号的长度：6
+                    if(StringUtils.isBlank(len)){
+                        len = DEFAULT_SEQUENCE_LENGTH;
+                    }
+                    if(Integer.parseInt(len) < 1){
+                        log.warn("自增序列规则:{}的长度小于1，已忽略此规则！projectCode:{},table:{},col:{}", rule, projectCode, tableName, columnName);
+                        continue;
+                    }
+                    //解析自增序列号
+                    sequencePart = parseSeq(sequenceInfo,rule, type,Integer.parseInt(len));
+                    sequenceValue = StringUtils.replace(sequenceValue, rule, sequencePart);
+                }
+                break;
+                case "DECSEQ": {
+                    String len = matcher.group(2); // {{DECSEQ:6}}获取的是自减序列号的长度：6
+                    if(StringUtils.isBlank(len)){
+                        len = DEFAULT_SEQUENCE_LENGTH;
+                    }
+                    if(Integer.parseInt(len) < 1){
+                        log.warn("自减序列规则:{}的长度小于1，已忽略此规则！projectCode:{},table:{},col:{}", rule, projectCode, tableName, columnName);
+                        continue;
+                    }
+                    //解析自减序列号
+                    sequencePart = parseSeq(sequenceInfo,rule, type,Integer.parseInt(len));
+                    sequenceValue = StringUtils.replace(sequenceValue, rule, sequencePart);
+                }
+                break;
+                case "DATE": {
+                    String format = matcher.group(2); // {{DATE:yyyyMMdd}}获取的是日期序列号的格式：yyyyMMdd,不允许有特殊字符
+                    if(StringUtils.isBlank(format)){
+                        format = DEFAULT_DETAFORMAT;
+                    }
+                    //获取指定格式的日期字符串
+                    sequencePart = DateUtil.format(new Date(), format);
+                    sequenceValue = StringUtils.replace(sequenceValue, rule, sequencePart);
+                }
+                break;
+                case "TIMESTAMP": {
+                    long timestamp = System.currentTimeMillis();
+                    String unit = matcher.group(2); // {{TIMESTAMP:ms}}获取的是时间戳序列号级别：ms
+                    if("s".equals(unit)){
+                        timestamp = timestamp/1000;
+                    }
+                    sequenceValue = StringUtils.replace(sequenceValue, rule, Long.toString(timestamp));
+                }
+                break;
+                case "RANDOM": {
+                    String len = matcher.group(2); // {{RANDOM:6}}获取的是随机序列号的长度：6
+                    if(StringUtils.isBlank(len)){
+                        len = DEFAULT_SEQUENCE_LENGTH;
+                    }
+                    if(Integer.parseInt(len) < 1){
+                        log.warn("随机规则:{}的长度小于1，已忽略此规则！projectCode:{},table:{},col:{}", rule, projectCode, tableName, columnName);
+                        continue;
+                    }
+                    sequencePart = RandomUtil.randomString(Integer.parseInt(len));
+                    sequenceValue = StringUtils.replace(sequenceValue, rule, sequencePart);
+                }
+                break;
+
+                case "FIELD": {
+                    String field = matcher.group(2); // {{FIELD:orgCode}}获取的是字段序列号规则中的字段：orgCode
+                    if(StringUtils.isBlank(field)){
+                        log.warn("模型字段规则:{}没有指定字段，已忽略此规则！projectCode:{},table:{},col:{}", rule, projectCode, tableName, columnName);
+                        continue;
+                    }
+                    //解析表字段的序列化规则
+                    sequenceValue = parseFieldSequence(sequenceInfo, formMap, sequenceValue, field, sequencePart, rule);
+                }
+                break;
+                default:
+                    log.error("序列号获取失败，不支持的规则类型！！projectCode:{},table:{},col:{},rule:{}", projectCode, tableName, columnName, sequenceInfo.getRule());
+                    throw new UnsupportedOperationException("序列号获取失败，不支持的规则类型！！");
+            }
+
+        }
+        //去掉有可能出现的双下划线
+        return sequenceValue.replace("__","_");
+    }
+
+    /**
+     * @description: 解析自增序列号
+     * @param: sequenceInfo     序列号规则
+     * @param: rule             单片规则
+     * @param: type             类序列号型
+     * @param: len              序列号长度
+     * @return: java.lang.String
+     */
+    private static String parseSeq(AppSequenceInfoPO sequenceInfo, String rule, String type,int len) {
+        RedisProperties redisPropertie = SpringContext.getBean(RedisProperties.class);
+        JedisPool jedisPool = new JedisPool(new GenericObjectPoolConfig<>(),redisPropertie.getHost(),redisPropertie.getPort(),2000,redisPropertie.getPassword());
+        RedisDistributedLockTemplate distributedLock = new RedisDistributedLockTemplate(jedisPool);
+        String lockId = sequenceInfo.getProjectCode() + StringUtils.capCamelCase(sequenceInfo.getTableName()) + StringUtils.capCamelCase(sequenceInfo.getColumnName());
+
+        String sequencePart = (String) distributedLock.execute(lockId, 5000, new Callback() {//获取锁超时时间为5秒
+            @Override
+            public String onGetLock() {
+                //查库获取当前序列号
+                AppSequenceInfoMapper sequenceInfoMapper = SpringContext.getBean(AppSequenceInfoMapper.class);
+                AppSequenceInfoPO sequenceInfoPO = sequenceInfoMapper.lambdaQueryChain()
+                        .eq(AppSequenceInfoPO::getWorkId, sequenceInfo.getWorkId())
+                        .eq(AppSequenceInfoPO::getProjectCode, sequenceInfo.getProjectCode())
+                        .eq(AppSequenceInfoPO::getTableName, sequenceInfo.getTableName())
+                        .eq(AppSequenceInfoPO::getColumnName, sequenceInfo.getColumnName())
+                        .eq(AppSequenceInfoPO::getRule,rule)
+                        .eq(AppSequenceInfoPO::getType,type)
+                        .one();
+
+                //序列号为自增时的初始数据
+                long startValue = DEFAULT_INC_START_SEQUENCE;//起始值
+                long sequenceLimit = DEFAULT_INC_END_SEQUENCE;//结束值
+                //序列号为自减时的初始数据
+                if(DomainSequenceRuleEnum.DECSEQ.getValue().equals(type)){
+                    startValue = DEFAULT_DEC_START_SEQUENCE;//起始值
+                    sequenceLimit = DEFAULT_DEC_END_SEQUENCE;//结束值
+                }
+                long nextSequence = startValue;
+                if(sequenceInfoPO != null) {
+                    //更新当前序列值
+                    nextSequence = updateSequenceInfo(sequenceInfoMapper, sequenceInfoPO, type);
+                }else{
+                    //保存序列信息
+                    saveSequenceInfo(sequenceInfoMapper, startValue, sequenceLimit, nextSequence, sequenceInfo, rule,type, len);
+                }
+                return StringUtils.leftPad(Long.toString(nextSequence),len,"0");
+            }
+
+            @Override
+            public Object onTimeout() {
+                log.error("序列号获取失败， 分布式锁获取超时，请稍后再试！！projectId:{},table:{},col:{},rule:{}", sequenceInfo.getProjectCode(), sequenceInfo.getTableName(), sequenceInfo.getColumnName(), sequenceInfo.getRule());
+                throw new RuntimeException("序列号获取失败， 分布式锁获取超时，请稍后再试！！");
+            }
+        });
+        return sequencePart;
+    }
+
+    /**
+     * @description: 更新当前序列值
+     * @param: sequenceInfoMapper
+     * @param: sequenceInfoPO
+     * @param: nextSequence
+     * @param: type
+     * @return: long
+     */
+    private static long updateSequenceInfo(AppSequenceInfoMapper sequenceInfoMapper, AppSequenceInfoPO sequenceInfoPO, String type) {
+        long nextSequence = -1;
+        int step;
+        long startValue;
+        long sequenceLimit;
+        sequenceLimit = sequenceInfoPO.getLimitValue();//序列允许的最大值
+        step = sequenceInfoPO.getStep();//步长
+        startValue = Long.parseLong(sequenceInfoPO.getStartValue());
+        long currentSequence = Long.parseLong(sequenceInfoPO.getCurrentValue());//当前序列号
+
+        //下一个的序列值
+        if (DomainSequenceRuleEnum.INCSEQ.getValue().equals(type)) {//自增
+            nextSequence = currentSequence + step;
+            if(nextSequence > sequenceLimit){
+                log.info("自增序列号{}已经达到最大值{}，从最小值{}开始重新生成序列号!", nextSequence,sequenceLimit,startValue);
+                nextSequence = startValue;
+            }
+        }
+        if (DomainSequenceRuleEnum.DECSEQ.getValue().equals(type)) {//自减
+            startValue = Long.parseLong(sequenceInfoPO.getStartValue());
+            nextSequence = currentSequence - step;
+            if(nextSequence < 0){
+                log.info("自减序列号{}已经达到最小值{}，从最大值{}开始重新生成序列号!", nextSequence,sequenceLimit,startValue);
+                nextSequence = startValue;
+            }
+        }
+
+        //更新库里的当前序列号
+        sequenceInfoPO.setCurrentValue(String.valueOf(nextSequence));
+        sequenceInfoPO.setLastModifiedBy(SecurityUtils.getUsername());
+        sequenceInfoPO.setLastModifiedDate(new Date());
+        sequenceInfoMapper.updateById(sequenceInfoPO);
+        return nextSequence;
+    }
+
+    /**
+     * @description: 保存序列信息
+     * @param: sequenceInfoMapper
+     * @param: startValue
+     * @param: sequenceLimit
+     * @param: nextSequence
+     * @param: sequenceInfo
+     * @param: rule
+     * @param: type
+     * @param: len
+     * @return: void
+     */
+    private static void saveSequenceInfo(AppSequenceInfoMapper sequenceInfoMapper, long startValue, long sequenceLimit,
+                                         long nextSequence, AppSequenceInfoPO sequenceInfo, String rule,String type, int len) {
+        AppSequenceInfoPO sequenceInfoPO = new AppSequenceInfoPO();
+        sequenceInfoPO.setWorkId(sequenceInfo.getWorkId());
+        sequenceInfoPO.setProjectCode(sequenceInfo.getProjectCode());
+        sequenceInfoPO.setTableName(sequenceInfo.getTableName());
+        sequenceInfoPO.setColumnName(sequenceInfo.getColumnName());
+        sequenceInfoPO.setRule(rule);
+        sequenceInfoPO.setType(type);
+        sequenceInfoPO.setStartValue(String.valueOf(startValue));
+        sequenceInfoPO.setStep(SequenceRuleUtil.DEFAULT_STEP);
+        sequenceInfoPO.setLimitValue(sequenceLimit);
+        sequenceInfoPO.setLen(len);
+        sequenceInfoPO.setCurrentValue(String.valueOf(nextSequence));
+        sequenceInfoMapper.insert(sequenceInfoPO);
+    }
+
+    /**
+     * @description: 解析表字段的序列化规则
+     * @param: sequenceRule     序列号规则
+     * @param: formMap          保存的表单数据
+     * @param: sequenceValue    解析的序列号
+     * @param: field            序列号规则的字段
+     * @param: sequencePart     序列号规则片段
+     * @param: rule             字段类型规则内容
+     * @return: java.lang.String
+     */
+    private static String parseFieldSequence(AppSequenceInfoPO sequenceInfo, Map<String, Object> formMap,
+                                             String sequenceValue, String field, String sequencePart, String rule) {
+        if(MapUtils.isEmpty(formMap)){
+            log.warn("表单数据为空，字段规则:{}已忽略！project:{},table:{},col:{}", rule, sequenceInfo.getProjectCode(), sequenceInfo.getTableName(), sequenceInfo.getColumnName());
+            sequenceValue = StringUtils.replace(sequenceValue, rule, sequencePart);
+            return sequenceValue;
+        }
+        if(!formMap.containsKey(field)){
+            log.warn("表单没有字段{}，字段规则:{}已忽略！project:{},table:{},col:{}",field, rule, sequenceInfo.getProjectCode(), sequenceInfo.getTableName(), sequenceInfo.getColumnName());
+            sequenceValue = StringUtils.replace(sequenceValue, rule, sequencePart);
+            return sequenceValue;
+        }
+        for (String key : formMap.keySet()) {
+            if(key.equals(field)){
+                sequencePart = (String) formMap.get(key);
+                break;
+            }
+        }
+        sequenceValue = StringUtils.replace(sequenceValue, rule, sequencePart);
+        return sequenceValue;
+    }
 }

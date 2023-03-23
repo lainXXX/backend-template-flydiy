@@ -48,9 +48,9 @@ export async function main() {
 
 
     // sequence rule
-    await fs.writeFile(`${autoSourceBasePath}/pojo/po/AppSequenceRulePO.java`,
+    await fs.writeFile(`${autoSourceBasePath}/pojo/po/AppSequenceInfoPO.java`,
         await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/AppSequenceRulePO.ftpl.ejs`),
+            await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/AppSequenceInfoPO.ftpl.ejs`),
             {
                 projectInfo: projectInfo,
                 baseDependence: baseDependence,
@@ -58,18 +58,9 @@ export async function main() {
                 fn: _fn
             }));
 
-    await fs.writeFile(`${autoSourceBasePath}/pojo/po/AppSequenceConfigPO.java`,
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/AppSequenceInfoQuery.java`,
         await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/AppSequenceConfigPO.ftpl.ejs`),
-            {
-                projectInfo: projectInfo,
-                baseDependence: baseDependence,
-                util: util,
-                fn: _fn
-            }));
-    await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/AppSequenceRuleQuery.java`,
-        await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/AppSequenceRuleQuery.ftpl.ejs`),
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/AppSequenceInfoQuery.ftpl.ejs`),
             {
                 projectInfo: projectInfo,
                 baseDependence: baseDependence,
@@ -77,14 +68,5 @@ export async function main() {
                 fn: _fn
             }));
 
-    await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/AppSequenceConfigQuery.java`,
-        await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/AppSequenceConfigQuery.ftpl.ejs`),
-            {
-                projectInfo: projectInfo,
-                baseDependence: baseDependence,
-                util: util,
-                fn: _fn
-            }));
 }
 
