@@ -123,7 +123,11 @@ public class <%= className %>Convert {
                  entityMetadata.fields.forEach(field => {
                  if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
         //序列号规则解析赋值,只在数据新增时生成序列号
-        if(StringUtils.isBlank(source.getId())){
+            <%_ if(idType === 'String'){ -%>
+        if (StringUtils.isBlank(source.getId())) {
+            <%_ }else { -%>
+        if (null == source.getId()) {
+            <%_ } -%>
             target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse("<%=projectInfo.workId %>","<%=projectInfo.moduleName %>","<%= entityMetadata.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>", BeanUtil.beanToMap(source)));
         }
                  <%_}else{-%>
