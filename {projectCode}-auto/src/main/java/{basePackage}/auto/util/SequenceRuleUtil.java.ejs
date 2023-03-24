@@ -282,18 +282,19 @@ public class SequenceRuleUtil {
                 log.info("自增序列号{}已经达到最大值{}，从最小值{}开始重新生成序列号!", nextSequence,sequenceLimit,startValue);
                 nextSequence = startValue;
             }
+            sequenceInfoPO.setCurrentValue(String.valueOf(nextSequence));
         }
         if (DomainSequenceRuleEnum.DECSEQ.getValue().equals(type)) {//自减
             startValue = Long.parseLong(sequenceInfoPO.getStartValue());
-            nextSequence = currentSequence - step;
-            if(nextSequence < 0){
+            nextSequence = (currentSequence + step) - step;
+            if(nextSequence < 1){
                 log.info("自减序列号{}已经达到最小值{}，从最大值{}开始重新生成序列号!", nextSequence,sequenceLimit,startValue);
                 nextSequence = startValue;
             }
+            sequenceInfoPO.setCurrentValue(String.valueOf(nextSequence - step));
         }
         log.info("currentSequence:{},nextSequence:{}",currentSequence,nextSequence);
         //更新库里的当前序列号
-        sequenceInfoPO.setCurrentValue(String.valueOf(nextSequence));
         sequenceInfoPO.setLastModifiedBy(SecurityUtils.getUsername());
         sequenceInfoPO.setLastModifiedDate(new Date());
         sequenceInfoMapper.updateById(sequenceInfoPO);
