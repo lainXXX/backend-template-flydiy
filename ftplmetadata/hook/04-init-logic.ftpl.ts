@@ -9,7 +9,7 @@ import {Model_7_0, ModelColumn_7_0} from "./02-init-model.ftpl";
 // } from './logic/logic-entity';
 import {
     ActionNodeData,
-    AssignRow, FuncNodeData,
+    AssignRow, ConnectorNodeData, FuncNodeData,
     LogicGraphicMetadata,
     LogicGraphicNodeData,
     LogicNodeData, SqlNodeData
@@ -265,6 +265,26 @@ export async function preHandle(): Promise<void> {
                 });
 
                 apiDefinition.sqlNodes = sqlNodes;
+
+                // 获取逻辑中的所有连接器节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
+                const connectorAINodes: ConnectorAINode_7_0[] = [];
+                const connectorAIData = getAllNodeDataByNodeType<ConnectorNodeData>('ConnectorLogicNode', metadata.nodes);
+                connectorAIData.map(m => {
+                    const connectorAINode = new ConnectorAINode_7_0();
+                    connectorAINode.logicId = logic.id;
+                    connectorAINode.logicCode = logic.code;
+                    connectorAINode.logicName = logic.name;
+                    connectorAINode.logicClassName = logic.className;
+                    connectorAINode.name = m.methodName;
+                    connectorAINode.className = util.capFirst(logic.className) + 'ConnectorAI';
+                    connectorAINode.refType = m.refType ? m.refType : 'Sql';
+                    connectorAINode.connectorId = m.connectorId;
+                    connectorAINode.displayName = m.displayName;
+                    connectorAINode.requestType = m.requestType;
+                    connectorAINodes.push(connectorAINode);
+                });
+
+                apiDefinition.connectorAINodes = connectorAINodes;
                 // console.log(`-----sqlNodes: ${sqlNodes.map(m => m.apiType + "--" + m.className + "--" + m.name + "--" + m.inputParams?.length + "--" + m.outParams?.length).join(', ')}`);
             }
 
@@ -760,6 +780,25 @@ export class LogicSqlNode_7_0 {
 }
 
 /**
+ * 连接器AI节点数据
+ */
+export class ConnectorAINode_7_0 {
+    logicId: string;
+    logicCode: string;
+    logicName: string;
+    logicClassName: string;
+    refType: string; // 'Model' | 'Logic' | 'System' | 'Sql'
+    // 连接器
+    connectorId: string; // 点击解析Sql后返回的Sql组件Id
+    name: string; // Sql编码，默认为SqlModel+6位随机数
+    className: string;  // Sq类名
+    displayName: string; //方法显示名称
+    requestType: string; //请求类型
+    inputParams: InputParam_6_0[];
+    outParams: OutParam_6_0[];
+}
+
+/**
  * 逻辑Sql模型
  */
 export class SqlInfo_7_0 {
@@ -832,6 +871,7 @@ export class ApiDefinition_6_0 {
     funcNodes: LogicFuncNode_7_0[];
     sqlNodes: LogicSqlNode_7_0[];
     apiOrders: ApiOrder_6_0[]; // v7.0舍弃
+    connectorAINodes: ConnectorAINode_7_0[];
 }
 
 /**

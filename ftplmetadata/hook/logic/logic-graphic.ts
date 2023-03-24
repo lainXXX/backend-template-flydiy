@@ -199,7 +199,7 @@ export interface AssignNodeData extends LogicNodeData {
 }
 
 /**
- * 画布数据-执行服务组件数据
+ * 画布数据-执行服务组件数据(逻辑调用模型)
  */
 export interface ActionNodeData extends LogicNodeData {
     refType: string; // 引用方法类型（LogicActionRefType：Logic--逻辑、Model--模型逻辑、System--系统逻辑）
@@ -211,7 +211,82 @@ export interface ActionNodeData extends LogicNodeData {
 }
 
 /**
- * 画布数据-执行服务组件数据
+ * 画布数据-连接器AI组件数据
+ */
+export interface ConnectorNodeData extends LogicNodeData {
+    refType: string; // 引用方法类型（LogicActionRefType：Logic--逻辑、Model--模型逻辑、System--系统逻辑、Connector--连接器）
+    methodName: string; // 引用方法名称
+    connectorId: string; // 调用方法的：ConnectorId
+    returnVarId: string; // 返回变量的Id
+    displayName: string; //方法显示名称
+    requestType: string; //请求类型
+    rows: AssignRow[];
+}
+
+/**
+ * 画布数据-AI组件行对象
+ */
+export interface AssignRow {
+    /*
+    左侧变量引用对象类型：LogicParamType（入参：INPUT、出参：OUTPUT、变量：VARIABLE、Sql：SQL）
+     */
+    varType: string;
+    /*
+    左侧变量引用对象的Id，根据对象类型从LogicInfo中获取（inputParams、outputParams、variables、SqlModels）
+     */
+    varFieldId: string;
+    /*
+    左侧变量引用对象是否为对象
+     */
+    varIsObject: boolean;
+    /*
+    左侧变量引用对象是否为数组
+     */
+    varIsArray: boolean;
+    /*
+    左侧变量引用对象全路径
+   */
+    varPath: string;
+    /**
+     * 查询规则：
+     *    字符串-string、longtext（equals、notEquals、equalsOrIsNull、startsWith、endsWith、contains）
+     *    整型-int、长整型-long、数值-decimal、日期-date、datetime（equals、notEquals、greaterThan、greaterOrEqualThan、lessThan、lessOrEqualThan）
+     *    布尔-bool（equals、notEquals）
+     *    数组-isArray（in、not in、range）
+     */
+    searchRule?: string;
+    /*
+    右侧赋值类型：LogicAssignType（静态值：Static、下拉值：Dynamic、表达式：Expression
+     */
+    assignType: string;
+    /*
+    赋值为静态值
+     */
+    staticValue: string;
+    /*
+    右侧下拉框赋值类型：LogicParamType（入参：INPUT、出参：OUTPUT、变量：VARIABLE、Sql：SQL）
+     */
+    dynamicType: string;
+    /*
+    右侧赋值引用对象的Id，根据赋值类型从LogicInfo中获取（inputParams、outputParams、variables、SqlModels）
+     */
+    dynamicFieldId: string;
+    /*
+    右侧赋值引用对象全路径
+     */
+    dynamicPath: string;
+    /*
+    赋值为表达式
+     */
+    expression: string;
+    children: AssignRow[];
+    parentAssignName?: string;
+}
+
+
+
+/**
+ * 画布数据-执行服务组件数据(逻辑调用逻辑)
  */
 export interface FuncNodeData extends LogicNodeData {
     /**

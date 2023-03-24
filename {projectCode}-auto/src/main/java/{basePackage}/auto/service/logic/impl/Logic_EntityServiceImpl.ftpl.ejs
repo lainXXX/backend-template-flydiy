@@ -13,6 +13,7 @@ const SPACE_CHAR = '  ';
 const PARAM_INPUT_PREFIX = 'in';
 const PARAM_LIST_SUFFIX = 'es';
 const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW' );
+const enableConnector = api.apiDefinitions.includes(m => m.connectorAINodes.length != 0 );
 const hasSqlModels = hasSqlModel;
 const isDelete = api.apiDefinitions.includes(m => m.apiType === 'DELETE' || m.apiType === 'BATCH_DELETE' || m.apiType === 'DELETE_BY_PARAM' );
 
@@ -84,6 +85,7 @@ import javax.annotation.Resource;
 import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
+import <%= basePackage %>.auto.service.connector.ConnectorService;
 
 /**
  * Service层数据表接口实现
@@ -145,6 +147,12 @@ api.apiDefinitions.forEach(apiDefinition => {
     });
 });
 
+if (enableConnector){
+-%>
+    @Resource
+    private ConnectorService connectorService;
+<%_ }
+
 // 数据表的服务层
 entityServices.forEach(service => {
 -%>
@@ -184,6 +192,14 @@ api.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
     if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) {
         return true
+    }
+    let  connectorAINode = null;
+    let connectorEnable = false;
+    //调用连接器的service
+    const connectorAINodes = apiDefinition.connectorAINodes
+    if(connectorAINodes.length != 0){
+        connectorEnable = true;
+         connectorAINode = connectorAINodes[0];
     }
 
     const methodDisplayName = util.capFirst(base.methodDisplayName)
@@ -261,6 +277,9 @@ api.apiDefinitions.forEach(apiDefinition => {
         }
         inParamType = inParamTypeList.join(', ');
         inCallParams = inCallParamList.join(BREAK_LINE);
+
+    const param = inParamType.replace(/String/g, "");
+
     // }
     // 生成Service层的方法签名
     if (apiType === 'START_') { -%>
@@ -331,6 +350,34 @@ api.apiDefinitions.forEach(apiDefinition => {
         return record.getId();
     }
     <%_  } else {-%>
+<%_  if(connectorEnable){ -%>
+<%_  if(connectorAINode.displayName == '图像风格转换'){ -%>
+    /**
+    * <%= connectorAINode.displayName %>
+    *
+<%- inCallParams %>
+    * @return outParamType
+    */
+    @Override
+    public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
+        return connectorService.handleCartoonProfile(<%= param %>);
+    }
+
+<%_ } -%>
+<%_  if(connectorAINode.displayName == '人像检测'){ -%>
+    /**
+    * <%= connectorAINode.displayName %>
+    *
+    <%- inCallParams %>
+    * @return outParamType
+    */
+    @Override
+    public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
+    return connectorService.handleMaskDetection(<%= param %>);
+    }
+
+<%_ } -%>
+<%_ } else { -%>
     /**
     * <%= methodDisplayName %>
     *
@@ -341,6 +388,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
         <%- base.sourceCode %>
     }
+<%_ } -%>
 
     <%_ }
 });
