@@ -171,9 +171,68 @@ export async function preHandle(): Promise<void> {
                 const startNode = metadata.nodes.find(m => m.type === 'StartLogicNode');
                 if (startNode) {
                     const inputParams: LogicInputParamVO[] = []; // 数据-入参列表
+                    const findLogicInputParam = logicInputParams.filter(m => m.logicId === logic.id && m.dataDomainId !== 'REF' && m.name !== 'message' && m.name !== 'statusCode');
+                    const logicInPutAllParams = findLogicInputParam.map(m => inputParamConvertV7ToVLogic(m));
+                    // 将扁平的入参列表转换为树状的列表
+                    logicInPutAllParams.forEach(m => {
+                        if (m.parentId === root_parentId) {
+                            handlerNestParamLogic(m, logicInPutAllParams);
+                            inputParams.push(m);
+                        }
+                    });
                     const outputParams: LogicOutputParamVO[] = []; // 数据-出参列表
+                    const findLogicOutputParam = logicOutputParams.filter(m => m.logicId === logic.id && m.dataDomainId !== 'REF' && m.name !== 'message' && m.name !== 'statusCode');
+                    const logicOutPutAllParams = findLogicOutputParam.map(m => outputParamConvertV7ToVLogic(m));
+                    // 将扁平的入参列表转换为树状的列表
+                    logicOutPutAllParams.forEach(m => {
+                        if (m.parentId === root_parentId) {
+                            handlerNestParamLogic(m, logicOutPutAllParams);
+                            inputParams.push(m);
+                        }
+                    });
                     const variables: LogicVariableVO[] = []; // 数据-变量列表
+                    for (const logicVariable of logicVariables) {
+                        if (logicVariable.logicId === logic.id) {
+                            const variable = new LogicVariableVO();
+                            variable.logicId = logicVariable.logicId;
+                            variable.refParamType = logicVariable.refParamType;
+                            variable.refObjectType = logicVariable.refObjectType;
+                            variable.refObjectId = logicVariable.refObjectId;
+                            variable.nodeId = logicVariable.nodeId;
+                            variable.nodeScope = logicVariable.nodeScope;
+                            variables.push(variable);
+                        }
+                    }
                     const sqlModels: LogicSqlVO[] = []; // 数据-Sql模型列表
+                    for (const sqlInfo of sqlInfos) {
+                        if (sqlInfo.logicId === logic.id) {
+                            const sqlModel = new LogicSqlVO();
+                            const inputParams: LogicSqlParamVO[] = [];
+                            const outputParams: LogicSqlParamVO[] = [];
+                            sqlModel.id! = sqlInfo.id;
+                            sqlModel.nodeId! = sqlInfo.nodeId;
+                            sqlModel.logicId! = sqlInfo.logicId;
+                            sqlModel.name = sqlInfo.name;
+                            sqlModel.sqlType = sqlInfo.sqlType;
+                            sqlModel.sqlStatement = sqlInfo.sqlStatement;
+                            sqlModel.sqlParseStatement = sqlInfo.sqlParseStatement;
+                            sqlModel.inputParams = inputParams;
+                            sqlModel.outputParams = outputParams;
+                            for (const sqlParam of sqlParams) {
+                                if (sqlParam.sqlId === sqlModel.id!) {
+                                    const Param = new LogicSqlParamVO();
+                                    Param.sqlId! = sqlParam.sqlId;
+                                    Param.type = sqlParam.type;
+                                    if (sqlParam.type === 'INPUT') {
+                                        inputParams.push(Param);
+                                    }else if (sqlParam.type === 'OUTPUT') {
+                                        outputParams.push(Param);
+                                    }
+                                }
+                            }
+                            sqlModels.push(sqlModel)
+                        }
+                    }
                     const logicInfo: LogicGetByIdVO = {
                         parentId: "",
                         id: logic.id,
@@ -187,12 +246,12 @@ export async function preHandle(): Promise<void> {
                         isPublic: logic.isPublic, //是否公开
                         isWrapper: logic.isWrapper, //是否启用包装类
                         status:  logic.status === '0' ? "UNFINISH" : "FINISH",
-                        sqlModels: [],
-                        variables: [],
-                        description: "",
+                        sqlModels: sqlModels,
+                        variables: variables,
+                        description: logic.description,
                         graphic: undefined,
-                        inputParams: [],
-                        outputParams: [],
+                        inputParams: inputParams,
+                        outputParams: outputParams,
                     };
                     const dataTypes: DataDomainListVO[] = []; // 数据-数据类型列表
                     const sysFunctions: LogicSystemVO[] = []; // 数据-系统函数列表
@@ -522,6 +581,39 @@ function outParamConvertV7ToV6(paramV7: LogicOutputParam_7_0, models: Model_7_0[
     return result;
 }
 
+// 将V7版本的出参转换为逻辑出参
+function inputParamConvertV7ToVLogic(paramV7: LogicInputParam_7_0): LogicInputParamVO {
+    const result = new LogicInputParamVO()
+    result.key = paramV7.id;
+    result.requestType = paramV7.requestType;
+    result.requestSubtype = paramV7.requestSubType;
+    if (paramV7.isNotNull === "0") {
+        result.isNotNull = false;
+    } else {
+        result.isNotNull = true;
+    }
+    result.description = paramV7.description;
+    result.entityAttrId = paramV7.entityAttrId;
+    result.isBuildIn = paramV7.isBuildIn;
+    result.logicId = paramV7.logicId;
+    result.parentId = paramV7.parentId;
+    result.searchRule = paramV7.searchRule;
+    result.updateRule = paramV7.updateRule;
+    result.validateRule = paramV7.validateRule;
+    return result;
+}
+
+// 将V7版本的出参转换为逻辑出参
+function outputParamConvertV7ToVLogic(paramV7: LogicOutputParam_7_0): LogicOutputParamVO {
+    const result = new LogicOutputParamVO()
+    result.description = paramV7.description;
+    result.entityAttrId = paramV7.entityAttrId;
+    result.logicId = paramV7.logicId;
+    result.mockRule = paramV7.mockRule;
+    result.parentId = paramV7.parentId;
+    return result;
+}
+
 // 将扁平的出参列表转换为树状的列表
 function handlerNestParamV6<T extends ApiParamBase<T>>(parent: T, allNodes: T[], refModelCode: string) {
     const children = allNodes.filter(m => m.parentId === parent.id);
@@ -539,6 +631,17 @@ function handlerNestParamV6<T extends ApiParamBase<T>>(parent: T, allNodes: T[],
             parent.children.push(m);
             // console.log(`------parent.realTypeName: ${parent.realTypeName}--m.propertyName: ${m.propertyName}`);
             handlerNestParamV6(m, allNodes, refCode);
+        });
+    }
+}
+
+// 将扁平的出参列表转换为树状的列表
+function handlerNestParamLogic<T extends LogicParamBase<T>>(parent: T, allNodes: T[]) {
+    const children = allNodes.filter(m => m.parentId === parent.id);
+    if (children) {
+        children.forEach(m => {
+            parent.children.push(m);
+            handlerNestParamLogic(m, allNodes);
         });
     }
 }
@@ -591,6 +694,7 @@ export class LogicParamBase<T> {
     isArray: boolean = false;// 是否主键
     remark: string = '';// 描述
     sort: number = 0;// 排序
+    parentId?: string;
     children: LogicParamBase<T>[] = [];
 }
 
@@ -613,6 +717,7 @@ export class LogicInfo_7_0 {
     url: string;//接口地址
     referenceId: string;//引用模型Id
     moduleType: string;//逻辑的模型类型 ENTITY SQL DTO
+    description:string;//逻辑描述
 
     /**
      * 逻辑图形数据
@@ -670,11 +775,14 @@ export class LogicInputParam_7_0 extends LogicParamBase<LogicInputParam_7_0> {
      * 更新规则
      */
     updateRule: string;
-
     /**
      * 代码属性类型
      */
     codeFieldType: string;
+    /**
+     * 描述
+     */
+    description: string;
 }
 
 /**
@@ -701,6 +809,14 @@ export class LogicOutputParam_7_0 extends LogicParamBase<LogicInputParam_7_0> {
      * 验证规则
      */
     codeFieldType: string;// 代码属性类型
+    /**
+     * 验证规则
+     */
+    mockRule: string;// mock规则
+    /**
+     * 验证规则
+     */
+    description: string;// 描述
 }
 
 /**
@@ -731,6 +847,10 @@ export class LogicVariable_7_0 extends LogicParamBase<LogicVariable_7_0> {
      * 流程节点id
      */
     nodeId?: string;
+    /**
+     * 备用：作用域（变量的影响范围）
+     */
+    nodeScope?:string;
 }
 
 /**
@@ -811,6 +931,7 @@ export class SqlInfo_7_0 {
     sqlType: string;//SQL语法类型（COMMON、ADVANCED）
     sqlStatement: string;//原始的SQL语句
     sqlParseStatement: string;//解析后的sql语句
+    nodeId:string;//nodeId
 }
 
 /**
@@ -1112,7 +1233,7 @@ export class LogicSqlVO {
     nodeId!: string;
     logicId!: string;
     name: string = '';
-    sqlType: LogicSqlType = 'COMMON';
+    sqlType: string = 'COMMON';
     sqlStatement: string = '';
     sqlParseStatement: string = '';
     inputParams: LogicSqlParamVO[] = [];
@@ -1124,7 +1245,7 @@ export class LogicSqlVO {
  */
 export class LogicSqlParamVO extends LogicParamBase<LogicSqlParamVO> {
     sqlId!: string;
-    type: LogicParamType = 'INPUT';
+    type: string = 'INPUT';
     /**
      * 子对象
      */

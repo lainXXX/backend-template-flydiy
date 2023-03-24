@@ -1,4 +1,4 @@
-import { LogicParamBase, LogicInputParamVO, LogicOutputParamVO, LogicSqlVO, LogicVariableVO } from './logic-vo';
+import { LogicParamBase, LogicInputParamVO, LogicOutputParamVO, LogicSqlVO, LogicVariableVO } from '../04-init-logic.ftpl';
 
 export type RelationshipEnum = 'LIST' | 'LIST_DEPENDENCE' | 'LIST_TREE' | 'OBJ_REF';
 
