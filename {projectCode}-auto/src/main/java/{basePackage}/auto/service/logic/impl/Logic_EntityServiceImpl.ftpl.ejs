@@ -13,7 +13,7 @@ const SPACE_CHAR = '  ';
 const PARAM_INPUT_PREFIX = 'in';
 const PARAM_LIST_SUFFIX = 'es';
 const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW' );
-const enableConnector = api.apiDefinitions.includes(m => m.connectorAINodes.length != 0 );
+const enableConnector = api.apiDefinitions.some(m=>m.connectorAINodes);
 const hasSqlModels = hasSqlModel;
 const isDelete = api.apiDefinitions.includes(m => m.apiType === 'DELETE' || m.apiType === 'BATCH_DELETE' || m.apiType === 'DELETE_BY_PARAM' );
 
@@ -374,6 +374,45 @@ api.apiDefinitions.forEach(apiDefinition => {
     @Override
     public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
     return connectorService.handleMaskDetection(<%= param %>);
+    }
+
+<%_ } -%>
+<%_  if(connectorAINode.displayName == '人脸素描处理'){ -%>
+    /**
+    * <%= connectorAINode.displayName %>
+    *
+    <%- inCallParams %>
+    * @return outParamType
+    */
+    @Override
+    public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
+    return connectorService.handleQuickSketch(<%= param %>);
+    }
+
+<%_ } -%>
+<%_  if(connectorAINode.displayName == '关键点检测'){ -%>
+    /**
+    * <%= connectorAINode.displayName %>
+    *
+    <%- inCallParams %>
+    * @return outParamType
+    */
+    @Override
+    public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
+    return connectorService.handleGestureKeyPoint(<%= param %>);
+    }
+
+<%_ } -%>
+<%_  if(connectorAINode.displayName == '图像分类'){ -%>
+    /**
+    * <%= connectorAINode.displayName %>
+    *
+    <%- inCallParams %>
+    * @return outParamType
+    */
+    @Override
+    public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
+    return connectorService.handleClassificationDishes(<%= param %>);
     }
 
 <%_ } -%>
