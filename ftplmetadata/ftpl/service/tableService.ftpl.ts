@@ -99,6 +99,7 @@ export async function main() {
                 fn: _fn,
                 apiDefinitions: table.apiDefinitions,
                 projectInfo: projectInfo,
+                idType: idType,
                 tables: tables,
                 className: className,
                 baseDependence: baseDependence,

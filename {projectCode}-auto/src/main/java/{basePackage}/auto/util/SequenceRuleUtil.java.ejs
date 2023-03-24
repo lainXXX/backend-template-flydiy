@@ -14,6 +14,10 @@ import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
 import org.springframework.boot.autoconfigure.data.redis.RedisProperties;
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.transaction.support.DefaultTransactionDefinition;
 import redis.clients.jedis.JedisPool;
 
 import java.util.Date;
@@ -73,7 +77,24 @@ public class SequenceRuleUtil {
         sequenceInfo.setColumnName(columnName);
         sequenceInfo.setRule(rule);
 
-        sequenceValue = generateSequence(sequenceInfo,formMap);
+        //使用分布式锁保证自增、自减序列的顺序性
+        RedisProperties redisPropertie = SpringContext.getBean(RedisProperties.class);
+        JedisPool jedisPool = new JedisPool(new GenericObjectPoolConfig<>(),redisPropertie.getHost(),redisPropertie.getPort(),2000,redisPropertie.getPassword());
+        RedisDistributedLockTemplate distributedLock = new RedisDistributedLockTemplate(jedisPool);
+        String lockId = sequenceInfo.getProjectCode() + "_" + StringUtils.capCamelCase(sequenceInfo.getTableName()) + "_" + StringUtils.capCamelCase(sequenceInfo.getColumnName());
+        log.info("lockId:{}",lockId); //appbcrkr1nudt_TbaseOrganizationInfo_OrgCode
+
+        sequenceValue = (String) distributedLock.execute(lockId, 5000, new Callback() {//获取锁超时时间为5秒
+            @Override
+            public String onGetLock() {
+                return generateSequence(sequenceInfo, formMap);
+            }
+            @Override
+            public Object onTimeout() {
+                log.error("序列号获取失败， 分布式锁获取超时，请稍后再试！！projectId:{},table:{},col:{},rule:{}", sequenceInfo.getProjectCode(), sequenceInfo.getTableName(), sequenceInfo.getColumnName(), sequenceInfo.getRule());
+                throw new RuntimeException("序列号获取失败， 分布式锁获取超时，请稍后再试！！");
+            }
+        });
         return sequenceValue;
     }
 
@@ -189,51 +210,51 @@ public class SequenceRuleUtil {
      * @return: java.lang.String
      */
     private static String parseSeq(AppSequenceInfoPO sequenceInfo, String rule, String type,int len) {
-        RedisProperties redisPropertie = SpringContext.getBean(RedisProperties.class);
-        JedisPool jedisPool = new JedisPool(new GenericObjectPoolConfig<>(),redisPropertie.getHost(),redisPropertie.getPort(),2000,redisPropertie.getPassword());
-        RedisDistributedLockTemplate distributedLock = new RedisDistributedLockTemplate(jedisPool);
-        String lockId = sequenceInfo.getProjectCode() + StringUtils.capCamelCase(sequenceInfo.getTableName()) + StringUtils.capCamelCase(sequenceInfo.getColumnName());
-
-        String sequencePart = (String) distributedLock.execute(lockId, 5000, new Callback() {//获取锁超时时间为5秒
-            @Override
-            public String onGetLock() {
-                //查库获取当前序列号
-                AppSequenceInfoMapper sequenceInfoMapper = SpringContext.getBean(AppSequenceInfoMapper.class);
-                AppSequenceInfoPO sequenceInfoPO = sequenceInfoMapper.lambdaQueryChain()
-                        .eq(AppSequenceInfoPO::getWorkId, sequenceInfo.getWorkId())
-                        .eq(AppSequenceInfoPO::getProjectCode, sequenceInfo.getProjectCode())
-                        .eq(AppSequenceInfoPO::getTableName, sequenceInfo.getTableName())
-                        .eq(AppSequenceInfoPO::getColumnName, sequenceInfo.getColumnName())
-                        .eq(AppSequenceInfoPO::getRule,rule)
-                        .eq(AppSequenceInfoPO::getType,type)
-                        .one();
-
-                //序列号为自增时的初始数据
-                long startValue = DEFAULT_INC_START_SEQUENCE;//起始值
-                long sequenceLimit = DEFAULT_INC_END_SEQUENCE;//结束值
-                //序列号为自减时的初始数据
-                if(DomainSequenceRuleEnum.DECSEQ.getValue().equals(type)){
-                    startValue = DEFAULT_DEC_START_SEQUENCE;//起始值
-                    sequenceLimit = DEFAULT_DEC_END_SEQUENCE;//结束值
-                }
-                long nextSequence = startValue;
-                if(sequenceInfoPO != null) {
-                    //更新当前序列值
-                    nextSequence = updateSequenceInfo(sequenceInfoMapper, sequenceInfoPO, type);
-                }else{
-                    //保存序列信息
-                    saveSequenceInfo(sequenceInfoMapper, startValue, sequenceLimit, nextSequence, sequenceInfo, rule,type, len);
-                }
-                return StringUtils.leftPad(Long.toString(nextSequence),len,"0");
+        // 手动管理事务
+        DataSourceTransactionManager transactionManager = SpringContext.getBean(DataSourceTransactionManager.class);
+        DefaultTransactionDefinition transactionDefinition = new DefaultTransactionDefinition();
+        transactionDefinition.setPropagationBehavior(TransactionDefinition.PROPAGATION_REQUIRES_NEW);
+        TransactionStatus transaction = transactionManager.getTransaction(transactionDefinition);
+        boolean commit = false;
+        long nextSequence = 0;
+        try {
+            //查库获取当前序列号
+            AppSequenceInfoMapper sequenceInfoMapper = SpringContext.getBean(AppSequenceInfoMapper.class);
+            AppSequenceInfoPO sequenceInfoPO = sequenceInfoMapper.lambdaQueryChain()
+                    .eq(AppSequenceInfoPO::getWorkId, sequenceInfo.getWorkId())
+                    .eq(AppSequenceInfoPO::getProjectCode, sequenceInfo.getProjectCode())
+                    .eq(AppSequenceInfoPO::getTableName, sequenceInfo.getTableName())
+                    .eq(AppSequenceInfoPO::getColumnName, sequenceInfo.getColumnName())
+                    .eq(AppSequenceInfoPO::getRule,rule)
+                    .eq(AppSequenceInfoPO::getType,type)
+                    .one();
+            //序列号为自增时的初始数据
+            long startValue = DEFAULT_INC_START_SEQUENCE;//起始值
+            long sequenceLimit = DEFAULT_INC_END_SEQUENCE;//结束值
+            //序列号为自减时的初始数据
+            if(DomainSequenceRuleEnum.DECSEQ.getValue().equals(type)){
+                startValue = DEFAULT_DEC_START_SEQUENCE;//起始值
+                sequenceLimit = DEFAULT_DEC_END_SEQUENCE;//结束值
             }
-
-            @Override
-            public Object onTimeout() {
-                log.error("序列号获取失败， 分布式锁获取超时，请稍后再试！！projectId:{},table:{},col:{},rule:{}", sequenceInfo.getProjectCode(), sequenceInfo.getTableName(), sequenceInfo.getColumnName(), sequenceInfo.getRule());
-                throw new RuntimeException("序列号获取失败， 分布式锁获取超时，请稍后再试！！");
+            nextSequence = startValue;
+            if(sequenceInfoPO != null) {
+                //更新当前序列值
+                nextSequence = updateSequenceInfo(sequenceInfoMapper, sequenceInfoPO, type);
+            }else{
+                //保存序列信息
+                saveSequenceInfo(sequenceInfoMapper, startValue, sequenceLimit, nextSequence, sequenceInfo, rule,type, len);
             }
-        });
-        return sequencePart;
+            commit = true;
+        } catch (Exception e) {
+            log.error("序列号生成异常！！projectId:{},table:{},col:{},rule:{},type:{},异常信息:{}", sequenceInfo.getProjectCode(), sequenceInfo.getTableName(), sequenceInfo.getColumnName(), sequenceInfo.getRule(),type,e);
+        } finally {
+            if (commit) {
+                transactionManager.commit(transaction);
+            } else {
+                transactionManager.rollback(transaction);
+            }
+        }
+        return StringUtils.leftPad(Long.toString(nextSequence),len,"0");
     }
 
     /**
@@ -270,7 +291,7 @@ public class SequenceRuleUtil {
                 nextSequence = startValue;
             }
         }
-
+        log.info("currentSequence:{},nextSequence:{}",currentSequence,nextSequence);
         //更新库里的当前序列号
         sequenceInfoPO.setCurrentValue(String.valueOf(nextSequence));
         sequenceInfoPO.setLastModifiedBy(SecurityUtils.getUsername());
