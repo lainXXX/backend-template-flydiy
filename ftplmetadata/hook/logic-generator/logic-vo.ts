@@ -70,10 +70,11 @@ export class LogicVO {
  */
 export class LogicParamBase<T> {
   id!: string;// Id
+  parentId?: string;
   name!: string;// 名称
   displayName!: string;// 显示名称
   dataDomainId!: string;// 数据域Id
-  isArray: boolean = false;// 是否主键
+  isArray: string = 'false';// 是否主键
   remark: string = '';// 描述
   sort: number = 0;// 排序
   children: LogicParamBase<T>[] = [];
@@ -132,7 +133,7 @@ export class LogicSqlVO {
   nodeId!: string;
   logicId!: string;
   name: string = '';
-  sqlType: LogicSqlType = 'COMMON';
+  sqlType: string = '';
   sqlStatement: string = '';
   sqlParseStatement: string = '';
   inputParams: LogicSqlParamVO[] = [];
@@ -144,7 +145,7 @@ export class LogicSqlVO {
  */
 export class LogicSqlParamVO extends LogicParamBase<LogicSqlParamVO> {
   sqlId!: string;
-  type: LogicParamType = 'INPUT';
+  type: string = '';
   /**
    * 子对象
    */
