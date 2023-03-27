@@ -28,6 +28,7 @@ import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
 import java.math.BigDecimal;
+import com.fasterxml.jackson.annotation.JsonProperty;
 
 /**
  * Form对象
@@ -57,6 +58,7 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     <%_ } else { -%>
     @Excel(name = "<%- field.columnDisplayName %>")
     <%_ } -%>
+    @JsonProperty(value = "<%- field.propertyName %>")
     private <%- field.propertyType %> <%- field.propertyName %>;
 
     <%_ });
@@ -124,11 +126,13 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     <%_ if ( inputParam.relatedPropertyName != undefined && inputParam.relatedPropertyName != null ) { -%>
     @Meta(rawModel = "<%- inputParam.refModelCode %>",rawField = "<%- inputParam.relatedPropertyName %>")
     <%_ } -%>
+    @JsonProperty(value = "<%- inputParam.propertyName %>")
     private List<<%- inputParam.propertyType %>> <%- inputParam.propertyName %>;
         <%_ } else { -%>
     <%_ if ( inputParam.relatedPropertyName != undefined && inputParam.relatedPropertyName != null ) { -%>
     @Meta(rawModel = "<%- inputParam.refModelCode %>",rawField = "<%- inputParam.relatedPropertyName %>")
     <%_ } -%>
+    @JsonProperty(value = "<%- inputParam.propertyName %>")
     private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
     <%_ } -%>
 
@@ -252,6 +256,7 @@ inputParams.forEach(inputParam => {
     <%_ const childrens = inputParam.children;
             childrens.forEach(children => { -%>
         @ApiModelProperty("<%- children.propertyDisplayName %>")
+        @JsonProperty(value = "<%- children.propertyName %>")
         private List<<%- children.propertyType %>> <%- children.propertyName %>;
 
     <%_ }); -%>
@@ -297,6 +302,7 @@ inputParams.forEach(inputParam => {
         <%_ if ( children.relatedPropertyName != undefined && children.relatedPropertyName != null ) { -%>
         @Meta(rawModel = "<%- children.refModelCode %>",rawField = "<%- children.relatedPropertyName %>")
         <%_ } -%>
+        @JsonProperty(value = "<%- children.propertyName %>")
         private <%- children.propertyType %> <%- children.propertyName %>;
 
 <%_ }); -%>
