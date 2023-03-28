@@ -9,10 +9,19 @@ export async function main() {
     let idType = null;
     // 类名
     let className = null;
+
+    let basePackage = projectInfo.basePackage + ".auto.service.system";
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
     const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
+
+    let appOperateLogServiceImports: string[] = [];
+    appOperateLogServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.AppOperateLogMapper;`);
+    appOperateLogServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.AppOperateLogPageListQuery;`);
+    appOperateLogServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.AppOperateLogPageListVO;`);
+    appOperateLogServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AppOperateLogPO;`);
+
 
     // operate log
     await fs.writeFile(`${autoSourceBasePath}/service/system/AppOperateLogService.java`, await ejs.render(
@@ -23,9 +32,21 @@ export async function main() {
             className: className,
             idType: idType,
             baseDependence: baseDependence,
+            basePackage: basePackage,
+            appOperateLogServiceImports: appOperateLogServiceImports,
             util: util,
             fn: _fn
         }));
+
+    basePackage = projectInfo.basePackage + ".auto.service.system.impl";
+
+    let appOperateLogServiceImplImports: string[] = [];
+    appOperateLogServiceImplImports.push(`import ${projectInfo.basePackage}.auto.convert.system.AppOperateLogConvert;`);
+    appOperateLogServiceImplImports.push(`import ${projectInfo.basePackage}.auto.dao.AppOperateLogMapper;`);
+    appOperateLogServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AppOperateLogPO;`);
+    appOperateLogServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.AppOperateLogService;`);
+    appOperateLogServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.AppOperateLogPageListQuery;`);
+    appOperateLogServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.AppOperateLogPageListVO;`);
 
     await fs.writeFile(`${autoSourceBasePath}/service/system/impl/AppOperateLogServiceImpl.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/AppOperateLogServiceImpl.ftpl.ejs`),
@@ -35,7 +56,15 @@ export async function main() {
             className: className,
             idType: idType,
             baseDependence: baseDependence,
+            basePackage: basePackage,
+            appOperateLogServiceImplImports: appOperateLogServiceImplImports,
             util: util,
             fn: _fn
+        }));
+
+    await fs.writeFile(`${autoSourceBasePath}/service/system/impl/package-info.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/package-info.ftpl.ejs`),
+        {
+            basePackage: basePackage
         }));
 }

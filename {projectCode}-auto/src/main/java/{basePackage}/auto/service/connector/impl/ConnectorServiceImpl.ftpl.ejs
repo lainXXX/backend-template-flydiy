@@ -1,8 +1,8 @@
-<%# 定义页面模版变量 -%>
-<%_ const basePackage = projectInfo.basePackage -%>
-package <%= basePackage %>.auto.service.connector.impl;
+package <%= basePackage %>;
 
-import <%= basePackage %>.auto.service.connector.ConnectorService;
+<%_ imports.forEach(import => { -%>
+<%- import %>
+<%_ }) -%>
 import org.springframework.stereotype.Service;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
@@ -13,12 +13,12 @@ import java.io.InputStream;
 import java.time.Duration;
 
 /**
-* 连接器Service层接口定义
-*
-* @author 飞速低代码平台
-* @link
-* @version 飞速后端模版
-*/
+ * 连接器Service层接口定义
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
 @Service
 public class ConnectorServiceImpl implements ConnectorService{
 
@@ -94,7 +94,7 @@ public class ConnectorServiceImpl implements ConnectorService{
             String s = readInputStream(inputStream);
             JSONObject jsonObject = JSON.parseObject(s);
             return (String) jsonObject.get("data");
-        }catch (Exception ex) {
+        } catch (Exception ex) {
             throw new RuntimeException("连接器人像检测转换模型出错，请检查！" + ex.getMessage());
         }
     }
@@ -121,7 +121,7 @@ public class ConnectorServiceImpl implements ConnectorService{
             String s = readInputStream(inputStream);
             JSONObject jsonObject = JSON.parseObject(s);
             return (String) jsonObject.get("data");
-        }catch (Exception ex) {
+        } catch (Exception ex) {
             throw new RuntimeException("连接器图像分类转换模型出错，请检查！" + ex.getMessage());
         }
     }
@@ -146,7 +146,7 @@ public class ConnectorServiceImpl implements ConnectorService{
             String s = readInputStream(inputStream);
             JSONObject jsonObject = JSON.parseObject(s);
             return (String) jsonObject.get("data");
-        }catch (Exception ex) {
+        } catch (Exception ex) {
             throw new RuntimeException("连接器关键点检测（手势关键点）转换模型出错，请检查！" + ex.getMessage());
         }
     }
@@ -161,9 +161,9 @@ public class ConnectorServiceImpl implements ConnectorService{
             }
             is.close();
             baos.close();
-            //或者用这种方法
-            //byte[] result=baos.toByteArray();
-            //return new String(result);
+            // 或者用这种方法
+            // byte[] result=baos.toByteArray();
+            // return new String(result);
             return baos.toString();
         } catch (Exception e) {
             e.printStackTrace();
