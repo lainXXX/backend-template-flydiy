@@ -220,6 +220,8 @@ export interface ConnectorNodeData extends LogicNodeData {
     returnVarId: string; // 返回变量的Id
     displayName: string; //方法显示名称
     requestType: string; //请求类型
+    url: string; //url
+    baseUrl: string; //基础url
     rows: AssignRow[];
 }
 

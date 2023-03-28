@@ -1,59 +1,27 @@
-package <%= basePackage %>;
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+package <%= basePackage %>.auto.service.connector;
 
 /**
- * 连接器Service层接口定义
- *
- * @author 飞速低代码平台
- * @link
- * @version 飞速后端模版
- */
+* 连接器Service层接口定义
+*
+* @author 飞速低代码平台
+* @link
+* @version 飞速后端模版
+*/
 public interface ConnectorService {
+<%_ connectors.forEach(connector => {-%>
 
     /**
-     * AI连接器
-     * 图像风格转换模型, 模型可将输入的图像转换成宫崎漫风格,解决生成图像中高频伪影的问题
-     *
-     * @param contentImagePath 待处理的图片
-     * @return 处理后的图片路径
-     */
-    String handleCartoonProfile(String contentImagePath);
+    * AI连接器
+    * <%= connector.displayName %>
+    *
+    <%_ connector.inputParams.forEach(inputParam => { -%>
+    * @param <%= inputParam.propertyName %> <%= inputParam.propertyDisplayName %>
+    <%_ }); -%>
+    * @return 处理后的图片路径
+    */
+    String <%= connector.name %>(<%= _fn.handleConnectorInputParams(connector.inputParams) %>);
 
-
-    /**
-     * AI连接器
-     * 可以用于提取人脸的素描结果,快速构建人体素描效果
-     *
-     * @param contentImagePath 待处理的图片
-     * @return 处理后的图片路径
-     */
-    String handleQuickSketch(String contentImagePath);
-
-
-    /**
-     * AI连接器
-     * 非固定场景人脸检测(口罩，阴影）
-     *
-     * @param urlpath 待处理的图片
-     * @return 处理后的图片路径
-     */
-    String handleMaskDetection(String urlpath);
-
-
-    /**
-     * AI连接器
-     * 图像分类（菜品分类）
-     *
-     * @param imagePath 待处理的图片
-     * @return 处理后的图片路径
-     */
-    String handleClassificationDishes(String imagePath);
-
-    /**
-     * AI连接器
-     * 关键点检测（手势关键点）
-     *
-     * @param urlpath 待处理的图片
-     * @return 处理后的图片路径
-     */
-    String handleGestureKeyPoint(String urlpath);
+<%_ }); -%>
 }
