@@ -21,15 +21,15 @@ export async function main() {
     // serviceImpl
     basePackage = projectInfo.basePackage + ".auto.service.connector.impl";
 
-    let imports: string[] = [];
-    imports.push(`import ${projectInfo.basePackage}.auto.service.connector.ConnectorService;`);
+    let connectorServiceImports: string[] = [];
+    connectorServiceImports.push(`import ${projectInfo.basePackage}.auto.service.connector.ConnectorService;`);
 
     await fs.writeFile(`${autoSourceBasePath}/service/connector/impl/ConnectorServiceImpl.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/service/connector/impl/ConnectorServiceImpl.ftpl.ejs`),
         {
             projectInfo: projectInfo,
             basePackage: basePackage,
-            imports: imports
+            connectorServiceImports: connectorServiceImports
         }));
 
 
