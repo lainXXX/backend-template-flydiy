@@ -1,43 +1,16 @@
 <%# 定义页面模版变量 -%>
 <%_
-const basePackage = projectInfo.basePackage
 const classNameLower = util.uncapFirst(className)
 -%>
-package <%= basePackage %>.auto.service.basics;
+package <%= basePackage %>;
 
-import java.util.Map;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.CrudService;
-import <%= basePackage %>.auto.dao.<%= className %>Mapper;
-<%_ table.apiDefinitions.forEach(apiDefinition => {
-   const base = apiDefinition.base
-   if (base.status == 'UNFINISH') { return true }
-   const pojoClassName = className + util.capFirst(base.methodName)
-   const apiType = base.apiType
-   if(apiType == 'IMPORT'){ -%>
-import <%= basePackage %>.auto.pojo.form.basics.<%= pojoClassName %>Form;
-  <%_ }
-   if(apiType == 'EXPORT'){ -%>
-import <%= basePackage %>.auto.pojo.query.basics.<%= pojoClassName %>Query;
-import <%= basePackage %>.auto.pojo.vo.basics.<%= pojoClassName %>VO;
-  <%_ } -%>
-<%_ if(apiType == 'WORK_FLOW_APPROVAL'){ -%>
-import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
-import com.flydiy.example.auto.pojo.form.basics.ApprovalForm;
-<%_ }
-   if(apiType == 'ADVANCE_SEARCH'
-  || apiType == 'ADVANCE_FINDONE_BY_PARAM'
-  || apiType == 'ADVANCE_FINDALL'
-  || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
-import <%= basePackage %>.auto.pojo.criteria.<%= pojoClassName %>Criteria;
-    <%_ }
- }) -%>
-import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
-import <%= basePackage %>.auto.pojo.form.basics.<%= className %>Form;
-import <%= basePackage %>.auto.pojo.query.basics.<%= className %>Query;
-import <%= basePackage %>.auto.pojo.vo.basics.<%= className %>VO;
-
+<%_ entityServiceImprots.forEach(entityServiceImprot => { -%>
+<%- entityServiceImprot %>
+<%_ }) -%>
+import java.util.Map;
 import java.util.List;
 
 /**
