@@ -1,12 +1,12 @@
-<%# 定义页面模版变量 -%>
-<%_ const basePackage = projectInfo.basePackage -%>
-package <%= basePackage %>.auto.plugin;
+package <%= basePackage %>;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.stereotype.Component;
 import <%= basePackage %>.auto.plugin.basics.*;
-<%_ if (tableRelations.length != 0 ) { -%>
-import <%= basePackage %>.auto.plugin.master.*;
+<%_ if (defaultPlugingImports.length != 0 ) { -%>
+    <%_ defaultPlugingImports.forEach(defaultPluging => { -%>
+<%- defaultPluging %>
+    <%_ }) -%>
 <%_ } -%>
 
 /**

@@ -6,6 +6,8 @@ export async function main() {
     const projectInfo = MD.projectInfo;
     const baseDependence = MD.projectInfo.baseDependence;
 
+    let basePackage = projectInfo.basePackage + ".auto.listener";
+
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
@@ -31,6 +33,9 @@ export async function main() {
 
             let workTenantId = 'default';
 
+            let listenerImports: string[] = [];
+            listenerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.*;`)
+
             if (processCode && processName && workTenantId) {
                 // Workflowlistener
                 await fs.writeFile(`${autoSourceBasePath}/listener/${className}FlowCenterListener.java`, await ejs.render(
@@ -41,6 +46,8 @@ export async function main() {
                         workName: processName,
                         className: className,
                         baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        listenerImports: listenerImports,
                         util: util,
                     }));
                 allListeners.push(className);
@@ -57,9 +64,13 @@ export async function main() {
                 metadata: allListeners,
                 projectInfo: projectInfo,
                 baseDependence: baseDependence,
+                basePackage: basePackage,
                 util: util,
                 fn: _fn
             }));
-
     }
+
+    await fs.writeFile(`${autoSourceBasePath}/listener/package-info.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/listener/package-info.ftpl.ejs`),
+        {basePackage: basePackage}));
 }
