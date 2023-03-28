@@ -49,7 +49,7 @@ export async function main() {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
 
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
-            logicServiceImplImports.push(`import ${projectInfo.basePackage}<%= basePackage %>.auto.pojo.vo.basics.*;`);
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`);
         }
         const apiHasForm = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams);
         if (apiHasForm) {

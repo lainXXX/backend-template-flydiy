@@ -26,7 +26,48 @@ export async function main() {
         const className = tableInfo.table.className;
         let field = _fn.getPrimaryKey(className);
         let idType = field.propertyType;
+
         // 默认controller
+        let basePackage = projectInfo.basePackage + ".auto.web.basics";
+        let basicControllerImports: string[] = [];
+
+        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
+        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
+        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
+        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
+
+        let f = false
+        tableInfo.apiDefinitions.forEach(apiDefinition => {
+            const base = apiDefinition.base
+            if (base.status == 'UNFINISH' || apiDefinition.exposeApi == false) {
+                return true
+            }
+            const pojoClassName = className + util.capFirst(base.methodName)
+            const apiType = base.apiType
+            if (apiType == 'ADVANCE_SEARCH'
+                || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+                || apiType == 'ADVANCE_FINDALL'
+                || apiType == 'ADVANCE_COUNT_SEARCH') {
+                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
+            }
+            if (apiType == 'WORK_FLOW_APPROVAL') {
+                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
+            }
+            if (apiType == 'EXPORT') {
+                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
+                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                if (f == false) {
+                    basicControllerImports.push('import javax.servlet.http.HttpServletRequest;');
+                    basicControllerImports.push('import javax.servlet.http.HttpServletResponse;');
+                }
+                f = true
+            }
+            if (apiType == 'IMPORT') {
+                basicControllerImports.push('import org.springframework.web.multipart.MultipartFile;');
+                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
+            }
+        })
+
         await fs.writeFile(`${autoSourceBasePath}/web/basics/${className}Controller.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/web/basics/Table_EntityController.ftpl.ejs`),
             {
@@ -35,6 +76,8 @@ export async function main() {
                 table: tableInfo,
                 idType: idType,
                 baseDependence: baseDependence,
+                basicControllerImports: basicControllerImports,
+                basePackage: basePackage,
                 util: util
             }));
 

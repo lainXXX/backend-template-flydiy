@@ -41,6 +41,7 @@ export async function main() {
     basePackage = projectInfo.basePackage + ".auto.service.system.impl";
 
     let appOperateLogServiceImplImports: string[] = [];
+
     appOperateLogServiceImplImports.push(`import ${projectInfo.basePackage}.auto.convert.system.AppOperateLogConvert;`);
     appOperateLogServiceImplImports.push(`import ${projectInfo.basePackage}.auto.dao.AppOperateLogMapper;`);
     appOperateLogServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AppOperateLogPO;`);
