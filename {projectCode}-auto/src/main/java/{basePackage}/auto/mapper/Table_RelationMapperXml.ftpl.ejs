@@ -274,32 +274,6 @@ let masterLogicField = null
         </set>
         where id = #{id}
     </update>
-    <%# 生成根据唯一键查询数据 -%>
-    <%_ masterTableInfo.fields.forEach(field => { -%>
-        <%_ if (!field.unique || field.primaryKey) { return true } -%>
-    <select id="getUnique<%- util.capFirst(masterTableInfo.table.className) %>By<%- util.capFirst(field.propertyName) %>" resultType="<%= basePackage %>.auto.pojo.po.<%= masterTableInfo.table.className %>PO">
-        select <include refid="Base_Column_List" />
-        from <%= masterTableInfo.table.tableName %>
-        where <%- field.columnName %> = #{<%- field.propertyName %>}
-        <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
-        and <%= masterLogicField.columnName %> = '0'
-        <%_ } -%>
-    </select>
-     <%_ }) -%>
-    <%# 生成根据组合唯一键查询数据 -%>
-    <%_ if (masterTableInfo.table.indexJson) { -%>
-    <%# START 组合唯一键查询数据 %>
-    <%_ masterTableInfo.table.indexJson.forEach((complexIndex, cidx) => { -%>
-    <select id="getComplexUnique<%- util.capFirst(masterTableInfo.table.className) %>By<%- util.capFirst(complexIndex.indexName) %>" resultType="<%= basePackage %>.auto.pojo.po.<%= masterTableInfo.table.className %>PO">
-        select <include refid="Base_Column_List" />
-        from <%= masterTableInfo.table.tableName %>
-        where <%_ complexIndex.columns.forEach((col, idx) => { -%> <%_ if (idx > 0) { -%> AND <%_ } -%> <%_ field = fn.getField(masterTableInfo.table.className, col) -%> <%= field.columnName %> = #{<%= field.propertyName %>}<%_ })  %>
-        <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
-            and <%= masterLogicField.columnName %> = '0'
-        <%_ } -%>
-    </select>
-    <%_ }) -%>
-    <%# END 组合唯一键查询数据 -%>
-    <%_ } -%>
+
     <%# 生成作为从表根据主表ID查询/删除数据---- -%>
 </mapper>
