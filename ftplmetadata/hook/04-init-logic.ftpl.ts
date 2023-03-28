@@ -9,10 +9,9 @@ import {
     DataDomainVO,
     EachNodeData,
     EndNodeData,
-    FuncNodeData,
     LogicEdgeData, LogicGetByIdVO,
     LogicGraphicEdgeData,
-    AssignRow, ConnectorNodeData, FuncNodeData,
+    FuncNodeData,
     LogicGraphicMetadata,
     LogicGraphicNodeData,
     LogicMainType,
@@ -33,7 +32,6 @@ import {
 } from "./logic-generator/logic-vo";
 import {LogicEdge, LogicNode} from "./logic-generator/logic-node";
 import {LogicManagerUtil} from "./logic-generator";
-
 
 export async function preHandle(): Promise<void> {
 
