@@ -51,6 +51,12 @@ export async function preHandle(): Promise<void> {
             table.indexJson = indexJson;
         }
 
+        let tableExtendJson_6_0: ExtendJson_6_0 = null;
+        if (model.extendJson) {
+            tableExtendJson_6_0 = JSON.parse(model.extendJson);
+        }
+        table.extendJson = tableExtendJson_6_0;
+
         tableInfo.table = table;
 
         const fields: Field_6_0[] = [];
@@ -1212,6 +1218,7 @@ export class Model_7_0 {
     tenantColumn: string;//租户字段
     enableLogicDelete: string;//开启逻辑删除
     logicDeleteColumn: string;//逻辑删除字段
+    extendJson: string; // 拓展注解对象
 }
 
 export class ModelColumn_7_0 {
@@ -1264,6 +1271,7 @@ export class Table_6_0 {
     workTenantId: string;//工作流租户ID
     workName: string;//工作流名称
     workKey: string;//工作流key
+    extendJson: ExtendJson_6_0; // 拓展注解对象
 }
 
 export class IndexJson_6_0 {
@@ -1296,6 +1304,12 @@ export class Field_6_0 {
 
 export class ExtendJson_6_0 {
     fill: string; //自动填充注解
+    annotation: ExtendJsonAnnotation_6_0; // 自定义注解
+}
+
+export class ExtendJsonAnnotation_6_0 {
+    type: string; // 方式 cover覆盖 append追加
+    name: String; // 注解名称，多个逗号分隔
 }
 
 export class ApiDefinition_6_0 {
