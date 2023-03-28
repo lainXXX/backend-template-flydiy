@@ -1,125 +1,58 @@
-// @ts-ignore
-/// <reference types="node" />
-
-declare module "entities/page.entity" {
-	export enum PAGE_TYPE {
-		dir = "dir",
-		page = "page",
-		routeDir = "routeDir",
-		route = "route",
-		componentDir = "componentDir",
-		component = "component",
-		guardDir = "guardDir",
-		guard = "guard",
-		interceptorDir = "interceptorDir",
-		interceptor = "interceptor"
-	}
-	/**
-	 * @table 页面
-	 * @author rabbit
-	 */
-	export class PageEntity<T> {
-		pageID: string;
+declare module "render/bean/project.bean" {
+	export class ProjectBean {
+		/**
+		 * 应用ID（code）
+		 */
+		workID: string;
+		/**
+		 * 项目ID（code）
+		 */
 		projectID: string;
-		pageName: string;
-		pageDesc: string;
-		pageType: PAGE_TYPE;
-		parentPageID: string;
-		pagePath: string;
-		fullPath: string;
-		author: string;
-		enable: boolean;
-		_content: string;
-		get content(): T;
-		set content(data: T);
-	}
-	export interface CustomEventInterface {
-		name: string;
-		parameters: Array<{
-			hasQuestionToken: false;
-			isReadonly: false;
-			isRestParameter: false;
-			name: string;
-			type: string;
-		}>;
-	}
-}
-declare module "entities/base" {
-	/**
-	 * @table 基础
-	 * @author rabbit
-	 */
-	export abstract class Base {
-		author: string;
-		createdDate: Date;
-		lastModifiedBy: string;
-		lastModifiedDate: Date;
-	}
-}
-declare module "entities/project.entity" {
-	import { Base } from "entities/base";
-	/**
-	 * @table 项目
-	 * @author rabbit
-	 */
-	export class ProjectEntity extends Base {
-		projectID: string;
-		workspaceID: string;
+		/**
+		 * 项目名称
+		 */
 		projectName: string;
-		projectDesc: string;
-		projectType: 0 | 1;
-		projectSetting: {};
+		/**
+		 * 项目设置
+		 */
+		projectSetting: any;
 	}
 }
-declare module "entities/transformer/bool-bit-transformer" {
-	// @ts-ignore
-	import { ValueTransformer } from 'typeorm';
-	export class BoolBitTransformer implements ValueTransformer {
-		isTinyint: boolean;
-		// @ts-ignore
-		to(value: boolean | null): Buffer | number | null;
-		// @ts-ignore
-		from(value: Buffer | number): boolean | null;
-	}
-}
-declare module "entities/resource.entity" {
-	import { Base } from "entities/base";
-	export const ASSET_PREFIX: string;
-	export class ResourceEntity extends Base {
+declare module "render/bean/resource.bean" {
+	export const ASSET_PREFIX = "asset://";
+	export class ResourceBean {
+		/**
+		 * 资源ID
+		 */
 		resourceID: string;
+		/**
+		 * 项目ID
+		 */
 		projectID: string;
+		/**
+		 * 资源名称
+		 */
 		resourceName: string;
+		/**
+		 * 资源路径
+		 */
 		path: string;
+		/**
+		 * 内容
+		 */
 		content: string;
+		/**
+		 * 是否是目录
+		 */
 		isDirectory: boolean;
+		/**
+		 * 是否是媒体文件
+		 */
 		isMedia: boolean;
 		get isAsset(): boolean;
 	}
 }
-declare module "entities/style.entity" {
-	export class StyleEntity {
-		styleID: string;
-		projectID: string;
-		styleName: string;
-		styleDesc: string;
-		stylePath: string;
-		styleType: 'less' | 'lessVar';
-		content: string;
-		isDirectory: boolean;
-	}
-}
-declare module "entities/workspace.entity" {
-	/**
-	 * @table 工作空间
-	 * @author rabbit
-	 */
-	export class WorkspaceEntity {
-		workspaceID: string;
-		workspaceName: string;
-		workspaceDesc: string;
-	}
-}
-declare module "lib/web/error.service" {
+declare module "render/lib/web/error.service" {
 	export class ErrorService extends Error {
 		status: number;
 		code: string;
@@ -132,7 +65,7 @@ declare module "lib/web/error.service" {
 		setStatus(status: any): this;
 	}
 }
-declare module "lib/utils/string-utils" {
+declare module "render/lib/utils/string-utils" {
 	export class StringUtils {
 		trim(input: string): string;
 		trimEnd(input: string): string;
@@ -192,16 +125,24 @@ declare module "lib/utils/string-utils" {
 		isChinese(input: string): boolean;
 	}
 }
+declare module "util/engine-logger" {
+	export class EngineLogger {
+		static debug(message: string, ...optionalParams: any[]): void;
+		static info(message: string, ...optionalParams: any[]): void;
+		static warn(message: string, ...optionalParams: any[]): void;
+		static error(message: string, ...optionalParams: any[]): void;
+	}
+}
 declare module "@flydiy/sandbox" {
 	import 'reflect-metadata';
-	import { PAGE_TYPE, PageEntity } from "entities/page.entity";
-	import { ProjectEntity } from "entities/project.entity";
-	import { ResourceEntity } from "entities/resource.entity";
-	import { StyleEntity } from "entities/style.entity";
-	import { WorkspaceEntity } from "entities/workspace.entity";
-	import { StringUtils } from "lib/utils/string-utils";
+	import { ProjectBean } from "render/bean/project.bean";
+	import { ResourceBean } from "render/bean/resource.bean";
+	import { StringUtils } from "render/lib/utils/string-utils";
+	export class DataSourceSandbox {
+		query(query: string, parameters?: any[]): Promise<any>;
+	}
 	export class StorageSandbox {
-		outputFile: Map<string, ResourceEntity>;
+		outputFile: Map<string, ResourceBean>;
 		alias: {
 			[index: string]: string;
 		};
@@ -214,7 +155,7 @@ declare module "@flydiy/sandbox" {
 		addFn(name: string, fn: any): void;
 		addFtplEjs(path: string, data: string): void;
 		getFtplEjs(path: string): string;
-		addOutFile(path: string, resourceEntity: ResourceEntity): void;
+		addOutFile(path: string, resourceEntity: ResourceBean): void;
 	}
 	export class FSSandbox {
 		private _storage;
@@ -224,9 +165,9 @@ declare module "@flydiy/sandbox" {
 		getAlias(path: string): any;
 		existsFtplEjs(path: string): boolean;
 		getFtplEjs(path: string): string;
-		writeFile(path: string, data: string | ResourceEntity): Promise<void>;
+		writeFile(path: string, data: string | ResourceBean): Promise<void>;
 		writeFileSync(path: string, data: string): void;
-		asset(resourceID: string): Promise<ResourceEntity>;
+		asset(resourceID: string): Promise<ResourceBean>;
 	}
 	export class PATHSandbox {
 		dirname(p: string): string;
@@ -239,26 +180,11 @@ declare module "@flydiy/sandbox" {
 		private _storage;
 		constructor(_storage: StorageSandbox);
 		renderFtplEjs(ejsPath: string, data: any, option?: any): Promise<string>;
-		render(content: string, data: any, option?: any): Promise<string>;
+		render(content: string, data: any, option?: any, errorMsg?: any): Promise<string>;
 	}
 	export interface IMetadata<PageContent> {
-		workspace: WorkspaceEntity;
-		project: ProjectEntity;
-		pageList: Array<PageEntity<PageContent>>;
-		styleList: StyleEntity[];
-		appRouters: IAppRouters<PageContent>;
+		project: ProjectBean;
 		_v2?: any;
-	}
-	export interface IAppRouters<PageContent> {
-		components: Array<PageEntity<PageContent>>;
-		routers: Array<IRouters<PageContent>>;
-		pages: Array<PageEntity<PageContent>>;
-		guard: Array<PageEntity<PageContent>>;
-	}
-	export interface IRouters<PageContent> {
-		routePage: PageEntity<PageContent>;
-		routers: Array<IRouters<PageContent>>;
-		pages: Array<PageEntity<PageContent>>;
 	}
 	export interface IEnv {
 		sysConfig: {
@@ -304,29 +230,9 @@ declare module "@flydiy/sandbox" {
 	export let path: PATHSandbox;
 	export let ejs: EJSSandbox;
 	export let util: StringUtils;
+	export let dataSource: DataSourceSandbox;
 	export let MD: any;
 	export let _alias: StorageSandbox['alias'];
 	export let _fn: StorageSandbox['functions'];
-	export { PageEntity, PAGE_TYPE, StyleEntity, ResourceEntity, WorkspaceEntity, ProjectEntity, };
-}
-
-// @ts-ignore
-declare global {
-
-	import { FSSandbox, PATHSandbox, EJSSandbox, StorageSandbox } from "@flydiy/sandbox";
-	import { StringUtils } from "lib/utils/string-utils";
-
-	// interface Window{
-	// 	fs: FSSandbox;
-	// 	util: StringUtils;
-	// }
-
-	const fs: FSSandbox;
-	const util: StringUtils;
-	const path: PATHSandbox;
-	const ejs: EJSSandbox;
-	const MD: any;
-	const _alias: StorageSandbox['alias'];
-	const _fn: StorageSandbox['functions'];
-
+	export { ResourceBean, ProjectBean };
 }
