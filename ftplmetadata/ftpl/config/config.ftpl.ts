@@ -3,6 +3,8 @@ import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
 export async function main() {
     const projectInfo = MD.projectInfo;
 
+    let basePackage = projectInfo.basePackage + ".auto.config";
+
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
 
@@ -11,5 +13,5 @@ export async function main() {
 
     await fs.writeFile(`${autoSourceBasePath}/config/FeignMultipartSupportConfig.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/config/FeignMultipartSupportConfig.ftpl.ejs`),
-        {projectInfo: projectInfo}));
+        {projectInfo: projectInfo, basePackage: basePackage}));
 }

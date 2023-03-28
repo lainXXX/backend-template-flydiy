@@ -12,6 +12,7 @@ import {
     FuncNodeData,
     LogicEdgeData, LogicGetByIdVO,
     LogicGraphicEdgeData,
+    AssignRow, ConnectorNodeData, FuncNodeData,
     LogicGraphicMetadata,
     LogicGraphicNodeData,
     LogicMainType,
@@ -931,6 +932,25 @@ export class LogicSqlNode_7_0 {
 }
 
 /**
+ * 连接器AI节点数据
+ */
+export class ConnectorAINode_7_0 {
+    logicId: string;
+    logicCode: string;
+    logicName: string;
+    logicClassName: string;
+    refType: string; // 'Model' | 'Logic' | 'System' | 'Sql'
+    // 连接器
+    connectorId: string; // 点击解析Sql后返回的Sql组件Id
+    name: string; // Sql编码，默认为SqlModel+6位随机数
+    className: string;  // Sq类名
+    displayName: string; //方法显示名称
+    requestType: string; //请求类型
+    inputParams: InputParam_6_0[];
+    outParams: OutParam_6_0[];
+}
+
+/**
  * 逻辑Sql模型
  */
 export class SqlInfo_7_0 {
@@ -1004,6 +1024,7 @@ export class ApiDefinition_6_0 {
     funcNodes: LogicFuncNode_7_0[];
     sqlNodes: LogicSqlNode_7_0[];
     apiOrders: ApiOrder_6_0[]; // v7.0舍弃
+    connectorAINodes: ConnectorAINode_7_0[];
 }
 
 /**

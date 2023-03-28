@@ -1,11 +1,10 @@
 <%_
 const fields = entityMetadata.fields ;
-const basePackage = projectInfo.basePackage ;
 const databaseType = projectInfo.databaseType;
 const table = entityMetadata.table;
 const primaryKeyField = fn.getPrimaryKey(table.className) ;
 %>
-package <%- basePackage %>.auto.pojo.po;
+package <%- basePackage %>;
 
 import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
 import com.baomidou.mybatisplus.annotation.*;
@@ -31,21 +30,37 @@ import java.util.*;
  * @link
  * @version <%= baseDependence.displayName %>
  */
+<%_ let tableAnnotationCover = false;
+if (table.extendJson && table.extendJson.annotation) {
+    let tableExtendJson = field.extendJson.annotation;
+    if (tableExtendJson.type == 'cover') {
+        tableAnnotationCover = true;
+    } else if (tableExtendJson.type == 'append') {
+
+    }
+    if (tableExtendJson) {
+        let annotations = tableExtendJson.name.split(",");
+            annotations.forEach(function (annotation) { -%>
+<%- annotation %>
+            <%_ }) -%>
+    <%_ }
+} -%>
+<%_ if (!tableAnnotationCover) { -%>
 @Data
 @EqualsAndHashCode(callSuper = true)
 @TableName("<%- table.tableName %>")
-<%_ if (databaseType === 'ORACLE' && primaryKeyField.primaryKeyGenerationType === 'IDENTITY') {
-    if (util.startsWith(table.tableName, 't_') || util.startsWith(table.tableName, 'T_')) {
-        let tableCode = util.toUpperCase(table.tableName)
-        let seq = util.uncapFirst(tableCode)
--%>
+    <%_ if (databaseType === 'ORACLE' && primaryKeyField.primaryKeyGenerationType === 'IDENTITY') {
+        if (util.startsWith(table.tableName, 't_') || util.startsWith(table.tableName, 'T_')) {
+            let tableCode = util.toUpperCase(table.tableName)
+            let seq = util.uncapFirst(tableCode)
+    -%>
 @KeySequence(value = "<%- util.toUpperCase(seq.replace(/t_/, 'SEQ_')) %>")
-<%_ } else { -%>
+        <%_ } else { -%>
 @KeySequence(value = "<%- 'SEQ_' + util.toUpperCase(table.tableName) %>")
-<%_
-    }
-}
--%>
+        <%_
+            }
+        }
+} -%>
 public class <%- className %>PO extends BasePO<<%- idType %>> {
 
     /** default serialVersionUID */
@@ -53,64 +68,73 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
 
 <%_
     let primaryField = null
+    let annotationCover = false
     fields.forEach(field =>{
  -%>
     /**
      * <%- field.columnDisplayName %>
      */
+    <%_ if (field.extendJson && field.extendJson.annotation) {
+        let annotationJson = field.extendJson.annotation;
+        if (annotationJson.type == 'cover') {
+            annotationCover = true;
+        } else if (annotationJson.type == 'append') {
+
+        }
+        if (annotationJson) {
+        let annotations = annotationJson.name.split(",");
+            annotations.forEach(function (annotation) { -%>
+    <%- annotation %>
+            <%_ }) -%>
+        <%_ }
+    } -%>
      <%_
-     if (field.primaryKey) {
-     primaryField = field
-         if (field.primaryKeyGenerationType === 'IDENTITY') {
-             if (databaseType === 'ORACLE') {
-   -%>
+     if (!annotationCover) {
+         if (field.primaryKey) {
+         primaryField = field
+             if (field.primaryKeyGenerationType === 'IDENTITY') {
+                 if (databaseType === 'ORACLE') {
+       -%>
     @TableId(type = IdType.INPUT, value = "<%- field.columnName %>")
-            <%_ } else { -%>
+                <%_ } else { -%>
     @TableId(type = IdType.AUTO, value = "<%- field.columnName %>")
-            <%_ } -%>
-        <%_ } else if (field.primaryKeyGenerationType === 'UUID') { -%>
+                <%_ } -%>
+            <%_ } else if (field.primaryKeyGenerationType === 'UUID') { -%>
     @TableId(type = IdType.ASSIGN_UUID, value = "<%- field.columnName %>")
-        <%_ } else if (field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
+            <%_ } else if (field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
     @TableId(type = IdType.ASSIGN_ID, value = "<%- field.columnName %>")
-        <%_ } else { -%>
+            <%_ } else { -%>
     @TableId(type = IdType.INPUT, value = "<%- field.columnName %>")
-        <%_ } -%>
-    private <%- field.propertyType %> <%- field.propertyName %>;
-
-    <%_ } else { -%>
-    <%_ if (field.columnName === 'created_by' || field.columnName === 'created_date') { -%>
+            <%_ } -%>
+        <%_ } else { -%>
+        <%_ if (field.columnName === 'created_by' || field.columnName === 'created_date') { -%>
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
-    private <%- field.propertyType %> <%- field.propertyName %>;
-
-    <%_ } else if (field.columnName === 'last_modified_by' || field.columnName === 'last_modified_date') { -%>
+        <%_ } else if (field.columnName === 'last_modified_by' || field.columnName === 'last_modified_date') { -%>
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT_UPDATE)
-    private <%- field.propertyType %> <%- field.propertyName %>;
-
-        <%_ } else if (field.logic) { -%>
+            <%_ } else if (field.logic) { -%>
     @TableLogicField(value = "0", delval = "1")
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
-    private <%- field.propertyType %> <%- field.propertyName %>;
-
-        <%_ } else { -%>
-    <%_
-    let fill = '';
-    if (field.extendJson != undefined && field.extendJson != null) {
-        if (field.extendJson.fill != undefined
-        && field.extendJson.fill != null
-        && field.extendJson.fill != '') {
-            fill = ', fill = ' + field.extendJson.fill;
-        }
-    } -%>
-    <%_ if (field.columnName == 'desc') { -%>
+            <%_ } else { -%>
+        <%_
+        let fill = '';
+        if (field.extendJson != undefined && field.extendJson != null) {
+            if (field.extendJson.fill != undefined
+            && field.extendJson.fill != null
+            && field.extendJson.fill != '') {
+                fill = ', fill = ' + field.extendJson.fill;
+            }
+        } -%>
+        <%_ if (field.columnName == 'desc') { -%>
     @TableField(value = "`<%- field.columnName %>`"<%- fill %>)
-    <%_ }else { -%>
+        <%_ }else { -%>
     @TableField(value = "<%- field.columnName %>"<%- fill %>)
-    <%_ } -%>
+        <%_ } -%>
+        <%_ }
+         }
+    }-%>
     private <%- field.propertyType %> <%- field.propertyName %>;
 
-    <%_ }
-    }
-    }) -%>
+    <%_ }) -%>
 
     public <%- className %>PO() {
         super(null);

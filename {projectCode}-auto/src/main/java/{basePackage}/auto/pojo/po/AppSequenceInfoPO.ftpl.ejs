@@ -1,6 +1,4 @@
-<%# 定义页面模版变量 -%>
-<%_ const basePackage = projectInfo.basePackage -%>
-package <%= basePackage %>.auto.pojo.po;
+package <%= basePackage %>;
 
 import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
 import com.baomidou.mybatisplus.annotation.*;
@@ -18,8 +16,8 @@ import java.util.*;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
-@TableName("t_app_sequence_config")
-public class AppSequenceConfigPO extends BasePO<Long> {
+@TableName("t_app_sequence_info")
+public class AppSequenceInfoPO extends BasePO<Long> {
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
@@ -61,10 +59,10 @@ public class AppSequenceConfigPO extends BasePO<Long> {
     private String workId;
 
     /**
-     * 模块id
+     * 模块编码
      */
-    @TableField(value = "project_id")
-    private String projectId;
+    @TableField(value = "project_code")
+    private String projectCode;
 
     /**
      * 表名
@@ -73,47 +71,59 @@ public class AppSequenceConfigPO extends BasePO<Long> {
     private String tableName;
 
     /**
-     * 列名
+     * 字段名
      */
     @TableField(value = "column_name")
     private String columnName;
 
     /**
-     * 序列号类型
+     * 规则
      */
-    @TableField(value = "sequence_type")
-    private String sequenceType;
+    @TableField(value = "rule")
+    private String rule;
 
     /**
-     * 序列号大小
+     * 类型
      */
-    @TableField(value = "sequence_size")
-    private Integer sequenceSize;
+    @TableField(value = "type")
+    private String type;
 
     /**
-     * 序号
+     * 起始值
      */
-    @TableField(value = "sequence_number")
-    private Long sequenceNumber;
+    @TableField(value = "start_value")
+    private String startValue;
 
     /**
-     * 序列号步长
+     * 步长
      */
-    @TableField(value = "sequence_step")
-    private Integer sequenceStep;
+    @TableField(value = "step")
+    private Integer step;
 
     /**
-     * 日期记录
+     * 限制最大最小值
      */
-    @TableField(value = "date_record")
-    private String dateRecord;
+    @TableField(value = "limit_value")
+    private Long limitValue;
+
+    /**
+     * 长度
+     */
+    @TableField(value = "len")
+    private Integer len;
+
+    /**
+     * 当前序列值
+     */
+    @TableField(value = "current_value")
+    private String currentValue;
 
 
-    public AppSequenceConfigPO() {
+    public AppSequenceInfoPO() {
         super(null);
     }
 
-    public AppSequenceConfigPO(Long id) {
+    public AppSequenceInfoPO(Long id) {
         super(id);
     }
 

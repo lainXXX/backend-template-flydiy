@@ -1,6 +1,4 @@
-<%# 定义页面模版变量 -%>
-<%_ const basePackage = projectInfo.basePackage -%>
-package <%= basePackage %>.auto.listener;
+package <%= basePackage %>;
 
 import cn.flydiy.cloud.core.utils.SpringContext;
 import cn.flydiy.cloud.plugin.flowcenter.annotation.FlowCenter;
@@ -8,8 +6,12 @@ import cn.flydiy.cloud.plugin.flowcenter.listener.AbstractFlowCenterTaskEventLis
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;
 
+<%_ listenerImports.forEach(listenerImport => { -%>
+<%- listenerImport %>
+<%_}) -%>
+
 import java.util.Map;
-import <%= basePackage %>.auto.service.basics.*;
+
 /**
  * 默认流程事件监听器
  *

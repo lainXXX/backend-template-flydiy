@@ -1,6 +1,4 @@
-<%# 定义页面模版变量 -%>
-<%_ const basePackage = projectInfo.basePackage -%>
-package <%= basePackage %>.auto.pojo.query.basics;
+package <%= basePackage %>;
 
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -26,13 +24,13 @@ import java.math.BigDecimal;
  * @version 飞速后端模版
  */
 @ApiModel
-public class AppSequenceConfigQuery extends QUERY implements Serializable {
+public class AppSequenceInfoQuery extends QUERY implements Serializable {
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
     @ApiModelProperty("主键")
-    private String id;
+    private Long id;
 
     @ApiModelProperty("创建人")
     private String createdBy;
@@ -49,36 +47,42 @@ public class AppSequenceConfigQuery extends QUERY implements Serializable {
     @ApiModelProperty("应用id")
     private String workId;
 
-    @ApiModelProperty("模块id")
-    private String projectId;
+    @ApiModelProperty("模块编码")
+    private String projectCode;
 
     @ApiModelProperty("表名")
     private String tableName;
 
-    @ApiModelProperty("列名")
+    @ApiModelProperty("字段名")
     private String columnName;
 
-    @ApiModelProperty("序列号类型")
-    private String sequenceType;
+    @ApiModelProperty("规则")
+    private String rule;
 
-    @ApiModelProperty("序列号大小")
-    private Integer sequenceSize;
+    @ApiModelProperty("类型")
+    private String type;
 
-    @ApiModelProperty("序号")
-    private Long sequenceNumber;
+    @ApiModelProperty("起始值")
+    private String startValue;
 
-    @ApiModelProperty("序列号步长")
-    private Integer sequenceStep;
+    @ApiModelProperty("步长")
+    private Integer step;
 
-    @ApiModelProperty("日期记录")
-    private String dateRecord;
+    @ApiModelProperty("限制最大最小值")
+    private Long limitValue;
+
+    @ApiModelProperty("长度")
+    private Integer len;
+
+    @ApiModelProperty("当前序列值")
+    private String currentValue;
 
     /** setter/getter */
-    public String getId() {
+    public Long getId() {
         return this.id;
     }
 
-    public void setId(String id) {
+    public void setId(Long id) {
         this.id = id;
     }
 
@@ -122,12 +126,12 @@ public class AppSequenceConfigQuery extends QUERY implements Serializable {
         this.workId = workId;
     }
 
-    public String getProjectId() {
-        return this.projectId;
+    public String getProjectCode() {
+        return this.projectCode;
     }
 
-    public void setProjectId(String projectId) {
-        this.projectId = projectId;
+    public void setProjectCode(String projectCode) {
+        this.projectCode = projectCode;
     }
 
     public String getTableName() {
@@ -146,64 +150,82 @@ public class AppSequenceConfigQuery extends QUERY implements Serializable {
         this.columnName = columnName;
     }
 
-    public String getSequenceType() {
-        return this.sequenceType;
+    public String getRule() {
+        return this.rule;
     }
 
-    public void setSequenceType(String sequenceType) {
-        this.sequenceType = sequenceType;
+    public void setRule(String rule) {
+        this.rule = rule;
     }
 
-    public Integer getSequenceSize() {
-        return this.sequenceSize;
+    public String getType() {
+        return this.type;
     }
 
-    public void setSequenceSize(Integer sequenceSize) {
-        this.sequenceSize = sequenceSize;
+    public void setType(String type) {
+        this.type = type;
     }
 
-    public Long getSequenceNumber() {
-        return this.sequenceNumber;
+    public String getStartValue() {
+        return this.startValue;
     }
 
-    public void setSequenceNumber(Long sequenceNumber) {
-        this.sequenceNumber = sequenceNumber;
+    public void setStartValue(String startValue) {
+        this.startValue = startValue;
     }
 
-    public Integer getSequenceStep() {
-        return this.sequenceStep;
+    public Integer getStep() {
+        return this.step;
     }
 
-    public void setSequenceStep(Integer sequenceStep) {
-        this.sequenceStep = sequenceStep;
+    public void setStep(Integer step) {
+        this.step = step;
     }
 
-    public String getDateRecord() {
-        return this.dateRecord;
+    public Long getLimitValue() {
+        return this.limitValue;
     }
 
-    public void setDateRecord(String dateRecord) {
-        this.dateRecord = dateRecord;
+    public void setLimitValue(Long limitValue) {
+        this.limitValue = limitValue;
+    }
+
+    public Integer getLen() {
+        return this.len;
+    }
+
+    public void setLen(Integer len) {
+        this.len = len;
+    }
+
+    public String getCurrentValue() {
+        return this.currentValue;
+    }
+
+    public void setCurrentValue(String currentValue) {
+        this.currentValue = currentValue;
     }
 
     /** toString() */
     @Override
     public String toString() {
-        return "AppSequenceConfigQuery ["
+        return "AppSequenceInfoQuery ["
         + ", id = " + this.id
         + ", createdBy = " + this.createdBy
         + ", createdDate = " + this.createdDate
         + ", lastModifiedBy = " + this.lastModifiedBy
         + ", lastModifiedDate = " + this.lastModifiedDate
         + ", workId = " + this.workId
-        + ", projectId = " + this.projectId
+        + ", projectCode = " + this.projectCode
         + ", tableName = " + this.tableName
         + ", columnName = " + this.columnName
-        + ", sequenceType = " + this.sequenceType
-        + ", sequenceSize = " + this.sequenceSize
-        + ", sequenceNumber = " + this.sequenceNumber
-        + ", sequenceStep = " + this.sequenceStep
-        + ", dateRecord = " + this.dateRecord
+        + ", rule = " + this.rule
+        + ", type = " + this.type
+        + ", startValue = " + this.startValue
+        + ", step = " + this.step
+        + ", limitValue = " + this.limitValue
+        + ", len = " + this.len
+        + ", currentValue = " + this.currentValue
         + "]";
     }
  }
