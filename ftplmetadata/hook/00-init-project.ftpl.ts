@@ -90,6 +90,10 @@ export async function preHandle(): Promise<void> {
     templateConfig.localDiscoveryNamespace = properties.get("localDiscoveryNamespace");
     templateConfig.gatewayHost = properties.get("gatewayHost");
     templateConfig.registryHost = properties.get("registryHost");
+    templateConfig.localRedisHost = properties.get("localRedisHost");
+    templateConfig.localRedisPort = properties.get("localRedisPort");
+    templateConfig.redisPassword = properties.get("redisPassword");
+    templateConfig.redisDatabase = properties.get("redisDatabase");
 
     const securityConfig = new SecurityConfig_6_0();
     securityConfig.securityApptoken = properties.get("securityApptoken");
@@ -229,6 +233,10 @@ export class TemplateConfig_6_0 {
     localDiscoveryNamespace: string;//本地nacos配置文件命名空间
     gatewayHost: string;
     registryHost: string;
+    localRedisHost: string;//本地redis服务器地址
+    localRedisPort: string;//本地redis服务器端口
+    redisPassword: string;//redis密码
+    redisDatabase: string;//redis数据库
 }
 
 export class SecurityConfig_6_0 {
