@@ -1,6 +1,5 @@
 <%_
 // 定义页面模版全局变量
-const basePackage = projectInfo.basePackage;
 const className = apiClassName;
 const classNameLower = util.uncapFirst(className)
 const logicControllerType = className + 'LogicController';
@@ -14,7 +13,6 @@ const PARAM_INPUT_PREFIX = 'in';
 const PARAM_LIST_SUFFIX = 'es';
 const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW' );
 const enableConnector = api.apiDefinitions.some(m=>m.connectorAINodes);
-const hasSqlModels = hasSqlModel;
 const isDelete = api.apiDefinitions.includes(m => m.apiType === 'DELETE' || m.apiType === 'BATCH_DELETE' || m.apiType === 'DELETE_BY_PARAM' );
 
 const entityServices = [];
@@ -22,7 +20,7 @@ const dtoServices = [];
 const logicServices = [];
 const sqlServices = [];
 -%>
-package <%= basePackage %>.auto.service.logic.impl;
+package <%= basePackage %>;
 
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 import cn.flydiy.cloud.base.context.User;
@@ -37,55 +35,21 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
-
-import <%= basePackage %>.auto.dao.*;
-import <%= basePackage %>.auto.pojo.po.*;
-<%_ if (hasForm) { -%>
-import <%= basePackage %>.auto.pojo.form.logic.*;
-import <%= basePackage %>.auto.pojo.form.basics.*;
-<%_ } -%>
-<%_ if (hasQuery) { -%>
-import <%= basePackage %>.auto.pojo.query.logic.*;
-import <%= basePackage %>.auto.pojo.query.basics.*;
-<%_ } -%>
-<%_ if (hasVo) { -%>
-import <%= basePackage %>.auto.pojo.vo.logic.*;
-import <%= basePackage %>.auto.pojo.vo.basics.*;
-<%_ } -%>
-<%_ if (hasAdvanceQuery) { -%>
-import <%= basePackage %>.auto.pojo.criteria.*;
-<%_ } -%>
-import <%= basePackage %>.auto.convert.basics.*;
-import <%= basePackage %>.auto.service.basics.*;
-import <%= basePackage %>.auto.service.logic.*;
-<%_ if (hasTableRelation) { -%>
-import <%= basePackage %>.auto.pojo.form.master.*;
-import <%= basePackage %>.auto.convert.master.*;
-import <%= basePackage %>.auto.service.master.*;
-import <%= basePackage %>.auto.pojo.query.master.*;
-import <%= basePackage %>.auto.pojo.form.master.*;
-import <%= basePackage %>.auto.pojo.vo.master.*;
-<%_ } -%>
-<%_ if(hasSqlModels) { -%>
-import <%= basePackage %>.auto.pojo.domain.*;
-<%_ } -%>
-<%_ if(hasWorkflow) { -%>
-import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;
-import cn.flydiy.cloud.plugin.flowcenter.feign.WorkflowFeignClient;
-import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
-<%_ } -%>
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import org.apache.commons.collections4.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+<%_ if (logicServiceImplImports != null && logicServiceImplImports.length > 0) { -%>
+    <%_ logicServiceImplImports.forEach(logicServiceImplImport => { -%>
+<%- logicServiceImplImport %>
+    <%_ }) -%>
+<%_ } -%>
 
 import javax.annotation.Resource;
 import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
-import <%= basePackage %>.auto.service.connector.ConnectorService;
 
 /**
  * Service层数据表接口实现
