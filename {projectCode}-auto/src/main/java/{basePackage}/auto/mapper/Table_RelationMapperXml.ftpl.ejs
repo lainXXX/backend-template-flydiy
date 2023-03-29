@@ -10,7 +10,7 @@ let masterLogicField = null
 -%>
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="<%= basePackage %>.auto.dao.<%= className %>Mapper">
+<mapper namespace="<%= namespace %>">
     <sql id="Base_Column_List">
     <%_ masterTableInfo.fields.forEach((field, index)  => { -%>
         <%_ if (field.logic) { -%>
@@ -80,9 +80,9 @@ let masterLogicField = null
 
     <%# 不分页列表查询 -%>
     <%_ if (masterTableInfo.table.logicEnable) { -%>
-    <select id="logic<%= className %>List" resultType="<%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO">
+    <select id="logic<%= className %>List" resultType="<%= resultType %>">
     <%_ } else { -%>
-    <select id="<%= classNameLower %>List" resultType="<%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO">
+    <select id="<%= classNameLower %>List" resultType="<%= resultType %>">
     <%_ } -%>
         select <include refid="Base_Column_List" />
         from <%= tableName %> m
@@ -126,9 +126,9 @@ let masterLogicField = null
 
     <%# 单条记录查询 -%>
     <%_ if (masterTableInfo.table.logicEnable) { -%>
-    <select id="logic<%= className %>ListOne" resultType="<%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO">
+    <select id="logic<%= className %>ListOne" resultType="<%= resultType %>">
     <%_ } else { -%>
-    <select id="<%= classNameLower %>ListOne" resultType="<%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO">
+    <select id="<%= classNameLower %>ListOne" resultType="<%= resultType %>">
         <%_ } -%>
         select <include refid="Base_Column_List" />
         from <%= tableName %> m
@@ -172,9 +172,9 @@ let masterLogicField = null
 
     <%# 根据条件删除 -%>
     <%_ if (masterTableInfo.table.logicEnable) { -%>
-    <select id="logic<%= className %>DeleteByParam" resultType="<%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO">
+    <select id="logic<%= className %>DeleteByParam" resultType="<%= resultType %>">
     <%_ } else { -%>
-    <select id="<%= classNameLower %>DeleteByParam" resultType="<%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO">
+    <select id="<%= classNameLower %>DeleteByParam" resultType="<%= resultType %>">
         <%_ } -%>
         select <include refid="Base_Column_List" />
         from <%= tableName %> m
@@ -218,9 +218,9 @@ let masterLogicField = null
 
     <%# 分页查询数据 -%>
     <%_ if (masterTableInfo.table.logicEnable) { -%>
-    <select id="logic<%= className %>PageList" resultType="<%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO">
+    <select id="logic<%= className %>PageList" resultType="<%= resultType %>">
     <%_ } else { -%>
-    <select id="<%= classNameLower %>PageList" resultType="<%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO">
+    <select id="<%= classNameLower %>PageList" resultType="<%= resultType %>">
         <%_ } -%>
         select <include refid="Base_Column_List" />
         from <%= tableName %> m

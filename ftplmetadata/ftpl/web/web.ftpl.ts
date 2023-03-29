@@ -92,19 +92,26 @@ export async function main() {
     let hasForm: boolean = false;
     let hasQuery: boolean = false;
     let hasAdvanceQuery: boolean = false;
+    let basePackage = projectInfo.basePackage + ".auto.web.logic";
     for (const api of apis) {
         // 主键id数据类型
         const className = api.className;
         const apiHasVo = api.apiDefinitions.some(m => m.outParams);
+        const logicServiceType = className + 'LogicService';
+        let logicControllerImports: string[] = [];
+        logicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.logic.${logicServiceType};`);
         if (apiHasVo) {
+            logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
             hasVo = true;
         }
         const apiHasForm = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams);
         if (apiHasForm) {
+            logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
             hasForm = true;
         }
         const apiHasQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams);
         if (apiHasQuery) {
+            logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
             hasQuery = true;
         }
         const apiHasAdvanceQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams);
@@ -135,24 +142,45 @@ export async function main() {
         }
 
 
+        basePackage = projectInfo.basePackage + "auto.api";
+        let clientImports: string[] = [];
+        clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
+        clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
+        clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
+
         await fs.writeFile(`${autoSourceApiBasePath}/api/${className}Api.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/Logic_FeignClient.ftpl.ejs`),
             {
                 api: api,
                 projectInfo: projectInfo,
                 baseDependence: baseDependence,
+                basePackage: basePackage,
+                clientImports: clientImports,
                 apiClassName: className,
                 util: util,
                 fn: _fn
             }));
     }
+    basePackage = projectInfo.basePackage + ".auto.web.system";
+    let appControllerImports: string[] = [];
+    appControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.AppOperateLogPageListQuery;`);
+    appControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.AppOperateLogPageListVO;`)
+    appControllerImports.push(`import ${projectInfo.basePackage}.auto.service.system.AppOperateLogService;`)
 
     await fs.writeFile(`${autoSourceBasePath}/web/system/AppOperateLogController.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/web/system/AppOperateLogController.ftpl.ejs`),
         {
             projectInfo: projectInfo,
             baseDependence: baseDependence,
+            basePackage: basePackage,
+            appControllerImports: appControllerImports,
             util: util,
             fn: _fn
         }));
+
+    basePackage = projectInfo.basePackage + ".auto.web";
+
+    await fs.writeFile(`${autoSourceBasePath}/web/package-info.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/web/package-info.ftpl.ejs`),
+        {basePackage: basePackage}));
 }

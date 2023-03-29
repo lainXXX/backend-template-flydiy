@@ -1,18 +1,18 @@
 <%# 定义页面模版变量 -%>
-<%_ const basePackage = projectInfo.basePackage
+<%_
 const classNameLower = util.uncapFirst(className)
 const masterClassName = util.capFirst(tableRelation.base.masterClassName) -%>
-package <%= basePackage %>.auto.service.master;
+package <%= basePackage %>;
 
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.CrudService;
-import <%= basePackage %>.auto.dao.<%= className %>Mapper;
-import <%= basePackage %>.auto.pojo.query.master.<%= className %>RuleQuery;
-import <%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListOneVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>PageListVO;
+<%_ if (tableRelationRuleServiceImports != null && tableRelationRuleServiceImports.length > 0) { -%>
+    <%_ tableRelationRuleServiceImports.forEach(tableRelationRuleServiceImport => { -%>
+<%- tableRelationRuleServiceImport %>
+    <%_}) -%>
+<%_} -%>
+
 import java.util.List;
 
 /**

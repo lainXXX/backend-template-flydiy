@@ -1,10 +1,9 @@
 <%# 定义页面模版变量 -%>
 <%_
-const basePackage = projectInfo.basePackage
 const classNameLower = util.uncapFirst(className)
 const masterClassName = util.uncapFirst(tableRelation.base.masterClassName) + '-master'
 -%>
-package <%= basePackage %>.auto.web.master;
+package <%= basePackage %>;
 
 import cn.flydiy.cloud.base.constant.Constant;
 import cn.flydiy.cloud.base.request.PageQuery;
@@ -17,32 +16,11 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.Extension;
 import io.swagger.annotations.ExtensionProperty;
 import org.springframework.web.bind.annotation.*;
-import <%= basePackage %>.auto.service.master.<%= className %>Service;
-import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveForm;
-import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateForm;
-import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveBatchForm;
-import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateBatchForm;
-import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveOrUpdateForm;
-<%_ if (workFlow) { -%>
-import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartMasterFlowForm;
-<%_ } -%>
-import <%= basePackage %>.auto.pojo.query.master.<%= className %>DeleteByParamQuery;
-import <%= basePackage %>.auto.pojo.query.master.<%= className %>PageListQuery;
-import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListOneQuery;
-import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListQuery;
-import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListCountQuery;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>FindByIdsVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>FindByIdVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListOneVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>PageListVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvancePageListVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceListVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceListOneVO;
-import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvancePageListCriteria;
-import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListCriteria;
-import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListOneCriteria;
-import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListCountCriteria;
+<%_ if (tableRelationControllerImports != null && tableRelationControllerImports.length > 0) { -%>
+    <%_ tableRelationControllerImports.forEach(tableRelationControllerImport => { -%>
+<%- tableRelationControllerImport %>
+    <%_}) -%>
+<%_} -%>
 
 import javax.annotation.Resource;
 import java.util.*;
