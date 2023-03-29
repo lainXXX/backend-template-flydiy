@@ -111,21 +111,29 @@ export async function main() {
         if (apiHasAdvanceQuery) {
             hasAdvanceQuery = true;
         }
+        let isSwagger = false;
+        api.apiDefinitions.forEach(apiDefinition=>{
+            if (apiDefinition.base.subType == "SWAGGER"){
+                isSwagger = true;
+            }
+        })
+        if (!isSwagger){
+            await fs.writeFile(`${autoSourceBasePath}/web/logic/${className}LogicController.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/Logic_EntityController.ftpl.ejs`),
+                {
+                    api: api,
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    apiClassName: className,
+                    util: util,
+                    fn: _fn,
+                    hasForm: hasForm,
+                    hasQuery: hasQuery,
+                    hasAdvanceQuery: hasAdvanceQuery,
+                    hasVo: hasVo
+                }));
+        }
 
-        await fs.writeFile(`${autoSourceBasePath}/web/logic/${className}LogicController.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/Logic_EntityController.ftpl.ejs`),
-            {
-                api: api,
-                projectInfo: projectInfo,
-                baseDependence: baseDependence,
-                apiClassName: className,
-                util: util,
-                fn: _fn,
-                hasForm: hasForm,
-                hasQuery: hasQuery,
-                hasAdvanceQuery: hasAdvanceQuery,
-                hasVo: hasVo
-            }));
 
         await fs.writeFile(`${autoSourceApiBasePath}/api/${className}Api.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/Logic_FeignClient.ftpl.ejs`),
