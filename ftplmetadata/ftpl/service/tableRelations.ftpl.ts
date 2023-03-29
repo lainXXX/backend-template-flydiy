@@ -36,9 +36,37 @@ export async function main() {
         // 查询主从表流程字段
         let workFlow = _fn.getField(masterClassName, "flowStatus");
 
-        let basePackage = projectInfo.basePackage + "";
+        let basePackage = projectInfo.basePackage + ".auto.web.master";
 
         // controller
+        let tableRelationControllerImports: string[] = [];
+        if (workFlow) {
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm;`);
+        }
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}Service;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveForm;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateForm;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveBatchForm;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateBatchForm;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveOrUpdateForm;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}DeleteByParamQuery;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}PageListQuery;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListOneQuery;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListQuery;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListCountQuery;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdsVO;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdVO;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvancePageListVO;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListVO;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListOneVO;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvancePageListCriteria;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCriteria;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListOneCriteria;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCountCriteria;`);
+
         await fs.writeFile(`${autoSourceBasePath}/web/master/${className}Controller.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/web/master/Table_RelationController.ftpl.ejs`),
             {
@@ -48,10 +76,43 @@ export async function main() {
                 idType: idType,
                 workFlow: workFlow,
                 baseDependence: baseDependence,
+                basePackage: basePackage,
+                tableRelationControllerImports: tableRelationControllerImports,
                 util: util
             }));
 
         // service
+        basePackage = projectInfo.basePackage + ".auto.service.master";
+
+        let tableRelationServiceImports: string[] = [];
+        if (workFlow) {
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm;`);
+        }
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveForm;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateForm;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveBatchForm;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateBatchForm;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveOrUpdateForm;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}DeleteByParamQuery;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}PageListQuery;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListOneQuery;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListQuery;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListCountQuery;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdsVO;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdVO;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvancePageListVO;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListVO;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListOneVO;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvancePageListCriteria;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCriteria;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListOneCriteria;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCountCriteria;`);
+
         await fs.writeFile(`${autoSourceBasePath}/service/master/${className}Service.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/Table_RelationService.ftpl.ejs`),
             {
@@ -61,8 +122,19 @@ export async function main() {
                 workFlow: workFlow,
                 idType: idType,
                 baseDependence: baseDependence,
+                basePackage: basePackage,
+                tableRelationServiceImports: tableRelationServiceImports,
                 util: util
             }));
+
+
+        let tableRelationRuleServiceImports: string[] = [];
+        tableRelationRuleServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
+        tableRelationRuleServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}RuleQuery;`);
+        tableRelationRuleServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
+        tableRelationRuleServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO;`);
+        tableRelationRuleServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
+        tableRelationRuleServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
 
         await fs.writeFile(`${autoSourceBasePath}/service/master/${className}RuleService.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/Table_RelationRuleService.ftpl.ejs`),
@@ -72,10 +144,37 @@ export async function main() {
                 className: className,
                 idType: idType,
                 baseDependence: baseDependence,
+                basePackage: basePackage,
+                tableRelationRuleServiceImports: tableRelationRuleServiceImports,
                 util: util
             }));
 
         // serviceImpl
+        basePackage = projectInfo.basePackage + ".auto.service.master.impl";
+
+        tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;');
+        tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.feign.FlowCenterFeignClient;');
+        tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;');
+        tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;');
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.DataCheckUtil;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.DataCheckUtil.Pair;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.MasterRefUtil;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}Service;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.*;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`);
+
+        let importName = null;
+        let childrens = tableRelation.children;
+        childrens.forEach(children => {
+            if (importName === children.slaveClassName) {
+                return true;
+            }
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(children.slaveClassName)}Mapper;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(children.slaveClassName)}PO;`);
+            importName = children.slaveClassName
+        });
+
         await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceImpl.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceImpl.ftpl.ejs`),
             {
@@ -85,9 +184,28 @@ export async function main() {
                 workFlow: workFlow,
                 idType: idType,
                 baseDependence: baseDependence,
+                basePackage: basePackage,
+                tableRelationServiceImports: tableRelationServiceImports,
                 util: util,
                 fn: _fn
             }));
+
+        tableRelationRuleServiceImports.push(`import ${projectInfo.basePackage}.auto.util.MasterRefUtil;`);
+        tableRelationRuleServiceImports.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
+        tableRelationRuleServiceImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}RuleService;`);
+        tableRelationRuleServiceImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.*;`);
+        tableRelationRuleServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`);
+
+        importName = null;
+        childrens = tableRelation.children;
+        childrens.forEach(children => {
+            if (importName === children.slaveClassName) {
+                return true;
+            }
+            tableRelationRuleServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(children.slaveClassName)}Mapper;`);
+            tableRelationRuleServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(children.slaveClassName)}PO;`);
+            importName = children.slaveClassName
+        });
 
         await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}RuleServiceImpl.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationRuleServiceImpl.ftpl.ejs`),
@@ -97,11 +215,43 @@ export async function main() {
                 className: className,
                 idType: idType,
                 baseDependence: baseDependence,
+                basePackage: basePackage,
+                tableRelationRuleServiceImports: tableRelationRuleServiceImports,
                 util: util,
                 fn: _fn
             }));
 
         // plugin
+        basePackage = projectInfo.basePackage + ".auto.plugin.master";
+
+        let tableRelationPluginImports: string[] = [];
+        if (workFlow) {
+            tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm;`);
+        }
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveForm;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateForm;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveBatchForm;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateBatchForm;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveOrUpdateForm;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}DeleteByParamQuery;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}PageListQuery;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListOneQuery;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListQuery;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListCountQuery;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdsVO;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdVO;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvancePageListVO;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListVO;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListOneVO;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvancePageListCriteria;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCriteria;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListOneCriteria;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCountCriteria;`);
+
         await fs.writeFile(`${autoSourceBasePath}/plugin/master/${className}Plugin.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/master/Table_RelationPlugin.ftpl.ejs`),
             {
@@ -111,11 +261,16 @@ export async function main() {
                 idType: idType,
                 workFlow: workFlow,
                 baseDependence: baseDependence,
+                basePackage: basePackage,
+                tableRelationPluginImports: tableRelationPluginImports,
                 util: util,
                 fn: _fn
             }));
 
         // convert
+        basePackage = projectInfo.basePackage + ".auto.convert.master";
+
+        let tableRelationConvertImports: string[] = [];
         await fs.writeFile(`${autoSourceBasePath}/convert/master/${className}Convert.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/convert/master/Table_RelationConvert.ftpl.ejs`),
             {
@@ -125,6 +280,8 @@ export async function main() {
                 idType: idType,
                 workFlow: workFlow,
                 baseDependence: baseDependence,
+                basePackage: basePackage,
+                tableRelationConvertImports: tableRelationConvertImports,
                 util: util,
                 fn: _fn,
                 fs: fs
