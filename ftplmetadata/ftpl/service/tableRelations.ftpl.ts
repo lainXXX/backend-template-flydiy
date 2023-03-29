@@ -271,6 +271,80 @@ export async function main() {
         basePackage = projectInfo.basePackage + ".auto.convert.master";
 
         let tableRelationConvertImports: string[] = [];
+        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.*;`);
+        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.*;`);
+        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
+        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveForm;`);
+
+        tableRelation.children.forEach(children => {
+            if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') {
+                tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveForm.${className}Save${util.capFirst(children.slaveClassName)}Form;`);
+            }
+        })
+        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateForm;`);
+        tableRelation.children.forEach(children => {
+            if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') {
+                tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateForm.${className}Update${util.capFirst(children.slaveClassName)}Form;`);
+            }
+        })
+        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveBatchForm;`);
+        tableRelation.children.forEach(children => {
+            if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') {
+                tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.<%= className %>SaveBatchForm.${className}SaveBatch${util.capFirst(children.slaveClassName)}Form;`);
+            }
+        })
+        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateBatchForm;`);
+        tableRelation.children.forEach(children => {
+            if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') {
+                tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateBatchForm.${className}UpdateBatch${util.capFirst(children.slaveClassName)}Form;`);
+            }
+        })
+        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveOrUpdateForm;`);
+        tableRelation.children.forEach(children => {
+            if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') {
+                tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveOrUpdateForm.${className}SaveOrUpdate${util.capFirst(children.slaveClassName)}Form;`);
+            }
+        })
+        if (workFlow) {
+            tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm;`);
+            tableRelation.children.forEach(children => {
+                if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') {
+                    tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm.${className}StartMasterFlow${util.capFirst(children.slaveClassName)}Form;`);
+                }
+            })
+        }
+        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdsVO;`);
+        tableRelation.children.forEach(children => {
+            tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdsVO.${className}FindByIds${util.capFirst(children.slaveClassName)}VO;`);
+        })
+        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdVO;`);
+        tableRelation.children.forEach(children => {
+            tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdVO.${className}FindById${util.capFirst(children.slaveClassName)}VO;`);
+        })
+        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO;`);
+        tableRelation.children.forEach(children => {
+            tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO.${className}List${util.capFirst(children.slaveClassName)}VO;`);
+        })
+        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
+        tableRelation.children.forEach(children => {
+            tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO.${className}ListOne${util.capFirst(children.slaveClassName)}VO;`);
+        })
+        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
+        tableRelation.children.forEach(children => {
+            tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO.${className}PageList${util.capFirst(children.slaveClassName)}VO;`);
+        })
+        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvancePageListVO;`);
+        tableRelation.children.forEach(children => {
+            tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvancePageListVO.${className}AdvancePageList${util.capFirst(children.slaveClassName)}VO;`);
+        })
+        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListVO;`);
+        tableRelation.children.forEach(children => {
+            tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListVO.${className}AdvanceList${util.capFirst(children.slaveClassName)}VO;`);
+        })
+        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListOneVO;`);
+        tableRelation.children.forEach(children => {
+            tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListOneVO.${className}AdvanceListOne${util.capFirst(children.slaveClassName)}VO;`);
+        })
         await fs.writeFile(`${autoSourceBasePath}/convert/master/${className}Convert.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/convert/master/Table_RelationConvert.ftpl.ejs`),
             {
