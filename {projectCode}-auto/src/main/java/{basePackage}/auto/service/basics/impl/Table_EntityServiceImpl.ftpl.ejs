@@ -1,11 +1,13 @@
 <%# 定义页面模版变量 -%>
 <%_
-const basePackage = projectInfo.basePackage
 const classNameLower = util.uncapFirst(className)
 const classPOName = className + 'PO';
 -%>
-package <%= basePackage %>.auto.service.basics.impl;
+package <%= basePackage %>;
 
+<%_ entityServiceImplImprots.forEach(entityServiceImplImprot => { -%>
+<%- entityServiceImplImprot %>
+<%_ }) -%>
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.common.collection.MapUtils;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
@@ -19,60 +21,12 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.ObjectUtil;
-import <%= basePackage %>.auto.util.DataCheckUtil;
-import <%= basePackage %>.auto.util.DataCheckUtil.Pair;
-import <%= basePackage %>.auto.dao.<%= className %>Mapper;
-import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
-import <%= basePackage %>.auto.convert.basics.<%= className %>Convert;
-import <%= basePackage %>.auto.plugin.basics.<%= className %>Plugin;
-import <%= basePackage %>.auto.pojo.form.basics.<%= className %>Form;
-import <%= basePackage %>.auto.pojo.query.basics.<%= className %>Query;
-import <%= basePackage %>.auto.pojo.vo.basics.<%= className %>VO;
-import <%= basePackage %>.auto.service.basics.<%= className %>Service;
-import <%= basePackage %>.auto.util.<%- className%>SearchUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-<%_ let hasWorkFlow = false;
-table.apiDefinitions.forEach(apiDefinition => {
-    const base = apiDefinition.base;
-    if (base.status === 'UNFINISH') {
-        return true
-    }
-    const pojoClassName = className + util.capFirst(base.methodName);
-    const apiType = base.apiType;
-    if(apiType === 'IMPORT'){ -%>
-import <%= basePackage %>.auto.pojo.form.basics.<%= pojoClassName %>Form;
-<%_ }
-    if(apiType === 'EXPORT'){ -%>
-import <%= basePackage %>.auto.pojo.query.basics.<%= pojoClassName %>Query;
-import <%= basePackage %>.auto.pojo.vo.basics.<%= pojoClassName %>VO;
-<%_ } -%>
-<%_
-    if(apiType === 'ADVANCE_SEARCH'
-    || apiType === 'ADVANCE_FINDONE_BY_PARAM'
-    || apiType === 'ADVANCE_FINDALL'
-    || apiType === 'ADVANCE_COUNT_SEARCH'){ -%>
-import <%= basePackage %>.auto.pojo.criteria.<%= pojoClassName %>Criteria;
-<%_ }
-    if(apiType === 'START_WORK_FLOW' || apiType === 'WORK_FLOW_APPROVAL'){
-        hasWorkFlow = true;
-    }
-});
-if(hasWorkFlow) { -%>
-import com.fasterxml.jackson.databind.ObjectMapper;
-import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;
-import cn.flydiy.cloud.plugin.flowcenter.feign.FlowCenterFeignClient;
-import cn.flydiy.cloud.plugin.flowcenter.service.FlowCenterService;
-import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
-import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
-import com.flydiy.example.auto.pojo.form.basics.ApprovalForm;
-<%_ } -%>
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import org.apache.commons.collections4.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-
 import javax.annotation.Resource;
 import java.io.Serializable;
 import java.util.*;
