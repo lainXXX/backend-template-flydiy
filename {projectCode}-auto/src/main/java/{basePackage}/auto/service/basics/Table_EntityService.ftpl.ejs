@@ -242,6 +242,16 @@ public interface <%= className %>Service extends CrudService<<%= className %>PO,
      */
     boolean <%= methodName %>(List<<%= pojoClassName %>Form> form);
     <%_ }
+
+    if (apiType === 'TREE_LIST' && enableTreeList) { -%>
+    /**
+     * 树形数据查询接口
+     *
+     * @param query
+     * @return 树形数据
+     */
+    <%= className %>TreeVO treeList(<%= className %>Query query,String propertyName);
+    <%_}
      })
      if (table.table.workKey) { -%>
 
@@ -264,4 +274,5 @@ public interface <%= className %>Service extends CrudService<<%= className %>PO,
      */
     boolean deleteById(<%- idType %> id);
     <%_ } -%>
+
 }
