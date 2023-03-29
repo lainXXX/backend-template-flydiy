@@ -95,6 +95,7 @@ export async function main() {
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveBatchForm;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateBatchForm;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveOrUpdateForm;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveOrUpdateForm.SlaveDeleteIds;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}DeleteByParamQuery;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}PageListQuery;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListOneQuery;`);
@@ -251,6 +252,7 @@ export async function main() {
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCriteria;`);
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListOneCriteria;`);
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCountCriteria;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}RuleQuery;`);
 
         await fs.writeFile(`${autoSourceBasePath}/plugin/master/${className}Plugin.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/master/Table_RelationPlugin.ftpl.ejs`),
@@ -263,6 +265,7 @@ export async function main() {
                 baseDependence: baseDependence,
                 basePackage: basePackage,
                 tableRelationPluginImports: tableRelationPluginImports,
+                masterClassName: masterClassName,
                 util: util,
                 fn: _fn
             }));
@@ -425,7 +428,7 @@ export async function main() {
 
         // xml
         let namespace = `${projectInfo.basePackage}.auto.dao.${className}Mapper`;
-        let resultType = `${projectInfo.basePackage}.auto.pojo.po.${className}PO`;
+        let resultType = `${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO`;
         await fs.writeFile(`/${autoXmlBasePath}/${className}Mapper.xml`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/mapper/Table_RelationMapperXml.ftpl.ejs`),
             {
@@ -556,6 +559,9 @@ export async function main() {
                     fn: _fn
                 }));
 
+        let apiQueryImports: string[] = [];
+        apiQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${masterQueryName}Query;`);
+
         let deleteByParamClassName = className + 'DeleteByParam';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${deleteByParamClassName}Query.java`,
             await ejs.render(
@@ -568,6 +574,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    apiQueryImports: apiQueryImports,
                     util: util,
                     fn: _fn
                 }));
@@ -584,6 +591,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    apiQueryImports: apiQueryImports,
                     util: util,
                     fn: _fn
                 }));
@@ -600,6 +608,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    apiQueryImports: apiQueryImports,
                     util: util,
                     fn: _fn
                 }));
@@ -616,6 +625,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    apiQueryImports: apiQueryImports,
                     util: util,
                     fn: _fn
                 }));
@@ -632,18 +642,19 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    apiQueryImports: apiQueryImports,
                     util: util,
                     fn: _fn
                 }));
 
         // ruleQuery
         let ruleQueryImports: string[] = [];
-        ruleQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics. + ${tableRelation.base.masterClassName}RuleQuery;`);
+        ruleQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${tableRelation.base.masterClassName}RuleQuery;`);
 
         if (tableRelation.children != null && tableRelation.children.length > 0) {
             tableRelation.children.forEach(child => {
                 if (child.isSelfRef === 0) {
-                    ruleQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics. + ${util.capFirst(child.slaveClassName)}RuleQuery;`);
+                    ruleQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${util.capFirst(child.slaveClassName)}RuleQuery;`);
                 }
             })
         }
@@ -720,6 +731,7 @@ export async function main() {
                     className: advanceListCountClassName,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));

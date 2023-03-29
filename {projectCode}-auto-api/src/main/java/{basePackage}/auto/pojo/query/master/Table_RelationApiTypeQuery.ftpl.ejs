@@ -8,10 +8,14 @@ package <%- basePackage %>;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
-import <%- basePackage %>.auto.pojo.query.master.<%- masterQueryName + SUFFIX_CLASS_NAME %>;
 import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
 import javax.validation.Valid;
 import javax.validation.constraints.*;
+<%_ if (apiQueryImports != null && apiQueryImports.length > 0) { -%>
+    <%_ apiQueryImports.forEach(apiQueryImport => { -%>
+<%- apiQueryImport %>
+    <%_ }) -%>
+<%_ } -%>
 import java.io.Serializable;
 import java.util.*;
 import java.math.BigDecimal;

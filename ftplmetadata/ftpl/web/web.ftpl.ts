@@ -99,19 +99,19 @@ export async function main() {
         const apiHasVo = api.apiDefinitions.some(m => m.outParams);
         const logicServiceType = className + 'LogicService';
         let logicControllerImports: string[] = [];
-        logicControllerImports.push(`${projectInfo.basePackage}.auto.service.logic.${logicServiceType};`);
+        logicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.logic.${logicServiceType};`);
         if (apiHasVo) {
-            logicControllerImports.push(`${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
+            logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
             hasVo = true;
         }
         const apiHasForm = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams);
         if (apiHasForm) {
-            logicControllerImports.push(`${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
+            logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
             hasForm = true;
         }
         const apiHasQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams);
         if (apiHasQuery) {
-            logicControllerImports.push(`${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
+            logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
             hasQuery = true;
         }
         const apiHasAdvanceQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams);
