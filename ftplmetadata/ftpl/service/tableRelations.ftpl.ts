@@ -36,6 +36,8 @@ export async function main() {
         // 查询主从表流程字段
         let workFlow = _fn.getField(masterClassName, "flowStatus");
 
+        let basePackage = projectInfo.basePackage + "";
+
         // controller
         await fs.writeFile(`${autoSourceBasePath}/web/master/${className}Controller.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/web/master/Table_RelationController.ftpl.ejs`),
@@ -172,6 +174,8 @@ export async function main() {
 //---------------------------------------------------------pojo-----------------------------------------------------------------------------
 
         // form
+        basePackage = projectInfo.basePackage + ".auto.pojo.form.master";
+
         let saveClassName = className + 'Save';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/master/${saveClassName}Form.java`,
             await ejs.render(
@@ -182,6 +186,7 @@ export async function main() {
                     className: saveClassName,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
@@ -196,6 +201,7 @@ export async function main() {
                     className: udateClassName,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
@@ -210,6 +216,7 @@ export async function main() {
                     className: saveBatchClassName,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
@@ -224,6 +231,7 @@ export async function main() {
                     className: updateBatchClassName,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
@@ -238,21 +246,7 @@ export async function main() {
                     className: saveOrUpdateClassName,
                     idType: idType,
                     baseDependence: baseDependence,
-                    util: util,
-                    fn: _fn
-                }));
-
-        // ruleQuery
-        let ruleQueryClassName = className + 'RuleQuery';
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${ruleQueryClassName}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationRuleQuery.ftpl.ejs`),
-                {
-                    tableRelation: tableRelation,
-                    projectInfo: projectInfo,
-                    className: ruleQueryClassName,
-                    idType: idType,
-                    baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
@@ -269,12 +263,15 @@ export async function main() {
                         idType: idType,
                         startFlow: true,
                         baseDependence: baseDependence,
+                        basePackage: basePackage,
                         util: util,
                         fn: _fn
                     }));
         }
 
         // query
+        basePackage = projectInfo.basePackage + ".auto.pojo.query.master";
+
         let masterQueryName = className;
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${masterQueryName}Query.java`,
             await ejs.render(
@@ -285,6 +282,7 @@ export async function main() {
                     className: masterQueryName,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
@@ -300,6 +298,7 @@ export async function main() {
                     masterQueryName: masterQueryName,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
@@ -315,6 +314,7 @@ export async function main() {
                     masterQueryName: masterQueryName,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
@@ -330,6 +330,7 @@ export async function main() {
                     masterQueryName: masterQueryName,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
@@ -345,6 +346,7 @@ export async function main() {
                     masterQueryName: masterQueryName,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
@@ -360,9 +362,39 @@ export async function main() {
                     masterQueryName: masterQueryName,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
+
+        // ruleQuery
+        let ruleQueryImports: string[] = [];
+        ruleQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics. + ${tableRelation.base.masterClassName}RuleQuery;`);
+
+        if (tableRelation.children != null && tableRelation.children.length > 0) {
+            tableRelation.children.forEach(child => {
+                if (child.isSelfRef === 0) {
+                    ruleQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics. + ${util.capFirst(child.slaveClassName)}RuleQuery;`);
+                }
+            })
+        }
+        let ruleQueryClassName = className + 'RuleQuery';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${ruleQueryClassName}.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationRuleQuery.ftpl.ejs`),
+                {
+                    tableRelation: tableRelation,
+                    projectInfo: projectInfo,
+                    className: ruleQueryClassName,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    ruleQueryImports: ruleQueryImports,
+                    util: util,
+                    fn: _fn
+                }));
+
+        basePackage = projectInfo.basePackage + ".auto.pojo.criteria";
 
         let advancePageListClassName = className + 'AdvancePageListCriteria';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${advancePageListClassName}.java`,
@@ -374,6 +406,7 @@ export async function main() {
                     className: advancePageListClassName,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
@@ -388,6 +421,7 @@ export async function main() {
                     className: advanceListClassName,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
@@ -402,6 +436,7 @@ export async function main() {
                     className: advanceListOneClassName,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
@@ -422,6 +457,8 @@ export async function main() {
 
 
         // vo
+        basePackage = projectInfo.basePackage + ".auto.pojo.vo.master";
+
         let findByIdsClassName = className + 'FindByIds';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${findByIdsClassName}VO.java`,
             await ejs.render(
@@ -432,6 +469,7 @@ export async function main() {
                     className: findByIdsClassName,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
@@ -446,6 +484,7 @@ export async function main() {
                     className: findByIdClassName,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
@@ -460,6 +499,7 @@ export async function main() {
                     className: listClassNameVO,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
@@ -474,6 +514,7 @@ export async function main() {
                     className: listOneClassNameVO,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
@@ -488,6 +529,7 @@ export async function main() {
                     className: pageListClassNameVO,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
@@ -502,6 +544,7 @@ export async function main() {
                     className: advancePageListClassNameVO,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
@@ -516,6 +559,7 @@ export async function main() {
                     className: advanceListClassNameVO,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
@@ -530,6 +574,7 @@ export async function main() {
                     className: advanceListOneClassNameVO,
                     idType: idType,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     util: util,
                     fn: _fn
                 }));
