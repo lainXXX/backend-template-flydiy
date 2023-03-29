@@ -290,7 +290,7 @@ export async function main() {
         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveBatchForm;`);
         tableRelation.children.forEach(children => {
             if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') {
-                tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.<%= className %>SaveBatchForm.${className}SaveBatch${util.capFirst(children.slaveClassName)}Form;`);
+                tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveBatchForm.${className}SaveBatch${util.capFirst(children.slaveClassName)}Form;`);
             }
         })
         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateBatchForm;`);
@@ -371,6 +371,7 @@ export async function main() {
         tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}Query;`);
         tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(masterClassName)}PO;`);
         tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${util.capFirst(masterClassName)}RuleQuery;`);
+
         const children = tableRelation.children;
         if (children != null && children.length > 0) {
             children.forEach(child => {
@@ -379,6 +380,7 @@ export async function main() {
                 tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}Query.${util.capFirst(className)}${util.capFirst(child.slaveClassName)}Query;`);
             })
         }
+
         let utilClassName = className + 'SearchUtil';
         await fs.writeFile(`${autoSourceBasePath}/util/${utilClassName}.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_RelationSearchUtil.ftpl.ejs`),
@@ -398,6 +400,15 @@ export async function main() {
         // dao
         basePackage = projectInfo.basePackage + ".auto.dao";
 
+        let tableRelationDaoImports: string[] = [];
+
+        tableRelationDaoImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListCountQuery;`);
+        tableRelationDaoImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListQuery;`);
+        tableRelationDaoImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListOneQuery;`);
+        tableRelationDaoImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}DeleteByParamQuery;`);
+        tableRelationDaoImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}PageListQuery;`);
+        tableRelationDaoImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
+
         await fs.writeFile(`${autoSourceBasePath}/dao/${className}Mapper.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/dao/Table_RelationMapper.ftpl.ejs`),
             {
@@ -407,6 +418,7 @@ export async function main() {
                 idType: idType,
                 baseDependence: baseDependence,
                 basePackage: basePackage,
+                tableRelationDaoImports: tableRelationDaoImports,
                 util: util,
                 fn: _fn
             }));
