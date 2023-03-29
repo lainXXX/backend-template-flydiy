@@ -362,6 +362,23 @@ export async function main() {
             }));
 
         // util
+        basePackage = projectInfo.basePackage + ".auto.util";
+
+        let tableRelationUtilImports: string[] = [];
+        tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.enums.SearchType;`);
+
+        tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${util.capFirst(masterClassName)}MasterRuleQuery;`);
+        tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}Query;`);
+        tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(masterClassName)}PO;`);
+        tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${util.capFirst(masterClassName)}RuleQuery;`);
+        const children = tableRelation.children;
+        if (children != null && children.length > 0) {
+            children.forEach(child => {
+                tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(child.slaveClassName)}PO;`);
+                tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${util.capFirst(child.slaveClassName)}RuleQuery;`);
+                tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}Query.${util.capFirst(className)}${util.capFirst(child.slaveClassName)}Query;`);
+            })
+        }
         let utilClassName = className + 'SearchUtil';
         await fs.writeFile(`${autoSourceBasePath}/util/${utilClassName}.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_RelationSearchUtil.ftpl.ejs`),
@@ -372,11 +389,15 @@ export async function main() {
                 className: className,
                 idType: idType,
                 baseDependence: baseDependence,
+                basePackage: basePackage,
+                tableRelationUtilImports: tableRelationUtilImports,
                 util: util,
                 fn: _fn
             }));
 
         // dao
+        basePackage = projectInfo.basePackage + ".auto.dao";
+
         await fs.writeFile(`${autoSourceBasePath}/dao/${className}Mapper.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/dao/Table_RelationMapper.ftpl.ejs`),
             {
@@ -385,6 +406,7 @@ export async function main() {
                 className: className,
                 idType: idType,
                 baseDependence: baseDependence,
+                basePackage: basePackage,
                 util: util,
                 fn: _fn
             }));

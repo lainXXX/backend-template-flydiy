@@ -1,27 +1,15 @@
 <%_
-const basePackage = projectInfo.basePackage;
 const masterClassName = tableRelation.base.masterClassName;
 const masterTableInfo = fn.getTable(masterClassName);
 const children = tableRelation.children;
 -%>
-package <%- basePackage %>.auto.util;
+package <%- basePackage %>;
 
 import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.ObjectUtil;
-import <%- basePackage %>.auto.enums.SearchType;
-import <%- basePackage %>.auto.pojo.query.master.<%- util.capFirst(masterClassName) + 'MasterRuleQuery' %>;
-import <%- basePackage %>.auto.pojo.query.master.<%- className + 'Query' %>;
-import <%- basePackage %>.auto.pojo.po.<%- util.capFirst(masterClassName) %>PO;
-import <%- basePackage %>.auto.pojo.query.basics.<%- util.capFirst(masterClassName) + 'RuleQuery' %>;
-<%_ if (children != null && children.length > 0) { -%>
-    <%_ children.forEach(child => { -%>
-import <%- basePackage %>.auto.pojo.po.<%- util.capFirst(child.slaveClassName) %>PO;
-import <%- basePackage %>.auto.pojo.query.basics.<%- util.capFirst(child.slaveClassName) + 'RuleQuery' %>;
-import <%- basePackage %>.auto.pojo.query.master.<%- className + 'Query.' + util.capFirst(className) + util.capFirst(child.slaveClassName) + 'Query' %>;
-    <%_ }) -%>
-<%_ } -%>
+
 
 import java.util.ArrayList;
 import java.util.Arrays;
