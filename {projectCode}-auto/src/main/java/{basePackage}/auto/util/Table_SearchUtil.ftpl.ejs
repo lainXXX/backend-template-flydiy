@@ -36,8 +36,10 @@ public class <%- className %>SearchUtil {
         <%_ let fields = table.fields -%>
         <%_ if (fields != null && fields.length > 0) { -%>
             <%_ for (const field of fields) { -%>
-                <%_ if (field.searchType == null || field.searchType == '' || field.searchType == undefined) { continue } -%>
-                <%_ if (field.searchType == 'equals') { -%>
+                <%_ if (field.searchType == null || field.searchType == '' || field.searchType == undefined) {-%>
+        queryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
+                <%_ }else if (field.searchType == 'equals') { -%>
         queryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
 
                 <%_ } else if (field.searchType == 'notEquals') { -%>
