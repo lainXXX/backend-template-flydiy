@@ -1,12 +1,11 @@
-package <%- BASE.basePackage %>.auto.dao;
+package <%= sqlBasePackage %>;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-<%_ data.details.forEach(function(defVO){ -%>
-import <%- BASE.basePackage %>.auto.pojo.domain.<%=util.capFirst(data.className) %><%=util.capFirst(defVO.sqlInfo.name) %>DO;
-import <%- BASE.basePackage %>.auto.pojo.query.master.<%=util.capFirst(data.className) %><%=util.capFirst(defVO.sqlInfo.name) %>Query;
-<%_ }) -%>
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+<%_ sqlEntityMappeImprots.forEach(sqlEntityMappeImprot => { -%>
+<%- sqlEntityMappeImprot %>
+<%_ }) -%>
 
 import java.util.List;
 
