@@ -1,8 +1,4 @@
-<%_
-// 定义页面模版变量
-const basePackage = projectInfo.basePackage;
--%>
-package <%= basePackage %>.auto.web.system;
+package <%= basePackage %>;
 
 import cn.flydiy.cloud.base.constant.Constant;
 import cn.flydiy.cloud.base.request.PageQuery;
@@ -14,10 +10,11 @@ import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
 import cn.flydiy.cloud.log.annotation.WebLog;
 import cn.flydiy.cloud.log.enums.Body;
 import cn.flydiy.cloud.log.enums.Level;
-
-import <%= basePackage %>.auto.pojo.query.system.AppOperateLogPageListQuery;
-import <%= basePackage %>.auto.pojo.vo.system.AppOperateLogPageListVO;
-import <%= basePackage %>.auto.service.system.AppOperateLogService;
+<%_ if (appControllerImports != null && appControllerImports.length > 0) { -%>
+<%_ appControllerImports.forEach(appControllerImport => { -%>
+    <%- appControllerImport %>
+<%_}) -%>
+<%_} -%>
 
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiModelProperty;
