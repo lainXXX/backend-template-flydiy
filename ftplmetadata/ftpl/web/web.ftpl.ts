@@ -35,7 +35,13 @@ export async function main() {
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
-
+        //是否有树形接口
+        let enableTreeList = false;
+        tableInfo.fields.forEach(field => {
+            if (field.enableTreeList === '1') {
+                enableTreeList = true;
+            }
+        })
         let f = false
         tableInfo.apiDefinitions.forEach(apiDefinition => {
             const base = apiDefinition.base
@@ -66,11 +72,15 @@ export async function main() {
                 basicControllerImports.push('import org.springframework.web.multipart.MultipartFile;');
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
             }
+            if(apiType == 'TREE_LIST' && enableTreeList){
+                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}TreeVO;`);
+            }
         })
 
         await fs.writeFile(`${autoSourceBasePath}/web/basics/${className}Controller.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/web/basics/Table_EntityController.ftpl.ejs`),
             {
+                enableTreeList: enableTreeList,
                 projectInfo: projectInfo,
                 className: className,
                 table: tableInfo,
