@@ -52,8 +52,10 @@ public class <%- util.capFirst(utilClassName) %> {
         <%_ let masterFields = masterTableInfo.fields -%>
         <%_ if (masterFields != null && masterFields.length > 0) { -%>
         <%_ for (const masterField of masterFields) { -%>
-            <%_ if (masterField.searchType == null || masterField.searchType == '' || masterField.searchType == undefined) { continue } -%>
-                <%_ if (masterField.searchType == 'equals') { -%>
+            <%_ if (masterField.searchType == null || masterField.searchType == '' || masterField.searchType == undefined) {-%>
+        lambdaWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>()), "<%- 't.' + masterField.columnName -%>", query.get<%- util.capFirst(masterField.propertyName) %>());
+
+                <%_ }else if (masterField.searchType == 'equals') { -%>
         lambdaWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>()), "<%- 't.' + masterField.columnName -%>", query.get<%- util.capFirst(masterField.propertyName) %>());
 
                 <%_ } else if (masterField.searchType == 'notEquals') { -%>
