@@ -73,7 +73,7 @@ export async function preHandle(): Promise<void> {
                 field.searchType = column.searchType;
                 field.orderType = column.orderType;
                 field.dataDomainId = column.dataDomainId;
-                if (column.dataDomainId === 'REF') {
+                if (column.dataDomainId === 'REF' || column.dataDomainId === 'MASTER_SLAVE') {
                     for (const modelColumn of modelColumns) {
                         if (modelColumn.id === column.refModelColumnId) {
                             field.propertyType = modelColumn.codeFieldType;
