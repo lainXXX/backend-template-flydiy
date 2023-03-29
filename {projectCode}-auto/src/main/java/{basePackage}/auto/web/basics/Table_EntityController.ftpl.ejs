@@ -47,7 +47,7 @@ public class <%= className %>Controller {
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_ table.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
-    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false || base.apiType === 'TREE_LIST') { return true }
+    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) { return true }
     const methodName = util.uncapFirst(base.methodName)
     const methodDisplayName = util.capFirst(base.methodDisplayName)
     const methodNameUpper = util.capFirst(base.methodName)
@@ -403,35 +403,9 @@ public class <%= className %>Controller {
         return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
     }
 
-    <%_ }
-     }) -%>
-
-<%_ table.apiDefinitions.forEach(apiDefinition => {
-    const base = apiDefinition.base
-    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) { return true }
-    if (base.apiType === 'TREE_LIST') {
+    <%_ }else if (base.apiType === 'TREE_LIST') {//暂只考虑一个模型只会有一个字段作自我引用，接口路径统一为：/api/v1/table/xxxxx/tree-list
         table.fields.forEach(field => {
-             if(field.enableTreeList === '1') {
-    if(base.permission === 'guest'){ -%>
-    @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_GUEST_DEFAULT})
-    <%_ }
-     if(base.permission === 'login'){ -%>
-    @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_LOGIN_DEFAULT})
-    <%_ }
-    if(base.enableLog){ -%>
-    @WebLog(value = "<%= base.logDescription %>", level = Level.<%= base.logLevel %>, body = Body.JSON, inPrint = <%= base.recordInput %>, outPrint = <%= base.recordOutput %>)
-    <%_ } -%>
-    @ApiOperation(value="<%= util.capFirst(base.methodDisplayName) %>", extensions = {
-            @Extension(name = "apiBaseParams", properties = {
-                    @ExtensionProperty(name = "apiType", value = "<%= base.apiType %>")
-            })
-    })
-    <%_ if(base.permission === 'guest'){ -%>
-    @Inner(needLoginUser = false, injectLoginUser = true)
-    <%_ } else {-%>
-    @Inner(needLoginUser = true)
-    <%_ }-%>
-    @PostMapping({"<%- base.url + "-by-" + field.propertyName %>", Constant.INNER_PATH_PREFIX + "<%- base.url + "-by-" + field.propertyName %>"})
+             if(field.enableTreeList === '1') {  -%>
     public ResponseInfo<<%= className %>TreeVO> treeListBy<%= util.capFirst(field.propertyName) %>(@RequestBody <%= className %>Query query) {
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -446,6 +420,6 @@ public class <%= className %>Controller {
              <%_ }-%>
         <%_ })-%>
     <%_ }
-
      }) -%>
+
 }
