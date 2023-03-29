@@ -424,6 +424,8 @@ export async function main() {
             }));
 
         // xml
+        let namespace = `${projectInfo.basePackage}.auto.dao.${className}Mapper`;
+        let resultType = `${projectInfo.basePackage}.auto.pojo.po.${className}PO`;
         await fs.writeFile(`/${autoXmlBasePath}/${className}Mapper.xml`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/mapper/Table_RelationMapperXml.ftpl.ejs`),
             {
@@ -432,6 +434,8 @@ export async function main() {
                 className: className,
                 idType: idType,
                 baseDependence: baseDependence,
+                namespace: namespace,
+                resultType: resultType,
                 util: util,
                 fn: _fn
             }));
