@@ -1,30 +1,16 @@
 <%# 定义页面模版变量 -%>
 <%_
-const basePackage = projectInfo.basePackage;
 const classNameLower = util.uncapFirst(className);
 -%>
-package <%= basePackage %>.auto.dao;
+package <%= basePackage %>;
 
 import cn.flydiy.cloud.data.mybatis.mapper.BaseMapper;
-<%_
-    apiDefinitions.forEach(apiDefinition => {
-        const base = apiDefinition.base
-        if (base.status === 'UNFINISH') { return true }
-        let pojoClassName =  util.capFirst(base.methodName)
-        pojoClassName = className + pojoClassName
-        const apiType = base.apiType
-        if(apiType === 'EXPORT'){
--%>
-import <%= basePackage %>.auto.pojo.query.basics.<%= pojoClassName %>Query;
-<%_
-        }
-    })
--%>
-import <%= basePackage %>.auto.pojo.query.basics.<%= className %>Query;
-import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
+<%_ mapperImprots.forEach(mapperImprot => { -%>
+<%- mapperImprot %>
+<%_ }) -%>
 
 import java.util.List;
 import java.util.Date;
@@ -129,37 +115,5 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
      * @return
      */
     int updateByPrimaryKeySelective(<%= className %>PO record);
-    <%# 生成根据唯一键查询数据 -%>
-    <%_
-    table.fields.forEach(field => {
-    if (!field.unique || field.primaryKey) { return true }
-    -%>
 
-    /**
-     * 根据<%= field.propertyName %>查询数据
-     *
-     * @param <%= field.propertyName %>
-     * @return 数据实体集合
-     */
-    <%= className %>PO getUnique<%= className %>By<%= util.capFirst(field.propertyName) %>(<%= field.propertyType %> <%= field.propertyName %>);
-<%_ }) -%>
-    <%# 生成根据唯一组合键查询数据 -%>
-    <%_
-    if (table.indexJson) {
-        table.indexJson.forEach((complexIndex, cidx) => {
-    -%>
-    /**
-     * 根据<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(table.className, col) -%><%= field.propertyName %><%_ })  -%>查询数据
-     *
-     <%_
-     complexIndex.columns.forEach((col, idx) => {
-         field = fn.getField(table.className, col)
-     -%>
-     * @param <%= field.propertyName %>
-    <%_ })  -%>
-     * @return 数据实体集合
-     */
-    <%= className %>PO getComplexUnique<%= className %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(table.className, col) -%><%= field.propertyType %> <%= field.propertyName %><%_ })  -%>);
-    <%_ }) -%>
-    <%_ } -%>
 }

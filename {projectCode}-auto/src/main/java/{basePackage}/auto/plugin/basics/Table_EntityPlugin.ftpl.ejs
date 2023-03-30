@@ -1,33 +1,11 @@
 <%# 定义页面模版变量 -%>
-<%_ const basePackage = projectInfo.basePackage
+<%_
     const classNameLower = util.uncapFirst(className) -%>
-package <%= basePackage %>.auto.plugin.basics;
+package <%= basePackage %>;
 
-import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
-import <%= basePackage %>.auto.pojo.form.basics.<%= className %>Form;
-import <%= basePackage %>.auto.pojo.query.basics.<%= className %>Query;
-import <%= basePackage %>.auto.pojo.query.basics.<%= className %>RuleQuery;
-import <%= basePackage %>.auto.pojo.vo.basics.<%= className %>VO;
-<%_ metadata.apiDefinitions.forEach(apiDefinition => {
-if (apiDefinition.base.status == 'UNFINISH') { return true }
-    const pojoClassName = className + util.capFirst(apiDefinition.base.methodName)
-    const apiType = apiDefinition.base.apiType
-    if(apiType == 'IMPORT'){ -%>
-import <%= basePackage %>.auto.pojo.form.basics.<%= pojoClassName %>Form;
-<%_ }
-    if (apiType == 'EXPORT') { -%>
-import <%= basePackage %>.auto.pojo.query.basics.<%= pojoClassName %>Query;
-<%_ }
-    if (apiType == 'EXPORT') { -%>
-import <%= basePackage %>.auto.pojo.vo.basics.<%= pojoClassName %>VO;
-<%_ }
-    if (apiType == 'ADVANCE_SEARCH'
-|| apiType == 'ADVANCE_FINDONE_BY_PARAM'
-|| apiType == 'ADVANCE_FINDALL'
-|| apiType == 'ADVANCE_COUNT_SEARCH') { -%>
-import <%= basePackage %>.auto.pojo.criteria.<%= pojoClassName %>Criteria;
-<%_ }
-    }) -%>
+<%_ entityPluginImprots.forEach(entityPluginImprot => { -%>
+<%- entityPluginImprot %>
+<%_ }) -%>
 
 import java.io.Serializable;
 import java.util.*;
@@ -321,6 +299,32 @@ public interface <%= className %>Plugin {
      */
     default void <%- 'beforeOn' + methodNameUpper + 'Form' %>(<%= className %>Form form, String methodName, Map<String, Object> context) { }
     <%_ }
+     if (apiType === 'TREE_LIST' && enableTreeList) { -%>
+    /**
+     * 查询树形数据之前的操作
+     *
+     * @param query 表单
+     * @param methodName 方法名称
+     */
+    default void beforeOnTreeList(<%= className %>Query query,String methodName, Map<String, Object> context) { };
+
+    /**
+     * 查询树形数据之后的操作
+     *
+     * @param result 单条数据对象
+     * @param methodName 方法名称
+     */
+    default void afterOnTreeList(<%= className %>TreeVO result, String methodName, Map<String, Object> context) { };
+
+    /**
+     * 查询树形数据之后的操作
+     *
+     * @param result 树形对象数据
+     * @param methodName 方法名称
+     */
+    default void afterOnTreeList(<%= className %>VO result, String methodName, Map<String, Object> context) { };
+<%_ }
+
     })
     if (isQueryCount) { -%>
 

@@ -22,8 +22,9 @@ import java.time.Duration;
 @Service
 public class ConnectorServiceImpl implements ConnectorService{
 
+<%_ connectors.forEach(connector => { -%>
     @Override
-    public String handleCartoonProfile(String contentImagePath) {
+    public String <%= connector.name %>(<%= _fn.handleConnectorInputParams(connector.inputParams) %>) {
         try {
             OkHttpClient client = new OkHttpClient().newBuilder()
                     .callTimeout(Duration.ofSeconds(100))
@@ -31,11 +32,13 @@ public class ConnectorServiceImpl implements ConnectorService{
                     .writeTimeout(Duration.ofSeconds(100))
                     .build();
             RequestBody body = new MultipartBody.Builder().setType(MultipartBody.FORM)
-                    .addFormDataPart("content_imagePath", contentImagePath)
+            <%_ connector.inputParams.forEach(inputParam => { -%>
+                    .addFormDataPart("<%= inputParam.propertyName %>", <%= inputParam.propertyName %>)
+            <%_ }); -%>
                     .build();
             Request request = new Request.Builder()
-                    .url("http://192.168.0.102:30802/api/fuc/algorithm/Image2Image/Cartoon_profile")
-                    .method("POST", body)
+                    .url("<%= connector.baseUrl %><%= connector.url %>")
+                    .method("<%= connector.requestType %>", body)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -43,113 +46,10 @@ public class ConnectorServiceImpl implements ConnectorService{
             JSONObject jsonObject = JSON.parseObject(s);
             return (String) jsonObject.get("data");
         } catch (Exception ex) {
-            throw new RuntimeException("连接器图像风格转换模型出错，请检查！"+ ex.getMessage());
+            throw new RuntimeException("连接器<%= connector.displayName %>出错，请检查！"+ ex.getMessage());
         }
     }
-
-    @Override
-    public String handleQuickSketch(String contentImagePath) {
-        try {
-            OkHttpClient client = new OkHttpClient().newBuilder()
-                    .callTimeout(Duration.ofSeconds(100))
-                    .readTimeout(Duration.ofSeconds(100))
-                    .writeTimeout(Duration.ofSeconds(100))
-                    .build();
-            RequestBody body = new MultipartBody.Builder().setType(MultipartBody.FORM)
-                    .addFormDataPart("content_imagePath", contentImagePath)
-                    .build();
-            Request request = new Request.Builder()
-                    .url("http://192.168.0.102:30802/api/fuc/algorithm/Image2Image/Quick_Sketch")
-                    .method("POST", body)
-                    .build();
-            Response response = client.newCall(request).execute();
-            InputStream inputStream = response.body().byteStream();
-            String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSON.parseObject(s);
-            return (String) jsonObject.get("data");
-        } catch (Exception ex) {
-            throw new RuntimeException("连接器图像素描转换模型出错，请检查！" + ex.getMessage());
-        }
-    }
-
-    @Override
-    public String handleMaskDetection(String urlpath) {
-        try {
-            OkHttpClient client = new OkHttpClient().newBuilder()
-                    .callTimeout(Duration.ofSeconds(100))
-                    .readTimeout(Duration.ofSeconds(100))
-                    .writeTimeout(Duration.ofSeconds(100))
-                    .build();
-            RequestBody body = new MultipartBody.Builder().setType(MultipartBody.FORM)
-                    .addFormDataPart("urlpath", urlpath)
-                    .addFormDataPart("shrink", "0.5")
-                    .addFormDataPart("confs_threshold", "0.5")
-                    .build();
-            Request request = new Request.Builder()
-                    .url("http://192.168.0.102:30802/api/fuc/algorithm/Face_Detection/Mask_Detection/")
-                    .method("POST", body)
-                    .build();
-            Response response = client.newCall(request).execute();
-            InputStream inputStream = response.body().byteStream();
-            String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSON.parseObject(s);
-            return (String) jsonObject.get("data");
-        }catch (Exception ex) {
-            throw new RuntimeException("连接器人像检测转换模型出错，请检查！" + ex.getMessage());
-        }
-    }
-
-    @Override
-    public String handleClassificationDishes(String imagePath) {
-        try {
-            OkHttpClient client = new OkHttpClient().newBuilder()
-                    .callTimeout(Duration.ofSeconds(100))
-                    .readTimeout(Duration.ofSeconds(100))
-                    .writeTimeout(Duration.ofSeconds(100))
-                    .build();
-            RequestBody body = new MultipartBody.Builder().setType(MultipartBody.FORM)
-                    .addFormDataPart("imagePath", imagePath)
-                    .addFormDataPart("use_gpu", "")
-                    .addFormDataPart("top_k", "1")
-                    .build();
-            Request request = new Request.Builder()
-                    .url("http://192.168.0.102:30802/api/fuc/algorithm/Image_classification/Categorization_of_dishes/")
-                    .method("POST", body)
-                    .build();
-            Response response = client.newCall(request).execute();
-            InputStream inputStream = response.body().byteStream();
-            String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSON.parseObject(s);
-            return (String) jsonObject.get("data");
-        }catch (Exception ex) {
-            throw new RuntimeException("连接器图像分类转换模型出错，请检查！" + ex.getMessage());
-        }
-    }
-
-    @Override
-    public String handleGestureKeyPoint(String urlpath) {
-        try {
-            OkHttpClient client = new OkHttpClient().newBuilder()
-                    .callTimeout(Duration.ofSeconds(100))
-                    .readTimeout(Duration.ofSeconds(100))
-                    .writeTimeout(Duration.ofSeconds(100))
-                    .build();
-            RequestBody body = new MultipartBody.Builder().setType(MultipartBody.FORM)
-                    .addFormDataPart("urlpath", urlpath)
-                    .build();
-            Request request = new Request.Builder()
-                    .url("http://192.168.0.102:30802/api/fuc/algorithm/Key_Point_Detection/Gesture_Key_Point_Detection/")
-                    .method("POST", body)
-                    .build();
-            Response response = client.newCall(request).execute();
-            InputStream inputStream = response.body().byteStream();
-            String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSON.parseObject(s);
-            return (String) jsonObject.get("data");
-        }catch (Exception ex) {
-            throw new RuntimeException("连接器关键点检测（手势关键点）转换模型出错，请检查！" + ex.getMessage());
-        }
-    }
+<%_ }); -%>
 
     public static String readInputStream(InputStream is) {
         try {

@@ -10,7 +10,7 @@ let masterLogicField = null
 -%>
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="<%= basePackage %>.auto.dao.<%= className %>Mapper">
+<mapper namespace="<%= namespace %>">
     <sql id="Base_Column_List">
     <%_ masterTableInfo.fields.forEach((field, index)  => { -%>
         <%_ if (field.logic) { -%>
@@ -80,9 +80,9 @@ let masterLogicField = null
 
     <%# 不分页列表查询 -%>
     <%_ if (masterTableInfo.table.logicEnable) { -%>
-    <select id="logic<%= className %>List" resultType="<%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO">
+    <select id="logic<%= className %>List" resultType="<%= resultType %>">
     <%_ } else { -%>
-    <select id="<%= classNameLower %>List" resultType="<%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO">
+    <select id="<%= classNameLower %>List" resultType="<%= resultType %>">
     <%_ } -%>
         select <include refid="Base_Column_List" />
         from <%= tableName %> m
@@ -126,9 +126,9 @@ let masterLogicField = null
 
     <%# 单条记录查询 -%>
     <%_ if (masterTableInfo.table.logicEnable) { -%>
-    <select id="logic<%= className %>ListOne" resultType="<%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO">
+    <select id="logic<%= className %>ListOne" resultType="<%= resultType %>">
     <%_ } else { -%>
-    <select id="<%= classNameLower %>ListOne" resultType="<%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO">
+    <select id="<%= classNameLower %>ListOne" resultType="<%= resultType %>">
         <%_ } -%>
         select <include refid="Base_Column_List" />
         from <%= tableName %> m
@@ -172,9 +172,9 @@ let masterLogicField = null
 
     <%# 根据条件删除 -%>
     <%_ if (masterTableInfo.table.logicEnable) { -%>
-    <select id="logic<%= className %>DeleteByParam" resultType="<%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO">
+    <select id="logic<%= className %>DeleteByParam" resultType="<%= resultType %>">
     <%_ } else { -%>
-    <select id="<%= classNameLower %>DeleteByParam" resultType="<%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO">
+    <select id="<%= classNameLower %>DeleteByParam" resultType="<%= resultType %>">
         <%_ } -%>
         select <include refid="Base_Column_List" />
         from <%= tableName %> m
@@ -218,9 +218,9 @@ let masterLogicField = null
 
     <%# 分页查询数据 -%>
     <%_ if (masterTableInfo.table.logicEnable) { -%>
-    <select id="logic<%= className %>PageList" resultType="<%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO">
+    <select id="logic<%= className %>PageList" resultType="<%= resultType %>">
     <%_ } else { -%>
-    <select id="<%= classNameLower %>PageList" resultType="<%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO">
+    <select id="<%= classNameLower %>PageList" resultType="<%= resultType %>">
         <%_ } -%>
         select <include refid="Base_Column_List" />
         from <%= tableName %> m
@@ -274,32 +274,6 @@ let masterLogicField = null
         </set>
         where id = #{id}
     </update>
-    <%# 生成根据唯一键查询数据 -%>
-    <%_ masterTableInfo.fields.forEach(field => { -%>
-        <%_ if (!field.unique || field.primaryKey) { return true } -%>
-    <select id="getUnique<%- util.capFirst(masterTableInfo.table.className) %>By<%- util.capFirst(field.propertyName) %>" resultType="<%= basePackage %>.auto.pojo.po.<%= masterTableInfo.table.className %>PO">
-        select <include refid="Base_Column_List" />
-        from <%= masterTableInfo.table.tableName %>
-        where <%- field.columnName %> = #{<%- field.propertyName %>}
-        <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
-        and <%= masterLogicField.columnName %> = '0'
-        <%_ } -%>
-    </select>
-     <%_ }) -%>
-    <%# 生成根据组合唯一键查询数据 -%>
-    <%_ if (masterTableInfo.table.indexJson) { -%>
-    <%# START 组合唯一键查询数据 %>
-    <%_ masterTableInfo.table.indexJson.forEach((complexIndex, cidx) => { -%>
-    <select id="getComplexUnique<%- util.capFirst(masterTableInfo.table.className) %>By<%- util.capFirst(complexIndex.indexName) %>" resultType="<%= basePackage %>.auto.pojo.po.<%= masterTableInfo.table.className %>PO">
-        select <include refid="Base_Column_List" />
-        from <%= masterTableInfo.table.tableName %>
-        where <%_ complexIndex.columns.forEach((col, idx) => { -%> <%_ if (idx > 0) { -%> AND <%_ } -%> <%_ field = fn.getField(masterTableInfo.table.className, col) -%> <%= field.columnName %> = #{<%= field.propertyName %>}<%_ })  %>
-        <%_ if (masterTableInfo.table.logicEnable && masterLogicField != null) { -%>
-            and <%= masterLogicField.columnName %> = '0'
-        <%_ } -%>
-    </select>
-    <%_ }) -%>
-    <%# END 组合唯一键查询数据 -%>
-    <%_ } -%>
+
     <%# 生成作为从表根据主表ID查询/删除数据---- -%>
 </mapper>

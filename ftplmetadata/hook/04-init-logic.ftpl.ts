@@ -123,7 +123,7 @@ export async function preHandle(): Promise<void> {
 
             // 入参处理
             const inputParams: InputParam_6_0[] = [];
-            const findInputParam = logicInputParams.filter(m => m.logicId === logic.id && m.dataDomainId !== 'REF');
+            const findInputParam = logicInputParams.filter(m => m.logicId === logic.id && (m.dataDomainId !== 'REF' && m.dataDomainId !== 'MASTER_SLAVE'));
             const inputAllParams = findInputParam.map(m => inParamConvertV7ToV6(m, models, modelColumns));
             // 将扁平的入参列表转换为树状的列表
             inputAllParams.forEach(m => {
@@ -141,7 +141,7 @@ export async function preHandle(): Promise<void> {
 
             // 出参处理
             const outParams: OutParam_6_0[] = [];
-            const findOutputParam = logicOutputParams.filter(m => m.logicId === logic.id && m.dataDomainId !== 'REF' && m.name !== 'message' && m.name !== 'statusCode');
+            const findOutputParam = logicOutputParams.filter(m => m.logicId === logic.id && m.dataDomainId !== 'REF' && m.dataDomainId !== 'MASTER_SLAVE' && m.name !== 'message' && m.name !== 'statusCode');
             const outAllParams = findOutputParam.map(m => outParamConvertV7ToV6(m, models, modelColumns));
             // 将扁平的出参列表转换为树状的列表
             outAllParams.forEach(m => {

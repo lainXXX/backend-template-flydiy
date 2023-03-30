@@ -21,7 +21,7 @@ export async function preHandle(): Promise<void> {
 
         const children: RelationShip_6_0[] = [];
         for (const modelColumn of modelColumns) {
-            if (modelColumn.dataDomainId === 'REF') {
+            if (modelColumn.dataDomainId === 'REF' || modelColumn.dataDomainId === 'MASTER_SLAVE') {
                 //引用别人的
                 if (modelColumn.modelId === model.id) {
                     const relationShip = new RelationShip_6_0();

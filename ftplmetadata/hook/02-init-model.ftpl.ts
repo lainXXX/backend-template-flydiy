@@ -14,6 +14,7 @@ export async function preHandle(): Promise<void> {
         const tableInfo = new TableInfo_6_0();
         const table = new Table_6_0();
         const indexJson: IndexJson_6_0[] = [];
+        table.id = model.id;
         table.className = util.capFirst(model.code);
         table.tableDisplayName = model.displayName;
         table.logicEnable = (model.enableLogicDelete === '1');
@@ -73,7 +74,7 @@ export async function preHandle(): Promise<void> {
                 field.searchType = column.searchType;
                 field.orderType = column.orderType;
                 field.dataDomainId = column.dataDomainId;
-                if (column.dataDomainId === 'REF') {
+                if (column.dataDomainId === 'REF' || column.dataDomainId === 'MASTER_SLAVE') {
                     for (const modelColumn of modelColumns) {
                         if (modelColumn.id === column.refModelColumnId) {
                             field.propertyType = modelColumn.codeFieldType;
@@ -101,6 +102,7 @@ export async function preHandle(): Promise<void> {
                 field.columnName = column.name;
                 field.primaryKey = (column.isPrimaryKey === '1');
                 field.logicDelval = 1;
+                field.enableTreeList = column.enableTreeList;
                 let extendJson_6_0: ExtendJson_6_0 = null;
                 if (column.extendJson != undefined && column.extendJson != null) {
                     extendJson_6_0 = JSON.parse(column.extendJson);
@@ -127,6 +129,13 @@ function getDefaultApi(className: string, fields: Field_6_0[]): ApiDefinition_6_
     const apiDefinition60s: ApiDefinition_6_0[] = [];
 
     // apiDefinition60s.push(getDownloadTemplateApi(className,fields));
+    fields.forEach(field=>{
+        //模型有父子关系才生成树形接口
+        if(field.enableTreeList === '1'){
+            apiDefinition60s.push(getTreeListApi(className, fields));
+            return;
+        }
+    })
     apiDefinition60s.push(getListApi(className, fields));
     apiDefinition60s.push(getSaveBatchApi(className, fields));
     apiDefinition60s.push(getImportExcelApi(className, fields));
@@ -510,6 +519,60 @@ function getDownloadTemplateApi(className: string, fields: Field_6_0[]): ApiDefi
     downloadTemplate.inputParams = [];
     downloadTemplate.apiOrders = [];
     downloadTemplate.outParams = [];
+    return downloadTemplate;
+}
+
+/**
+ * 树形列表数据查询API
+ * @param className
+ */
+function getTreeListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+    const downloadTemplate = new ApiDefinition_6_0();
+    downloadTemplate.exposeApi = true;
+    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+    apiDefinitionBase60.recordOutput = false;
+    apiDefinitionBase60.maxPageSize = -1;
+    apiDefinitionBase60.methodName = 'treeList';
+    apiDefinitionBase60.className = className;
+    apiDefinitionBase60.permission = 'authorization';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/tree-list';
+    apiDefinitionBase60.maxRemoveSize = 100;
+    apiDefinitionBase60.httpType = 'POST';
+    apiDefinitionBase60.recordInput = false;
+    apiDefinitionBase60.enableLog = false;
+    apiDefinitionBase60.relatedClassName = className;
+    apiDefinitionBase60.methodDisplayName = '树形数据查询';
+    apiDefinitionBase60.apiType = 'TREE_LIST';
+    apiDefinitionBase60.status = 'FINISH';
+    downloadTemplate.base = apiDefinitionBase60;
+    downloadTemplate.inputParams = [];
+    downloadTemplate.apiOrders = [];
+    downloadTemplate.outParams = [];
+    for (const field of fields) {
+        const inputParam60 = new InputParam_6_0();
+        inputParam60.buildIn = false;
+        inputParam60.propertyDisplayName = field.columnDisplayName;
+        inputParam60.searchRule = "equals";
+        inputParam60.relatedPropertyName = field.propertyName;
+        inputParam60.validateRule = '';
+        inputParam60.requestType = 'BODY';
+        inputParam60.array = false;
+        inputParam60.children = [];
+        inputParam60.notNull = false;
+        inputParam60.propertyName = field.propertyName;
+        inputParam60.propertyType = field.propertyType;
+        downloadTemplate.inputParams.push(inputParam60);
+
+        const outParam60 = new OutParam_6_0();
+        outParam60.propertyDisplayName = field.columnDisplayName;
+        outParam60.relatedPropertyName = field.propertyName;
+        outParam60.array = false;
+        outParam60.children = [];
+        outParam60.propertyName = field.propertyName;
+        outParam60.propertyType = field.propertyType;
+        outParam60.returnRule = '';
+        downloadTemplate.outParams.push(outParam60);
+    }
     return downloadTemplate;
 }
 
@@ -1246,6 +1309,7 @@ export class ModelColumn_7_0 {
     extendJson: string; // 拓展注解对象
     searchType: string; // 查询规则
     orderType: string; // 排序规则
+    enableTreeList: string; // 是否树形查询接口
 }
 
 export class ModelIndex_7_0 {
@@ -1263,6 +1327,7 @@ export class TableInfo_6_0 {
 }
 
 export class Table_6_0 {
+    id:String;
     className: string;
     tableDisplayName: string;
     logicEnable: boolean;
@@ -1300,6 +1365,7 @@ export class Field_6_0 {
     extendJson: ExtendJson_6_0; // 拓展注解对象
     searchType: string; // 查询规则
     orderType: string; // 排序规则
+    enableTreeList: string; // 是否有树形查询接口
 }
 
 export class ExtendJson_6_0 {
