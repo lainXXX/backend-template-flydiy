@@ -139,7 +139,7 @@ declare module "@flydiy/sandbox" {
 	import { ResourceBean } from "render/bean/resource.bean";
 	import { StringUtils } from "render/lib/utils/string-utils";
 	export class DataSourceSandbox {
-		query(query: string, parameters?: any[]): Promise<any>;
+		query<T = any>(query: string, parameters?: any[]): Promise<T>;
 	}
 	export class StorageSandbox {
 		outputFile: Map<string, ResourceBean>;
