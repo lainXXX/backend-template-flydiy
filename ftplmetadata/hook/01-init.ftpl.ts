@@ -96,6 +96,20 @@ export async function preHandle(): Promise<void> {
         return null;
     });
 
+    // 根据类名和bizType获取字段信息
+    fs.addFn('getBizField', function (className, bizType) {
+        for (const table of MD.tables) {
+            if (table.table.className === className) {
+                for (const field of table.fields) {
+                    if (field.bizType === bizType) {
+                        return field;
+                    }
+                }
+            }
+        }
+        return null;
+    });
+
     // 根据主从表模型类名获取主从表信息
     fs.addFn('getTableRelation', function (className) {
         for (const tableRelation of MD.tableRelations) {

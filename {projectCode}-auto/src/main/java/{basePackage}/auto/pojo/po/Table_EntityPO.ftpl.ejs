@@ -8,6 +8,10 @@ package <%- basePackage %>;
 
 import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
 import com.baomidou.mybatisplus.annotation.*;
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedBy;
+import org.springframework.data.annotation.LastModifiedDate;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -107,9 +111,17 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
     @TableId(type = IdType.INPUT, value = "<%- field.columnName %>")
             <%_ } -%>
         <%_ } else { -%>
-        <%_ if (field.columnName === 'created_by' || field.columnName === 'created_date') { -%>
+        <%_ if (field.bizType === 'CREATED_BY') { -%>
+    @CreatedBy
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
-        <%_ } else if (field.columnName === 'last_modified_by' || field.columnName === 'last_modified_date') { -%>
+        <%_ } else if (field.bizType === 'CREATED_DATE') { -%>
+    @CreatedDate
+    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
+        <%_ } else if (field.bizType === 'LAST_MODIFIED_BY') { -%>
+    @LastModifiedBy
+    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT_UPDATE)
+        <%_ } else if (field.bizType === 'LAST_MODIFIED_DATE') { -%>
+    @LastModifiedDate
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT_UPDATE)
             <%_ } else if (field.logic) { -%>
     @TableLogicField(value = "0", delval = "1")
