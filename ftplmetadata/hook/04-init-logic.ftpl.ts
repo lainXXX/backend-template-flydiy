@@ -1,5 +1,5 @@
 import {_fn, MD, util} from '@flydiy/sandbox';
-import { Model_7_0, ModelColumn_7_0 } from "./02-init-model.ftpl";
+import {Model_7_0, ModelColumn_7_0} from "./02-init-model.ftpl";
 
 import {
     ActionNodeData,
@@ -234,7 +234,7 @@ export async function preHandle(): Promise<void> {
                                     Param.type = sqlParam.type;
                                     if (sqlParam.type === 'INPUT') {
                                         inputParams.push(Param);
-                                    }else if (sqlParam.type === 'OUTPUT') {
+                                    } else if (sqlParam.type === 'OUTPUT') {
                                         outputParams.push(Param);
                                     }
                                 }
@@ -246,15 +246,15 @@ export async function preHandle(): Promise<void> {
                         parentId: "",
                         id: logic.id,
                         code: logic.code,
-                        name:  logic.name,
+                        name: logic.name,
                         mainType: logic.mainType,
-                        subType:  logic.subType,
-                        apiType:  convertApiType(logic.apiType),
-                        className:  util.capFirst(logic.className),
-                        url:  logic.url,
+                        subType: logic.subType,
+                        apiType: convertApiType(logic.apiType),
+                        className: util.capFirst(logic.className),
+                        url: logic.url,
                         isPublic: logic.isPublic, //是否公开
                         isWrapper: logic.isWrapper, //是否启用包装类
-                        status:  logic.status === '0' ? "UNFINISH" : "FINISH",
+                        status: logic.status === '0' ? "UNFINISH" : "FINISH",
                         sqlModels: sqlModels,
                         variables: variables,
                         description: logic.description,
@@ -691,7 +691,6 @@ export async function postHandle(): Promise<void> {
 }
 
 
-
 /**
  * 参数基类
  */
@@ -726,7 +725,7 @@ export class LogicInfo_7_0 {
     url: string;//接口地址
     referenceId: string;//引用模型Id
     moduleType: string;//逻辑的模型类型 ENTITY SQL DTO
-    description:string;//逻辑描述
+    description: string;//逻辑描述
 
     /**
      * 逻辑图形数据
@@ -859,7 +858,7 @@ export class LogicVariable_7_0 extends LogicParamBase<LogicVariable_7_0> {
     /**
      * 备用：作用域（变量的影响范围）
      */
-    nodeScope?:string;
+    nodeScope?: string;
 }
 
 /**
@@ -959,7 +958,7 @@ export class SqlInfo_7_0 {
     sqlType: string;//SQL语法类型（COMMON、ADVANCED）
     sqlStatement: string;//原始的SQL语句
     sqlParseStatement: string;//解析后的sql语句
-    nodeId:string;//nodeId
+    nodeId: string;//nodeId
 }
 
 /**
@@ -1147,7 +1146,6 @@ export class ApiOrder_6_0 {
     propertyName: string;//属性名
     relatedPropertyName: string;//DTO主表PO属性名
 }
-
 
 
 // export class LogicBaseVO {

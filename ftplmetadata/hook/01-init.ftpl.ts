@@ -567,7 +567,7 @@ export async function preHandle(): Promise<void> {
      */
     fs.addFn('handleConnectorOutputParams', function (outParams: OutParam_6_0[]) {
         for (const outParam of outParams) {
-            if (outParam.propertyType === 'TEXT'){
+            if (outParam.propertyType === 'TEXT') {
                 outParam.propertyType = "String";
                 return "String";
             }
@@ -582,13 +582,13 @@ export async function preHandle(): Promise<void> {
     fs.addFn('handleConnectorInputParams', function (inputParams: InputParam_6_0[]) {
 
         for (const inputParam of inputParams) {
-            if (inputParam.propertyType === 'TEXT'){
+            if (inputParam.propertyType === 'TEXT') {
                 inputParam.propertyType = "String";
             }
         }
         let inputParamresult = '';
         for (const inputParam of inputParams) {
-            inputParamresult = inputParamresult + inputParam.propertyType+" "+inputParam.propertyName+",";
+            inputParamresult = inputParamresult + inputParam.propertyType + " " + inputParam.propertyName + ",";
         }
         inputParamresult = inputParamresult.substring(0, inputParamresult.length - 1);
 

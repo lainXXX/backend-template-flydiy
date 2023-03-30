@@ -1,4 +1,10 @@
-import { LogicParamBase, LogicInputParamVO, LogicOutputParamVO, LogicSqlVO, LogicVariableVO } from '../04-init-logic.ftpl';
+import {
+    LogicParamBase,
+    LogicInputParamVO,
+    LogicOutputParamVO,
+    LogicSqlVO,
+    LogicVariableVO
+} from '../04-init-logic.ftpl';
 
 export type RelationshipEnum = 'LIST' | 'LIST_DEPENDENCE' | 'LIST_TREE' | 'OBJ_REF';
 
@@ -18,136 +24,136 @@ export type LogicAssignType = 'Static' | 'Dynamic' | 'Expression';
 export type LogicActionRefType = 'Model' | 'Logic' | 'System' | 'Sql';
 
 export interface AssignRow {
-  /*
-  左侧变量引用对象类型：LogicParamType（入参：INPUT、出参：OUTPUT、变量：VARIABLE、Sql：SQL）
+    /*
+    左侧变量引用对象类型：LogicParamType（入参：INPUT、出参：OUTPUT、变量：VARIABLE、Sql：SQL）
+     */
+    varType: string;
+    /*
+    左侧变量引用对象的Id，根据对象类型从LogicInfo中获取（inputParams、outputParams、variables、SqlModels）
+     */
+    varFieldId: string;
+    /*
+    左侧变量引用对象是否为对象
+     */
+    varIsObject: boolean;
+    /*
+    左侧变量引用对象是否为数组
+     */
+    varIsArray: boolean;
+    /*
+    左侧变量引用对象全路径
    */
-  varType: string;
-  /*
-  左侧变量引用对象的Id，根据对象类型从LogicInfo中获取（inputParams、outputParams、variables、SqlModels）
-   */
-  varFieldId: string;
-  /*
-  左侧变量引用对象是否为对象
-   */
-  varIsObject: boolean;
-  /*
-  左侧变量引用对象是否为数组
-   */
-  varIsArray: boolean;
-  /*
-  左侧变量引用对象全路径
- */
-  varPath: string;
-  /**
-   * 查询规则：
-   *    字符串-string、longtext（equals、notEquals、equalsOrIsNull、startsWith、endsWith、contains）
-   *    整型-int、长整型-long、数值-decimal、日期-date、datetime（equals、notEquals、greaterThan、greaterOrEqualThan、lessThan、lessOrEqualThan）
-   *    布尔-bool（equals、notEquals）
-   *    数组-isArray（in、not in、range）
-   */
-  searchRule?: string;
-  /*
-  右侧赋值类型：LogicAssignType（静态值：Static、下拉值：Dynamic、表达式：Expression
-   */
-  assignType: string;
-  /*
-  赋值为静态值
-   */
-  staticValue: string;
-  /*
-  右侧下拉框赋值类型：LogicParamType（入参：INPUT、出参：OUTPUT、变量：VARIABLE、Sql：SQL）
-   */
-  dynamicType: string;
-  /*
-  右侧赋值引用对象的Id，根据赋值类型从LogicInfo中获取（inputParams、outputParams、variables、SqlModels）
-   */
-  dynamicFieldId: string;
-  /*
-  右侧赋值引用对象全路径
-   */
-  dynamicPath: string;
-  /*
-  赋值为表达式
-   */
-  expression: string;
-  children: AssignRow[];
-  parentAssignName?: string;
+    varPath: string;
+    /**
+     * 查询规则：
+     *    字符串-string、longtext（equals、notEquals、equalsOrIsNull、startsWith、endsWith、contains）
+     *    整型-int、长整型-long、数值-decimal、日期-date、datetime（equals、notEquals、greaterThan、greaterOrEqualThan、lessThan、lessOrEqualThan）
+     *    布尔-bool（equals、notEquals）
+     *    数组-isArray（in、not in、range）
+     */
+    searchRule?: string;
+    /*
+    右侧赋值类型：LogicAssignType（静态值：Static、下拉值：Dynamic、表达式：Expression
+     */
+    assignType: string;
+    /*
+    赋值为静态值
+     */
+    staticValue: string;
+    /*
+    右侧下拉框赋值类型：LogicParamType（入参：INPUT、出参：OUTPUT、变量：VARIABLE、Sql：SQL）
+     */
+    dynamicType: string;
+    /*
+    右侧赋值引用对象的Id，根据赋值类型从LogicInfo中获取（inputParams、outputParams、variables、SqlModels）
+     */
+    dynamicFieldId: string;
+    /*
+    右侧赋值引用对象全路径
+     */
+    dynamicPath: string;
+    /*
+    赋值为表达式
+     */
+    expression: string;
+    children: AssignRow[];
+    parentAssignName?: string;
 }
 
 export interface AssignRowDetail extends AssignRow {
-  isPaginatedApi: boolean;
-  apiType?: string;
+    isPaginatedApi: boolean;
+    apiType?: string;
 
-  /*
-  左侧变量的上级变量对象
-   */
-  mainVarParam?: LogicParamBase<never>;
-  mainVarName?: string;
-  mainVarRawName: string;
+    /*
+    左侧变量的上级变量对象
+     */
+    mainVarParam?: LogicParamBase<never>;
+    mainVarName?: string;
+    mainVarRawName: string;
 
-  /*
-  左侧变量引用对象
-   */
-  varParam?: LogicParamBase<never>;
-  /*
-  左侧变量是否为使用出入参的变量
-   */
-  varIsInputOrOutput: boolean;
-  /*
-  左侧变量引用对象的属性名称
-   */
-  varName: string;
-  /*
-  左侧变量引用对象的属性原始名称
-   */
-  varRawName: string;
-  /*
-  左侧变量引用对象的类型
-   */
-  varRealType: string;
+    /*
+    左侧变量引用对象
+     */
+    varParam?: LogicParamBase<never>;
+    /*
+    左侧变量是否为使用出入参的变量
+     */
+    varIsInputOrOutput: boolean;
+    /*
+    左侧变量引用对象的属性名称
+     */
+    varName: string;
+    /*
+    左侧变量引用对象的属性原始名称
+     */
+    varRawName: string;
+    /*
+    左侧变量引用对象的类型
+     */
+    varRealType: string;
 
-  /*
-  右侧赋值对象的上级变量对象
-   */
-  mainAssignName?: string;
-  mainAssignRawName: string;
-  mainAssignParam?: LogicParamBase<never>;
+    /*
+    右侧赋值对象的上级变量对象
+     */
+    mainAssignName?: string;
+    mainAssignRawName: string;
+    mainAssignParam?: LogicParamBase<never>;
 
-  /*
-  右侧赋值对象
-   */
-  assignParam?: LogicParamBase<never>;
-  /*
-  右侧赋值对象是否为对象
-   */
-  assignIsObject: boolean;
-  /*
-  右侧赋值对象是否为s数组
-   */
-  assignIsArray: boolean;
-  /*
-  右侧赋值对象的属性名称
-   */
-  assignName: string;
-  /*
-  右侧赋值对象的属性原始名称
-   */
-  assignRawName: string;
-  /*
-  右侧赋值对象的类型
-   */
-  assignRealType: string;
-  /*
-  右侧赋值对象的值
-   */
-  assignValue: string;
+    /*
+    右侧赋值对象
+     */
+    assignParam?: LogicParamBase<never>;
+    /*
+    右侧赋值对象是否为对象
+     */
+    assignIsObject: boolean;
+    /*
+    右侧赋值对象是否为s数组
+     */
+    assignIsArray: boolean;
+    /*
+    右侧赋值对象的属性名称
+     */
+    assignName: string;
+    /*
+    右侧赋值对象的属性原始名称
+     */
+    assignRawName: string;
+    /*
+    右侧赋值对象的类型
+     */
+    assignRealType: string;
+    /*
+    右侧赋值对象的值
+     */
+    assignValue: string;
 
-  /*
-  设置代码空格倍数
-   */
-  thisNTimesSpace: number;
+    /*
+    设置代码空格倍数
+     */
+    thisNTimesSpace: number;
 
-  children: AssignRowDetail[];
+    children: AssignRowDetail[];
 }
 
 export type StartNodeData = LogicNodeData
@@ -155,16 +161,16 @@ export type StartNodeData = LogicNodeData
 export type EndNodeData = LogicNodeData
 
 export interface AssignLogicNodeData extends LogicNodeData {
-  rows: AssignRow[];
+    rows: AssignRow[];
 }
 
 export interface ActionNodeData extends LogicNodeData {
-  refType: string; // 引用方法类型（LogicActionRefType：Logic--逻辑、Model--模型逻辑、System--系统逻辑）
-  refObjType: string; // 引用对象类型（ENTITY、DTO）默认为ENTITY，如果选择的模型包含引用对象--DTO
-  refObjId: string; // 引用对象的Id
-  refFunId: string; // 调用方法的：LogicSystemId
-  returnVarId: string; // 返回变量的Id
-  rows: AssignRow[];
+    refType: string; // 引用方法类型（LogicActionRefType：Logic--逻辑、Model--模型逻辑、System--系统逻辑）
+    refObjType: string; // 引用对象类型（ENTITY、DTO）默认为ENTITY，如果选择的模型包含引用对象--DTO
+    refObjId: string; // 引用对象的Id
+    refFunId: string; // 调用方法的：LogicSystemId
+    returnVarId: string; // 返回变量的Id
+    rows: AssignRow[];
 }
 
 /*
@@ -177,188 +183,188 @@ export interface ActionNodeData extends LogicNodeData {
    //交汇后的下一节点的方法体
 * */
 export interface ConditionNodeData extends LogicNodeData {
-  assignType: LogicAssignType; // 类型（静态值：Static、下拉值：Dynamic、表达式：Expression）
-  staticValue: string; // 赋值为静态值
-  dynamicType: LogicParamType; // 赋值为下拉值的类型（入参：Input、出参：Output、变量：Variable）
-  dynamicFieldId: string; // 赋值Id
-  expression: string; // 赋值为表达式
+    assignType: LogicAssignType; // 类型（静态值：Static、下拉值：Dynamic、表达式：Expression）
+    staticValue: string; // 赋值为静态值
+    dynamicType: LogicParamType; // 赋值为下拉值的类型（入参：Input、出参：Output、变量：Variable）
+    dynamicFieldId: string; // 赋值Id
+    expression: string; // 赋值为表达式
 }
 
 export interface EachNodeData extends LogicNodeData {
-  // refType: LogicParamType;
-  // refObjId: string;
-  assignType: string; // 右侧赋值类型：LogicAssignType（静态值：Static、下拉值：Dynamic、表达式：Expression）
-  staticValue: string; // 赋值为静态值
-  dynamicType: string; // 右侧下拉框赋值类型：LogicParamType（入参：INPUT、出参：OUTPUT、变量：VARIABLE、Sql：SQL）
-  dynamicFieldId: string;// 右侧赋值引用对象的Id，根据赋值类型从LogicInfo中获取（inputParams、outputParams、variables、SqlModels）
-  expression: string; // 赋值为表达式
-  refParamPath: string; // 选中对象的路径
-  refVariableId: string; // 选中对象生成的变量Id
-  startIndex: number;
-  endIndex: number;
+    // refType: LogicParamType;
+    // refObjId: string;
+    assignType: string; // 右侧赋值类型：LogicAssignType（静态值：Static、下拉值：Dynamic、表达式：Expression）
+    staticValue: string; // 赋值为静态值
+    dynamicType: string; // 右侧下拉框赋值类型：LogicParamType（入参：INPUT、出参：OUTPUT、变量：VARIABLE、Sql：SQL）
+    dynamicFieldId: string;// 右侧赋值引用对象的Id，根据赋值类型从LogicInfo中获取（inputParams、outputParams、variables、SqlModels）
+    expression: string; // 赋值为表达式
+    refParamPath: string; // 选中对象的路径
+    refVariableId: string; // 选中对象生成的变量Id
+    startIndex: number;
+    endIndex: number;
 }
 
 export interface FuncNodeData extends LogicNodeData {
-  /**
-   * 引用方法类型（LogicActionRefType：Logic--逻辑、Model--模型逻辑、System--系统逻辑）
-   */
-  refType: string;
-  /**
-   * 调用逻辑的Id：LogicSystemId
-   */
-  refFunId: string;
-  /**
-   * 返回变量的Id
-   */
-  returnVarId: string;
-  rows: AssignRow[];
+    /**
+     * 引用方法类型（LogicActionRefType：Logic--逻辑、Model--模型逻辑、System--系统逻辑）
+     */
+    refType: string;
+    /**
+     * 调用逻辑的Id：LogicSystemId
+     */
+    refFunId: string;
+    /**
+     * 返回变量的Id
+     */
+    returnVarId: string;
+    rows: AssignRow[];
 }
 
 export interface SqlNodeData extends LogicNodeData {
-  refType: LogicActionRefType;
-  refObjId: string; // 点击解析Sql后返回的Sql组件Id
-  name: string; // Sql编码，默认为SqlModel+6位随机数
-  apiType: string; // 接口类型：分页查询--SEARCH、不分页查询--FINDALL、根据Id查询--FIND_BY_ID
-  sqlType: LogicSqlType; // COMMON
-  sqlStatement: string; // 需要解析的sql语句
-  sqlParseStatement: string; // 解析之后返回的sql语句
-  inputParams: AssignRow[];
-  outputParams: AssignRow[];
+    refType: LogicActionRefType;
+    refObjId: string; // 点击解析Sql后返回的Sql组件Id
+    name: string; // Sql编码，默认为SqlModel+6位随机数
+    apiType: string; // 接口类型：分页查询--SEARCH、不分页查询--FINDALL、根据Id查询--FIND_BY_ID
+    sqlType: LogicSqlType; // COMMON
+    sqlStatement: string; // 需要解析的sql语句
+    sqlParseStatement: string; // 解析之后返回的sql语句
+    inputParams: AssignRow[];
+    outputParams: AssignRow[];
 }
 
 /**
  * 画布数据-元数据
  */
 export interface LogicGraphicMetadata {
-  id: string;
-  label: string;
-  logicId: string;
-  nodes: LogicGraphicNodeData[];
-  edges: LogicGraphicEdgeData[];
+    id: string;
+    label: string;
+    logicId: string;
+    nodes: LogicGraphicNodeData[];
+    edges: LogicGraphicEdgeData[];
 }
 
 /**
  * 画布数据-节点-元数据
  */
 export interface LogicGraphicNodeData {
-  type: string; // 类型
-  data: LogicNodeData; // 数据
+    type: string; // 类型
+    data: LogicNodeData; // 数据
 }
 
 /**
  * 根据id获取逻辑数据VO
  */
 export interface LogicGetByIdVO {
-  /**
-   * 逻辑ID
-   */
-  id: string;
-  /**
-   * 父级ID
-   */
-  parentId: string;
-  /**
-   * 分组类型（LogicType：GROUP、LOGIC）
-   */
-  type?: string;
-  /**
-   * API类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）
-   */
-  apiType?: string;
-  /**
-   * 主类型（LogicMainType：FRONTEND：前端、BACKEND：后端）
-   */
-  mainType?: string;
-  /**
-   * 主类型的子类型：（LogicSubType：BACKEND--CUSTOM、MODEL、SWAGGER、REFERENCE）
-   */
-  subType?: string; // 数据-逻辑类型：CUSTOM: 自定义逻辑、MODEL: 模型导入、SWAGGER: Swagger导入、Reference：引用逻辑
-  /**
-   * 状态（0：未完成；1：完成）
-   */
-  status?: string;
-  /**
-   * 逻辑编码
-   */
-  code: string;
-  /**
-   * 逻辑名称
-   */
-  name: string;
-  /**
-   * JAVA类名
-   */
-  className: string;
-  /**
-   * 是否公开请求
-   */
-  isPublic?: string;
-  /**
-   * 请求类型（METHOD_TYPE：POST、GET、PUT、DELETE）
-   */
-  methodType?: METHOD_TYPE;
-  /**
-   * 请求地址
-   */
-  url?: string;
-  /**
-   * 是否添加包装类
-   */
-  isWrapper?: string;
-  /**
-   * 是否后端代理
-   */
-  isBackend?: string;
-  /**
-   * 是否发布
-   */
-  isPublish?: string;
-  /**
-   * 逻辑描述
-   */
-  description: string;
-  /**
-   * 逻辑图形数据
-   */
-  graphic: LogicGraphicVO;
-  /**
-   * 逻辑入参列表
-   */
-  inputParams: LogicInputParamVO[];
-  /**
-   * 逻辑出参列表
-   */
-  outputParams: LogicOutputParamVO[];
-  /**
-   * 逻辑变量列表
-   */
-  variables: LogicVariableVO[];
-  /**
-   * Sql模型列表
-   */
-  sqlModels: LogicSqlVO[];
-  /**
-   * 包装类规则
-   */
-  // logicPackageRule: PackageRule;
+    /**
+     * 逻辑ID
+     */
+    id: string;
+    /**
+     * 父级ID
+     */
+    parentId: string;
+    /**
+     * 分组类型（LogicType：GROUP、LOGIC）
+     */
+    type?: string;
+    /**
+     * API类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）
+     */
+    apiType?: string;
+    /**
+     * 主类型（LogicMainType：FRONTEND：前端、BACKEND：后端）
+     */
+    mainType?: string;
+    /**
+     * 主类型的子类型：（LogicSubType：BACKEND--CUSTOM、MODEL、SWAGGER、REFERENCE）
+     */
+    subType?: string; // 数据-逻辑类型：CUSTOM: 自定义逻辑、MODEL: 模型导入、SWAGGER: Swagger导入、Reference：引用逻辑
+    /**
+     * 状态（0：未完成；1：完成）
+     */
+    status?: string;
+    /**
+     * 逻辑编码
+     */
+    code: string;
+    /**
+     * 逻辑名称
+     */
+    name: string;
+    /**
+     * JAVA类名
+     */
+    className: string;
+    /**
+     * 是否公开请求
+     */
+    isPublic?: string;
+    /**
+     * 请求类型（METHOD_TYPE：POST、GET、PUT、DELETE）
+     */
+    methodType?: METHOD_TYPE;
+    /**
+     * 请求地址
+     */
+    url?: string;
+    /**
+     * 是否添加包装类
+     */
+    isWrapper?: string;
+    /**
+     * 是否后端代理
+     */
+    isBackend?: string;
+    /**
+     * 是否发布
+     */
+    isPublish?: string;
+    /**
+     * 逻辑描述
+     */
+    description: string;
+    /**
+     * 逻辑图形数据
+     */
+    graphic: LogicGraphicVO;
+    /**
+     * 逻辑入参列表
+     */
+    inputParams: LogicInputParamVO[];
+    /**
+     * 逻辑出参列表
+     */
+    outputParams: LogicOutputParamVO[];
+    /**
+     * 逻辑变量列表
+     */
+    variables: LogicVariableVO[];
+    /**
+     * Sql模型列表
+     */
+    sqlModels: LogicSqlVO[];
+    /**
+     * 包装类规则
+     */
+    // logicPackageRule: PackageRule;
 }
 
 /**
  * 逻辑图形化数据VO
  */
 export interface LogicGraphicVO {
-  id: string;
-  logicId: string;
-  metadata: LogicGraphicMetadata;
-  sourceCode: string;
+    id: string;
+    logicId: string;
+    metadata: LogicGraphicMetadata;
+    sourceCode: string;
 }
 
 /**
  * 画布数据-边-元数据
  */
 export interface LogicGraphicEdgeData {
-  type: string; // 类型
-  data: LogicEdgeData; // 数据
+    type: string; // 类型
+    data: LogicEdgeData; // 数据
 }
 
 /**
@@ -369,10 +375,10 @@ export interface LogicGraphicEdgeData {
 export type LogicNodeData<T = { [index: string]: any }> = BaseLogicNodeData & T;
 
 export interface BaseLogicNodeData {
-  id: string;
-  x: number;
-  y: number;
-  label: string;
+    id: string;
+    x: number;
+    y: number;
+    label: string;
 }
 
 /**
@@ -383,10 +389,10 @@ export interface BaseLogicNodeData {
 export type LogicEdgeData<T = { [index: string]: any }> = BaseLogicEdgeData & T;
 
 export interface BaseLogicEdgeData {
-  id: string;
-  label: string;
-  source: string;
-  target: string;
+    id: string;
+    label: string;
+    source: string;
+    target: string;
 }
 
 /**
@@ -395,54 +401,54 @@ export interface BaseLogicEdgeData {
  * DataDomainVO
  */
 export interface DataDomainVO {
-  /**
-   * 编码
-   */
-  code: string;
-  /**
-   * 数据类型ID
-   */
-  datatypeId: string;
-  /**
-   * 数据类型VO
-   */
-  dataTypeVO?: DomainDatatypeVO;
-  /**
-   * 显示名称
-   */
-  displayName: string;
-  /**
-   * 主键
-   */
-  id: string;
-  /**
-   * 是否系统内置
-   */
-  isSys: string;
-  /**
-   * 数据长度
-   */
-  length: number;
-  /**
-   * 数字精度
-   */
-  numberPrecision: number;
-  /**
-   * 备注信息
-   */
-  remarks?: string;
-  /**
-   * UI建议
-   */
-  uiOptions?: Array<{ label: string, value: string }>;
-  /**
-   * 数据数据库类型ID
-   */
-  dbDatatype?: string;
-  /**
-   * 代码类型
-   */
-  codeFieldType: string;
+    /**
+     * 编码
+     */
+    code: string;
+    /**
+     * 数据类型ID
+     */
+    datatypeId: string;
+    /**
+     * 数据类型VO
+     */
+    dataTypeVO?: DomainDatatypeVO;
+    /**
+     * 显示名称
+     */
+    displayName: string;
+    /**
+     * 主键
+     */
+    id: string;
+    /**
+     * 是否系统内置
+     */
+    isSys: string;
+    /**
+     * 数据长度
+     */
+    length: number;
+    /**
+     * 数字精度
+     */
+    numberPrecision: number;
+    /**
+     * 备注信息
+     */
+    remarks?: string;
+    /**
+     * UI建议
+     */
+    uiOptions?: Array<{ label: string, value: string }>;
+    /**
+     * 数据数据库类型ID
+     */
+    dbDatatype?: string;
+    /**
+     * 代码类型
+     */
+    codeFieldType: string;
 }
 
 /**
@@ -451,26 +457,26 @@ export interface DataDomainVO {
  * DomainDatatypeVO
  */
 export interface DomainDatatypeVO {
-  /**
-   * 数据类型编码
-   */
-  code: string;
-  /**
-   * 显示名称
-   */
-  displayName?: string;
-  /**
-   * 主键
-   */
-  id?: string;
-  /**
-   * 是否系统内置
-   */
-  isSys?: string;
-  /**
-   * 备注信息
-   */
-  remarks?: string;
+    /**
+     * 数据类型编码
+     */
+    code: string;
+    /**
+     * 显示名称
+     */
+    displayName?: string;
+    /**
+     * 主键
+     */
+    id?: string;
+    /**
+     * 是否系统内置
+     */
+    isSys?: string;
+    /**
+     * 备注信息
+     */
+    remarks?: string;
 }
 
 /**
@@ -478,50 +484,50 @@ export interface DomainDatatypeVO {
  * 数据域列表(字段类型)
  */
 export interface DataDomainListVO {
-  /**
-   * 编码
-   */
-  code: string;
-  /**
-   * 属性类型(代码)
-   */
-  codeFieldType?: string;
-  /**
-   * 广义的数据类型
-   */
-  datatype?: string;
-  /**
-   * 数据类型(数据库)
-   */
-  dbDatatype?: string;
-  /**
-   * 显示名称
-   */
-  displayName: string;
-  /**
-   * 字段类型ID
-   */
-  id: string;
-  /**
-   * 是否系统内置
-   */
-  isSys: string;
-  /**
-   * 数据长度
-   */
-  length?: number;
-  /**
-   * 数字精度
-   */
-  numberPrecision?: number;
-  /**
-   * 备注信息
-   */
-  remarks?: string;
-  /**
-   * UI建议
-   */
-  uiSuggest?: string;
+    /**
+     * 编码
+     */
+    code: string;
+    /**
+     * 属性类型(代码)
+     */
+    codeFieldType?: string;
+    /**
+     * 广义的数据类型
+     */
+    datatype?: string;
+    /**
+     * 数据类型(数据库)
+     */
+    dbDatatype?: string;
+    /**
+     * 显示名称
+     */
+    displayName: string;
+    /**
+     * 字段类型ID
+     */
+    id: string;
+    /**
+     * 是否系统内置
+     */
+    isSys: string;
+    /**
+     * 数据长度
+     */
+    length?: number;
+    /**
+     * 数字精度
+     */
+    numberPrecision?: number;
+    /**
+     * 备注信息
+     */
+    remarks?: string;
+    /**
+     * UI建议
+     */
+    uiSuggest?: string;
 }
 
 /**
@@ -532,98 +538,98 @@ export interface DataDomainListVO {
  * 关联模型ID也使用这个
  */
 export interface ModelDetailsGetByIdVO {
-  /**
-   * 模型编码（类名）
-   */
-  code?: string;
-  /**
-   * 创建者
-   */
-  createdBy: string;
-  /**
-   * 创建时间
-   */
-  createdDate: Date;
-  /**
-   * 模型描述
-   */
-  description?: string;
-  /**
-   * 模型显示名
-   */
-  displayName: string;
-  /**
-   * 拓展信息
-   */
-  extendJson?: { [key: string]: { [key: string]: unknown } };
-  /**
-   * 模型ID
-   */
-  id: string;
-  /**
-   * 更新者
-   */
-  lastModifiedBy: string;
-  /**
-   * 更新时间
-   */
-  lastModifiedDate: Date;
-  /**
-   * 模型字段
-   */
-  modelColumns: ModelColumnVO[];
-  /**
-   * 模型名称
-   */
-  name?: string;
-  /**
-   * 父级ID
-   */
-  parentId?: string;
-  /**
-   * 所有父级编号
-   */
-  parentIds?: string;
-  /**
-   * 模型关系(引用和被引用)
-   */
-  relationships?: ModelRelationshipVO[];
-  /**
-   * 备注信息
-   */
-  remarks?: string;
-  /**
-   * 是否最末级 （1 是 0 不是）
-   */
-  treeLeaf?: string;
-  /**
-   * 左值
-   */
-  treeLeft?: number;
-  /**
-   * 层次级别
-   */
-  treeLevel?: number;
-  /**
-   * 全节点名
-   */
-  treeNames?: string;
-  /**
-   * 右值
-   */
-  treeRight?: number;
-  /**
-   * 排序号
-   */
-  treeSort?: number;
-  /**
-   * 所有级别排序号
-   */
-  treeSorts?: string;
-  /**
-   * 类型（GROUP、MODEL）
-   */
-  type?: string;
+    /**
+     * 模型编码（类名）
+     */
+    code?: string;
+    /**
+     * 创建者
+     */
+    createdBy: string;
+    /**
+     * 创建时间
+     */
+    createdDate: Date;
+    /**
+     * 模型描述
+     */
+    description?: string;
+    /**
+     * 模型显示名
+     */
+    displayName: string;
+    /**
+     * 拓展信息
+     */
+    extendJson?: { [key: string]: { [key: string]: unknown } };
+    /**
+     * 模型ID
+     */
+    id: string;
+    /**
+     * 更新者
+     */
+    lastModifiedBy: string;
+    /**
+     * 更新时间
+     */
+    lastModifiedDate: Date;
+    /**
+     * 模型字段
+     */
+    modelColumns: ModelColumnVO[];
+    /**
+     * 模型名称
+     */
+    name?: string;
+    /**
+     * 父级ID
+     */
+    parentId?: string;
+    /**
+     * 所有父级编号
+     */
+    parentIds?: string;
+    /**
+     * 模型关系(引用和被引用)
+     */
+    relationships?: ModelRelationshipVO[];
+    /**
+     * 备注信息
+     */
+    remarks?: string;
+    /**
+     * 是否最末级 （1 是 0 不是）
+     */
+    treeLeaf?: string;
+    /**
+     * 左值
+     */
+    treeLeft?: number;
+    /**
+     * 层次级别
+     */
+    treeLevel?: number;
+    /**
+     * 全节点名
+     */
+    treeNames?: string;
+    /**
+     * 右值
+     */
+    treeRight?: number;
+    /**
+     * 排序号
+     */
+    treeSort?: number;
+    /**
+     * 所有级别排序号
+     */
+    treeSorts?: string;
+    /**
+     * 类型（GROUP、MODEL）
+     */
+    type?: string;
 }
 
 /**
@@ -632,103 +638,103 @@ export interface ModelDetailsGetByIdVO {
  * 模型字段VO（可用于普通模型和关联模型的字段属性）
  */
 export interface ModelColumnVO {
-  /**
-   * 字段类型
-   */
-  dataDomainId?: string;
-  /**
-   * 字段类型VO
-   */
-  dataDomainVO?: DataDomainVO;
-  /**
-   * 数据类型
-   */
-  datatype?: string;
-  /**
-   * 默认值
-   */
-  defaultValue?: string;
-  /**
-   * 显示名称
-   */
-  displayName: string;
-  /**
-   * 属性名称
-   */
-  fieldName?: string;
-  /**
-   * 主键
-   */
-  id: string;
-  /**
-   * 是否内置字段
-   */
-  isSysColumn?: '0' | '1';
-  /**
-   * 长度
-   */
-  length?: number;
-  /**
-   * 字段名称
-   */
-  name?: string;
-  /**
-   * 能否为空
-   */
-  nullable?: string;
-  /**
-   * 数字精度
-   */
-  numberPrecision?: number;
-  /**
-   * 主键策略
-   */
-  primaryKeyPolicy?: string;
-  /**
-   * 关联模型字段ID
-   */
-  refModelColumnId?: string;
-  /**
-   * 关联模型字段名称
-   */
-  refModelColumnName?: string;
-  /**
-   * 关联模型字段VO
-   */
-  refModelColumnVO?: ModelColumnVO;
-  /**
-   * 关联模型ID
-   */
-  refModelId?: string;
-  /**
-   * 备注信息
-   */
-  remarks?: string;
-  /**
-   * 排序号
-   */
-  sort?: number;
-  /**
-   * UI建议
-   */
-  uiSuggest?: string;
-  /**
-   * 是否主键
-   */
-  isPrimaryKey?: string;
-  /**
-   * 用来匹配模型字段业务类型配置对象的字段
-   */
-  bizType?: string;
+    /**
+     * 字段类型
+     */
+    dataDomainId?: string;
+    /**
+     * 字段类型VO
+     */
+    dataDomainVO?: DataDomainVO;
+    /**
+     * 数据类型
+     */
+    datatype?: string;
+    /**
+     * 默认值
+     */
+    defaultValue?: string;
+    /**
+     * 显示名称
+     */
+    displayName: string;
+    /**
+     * 属性名称
+     */
+    fieldName?: string;
+    /**
+     * 主键
+     */
+    id: string;
+    /**
+     * 是否内置字段
+     */
+    isSysColumn?: '0' | '1';
+    /**
+     * 长度
+     */
+    length?: number;
+    /**
+     * 字段名称
+     */
+    name?: string;
+    /**
+     * 能否为空
+     */
+    nullable?: string;
+    /**
+     * 数字精度
+     */
+    numberPrecision?: number;
+    /**
+     * 主键策略
+     */
+    primaryKeyPolicy?: string;
+    /**
+     * 关联模型字段ID
+     */
+    refModelColumnId?: string;
+    /**
+     * 关联模型字段名称
+     */
+    refModelColumnName?: string;
+    /**
+     * 关联模型字段VO
+     */
+    refModelColumnVO?: ModelColumnVO;
+    /**
+     * 关联模型ID
+     */
+    refModelId?: string;
+    /**
+     * 备注信息
+     */
+    remarks?: string;
+    /**
+     * 排序号
+     */
+    sort?: number;
+    /**
+     * UI建议
+     */
+    uiSuggest?: string;
+    /**
+     * 是否主键
+     */
+    isPrimaryKey?: string;
+    /**
+     * 用来匹配模型字段业务类型配置对象的字段
+     */
+    bizType?: string;
 }
 
 /**
  * ModelRelationshipVO
  */
 export interface ModelRelationshipVO {
-  masterModel?: ModelDetailsGetByIdVO;
-  masterModelColumn?: ModelColumnVO;
-  relationshipEnum?: RelationshipEnum;
-  slaveModel?: ModelDetailsGetByIdVO;
-  slaveModelColumn?: ModelColumnVO;
+    masterModel?: ModelDetailsGetByIdVO;
+    masterModelColumn?: ModelColumnVO;
+    relationshipEnum?: RelationshipEnum;
+    slaveModel?: ModelDetailsGetByIdVO;
+    slaveModelColumn?: ModelColumnVO;
 }

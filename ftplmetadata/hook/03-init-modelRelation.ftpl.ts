@@ -35,7 +35,7 @@ export async function preHandle(): Promise<void> {
                         relationShip.slavePropertyName = refModelColumn.fieldName;
                         relationShip.slaveClassName = util.capFirst(model?.code);
                         relationShip.slaveName = util.uncapFirst(relationShip.masterPropertyName) + util.capFirst(relationShip.slaveClassName) + util.capFirst(relationShip.slavePropertyName);
-                        if(modelColumn.refModelColumnId === refModelColumn.id && modelColumn.modelId === refModelColumn.modelId){
+                        if (modelColumn.refModelColumnId === refModelColumn.id && modelColumn.modelId === refModelColumn.modelId) {
                             relationShip.isSelfRef = 1;
                         }
                         children.push(relationShip);

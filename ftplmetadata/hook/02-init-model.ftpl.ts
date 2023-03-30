@@ -29,7 +29,7 @@ export async function preHandle(): Promise<void> {
         for (const index of modelIndexs) {
             if (index.modelId === model.id && index.indexType === 'unique') {
                 let columns = uniIndexMap.get(index.indexName);
-                if(columns == null) {
+                if (columns == null) {
                     columns = [];
                 }
                 for (const cl of modelColumns) {
@@ -129,9 +129,9 @@ function getDefaultApi(className: string, fields: Field_6_0[]): ApiDefinition_6_
     const apiDefinition60s: ApiDefinition_6_0[] = [];
 
     // apiDefinition60s.push(getDownloadTemplateApi(className,fields));
-    fields.forEach(field=>{
+    fields.forEach(field => {
         //模型有父子关系才生成树形接口
-        if(field.enableTreeList === '1'){
+        if (field.enableTreeList === '1') {
             apiDefinition60s.push(getTreeListApi(className, fields));
             return;
         }
@@ -1327,7 +1327,7 @@ export class TableInfo_6_0 {
 }
 
 export class Table_6_0 {
-    id:String;
+    id: String;
     className: string;
     tableDisplayName: string;
     logicEnable: boolean;
