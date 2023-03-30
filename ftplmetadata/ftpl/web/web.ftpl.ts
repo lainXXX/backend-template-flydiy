@@ -142,7 +142,7 @@ export async function main() {
         }
 
 
-        basePackage = projectInfo.basePackage + "auto.api";
+        basePackage = projectInfo.basePackage + ".auto.api";
         let clientImports: string[] = [];
         clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
         clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
