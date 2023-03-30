@@ -98,10 +98,6 @@ export async function main() {
     }
 
     // entityController
-    let hasVo: boolean = false;
-    let hasForm: boolean = false;
-    let hasQuery: boolean = false;
-    let hasAdvanceQuery: boolean = false;
     let basePackage = projectInfo.basePackage + ".auto.web.logic";
     for (const api of apis) {
         // 主键id数据类型
@@ -112,21 +108,17 @@ export async function main() {
         logicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.logic.${logicServiceType};`);
         if (apiHasVo) {
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
-            hasVo = true;
         }
         const apiHasForm = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams);
         if (apiHasForm) {
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
-            hasForm = true;
         }
         const apiHasQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams);
         if (apiHasQuery) {
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
-            hasQuery = true;
         }
         const apiHasAdvanceQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams);
         if (apiHasAdvanceQuery) {
-            hasAdvanceQuery = true;
         }
         let isSwagger = false;
         api.apiDefinitions.forEach(apiDefinition=>{

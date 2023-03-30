@@ -1,4 +1,4 @@
-package <%- MD.projectInfo.basePackage %>.auto.util;
+package <%- basePackage %>.auto.util;
 
 import cn.flydiy.cloud.base.lock.Callback;
 import cn.flydiy.cloud.common.lang.StringUtils;
@@ -7,9 +7,11 @@ import cn.flydiy.cloud.common.utils.SecurityUtils;
 import cn.flydiy.cloud.plugin.lock.redisLock.RedisDistributedLockTemplate;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.RandomUtil;
-import <%- MD.projectInfo.basePackage %>.auto.enums.DomainSequenceRuleEnum;
-import <%- MD.projectInfo.basePackage %>.auto.pojo.po.AppSequenceInfoPO;
-import <%- MD.projectInfo.basePackage %>.auto.dao.AppSequenceInfoMapper;
+<%_ if (sequenceRuleUtilImports != null && sequenceRuleUtilImports.length > 0) { -%>
+    <%_ sequenceRuleUtilImports.forEach(sequenceRuleUtilImport => { -%>
+<%- sequenceRuleUtilImport %>
+    <%_}) -%>
+<%_} -%>
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.MapUtils;
 import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
