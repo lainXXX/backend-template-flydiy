@@ -47,7 +47,7 @@ public class <%= className %>Controller {
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_ table.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
-    if (base.status == 'UNFINISH' || apiDefinition.exposeApi == false) { return true }
+    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) { return true }
     const methodName = util.uncapFirst(base.methodName)
     const methodDisplayName = util.capFirst(base.methodDisplayName)
     const methodNameUpper = util.capFirst(base.methodName)
@@ -55,10 +55,10 @@ public class <%= className %>Controller {
     const apiType = base.apiType
     const httpType = base.httpType
     const url = base.url
-    if(base.permission == 'guest'){ -%>
+    if(base.permission === 'guest'){ -%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_GUEST_DEFAULT})
     <%_ }
-     if(base.permission == 'login'){ -%>
+     if(base.permission === 'login'){ -%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_LOGIN_DEFAULT})
     <%_ }
     if(base.enableLog){ -%>
@@ -69,21 +69,21 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "<%= base.apiType %>")
             })
     })
-    <%_ if(base.permission == 'guest'){ -%>
+    <%_ if(base.permission === 'guest'){ -%>
     @Inner(needLoginUser = false, injectLoginUser = true)
     <%_ } else {-%>
     @Inner(needLoginUser = true)
     <%_ }
-    if (httpType == 'POST') { -%>
+    if (httpType === 'POST') { -%>
     @PostMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
-    <%_ } else if (httpType == 'GET') { -%>
+    <%_ } else if (httpType === 'GET') { -%>
     @GetMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
-    <%_ } else if (httpType == 'DELETE') { -%>
+    <%_ } else if (httpType === 'DELETE') { -%>
     @DeleteMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
-    <%_ } else if (httpType == 'PUT') { -%>
+    <%_ } else if (httpType === 'PUT') { -%>
     @PutMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
     <%_ }
-    if (apiType == 'CREATE' || apiType == 'SAVE_OR_UPDATE') { -%>
+    if (apiType === 'CREATE' || apiType === 'SAVE_OR_UPDATE') { -%>
     public ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody <%= className %>Form form) {
 
         // 验证入参
@@ -99,7 +99,7 @@ public class <%= className %>Controller {
         return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
     }
 
-    <%_ } else if (apiType == 'UPDATE') { -%>
+    <%_ } else if (apiType === 'UPDATE') { -%>
     public ResponseInfo<Boolean> <%= methodName %>(@RequestBody <%= className %>Form form) {
 
         // 验证入参
@@ -115,7 +115,7 @@ public class <%= className %>Controller {
         return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
     }
 
-    <%_ } else if (apiType == 'BATCH_CREATE') { -%>
+    <%_ } else if (apiType === 'BATCH_CREATE') { -%>
     public ResponseInfo<List<<%- idType %>>> <%= methodName %>(@RequestBody List<<%= className %>Form> forms){
 
         // 验证入参
@@ -131,7 +131,7 @@ public class <%= className %>Controller {
         return ResponseInfo.<List<<%- idType %>>>success().data(<%= classNameLower %>Service.<%= methodName %>(forms));
     }
 
-    <%_ } else if (apiType == 'BATCH_UPDATE') { -%>
+    <%_ } else if (apiType === 'BATCH_UPDATE') { -%>
     public ResponseInfo<Boolean> <%= methodName %>(@RequestBody List<<%= className %>Form> forms){
 
         // 验证入参
@@ -147,21 +147,21 @@ public class <%= className %>Controller {
         return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.<%= methodName %>(forms));
     }
 
-    <%_ } else if (apiType == 'DELETE') { -%>
+    <%_ } else if (apiType === 'DELETE') { -%>
     public ResponseInfo<Boolean> <%= methodName %>(@PathVariable("id") <%- idType %> id) {
 
         // 调用Service
         return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.deleteById(id));
     }
 
-    <%_ } else if (apiType == 'BATCH_DELETE') { -%>
+    <%_ } else if (apiType === 'BATCH_DELETE') { -%>
     public ResponseInfo<Boolean> <%= methodName %>(@RequestBody List<<%- idType %>> ids) {
 
         // 调用Service
         return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.<%= methodName %>(ids));
     }
 
-    <%_ } else if (apiType == 'FINDONE') { -%>
+    <%_ } else if (apiType === 'FINDONE') { -%>
     public ResponseInfo<<%= className %>VO> <%= methodName %>(@PathVariable("id") <%- idType %> id) {
 
         // 调用Service
@@ -173,7 +173,7 @@ public class <%= className %>Controller {
         return ResponseInfo.<<%= className %>VO>success().data(result);
     }
     
-    <%_ } else if (apiType == 'BATCH_FINDONE') { -%>
+    <%_ } else if (apiType === 'BATCH_FINDONE') { -%>
     public ResponseInfo<List<<%= className %>VO>> <%= methodName %>(@RequestBody List<<%- idType %>> ids) {
 
         // 调用Service
@@ -185,7 +185,7 @@ public class <%= className %>Controller {
         return ResponseInfo.<List<<%= className %>VO>>success().data(results);
     }
 
-    <%_ } else if (apiType == 'EXPORT') { -%>
+    <%_ } else if (apiType === 'EXPORT') { -%>
     public void <%= methodName %>(@RequestBody <%= pojoClassName %>Query query, HttpServletRequest request, HttpServletResponse response){
 
         // 验证入参
@@ -204,7 +204,7 @@ public class <%= className %>Controller {
         excelTemplate.exportExcel(response,"<%= methodDisplayName %>",query.getTitleList(), results, <%= pojoClassName %>VO.class);
     }
 
-    <%_ } else if (apiType == 'IMPORT') { -%>
+    <%_ } else if (apiType === 'IMPORT') { -%>
         public ResponseInfo<Boolean> <%= methodName %>(MultipartFile file){
 
         //导入
@@ -214,7 +214,7 @@ public class <%= className %>Controller {
         return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.<%= methodName %>(results));
     }
 
-    <%_ } else if (apiType == 'SEARCH') { -%>
+    <%_ } else if (apiType === 'SEARCH') { -%>
     public ResponseInfo<PageData<<%= className %>VO>> <%= methodName %>(PageQuery pageDTO, @RequestBody <%= className %>Query query) {
 
         // 验证入参
@@ -232,7 +232,7 @@ public class <%= className %>Controller {
         return ResponseInfo.<PageData<<%= className %>VO>>success().data(pageResult);
     }
 
-    <%_ } else if (apiType == 'COUNT_SEARCH') { -%>
+    <%_ } else if (apiType === 'COUNT_SEARCH') { -%>
     public ResponseInfo<Long> <%= methodName %>(@RequestBody <%= className %>Query query) {
 
         // 验证入参
@@ -245,7 +245,7 @@ public class <%= className %>Controller {
         return ResponseInfo.<Long>success().data(<%= classNameLower %>Service.<%= methodName %>(query));
     }
 
-    <%_ } else if (apiType == 'DELETE_BY_PARAM') { -%>
+    <%_ } else if (apiType === 'DELETE_BY_PARAM') { -%>
     public ResponseInfo<Long> <%= methodName %>(@RequestBody <%= className %>Query query) {
 
         // 验证入参
@@ -258,7 +258,7 @@ public class <%= className %>Controller {
         return ResponseInfo.<Long>success().data(<%= classNameLower %>Service.<%= methodName %>(query));
     }
 
-    <%_ } else if (apiType == 'FINDONE_BY_PARAM') { -%>
+    <%_ } else if (apiType === 'FINDONE_BY_PARAM') { -%>
     public ResponseInfo<<%= className %>VO> <%= methodName %>(@RequestBody <%= className %>Query query) {
 
         // 验证入参
@@ -276,7 +276,7 @@ public class <%= className %>Controller {
         return ResponseInfo.<<%= className %>VO>success().data(result);
     }
 
-    <%_ } else if (apiType == 'FINDALL') { -%>
+    <%_ } else if (apiType === 'FINDALL') { -%>
     public ResponseInfo<List<<%= className %>VO>> <%= methodName %>(@RequestBody <%= className %>Query query) {
 
         // 验证入参
@@ -294,7 +294,7 @@ public class <%= className %>Controller {
         return ResponseInfo.<List<<%= className %>VO>>success().data(results);
     }
 
-    <%_ } else if (apiType == 'START_WORK_FLOW') { -%>
+    <%_ } else if (apiType === 'START_WORK_FLOW') { -%>
     public ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody <%= className %>Form form) {
 
         // 验证入参
@@ -307,7 +307,7 @@ public class <%= className %>Controller {
         return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
     }
 
-    <%_ } else if (apiType == 'WORK_FLOW_APPROVAL') { -%>
+    <%_ } else if (apiType === 'WORK_FLOW_APPROVAL') { -%>
     public ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody ApprovalForm form) {
 
         // 验证入参
@@ -320,7 +320,7 @@ public class <%= className %>Controller {
         return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
     }
 
-    <%_ } else if (apiType == 'ADVANCE_SEARCH') { -%>
+    <%_ } else if (apiType === 'ADVANCE_SEARCH') { -%>
     public ResponseInfo<PageData<<%= className %>VO>> <%= methodName %>(PageQuery pageDTO, @RequestBody <%= pojoClassName %>Criteria query) {
 
         // 验证入参
@@ -338,7 +338,7 @@ public class <%= className %>Controller {
         return ResponseInfo.<PageData<<%= className %>VO>>success().data(pageResult);
     }
 
-    <%_ } else if (apiType == 'ADVANCE_FINDONE_BY_PARAM') { -%>
+    <%_ } else if (apiType === 'ADVANCE_FINDONE_BY_PARAM') { -%>
     public ResponseInfo<<%= className %>VO> <%= methodName %>(@RequestBody <%= pojoClassName %>Criteria query) {
 
         // 验证入参
@@ -356,7 +356,7 @@ public class <%= className %>Controller {
         return ResponseInfo.<<%= className %>VO>success().data(result);
     }
 
-    <%_ } else if (apiType == 'ADVANCE_FINDALL') { -%>
+    <%_ } else if (apiType === 'ADVANCE_FINDALL') { -%>
     public ResponseInfo<List<<%= className %>VO>> <%= methodName %>(@RequestBody <%= pojoClassName %>Criteria query) {
 
         // 验证入参
@@ -374,7 +374,7 @@ public class <%= className %>Controller {
         return ResponseInfo.<List<<%= className %>VO>>success().data(results);
     }
 
-    <%_ } else if (apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+    <%_ } else if (apiType === 'ADVANCE_COUNT_SEARCH') { -%>
     public ResponseInfo<Long> <%= methodName %>(@RequestBody <%= pojoClassName %>Criteria query) {
 
         // 验证入参
@@ -387,7 +387,7 @@ public class <%= className %>Controller {
         return ResponseInfo.<Long>success().data(<%= classNameLower %>Service.<%= methodName %>(query));
     }
 
-    <%_ } else if (apiType == 'UPDATE_OPTIMIZE') { -%>
+    <%_ } else if (apiType === 'UPDATE_OPTIMIZE') { -%>
     public ResponseInfo<Boolean> <%= methodName %>(@RequestBody <%= className %>Form form) {
 
         // 验证入参
@@ -403,6 +403,23 @@ public class <%= className %>Controller {
         return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
     }
 
+    <%_ }else if (base.apiType === 'TREE_LIST') {//暂只考虑一个模型只会有一个字段作自我引用，接口路径统一为：/api/v1/table/xxxxx/tree-list
+        table.fields.forEach(field => {
+             if(field.enableTreeList === '1') {  -%>
+    public ResponseInfo<<%= className %>TreeVO> treeListBy<%= util.capFirst(field.propertyName) %>(@RequestBody <%= className %>Query query) {
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        return ResponseInfo.<<%= className %>TreeVO>success().data(<%= classNameLower %>Service.treeList(query,"<%= field.propertyName %>"));
+    }
+
+             <%_ }-%>
+        <%_ })-%>
     <%_ }
      }) -%>
+
 }

@@ -998,6 +998,61 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         }
 
 <%_ }
+    if (apiType === 'TREE_LIST' && enableTreeList) {-%>
+
+    /**
+     * 树形数据查询接口
+     *
+     * @param query
+     * @return 树形数据
+     */
+    @Override
+    public <%= className %>TreeVO treeList(<%= className %>Query query,String propertyName) {
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.beforeOnTreeList(query,"treeList", context);
+
+        // 构造QueryWrapper
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+
+        // 查询数据
+        List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
+
+        <%= className %>TreeVO treeVO = new <%= className %>TreeVO();
+        treeVO.setTreeKey("<%= table.table.id %>");
+        treeVO.setTreeTitle("<%= table.table.tableDisplayName %>");
+        // 返回空集合
+        if (records == null || records.size() == 0) {
+
+            // 执行预留后置事件（全部）
+            <%= classNameLower %>Plugin.afterOnTreeList(treeVO, "treeList", context);
+
+            return treeVO;
+        }
+
+        // 转换数据
+        List<<%= className + 'VO' %>> results = records.stream().map(record -> {
+            <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
+            // 执行预留后置事件（单条）
+            <%= classNameLower %>Plugin.afterOnTreeList(result, "treeList", context);
+
+            return result;
+        }).collect(Collectors.toList());
+
+        //数据转成树结构
+        List<Map> maps = cn.flydiy.cloud.common.bean.BeanUtil.convertBeansToMaps(results);
+        List<Map> treeMap = TreeUtil.formatTree(maps, "id", propertyName);
+
+        treeVO.setChildren(treeMap);
+        // 执行预留后置事件（全部）
+        <%= classNameLower %>Plugin.afterOnTreeList(treeVO, "treeList", context);
+
+        return treeVO;
+    }
+    <%_}
 });
 if (table.table.workKey) { -%>
     @Override
@@ -1069,4 +1124,7 @@ if (isDelete) { -%>
     }
 
 <%_ } -%>
+
+
+
 }

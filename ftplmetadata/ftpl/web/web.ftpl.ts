@@ -35,7 +35,13 @@ export async function main() {
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
-
+        //是否有树形接口
+        let enableTreeList = false;
+        tableInfo.fields.forEach(field => {
+            if (field.enableTreeList === '1') {
+                enableTreeList = true;
+            }
+        })
         let f = false
         tableInfo.apiDefinitions.forEach(apiDefinition => {
             const base = apiDefinition.base
@@ -66,11 +72,15 @@ export async function main() {
                 basicControllerImports.push('import org.springframework.web.multipart.MultipartFile;');
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
             }
+            if(apiType == 'TREE_LIST' && enableTreeList){
+                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}TreeVO;`);
+            }
         })
 
         await fs.writeFile(`${autoSourceBasePath}/web/basics/${className}Controller.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/web/basics/Table_EntityController.ftpl.ejs`),
             {
+                enableTreeList: enableTreeList,
                 projectInfo: projectInfo,
                 className: className,
                 table: tableInfo,
@@ -88,10 +98,6 @@ export async function main() {
     }
 
     // entityController
-    let hasVo: boolean = false;
-    let hasForm: boolean = false;
-    let hasQuery: boolean = false;
-    let hasAdvanceQuery: boolean = false;
     let basePackage = projectInfo.basePackage + ".auto.web.logic";
     for (const api of apis) {
         // 主键id数据类型
@@ -102,21 +108,17 @@ export async function main() {
         logicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.logic.${logicServiceType};`);
         if (apiHasVo) {
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
-            hasVo = true;
         }
         const apiHasForm = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams);
         if (apiHasForm) {
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
-            hasForm = true;
         }
         const apiHasQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams);
         if (apiHasQuery) {
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
-            hasQuery = true;
         }
         const apiHasAdvanceQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams);
         if (apiHasAdvanceQuery) {
-            hasAdvanceQuery = true;
         }
         let isSwagger = false;
         api.apiDefinitions.forEach(apiDefinition=>{
