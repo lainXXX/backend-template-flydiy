@@ -131,13 +131,11 @@ export async function main() {
                     api: api,
                     projectInfo: projectInfo,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     apiClassName: className,
+                    logicControllerImports: logicControllerImports,
                     util: util,
-                    fn: _fn,
-                    hasForm: hasForm,
-                    hasQuery: hasQuery,
-                    hasAdvanceQuery: hasAdvanceQuery,
-                    hasVo: hasVo
+                    fn: _fn
                 }));
         }
 
