@@ -1,6 +1,6 @@
 <%# 定义页面模版变量 -%>
-<%_ const basePackage = projectInfo.basePackage -%>
-<%_ const classNameLower = util.uncapFirst(className) -%>
+<%_ const basePackage = projectInfo.basePackage
+    const classNameLower = util.uncapFirst(className) -%>
 package <%= basePackage %>.auto.web.basics;
 
 import cn.flydiy.cloud.base.constant.Constant;
@@ -13,33 +13,36 @@ import cn.flydiy.cloud.security.annotation.Inner;
 import <%= basePackage %>.auto.pojo.form.basics.<%= className %>Form;
 import <%= basePackage %>.auto.pojo.query.basics.<%= className %>Query;
 import <%= basePackage %>.auto.pojo.vo.basics.<%= className %>VO;
-<%_ let f = false -%>
 <%# 不同的方法类型按需引入不同的包，只有状态为已完成的API才会生成代码，UNFINISH:未完成 FINISH:已完 -%>
-<%_ table.apiDefinitions.forEach(apiDefinition => { -%>
-  <%_ const base = apiDefinition.base -%>
-  <%_ if (base.status == 'UNFINISH' || apiDefinition.exposeApi == false) { return true } -%>
-  <%_ const pojoClassName = className + util.capFirst(base.methodName) -%>
-  <%_ const apiType = base.apiType -%>
-  <%_ if(apiType == 'ADVANCE_SEARCH'
+<%_ let f = false
+    table.apiDefinitions.forEach(apiDefinition => {
+     const base = apiDefinition.base
+    if (base.status == 'UNFINISH' || apiDefinition.exposeApi == false) { return true }
+    const pojoClassName = className + util.capFirst(base.methodName)
+    const apiType = base.apiType
+    if(apiType == 'ADVANCE_SEARCH'
   || apiType == 'ADVANCE_FINDONE_BY_PARAM'
   || apiType == 'ADVANCE_FINDALL'
   || apiType == 'ADVANCE_COUNT_SEARCH'){ -%>
 import <%= basePackage %>.auto.pojo.criteria.<%= pojoClassName %>Criteria;
     <%_ } -%>
-  <%_ if(apiType == 'EXPORT'){ -%>
+<%_ if(apiType == 'WORK_FLOW_APPROVAL'){ -%>
+import <%= basePackage %>.auto.pojo.form.basics.ApprovalForm;
+<%_ }
+    if(apiType == 'EXPORT'){ -%>
 import <%= basePackage %>.auto.pojo.query.basics.<%= pojoClassName %>Query;
 import <%= basePackage %>.auto.pojo.vo.basics.<%= pojoClassName %>VO;
     <%_ if( f == false){ -%>
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
-    <%_ } -%>
-    <%_  f = true -%>
-  <%_ } -%>
-<%_ if(apiType == 'IMPORT'){ -%>
+    <%_ }
+        f = true
+    }
+    if(apiType == 'IMPORT'){ -%>
 import org.springframework.web.multipart.MultipartFile;
 import <%= basePackage %>.auto.pojo.form.basics.<%= pojoClassName %>Form;
-<%_ } -%>
-<%_ }) -%>
+<%_ }
+    }) -%>
 import <%= basePackage %>.auto.service.basics.<%= className %>Service;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -72,23 +75,23 @@ public class <%= className %>Controller {
     @Resource
     private ExcelTemplate excelTemplate;
 <%# 遍历接口定义，生成对应的控制器方法 %>
-<%_ table.apiDefinitions.forEach(apiDefinition => { -%>
-    <%_ const base = apiDefinition.base -%>
-    <%_ if (base.status == 'UNFINISH' || apiDefinition.exposeApi == false) { return true } -%>
-    <%_ const methodName = util.uncapFirst(base.methodName) -%>
-    <%_ const methodDisplayName = util.capFirst(base.methodDisplayName) -%>
-    <%_ const methodNameUpper = util.capFirst(base.methodName) -%>
-    <%_ const pojoClassName = className + methodNameUpper -%>
-    <%_ const apiType = base.apiType -%>
-    <%_ const httpType = base.httpType -%>
-    <%_ const url = base.url -%>
-    <%_ if(base.permission == 'guest'){ -%>
+<%_ table.apiDefinitions.forEach(apiDefinition => {
+    const base = apiDefinition.base
+    if (base.status == 'UNFINISH' || apiDefinition.exposeApi == false) { return true }
+    const methodName = util.uncapFirst(base.methodName)
+    const methodDisplayName = util.capFirst(base.methodDisplayName)
+    const methodNameUpper = util.capFirst(base.methodName)
+    const pojoClassName = className + methodNameUpper
+    const apiType = base.apiType
+    const httpType = base.httpType
+    const url = base.url
+    if(base.permission == 'guest'){ -%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_GUEST_DEFAULT})
-    <%_ } -%>
-    <%_ if(base.permission == 'login'){ -%>
+    <%_ }
+     if(base.permission == 'login'){ -%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_LOGIN_DEFAULT})
-    <%_ } -%>
-    <%_ if(base.enableLog){ -%>
+    <%_ }
+    if(base.enableLog){ -%>
     @WebLog(value = "<%= base.logDescription %>", level = Level.<%= base.logLevel %>, body = Body.JSON, inPrint = <%= base.recordInput %>, outPrint = <%= base.recordOutput %>)
     <%_ } -%>
     @ApiOperation(value="<%= methodDisplayName %>", extensions = {
@@ -100,8 +103,8 @@ public class <%= className %>Controller {
     @Inner(needLoginUser = false, injectLoginUser = true)
     <%_ } else {-%>
     @Inner(needLoginUser = true)
-    <%_ } -%>
-    <%_ if (httpType == 'POST') { -%>
+    <%_ }
+    if (httpType == 'POST') { -%>
     @PostMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
     <%_ } else if (httpType == 'GET') { -%>
     @GetMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
@@ -109,8 +112,8 @@ public class <%= className %>Controller {
     @DeleteMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
     <%_ } else if (httpType == 'PUT') { -%>
     @PutMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
-    <%_ } -%>
-    <%_ if (apiType == 'CREATE' || apiType == 'SAVE_OR_UPDATE') { -%>
+    <%_ }
+    if (apiType == 'CREATE' || apiType == 'SAVE_OR_UPDATE') { -%>
     public ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody <%= className %>Form form) {
 
         // 验证入参
@@ -334,6 +337,19 @@ public class <%= className %>Controller {
         return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
     }
 
+    <%_ } else if (apiType == 'WORK_FLOW_APPROVAL') { -%>
+    public ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody ApprovalForm form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
+    }
+
     <%_ } else if (apiType == 'ADVANCE_SEARCH') { -%>
     public ResponseInfo<PageData<<%= className %>VO>> <%= methodName %>(PageQuery pageDTO, @RequestBody <%= pojoClassName %>Criteria query) {
 
@@ -417,6 +433,6 @@ public class <%= className %>Controller {
         return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
     }
 
-    <%_ } -%>
-<%_ }) -%>
+    <%_ }
+     }) -%>
 }

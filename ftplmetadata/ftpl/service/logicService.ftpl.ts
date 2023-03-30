@@ -22,40 +22,31 @@ export async function main() {
     }
 
     const hasSqlModels = sqlInfos.length > 0;
+    let hasVo: boolean = false;
+    let hasForm: boolean = false;
+    let hasQuery: boolean = false;
+    let hasAdvanceQuery: boolean = false;
     for (const api of apis) {
         // 获取主键类型
         idType = '';
         className = api.className;
         const logicServiceType = api.className + 'LogicService';
-
-        let hasForm: boolean = false;
-        let hasQuery: boolean = false;
-        let hasVo: boolean = false;
-        let hasTableRelation: boolean = false;
-
-        if (tableRelations != null && tableRelations.length > 0) {
-            hasTableRelation = true;
+        const hasTableRelation: boolean = tableRelations != null && tableRelations.length > 0;
+        const apiHasVo = api.apiDefinitions.some(m => m.outParams);
+        if (apiHasVo) {
+            hasVo = true;
         }
-        for (const apiDefinition of api.apiDefinitions) {
-            if (apiDefinition.outParams != null && apiDefinition.outParams.length > 0) {
-                hasVo = true;
-            }
-            if (apiDefinition.inputParams!= null && apiDefinition.inputParams.length > 0) {
-
-                if (apiDefinition.base.apiType == "CREATE" || apiDefinition.base.apiType == "UPDATE"
-                    || apiDefinition.base.apiType == "SAVE_OR_UPDATE"
-                || apiDefinition.base.apiType == "BATCH_CREATE" || apiDefinition.base.apiType == "BATCH_UPDATE"
-                || apiDefinition.base.apiType == "UPDATE_OPTIMIZE" || apiDefinition.base.apiType == "BATCH_UPDATE_OPTIMIZE"
-                || apiDefinition.base.apiType == "START_WORK_FLOW" || apiDefinition.base.apiType == "IMPORT") {
-                    hasForm = true;
-                }
-
-                if (apiDefinition.base.apiType == "SEARCH" || apiDefinition.base.apiType == "COUNT_SEARCH"
-                || apiDefinition.base.apiType == "FINDONE_BY_PARAM" || apiDefinition.base.apiType == "DELETE_BY_PARAM"
-                || apiDefinition.base.apiType == "FINDALL" || apiDefinition.base.apiType == "EXPORT") {
-                    hasQuery = true;
-                }
-            }
+        const apiHasForm = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams);
+        if (apiHasForm) {
+            hasForm = true;
+        }
+        const apiHasQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams);
+        if (apiHasQuery) {
+            hasQuery = true;
+        }
+        const apiHasAdvanceQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams);
+        if (apiHasAdvanceQuery) {
+            hasAdvanceQuery = true;
         }
 
         // service
@@ -73,6 +64,7 @@ export async function main() {
                 fn: _fn,
                 hasForm: hasForm,
                 hasQuery: hasQuery,
+                hasAdvanceQuery: hasAdvanceQuery,
                 hasVo: hasVo
             }));
 
@@ -91,8 +83,9 @@ export async function main() {
                 fn: _fn,
                 hasForm: hasForm,
                 hasQuery: hasQuery,
+                hasAdvanceQuery: hasAdvanceQuery,
                 hasVo: hasVo,
-                hasTableRelation : hasTableRelation
+                hasTableRelation: hasTableRelation
             }));
 
     }

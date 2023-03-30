@@ -16,6 +16,9 @@ import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveBatchForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateBatchForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveOrUpdateForm;
+<%_ if (workFlow) { -%>
+import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartMasterFlowForm;
+<%_ } -%>
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>DeleteByParamQuery;
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>PageListQuery;
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListOneQuery;
@@ -26,6 +29,13 @@ import <%= basePackage %>.auto.pojo.vo.master.<%= className %>FindByIdVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListOneVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>PageListVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvancePageListVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceListVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceListOneVO;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvancePageListCriteria;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListCriteria;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListOneCriteria;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListCountCriteria;
 import java.util.List;
 
 /**
@@ -43,7 +53,7 @@ public interface <%= className %>Service extends CrudService<<%= masterClassName
      * @param ids 查询的id集合
      * @return 数据实体集合
      */
-    List<<%= className %>FindByIdsVO> findByIds(List<<%- idType %>> ids);
+    List<<%= className + 'FindByIdsVO' %>> findByIds(List<<%- idType %>> ids);
 
     /**
      * 根据条件查询数量
@@ -59,7 +69,7 @@ public interface <%= className %>Service extends CrudService<<%= masterClassName
      * @param forms 更新对象集合
      * @return 是否成功
      */
-    boolean updateBatch(List<<%= className %>UpdateBatchForm> forms);
+    boolean updateBatch(List<<%= className + 'UpdateBatchForm' %>> forms);
 
     /**
      * 根据ID查询
@@ -75,7 +85,7 @@ public interface <%= className %>Service extends CrudService<<%= masterClassName
      * @param query 查询对象
      * @return 数据实体集合
      */
-    List<<%= className %>ListVO> list(<%= className %>ListQuery query);
+    List<<%= className + 'ListVO' %>> list(<%= className %>ListQuery query);
 
     /**
      * 根据IDS删除
@@ -107,7 +117,7 @@ public interface <%= className %>Service extends CrudService<<%= masterClassName
      * @param forms 新增对象集合
      * @return 数据实体
      */
-    List<<%- idType %>> saveBatch(List<<%= className %>SaveBatchForm> forms);
+    List<<%- idType %>> saveBatch(List<<%= className + 'SaveBatchForm' %>> forms);
 
     /**
      * 单条更新
@@ -140,7 +150,7 @@ public interface <%= className %>Service extends CrudService<<%= masterClassName
      * @param pageQuery 分页信息对象
      * @return 数据实体集合
      */
-    PageData<<%= className %>PageListVO> pageList(<%= className %>PageListQuery query, PageQuery pageQuery);
+    PageData<<%= className + 'PageListVO' %>> pageList(<%= className %>PageListQuery query, PageQuery pageQuery);
 
     /**
      * 根据ID删除数据
@@ -150,4 +160,46 @@ public interface <%= className %>Service extends CrudService<<%= masterClassName
      */
     boolean deleteById(<%- idType %> id);
 
+    /**
+     * 高级分页列表查询
+     *
+     * @param query 查询对象
+     * @param pageQuery 分页信息对象
+     * @return 数据实体集合
+     */
+    PageData<<%= className %>AdvancePageListVO> advancePageList(<%= className %>AdvancePageListCriteria query, PageQuery pageQuery);
+
+    /**
+     * 高级不分页列表查询
+     *
+     * @param query 查询对象
+     * @return 数据实体集合
+     */
+    List<<%= className %>AdvanceListVO> advanceList(<%= className %>AdvanceListCriteria query);
+
+    /**
+     * 高级单条记录查询
+     *
+     * @param query 查询对象
+     * @return 数据实体
+     */
+    <%= className %>AdvanceListOneVO advanceListOne(<%= className %>AdvanceListOneCriteria query);
+
+    /**
+     * 高级根据条件查询数量
+     *
+     * @param query 查询对象
+     * @return 数量
+     */
+    Long advanceListCount(<%= className %>AdvanceListCountCriteria query);
+
+    <%_ if (workFlow) { -%>
+    /**
+     * 开启流程
+     *
+     * @param form
+     * @return 数据实体id
+     */
+    <%- idType %> startMasterFlow(<%= className %>StartMasterFlowForm form);
+    <%_ } -%>
 }

@@ -1,24 +1,32 @@
 <%# 定义页面模版变量 -%>
-<%_ const basePackage = projectInfo.basePackage -%>
-<%_ const classNameLower = util.uncapFirst(className) -%>
+<%_
+const basePackage = projectInfo.basePackage
+const classNameLower = util.uncapFirst(className)
+-%>
 package <%= basePackage %>.auto.convert.basics;
 
 import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
 import <%= basePackage %>.auto.pojo.form.basics.<%= className %>Form;
 import <%= basePackage %>.auto.pojo.vo.basics.<%= className %>VO;
-<%_ apiDefinitions.forEach(element => { -%>
-    <%_ if (element.base.status == 'UNFINISH') { return true } -%>
-    <%_ const methodName = util.uncapFirst(element.base.methodName) -%>
-    <%_ const methodNameUpper = util.capFirst(element.base.methodName) -%>
-    <%_ const pojoClassName = className + methodNameUpper -%>
-    <%_ const apiType = element.base.apiType -%>
-    <%_ if (apiType == 'IMPORT') { -%>
+import <%= basePackage %>.auto.pojo.query.basics.*;
+<%_ apiDefinitions.forEach(element => {
+     if (element.base.status == 'UNFINISH') { return true }
+     const methodName = util.uncapFirst(element.base.methodName)
+     const methodNameUpper = util.capFirst(element.base.methodName)
+     const pojoClassName = className + methodNameUpper
+     const apiType = element.base.apiType
+     if (apiType == 'IMPORT') { -%>
 import <%= basePackage %>.auto.pojo.form.basics.<%= pojoClassName %>Form;
-    <%_ } -%>
-    <%_ if (apiType == 'EXPORT') { -%>
+    <%_ }
+     if (apiType == 'EXPORT') { -%>
 import <%= basePackage %>.auto.pojo.vo.basics.<%= pojoClassName %>VO;
-    <%_ } -%>
-<%_ }) -%>
+    <%_ }
+ }) -%>
+
+import java.text.SimpleDateFormat;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
 
 /**
  * 数据表POJO模型转换器
@@ -28,13 +36,13 @@ import <%= basePackage %>.auto.pojo.vo.basics.<%= pojoClassName %>VO;
  * @version <%= baseDependence.displayName %>
  */
 public class <%= className %>Convert {
-<%_ apiDefinitions.forEach(element => { -%>
-    <%_ if(element.base.status == 'UNFINISH') { return true } -%>
-    <%_ const methodName = util.uncapFirst(element.base.methodName) -%>
-    <%_ const methodNameUpper = util.capFirst(element.base.methodName) -%>
-    <%_ const pojoClassName = className + methodNameUpper -%>
-    <%_ const apiType = element.base.apiType -%>
-    <%_ if(apiType == 'IMPORT'){ -%>
+<%_ apiDefinitions.forEach(element => {
+     if(element.base.status == 'UNFINISH') { return true }
+     const methodName = util.uncapFirst(element.base.methodName)
+     const methodNameUpper = util.capFirst(element.base.methodName)
+     const pojoClassName = className + methodNameUpper
+     const apiType = element.base.apiType
+     if(apiType == 'IMPORT'){ -%>
 
     /**
      * Form转PO对象
@@ -48,23 +56,23 @@ public class <%= className %>Convert {
         if (source == null) {
             return target;
         }
-        <%_ tables.forEach(entityMetadata => { -%>
-            <%_ if (entityMetadata.table.className == util.capFirst(className)){ -%>
-                <%_ entityMetadata.fields.forEach(field => { -%>
-                <%_ let primaryKey = fn.getPrimaryKey(className) -%>
-                <%_ if (primaryKey.propertyName == field.propertyName) { -%>
+        <%_ tables.forEach(entityMetadata => {
+             if (entityMetadata.table.className == util.capFirst(className)){
+                 entityMetadata.fields.forEach(field => {
+                 let primaryKey = fn.getPrimaryKey(className)
+                 if (primaryKey.propertyName == field.propertyName) { -%>
         target.set<%= util.capFirst(field.propertyName) %>(null);
                 <%_ } else { -%>
         target.set<%= util.capFirst(field.propertyName) %>(source.get<%= util.capFirst(field.propertyName) %>());
-                <%_ } -%>
-                <%_ }) -%>
-            <%_ } -%>
-        <%_ }) -%>
+                <%_ }
+                 })
+             }
+         }) -%>
 
         return target;
     }
-    <%_ } -%>
-    <%_ if(apiType == 'EXPORT'){ -%>
+    <%_ }
+     if(apiType == 'EXPORT'){ -%>
 
     /**
      * PO转VO对象
@@ -78,17 +86,17 @@ public class <%= className %>Convert {
         if (source == null) {
             return target;
         }
-       <%_let table =  fn.getTable(className); -%>
-       <%_ if (table != null) { -%>
-            <%_ table.fields.forEach(item => { -%>
+       <%_let table =  fn.getTable(className);
+        if (table != null) {
+             table.fields.forEach(item => { -%>
         target.set<%= util.capFirst(item.propertyName) %>(source.get<%= util.capFirst(item.propertyName) %>());
-            <%_ }) -%>
-       <%_ } -%>
+            <%_ })
+        } -%>
 
         return target;
     }
-    <%_ } -%>
-<%_ }) -%>
+    <%_ }
+ }) -%>
 
     /**
      * Form转PO对象
@@ -102,13 +110,13 @@ public class <%= className %>Convert {
         if (source == null) {
             return target;
         }
-        <%_ tables.forEach(entityMetadata => { -%>
-            <%_ if (entityMetadata.table.className == util.capFirst(className)){ -%>
-                <%_ entityMetadata.fields.forEach(field => { -%>
+        <%_ tables.forEach(entityMetadata => {
+             if (entityMetadata.table.className == util.capFirst(className)){
+                 entityMetadata.fields.forEach(field => { -%>
         target.set<%= util.capFirst(field.propertyName) %>(source.get<%= util.capFirst(field.propertyName) %>());
-                <%_ }) -%>
-            <%_ } -%>
-        <%_ }) -%>
+                <%_ })
+             }
+          }) -%>
 
         return target;
     }
@@ -125,14 +133,53 @@ public class <%= className %>Convert {
         if (source == null) {
             return target;
         }
-        <%_let table =  fn.getTable(className); -%>
-        <%_ if (table != null) { -%>
-            <%_ table.fields.forEach(item => { -%>
+        <%_let table =  fn.getTable(className);
+         if (table != null) {
+             table.fields.forEach(item => { -%>
         target.set<%= util.capFirst(item.propertyName) %>(source.get<%= util.capFirst(item.propertyName) %>());
-            <%_ }) -%>
-        <%_ } -%>
+            <%_ })
+         } -%>
 
         return target;
     }
 
+    /**
+    * Query对象转ruleQueryList集合
+    *
+    * @param query
+    * @param map
+    * @return
+    */
+    public static List<<%= className %>RuleQuery> toRuleQueryList(<%= className %>Query query , Map<String,String> map) {
+
+        List<<%= className %>RuleQuery> ruleQueryList = new ArrayList<>();
+        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+    <%_let num = 1
+    if (table != null) {
+    table.fields.forEach(item => { -%>
+        <%= className %>RuleQuery ruleQuery<%= num %> = new <%= className %>RuleQuery();
+        ruleQuery<%= num %>.setColumnName("<%= item.columnName %>");
+        ruleQuery<%= num %>.setSearchType(map.get("<%= item.propertyName %>"));
+        if(query.get<%= util.capFirst(item.propertyName) %>() != null){
+        <%_if ( item.propertyType === "String" ) {-%>
+            ruleQuery<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
+        <%_} else if ( item.propertyType === "Boolean" ){-%>
+            if (query.get<%= util.capFirst(item.propertyName) %>() != null && query.get<%= util.capFirst(item.propertyName) %>()){
+                ruleQuery<%= num %>.setSearchValue("1");
+            }else if (query.get<%= util.capFirst(item.propertyName) %>() != null && !query.get<%= util.capFirst(item.propertyName) %>()){
+                ruleQuery<%= num %>.setSearchValue("0");
+            }
+        <%_}else if ( item.propertyType === "Date" ) {-%>
+            ruleQuery<%= num %>.setSearchValue(sdf.format(query.get<%= util.capFirst(item.propertyName) %>()));
+        <%_} else {-%>
+            ruleQuery<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>().toString());
+        <%_}-%>
+        }
+        ruleQueryList.add(ruleQuery<%= num %>);
+
+    <%_ num = num + 1;
+        })
+    } -%>
+        return ruleQueryList;
+    }
 }

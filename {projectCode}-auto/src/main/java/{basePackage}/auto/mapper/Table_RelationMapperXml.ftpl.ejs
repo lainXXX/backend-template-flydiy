@@ -277,7 +277,6 @@ let masterLogicField = null
     <%# 生成根据唯一键查询数据 -%>
     <%_ masterTableInfo.fields.forEach(field => { -%>
         <%_ if (!field.unique || field.primaryKey) { return true } -%>
-
     <select id="getUnique<%- util.capFirst(masterTableInfo.table.className) %>By<%- util.capFirst(field.propertyName) %>" resultType="<%= basePackage %>.auto.pojo.po.<%= masterTableInfo.table.className %>PO">
         select <include refid="Base_Column_List" />
         from <%= masterTableInfo.table.tableName %>

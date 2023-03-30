@@ -16,6 +16,7 @@ import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
+import cn.flydiy.cloud.plugin.validator.rule.RequiredRuleSupport;
 import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
 import cn.flydiy.cloud.security.annotation.Inner;
 import cn.flydiy.cloud.log.annotation.WebLog;
@@ -25,11 +26,11 @@ import cn.flydiy.cloud.log.enums.Level;
 import <%= basePackage %>.auto.service.logic.<%= logicServiceType %>;
 <%_ if (hasForm) { -%>
 import <%= basePackage %>.auto.pojo.form.logic.*;
-<%_ } -%>
-<%_ if (hasQuery) { -%>
+<%_ }
+    if (hasQuery) { -%>
 import <%= basePackage %>.auto.pojo.query.logic.*;
-<%_ } -%>
-<%_ if (hasVo) { -%>
+<%_ }
+    if (hasVo) { -%>
 import <%= basePackage %>.auto.pojo.vo.logic.*;
 <%_ } -%>
 
@@ -116,8 +117,8 @@ api.apiDefinitions.forEach(apiDefinition => {
     @DeleteMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
 <%_ } else if (httpType === 'PUT') { -%>
     @PutMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
-<%_ } -%>
-<%_
+<%_ }
+
     // 生成方法签名
     const methodName = util.uncapFirst(base.methodName);
     const methodNameUpper = util.capFirst(base.methodName);
@@ -129,6 +130,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     let outParamType = 'void';
     let returnType = '';
     let inObjType = '';
+    let listFlag = false;
    if (apiType === 'EXPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
         outParamType = 'void';
     } else  if (apiType === 'IMPORT') {
@@ -143,7 +145,7 @@ api.apiDefinitions.forEach(apiDefinition => {
            outParamType = `ResponseInfo<List<${outObjType}>>`;
            returnType = `ResponseInfo.<List<${outObjType}>>`;
            // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-           const isPaginatedApi = apiType === 'SEARCH';
+           const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH');
            if (isPaginatedApi) {
                // 如果为分页查询，为分页的包装类
                outParamType = `ResponseInfo<PageData<${outObjType}>>`;
@@ -158,7 +160,7 @@ api.apiDefinitions.forEach(apiDefinition => {
            outParamType = `ResponseInfo<${outObjType}>`;
            returnType = `ResponseInfo.<${outObjType}>`;
            // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-           const isPaginatedApi = apiType === 'SEARCH';
+           const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH');
            if (isPaginatedApi) {
                // 如果为分页查询，为分页的包装类
                outParamType = `ResponseInfo<PageData<${outObjType}>>`;
@@ -188,6 +190,7 @@ api.apiDefinitions.forEach(apiDefinition => {
                    inObjType = fn.getInputObjectRealType(apiType, className, methodName);
                    inParamTypeList.push(`@RequestBody ${inObjType} ${lowerPropertyName}`);
                    inObject = lowerPropertyName;
+                   listFlag = true;
                } else {
                    if (m.requestSubType === 'PATH') {
                        inParamTypeList.push(`@PathVariable ${m.propertyType} ${lowerPropertyName}`);
@@ -245,10 +248,13 @@ api.apiDefinitions.forEach(apiDefinition => {
         // 验证入参
         ParameterSupport.validateParameter(<%-  inObject %>);
 
-        <%_ let str = inObjType.substring(inObjType.length-5) -%>
-        <%_ if (str != 'Query' && apiType != 'START_WORK_FLOW') { -%>
+        <%_ let str = inObjType.substring(inObjType.length-5)
+            if (str != 'Query' && apiType != 'START_WORK_FLOW' && listFlag) { -%>
         // 验证表单是否完整
         ParameterSupport.validateForm(<%-  inObject %>);
+
+        // 验证表单必填规则
+        RequiredRuleSupport.validateForm(<%-  inObject %>);
 
         <%_ } -%>
         // 格式化入参

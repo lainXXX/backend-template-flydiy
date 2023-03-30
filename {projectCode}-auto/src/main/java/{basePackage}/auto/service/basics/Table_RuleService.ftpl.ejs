@@ -1,0 +1,104 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+<%_ const classNameLower = util.uncapFirst(className) -%>
+package <%= basePackage %>.auto.service.basics;
+
+import cn.flydiy.cloud.base.request.PageQuery;
+import cn.flydiy.cloud.base.response.data.PageData;
+import cn.flydiy.cloud.data.mybatis.service.CrudService;
+import <%= basePackage %>.auto.dao.<%= className %>Mapper;
+<%_ table.apiDefinitions.forEach(apiDefinition => { -%>
+  <%_ const base = apiDefinition.base -%>
+  <%_ if (base.status == 'UNFINISH') { return true } -%>
+  <%_ const pojoClassName = className + util.capFirst(base.methodName) -%>
+  <%_ const apiType = base.apiType -%>
+  <%_ if(apiType == 'EXPORT'){ -%>
+import <%= basePackage %>.auto.pojo.vo.basics.<%= pojoClassName %>VO;
+  <%_ } -%>
+<%_ }) -%>
+import <%= basePackage %>.auto.pojo.po.<%= className %>PO;
+import <%= basePackage %>.auto.pojo.query.basics.<%= className %>RuleQuery;
+import <%= basePackage %>.auto.pojo.vo.basics.<%= className %>VO;
+
+import java.util.List;
+
+/**
+ * RuleService层接口定义
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+public interface <%= className %>RuleService extends CrudService<<%= className %>PO, <%- idType %>, <%= className %>Mapper> {
+<%_ let isDelete = false -%>
+<%_ table.apiDefinitions.forEach(apiDefinition => { -%>
+    <%_ const base = apiDefinition.base -%>
+    <%_ if (base.status == 'UNFINISH') { return true }-%>
+    <%_ const methodName = util.uncapFirst(base.methodName) -%>
+    <%_ const methodDisplayName = util.uncapFirst(base.methodDisplayName) -%>
+    <%_ const methodNameUpper = util.capFirst(base.methodName) -%>
+    <%_ const pojoClassName = className + methodNameUpper -%>
+    <%_ const apiType = base.apiType -%>
+    <%_ if (apiType == 'SEARCH') { -%>
+
+    /**
+     * <%= methodDisplayName %>
+     *
+     * @param ruleQueryList
+     * @param pageQuery
+     * @return 数据实体集合
+     */
+    PageData<<%= className %>VO> <%= methodName %>(List<<%= className %>RuleQuery> ruleQueryList, PageQuery pageQuery);
+    <%_ } -%>
+    <%_ if (apiType == 'COUNT_SEARCH') { -%>
+
+    /**
+     * <%= methodDisplayName %>
+     *
+     * @param ruleQueryList
+     * @return 数量
+     */
+    Long <%= methodName %>(List<<%= className %>RuleQuery> ruleQueryList);
+    <%_ } -%>
+    <%_ if (apiType == 'DELETE_BY_PARAM') { -%>
+
+    /**
+     * <%= methodDisplayName %>
+     *
+     * @param ruleQueryList
+     * @return 删除的条数
+     */
+    Long <%= methodName %>(List<<%= className %>RuleQuery> ruleQueryList);
+    <%_ } -%>
+    <%_ if (apiType == 'FINDONE_BY_PARAM') { -%>
+
+    /**
+     * <%= methodDisplayName %>
+     *
+     * @param ruleQueryList
+     * @return 数据实体
+     */
+    <%= className %>VO <%= methodName %>(List<<%= className %>RuleQuery> ruleQueryList);
+    <%_ } -%>
+    <%_ if (apiType == 'FINDALL') { -%>
+
+    /**
+     * <%= methodDisplayName %>
+     *
+     * @param ruleQueryList
+     * @return 数据实体集合
+     */
+    List<<%= className %>VO> <%= methodName %>(List<<%= className %>RuleQuery> ruleQueryList);
+    <%_ } -%>
+    <%_ if (apiType == 'EXPORT') { -%>
+
+    /**
+     * <%= methodDisplayName %>
+     *
+     * @param ruleQueryList
+     * @return 数据实体集合
+     */
+    List<<%= pojoClassName %>VO> <%= methodName %>(List<<%= className %>RuleQuery> ruleQueryList);
+    <%_ } -%>
+    <%_ }) -%> 
+}

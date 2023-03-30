@@ -15,68 +15,6 @@ export async function main() {
     const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
     // 代码源文件的基础路径api包
     const autoSourceApiBasePath = `${fs.getAlias("projectCode")}-auto-api/src/main/java/${fs.getAlias("basePackage")}/auto`;
-    if (apis === null || apis.length === 0) {
-        return;
-    }
-
-    // entityController
-    for (const api of apis) {
-        // 主键id数据类型
-        const className = api.className;
-        let hasForm: boolean = false;
-        let hasQuery: boolean = false;
-        let hasVo: boolean = false;
-        for (const apiDefinition of api.apiDefinitions) {
-            if (apiDefinition.outParams != null && apiDefinition.outParams.length > 0) {
-                hasVo = true;
-            }
-            if (apiDefinition.inputParams!= null && apiDefinition.inputParams.length > 0) {
-
-                if (apiDefinition.base.apiType == "CREATE" || apiDefinition.base.apiType == "UPDATE"
-                    || apiDefinition.base.apiType == "SAVE_OR_UPDATE"
-                || apiDefinition.base.apiType == "BATCH_CREATE" || apiDefinition.base.apiType == "BATCH_UPDATE"
-                || apiDefinition.base.apiType == "UPDATE_OPTIMIZE" || apiDefinition.base.apiType == "BATCH_UPDATE_OPTIMIZE"
-                || apiDefinition.base.apiType == "START_WORK_FLOW" || apiDefinition.base.apiType == "IMPORT") {
-                    hasForm = true;
-                }
-
-                if (apiDefinition.base.apiType == "SEARCH" || apiDefinition.base.apiType == "COUNT_SEARCH"
-                || apiDefinition.base.apiType == "FINDONE_BY_PARAM" || apiDefinition.base.apiType == "DELETE_BY_PARAM"
-                || apiDefinition.base.apiType == "FINDALL" || apiDefinition.base.apiType == "EXPORT") {
-                    hasQuery = true;
-                }
-            }
-        }
-
-        await fs.writeFile(`${autoSourceBasePath}/web/logic/${className}LogicController.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/Logic_EntityController.ftpl.ejs`),
-            {
-                api: api,
-                projectInfo: projectInfo,
-                baseDependence: baseDependence,
-                apiClassName: className,
-                util: util,
-                fn: _fn,
-                hasForm: hasForm,
-                hasQuery: hasQuery,
-                hasVo: hasVo
-            }));
-
-        await fs.writeFile(`${autoSourceApiBasePath}/api/${className}Api.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/Logic_FeignClient.ftpl.ejs`),
-            {
-                api: api,
-                projectInfo: projectInfo,
-                baseDependence: baseDependence,
-                apiClassName: className,
-                util: util,
-                fn: _fn
-            }));
-    }
-
-    await fs.writeFile(`${autoSourceBasePath}/web/system/AppOperateLogController.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/web/system/AppOperateLogController.ftpl.ejs`),
-        {projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn}));
 
     if (tables == null || tables.length == 0) {
         return;
@@ -102,5 +40,63 @@ export async function main() {
 
     }
 
+    if (apis === null || apis.length === 0) {
+        return;
+    }
 
+    // entityController
+    let hasVo: boolean = false;
+    let hasForm: boolean = false;
+    let hasQuery: boolean = false;
+    let hasAdvanceQuery: boolean = false;
+    for (const api of apis) {
+        // 主键id数据类型
+        const className = api.className;
+        const apiHasVo = api.apiDefinitions.some(m => m.outParams);
+        if (apiHasVo) {
+            hasVo = true;
+        }
+        const apiHasForm = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams);
+        if (apiHasForm) {
+            hasForm = true;
+        }
+        const apiHasQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams);
+        if (apiHasQuery) {
+            hasQuery = true;
+        }
+        const apiHasAdvanceQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams);
+        if (apiHasAdvanceQuery) {
+            hasAdvanceQuery = true;
+        }
+
+        await fs.writeFile(`${autoSourceBasePath}/web/logic/${className}LogicController.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/Logic_EntityController.ftpl.ejs`),
+            {
+                api: api,
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                apiClassName: className,
+                util: util,
+                fn: _fn,
+                hasForm: hasForm,
+                hasQuery: hasQuery,
+                hasAdvanceQuery: hasAdvanceQuery,
+                hasVo: hasVo
+            }));
+
+        await fs.writeFile(`${autoSourceApiBasePath}/api/${className}Api.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/Logic_FeignClient.ftpl.ejs`),
+            {
+                api: api,
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                apiClassName: className,
+                util: util,
+                fn: _fn
+            }));
+    }
+
+    await fs.writeFile(`${autoSourceBasePath}/web/system/AppOperateLogController.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/web/system/AppOperateLogController.ftpl.ejs`),
+        {projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn}));
 }

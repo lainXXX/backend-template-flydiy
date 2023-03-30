@@ -9,6 +9,7 @@ const SUFFIX_CLASS_NAME = 'LogicForm';
 -%>
 package <%- basePackage %>.auto.pojo.form.logic;
 
+import cn.flydiy.cloud.plugin.validator.annotation.Meta;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import org.hibernate.validator.constraints.Length;
@@ -110,13 +111,26 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
             if (inputParam.propertyName === 'slaveDeleteIds') { -%>
     private <%- util.capFirst(inputParam.propertyName) %> <%- inputParam.propertyName %>;
 
-        <%_ } else { -%>
+        <%_ } else {
+            if (base.apiType === 'WORK_FLOW_APPROVAL') {-%>
+    private Object <%- inputParam.propertyName %> = new Object();
+        <% } else { -%>
     private <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %> = new <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
-
-            <%_ }
+            <%_}
+             }
             }
         } else { -%>
+        <%_ if (inputParam.array) {  -%>
+    <%_ if ( inputParam.relatedPropertyName != undefined && inputParam.relatedPropertyName != null ) { -%>
+    @Meta(rawModel = "<%- inputParam.refModelCode %>",rawField = "<%- inputParam.relatedPropertyName %>")
+    <%_ } -%>
+    private List<<%- inputParam.propertyType %>> <%- inputParam.propertyName %>;
+        <%_ } else { -%>
+    <%_ if ( inputParam.relatedPropertyName != undefined && inputParam.relatedPropertyName != null ) { -%>
+    @Meta(rawModel = "<%- inputParam.refModelCode %>",rawField = "<%- inputParam.relatedPropertyName %>")
+    <%_ } -%>
     private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
+    <%_ } -%>
 
 <%_ }
     });
@@ -163,17 +177,36 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     public void set<%- util.capFirst(inputParam.propertyName) %>(<%- util.capFirst(inputParam.propertyName) %> <%- inputParam.propertyName %>) {
         this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
     }
-        <%_ } else { -%>
+        <%_ } else {
+            if (base.apiType === 'WORK_FLOW_APPROVAL'){-%>
+    public Object get<%- util.capFirst(inputParam.propertyName) %>() {
+    return this.<%- inputParam.propertyName %>;
+            }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(Object <%- inputParam.propertyName %>) {
+    this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+            }
+        <%_ }else { -%>
     public <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> get<%- util.capFirst(inputParam.propertyName) %>() {
+    return this.<%- inputParam.propertyName %>;
+            }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %>) {
+    this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+            }
+        <%_ }
+            }
+            }
+        } else { -%>
+    <%_ if (inputParam.array) {  -%>
+    public List<<%- inputParam.propertyType %>> get<%- util.capFirst(inputParam.propertyName) %>() {
         return this.<%- inputParam.propertyName %>;
     }
 
-    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %>) {
+    public void set<%- util.capFirst(inputParam.propertyName) %>(List<<%- inputParam.propertyType %>> <%- inputParam.propertyName %>) {
         this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
     }
-        <%_ }
-            }
-        } else { -%>
+    <%_ } else { -%>
     public <%- inputParam.propertyType %> get<%- util.capFirst(inputParam.propertyName) %>() {
         return this.<%- inputParam.propertyName %>;
     }
@@ -181,6 +214,7 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.propertyType %> <%- inputParam.propertyName %>) {
         this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
     }
+    <%_ } -%>
 
 <%_ }
     });
@@ -259,6 +293,9 @@ inputParams.forEach(inputParam => {
         @NotBlank
         <%_ } else if (children.notNull) { -%>
         @NotNull
+        <%_ } -%>
+        <%_ if ( children.relatedPropertyName != undefined && children.relatedPropertyName != null ) { -%>
+        @Meta(rawModel = "<%- children.refModelCode %>",rawField = "<%- children.relatedPropertyName %>")
         <%_ } -%>
         private <%- children.propertyType %> <%- children.propertyName %>;
 

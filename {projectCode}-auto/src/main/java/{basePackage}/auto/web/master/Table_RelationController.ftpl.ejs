@@ -23,6 +23,9 @@ import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveBatchForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateBatchForm;
 import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveOrUpdateForm;
+<%_ if (workFlow) { -%>
+import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartMasterFlowForm;
+<%_ } -%>
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>DeleteByParamQuery;
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>PageListQuery;
 import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListOneQuery;
@@ -33,6 +36,13 @@ import <%= basePackage %>.auto.pojo.vo.master.<%= className %>FindByIdVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListOneVO;
 import <%= basePackage %>.auto.pojo.vo.master.<%= className %>PageListVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvancePageListVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceListVO;
+import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceListOneVO;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvancePageListCriteria;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListCriteria;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListOneCriteria;
+import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListCountCriteria;
 
 import javax.annotation.Resource;
 import java.util.*;
@@ -79,9 +89,11 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "UPDATE")
             })
     })
+    <%_ let resouceType = 'Boolean'
+        let longType = 'Long' -%>
     @Inner(needLoginUser = true)
     @PutMapping({"/api/v1/table-relation/<%- masterClassName %>", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>"})
-    public ResponseInfo<Boolean> update(@RequestBody <%= className %>UpdateForm form) {
+    public ResponseInfo<<%= resouceType %>> update(@RequestBody <%= className %>UpdateForm form) {
 
         // 验证入参
         ParameterSupport.validateParameter(form);
@@ -93,7 +105,7 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(form);
 
         // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.update(form));
+        return ResponseInfo.<<%= resouceType %>>success().data(<%= classNameLower %>Service.update(form));
 
     }
 
@@ -127,7 +139,7 @@ public class <%= className %>Controller {
     })
     @Inner(needLoginUser = true)
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/save-batch", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/save-batch"})
-    public ResponseInfo<List<<%- idType %>>> saveBatch(@RequestBody List<<%= className %>SaveBatchForm> forms){
+    public ResponseInfo<List<<%- idType %>>> saveBatch(@RequestBody List<<%= className+'SaveBatchForm'%>> forms){
 
         // 验证入参
         ParameterSupport.validateParameter(forms);
@@ -150,7 +162,7 @@ public class <%= className %>Controller {
     })
     @Inner(needLoginUser = true)
     @PutMapping({"/api/v1/table-relation/<%- masterClassName %>/update-batch", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/update-batch"})
-    public ResponseInfo<Boolean> updateBatch(@RequestBody List<<%= className %>UpdateBatchForm> forms){
+    public ResponseInfo<<%= resouceType %>> updateBatch(@RequestBody List<<%= className+'UpdateBatchForm'%>> forms){
 
         // 验证入参
         ParameterSupport.validateParameter(forms);
@@ -162,7 +174,7 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(forms);
 
         // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.updateBatch(forms));
+        return ResponseInfo.<<%= resouceType %>>success().data(<%= classNameLower %>Service.updateBatch(forms));
 
     }
 
@@ -173,10 +185,10 @@ public class <%= className %>Controller {
     })
     @Inner(needLoginUser = true)
     @DeleteMapping({"/api/v1/table-relation/<%- masterClassName %>/{id}", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/{id}"})
-    public ResponseInfo<Boolean> deleteById(@PathVariable("id") <%- idType %> id) {
+    public ResponseInfo<<%= resouceType %>> deleteById(@PathVariable("id") <%- idType %> id) {
 
         // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.deleteById(id));
+        return ResponseInfo.<<%= resouceType %>>success().data(<%= classNameLower %>Service.deleteById(id));
 
     }
 
@@ -187,10 +199,10 @@ public class <%= className %>Controller {
     })
     @Inner(needLoginUser = true)
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/delete-by-ids", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/delete-by-ids"})
-    public ResponseInfo<Boolean> deleteByIds(@RequestBody List<<%- idType %>> ids) {
+    public ResponseInfo<<%= resouceType %>> deleteByIds(@RequestBody List<<%- idType %>> ids) {
 
         // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.deleteByIds(ids));
+        return ResponseInfo.<<%= resouceType %>>success().data(<%= classNameLower %>Service.deleteByIds(ids));
 
     }
 
@@ -201,7 +213,7 @@ public class <%= className %>Controller {
     })
     @Inner(needLoginUser = true)
     @GetMapping({"/api/v1/table-relation/<%- masterClassName %>/{id}", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/{id}"})
-    public ResponseInfo<<%= className %>FindByIdVO> findById(@PathVariable("id") <%- idType %> id) {
+    public ResponseInfo<<%= className +'FindByIdVO' %>> findById(@PathVariable("id") <%- idType %> id) {
 
         // 调用Service
         <%= className %>FindByIdVO result = <%= classNameLower %>Service.findById(id);
@@ -209,7 +221,7 @@ public class <%= className %>Controller {
         // 格式化出参
         ParameterSupport.formatParameter(result);
 
-        return ResponseInfo.<<%= className %>FindByIdVO>success().data(result);
+        return ResponseInfo.<<%= className +'FindByIdVO' %>>success().data(result);
 
     }
 
@@ -220,15 +232,15 @@ public class <%= className %>Controller {
     })
     @Inner(needLoginUser = true)
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/find-by-ids", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/find-by-ids"})
-    public ResponseInfo<List<<%= className %>FindByIdsVO>> findByIds(@RequestBody List<<%- idType %>> ids) {
+    public ResponseInfo<List<<%= className +'FindByIdsVO' %>>> findByIds(@RequestBody List<<%- idType %>> ids) {
 
         // 调用Service
-        List<<%= className %>FindByIdsVO> results = <%= classNameLower %>Service.findByIds(ids);
+        List<<%= className +'FindByIdsVO' %>> results = <%= classNameLower %>Service.findByIds(ids);
 
         // 格式化出参
         results.stream().forEach(data -> ParameterSupport.formatParameter(data));
 
-        return ResponseInfo.<List<<%= className %>FindByIdsVO>>success().data(results);
+        return ResponseInfo.<List<<%= className +'FindByIdsVO' %>>>success().data(results);
 
     }
 
@@ -239,7 +251,7 @@ public class <%= className %>Controller {
     })
     @Inner(needLoginUser = true)
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/page-list", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/page-list"})
-    public ResponseInfo<PageData<<%= className %>PageListVO>> pageList(PageQuery pageQuery, @RequestBody <%= className %>PageListQuery query) {
+    public ResponseInfo<PageData<<%= className + 'PageListVO' %>>> pageList(PageQuery pageQuery, @RequestBody <%= className %>PageListQuery query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -248,12 +260,12 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        PageData<<%= className %>PageListVO> pageResult = <%= classNameLower %>Service.pageList(query, pageQuery);
+        PageData<<%= className+'PageListVO' %>> pageResult = <%= classNameLower %>Service.pageList(query, pageQuery);
 
         // 格式化出参
         pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
 
-        return ResponseInfo.<PageData<<%= className %>PageListVO>>success().data(pageResult);
+        return ResponseInfo.<PageData<<%= className + 'PageListVO' %>>>success().data(pageResult);
 
     }
 
@@ -264,7 +276,7 @@ public class <%= className %>Controller {
     })
     @Inner(needLoginUser = true)
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list-count", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/list-count"})
-    public ResponseInfo<Long> listCount(@RequestBody <%= className %>ListCountQuery query) {
+    public ResponseInfo<<%= longType %>> listCount(@RequestBody <%= className %>ListCountQuery query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -273,7 +285,7 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        return ResponseInfo.<Long>success().data(<%= classNameLower %>Service.listCount(query));
+        return ResponseInfo.<<%= longType %>>success().data(<%= classNameLower %>Service.listCount(query));
 
     }
 
@@ -284,7 +296,7 @@ public class <%= className %>Controller {
     })
     @Inner(needLoginUser = true)
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/delete-by-param", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/delete-by-param"})
-    public ResponseInfo<Long> deleteByParam(@RequestBody <%= className %>DeleteByParamQuery query) {
+    public ResponseInfo<<%= longType %>> deleteByParam(@RequestBody <%= className %>DeleteByParamQuery query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -293,7 +305,7 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        return ResponseInfo.<Long>success().data(<%= classNameLower %>Service.deleteByParam(query));
+        return ResponseInfo.<<%= longType %>>success().data(<%= classNameLower %>Service.deleteByParam(query));
 
     }
 
@@ -304,7 +316,7 @@ public class <%= className %>Controller {
     })
     @Inner(needLoginUser = true)
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list-one", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/list-one"})
-    public ResponseInfo<<%= className %>ListOneVO> listOne(@RequestBody <%= className %>ListOneQuery query) {
+    public ResponseInfo<<%= className +'ListOneVO' %>> listOne(@RequestBody <%= className %>ListOneQuery query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -318,7 +330,7 @@ public class <%= className %>Controller {
         // 格式化出参
         ParameterSupport.formatParameter(result);
 
-        return ResponseInfo.<<%= className %>ListOneVO>success().data(result);
+        return ResponseInfo.<<%= className +'ListOneVO' %>>success().data(result);
 
     }
 
@@ -329,7 +341,7 @@ public class <%= className %>Controller {
     })
     @Inner(needLoginUser = true)
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/list"})
-    public ResponseInfo<List<<%= className %>ListVO>> list(@RequestBody <%= className %>ListQuery query) {
+    public ResponseInfo<List<<%= className + 'ListVO' %>>> list(@RequestBody <%= className %>ListQuery query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -338,13 +350,131 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        List<<%= className %>ListVO> results = <%= classNameLower %>Service.list(query);
+        List<<%= className + 'ListVO'%>> results = <%= classNameLower %>Service.list(query);
 
         // 格式化出参
         results.stream().forEach(data -> ParameterSupport.formatParameter(data));
 
-        return ResponseInfo.<List<<%= className %>ListVO>>success().data(results);
+        return ResponseInfo.<List<<%= className + 'ListVO' %>>>success().data(results);
 
     }
 
+    @ApiOperation(value="高级分页列表查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "ADVANCE_SEARCH")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-page-list", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/advance-page-list"})
+    public ResponseInfo<PageData<<%= className %>AdvancePageListVO>> advancePageList(PageQuery pageQuery, @RequestBody <%= className %>AdvancePageListCriteria query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        PageData<<%= className %>AdvancePageListVO> pageResult = <%= classNameLower %>Service.advancePageList(query, pageQuery);
+
+        // 格式化出参
+        pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
+
+        return ResponseInfo.<PageData<<%= className %>AdvancePageListVO>>success().data(pageResult);
+
+    }
+
+    @ApiOperation(value="高级不分页查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "ADVANCE_FINDALL")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/advance-list"})
+    public ResponseInfo<List<<%= className %>AdvanceListVO>> advanceList(@RequestBody <%= className %>AdvanceListCriteria query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        List<<%= className %>AdvanceListVO> results = <%= classNameLower %>Service.advanceList(query);
+
+        // 格式化出参
+        results.stream().forEach(data -> ParameterSupport.formatParameter(data));
+
+        return ResponseInfo.<List<<%= className %>AdvanceListVO>>success().data(results);
+
+    }
+
+    @ApiOperation(value="高级单条记录查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "ADVANCE_FINDONE_BY_PARAM")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list-one", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/advance-list-one"})
+    public ResponseInfo<<%= className %>AdvanceListOneVO> advanceListOne(@RequestBody <%= className %>AdvanceListOneCriteria query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        <%= className %>AdvanceListOneVO result = <%= classNameLower %>Service.advanceListOne(query);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(result);
+
+        return ResponseInfo.<<%= className %>AdvanceListOneVO>success().data(result);
+
+    }
+
+    @ApiOperation(value="高级根据条件查询数量", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "ADVANCE_COUNT_SEARCH")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list-count", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/advance-list-count"})
+    public ResponseInfo<Long> advanceListCount(@RequestBody <%= className %>AdvanceListCountCriteria query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        return ResponseInfo.<Long>success().data(<%= classNameLower %>Service.advanceListCount(query));
+
+    }
+
+    <%_ if (workFlow) { -%>
+    @ApiOperation(value="启动流程", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "START_WORK_FLOW")
+            })
+    })
+    @Inner(needLoginUser = true)
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/start-flow", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/start-flow"})
+    public ResponseInfo<<%- idType %>> startMasterFlow(@RequestBody <%= className %>StartMasterFlowForm form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 验证表单是否完整
+        ParameterSupport.validateForm(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.startMasterFlow(form));
+    }
+    <%_ } -%>
 }

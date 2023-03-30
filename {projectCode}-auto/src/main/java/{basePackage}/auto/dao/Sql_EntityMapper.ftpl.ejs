@@ -21,7 +21,7 @@ import java.util.List;
 public interface <%=util.capFirst(data.className) %>SqlMapper {
 
     <%_ data.details.forEach(function(apiDefinitionVO){ -%>
-    <%_ if(apiDefinitionVO.sqlInfo.apiType == 'FINDALL' || apiDefinitionVO.sqlInfo.apiType == 'EXPORT'){ -%>
+    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'FINDALL' || apiDefinitionVO.sqlInfo.apiType === 'EXPORT'){ -%>
     /**
      * 全部查询
      *
@@ -31,7 +31,7 @@ public interface <%=util.capFirst(data.className) %>SqlMapper {
     List<<%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>DO> <%=util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("query") <%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query query);
 
     <%_ } -%>
-    <%_ if(apiDefinitionVO.sqlInfo.apiType == 'SEARCH'){ -%>
+    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'SEARCH'){ -%>
     /**
      * 分页查询
      *
@@ -41,7 +41,7 @@ public interface <%=util.capFirst(data.className) %>SqlMapper {
     Page<<%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>DO> <%=util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("page") Page<<%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>DO> page, @Param("query") <%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query query);
 
     <%_ } -%>
-    <%_ if(apiDefinitionVO.sqlInfo.apiType == 'FINDONE_BY_PARAM'){ -%>
+    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'FINDONE_BY_PARAM'){ -%>
     /**
      * 单条记录查询
      *
