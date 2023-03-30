@@ -1,5 +1,5 @@
 import {_fn, MD, util} from '@flydiy/sandbox';
-import { Model_7_0, ModelColumn_7_0 } from "./02-init-model.ftpl";
+import {Model_7_0, ModelColumn_7_0} from "./02-init-model.ftpl";
 // import {
 //     Api_6_0, ApiDefinition_6_0, ApiDefinitionBase_6_0, ApiParamBase,
 //     InputParam_6_0, LogicActionNode_7_0, LogicInfo_7_0,
@@ -9,7 +9,7 @@ import { Model_7_0, ModelColumn_7_0 } from "./02-init-model.ftpl";
 // } from './logic/logic-entity';
 import {
     ActionNodeData,
-    AssignRow, FuncNodeData,
+    AssignRow, ConnectorNodeData, FuncNodeData,
     LogicGraphicMetadata,
     LogicGraphicNodeData,
     LogicNodeData, SqlNodeData
@@ -134,7 +134,7 @@ export async function preHandle(): Promise<void> {
                     m.realTypeName = m.propertyType === 'Object'
                         ? util.capFirst(logic.className) + util.capFirst(logic.code)
                         : m.propertyType;
-                    handlerNestParamV6(m, outAllParams,temp);
+                    handlerNestParamV6(m, outAllParams, temp);
                     outParams.push(m);
                 }
             });
@@ -265,6 +265,26 @@ export async function preHandle(): Promise<void> {
                 });
 
                 apiDefinition.sqlNodes = sqlNodes;
+
+                // 获取逻辑中的所有连接器节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
+                const connectorAINodes: ConnectorAINode_7_0[] = [];
+                const connectorAIData = getAllNodeDataByNodeType<ConnectorNodeData>('ConnectorLogicNode', metadata.nodes);
+                connectorAIData.map(m => {
+                    const connectorAINode = new ConnectorAINode_7_0();
+                    connectorAINode.logicId = logic.id;
+                    connectorAINode.logicCode = logic.code;
+                    connectorAINode.logicName = logic.name;
+                    connectorAINode.logicClassName = logic.className;
+                    connectorAINode.name = m.methodName;
+                    connectorAINode.className = util.capFirst(logic.className) + 'ConnectorAI';
+                    connectorAINode.refType = m.refType ? m.refType : 'Sql';
+                    connectorAINode.connectorId = m.connectorId;
+                    connectorAINode.displayName = m.displayName;
+                    connectorAINode.requestType = m.requestType;
+                    connectorAINodes.push(connectorAINode);
+                });
+
+                apiDefinition.connectorAINodes = connectorAINodes;
                 // console.log(`-----sqlNodes: ${sqlNodes.map(m => m.apiType + "--" + m.className + "--" + m.name + "--" + m.inputParams?.length + "--" + m.outParams?.length).join(', ')}`);
             }
 
@@ -464,12 +484,12 @@ function outParamConvertV7ToV6(paramV7: LogicOutputParam_7_0, models: Model_7_0[
 }
 
 // 将扁平的出参列表转换为树状的列表
-function handlerNestParamV6<T extends ApiParamBase<T>>(parent: T, allNodes: T[], refModelCode:string) {
+function handlerNestParamV6<T extends ApiParamBase<T>>(parent: T, allNodes: T[], refModelCode: string) {
     const children = allNodes.filter(m => m.parentId === parent.id);
     if (children) {
         children.forEach(m => {
             let refCode = refModelCode;
-            if (m.propertyType === 'Object'){
+            if (m.propertyType === 'Object') {
                 refCode = _fn.getModelCodeByLogicRefId(m.entityAttrId);
             }
             m.refModelCode = refCode;
@@ -545,6 +565,7 @@ export class LogicInfo_7_0 {
     metadata: string;
     sourceCode: string;
 }
+
 /**
  * 参数基类
  */
@@ -579,6 +600,7 @@ export class LogicParamBase<T> {
     sort: number = 0;
     children: LogicParamBase<T>[] = [];
 }
+
 /**
  * 逻辑入参
  */
@@ -633,6 +655,7 @@ export class LogicInputParam_7_0 extends LogicParamBase<LogicInputParam_7_0> {
      */
     codeFieldType: string;
 }
+
 /**
  * 逻辑出参
  */
@@ -658,6 +681,7 @@ export class LogicOutputParam_7_0 extends LogicParamBase<LogicInputParam_7_0> {
      */
     codeFieldType: string;// 代码属性类型
 }
+
 /**
  * 逻辑变量
  */
@@ -712,6 +736,7 @@ export class LogicActionNode_7_0 {
     methodDisplayName: string; // 引用方法名称
     returnVarId: string;
 }
+
 /**
  * 逻辑执行逻辑节点数据
  */
@@ -732,6 +757,7 @@ export class LogicFuncNode_7_0 {
     // 执行服务的方法名称
     apiType: string;//api类型：SEARCH、FINDONE、CREATE、UPDATE 等
 }
+
 /**
  * 逻辑Sql节点数据
  */
@@ -754,6 +780,25 @@ export class LogicSqlNode_7_0 {
 }
 
 /**
+ * 连接器AI节点数据
+ */
+export class ConnectorAINode_7_0 {
+    logicId: string;
+    logicCode: string;
+    logicName: string;
+    logicClassName: string;
+    refType: string; // 'Model' | 'Logic' | 'System' | 'Sql'
+    // 连接器
+    connectorId: string; // 点击解析Sql后返回的Sql组件Id
+    name: string; // Sql编码，默认为SqlModel+6位随机数
+    className: string;  // Sq类名
+    displayName: string; //方法显示名称
+    requestType: string; //请求类型
+    inputParams: InputParam_6_0[];
+    outParams: OutParam_6_0[];
+}
+
+/**
  * 逻辑Sql模型
  */
 export class SqlInfo_7_0 {
@@ -765,6 +810,7 @@ export class SqlInfo_7_0 {
     sqlStatement: string;//原始的SQL语句
     sqlParseStatement: string;//解析后的sql语句
 }
+
 /**
  * 逻辑Sql模型出入参
  */
@@ -791,6 +837,7 @@ export class LogicSystem_7_0 {
     inputParams: LogicSystemParam_7_0[] = [];
     outputParams: LogicSystemParam_7_0[] = [];
 }
+
 /**
  * 系统函数模型出入参数
  */
@@ -811,6 +858,7 @@ export class Api_6_0 {
     workKey: string;//工作流key
     apiDefinitions: ApiDefinition_6_0[];
 }
+
 /**
  * API接口方法，用来生成Controller的下的每个方法
  */
@@ -823,7 +871,9 @@ export class ApiDefinition_6_0 {
     funcNodes: LogicFuncNode_7_0[];
     sqlNodes: LogicSqlNode_7_0[];
     apiOrders: ApiOrder_6_0[]; // v7.0舍弃
+    connectorAINodes: ConnectorAINode_7_0[];
 }
+
 /**
  * 参数基类
  */
@@ -861,6 +911,7 @@ export class ApiParamBase<T> {
     array: boolean;
     children: T[] = [];
 }
+
 /**
  * API入参
  */
@@ -900,6 +951,7 @@ export class InputParam_6_0 extends ApiParamBase<InputParam_6_0> {
      */
     entityAttrId: string;
 }
+
 /**
  * API出参
  */
@@ -909,6 +961,7 @@ export class OutParam_6_0 extends ApiParamBase<OutParam_6_0> {
      */
     returnRule: string;
 }
+
 /**
  * API基本信息
  */

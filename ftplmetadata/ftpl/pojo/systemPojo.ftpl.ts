@@ -1,7 +1,6 @@
-import{fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
 
-export async function main(){
-    const apis = MD.apis;
+export async function main() {
     const projectInfo = MD.projectInfo;
     const tables = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
@@ -19,18 +18,55 @@ export async function main(){
     await fs.writeFile(`${autoSourceBasePath}/pojo/po/AppOperateLogPO.java`,
         await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/AppOperateLogPO.ftpl.ejs`),
-            {projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn}));
+            {
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                util: util,
+                fn: _fn
+            }));
 
 
     await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/AppOperateLogPageListQuery.java`,
         await ejs.render(
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/AppOperateLogPageListQuery.ftpl.ejs`),
-            {projectInfo: projectInfo, tables: tables, baseDependence: baseDependence, util: util}));
+            {
+                projectInfo: projectInfo,
+                tables: tables,
+                baseDependence: baseDependence,
+                util: util
+            }));
 
     await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/AppOperateLogPageListVO.java`,
         await ejs.render(
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/AppOperateLogPageListVO.ftpl.ejs`),
-            {projectInfo: projectInfo,tables: tables, baseDependence: baseDependence, util: util}));
+            {
+                projectInfo: projectInfo,
+                tables: tables,
+                baseDependence: baseDependence,
+                util: util
+            }));
+
+
+    // sequence rule
+    await fs.writeFile(`${autoSourceBasePath}/pojo/po/AppSequenceInfoPO.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/AppSequenceInfoPO.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                util: util,
+                fn: _fn
+            }));
+
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/AppSequenceInfoQuery.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/AppSequenceInfoQuery.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                util: util,
+                fn: _fn
+            }));
 
 }
 

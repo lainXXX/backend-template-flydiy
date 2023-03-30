@@ -5,7 +5,7 @@ export async function main() {
     const apis: any[] = MD.apis;
     const projectInfo = MD.projectInfo;
     const baseDependence = MD.projectInfo.baseDependence;
-    const tables :TableInfo_6_0[] = MD.tables;
+    const tables: TableInfo_6_0[] = MD.tables;
 
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
@@ -27,7 +27,7 @@ export async function main() {
         let field = _fn.getPrimaryKey(className);
         let idType = field.propertyType;
         // 默认controller
-        await fs.writeFile(`${autoSourceBasePath}/web/basics/${className}Controller.java`,await ejs.render(
+        await fs.writeFile(`${autoSourceBasePath}/web/basics/${className}Controller.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/web/basics/Table_EntityController.ftpl.ejs`),
             {
                 projectInfo: projectInfo,
@@ -98,5 +98,10 @@ export async function main() {
 
     await fs.writeFile(`${autoSourceBasePath}/web/system/AppOperateLogController.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/web/system/AppOperateLogController.ftpl.ejs`),
-        {projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn}));
+        {
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            util: util,
+            fn: _fn
+        }));
 }

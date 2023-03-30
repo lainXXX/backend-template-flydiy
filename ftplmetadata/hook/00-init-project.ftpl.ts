@@ -1,26 +1,26 @@
-import { fs, path, MD, env, ejs, _alias, _fn, util } from '@flydiy/sandbox';
+import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
 
 export async function preHandle(): Promise<void> {
 
     const project: Project_7_0 = MD.project[0];
     const component70s: Component_7_0[] = MD.components;
     const lowcodeConfigs: BasicConfig_7_0[] = MD.lowcodeConfigs;
-    const properties:Map<string,string> = new Map();
+    const properties: Map<string, string> = new Map();
     for (const lowcodeConfig of lowcodeConfigs) {
-        properties.set(lowcodeConfig.k,lowcodeConfig.v);
+        properties.set(lowcodeConfig.k, lowcodeConfig.v);
     }
 
     const basicConfigs: BasicConfig_7_0[] = MD.basicConfigs;
-    const basicConfigMap:Map<string,string> = new Map();
+    const basicConfigMap: Map<string, string> = new Map();
     for (const basicConfig of basicConfigs) {
-        basicConfigMap.set(basicConfig.k,basicConfig.v);
+        basicConfigMap.set(basicConfig.k, basicConfig.v);
     }
 
     const projectInfo = new ProjectInfo_6_0();
     projectInfo.creator = project.createdBy;
     projectInfo.projectType = project.type;
     projectInfo.javaVersion = basicConfigMap.get("javaVersion") ? basicConfigMap.get("javaVersion") : '8';
-    projectInfo.basePackage = basicConfigMap.get("basePackage") ? basicConfigMap.get("basePackage") :'com.flydiy.example';
+    projectInfo.basePackage = basicConfigMap.get("basePackage") ? basicConfigMap.get("basePackage") : 'com.flydiy.example';
     projectInfo.moduleName = project.code;
     projectInfo.projectType = basicConfigMap.get("projectType") ? basicConfigMap.get("projectType") : 'maven';
     projectInfo.appCode = '';
@@ -28,6 +28,7 @@ export async function preHandle(): Promise<void> {
     projectInfo.databaseType = basicConfigMap.get("databaseType") ? basicConfigMap.get("databaseType").toUpperCase() : 'MYSQL';
     projectInfo.groupName = basicConfigMap.get("groupId") ? basicConfigMap.get("groupId").toLowerCase() : 'com.flydiy';
     projectInfo.dbAccount = project.code;
+    projectInfo.workId = project.workId;
 
     const baseDependence = new BaseDependence_6_0();
     baseDependence.shaId = project.sha;
@@ -37,7 +38,7 @@ export async function preHandle(): Promise<void> {
     baseDependence.name = project.templateName;
     baseDependence.id = project.templateId;
 
-    const components: {[key in ComponentType]?: Component_6_0[]} = {};
+    const components: { [key in ComponentType]?: Component_6_0[] } = {};
     const components60: Component_6_0[] = [];
     for (const component70 of component70s) {
         const component60 = new Component_6_0();
@@ -49,7 +50,7 @@ export async function preHandle(): Promise<void> {
         component60.module = component70.module;
         component60.version = component70.dependency.version;
         const exclusion70s = component70.dependency.exclusions;
-        if(exclusion70s){
+        if (exclusion70s) {
             const exclusions: ExclusionsDependencie_6_0[] = [];
             for (const exclusion of exclusion70s) {
                 const exclusionsDependencie60 = new ExclusionsDependencie_6_0();
@@ -89,6 +90,10 @@ export async function preHandle(): Promise<void> {
     templateConfig.localDiscoveryNamespace = properties.get("localDiscoveryNamespace");
     templateConfig.gatewayHost = properties.get("gatewayHost");
     templateConfig.registryHost = properties.get("registryHost");
+    templateConfig.localRedisHost = properties.get("localRedisHost");
+    templateConfig.localRedisPort = properties.get("localRedisPort");
+    templateConfig.redisPassword = properties.get("redisPassword");
+    templateConfig.redisDatabase = properties.get("redisDatabase");
 
     const securityConfig = new SecurityConfig_6_0();
     securityConfig.securityApptoken = properties.get("securityApptoken");
@@ -98,12 +103,12 @@ export async function preHandle(): Promise<void> {
     MD.setValue('projectInfo', projectInfo);
     MD.setValue('permissionConfig', permissionConfig);
     MD.setValue('depCiConfigUrl', 'https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundation-deployment/ext/api/v3/gitlab/getConfig');
-    MD.setValue('projectProperties',{});
-    if(!MD.ddl){
-        MD.setValue('ddl',{});
+    MD.setValue('projectProperties', {});
+    if (!MD.ddl) {
+        MD.setValue('ddl', {});
     }
-    MD.setValue('templateConfig',templateConfig);
-    MD.setValue('securityConfig',securityConfig);
+    MD.setValue('templateConfig', templateConfig);
+    MD.setValue('securityConfig', securityConfig);
 }
 
 export async function postHandle(): Promise<void> {
@@ -123,6 +128,7 @@ export class Project_7_0 {
     sha: string;
     description: string;
     templateName: string;
+    workId: string;
 }
 
 //平台配置
@@ -157,10 +163,11 @@ export class Dependency_7_0 {
 }
 
 export class Exclusion_7_0 {
-    exclusion: {groupId: string,artifactId: string};
+    exclusion: { groupId: string, artifactId: string };
 }
 
 export class ProjectInfo_6_0 {
+    workId: string; //应用id
     creator: string; //创建者
     moduleType: string; //前后端标识，front前端，server后端
     javaVersion: string;// 工程依赖中的java版本
@@ -174,10 +181,10 @@ export class ProjectInfo_6_0 {
     dbAccount: string;//数据库账号
     moduleDisplayName: string;//后端模块描述
     baseDependence: BaseDependence_6_0;
-    components: {[key in ComponentType]?: Component_6_0[]};
+    components: { [key in ComponentType]?: Component_6_0[] };
 }
 
-export type ComponentType = 'auto'|'ext'|'auto-api'|'ext-api';
+export type ComponentType = 'auto' | 'ext' | 'auto-api' | 'ext-api';
 
 export class BaseDependence_6_0 {
     shaId: string;//SHA值
@@ -226,6 +233,10 @@ export class TemplateConfig_6_0 {
     localDiscoveryNamespace: string;//本地nacos配置文件命名空间
     gatewayHost: string;
     registryHost: string;
+    localRedisHost: string;//本地redis服务器地址
+    localRedisPort: string;//本地redis服务器端口
+    redisPassword: string;//redis密码
+    redisDatabase: string;//redis数据库
 }
 
 export class SecurityConfig_6_0 {

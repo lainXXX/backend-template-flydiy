@@ -1,4 +1,5 @@
-import {fs, path, MD, env, ejs, _alias, _fn, util } from '@flydiy/sandbox';
+import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
+import {LogicInfo_7_0} from "./04-init-logic.ftpl";
 
 export async function preHandle(): Promise<void> {
 
@@ -12,6 +13,7 @@ export async function preHandle(): Promise<void> {
     for (const model of models) {
         const tableInfo = new TableInfo_6_0();
         const table = new Table_6_0();
+        const indexJson: IndexJson_6_0[] = [];
         table.className = util.capFirst(model.code);
         table.tableDisplayName = model.displayName;
         table.logicEnable = (model.enableLogicDelete === '1');
@@ -20,6 +22,35 @@ export async function preHandle(): Promise<void> {
         table.workKey = model.workflowCode;
         table.workName = model.workflowName;
         table.workTenantId = '';
+
+        // 组合唯一索引，一个实体可能有多个
+        const uniIndexMap: Map<string, string[]> = new Map();
+        for (const index of modelIndexs) {
+            if (index.modelId === model.id && index.indexType === 'unique') {
+                let columns = uniIndexMap.get(index.indexName);
+                if(columns == null) {
+                    columns = [];
+                }
+                for (const cl of modelColumns) {
+                    if (cl.modelId === model.id && cl.name === index.columnName) {
+                        columns.push(cl.fieldName);
+                    }
+                }
+                uniIndexMap.set(index.indexName, columns);
+            }
+        }
+
+        if (uniIndexMap.size > 0) {
+            uniIndexMap.forEach((value: string[], key: string) => {
+                const index = new IndexJson_6_0();
+                index.indexName = key;
+                index.columns = value;
+                indexJson.push(index);
+            });
+
+            table.indexJson = indexJson;
+        }
+
         tableInfo.table = table;
 
         const fields: Field_6_0[] = [];
@@ -31,18 +62,21 @@ export async function preHandle(): Promise<void> {
                 field.notNull = (column.nullable === '0');
                 field.primaryKeyGenerationType = column.primaryKeyPolicy;
                 field.dataPrecision = column.numberPrecision;
-                // field.columnType
                 field.propertyName = column.fieldName;
                 field.propertyType = column.codeFieldType;
-                if(column.dataDomainId === 'REF'){
+                field.searchType = column.searchType;
+                field.orderType = column.orderType;
+                field.dataDomainId = column.dataDomainId;
+                if (column.dataDomainId === 'REF') {
                     for (const modelColumn of modelColumns) {
-                        if(modelColumn.id === column.refModelColumnId){
+                        if (modelColumn.id === column.refModelColumnId) {
                             field.propertyType = modelColumn.codeFieldType;
                             break;
                         }
                     }
                 }
-
+                field.sequenceRule = column.sequenceRule;
+                field.sequenceRuleStatus = column.sequenceRuleStatus;
                 field.unique = false;
                 for (const index of modelIndexs) {
                     if (index.modelId === column.modelId
@@ -62,7 +96,7 @@ export async function preHandle(): Promise<void> {
                 field.primaryKey = (column.isPrimaryKey === '1');
                 field.logicDelval = 1;
                 let extendJson_6_0: ExtendJson_6_0 = null;
-                if (column.extendJson != undefined && column.extendJson!= null) {
+                if (column.extendJson != undefined && column.extendJson != null) {
                     extendJson_6_0 = JSON.parse(column.extendJson);
                 }
                 field.extendJson = extendJson_6_0;
@@ -70,43 +104,43 @@ export async function preHandle(): Promise<void> {
             }
         }
         tableInfo.fields = fields;
-        tableInfo.apiDefinitions = getDefaultApi(table.className,fields);
-        if (model.enableWorkflow === '1'){
-            const api1 = getStartFlowApi(table.className,fields);
-            const api2 = getApprovalFlowApi(table.className,fields);
+        tableInfo.apiDefinitions = getDefaultApi(table.className, fields);
+        if (model.enableWorkflow === '1') {
+            const api1 = getStartFlowApi(table.className, fields);
+            const api2 = getApprovalFlowApi(table.className, fields);
             tableInfo.apiDefinitions.push(api1);
             tableInfo.apiDefinitions.push(api2);
         }
         tables.push(tableInfo)
     }
     MD.setValue('tables', tables);
-    MD.setValue('requiredRules',requiredRules);
+    MD.setValue('requiredRules', requiredRules);
 }
 
-function getDefaultApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0[]{
+function getDefaultApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0[] {
     const apiDefinition60s: ApiDefinition_6_0[] = [];
 
     // apiDefinition60s.push(getDownloadTemplateApi(className,fields));
-    apiDefinition60s.push(getListApi(className,fields));
-    apiDefinition60s.push(getSaveBatchApi(className,fields));
-    apiDefinition60s.push(getImportExcelApi(className,fields));
-    apiDefinition60s.push(getDeleteByIdsApi(className,fields));
-    apiDefinition60s.push(getDeleteByParamApi(className,fields));
-    apiDefinition60s.push(getAdvanceListApi(className,fields));
-    apiDefinition60s.push(getFindByIdApi(className,fields));
-    apiDefinition60s.push(getAdvanceListCountApi(className,fields));
-    apiDefinition60s.push(getDeleteByIdApi(className,fields));
-    apiDefinition60s.push(getAdvancePageListApi(className,fields));
-    apiDefinition60s.push(getFindByIdsApi(className,fields));
-    apiDefinition60s.push(getSaveOrUpdateApi(className,fields));
-    apiDefinition60s.push(getBatchUpdateApi(className,fields));
-    apiDefinition60s.push(getPageListApi(className,fields));
-    apiDefinition60s.push(getExportApi(className,fields));
-    apiDefinition60s.push(getUpdateApi(className,fields));
-    apiDefinition60s.push(getListOneApi(className,fields));
-    apiDefinition60s.push(getListCountApi(className,fields));
-    apiDefinition60s.push(getAdvanceListOneApi(className,fields));
-    apiDefinition60s.push(getSaveApi(className,fields));
+    apiDefinition60s.push(getListApi(className, fields));
+    apiDefinition60s.push(getSaveBatchApi(className, fields));
+    apiDefinition60s.push(getImportExcelApi(className, fields));
+    apiDefinition60s.push(getDeleteByIdsApi(className, fields));
+    apiDefinition60s.push(getDeleteByParamApi(className, fields));
+    apiDefinition60s.push(getAdvanceListApi(className, fields));
+    apiDefinition60s.push(getFindByIdApi(className, fields));
+    apiDefinition60s.push(getAdvanceListCountApi(className, fields));
+    apiDefinition60s.push(getDeleteByIdApi(className, fields));
+    apiDefinition60s.push(getAdvancePageListApi(className, fields));
+    apiDefinition60s.push(getFindByIdsApi(className, fields));
+    apiDefinition60s.push(getSaveOrUpdateApi(className, fields));
+    apiDefinition60s.push(getBatchUpdateApi(className, fields));
+    apiDefinition60s.push(getPageListApi(className, fields));
+    apiDefinition60s.push(getExportApi(className, fields));
+    apiDefinition60s.push(getUpdateApi(className, fields));
+    apiDefinition60s.push(getListOneApi(className, fields));
+    apiDefinition60s.push(getListCountApi(className, fields));
+    apiDefinition60s.push(getAdvanceListOneApi(className, fields));
+    apiDefinition60s.push(getSaveApi(className, fields));
     return apiDefinition60s;
 }
 
@@ -114,7 +148,7 @@ function getDefaultApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0
  * 根据条件查询数量
  * @param className
  */
-function getAdvanceListOneApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
+function getAdvanceListOneApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -168,7 +202,7 @@ function getAdvanceListOneApi(className: string,fields: Field_6_0[]) :ApiDefinit
  * 根据条件查询数量
  * @param className
  */
-function getListCountApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
+function getListCountApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -212,7 +246,7 @@ function getListCountApi(className: string,fields: Field_6_0[]) :ApiDefinition_6
  * 单条记录查询
  * @param className
  */
-function getListOneApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
+function getListOneApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -266,7 +300,7 @@ function getListOneApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0
  * 不分页列表查询API
  * @param className
  */
-function getPageListApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
+function getPageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -320,7 +354,7 @@ function getPageListApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_
  * 批量更新
  * @param className
  */
-function getBatchUpdateApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
+function getBatchUpdateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -364,7 +398,7 @@ function getBatchUpdateApi(className: string,fields: Field_6_0[]) :ApiDefinition
  * 单条新增或更新
  * @param className
  */
-function getSaveOrUpdateApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0{
+function getSaveOrUpdateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -373,7 +407,7 @@ function getSaveOrUpdateApi(className: string,fields: Field_6_0[]) :ApiDefinitio
     apiDefinitionBase60.methodName = 'saveOrUpdate';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/'+className.toLowerCase()+'/save-or-update';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/save-or-update';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -408,7 +442,7 @@ function getSaveOrUpdateApi(className: string,fields: Field_6_0[]) :ApiDefinitio
  * 根据IDS查询
  * @param className
  */
-function getFindByIdsApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0{
+function getFindByIdsApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -417,7 +451,7 @@ function getFindByIdsApi(className: string,fields: Field_6_0[]) :ApiDefinition_6
     apiDefinitionBase60.methodName = 'findByIds';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/'+className.toLowerCase()+'/find-by-ids';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/find-by-ids';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -448,7 +482,7 @@ function getFindByIdsApi(className: string,fields: Field_6_0[]) :ApiDefinition_6
  * 下载模板API
  * @param className
  */
-function getDownloadTemplateApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0{
+function getDownloadTemplateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -457,7 +491,7 @@ function getDownloadTemplateApi(className: string,fields: Field_6_0[]) :ApiDefin
     apiDefinitionBase60.methodName = 'downloadTemplate';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/'+className.toLowerCase()+'/download-template';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/download-template';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -477,7 +511,7 @@ function getDownloadTemplateApi(className: string,fields: Field_6_0[]) :ApiDefin
  * 不分页列表查询API
  * @param className
  */
-function getListApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
+function getListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -531,7 +565,7 @@ function getListApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
  * 批量新增API
  * @param className
  */
-function getSaveBatchApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0{
+function getSaveBatchApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -540,7 +574,7 @@ function getSaveBatchApi(className: string,fields: Field_6_0[]) :ApiDefinition_6
     apiDefinitionBase60.methodName = 'saveBatch';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/'+className.toLowerCase()+'/save-batch';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/save-batch';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -575,7 +609,7 @@ function getSaveBatchApi(className: string,fields: Field_6_0[]) :ApiDefinition_6
  * 导入API
  * @param className
  */
-function getImportExcelApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0{
+function getImportExcelApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -584,7 +618,7 @@ function getImportExcelApi(className: string,fields: Field_6_0[]) :ApiDefinition
     apiDefinitionBase60.methodName = 'importExcel';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/'+className.toLowerCase()+'/import-excel';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/import-excel';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -619,7 +653,7 @@ function getImportExcelApi(className: string,fields: Field_6_0[]) :ApiDefinition
  * 导出API
  * @param className
  */
-function getExportApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0{
+function getExportApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -628,7 +662,7 @@ function getExportApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0{
     apiDefinitionBase60.methodName = 'export';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/'+className.toLowerCase()+'/export';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/export';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -673,7 +707,7 @@ function getExportApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0{
  * 流程审批
  * @param className
  */
-function getApprovalFlowApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0{
+function getApprovalFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -682,7 +716,7 @@ function getApprovalFlowApi(className: string,fields: Field_6_0[]) :ApiDefinitio
     apiDefinitionBase60.methodName = 'flowApproval';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/'+className.toLowerCase()+'/flow-approval';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/flow-approval';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -718,7 +752,7 @@ function getApprovalFlowApi(className: string,fields: Field_6_0[]) :ApiDefinitio
  * 启动流程
  * @param className
  */
-function getStartFlowApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0{
+function getStartFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -727,7 +761,7 @@ function getStartFlowApi(className: string,fields: Field_6_0[]) :ApiDefinition_6
     apiDefinitionBase60.methodName = 'startFlow';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/'+className.toLowerCase()+'/start-flow';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/start-flow';
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'POST';
     apiDefinitionBase60.recordInput = false;
@@ -763,7 +797,7 @@ function getStartFlowApi(className: string,fields: Field_6_0[]) :ApiDefinition_6
  * 根据IDS删除API
  * @param className
  */
-function getDeleteByIdsApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
+function getDeleteByIdsApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -792,7 +826,7 @@ function getDeleteByIdsApi(className: string,fields: Field_6_0[]) :ApiDefinition
  * 根据条件删除API
  * @param className
  */
-function getDeleteByParamApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
+function getDeleteByParamApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -836,7 +870,7 @@ function getDeleteByParamApi(className: string,fields: Field_6_0[]) :ApiDefiniti
  * 高级不分页查询API
  * @param className
  */
-function getAdvanceListApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
+function getAdvanceListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -890,7 +924,7 @@ function getAdvanceListApi(className: string,fields: Field_6_0[]) :ApiDefinition
  * 根据ID查询API
  * @param className
  */
-function getFindByIdApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
+function getFindByIdApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -930,7 +964,7 @@ function getFindByIdApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_
  * 高级根据条件查询数量API
  * @param className
  */
-function getAdvanceListCountApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
+function getAdvanceListCountApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -984,7 +1018,7 @@ function getAdvanceListCountApi(className: string,fields: Field_6_0[]) :ApiDefin
  * 根据ID删除API
  * @param className
  */
-function getDeleteByIdApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
+function getDeleteByIdApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -1013,7 +1047,7 @@ function getDeleteByIdApi(className: string,fields: Field_6_0[]) :ApiDefinition_
  * 高级分页列表查询API
  * @param className
  */
-function getAdvancePageListApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
+function getAdvancePageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -1068,7 +1102,7 @@ function getAdvancePageListApi(className: string,fields: Field_6_0[]) :ApiDefini
  * 单条更新API
  * @param className
  */
-function getUpdateApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
+function getUpdateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -1077,7 +1111,7 @@ function getUpdateApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 
     apiDefinitionBase60.methodName = 'update';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() ;
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase();
     apiDefinitionBase60.maxRemoveSize = 100;
     apiDefinitionBase60.httpType = 'PUT';
     apiDefinitionBase60.recordInput = false;
@@ -1113,7 +1147,7 @@ function getUpdateApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 
  * 单条新增
  * @param className
  */
-function getSaveApi(className: string,fields: Field_6_0[]) :ApiDefinition_6_0 {
+function getSaveApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = true;
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -1200,7 +1234,11 @@ export class ModelColumn_7_0 {
     refModelColumnId: string;//引用模型字段ID
     isSysColumn: string;//是否系统字段
     sort: number;//排序值
+    sequenceRule: string;//序列号规则
+    sequenceRuleStatus: string;//序列号规则状态
     extendJson: string; // 拓展注解对象
+    searchType: string; // 查询规则
+    orderType: string; // 排序规则
 }
 
 export class ModelIndex_7_0 {
@@ -1222,12 +1260,21 @@ export class Table_6_0 {
     tableDisplayName: string;
     logicEnable: boolean;
     tableName: string;
+    indexJson: IndexJson_6_0[];
     workTenantId: string;//工作流租户ID
     workName: string;//工作流名称
     workKey: string;//工作流key
 }
 
+export class IndexJson_6_0 {
+    indexName: string; // 组合索引名
+    columns: string[]; // 组合索引字段
+}
+
 export class Field_6_0 {
+    dataDomainId: string;//数据域ID
+    sequenceRule: string;  //序列号规则
+    sequenceRuleStatus: string; //序列号规则状态
     orderNo: number;  //排序序号
     columnDisplayName: string; //属性名称
     notNull: boolean; //是否允许为空
@@ -1243,6 +1290,8 @@ export class Field_6_0 {
     primaryKey: boolean;//主键
     logicDelval: number;//
     extendJson: ExtendJson_6_0; // 拓展注解对象
+    searchType: string; // 查询规则
+    orderType: string; // 排序规则
 }
 
 export class ExtendJson_6_0 {

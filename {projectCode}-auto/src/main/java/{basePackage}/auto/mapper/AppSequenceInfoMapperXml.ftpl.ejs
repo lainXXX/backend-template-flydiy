@@ -1,0 +1,443 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="<%= basePackage %>.auto.dao.AppSequenceInfoMapper">
+    <sql id="Base_Column_List">
+         id,
+         created_by,
+         created_date,
+         last_modified_by,
+         last_modified_date,
+         work_id,
+         project_code,
+         table_name,
+         column_name,
+         rule,
+         type,
+         start_value,
+         step,
+         limit_value,
+         len,
+        current_value
+    </sql>
+
+
+    <select id="list" resultType="<%= basePackage %>.auto.pojo.po.AppSequenceInfoPO">
+        select <include refid="Base_Column_List" />
+        from t_app_sequence_info m
+        where 1=1
+        
+        <if test="query.id != null">
+            <![CDATA[ and m.id = #{query.id} ]]>
+        </if>
+
+        <if test="query.createdBy != null and query.createdBy != ''">
+            <![CDATA[ and m.created_by = #{query.createdBy} ]]>
+        </if>
+
+        <if test="query.createdDate != null">
+            <![CDATA[ and m.created_date = #{query.createdDate} ]]>
+        </if>
+
+        <if test="query.lastModifiedBy != null and query.lastModifiedBy != ''">
+            <![CDATA[ and m.last_modified_by = #{query.lastModifiedBy} ]]>
+        </if>
+
+        <if test="query.lastModifiedDate != null">
+            <![CDATA[ and m.last_modified_date = #{query.lastModifiedDate} ]]>
+        </if>
+
+        <if test="query.workId != null and query.workId != ''">
+            <![CDATA[ and m.work_id = #{query.workId} ]]>
+        </if>
+
+        <if test="query.projectCode != null and query.projectCode != ''">
+            <![CDATA[ and m.project_code = #{query.projectCode} ]]>
+        </if>
+
+        <if test="query.tableName != null and query.tableName != ''">
+            <![CDATA[ and m.table_name = #{query.tableName} ]]>
+        </if>
+
+        <if test="query.columnName != null and query.columnName != ''">
+            <![CDATA[ and m.column_name = #{query.columnName} ]]>
+        </if>
+
+        <if test="query.rule != null and query.rule != ''">
+            <![CDATA[ and m.rule = #{query.rule} ]]>
+        </if>
+
+        <if test="query.type != null and query.type != ''">
+            <![CDATA[ and m.type = #{query.type} ]]>
+        </if>
+
+        <if test="query.startValue != null and query.startValue != ''">
+            <![CDATA[ and m.start_value = #{query.startValue} ]]>
+        </if>
+
+        <if test="query.step != null">
+            <![CDATA[ and m.step = #{query.step} ]]>
+        </if>
+
+        <if test="query.limitValue != null">
+            <![CDATA[ and m.limit_value = #{query.limitValue} ]]>
+        </if>
+
+        <if test="query.len != null">
+            <![CDATA[ and m.len = #{query.len} ]]>
+        </if>
+
+        <if test="query.currentValue != null and query.currentValue != ''">
+            <![CDATA[ and m.current_value = #{query.currentValue} ]]>
+        </if>
+
+        order by
+            id desc
+
+    </select>
+    <select id="deleteByParam" resultType="<%= basePackage %>.auto.pojo.po.AppSequenceInfoPO">
+        select <include refid="Base_Column_List" />
+        from t_app_sequence_info m
+        where 1=1
+        
+        <if test="query.id != null">
+            <![CDATA[ and m.id = #{query.id} ]]>
+        </if>
+
+        <if test="query.createdBy != null and query.createdBy != ''">
+            <![CDATA[ and m.created_by = #{query.createdBy} ]]>
+        </if>
+
+        <if test="query.createdDate != null">
+            <![CDATA[ and m.created_date = #{query.createdDate} ]]>
+        </if>
+
+        <if test="query.lastModifiedBy != null and query.lastModifiedBy != ''">
+            <![CDATA[ and m.last_modified_by = #{query.lastModifiedBy} ]]>
+        </if>
+
+        <if test="query.lastModifiedDate != null">
+            <![CDATA[ and m.last_modified_date = #{query.lastModifiedDate} ]]>
+        </if>
+
+        <if test="query.workId != null and query.workId != ''">
+            <![CDATA[ and m.work_id = #{query.workId} ]]>
+        </if>
+
+        <if test="query.projectCode != null and query.projectCode != ''">
+            <![CDATA[ and m.project_code = #{query.projectCode} ]]>
+        </if>
+
+        <if test="query.tableName != null and query.tableName != ''">
+            <![CDATA[ and m.table_name = #{query.tableName} ]]>
+        </if>
+
+        <if test="query.columnName != null and query.columnName != ''">
+            <![CDATA[ and m.column_name = #{query.columnName} ]]>
+        </if>
+
+        <if test="query.rule != null and query.rule != ''">
+            <![CDATA[ and m.rule = #{query.rule} ]]>
+        </if>
+
+        <if test="query.type != null and query.type != ''">
+            <![CDATA[ and m.type = #{query.type} ]]>
+        </if>
+
+        <if test="query.startValue != null and query.startValue != ''">
+            <![CDATA[ and m.start_value = #{query.startValue} ]]>
+        </if>
+
+        <if test="query.step != null">
+            <![CDATA[ and m.step = #{query.step} ]]>
+        </if>
+
+        <if test="query.limitValue != null">
+            <![CDATA[ and m.limit_value = #{query.limitValue} ]]>
+        </if>
+
+        <if test="query.len != null">
+            <![CDATA[ and m.len = #{query.len} ]]>
+        </if>
+
+        <if test="query.currentValue != null and query.currentValue != ''">
+            <![CDATA[ and m.current_value = #{query.currentValue} ]]>
+        </if>
+
+        order by
+            id desc
+
+    </select>
+    <select id="pageList" resultType="<%= basePackage %>.auto.pojo.po.AppSequenceInfoPO">
+        select <include refid="Base_Column_List" />
+        from t_app_sequence_info m
+        where 1=1
+        
+        <if test="query.id != null">
+            <![CDATA[ and m.id = #{query.id} ]]>
+        </if>
+
+        <if test="query.createdBy != null and query.createdBy != ''">
+            <![CDATA[ and m.created_by = #{query.createdBy} ]]>
+        </if>
+
+        <if test="query.createdDate != null">
+            <![CDATA[ and m.created_date = #{query.createdDate} ]]>
+        </if>
+
+        <if test="query.lastModifiedBy != null and query.lastModifiedBy != ''">
+            <![CDATA[ and m.last_modified_by = #{query.lastModifiedBy} ]]>
+        </if>
+
+        <if test="query.lastModifiedDate != null">
+            <![CDATA[ and m.last_modified_date = #{query.lastModifiedDate} ]]>
+        </if>
+
+        <if test="query.workId != null and query.workId != ''">
+            <![CDATA[ and m.work_id = #{query.workId} ]]>
+        </if>
+
+        <if test="query.projectCode != null and query.projectCode != ''">
+            <![CDATA[ and m.project_code = #{query.projectCode} ]]>
+        </if>
+
+        <if test="query.tableName != null and query.tableName != ''">
+            <![CDATA[ and m.table_name = #{query.tableName} ]]>
+        </if>
+
+        <if test="query.columnName != null and query.columnName != ''">
+            <![CDATA[ and m.column_name = #{query.columnName} ]]>
+        </if>
+
+        <if test="query.rule != null and query.rule != ''">
+            <![CDATA[ and m.rule = #{query.rule} ]]>
+        </if>
+
+        <if test="query.type != null and query.type != ''">
+            <![CDATA[ and m.type = #{query.type} ]]>
+        </if>
+
+        <if test="query.startValue != null and query.startValue != ''">
+            <![CDATA[ and m.start_value = #{query.startValue} ]]>
+        </if>
+
+        <if test="query.step != null">
+            <![CDATA[ and m.step = #{query.step} ]]>
+        </if>
+
+        <if test="query.limitValue != null">
+            <![CDATA[ and m.limit_value = #{query.limitValue} ]]>
+        </if>
+
+        <if test="query.len != null">
+            <![CDATA[ and m.len = #{query.len} ]]>
+        </if>
+
+        <if test="query.currentValue != null and query.currentValue != ''">
+            <![CDATA[ and m.current_value = #{query.currentValue} ]]>
+        </if>
+
+        order by
+            id desc
+
+    </select>
+
+    <select id="listOne" resultType="<%= basePackage %>.auto.pojo.po.AppSequenceInfoPO">
+        select <include refid="Base_Column_List" />
+        from t_app_sequence_info m
+        where 1=1
+        
+        <if test="query.id != null">
+            <![CDATA[ and m.id = #{query.id} ]]>
+        </if>
+
+        <if test="query.createdBy != null and query.createdBy != ''">
+            <![CDATA[ and m.created_by = #{query.createdBy} ]]>
+        </if>
+
+        <if test="query.createdDate != null">
+            <![CDATA[ and m.created_date = #{query.createdDate} ]]>
+        </if>
+
+        <if test="query.lastModifiedBy != null and query.lastModifiedBy != ''">
+            <![CDATA[ and m.last_modified_by = #{query.lastModifiedBy} ]]>
+        </if>
+
+        <if test="query.lastModifiedDate != null">
+            <![CDATA[ and m.last_modified_date = #{query.lastModifiedDate} ]]>
+        </if>
+
+        <if test="query.workId != null and query.workId != ''">
+            <![CDATA[ and m.work_id = #{query.workId} ]]>
+        </if>
+
+        <if test="query.projectCode != null and query.projectCode != ''">
+            <![CDATA[ and m.project_code = #{query.projectCode} ]]>
+        </if>
+
+        <if test="query.tableName != null and query.tableName != ''">
+            <![CDATA[ and m.table_name = #{query.tableName} ]]>
+        </if>
+
+        <if test="query.columnName != null and query.columnName != ''">
+            <![CDATA[ and m.column_name = #{query.columnName} ]]>
+        </if>
+
+        <if test="query.rule != null and query.rule != ''">
+            <![CDATA[ and m.rule = #{query.rule} ]]>
+        </if>
+
+        <if test="query.type != null and query.type != ''">
+            <![CDATA[ and m.type = #{query.type} ]]>
+        </if>
+
+        <if test="query.startValue != null and query.startValue != ''">
+            <![CDATA[ and m.start_value = #{query.startValue} ]]>
+        </if>
+
+        <if test="query.step != null">
+            <![CDATA[ and m.step = #{query.step} ]]>
+        </if>
+
+        <if test="query.limitValue != null">
+            <![CDATA[ and m.limit_value = #{query.limitValue} ]]>
+        </if>
+
+        <if test="query.len != null">
+            <![CDATA[ and m.len = #{query.len} ]]>
+        </if>
+
+        <if test="query.currentValue != null and query.currentValue != ''">
+            <![CDATA[ and m.current_value = #{query.currentValue} ]]>
+        </if>
+
+        order by
+            id desc
+
+    </select>
+
+    <select id="listCount" resultType="java.lang.Long">
+        select count(1)
+        from t_app_sequence_info m
+        where 1=1
+        
+        <if test="query.id != null">
+            <![CDATA[ and m.id = #{query.id} ]]>
+        </if>
+
+        <if test="query.createdBy != null and query.createdBy != ''">
+            <![CDATA[ and m.created_by = #{query.createdBy} ]]>
+        </if>
+
+        <if test="query.createdDate != null">
+            <![CDATA[ and m.created_date = #{query.createdDate} ]]>
+        </if>
+
+        <if test="query.lastModifiedBy != null and query.lastModifiedBy != ''">
+            <![CDATA[ and m.last_modified_by = #{query.lastModifiedBy} ]]>
+        </if>
+
+        <if test="query.lastModifiedDate != null">
+            <![CDATA[ and m.last_modified_date = #{query.lastModifiedDate} ]]>
+        </if>
+
+        <if test="query.workId != null and query.workId != ''">
+            <![CDATA[ and m.work_id = #{query.workId} ]]>
+        </if>
+
+        <if test="query.projectCode != null and query.projectCode != ''">
+            <![CDATA[ and m.project_code = #{query.projectCode} ]]>
+        </if>
+
+        <if test="query.tableName != null and query.tableName != ''">
+            <![CDATA[ and m.table_name = #{query.tableName} ]]>
+        </if>
+
+        <if test="query.columnName != null and query.columnName != ''">
+            <![CDATA[ and m.column_name = #{query.columnName} ]]>
+        </if>
+
+        <if test="query.rule != null and query.rule != ''">
+            <![CDATA[ and m.rule = #{query.rule} ]]>
+        </if>
+
+        <if test="query.type != null and query.type != ''">
+            <![CDATA[ and m.type = #{query.type} ]]>
+        </if>
+
+        <if test="query.startValue != null and query.startValue != ''">
+            <![CDATA[ and m.start_value = #{query.startValue} ]]>
+        </if>
+
+        <if test="query.step != null">
+            <![CDATA[ and m.step = #{query.step} ]]>
+        </if>
+
+        <if test="query.limitValue != null">
+            <![CDATA[ and m.limit_value = #{query.limitValue} ]]>
+        </if>
+
+        <if test="query.len != null">
+            <![CDATA[ and m.len = #{query.len} ]]>
+        </if>
+
+        <if test="query.currentValue != null and query.currentValue != ''">
+            <![CDATA[ and m.current_value = #{query.currentValue} ]]>
+        </if>
+    </select>
+
+    <update id="updateByPrimaryKeySelective">
+        update t_app_sequence_info
+        <set >
+            <if test = "createdBy != null">
+                created_by = #{createdBy},
+            </if>
+            <if test = "createdDate != null">
+                created_date = #{createdDate},
+            </if>
+            <if test = "lastModifiedBy != null">
+                last_modified_by = #{lastModifiedBy},
+            </if>
+            <if test = "lastModifiedDate != null">
+                last_modified_date = #{lastModifiedDate},
+            </if>
+            <if test = "workId != null">
+                work_id = #{workId},
+            </if>
+            <if test = "projectCode != null">
+                project_code = #{projectCode},
+            </if>
+            <if test = "tableName != null">
+                table_name = #{tableName},
+            </if>
+            <if test = "columnName != null">
+                column_name = #{columnName},
+            </if>
+            <if test = "rule != null">
+                rule = #{rule},
+            </if>
+            <if test = "type != null">
+                type = #{type},
+            </if>
+            <if test = "startValue != null">
+                start_value = #{startValue},
+            </if>
+            <if test = "step != null">
+                step = #{step},
+            </if>
+            <if test = "limitValue != null">
+                limit_value = #{limitValue},
+            </if>
+            <if test = "len != null">
+                len = #{len},
+            </if>
+            <if test = "currentValue != null">
+                current_value = #{currentValue},
+            </if>
+        </set>
+        where id = #{id}
+    </update>
+        
+    
+</mapper>

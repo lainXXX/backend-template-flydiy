@@ -129,38 +129,5 @@ public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
      * @return
      */
     int updateByPrimaryKeySelective(<%= className %>PO record);
-    <%# 生成根据唯一键查询数据 -%>
-    <%_
-    table.fields.forEach(field => {
-    if (!field.unique || field.primaryKey) { return true }
-    -%>
 
-    /**
-     * 根据<%= field.propertyName %>查询数据
-     *
-     * @param <%= field.propertyName %>
-     * @return 数据实体集合
-     */
-    <%= className %>PO getUnique<%= className %>By<%= util.capFirst(field.propertyName) %>(<%= field.propertyType %> <%= field.propertyName %>);
-<%_ }) -%>
-    <%# 生成根据唯一组合键查询数据 -%>
-    <%_
-    if (table.indexJson) {
-        table.indexJson.forEach((complexIndex, cidx) => {
-    -%>
-    /**
-     * 根据<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(table.className, col) -%><%= field.propertyName %><%_ })  -%>查询数据
-     *
-     <%_
-     complexIndex.columns.forEach((col, idx) => {
-         field = fn.getField(table.className, col)
-     -%>
-     * @param <%= field.propertyName %>
-    <%_ })  -%>
-     * @return 数据实体集合
-     */
-    <%= className %>PO getComplexUnique<%= className %>By<%= util.capFirst(complexIndex.indexName) %>(<%_ complexIndex.columns.forEach((col, idx) => { -%><%_ if (idx > 0) { -%>, <%_ } -%><%_ field = fn.getField(table.className, col) -%><%= field.propertyType %> <%= field.propertyName %><%_ })  -%>);
-    <%_ }) -%>
-    <%_ } -%>
-    <%# 生成作为从表根据主表ID查询/删除数据 -%>
 }

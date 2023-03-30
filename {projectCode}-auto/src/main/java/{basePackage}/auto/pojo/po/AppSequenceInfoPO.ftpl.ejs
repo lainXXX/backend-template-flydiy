@@ -1,0 +1,132 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+package <%= basePackage %>.auto.pojo.po;
+
+import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
+import com.baomidou.mybatisplus.annotation.*;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.ToString;
+import java.util.*;
+
+/**
+ * AppSequenceConfigPO对象
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@TableName("t_app_sequence_info")
+public class AppSequenceInfoPO extends BasePO<Long> {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 主键
+     */
+    @TableId(type = IdType.AUTO, value = "id")
+    private Long id;
+
+    /**
+     * 创建人
+     */
+    @TableField(value = "created_by", fill = FieldFill.INSERT)
+    private String createdBy;
+
+    /**
+     * 创建时间
+     */
+    @TableField(value = "created_date", fill = FieldFill.INSERT)
+    private Date createdDate;
+
+    /**
+     * 最后更新人
+     */
+    @TableField(value = "last_modified_by", fill = FieldFill.INSERT_UPDATE)
+    private String lastModifiedBy;
+
+    /**
+     * 最后更新时间
+     */
+    @TableField(value = "last_modified_date", fill = FieldFill.INSERT_UPDATE)
+    private Date lastModifiedDate;
+
+    /**
+     * 应用id
+     */
+    @TableField(value = "work_id")
+    private String workId;
+
+    /**
+     * 模块编码
+     */
+    @TableField(value = "project_code")
+    private String projectCode;
+
+    /**
+     * 表名
+     */
+    @TableField(value = "table_name")
+    private String tableName;
+
+    /**
+     * 字段名
+     */
+    @TableField(value = "column_name")
+    private String columnName;
+
+    /**
+     * 规则
+     */
+    @TableField(value = "rule")
+    private String rule;
+
+    /**
+     * 类型
+     */
+    @TableField(value = "type")
+    private String type;
+
+    /**
+     * 起始值
+     */
+    @TableField(value = "start_value")
+    private String startValue;
+
+    /**
+     * 步长
+     */
+    @TableField(value = "step")
+    private Integer step;
+
+    /**
+     * 限制最大最小值
+     */
+    @TableField(value = "limit_value")
+    private Long limitValue;
+
+    /**
+     * 长度
+     */
+    @TableField(value = "len")
+    private Integer len;
+
+    /**
+     * 当前序列值
+     */
+    @TableField(value = "current_value")
+    private String currentValue;
+
+
+    public AppSequenceInfoPO() {
+        super(null);
+    }
+
+    public AppSequenceInfoPO(Long id) {
+        super(id);
+    }
+
+}

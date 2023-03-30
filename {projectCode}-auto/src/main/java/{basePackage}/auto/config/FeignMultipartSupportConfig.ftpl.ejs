@@ -16,25 +16,27 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
-* 配置文件
-*
-* @author 飞速低代码平台
-* @link
-* @version 飞速后端模版
-*/
+ * 配置文件
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
 @Configuration
 public class FeignMultipartSupportConfig {
-private static final Logger logger = LoggerFactory.getLogger(FeignMultipartSupportConfig.class);
-@Autowired
-private ObjectFactory<HttpMessageConverters> messageConverters;
+
+    private static final Logger logger = LoggerFactory.getLogger(FeignMultipartSupportConfig.class);
+
+    @Autowired
+    private ObjectFactory<HttpMessageConverters> messageConverters;
 
     /**
-    * 兼容文件传递
-    * @return
-    */
+     * 兼容文件传递
+     * @return
+     */
     @Bean
     public Encoder feignFormEncoder() {
-    logger.info("==========feignFormEncoder init===========");
-    return new SpringFormEncoder(new SpringEncoder(messageConverters));
+        logger.info("==========feignFormEncoder init===========");
+        return new SpringFormEncoder(new SpringEncoder(messageConverters));
     }
 }

@@ -91,7 +91,7 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
         IPage<<%= classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
-        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(ruleQueryList);
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(ruleQueryList);
 
         IPage<<%= classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
         List<<%= classPOName %>> records = pageResult.getRecords();
@@ -138,7 +138,7 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
         // 执行预留前置事件
         <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'RuleQuery' %>(ruleQueryList, "<%= methodName %>", context);
 
-        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(ruleQueryList);
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(ruleQueryList);
 
         Long count = mapper.selectCount(queryWrapper);
         // 执行预留后置事件
@@ -161,7 +161,7 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
         <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'RuleQuery' %>(ruleQueryList, "<%= methodName %>", context);
 
         // 查询要删除数据
-        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(ruleQueryList);
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(ruleQueryList);
         
         List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
         // 执行预留前置事件（将要被删除的数据）

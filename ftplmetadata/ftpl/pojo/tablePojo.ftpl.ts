@@ -1,7 +1,6 @@
-import{fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
 
-export async function main(){
-    const apis = MD.apis;
+export async function main() {
     const projectInfo = MD.projectInfo;
     const tables = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
@@ -24,7 +23,15 @@ export async function main(){
         await fs.writeFile(`${autoSourceBasePath}/pojo/po/${className}PO.java`,
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/Table_EntityPO.ftpl.ejs`),
-                {entityMetadata: entityMetadata, projectInfo: projectInfo, baseDependence: baseDependence, className: className,idType: idType, util: util, fn: _fn}));
+                {
+                    entityMetadata: entityMetadata,
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    className: className,
+                    idType: idType,
+                    util: util,
+                    fn: _fn
+                }));
 
     }
 

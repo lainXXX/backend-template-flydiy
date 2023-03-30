@@ -1,5 +1,5 @@
-import { fs, path, MD, env, ejs, _alias, _fn, util } from '@flydiy/sandbox';
-import { Model_7_0, ModelColumn_7_0, ModelIndex_7_0 } from "./02-init-model.ftpl";
+import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
+import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0} from "./02-init-model.ftpl";
 
 export async function preHandle(): Promise<void> {
 

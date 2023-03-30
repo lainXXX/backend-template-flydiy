@@ -1,11 +1,9 @@
-import{fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
 
-export async function main(){
+export async function main() {
 
     const apis = MD.apis;
     const projectInfo = MD.projectInfo;
-    const tableRelations = MD.tableRelations;
-    const tables = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
 
     // Ejs模版文件基础路径
@@ -13,7 +11,7 @@ export async function main(){
     // 代码源文件的基础路径
     const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
 
-    if(apis == null || apis.length == 0){
+    if (apis == null || apis.length == 0) {
         return;
     }
 
@@ -33,11 +31,18 @@ export async function main(){
 
             let workTenantId = 'default';
 
-            if(processCode && processName && workTenantId){
+            if (processCode && processName && workTenantId) {
                 // Workflowlistener
-                await fs.writeFile(`${autoSourceBasePath}/listener/${className}FlowCenterListener.java`,await ejs.render(
+                await fs.writeFile(`${autoSourceBasePath}/listener/${className}FlowCenterListener.java`, await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsBasePath}/listener/Workflow_Listener.ftpl.ejs`),
-                    { projectInfo: projectInfo, processCode: processCode, workName: processName, className: className, baseDependence: baseDependence, util: util,}));
+                    {
+                        projectInfo: projectInfo,
+                        processCode: processCode,
+                        workName: processName,
+                        className: className,
+                        baseDependence: baseDependence,
+                        util: util,
+                    }));
                 allListeners.push(className);
             }
         }
@@ -45,10 +50,16 @@ export async function main(){
     }
 
     // DefaultAutoWorkflowListener
-    if(allListeners != null && allListeners.length > 0){
-        await fs.writeFile(`${autoSourceBasePath}/listener/DefaultAutoFlowCenterListener.java`,await ejs.render(
+    if (allListeners != null && allListeners.length > 0) {
+        await fs.writeFile(`${autoSourceBasePath}/listener/DefaultAutoFlowCenterListener.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/listener/DefaultAutoWorkflowListener.ftpl.ejs`),
-            { metadata: allListeners, projectInfo: projectInfo, baseDependence: baseDependence, util: util, fn: _fn}));
+            {
+                metadata: allListeners,
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                util: util,
+                fn: _fn
+            }));
 
     }
 }

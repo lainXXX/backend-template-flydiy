@@ -1,12 +1,10 @@
-import{fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
 import {ApiDefinition_6_0, TableInfo_6_0} from "../../hook/02-init-model.ftpl";
 
-export async function main(){
+export async function main() {
     const projectInfo = MD.projectInfo;
-    const tables :TableInfo_6_0[] = MD.tables;
+    const tables: TableInfo_6_0[] = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
-
-    const DATA_DOMAIN_OBJECT = 'Object';
 
     // 主键id数据类型
     let idType = null;
@@ -23,7 +21,7 @@ export async function main(){
     // Ejs模版文件基础路径api包
     const autoEjsApiBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
 
-    if(tables == null || tables.length == 0){
+    if (tables == null || tables.length == 0) {
         return;
     }
 
@@ -34,52 +32,130 @@ export async function main(){
         className = table.table.className;
 
         // service
-        await fs.writeFile(`${autoSourceBasePath}/service/basics/${className}Service.java`,await ejs.render(
+        await fs.writeFile(`${autoSourceBasePath}/service/basics/${className}Service.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/Table_EntityService.ftpl.ejs`),
-            { projectInfo: projectInfo, className: className,table: table, idType: idType, baseDependence: baseDependence, util: util }));
+            {
+                projectInfo: projectInfo,
+                className: className,
+                table: table,
+                idType: idType,
+                baseDependence: baseDependence,
+                util: util
+            }));
 
-        await fs.writeFile(`${autoSourceBasePath}/service/basics/${className}RuleService.java`,await ejs.render(
+        await fs.writeFile(`${autoSourceBasePath}/service/basics/${className}RuleService.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/Table_RuleService.ftpl.ejs`),
-            { projectInfo: projectInfo, className: className,table: table, idType: idType, baseDependence: baseDependence, util: util }));
+            {
+                projectInfo: projectInfo,
+                className: className,
+                table: table,
+                idType: idType,
+                baseDependence: baseDependence,
+                util: util
+            }));
 
         // serviceImpl
-        await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceImpl.java`,await ejs.render(
+        await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceImpl.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_EntityServiceImpl.ftpl.ejs`),
-            { projectInfo: projectInfo, className: className,table: table, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+            {
+                projectInfo: projectInfo,
+                className: className,
+                table: table,
+                idType: idType,
+                baseDependence: baseDependence,
+                util: util,
+                fn: _fn
+            }));
 
-        await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}RuleServiceImpl.java`,await ejs.render(
+        await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}RuleServiceImpl.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_RuleServiceImpl.ftpl.ejs`),
-            { projectInfo: projectInfo, className: className,table: table, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+            {
+                projectInfo: projectInfo,
+                className: className,
+                table: table,
+                idType: idType,
+                baseDependence: baseDependence,
+                util: util,
+                fn: _fn
+            }));
 
         // Mybatis_EntityPlugin
-        await fs.writeFile(`${autoSourceBasePath}/plugin/basics/${className}Plugin.java`,await ejs.render(
+        await fs.writeFile(`${autoSourceBasePath}/plugin/basics/${className}Plugin.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/basics/Table_EntityPlugin.ftpl.ejs`),
-            { metadata: table, projectInfo: projectInfo, className:className, idType: idType, baseDependence: baseDependence, util: util, fn: _fn}));
+            {
+                metadata: table,
+                projectInfo: projectInfo,
+                className: className,
+                idType: idType,
+                baseDependence: baseDependence,
+                util: util,
+                fn: _fn
+            }));
 
         // convert
-        await fs.writeFile(`${autoSourceBasePath}/convert/basics/${className}Convert.java`,await ejs.render(
+        await fs.writeFile(`${autoSourceBasePath}/convert/basics/${className}Convert.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/convert/basics/Table_EntityConvert.ftpl.ejs`),
-            {fn: _fn, apiDefinitions: table.apiDefinitions, projectInfo: projectInfo, tables: tables, className:className, baseDependence: baseDependence, util: util }));
+            {
+                fn: _fn,
+                apiDefinitions: table.apiDefinitions,
+                projectInfo: projectInfo,
+                idType: idType,
+                tables: tables,
+                className: className,
+                baseDependence: baseDependence,
+                util: util
+            }));
 
         // util
-        await fs.writeFile(`${autoSourceBasePath}/util/${className}SearchUtil.java`,await ejs.render(
+        await fs.writeFile(`${autoSourceBasePath}/util/${className}SearchUtil.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_SearchUtil.ftpl.ejs`),
-            {fn: _fn, projectInfo: projectInfo, className:className, baseDependence: baseDependence, util: util }));
+            {
+                fn: _fn,
+                projectInfo: projectInfo,
+                className: className,
+                table: table,
+                baseDependence: baseDependence,
+                util: util
+            }));
 
         // RuleQuery
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${className}RuleQuery.java`,await ejs.render(
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${className}RuleQuery.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_RuleQuery.ftpl.ejs`),
-            {fn: _fn, projectInfo: projectInfo, className:className, baseDependence: baseDependence, util: util }));
+            {
+                fn: _fn,
+                projectInfo: projectInfo,
+                className: className,
+                baseDependence: baseDependence,
+                util: util
+            }));
 
         //dao
         await fs.writeFile(`${autoSourceBasePath}/dao/${className}Mapper.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/dao/Table_Mapper.ftpl.ejs`),
-            {projectInfo: projectInfo,apiDefinitions: table.apiDefinitions,table: table, className:className, idType: idType, baseDependence: baseDependence, util: util,fn: _fn}));
+            {
+                projectInfo: projectInfo,
+                apiDefinitions: table.apiDefinitions,
+                table: table,
+                className: className,
+                idType: idType,
+                baseDependence: baseDependence,
+                util: util,
+                fn: _fn
+            }));
 
         //xml
         await fs.writeFile(`/${autoXmlBasePath}/${className}Mapper.xml`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/mapper/Table_MapperXml.ftpl.ejs`),
-            { projectInfo: projectInfo,apiDefinitions: table.apiDefinitions, table: table,className:className, idType: idType, baseDependence: baseDependence, util: util,fn: _fn}));
+            {
+                projectInfo: projectInfo,
+                apiDefinitions: table.apiDefinitions,
+                table: table,
+                className: className,
+                idType: idType,
+                baseDependence: baseDependence,
+                util: util,
+                fn: _fn
+            }));
 
         //---------------------------------------------------------pojo-----------------------------------------------------------------------------
 
@@ -145,7 +221,6 @@ export async function main(){
 
                 // 设置入参类型的命名
                 let inParamType = '';
-                // const inParam = apiDefinition.inputParams.find(m => m.propertyType === DATA_DOMAIN_OBJECT);
                 if (inputParams.length > 0) {
 
                     // 默认form对象

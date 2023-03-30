@@ -1,0 +1,39 @@
+<%_
+const basePackage = projectInfo.basePackage;
+const masterClassName = tableRelation.base.masterClassName;
+const masterTableInfo = fn.getTable(masterClassName);
+const SUFFIX_CLASS_NAME = 'Query';
+-%>
+package <%- basePackage %>.auto.pojo.query.master;
+
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import <%- basePackage %>.auto.pojo.query.master.<%- masterQueryName + SUFFIX_CLASS_NAME %>;
+import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
+import javax.validation.Valid;
+import javax.validation.constraints.*;
+import java.io.Serializable;
+import java.util.*;
+import java.math.BigDecimal;
+
+/**
+ * Query对象
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+@ApiModel
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
+public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends <%- masterQueryName + SUFFIX_CLASS_NAME %> implements Serializable {
+
+    <%_ fn.distinctVO(tableRelation.children).forEach(children => {
+        let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
+    -%>
+    public static class <%- relationClassName %> extends  <%- masterQueryName+ SUFFIX_CLASS_NAME  + '.' +  masterQueryName + children.slaveClassName + SUFFIX_CLASS_NAME %> {
+
+    }
+
+    <%_ }); -%>
+}
