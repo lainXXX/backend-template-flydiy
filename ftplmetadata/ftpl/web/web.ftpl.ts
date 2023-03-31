@@ -98,8 +98,9 @@ export async function main() {
     }
 
     // entityController
-    let basePackage = projectInfo.basePackage + ".auto.web.logic";
+    let basePackage = null;
     for (const api of apis) {
+        basePackage = projectInfo.basePackage + ".auto.web.logic";
         // 主键id数据类型
         const className = api.className;
         const apiHasVo = api.apiDefinitions.some(m => m.outParams);
