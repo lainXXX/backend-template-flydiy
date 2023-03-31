@@ -86,7 +86,7 @@ public class SequenceRuleUtil {
         String lockId = sequenceInfo.getProjectCode() + "_" + StringUtils.capCamelCase(sequenceInfo.getTableName()) + "_" + StringUtils.capCamelCase(sequenceInfo.getColumnName());
         log.info("lockId:{}",lockId); //appbcrkr1nudt_TbaseOrganizationInfo_OrgCode
 
-        sequenceValue = (String) distributedLock.execute(lockId, 5000, new Callback() {//获取锁超时时间为5秒
+        sequenceValue = (String) distributedLock.execute(lockId, 3000, new Callback() {//获取锁超时时间为3秒
             @Override
             public String onGetLock() {
                 return generateSequence(sequenceInfo, formMap);
