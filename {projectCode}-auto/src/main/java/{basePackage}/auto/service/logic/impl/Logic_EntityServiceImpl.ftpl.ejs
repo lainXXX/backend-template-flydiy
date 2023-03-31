@@ -22,6 +22,10 @@ const sqlServices = [];
 -%>
 package <%= basePackage %>;
 
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpMethod;
+import org.springframework.web.client.RestTemplate;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.common.collection.MapUtils;
@@ -100,6 +104,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         const upperModelCode = util.capFirst(action.modelClassName);
         if (!logicServices.includes(upperModelCode + 'LogicService')) {
             logicServices.push(`${upperModelCode}LogicService`);
+            logicServices.push(`RestTemplate`);
         }
     });
 

@@ -64,6 +64,7 @@ export async function preHandle(): Promise<void> {
         for (const column of modelColumns) {
             if (column.modelId === model.id) {
                 const field = new Field_6_0();
+                field.bizType = column.bizType;
                 field.orderNo = column.sort;
                 field.columnDisplayName = column.displayName;
                 field.notNull = (column.nullable === '0');
@@ -96,7 +97,7 @@ export async function preHandle(): Promise<void> {
                 field.dataMaxLength = column.length;
                 field.logic = false;
                 if (model.enableLogicDelete === '1'
-                    && model.logicDeleteColumn === column.name) {
+                    && column.bizType === 'IS_DELETED') {
                     field.logic = true;
                 }
                 field.columnName = column.name;
@@ -1310,6 +1311,7 @@ export class ModelColumn_7_0 {
     searchType: string; // 查询规则
     orderType: string; // 排序规则
     enableTreeList: string; // 是否树形查询接口
+    bizType: string; // 业务类型
 }
 
 export class ModelIndex_7_0 {
@@ -1366,6 +1368,7 @@ export class Field_6_0 {
     searchType: string; // 查询规则
     orderType: string; // 排序规则
     enableTreeList: string; // 是否有树形查询接口
+    bizType: string; // 业务类型
 }
 
 export class ExtendJson_6_0 {

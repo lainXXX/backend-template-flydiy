@@ -34,7 +34,10 @@ export async function main() {
         className = tableRelation.base.className;
         masterClassName = tableRelation.base.masterClassName;
         // 查询主从表流程字段
-        let workFlow = _fn.getField(masterClassName, "flowStatus");
+
+        // 屏蔽主从表流程
+        // let workFlow = _fn.getBizField(masterClassName, "FLOW_STATUS");
+        let workFlow = false;
 
         let basePackage = projectInfo.basePackage + ".auto.web.master";
 
