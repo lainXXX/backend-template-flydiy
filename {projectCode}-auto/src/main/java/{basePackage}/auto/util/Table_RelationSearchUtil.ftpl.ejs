@@ -127,6 +127,7 @@ public class <%- util.capFirst(utilClassName) %> {
 
             <%_ }) -%>
         <%_ } -%>
+        lambdaWrapper.distinct();
         return lambdaWrapper;
     }
 
@@ -454,9 +455,9 @@ public class <%- util.capFirst(utilClassName) %> {
                     break;
 
                 case IS_NULL_OR_EQ:
-                    if(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue() == null){
+                    if (<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue() == null) {
                         lambdaWrapper.isNull(slaveColumnName);
-                    }else{
+                    } else {
                         lambdaWrapper.eq(StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue()), slaveColumnName, <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue())
                         .or()
                         .isNull(slaveColumnName);
