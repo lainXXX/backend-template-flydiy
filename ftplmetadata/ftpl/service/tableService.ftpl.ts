@@ -65,7 +65,7 @@ export async function main() {
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
             }
             if (enableTreeList && apiType == 'TREE_LIST') {
-                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}TreeVO;`);
+                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}TreeListVO;`);
             }
         })
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${className}PO;`);
@@ -156,7 +156,7 @@ export async function main() {
             }
             if (enableTreeList && apiType == 'TREE_LIST') {
                 entityServiceImplImprots.push(`import cn.flydiy.cloud.common.utils.TreeUtil;`);
-                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}TreeVO;`);
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}TreeListVO;`);
             }
         });
         if (hasWorkFlow) {
@@ -249,7 +249,7 @@ export async function main() {
                 entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
             }
             if (enableTreeList && apiType == 'TREE_LIST') {
-                entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}TreeVO;`);
+                entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}TreeListVO;`);
             }
         })
 
@@ -607,9 +607,9 @@ export async function main() {
             if (base.apiType == 'TREE_LIST' && enableTreeList) {
                 // 出参对象的命名
                 basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
-                await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${className}TreeVO.java`,
+                await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${className}TreeListVO.java`,
                     await ejs.render(
-                        await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_Tree_VO.ftpl.ejs`),
+                        await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_TreeList_VO.ftpl.ejs`),
                         {
                             basePackage: basePackage,
                             baseDependence: baseDependence,

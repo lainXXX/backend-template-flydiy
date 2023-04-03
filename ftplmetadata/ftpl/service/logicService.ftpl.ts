@@ -3,6 +3,7 @@ import {SqlInfo_7_0} from "../../hook/04-init-logic.ftpl";
 
 export async function main() {
     const apis = MD.apis;
+    const tables = MD.tables;
     const projectInfo = MD.projectInfo;
     const tableRelations = MD.tableRelations;
     const sqlInfos: SqlInfo_7_0[] = MD.sqlInfos;
@@ -20,7 +21,15 @@ export async function main() {
     if (apis === null || apis.length === 0) {
         return;
     }
-
+    //是否有树形接口
+    let enableTreeList = false;
+    for (const table of tables) {
+        table.fields.forEach(field => {
+            if (field.enableTreeList === '1') {
+                enableTreeList = true;
+            }
+        })
+    }
     const hasSqlModels = sqlInfos.length > 0;
     for (const api of apis) {
         // 获取主键类型
@@ -118,6 +127,7 @@ export async function main() {
                     util: util,
                     fn: _fn,
                     basePackage: basePackage,
+                    enableTreeList: enableTreeList,
                     logicServiceImports: logicServiceImports
                 }));
         }
@@ -137,6 +147,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    enableTreeList: enableTreeList,
                     logicServiceImplImports: logicServiceImplImports,
                     util: util,
                     fn: _fn

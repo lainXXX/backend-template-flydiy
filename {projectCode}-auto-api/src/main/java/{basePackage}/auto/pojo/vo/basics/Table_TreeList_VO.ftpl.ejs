@@ -16,7 +16,7 @@ import java.util.Map;
  * @version <%= baseDependence.displayName %>
  */
 @ApiModel
-public class <%- className %>TreeVO extends VO implements Serializable {
+public class <%- className %>TreeListVO extends VO implements Serializable {
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
@@ -28,7 +28,7 @@ public class <%- className %>TreeVO extends VO implements Serializable {
     private String treeKey;
 
     @ApiModelProperty(value = "树形数据")
-    private List<Map> children;
+    private List<<%- className %>TreeVO> children;
 
     public String getTreeTitle() {
         return TreeTitle;
@@ -46,11 +46,26 @@ public class <%- className %>TreeVO extends VO implements Serializable {
         this.treeKey = treeKey;
     }
 
-    public List<Map> getChildren() {
+    public List<<%- className %>TreeVO> getChildren() {
         return children;
     }
 
-    public void setChildren(List<Map> children) {
+    public void setChildren(List<<%- className %>TreeVO> children) {
         this.children = children;
+    }
+
+
+    public static class <%- className %>TreeVO extends <%- className %>VO {
+
+        @ApiModelProperty(value = "子级数据")
+        private List<<%- className %>TreeVO> children;
+
+        public List<<%- className %>TreeVO> getChildren() {
+            return children;
+        }
+
+        public void setChildren(List<<%- className %>TreeVO> children) {
+            this.children = children;
+        }
     }
 }

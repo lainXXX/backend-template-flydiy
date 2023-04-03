@@ -359,4 +359,33 @@ if (api.workKey && api.workName && api.workTenantId && false) { -%>
     }
 <%_ } -%>
 
+    <%_if(enableTreeList){-%>
+    /**
+     * @description: 递归解析树结构
+     */
+    private List<BaseOrganizationInfoTreeListLogicVO.BaseOrganizationInfoTreeListChildrenLogicVO> parse<%= className %>(List<BaseOrganizationInfoTreeListVO.BaseOrganizationInfoTreeVO> varOutBaseOrganizationInfos) {
+        List<BaseOrganizationInfoTreeListLogicVO.BaseOrganizationInfoTreeListChildrenLogicVO> outChildrenes = new ArrayList<>();
+
+        for (BaseOrganizationInfoTreeListVO.BaseOrganizationInfoTreeVO varOutBaseOrganizationInfo : varOutBaseOrganizationInfos) {
+            BaseOrganizationInfoTreeListLogicVO.BaseOrganizationInfoTreeListChildrenLogicVO outChildren = new BaseOrganizationInfoTreeListLogicVO.BaseOrganizationInfoTreeListChildrenLogicVO();
+            outChildren.setCreatedBy(varOutBaseOrganizationInfo.getCreatedBy());
+            outChildren.setOrgType(varOutBaseOrganizationInfo.getOrgType());
+            outChildren.setId(varOutBaseOrganizationInfo.getId());
+            outChildren.setUserId(varOutBaseOrganizationInfo.getUserId());
+            outChildren.setOrgName(varOutBaseOrganizationInfo.getOrgName());
+            outChildren.setOrgSeq(varOutBaseOrganizationInfo.getOrgSeq());
+            outChildren.setLastModifiedBy(varOutBaseOrganizationInfo.getLastModifiedBy());
+            outChildren.setParentId(varOutBaseOrganizationInfo.getParentId());
+            outChildren.setCreatedDate(varOutBaseOrganizationInfo.getCreatedDate());
+            outChildren.setLastModifiedDate(varOutBaseOrganizationInfo.getLastModifiedDate());
+            outChildren.setOrgCode(varOutBaseOrganizationInfo.getOrgCode());
+            List<BaseOrganizationInfoTreeListLogicVO.BaseOrganizationInfoTreeListChildrenLogicVO> outChildrenes2 = parse<%= className %>(varOutBaseOrganizationInfo.getChildren());
+            outChildren.setChildren(outChildrenes2);
+            outChildrenes.add(outChildren);
+        }
+        return outChildrenes;
+    }
+    <%_}-%>
+
+
 }

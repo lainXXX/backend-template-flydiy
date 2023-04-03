@@ -88,9 +88,14 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     -%>
     private <%- listType %> <%- util.toCamelCase(outParam.propertyName, false) %> = new ArrayList<>();
 
+        <%_ } else {
+        if(util.toCamelCase(outParam.propertyName, false) === 'children' && enableTreeList) {-%>
+    private List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> <%- util.toCamelCase(outParam.propertyName, false) %>;
+
         <%_ } else { -%>
     private <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- util.toCamelCase(outParam.propertyName, false) %>;
 
+        <%_ }-%>
         <%_ } -%>
     <%_ } else { -%>
     private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
@@ -143,14 +148,26 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     public void set<%- util.capFirst(outParam.propertyName) %>(<%- listType %> <%- util.toCamelCase(outParam.propertyName, false) %>) {
         this.<%- util.toCamelCase(outParam.propertyName, false) %> = <%- util.toCamelCase(outParam.propertyName, false) %>;
     }
-            <%_ } else { -%>
-    public <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> get<%- util.capFirst(outParam.propertyName) %>() {
-        return this.<%- outParam.propertyName %>;
-    }
+            <%_ } else {
+        //children标识这个类为树结构的类
+        if(util.toCamelCase(outParam.propertyName, false) === 'children' && enableTreeList) {-%>
+        public List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> get<%- util.toCamelCase(outParam.propertyName, true) %>() {
+            return this.<%- util.toCamelCase(outParam.propertyName, false) %>;
+        }
 
-    public void set<%- util.capFirst(outParam.propertyName) %>(<%- outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- outParam.propertyName %>) {
-        this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
-    }
+        public void set<%- util.toCamelCase(outParam.propertyName, true) %>(List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> <%- util.toCamelCase(outParam.propertyName, false) %>) {
+            this.<%- util.toCamelCase(outParam.propertyName, false) %> = <%- util.toCamelCase(outParam.propertyName, false) %>;
+        }
+        <%_ } else { -%>
+        public <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> get<%- util.capFirst(outParam.propertyName) %>() {
+            return this.<%- outParam.propertyName %>;
+        }
+
+        public void set<%- util.capFirst(outParam.propertyName) %>(<%- outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- outParam.propertyName %>) {
+            this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
+        }
+        <%_ }-%>
+
             <%_ }
         } else { -%>
     public <%- outParam.propertyType %> get<%- util.toCamelCase(outParam.propertyName, true) %>() {
@@ -212,11 +229,26 @@ outParams.forEach(outParam => {
         <%- children.returnRule %>
         <%_ } -%>
         @ApiModelProperty("<%- children.propertyDisplayName %>")
+        <%_if(util.toCamelCase(children.propertyName, false) === 'children' && enableTreeList) {-%>
+        private List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> <%- util.toCamelCase(children.propertyName, false) %>;
+
+        <%_ } else { -%>
         private <%- children.propertyType %> <%- util.toCamelCase(children.propertyName, false) %>;
+        <%_ }-%>
 
     <%_ }); -%>
         /** setter/getter */
-    <%_ childrens.forEach(children => { -%>
+    <%_ childrens.forEach(children => {
+        //children标识这个类为树结构的类
+        if(util.toCamelCase(children.propertyName, false) === 'children' && enableTreeList) {-%>
+        public List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> get<%- util.toCamelCase(children.propertyName, true) %>() {
+            return this.<%- util.toCamelCase(children.propertyName, false) %>;
+        }
+
+        public void set<%- util.toCamelCase(children.propertyName, true) %>(List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> <%- util.toCamelCase(children.propertyName, false) %>) {
+            this.<%- util.toCamelCase(children.propertyName, false) %> = <%- util.toCamelCase(children.propertyName, false) %>;
+        }
+        <%_ } else { -%>
         public <%- children.propertyType %> get<%- util.toCamelCase(children.propertyName, true) %>() {
             return this.<%- util.toCamelCase(children.propertyName, false) %>;
         }
@@ -224,7 +256,7 @@ outParams.forEach(outParam => {
         public void set<%- util.toCamelCase(children.propertyName, true) %>(<%- children.propertyType %> <%- util.toCamelCase(children.propertyName, false) %>) {
             this.<%- util.toCamelCase(children.propertyName, false) %> = <%- util.toCamelCase(children.propertyName, false) %>;
         }
-
+        <%_ }-%>
     <%_ }); -%>
         /** toString() */
         @Override
