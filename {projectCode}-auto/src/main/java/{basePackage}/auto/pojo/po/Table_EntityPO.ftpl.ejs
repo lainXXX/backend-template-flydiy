@@ -36,7 +36,7 @@ import java.util.*;
  */
 <%_ let tableAnnotationCover = false;
 if (table.extendJson && table.extendJson.annotation) {
-    let tableExtendJson = field.extendJson.annotation;
+    let tableExtendJson = table.extendJson.annotation;
     if (tableExtendJson.type == 'cover') {
         tableAnnotationCover = true;
     } else if (tableExtendJson.type == 'append') {
@@ -123,8 +123,12 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
         <%_ } else if (field.bizType === 'LAST_MODIFIED_DATE') { -%>
     @LastModifiedDate
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT_UPDATE)
-            <%_ } else if (field.logic) { -%>
+            <%_ } else if (field.logic) {
+                    if (field.propertyType === "Long") { -%>
+    @TableLogicField(value = "0", delval = "unix_timestamp(now())")
+               <%_ } else { -%>
     @TableLogicField(value = "0", delval = "1")
+               <%_ } -%>
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
             <%_ } else { -%>
         <%_
