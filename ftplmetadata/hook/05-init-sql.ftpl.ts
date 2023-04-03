@@ -1,6 +1,15 @@
 import {MD, util} from '@flydiy/sandbox';
+import {queryProject} from "./db-query/query-project";
+import {queryModel} from "./db-query/query-model";
+import {queryLogic} from "./db-query/query-logic";
+import {querySql} from "./db-query/query-sql";
 
 export async function preHandle(): Promise<void> {
+
+    await queryProject();
+    await queryModel();
+    await queryLogic();
+    await querySql();
 
     const sqlInfos: SqlInfo_7_0[] = MD.sqlInfos;
     const sqlParams: SqlParam_7_0[] = MD.sqlParams;

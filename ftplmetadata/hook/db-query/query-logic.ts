@@ -3,7 +3,7 @@ import {MD, dataSource} from "@flydiy/sandbox";
 /**
  * 通过SQL语句获取逻辑相关信息
  */
-export async function preHandle(): Promise<void> {
+export async function queryLogic(): Promise<void> {
 
     // 项目ID
     const projectId = MD.projectId;

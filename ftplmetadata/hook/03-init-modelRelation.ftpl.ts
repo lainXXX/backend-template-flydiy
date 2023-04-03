@@ -1,7 +1,16 @@
 import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
 import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0} from "./02-init-model.ftpl";
+import {queryProject} from "./db-query/query-project";
+import {queryModel} from "./db-query/query-model";
+import {queryLogic} from "./db-query/query-logic";
+import {querySql} from "./db-query/query-sql";
 
 export async function preHandle(): Promise<void> {
+
+    await queryProject();
+    await queryModel();
+    await queryLogic();
+    await querySql();
 
     const models: Model_7_0[] = MD.models;
     const modelColumns: ModelColumn_7_0[] = MD.modelColumns;

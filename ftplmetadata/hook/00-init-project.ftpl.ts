@@ -1,7 +1,15 @@
 import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
+import {queryProject} from "./db-query/query-project";
+import {queryModel} from "./db-query/query-model";
+import {querySql} from "./db-query/query-sql";
+import {queryLogic} from "./db-query/query-logic";
 
 export async function preHandle(): Promise<void> {
 
+    await queryProject();
+    await queryModel();
+    await queryLogic();
+    await querySql();
     const project: Project_7_0 = MD.project[0];
     const component70s: Component_7_0[] = MD.components;
     const lowcodeConfigs: BasicConfig_7_0[] = MD.lowcodeConfigs;
