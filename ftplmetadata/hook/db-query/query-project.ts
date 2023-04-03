@@ -14,18 +14,18 @@ export async function queryProject(): Promise<void> {
     const project = await dataSource.query(
         // id,created_by,type,code,name,template_id,gitlab_project_id,branch,tag,sha,description,name,id
         "SELECT " +
-        "t1.id," +
-        "t1.created_by," +
-        "t1.type," +
-        "t1.code," +
-        "t1.name," +
-        "t1.work_id," +
-        "t2.template_id," +
-        "t2.gitlab_project_id," +
-        "t2.branch," +
-        "t3.tag," +
-        "t3.sha," +
-        "t3.description," +
+        "t1.id, " +
+        "t1.created_by, " +
+        "t1.type, " +
+        "t1.code, " +
+        "t1.name, " +
+        "t1.work_id, " +
+        "t2.template_id, " +
+        "t2.gitlab_project_id, " +
+        "t2.branch, " +
+        "t3.tag, " +
+        "t3.sha, " +
+        "t3.description, " +
         "t3.name " +
         "FROM t_project t1 " +
         "LEFT JOIN t_project_template_ref t2 ON t1.id = t2.project_id " +
@@ -48,12 +48,12 @@ export async function queryProject(): Promise<void> {
     const work = await dataSource.query(
         // id,code,name,icon,description,gitlab_tpl_group,gitlab_code_group
         "SELECT " +
-        "id," +
-        "code," +
-        "name," +
-        "icon," +
-        "description," +
-        "gitlab_tpl_group," +
+        "id, " +
+        "code, " +
+        "name, " +
+        "icon, " +
+        "description, " +
+        "gitlab_tpl_group, " +
         "gitlab_code_group " +
         "FROM t_work " +
         "WHERE " +
@@ -95,16 +95,17 @@ export async function queryProject(): Promise<void> {
      */
     const components = await dataSource.query(
         // namespace,type,description,help_url,component,group_name,module
-        "SELECT" +
-        " namespace," +
-        "type," +
-        "description," +
-        "help_url," +
-        "component," +
-        "group_name," +
+        "SELECT " +
+        "namespace, " +
+        "type, " +
+        "description, " +
+        "help_url, " +
+        "component, " +
+        "group_name, " +
         "module " +
         "FROM t_component_config " +
-        "WHERE work_id = ?" +
+        "WHERE " +
+        "work_id = ?" +
         "AND project_id = ? " +
         "AND is_deleted = '0' " +
         "AND type = 'CONFIG'",
