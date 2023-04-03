@@ -1,14 +1,12 @@
-<%_ const basePackage = projectInfo.basePackage -%>
-package <%- basePackage %>.auto.util;
+package <%- basePackage %>;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
-import <%- basePackage %>.auto.enums.SearchType;
-import <%- basePackage %>.auto.pojo.po.<%- className%>PO;
-import <%- basePackage %>.auto.pojo.query.basics.<%- className + 'RuleQuery' %>;
-import <%- basePackage %>.auto.pojo.query.basics.<%- className + 'Query' %>;
+<%_ searchUtilImprots.forEach(searchUtilImprot => { -%>
+<%- searchUtilImprot %>
+<%_ }) -%>
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -39,7 +37,7 @@ public class <%- className %>SearchUtil {
                 <%_ if (field.searchType == null || field.searchType == '' || field.searchType == undefined) {-%>
         queryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
 
-                <%_ }else if (field.searchType == 'equals') { -%>
+                <%_ } else if (field.searchType == 'equals') { -%>
         queryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
 
                 <%_ } else if (field.searchType == 'notEquals') { -%>

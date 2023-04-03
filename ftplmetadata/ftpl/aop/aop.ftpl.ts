@@ -9,14 +9,20 @@ export async function main() {
     // 代码源文件的基础路径
     const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
 
+    let basePackage = projectInfo.basePackage + ".auto.aop";
     await fs.writeFile(`${autoSourceBasePath}/aop/AsyncManager.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/aop/AsyncManager.ftpl.ejs`),
         {
             fn: _fn,
             projectInfo: projectInfo,
             baseDependence: baseDependence,
+            basePackage: basePackage,
             util: util
         }));
+
+    let aspectImprots: string[] = [];
+    aspectImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.AppOperateLogPO;`);
+    aspectImprots.push(`import ${projectInfo.basePackage}.auto.aop.factory.AsyncFactory;`);
 
     await fs.writeFile(`${autoSourceBasePath}/aop/ApiLogAspect.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/aop/ApiLogAspect.ftpl.ejs`),
@@ -24,15 +30,8 @@ export async function main() {
             fn: _fn,
             projectInfo: projectInfo,
             baseDependence: baseDependence,
-            util: util
-        }));
-
-    await fs.writeFile(`${autoSourceBasePath}/aop/factory/AsyncFactory.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/aop/factory/AsyncFactory.ftpl.ejs`),
-        {
-            fn: _fn,
-            projectInfo: projectInfo,
-            baseDependence: baseDependence,
+            basePackage: basePackage,
+            aspectImprots: aspectImprots,
             util: util
         }));
 
@@ -42,6 +41,24 @@ export async function main() {
             fn: _fn,
             projectInfo: projectInfo,
             baseDependence: baseDependence,
+            basePackage: basePackage,
+            util: util
+        }));
+
+    let asyncImports: string[] = [];
+    asyncImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AppOperateLogPO;`);
+    asyncImports.push(`import ${projectInfo.basePackage}.auto.dao.AppOperateLogMapper;`);
+
+    basePackage = projectInfo.basePackage + ".auto.aop.factory";
+
+    await fs.writeFile(`${autoSourceBasePath}/aop/factory/AsyncFactory.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/aop/factory/AsyncFactory.ftpl.ejs`),
+        {
+            fn: _fn,
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            basePackage: basePackage,
+            asyncImprots: asyncImports,
             util: util
         }));
 }

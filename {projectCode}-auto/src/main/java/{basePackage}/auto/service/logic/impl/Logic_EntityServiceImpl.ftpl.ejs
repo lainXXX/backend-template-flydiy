@@ -1,6 +1,5 @@
 <%_
 // 定义页面模版全局变量
-const basePackage = projectInfo.basePackage;
 const className = apiClassName;
 const classNameLower = util.uncapFirst(className)
 const logicControllerType = className + 'LogicController';
@@ -13,8 +12,7 @@ const SPACE_CHAR = '  ';
 const PARAM_INPUT_PREFIX = 'in';
 const PARAM_LIST_SUFFIX = 'es';
 const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW' );
-const enableConnector = api.apiDefinitions.some(m=>m.connectorAINodes);
-const hasSqlModels = hasSqlModel;
+// const enableConnector = api.apiDefinitions.some(m=>m.connectorAINodes);
 const isDelete = api.apiDefinitions.includes(m => m.apiType === 'DELETE' || m.apiType === 'BATCH_DELETE' || m.apiType === 'DELETE_BY_PARAM' );
 
 const entityServices = [];
@@ -22,8 +20,13 @@ const dtoServices = [];
 const logicServices = [];
 const sqlServices = [];
 -%>
-package <%= basePackage %>.auto.service.logic.impl;
+package <%= basePackage %>;
 
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpMethod;
+import org.springframework.web.client.RestTemplate;
+import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.common.collection.MapUtils;
@@ -37,55 +40,21 @@ import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
-
-import <%= basePackage %>.auto.dao.*;
-import <%= basePackage %>.auto.pojo.po.*;
-<%_ if (hasForm) { -%>
-import <%= basePackage %>.auto.pojo.form.logic.*;
-import <%= basePackage %>.auto.pojo.form.basics.*;
-<%_ } -%>
-<%_ if (hasQuery) { -%>
-import <%= basePackage %>.auto.pojo.query.logic.*;
-import <%= basePackage %>.auto.pojo.query.basics.*;
-<%_ } -%>
-<%_ if (hasVo) { -%>
-import <%= basePackage %>.auto.pojo.vo.logic.*;
-import <%= basePackage %>.auto.pojo.vo.basics.*;
-<%_ } -%>
-<%_ if (hasAdvanceQuery) { -%>
-import <%= basePackage %>.auto.pojo.criteria.*;
-<%_ } -%>
-import <%= basePackage %>.auto.convert.basics.*;
-import <%= basePackage %>.auto.service.basics.*;
-import <%= basePackage %>.auto.service.logic.*;
-<%_ if (hasTableRelation) { -%>
-import <%= basePackage %>.auto.pojo.form.master.*;
-import <%= basePackage %>.auto.convert.master.*;
-import <%= basePackage %>.auto.service.master.*;
-import <%= basePackage %>.auto.pojo.query.master.*;
-import <%= basePackage %>.auto.pojo.form.master.*;
-import <%= basePackage %>.auto.pojo.vo.master.*;
-<%_ } -%>
-<%_ if(hasSqlModels) { -%>
-import <%= basePackage %>.auto.pojo.domain.*;
-<%_ } -%>
-<%_ if(hasWorkflow) { -%>
-import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;
-import cn.flydiy.cloud.plugin.flowcenter.feign.WorkflowFeignClient;
-import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
-<%_ } -%>
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-
 import org.apache.commons.collections4.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+<%_ if (logicServiceImplImports != null && logicServiceImplImports.length > 0) { -%>
+    <%_ logicServiceImplImports.forEach(logicServiceImplImport => { -%>
+<%- logicServiceImplImport %>
+    <%_ }) -%>
+<%_ } -%>
 
 import javax.annotation.Resource;
 import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
-import <%= basePackage %>.auto.service.connector.ConnectorService;
 
 /**
  * Service层数据表接口实现
@@ -104,8 +73,10 @@ public class <%= logicServiceType + 'Impl' %>  implements <%= logicServiceType %
     private static final String FLOW_STATE_START = "PAUTH";
 <%_ } -%>
 <%_
+let connectorlength =0;
 // 遍历接口定义，导入调用Service层
 api.apiDefinitions.forEach(apiDefinition => {
+     connectorlength = apiDefinition.connectorAINodes.length;
     const base = apiDefinition.base
     if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) {
         return true
@@ -134,6 +105,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         const upperModelCode = util.capFirst(action.modelClassName);
         if (!logicServices.includes(upperModelCode + 'LogicService')) {
             logicServices.push(`${upperModelCode}LogicService`);
+            logicServices.push(`RestTemplate`);
         }
     });
 
@@ -147,7 +119,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     });
 });
 
-if (enableConnector){
+if (connectorlength >0 ){
 -%>
     @Resource
     private ConnectorService connectorService;
@@ -192,14 +164,6 @@ api.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
     if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) {
         return true
-    }
-    let  connectorAINode = null;
-    let connectorEnable = false;
-    //调用连接器的service
-    const connectorAINodes = apiDefinition.connectorAINodes
-    if(connectorAINodes.length != 0){
-        connectorEnable = true;
-         connectorAINode = connectorAINodes[0];
     }
 
     const methodDisplayName = util.capFirst(base.methodDisplayName)
@@ -349,74 +313,8 @@ api.apiDefinitions.forEach(apiDefinition => {
 
         return record.getId();
     }
-    <%_  } else {-%>
-<%_  if(connectorEnable){ -%>
-<%_  if(connectorAINode.displayName == '图像风格转换'){ -%>
-    /**
-    * <%= connectorAINode.displayName %>
-    *
-<%- inCallParams %>
-    * @return outParamType
-    */
-    @Override
-    public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
-        return connectorService.handleCartoonProfile(<%= param %>);
-    }
+    <%_  } else { -%>
 
-<%_ } -%>
-<%_  if(connectorAINode.displayName == '人像检测'){ -%>
-    /**
-    * <%= connectorAINode.displayName %>
-    *
-    <%- inCallParams %>
-    * @return outParamType
-    */
-    @Override
-    public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
-    return connectorService.handleMaskDetection(<%= param %>);
-    }
-
-<%_ } -%>
-<%_  if(connectorAINode.displayName == '人脸素描处理'){ -%>
-    /**
-    * <%= connectorAINode.displayName %>
-    *
-    <%- inCallParams %>
-    * @return outParamType
-    */
-    @Override
-    public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
-    return connectorService.handleQuickSketch(<%= param %>);
-    }
-
-<%_ } -%>
-<%_  if(connectorAINode.displayName == '关键点检测'){ -%>
-    /**
-    * <%= connectorAINode.displayName %>
-    *
-    <%- inCallParams %>
-    * @return outParamType
-    */
-    @Override
-    public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
-    return connectorService.handleGestureKeyPoint(<%= param %>);
-    }
-
-<%_ } -%>
-<%_  if(connectorAINode.displayName == '图像分类'){ -%>
-    /**
-    * <%= connectorAINode.displayName %>
-    *
-    <%- inCallParams %>
-    * @return outParamType
-    */
-    @Override
-    public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
-    return connectorService.handleClassificationDishes(<%= param %>);
-    }
-
-<%_ } -%>
-<%_ } else { -%>
     /**
     * <%= methodDisplayName %>
     *
@@ -427,7 +325,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
         <%- base.sourceCode %>
     }
-<%_ } -%>
+
 
     <%_ }
 });

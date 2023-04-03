@@ -1,6 +1,7 @@
 import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
 import {ApiDefinition_6_0} from "./04-init-logic.ftpl";
 import {RelationShip_6_0} from "./03-init-modelRelation.ftpl";
+import {InputParam_6_0, OutParam_6_0} from "./06-init-connector.ftpl";
 
 export async function preHandle(): Promise<void> {
     const projectType: string = MD.projectInfo.projectType;
@@ -87,6 +88,20 @@ export async function preHandle(): Promise<void> {
             if (table.table.className === className) {
                 for (const field of table.fields) {
                     if (field.propertyName === propertyName) {
+                        return field;
+                    }
+                }
+            }
+        }
+        return null;
+    });
+
+    // 根据类名和bizType获取字段信息
+    fs.addFn('getBizField', function (className, bizType) {
+        for (const table of MD.tables) {
+            if (table.table.className === className) {
+                for (const field of table.fields) {
+                    if (field.bizType === bizType) {
                         return field;
                     }
                 }
@@ -339,9 +354,9 @@ export async function preHandle(): Promise<void> {
 
         if (apiDefinition && (apiDefinition.base.apiType === 'SEARCH' || apiDefinition.base.apiType === 'ADVANCE_SEARCH')) {
             //处理出参
-            const children1 = apiDefinition.outParams[0].children;
-            const inputParam = children1.find(m => m.propertyName === 'rows' && m.propertyType === 'Object');
-            return inputParam.children;
+            const outParam = apiDefinition.outParams.filter(m =>m.propertyType === 'Object')[0].children.find(m => m.propertyName === 'rows' && m.propertyType === 'Object');
+            return outParam.children
+
         } else if (apiDefinition) {
             //处理出参
             const outParam = apiDefinition.outParams[0];
@@ -558,6 +573,40 @@ export async function preHandle(): Promise<void> {
             }
         }
         return null;
+    });
+
+
+    /**
+     * 连接器出参处理
+     */
+    fs.addFn('handleConnectorOutputParams', function (outParams: OutParam_6_0[]) {
+        for (const outParam of outParams) {
+            if (outParam.propertyType === 'TEXT'){
+                outParam.propertyType = "String";
+                return "String";
+            }
+        }
+
+    });
+
+
+    /**
+     * 连接器入参处理
+     */
+    fs.addFn('handleConnectorInputParams', function (inputParams: InputParam_6_0[]) {
+
+        for (const inputParam of inputParams) {
+            if (inputParam.propertyType === 'TEXT'){
+                inputParam.propertyType = "String";
+            }
+        }
+        let inputParamresult = '';
+        for (const inputParam of inputParams) {
+            inputParamresult = inputParamresult + inputParam.propertyType+" "+inputParam.propertyName+",";
+        }
+        inputParamresult = inputParamresult.substring(0, inputParamresult.length - 1);
+
+        return inputParamresult;
     });
 }
 

@@ -1,19 +1,15 @@
 <%# 定义页面模版变量 -%>
-<%_
-const basePackage = projectInfo.basePackage
-const classNameLower = util.uncapFirst(className)
--%>
-package <%= basePackage %>.auto.service.system;
+<%_ const classNameLower = util.uncapFirst(className) -%>
+package <%= basePackage %>;
 
 import java.util.Map;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.CrudService;
-import <%= basePackage %>.auto.dao.AppOperateLogMapper;
+<%_ appOperateLogServiceImports.forEach(appOperateLogServiceImport => { -%>
+<%- appOperateLogServiceImport %>
+<%_ }) -%>
 
-import <%= basePackage %>.auto.pojo.query.system.AppOperateLogPageListQuery;
-import <%= basePackage %>.auto.pojo.vo.system.AppOperateLogPageListVO;
-import <%= basePackage %>.auto.pojo.po.AppOperateLogPO;
 import java.util.List;
 
 /**

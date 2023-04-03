@@ -1,12 +1,12 @@
 <%# 定义页面模版变量 -%>
 <%_
-const basePackage = projectInfo.basePackage
 const classNameLower = util.uncapFirst(className)
 const masterClassName = tableRelation.base.masterClassName
 const masterTableInfo = fn.getTable(masterClassName)
 const masterClassPOName = masterClassName + 'PO';
+const childrens = tableRelation.children;
 -%>
-package <%= basePackage %>.auto.service.master.impl;
+package <%= basePackage %>;
 
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -22,32 +22,14 @@ import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
 import cn.flydiy.cloud.base.exception.plugin.ValidatorException;
 import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
-import <%= basePackage %>.auto.util.MasterRefUtil;
-import <%= basePackage %>.auto.util.<%= className %>SearchUtil;
-import <%= basePackage %>.auto.service.master.<%- util.capFirst(className) %>RuleService;
-import <%= basePackage %>.auto.plugin.master.*;
-import <%= basePackage %>.auto.convert.master.*;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListOneVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>PageListVO;
-import <%= basePackage %>.auto.pojo.query.master.<%= className %>RuleQuery;
-import <%= basePackage %>.auto.dao.<%= className %>Mapper;
 import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
-import <%= basePackage %>.auto.pojo.po.<%= masterClassPOName %>;
-<%_
-let importName = null;
-let childrens = tableRelation.children;
-childrens.forEach(children => {
-    if (importName === children.slaveClassName) {
-        return true;
-    } -%>
-import <%= basePackage %>.auto.dao.<%= util.capFirst(children.slaveClassName) -%>Mapper;
-import <%= basePackage %>.auto.pojo.po.<%= util.capFirst(children.slaveClassName) -%>PO;
-<%_ importName = children.slaveClassName
-}); -%>
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-
+<%_ if (tableRelationRuleServiceImports != null && tableRelationRuleServiceImports.length > 0) { -%>
+    <%_ tableRelationRuleServiceImports.forEach(tableRelationRuleServiceImport => { -%>
+<%- tableRelationRuleServiceImport %>
+    <%_}) -%>
+<%_} -%>
 
 import java.util.*;
 import java.util.stream.Collectors;

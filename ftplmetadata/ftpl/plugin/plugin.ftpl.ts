@@ -7,6 +7,8 @@ export async function main() {
     const baseDependence = MD.projectInfo.baseDependence;
     const tableRelations = MD.tableRelations;
 
+    let basePackage = projectInfo.basePackage + ".auto.plugin";
+
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
@@ -14,23 +16,29 @@ export async function main() {
 
     let allPlugins: any[] = [];
 
+    let defaultPlugingImports: string[] = [];
+
     //用于生成sql的钩子调用信息
     let sqls: any[] = [];
     for (const apiData of MD.sqlInfos) {
         for (const result of apiData.details) {
             sqls.push(result);
+            defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.${util.capFirst(result.sqlInfo.className) + util.capFirst(result.sqlInfo.name)}Plugin;`);
         }
     }
 
     for (const table of tables) {
         if (!allPlugins.includes(table.table.className)) {
             allPlugins.push(table.table.className);
+            defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${table.table.className}Plugin;`);
+
         }
     }
 
     for (const tableRelation of tableRelations) {
         if (!allPlugins.includes(tableRelation.base.className)) {
             allPlugins.push(tableRelation.base.className);
+            defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.${tableRelation.base.className}Plugin;`);
         }
     }
 
@@ -42,8 +50,14 @@ export async function main() {
             metadata: allPlugins,
             projectInfo: projectInfo,
             baseDependence: baseDependence,
+            basePackage: basePackage,
+            defaultPlugingImports: defaultPlugingImports,
             util: util,
             fn: _fn,
             sqls: sqls
         }));
+
+    await fs.writeFile(`${autoSourceBasePath}/plugin/package-info.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/package-info.ftpl.ejs`),
+        {basePackage: basePackage}));
 }

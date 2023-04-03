@@ -1,20 +1,18 @@
 <%# 定义页面模版变量 -%>
 <%_
-const basePackage = projectInfo.basePackage;
 const classNameLower = util.uncapFirst(className);
 const masterClassName = tableRelation.base.masterClassName;
 const masterTableInfo = fn.getTable(masterClassName);
 -%>
-package <%= basePackage %>.auto.dao;
+package <%= basePackage %>;
 
 import cn.flydiy.cloud.data.mybatis.mapper.BaseMapper;
+<%_ if (tableRelationDaoImports != null && tableRelationDaoImports.length > 0) { -%>
+    <%_ tableRelationDaoImports.forEach(tableRelationDaoImport => { -%>
+<%- tableRelationDaoImport %>
+    <%_}) -%>
+<%_} -%>
 
-import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListCountQuery;
-import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListQuery;
-import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListOneQuery;
-import <%= basePackage %>.auto.pojo.query.master.<%= className %>DeleteByParamQuery;
-import <%= basePackage %>.auto.pojo.query.master.<%= className %>PageListQuery;
-import <%= basePackage %>.auto.pojo.po.<%= masterClassName %>PO;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
