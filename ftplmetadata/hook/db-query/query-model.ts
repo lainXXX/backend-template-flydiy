@@ -149,4 +149,27 @@ export async function preHandle(): Promise<void> {
     );
 
     MD.setValue("modelIndexs", modelIndexs);
+
+    /**
+     * 模型必填规则校验信息
+     */
+    const requiredRules = dataSource.query(
+        "SELECT" +
+        "logical_operator," +
+        "condition_json," +
+        "required_json," +
+        "condition_model_ids," +
+        "required_model_ids" +
+        "FROM t_form_rule_required " +
+        "WHERE" +
+        "work_id = ？" +
+        "AND project_id = ？" +
+        "and is_deleted = '0'",
+        [
+            workId,
+            projectId
+        ]
+    );
+
+    MD.setValue("requiredRules", requiredRules);
 }
