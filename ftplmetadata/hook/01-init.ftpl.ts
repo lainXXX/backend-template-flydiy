@@ -359,7 +359,7 @@ export async function preHandle(): Promise<void> {
 
         } else if (apiDefinition) {
             //处理出参
-            const outParam = apiDefinition.outParams[0];
+            const outParam = apiDefinition.outParams.filter(m =>m.propertyType === 'Object')[0]
             if (outParam.children.length > 0 && outParam.propertyType === 'Object') {
                 return outParam.children
             }
