@@ -176,4 +176,55 @@ export async function preHandle(): Promise<void> {
 
     MD.setValue("logicVariables", logicVariables);
 
+    /**
+     * 系统逻辑信息
+     */
+    const sysFunctions = dataSource.query(
+        "SELECT " +
+        "id," +
+        "logic_type," +
+        "type," +
+        "sub_type," +
+        "name," +
+        "display_name," +
+        "path," +
+        "description " +
+        "FROM t_logic_system " +
+        "WHERE is_deleted = '0'",
+        []
+    );
+
+    MD.setValue("sysFunctions", sysFunctions);
+
+    /**
+     * 系统逻辑出入参信息
+     */
+    const sysFunctionParams = dataSource.query(
+        "SELECT " +
+        "t0.id," +
+        "t0.system_id," +
+        "t0.parent_id," +
+        "t0.name," +
+        "t0.display_name," +
+        "t0.is_array," +
+        "t0.description," +
+        "t0.sort," +
+        "t0.data_domain_id," +
+        "tmp.db_datatype," +
+        "tmp.code_field_type" +
+        "FROM t_logic_system_param t0 " +
+        "LEFT JOIN (" +
+        "   SELECT " +
+        "   t1.code AS 'data_domain_id'," +
+        "   t3.code_field_type," +
+        "   t4.db_datatype" +
+        "   FROM t_data_domain t1" +
+        "   LEFT JOIN t_domain_datatype t2 ON t1.datatype_id = t2.code" +
+        "   LEFT JOIN t_domain_code_fieldtype_ref t3 ON t1.datatype_id = t3.datatype_id" +
+        "   LEFT JOIN t_db_datatype_ref t4 ON t1.datatype_id = t4.datatype_id) tmp" +
+        "ON t0.data_domain_id = tmp.data_domain_id"
+    );
+
+    MD.setValue("sysFunctionParams", sysFunctionParams);
+
 }
