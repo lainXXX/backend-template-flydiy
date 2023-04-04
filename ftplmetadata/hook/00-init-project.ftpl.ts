@@ -1,8 +1,8 @@
 import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
-// import {queryProject} from "./db-query/query-project";
-// import {queryModel} from "./db-query/query-model";
-// import {querySql} from "./db-query/query-sql";
-// import {queryLogic} from "./db-query/query-logic";
+import {queryProject} from "./db-query/query-project";
+import {queryModel} from "./db-query/query-model";
+import {querySql} from "./db-query/query-sql";
+import {queryLogic} from "./db-query/query-logic";
 import {
     ProjectInfo_6_0,
     ComponentType,
@@ -13,16 +13,17 @@ import {
     TemplateConfig_6_0,
     SecurityConfig_6_0
 } from "./entity/6.0/project-6.0";
+import {BasicConfig_7_0, Component_7_0, LowCodeConfig_7_0, Project_7_0} from "./entity/7.0/project-7.0";
 export async function preHandle(): Promise<void> {
 
-    // await queryProject();
-    // await queryModel();
-    // await queryLogic();
-    // await querySql();
+    await queryProject();
+    await queryModel();
+    await queryLogic();
+    await querySql();
 
     const project: Project_7_0 = MD.project[0];
     const component70s: Component_7_0[] = MD.components;
-    const lowcodeConfigs: BasicConfig_7_0[] = MD.lowcodeConfigs;
+    const lowcodeConfigs: LowCodeConfig_7_0[] = MD.lowcodeConfigs;
     const properties: Map<string, string> = new Map();
     for (const lowcodeConfig of lowcodeConfigs) {
         properties.set(lowcodeConfig.k, lowcodeConfig.v);

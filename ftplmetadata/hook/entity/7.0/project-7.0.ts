@@ -15,7 +15,7 @@ export class Project_7_0 {
 }
 
 //平台配置
-export class Config_7_0 {
+export class LowCodeConfig_7_0 {
     k: string;
     v: string;
 }

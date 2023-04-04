@@ -1,4 +1,5 @@
 import {MD, dataSource} from '@flydiy/sandbox';
+import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0, RequiredRule_7_0} from "../entity/7.0/model-7.0";
 
 /**
  * 通过SQL语句获取数据表模型相关信息
@@ -14,7 +15,7 @@ export async function queryModel(): Promise<void> {
     /**
      * 获取数据表模型元数据
      */
-    const models = await dataSource.query(
+    const models: Array<Model_7_0> = await dataSource.query(
         "SELECT " +
         "t1.id, " +
         "t1.type, " +
@@ -49,7 +50,7 @@ export async function queryModel(): Promise<void> {
     /**
      * 获取数据表模型表字段信息
      */
-    const modelColumns = dataSource.query(
+    const modelColumns: Array<ModelColumn_7_0> = await dataSource.query(
         "SELECT " +
         "t0.name, " +
         "t0.id, " +
@@ -129,7 +130,7 @@ export async function queryModel(): Promise<void> {
     /**
      * 获取索引信息
      */
-    const modelIndexs = await dataSource.query(
+    const modelIndexs: Array<ModelIndex_7_0> = await dataSource.query(
         "SELECT " +
         "t2.name AS index_name, " +
         "t2.model_id, " +
@@ -154,7 +155,7 @@ export async function queryModel(): Promise<void> {
     /**
      * 模型必填规则校验信息
      */
-    const requiredRules = dataSource.query(
+    const requiredRules: Array<RequiredRule_7_0> = await dataSource.query(
         "SELECT " +
         "logical_operator, " +
         "condition_json, " +

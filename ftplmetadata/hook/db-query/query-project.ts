@@ -1,6 +1,6 @@
 import {MD, dataSource} from '@flydiy/sandbox';
 import { Himalaya } from "../../utils";
-// import {Component_7_0} from "../00-init-project.ftpl";
+import {BasicConfig_7_0, Component_7_0, LowCodeConfig_7_0, Project_7_0} from "../entity/7.0/project-7.0";
 
 /**
  * 通过SQL语句获取项目相关信息
@@ -13,7 +13,7 @@ export async function queryProject(): Promise<void> {
     /**
      * 获取项目信息
      */
-    const project = await dataSource.query(
+    const project: Array<Project_7_0> = await dataSource.query(
         // id,created_by,type,code,name,template_id,gitlab_project_id,branch,tag,sha,description,name,id
         "SELECT " +
         "t1.id, " +
@@ -71,7 +71,7 @@ export async function queryProject(): Promise<void> {
     /**
      * 获取基础配置信息
      */
-    const basicConfigs = await dataSource.query(
+    const basicConfigs: Array<BasicConfig_7_0> = await dataSource.query(
         // name,type,k,v
         "SELECT " +
         "name, " +
@@ -95,7 +95,7 @@ export async function queryProject(): Promise<void> {
     /**
      * 获取组件相关信息
      */
-    const components = await dataSource.query(
+    const components: Array<Component_7_0> = await dataSource.query(
         // namespace,type,description,help_url,component,group_name,module
         "SELECT " +
         "namespace, " +
@@ -167,7 +167,7 @@ export async function queryProject(): Promise<void> {
     /**
      * 获取低代码相关配置
      */
-    const lowcodeConfigs = await dataSource.query(
+    const lowcodeConfigs: Array<LowCodeConfig_7_0> = await dataSource.query(
         // k,v
         "SELECT " +
         "REPLACE(k,'template.','') k, v " +

@@ -1,5 +1,4 @@
 import {_fn, MD, util} from '@flydiy/sandbox';
-import {Model_7_0, ModelColumn_7_0} from "./02-init-model.ftpl";
 import {
     ActionNodeData,
     AssignRow, ConnectorNodeData, FuncNodeData,

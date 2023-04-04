@@ -1,9 +1,9 @@
 import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
-// import {LogicInfo_7_0} from "./04-init-logic.ftpl";
-// import {queryProject} from "./db-query/query-project";
-// import {queryModel} from "./db-query/query-model";
-// import {queryLogic} from "./db-query/query-logic";
-// import {querySql} from "./db-query/query-sql";
+import {LogicInfo_7_0} from "./04-init-logic.ftpl";
+import {queryProject} from "./db-query/query-project";
+import {queryModel} from "./db-query/query-model";
+import {queryLogic} from "./db-query/query-logic";
+import {querySql} from "./db-query/query-sql";
 
 import {
     TableInfo_6_0,
@@ -19,12 +19,13 @@ import {
     OutParam_6_0,
     ApiDefinitionBase_6_0
 }from "./entity/6.0/model-6.0";
+import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0, RequiredRule_7_0} from "./entity/7.0/model-7.0";
 export async function preHandle(): Promise<void> {
 
-    // await queryProject();
-    // await queryModel();
-    // await queryLogic();
-    // await querySql();
+    await queryProject();
+    await queryModel();
+    await queryLogic();
+    await querySql();
 
     const models: Model_7_0[] = MD.models;
     const modelColumns: ModelColumn_7_0[] = MD.modelColumns;

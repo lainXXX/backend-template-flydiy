@@ -1,4 +1,5 @@
 import {MD, dataSource} from "@flydiy/sandbox";
+import {SqlInfo_7_0, SqlParam_7_0} from "../05-init-sql.ftpl";
 
 /**
  * 通过SQL语句获取SQL组件相关信息
@@ -14,7 +15,7 @@ export async function querySql(): Promise<void> {
     /**
      * SQL组件信息
      */
-    const sqlInfos = await dataSource.query(
+    const sqlInfos: Array<SqlInfo_7_0> = await dataSource.query(
         "SELECT " +
         "lsql.id, " +
         "lsql.logic_id, " +
@@ -43,7 +44,7 @@ export async function querySql(): Promise<void> {
     /**
      * SQL组件出入参信息
      */
-    const sqlParams = await dataSource.query(
+    const sqlParams: Array<SqlParam_7_0> = await dataSource.query(
         "SELECT " +
         "t0.id, " +
         "t0.parent_id, " +
