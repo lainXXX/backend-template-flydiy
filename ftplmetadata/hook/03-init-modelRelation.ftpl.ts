@@ -6,9 +6,13 @@ import {querySql} from "./db-query/query-sql";
 import {
     TableRelation_6_0,
     RelationBase_6_0,
-    RelationShip_6_0,
-
+    RelationShip_6_0
 }from "./entity/6.0/model-6.0";
+import {
+    Model_7_0,
+    ModelColumn_7_0,
+    ModelIndex_7_0,
+}from "./entity/7.0/model-7.0";
 
 export async function preHandle(): Promise<void> {
 
@@ -17,9 +21,9 @@ export async function preHandle(): Promise<void> {
     await queryLogic();
     await querySql();
 
-    const models: Model_7_0[] = MD.models;
-    const modelColumns: ModelColumn_7_0[] = MD.modelColumns;
-    const modelIndexs: ModelIndex_7_0[] = MD.modelIndexs ? MD.modelIndexs : [];
+    const models = MD.models;
+    const modelColumns = MD.modelColumns;
+    const modelIndexs = MD.modelIndexs ? MD.modelIndexs : [];
 
     const tableRelations: TableRelation_6_0[] = [];
     // console.log('-----modelRelation models length: ' + models.length);
@@ -153,7 +157,7 @@ function isUniqueKey(modelColumn: ModelColumn_7_0, modelIndexs: ModelIndex_7_0[]
     return false;
 }
 
-}
+
 
 export async function postHandle(): Promise<void> {
     // console.info('postHandle.metadata--->', alias);
