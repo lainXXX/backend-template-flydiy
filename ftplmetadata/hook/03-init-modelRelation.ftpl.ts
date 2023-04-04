@@ -3,7 +3,12 @@ import {queryProject} from "./db-query/query-project";
 import {queryModel} from "./db-query/query-model";
 import {queryLogic} from "./db-query/query-logic";
 import {querySql} from "./db-query/query-sql";
-import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0} from "./entity/7.0/model-7.0";
+import {
+    TableRelation_6_0,
+    RelationBase_6_0,
+    RelationShip_6_0,
+
+}from "./entity/6.0/model-6.0";
 
 export async function preHandle(): Promise<void> {
 
@@ -148,27 +153,6 @@ function isUniqueKey(modelColumn: ModelColumn_7_0, modelIndexs: ModelIndex_7_0[]
     return false;
 }
 
-export type RelationType = 'LIST_TREE' | 'LIST_REF' | 'REF_REF' | 'OBJ';
-
-export class TableRelation_6_0 {
-    base: RelationBase_6_0;
-    children: RelationShip_6_0[];
-}
-
-export class RelationBase_6_0 {
-    classDisplayName: string;//主从表class显示名称
-    className: string;//类名
-    masterClassName: string;//主表类名
-}
-
-export class RelationShip_6_0 {
-    relationType: RelationType;//关系类型
-    relationName: string;//class对应字段名称
-    masterPropertyName: string; //主表属性名
-    slaveClassName: string;//从表类名
-    slavePropertyName: string;//从表属性名
-    slaveName: string;//命名规则：主表属性名+子表类名+子表属性名
-    isSelfRef: number;//是否是自我引用,0否，1是
 }
 
 export async function postHandle(): Promise<void> {
