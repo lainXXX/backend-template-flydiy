@@ -1,4 +1,6 @@
 import {MD, dataSource} from '@flydiy/sandbox';
+import { Himalaya } from "../../utils";
+import {Component_7_0} from "../00-init-project.ftpl";
 
 /**
  * 通过SQL语句获取项目相关信息
@@ -93,7 +95,7 @@ export async function queryProject(): Promise<void> {
     /**
      * 获取组件相关信息
      */
-    const components = await dataSource.query(
+    const components: Array<Component_7_0> = await dataSource.query(
         // namespace,type,description,help_url,component,group_name,module
         "SELECT " +
         "namespace, " +
@@ -115,6 +117,51 @@ export async function queryProject(): Promise<void> {
         ]
     );
 
+
+
+    // TODO 需要对组件信息特殊处理
+    // if (components != null && components.length > 0) {
+    //     debugger
+    //     components.forEach(component => {
+    //         // component.dependency = "@@@@@@@";
+    //         console.log(component)
+    //
+    //         console.log("################################################################")
+    //         console.log(component.component)
+    //         console.log("################################################################")
+    //         const xmls = Himalaya.parse(component.component);
+    //         xmls.forEach(xml => {
+    //             console.log("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
+    //             console.log(xml);
+    //             console.log("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
+    //             console.log("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
+    //             console.log(xml.children);
+    //             console.log("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
+    //             debugger
+    //
+    //
+    //
+    //         });
+    //
+    //     })
+    // }
+    // if(CollUtil.isNotEmpty(collect)){
+    //     for (JSONObject jsonObject : collect) {
+    //         String component = (String) jsonObject.get("component");
+    //         org.json.JSONObject json = XML.toJSONObject(component);
+    //         org.json.JSONObject dependency = json.getJSONObject("dependency");
+    //         if(dependency.has("exclusions")){
+    //             org.json.JSONObject exclusions = dependency.getJSONObject("exclusions");
+    //             String exclusionsStr = exclusions.toString();
+    //             if (!exclusionsStr.startsWith("[")){
+    //                 exclusionsStr = "["+exclusionsStr+"]";
+    //             }
+    //             JSONArray jsonArray = JSONUtil.parseArray(exclusionsStr);
+    //             dependency.put("exclusions",jsonArray);
+    //         }
+    //         jsonObject.putAll(json.toMap());
+    //     }
+    // }
     MD.setValue('components', components);
 
     /**
