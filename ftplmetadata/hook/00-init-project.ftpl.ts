@@ -18,7 +18,7 @@ import {
     PermissionConfig_6_0,
     TemplateConfig_6_0,
     SecurityConfig_6_0
-} from "./entity/project";
+} from "./entity/7.0/project-7.0";
 export async function preHandle(): Promise<void> {
 
     // await queryProject();

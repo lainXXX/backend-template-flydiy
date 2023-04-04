@@ -1,6 +1,6 @@
 import {MD, dataSource} from '@flydiy/sandbox';
 import { Himalaya } from "../../utils";
-import {Component_7_0} from "../00-init-project.ftpl";
+// import {Component_7_0} from "../00-init-project.ftpl";
 
 /**
  * 通过SQL语句获取项目相关信息
@@ -95,7 +95,7 @@ export async function queryProject(): Promise<void> {
     /**
      * 获取组件相关信息
      */
-    const components: Array<Component_7_0> = await dataSource.query(
+    const components = await dataSource.query(
         // namespace,type,description,help_url,component,group_name,module
         "SELECT " +
         "namespace, " +
