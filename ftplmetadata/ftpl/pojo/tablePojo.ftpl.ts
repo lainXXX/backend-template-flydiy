@@ -15,7 +15,6 @@ export async function main() {
     for (let entityMetadata of tables) {
         let className = entityMetadata.table.className;
         // 获取主键类型
-        debugger
         let field = _fn.getPrimaryKey(className);
         let idType = field.propertyType;
 

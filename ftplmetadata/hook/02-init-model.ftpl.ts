@@ -18,8 +18,9 @@ import {
     InputParam_6_0,
     OutParam_6_0,
     ApiDefinitionBase_6_0
-}from "./entity/6.0/model-6.0";
+} from "./entity/6.0/model-6.0";
 import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0, RequiredRule_7_0} from "./entity/7.0/model-7.0";
+
 export async function preHandle(): Promise<void> {
 
     await queryProject();
@@ -29,7 +30,6 @@ export async function preHandle(): Promise<void> {
 
     const models: Model_7_0[] = MD.models;
     const modelColumns: ModelColumn_7_0[] = MD.modelColumns;
-    debugger
     const modelIndexs: ModelIndex_7_0[] = MD.modelIndexs ? MD.modelIndexs : [];
 
     const requiredRules: RequiredRule_7_0[] = MD.requiredRules;
@@ -77,11 +77,18 @@ export async function preHandle(): Promise<void> {
             table.indexJson = indexJson;
         }
 
-        let tableExtendJson_6_0: ExtendJson_6_0 = null;
-        if (model.extendJson) {
-            tableExtendJson_6_0 = JSON.parse(model.extendJson);
+        const extendJson_6_0: ExtendJson_6_0 = new ExtendJson_6_0();
+        const extendJsonAnnotation_6_0: ExtendJsonAnnotation_6_0 = new ExtendJsonAnnotation_6_0();
+        if (model.extendJson != undefined && model.extendJson != null) {
+            extendJson_6_0.fill = model.extendJson.fill;
+            const annotation70 = model.extendJson.annotation;
+            if (annotation70 != null && annotation70 != undefined) {
+                extendJsonAnnotation_6_0.name = annotation70.name;
+                extendJsonAnnotation_6_0.type = annotation70.type;
+            }
+            extendJson_6_0.annotation = extendJsonAnnotation_6_0;
         }
-        table.extendJson = tableExtendJson_6_0;
+        table.extendJson = extendJson_6_0;
 
         tableInfo.table = table;
 
@@ -129,9 +136,16 @@ export async function preHandle(): Promise<void> {
                 field.primaryKey = (column.isPrimaryKey === '1');
                 field.logicDelval = 1;
                 field.enableTreeList = column.enableTreeList;
-                let extendJson_6_0: ExtendJson_6_0 = null;
+                const extendJson_6_0: ExtendJson_6_0 = new ExtendJson_6_0();
+                const extendJsonAnnotation_6_0: ExtendJsonAnnotation_6_0 = new ExtendJsonAnnotation_6_0();
                 if (column.extendJson != undefined && column.extendJson != null) {
-                    extendJson_6_0 = JSON.parse(column.extendJson);
+                    extendJson_6_0.fill = column.extendJson.fill;
+                    const annotation70 = column.extendJson.annotation;
+                    if (annotation70 != null && annotation70 != undefined) {
+                        extendJsonAnnotation_6_0.name = annotation70.name;
+                        extendJsonAnnotation_6_0.type = annotation70.type;
+                    }
+                    extendJson_6_0.annotation = extendJsonAnnotation_6_0;
                 }
                 field.extendJson = extendJson_6_0;
                 fields.push(field);
@@ -1292,7 +1306,6 @@ function getSaveApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     }
     return downloadTemplate;
 }
-
 
 
 export async function postHandle(): Promise<void> {

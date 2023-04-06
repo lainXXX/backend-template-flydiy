@@ -16,7 +16,7 @@ export async function queryLogic(): Promise<void> {
     const projectId = MD.projectId;
 
     // 应用ID
-    const workId = MD.project[0].work_id;
+    const workId = MD.project[0].workId;
 
     /**
      * 获取逻辑信息

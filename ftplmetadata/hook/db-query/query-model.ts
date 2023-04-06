@@ -1,5 +1,12 @@
 import {MD, dataSource} from '@flydiy/sandbox';
-import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0, RequiredRule_7_0} from "../entity/7.0/model-7.0";
+import {
+    ExtendJson_7_0,
+    ExtendJsonAnnotation_7_0,
+    Model_7_0,
+    ModelColumn_7_0,
+    ModelIndex_7_0,
+    RequiredRule_7_0
+} from "../entity/7.0/model-7.0";
 
 /**
  * 通过SQL语句获取数据表模型相关信息
@@ -10,7 +17,7 @@ export async function queryModel(): Promise<void> {
     const projectId = MD.projectId;
 
     // 应用ID
-    const workId = MD.project[0].work_id;
+    const workId = MD.project[0].workId;
 
     /**
      * 获取数据表模型元数据
@@ -44,6 +51,24 @@ export async function queryModel(): Promise<void> {
             projectId
         ]
     );
+
+    if (models != null && models.length > 0) {
+        models.forEach(model => {
+            const extendJson = new ExtendJson_7_0();
+            if (model.extendJson != null && model.extendJson != undefined) {
+                if (model.extendJson.fill != undefined) {
+                    extendJson.fill = model.extendJson.fill;
+                }
+                const extendJsonAnnotation70 = new ExtendJsonAnnotation_7_0();
+                if (model.extendJson.annotation != null && model.extendJson.annotation != undefined) {
+                    extendJsonAnnotation70.name = model.extendJson.annotation.name;
+                    extendJsonAnnotation70.type = model.extendJson.annotation.type;
+                }
+                extendJson.annotation = extendJsonAnnotation70;
+            }
+            model.extendJson = extendJson;
+        })
+    }
 
     MD.setValue('models', models);
 
@@ -106,6 +131,25 @@ export async function queryModel(): Promise<void> {
             projectId
         ]
     );
+
+    // 拓展注解对象特殊处理
+    if (modelColumns != null && modelColumns.length > 0) {
+        modelColumns.forEach(column => {
+            const extendJson = new ExtendJson_7_0();
+            if (column.extendJson != null && column.extendJson != undefined) {
+                if (column.extendJson.fill != undefined) {
+                    extendJson.fill = column.extendJson.fill;
+                }
+                const extendJsonAnnotation70 = new ExtendJsonAnnotation_7_0();
+                if (column.extendJson.annotation != null && column.extendJson.annotation != undefined) {
+                    extendJsonAnnotation70.name = column.extendJson.annotation.name;
+                    extendJsonAnnotation70.type = column.extendJson.annotation.type;
+                }
+                extendJson.annotation = extendJsonAnnotation70;
+            }
+            column.extendJson = extendJson;
+        })
+    }
 
     MD.setValue("modelColumns", modelColumns);
 
