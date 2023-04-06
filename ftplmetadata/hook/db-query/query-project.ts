@@ -23,18 +23,18 @@ export async function queryProject(): Promise<void> {
         // id,created_by,type,code,name,template_id,gitlab_project_id,branch,tag,sha,description,name,id
         "SELECT " +
         "t1.id, " +
-        "t1.created_by, " +
+        "t1.created_by AS createdBy, " +
         "t1.type, " +
         "t1.code, " +
         "t1.name, " +
-        "t1.work_id, " +
-        "t2.template_id, " +
-        "t2.gitlab_project_id, " +
+        "t1.work_id AS workId, " +
+        "t2.template_id AS templateId, " +
+        "t2.gitlab_project_id AS gitlabProjectId, " +
         "t2.branch, " +
         "t3.tag, " +
         "t3.sha, " +
         "t3.description, " +
-        "t3.name " +
+        "t3.name AS templateName " +
         "FROM t_project t1 " +
         "LEFT JOIN t_project_template_ref t2 ON t1.id = t2.project_id " +
         "LEFT JOIN t_template t3 ON t2.template_id = t3.id " +

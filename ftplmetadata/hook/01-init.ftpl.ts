@@ -1,9 +1,18 @@
 import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
 import {ApiDefinition_6_0} from "./04-init-logic.ftpl";
-import {RelationShip_6_0} from "./03-init-modelRelation.ftpl";
 import {InputParam_6_0, OutParam_6_0} from "./06-init-connector.ftpl";
+import {queryProject} from "./db-query/query-project";
+import {queryModel} from "./db-query/query-model";
+import {queryLogic} from "./db-query/query-logic";
+import {querySql} from "./db-query/query-sql";
+import {RelationShip_6_0} from "./entity/6.0/model-6.0";
 
 export async function preHandle(): Promise<void> {
+
+    await queryProject();
+    await queryModel();
+    await queryLogic();
+    await querySql();
 
     const projectType: string = MD.projectInfo.projectType;
     const basePackage: string = MD.projectInfo.basePackage;
@@ -160,6 +169,7 @@ export async function preHandle(): Promise<void> {
 
     // 根据类名获取主键Key
     fs.addFn('getPrimaryKey', function (className) {
+        debugger
         for (const item of MD.tables) {
             if (item.table.className === className) {
                 for (const field of item.fields) {
