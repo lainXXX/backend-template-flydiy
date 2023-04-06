@@ -1,5 +1,5 @@
 import {MD, dataSource} from "@flydiy/sandbox";
-import {SqlInfo_7_0, SqlParam_7_0} from "../05-init-sql.ftpl";
+import {SqlInfo_7_0, SqlParam_7_0} from "../entity/7.0/sql-7.0";
 
 /**
  * 通过SQL语句获取SQL组件相关信息
