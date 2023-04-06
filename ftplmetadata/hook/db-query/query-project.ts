@@ -48,7 +48,7 @@ export async function queryProject(): Promise<void> {
     MD.setValue('project', project);
 
     // 应用ID
-    const workId = MD.project[0].work_id;
+    const workId = MD.project[0].workId;
 
     /**
      * 获取应用信息
@@ -107,13 +107,13 @@ export async function queryProject(): Promise<void> {
         "namespace, " +
         "type, " +
         "description, " +
-        "help_url, " +
+        "help_url AS helpUrl, " +
         "component, " +
-        "group_name, " +
+        "group_name AS groupName, " +
         "module " +
         "FROM t_component_config " +
         "WHERE " +
-        "work_id = ?" +
+        "work_id = ? " +
         "AND project_id = ? " +
         "AND is_deleted = '0' " +
         "AND type = 'CONFIG'",

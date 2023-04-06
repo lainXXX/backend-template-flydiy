@@ -169,7 +169,6 @@ export async function preHandle(): Promise<void> {
 
     // 根据类名获取主键Key
     fs.addFn('getPrimaryKey', function (className) {
-        debugger
         for (const item of MD.tables) {
             if (item.table.className === className) {
                 for (const field of item.fields) {

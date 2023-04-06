@@ -29,7 +29,6 @@ export async function preHandle(): Promise<void> {
 
     const models: Model_7_0[] = MD.models;
     const modelColumns: ModelColumn_7_0[] = MD.modelColumns;
-    debugger
     const modelIndexs: ModelIndex_7_0[] = MD.modelIndexs ? MD.modelIndexs : [];
 
     const requiredRules: RequiredRule_7_0[] = MD.requiredRules;

@@ -10,7 +10,7 @@ export async function querySql(): Promise<void> {
     const projectId = MD.projectId;
 
     // 应用ID
-    const workId = MD.project[0].work_id;
+    const workId = MD.project[0].workId;
 
     /**
      * SQL组件信息
