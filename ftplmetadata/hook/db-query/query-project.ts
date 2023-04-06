@@ -1,6 +1,12 @@
-import {MD, dataSource} from '@flydiy/sandbox';
-import { Himalaya } from "../../utils";
-import {BasicConfig_7_0, Component_7_0, LowCodeConfig_7_0, Project_7_0} from "../entity/7.0/project-7.0";
+import {MD, dataSource, ejs} from '@flydiy/sandbox';
+import {Himalaya} from "../../utils";
+import {
+    BasicConfig_7_0,
+    Component_7_0,
+    Dependency_7_0, Exclusion, Exclusion_7_0,
+    LowCodeConfig_7_0,
+    Project_7_0
+} from "../entity/7.0/project-7.0";
 
 /**
  * 通过SQL语句获取项目相关信息
@@ -118,51 +124,62 @@ export async function queryProject(): Promise<void> {
     );
 
 
+    // 需要对组件信息特殊处理
+    const componentList: Array<Component_7_0> = new Array<Component_7_0>(components.length);
+    if (components != null && components.length > 0) {
+        // 校验component是否为null
+        components.forEach(component => {
+            const xmls = Himalaya.parse(component.component);
+            const dependency: Dependency_7_0 = new Dependency_7_0();
+            xmls.forEach(xml => {
+                if (xml.type === 'element') {
+                    if (xml.tagName === 'dependency') {
+                        const exclusionList: Array<Exclusion_7_0> = new Array();
+                        xml.children.forEach(child => {
+                            if (child.type === 'element') {
+                                if (child.tagName === 'groupId') {
+                                    dependency.groupId = child.children[0].content;
+                                } else if (child.tagName === 'artifactId') {
+                                    dependency.artifactId = child.children[0].content;
+                                } else if (child.tagName === 'exclusions') {
+                                    child.children.forEach(exclusion => {
+                                        let exclusionChildren: Array<any> = exclusion.children;
+                                        if (exclusionChildren != null && exclusionChildren != undefined && exclusionChildren.length > 0) {
+                                            const exclusion70: Exclusion_7_0 = new Exclusion_7_0();
+                                            const exclusion: Exclusion = new Exclusion();
+                                            exclusionChildren.forEach(exclusionChild => {
+                                                if (exclusionChild.type === 'element') {
+                                                    if (exclusionChild.tagName === 'groupId') {
+                                                        exclusion.groupId = exclusionChild.children[0].content;
+                                                    }
+                                                    if (exclusionChild.tagName === 'artifactId') {
+                                                        exclusion.artifactId = exclusionChild.children[0].content;
+                                                    }
+                                                }
+                                            })
+                                            if (exclusion != null) {
+                                                exclusion70.exclusion = exclusion;
+                                                exclusionList.push(exclusion70);
+                                            }
+                                        }
+                                    })
+                                }
+                            }
+                        })
+                        if (exclusionList.length > 0 && exclusionList != null) {
+                            dependency.exclusions = exclusionList;
+                        }
+                    }
+                }
+            });
+            component.dependency = dependency;
+            if (component != null) {
+                componentList.push(component);
+            }
+        })
+    }
 
-    // TODO 需要对组件信息特殊处理
-    // if (components != null && components.length > 0) {
-    //     debugger
-    //     components.forEach(component => {
-    //         // component.dependency = "@@@@@@@";
-    //         console.log(component)
-    //
-    //         console.log("################################################################")
-    //         console.log(component.component)
-    //         console.log("################################################################")
-    //         const xmls = Himalaya.parse(component.component);
-    //         xmls.forEach(xml => {
-    //             console.log("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
-    //             console.log(xml);
-    //             console.log("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!")
-    //             console.log("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
-    //             console.log(xml.children);
-    //             console.log("@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@@")
-    //             debugger
-    //
-    //
-    //
-    //         });
-    //
-    //     })
-    // }
-    // if(CollUtil.isNotEmpty(collect)){
-    //     for (JSONObject jsonObject : collect) {
-    //         String component = (String) jsonObject.get("component");
-    //         org.json.JSONObject json = XML.toJSONObject(component);
-    //         org.json.JSONObject dependency = json.getJSONObject("dependency");
-    //         if(dependency.has("exclusions")){
-    //             org.json.JSONObject exclusions = dependency.getJSONObject("exclusions");
-    //             String exclusionsStr = exclusions.toString();
-    //             if (!exclusionsStr.startsWith("[")){
-    //                 exclusionsStr = "["+exclusionsStr+"]";
-    //             }
-    //             JSONArray jsonArray = JSONUtil.parseArray(exclusionsStr);
-    //             dependency.put("exclusions",jsonArray);
-    //         }
-    //         jsonObject.putAll(json.toMap());
-    //     }
-    // }
-    MD.setValue('components', components);
+    MD.setValue('components', componentList);
 
     /**
      * 获取低代码相关配置

@@ -46,6 +46,11 @@ export class Dependency_7_0 {
 }
 
 export class Exclusion_7_0 {
-    exclusion: { groupId: string, artifactId: string };
+    exclusion: Exclusion;
+}
+
+export class Exclusion {
+    groupId: string;
+    artifactId: string;
 }
 

@@ -60,27 +60,29 @@ export async function preHandle(): Promise<void> {
     const components: { [key in ComponentType]?: Component_6_0[] } = {};
     const components60: Component_6_0[] = [];
     for (const component70 of component70s) {
-        const component60 = new Component_6_0();
-        if (!components[component70.module]) {
-            components[component70.module] = [];
-        }
-        component60.groupId = component70.dependency.groupId;
-        component60.artifactId = component70.dependency.artifactId;
-        component60.module = component70.module;
-        component60.version = component70.dependency.version;
-        const exclusion70s = component70.dependency.exclusions;
-        if (exclusion70s) {
-            const exclusions: ExclusionsDependencie_6_0[] = [];
-            for (const exclusion of exclusion70s) {
-                const exclusionsDependencie60 = new ExclusionsDependencie_6_0();
-                exclusionsDependencie60.artifactId = exclusion.exclusion.artifactId;
-                exclusionsDependencie60.groupId = exclusion.exclusion.groupId;
-                exclusions.push(exclusionsDependencie60);
+        if (component70 != undefined && component70 != null) {
+            const component60 = new Component_6_0();
+            if (!components[component70.module]) {
+                components[component70.module] = [];
             }
-            component60.exclusions = exclusions;
+            component60.groupId = component70.dependency.groupId;
+            component60.artifactId = component70.dependency.artifactId;
+            component60.module = component70.module;
+            component60.version = component70.dependency.version;
+            const exclusion70s = component70.dependency.exclusions;
+            if (exclusion70s) {
+                const exclusions: ExclusionsDependencie_6_0[] = [];
+                for (const exclusion of exclusion70s) {
+                    const exclusionsDependencie60 = new ExclusionsDependencie_6_0();
+                    exclusionsDependencie60.artifactId = exclusion.exclusion.artifactId;
+                    exclusionsDependencie60.groupId = exclusion.exclusion.groupId;
+                    exclusions.push(exclusionsDependencie60);
+                }
+                component60.exclusions = exclusions;
+            }
+            components[component70.module].push(component60);
+            components60.push(component60);
         }
-        components[component70.module].push(component60);
-        components60.push(component60);
     }
     console.info(components);
     projectInfo.components = components;
