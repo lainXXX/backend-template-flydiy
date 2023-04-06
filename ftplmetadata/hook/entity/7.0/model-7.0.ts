@@ -13,7 +13,7 @@ export class Model_7_0 {
     tenantColumn: string;//租户字段
     enableLogicDelete: string;//开启逻辑删除
     logicDeleteColumn: string;//逻辑删除字段
-    extendJson: string; // 拓展注解对象
+    extendJson: ExtendJson_7_0; // 拓展注解对象
 }
 
 export class ModelColumn_7_0 {
@@ -38,11 +38,21 @@ export class ModelColumn_7_0 {
     sort: number;//排序值
     sequenceRule: string;//序列号规则
     sequenceRuleStatus: string;//序列号规则状态
-    extendJson: string; // 拓展注解对象
+    extendJson: ExtendJson_7_0; // 拓展注解对象
     searchType: string; // 查询规则
     orderType: string; // 排序规则
     enableTreeList: string; // 是否树形查询接口
     bizType: string; // 业务类型
+}
+
+export class ExtendJson_7_0 {
+    fill: string; //自动填充注解
+    annotation: ExtendJsonAnnotation_7_0; // 自定义注解
+}
+
+export class ExtendJsonAnnotation_7_0 {
+    type: string; // 方式 cover覆盖 append追加
+    name: String; // 注解名称，多个逗号分隔
 }
 
 export class ModelIndex_7_0 {
