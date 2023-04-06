@@ -18,13 +18,13 @@ export async function querySql(): Promise<void> {
     const sqlInfos: Array<SqlInfo_7_0> = await dataSource.query(
         "SELECT " +
         "lsql.id, " +
-        "lsql.logic_id, " +
+        "lsql.logic_id AS logicId, " +
         "lsql.name, " +
-        "lsql.api_type, " +
-        "lsql.sql_type, " +
-        "lsql.sql_statement, " +
-        "lsql.sql_parse_statement, " +
-        "logic.class_name " +
+        "lsql.api_type AS apiType, " +
+        "lsql.sql_type AS sqlType, " +
+        "lsql.sql_statement AS sqlStatement, " +
+        "lsql.sql_parse_statement AS sqlParseStatement, " +
+        "logic.class_name AS className " +
         "FROM t_logic_graphic_sql lsql " +
         "JOIN t_logic logic ON lsql.logic_id = logic.id " +
         "WHERE " +
@@ -47,15 +47,16 @@ export async function querySql(): Promise<void> {
     const sqlParams: Array<SqlParam_7_0> = await dataSource.query(
         "SELECT " +
         "t0.id, " +
-        "t0.parent_id, " +
-        "t0.sql_id,type, " +
+        "t0.parent_id AS parentId, " +
+        "t0.sql_id AS sqlId, " +
+        "t0.type, " +
         "t0.name, " +
-        "t0.display_name, " +
-        "t0.is_array, " +
-        "t0.data_domain_id, " +
+        "t0.display_name AS displayName, " +
+        "t0.is_array AS isArray, " +
+        "t0.data_domain_id AS dataDomainId, " +
         "t0.is_deleted, " +
         "tmp.db_datatype, " +
-        "tmp.code_field_type " +
+        "tmp.code_field_type AS codeFieldType " +
         "FROM t_logic_graphic_sql_param t0 " +
         "LEFT JOIN (" +
         "   SELECT " +
