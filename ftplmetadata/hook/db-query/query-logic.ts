@@ -1,5 +1,12 @@
 import {MD, dataSource} from "@flydiy/sandbox";
-
+import {
+    LogicInfo_7_0,
+    LogicInputParam_7_0,
+    LogicOutputParam_7_0,
+    LogicVariable_7_0,
+    LogicSystem_7_0,
+    LogicSystemParam_7_0
+} from "../entity/7.0/logic-7.0"
 /**
  * 通过SQL语句获取逻辑相关信息
  */
@@ -14,26 +21,26 @@ export async function queryLogic(): Promise<void> {
     /**
      * 获取逻辑信息
      */
-    const logicInfos = await dataSource.query(
+    const logicInfos: Array<LogicInfo_7_0> = await dataSource.query(
         "SELECT " +
         "t0.id, " +
         "t0.type, " +
-        "t0.main_type, " +
-        "t0.sub_type, " +
-        "t0.api_type, " +
+        "t0.main_type AS mainType, " +
+        "t0.sub_type AS subType, " +
+        "t0.api_type AS apiType, " +
         "t0.name, " +
         "t0.code, " +
-        "t0.class_name, " +
+        "t0.class_name AS className, " +
         "t0.status, " +
-        "t0.is_public, " +
-        "t0.is_wrapper, " +
-        "t0.method_type, " +
+        "t0.is_public AS isPublic, " +
+        "t0.is_wrapper AS isWrapper, " +
+        "t0.method_type AS methodType, " +
         "t0.url, " +
-        "t0.reference_id, " +
-        "t0.module_type, " +
+        "t0.reference_id AS referenceId, " +
+        "t0.module_type AS moduleType, " +
         "t0.parent_id, " +
         "t1.metadata, " +
-        "t1.source_code " +
+        "t1.source_code AS sourceCode " +
         "FROM t_logic t0 " +
         "LEFT JOIN t_logic_graphic t1 ON t0.id=t1.logic_id " +
         "WHERE " +
@@ -53,26 +60,26 @@ export async function queryLogic(): Promise<void> {
     /**
      * 获取逻辑入参信息
      */
-    const logicInputParams = dataSource.query(
+    const logicInputParams: Array<LogicInputParam_7_0> = await dataSource.query(
         "SELECT " +
         "t0.id, " +
-        "t0.logic_id, " +
-        "t0.parent_id, " +
+        "t0.logic_id AS logicId, " +
+        "t0.parent_id AS parentId, " +
         "t0.name, " +
-        "t0.display_name, " +
-        "t0.is_array, " +
-        "t0.request_type, " +
-        "t0.request_subtype, " +
-        "t0.validate_rule, " +
-        "t0.is_not_null, " +
-        "t0.entity_attr_id, " +
-        "t0.is_build_in, " +
-        "t0.default_value, " +
-        "t0.search_rule, " +
-        "t0.update_rule, " +
-        "t0.data_domain_id, " +
+        "t0.display_name AS displayName, " +
+        "t0.is_array AS isArray, " +
+        "t0.request_type AS requestType, " +
+        "t0.request_subtype AS requestSubType, " +
+        "t0.validate_rule AS validateRule, " +
+        "t0.is_not_null AS isNotNull, " +
+        "t0.entity_attr_id AS entityAttrId, " +
+        "t0.is_build_in AS isBuildIn, " +
+        "t0.default_value AS defaultValue, " +
+        "t0.search_rule AS searchRule, " +
+        "t0.update_rule AS updateRule, " +
+        "t0.data_domain_id AS dataDomainId, " +
         "tmp.db_datatype, " +
-        "tmp.code_field_type " +
+        "tmp.code_field_type AS codeFieldType " +
         "FROM t_logic_input_param t0 " +
         "LEFT JOIN (" +
         "   SELECT " +
@@ -99,19 +106,19 @@ export async function queryLogic(): Promise<void> {
     /**
      * 逻辑出参信息
      */
-    const logicOutputParams = dataSource.query(
+    const logicOutputParams: Array<LogicOutputParam_7_0> = await dataSource.query(
         "SELECT " +
         "t0.id, " +
-        "t0.logic_id, " +
-        "t0.parent_id, " +
+        "t0.logic_id AS logicId, " +
+        "t0.parent_id AS parentId, " +
         "t0.name, " +
-        "t0.display_name, " +
-        "t0.is_array, " +
-        "t0.return_rule, " +
-        "t0.entity_attr_id, " +
-        "t0.data_domain_id, " +
+        "t0.display_name AS displayName, " +
+        "t0.is_array AS isArray, " +
+        "t0.return_rule AS returnRule, " +
+        "t0.entity_attr_id AS entityAttrId, " +
+        "t0.data_domain_id AS dataDomainId, " +
         "tmp.db_datatype, " +
-        "tmp.code_field_type " +
+        "tmp.code_field_type AS codeFieldType " +
         "FROM t_logic_output_param t0 " +
         "LEFT JOIN (" +
         "   SELECT " +
@@ -138,21 +145,21 @@ export async function queryLogic(): Promise<void> {
     /**
      * 逻辑变量信息
      */
-    const logicVariables = dataSource.query(
+    const logicVariables: Array<LogicVariable_7_0> = await dataSource.query(
         "SELECT " +
         "t0.id, " +
-        "t0.logic_id, " +
-        "t0.parent_id, " +
+        "t0.logic_id AS logicId, " +
+        "t0.parent_id AS parentId, " +
         "t0.name, " +
-        "t0.display_name, " +
-        "t0.is_array, " +
+        "t0.display_name AS displayName, " +
+        "t0.is_array AS isArray, " +
         "t0.description, " +
         "t0.sort, " +
-        "t0.ref_param_type, " +
-        "t0.ref_object_type, " +
-        "t0.ref_object_id, " +
-        "t0.node_id, " +
-        "t0.data_domain_id, " +
+        "t0.ref_param_type AS refParamType, " +
+        "t0.ref_object_type AS refObjectType, " +
+        "t0.ref_object_id AS refObjectId, " +
+        "t0.node_id AS nodeId, " +
+        "t0.data_domain_id AS dataDomainId, " +
         "tmp.db_datatype, " +
         "tmp.code_field_type " +
         "FROM t_logic_variable t0 " +
@@ -181,14 +188,14 @@ export async function queryLogic(): Promise<void> {
     /**
      * 系统逻辑信息
      */
-    const sysFunctions = dataSource.query(
+    const sysFunctions: Array<LogicSystem_7_0> = await dataSource.query(
         "SELECT " +
         "id, " +
-        "logic_type, " +
+        "logic_type AS logicType, " +
         "type, " +
-        "sub_type, " +
+        "sub_type AS subType, " +
         "name, " +
-        "display_name, " +
+        "display_name AS displayName, " +
         "path, " +
         "description " +
         "FROM t_logic_system " +
@@ -201,17 +208,17 @@ export async function queryLogic(): Promise<void> {
     /**
      * 系统逻辑出入参信息
      */
-    const sysFunctionParams = dataSource.query(
+    const sysFunctionParams: Array<LogicSystemParam_7_0> = await dataSource.query(
         "SELECT " +
         "t0.id, " +
-        "t0.system_id, " +
-        "t0.parent_id, " +
+        "t0.system_id AS systemId, " +
+        "t0.parent_id AS parentId, " +
         "t0.name, " +
-        "t0.display_name, " +
-        "t0.is_array, " +
+        "t0.display_name AS displayName, " +
+        "t0.is_array AS isArray, " +
         "t0.description, " +
         "t0.sort, " +
-        "t0.data_domain_id, " +
+        "t0.data_domain_id AS dataDomainId, " +
         "tmp.db_datatype, " +
         "tmp.code_field_type " +
         "FROM t_logic_system_param t0 " +
