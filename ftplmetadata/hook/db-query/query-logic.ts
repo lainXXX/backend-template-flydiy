@@ -1,5 +1,12 @@
 import {MD, dataSource} from "@flydiy/sandbox";
-
+import {
+    LogicInfo_7_0,
+    LogicInputParam_7_0,
+    LogicOutputParam_7_0,
+    LogicVariable_7_0,
+    LogicSystem_7_0,
+    LogicSystemParam_7_0
+} from "../entity/7.0/logic-7.0"
 /**
  * 通过SQL语句获取逻辑相关信息
  */
