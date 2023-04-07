@@ -1,8 +1,4 @@
 import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
-import {queryProject} from "./db-query/query-project";
-import {queryModel} from "./db-query/query-model";
-import {queryLogic} from "./db-query/query-logic";
-import {querySql} from "./db-query/query-sql";
 
 import {
     TableInfo_6_0,
@@ -21,11 +17,6 @@ import {
 import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0, RequiredRule_7_0} from "./entity/7.0/model-7.0";
 
 export async function preHandle(): Promise<void> {
-
-    await queryProject();
-    await queryModel();
-    await queryLogic();
-    await querySql();
 
     const models: Model_7_0[] = MD.models;
     const modelColumns: ModelColumn_7_0[] = MD.modelColumns;

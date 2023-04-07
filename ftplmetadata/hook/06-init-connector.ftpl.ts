@@ -6,17 +6,8 @@ import {
     LogicGraphicNodeData,
     LogicNodeData, SqlNodeData
 } from "./logic/logic-graphic";
-import {queryProject} from "./db-query/query-project";
-import {queryModel} from "./db-query/query-model";
-import {queryLogic} from "./db-query/query-logic";
-import {querySql} from "./db-query/query-sql";
 
 export async function preHandle(): Promise<void> {
-
-    await queryProject();
-    await queryModel();
-    await queryLogic();
-    await querySql();
 
     const logicInfos: LogicInfo_7_0[] = MD.logicInfos;
     const logicVariables: LogicVariable_7_0[] = MD.logicVariables;
