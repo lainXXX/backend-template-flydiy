@@ -75,7 +75,12 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
         IPage<<%= classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(ruleQueryList);
 
-        IPage<<%= classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+        <%_ if (table.table.logicEnable) { -%>
+            IPage<<%= classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+        <%_ } else { -%>
+            IPage<<%= classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+        <%_ } -%>
+
         List<<%= classPOName %>> records = pageResult.getRecords();
 
         if (records == null || records.isEmpty()) {
