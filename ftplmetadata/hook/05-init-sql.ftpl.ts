@@ -1,19 +1,10 @@
 import {MD, util} from '@flydiy/sandbox';
-import {queryProject} from "./db-query/query-project";
-import {queryModel} from "./db-query/query-model";
-import {queryLogic} from "./db-query/query-logic";
-import {querySql} from "./db-query/query-sql";
 import {
     SqlInfo_7_0,
     SqlDTO_7_0,
     SqlParam_7_0
 }from "./entity/7.0/sql-7.0"
 export async function preHandle(): Promise<void> {
-
-    await queryProject();
-    await queryModel();
-    await queryLogic();
-    await querySql();
 
     const sqlInfos = MD.sqlInfos;
     const sqlParams = MD.sqlParams;

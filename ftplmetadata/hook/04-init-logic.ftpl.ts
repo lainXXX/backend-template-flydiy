@@ -52,18 +52,9 @@ import {
 } from "./entity/7.0/logic-7.0"
 import {LogicEdge, LogicNode} from "./logic-generator/logic-node";
 import {LogicManagerUtil} from "./logic-generator";
-import {queryProject} from "./db-query/query-project";
-import {queryModel} from "./db-query/query-model";
-import {queryLogic} from "./db-query/query-logic";
-import {querySql} from "./db-query/query-sql";
 import {Model_7_0, ModelColumn_7_0} from "./entity/7.0/model-7.0";
 
 export async function preHandle(): Promise<void> {
-
-    await queryProject();
-    await queryModel();
-    await queryLogic();
-    await querySql();
 
     const logicInfos: LogicInfo_7_0[] = MD.logicInfos;
     const logicInputParams: LogicInputParam_7_0[] = MD.logicInputParams;
