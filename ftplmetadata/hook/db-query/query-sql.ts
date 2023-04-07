@@ -31,7 +31,7 @@ export async function querySql(): Promise<void> {
         "lsql.work_id = ? " +
         "AND lsql.project_id = ? " +
         "AND lsql.is_deleted = '0' " +
-        "AND lsql.is_use='1' " +
+        "AND lsql.is_use = '1' " +
         "AND logic.is_deleted = '0'",
         [
             workId,

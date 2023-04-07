@@ -199,5 +199,7 @@ export async function queryModel(): Promise<void> {
         ]
     );
 
+    // TODO 需要对模型必填规则做特殊处理
+
     MD.setValue("requiredRules", requiredRules);
 }

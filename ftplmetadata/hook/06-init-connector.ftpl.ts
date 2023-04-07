@@ -21,8 +21,6 @@ export async function preHandle(): Promise<void> {
     const logicInfos: LogicInfo_7_0[] = MD.logicInfos;
     const logicVariables: LogicVariable_7_0[] = MD.logicVariables;
 
-
-    // console.log(`---逻辑入参个数：${logicInputParams?.length}；逻辑出参个数：${logicOutputParams?.length}；变量个数：${logicVariables?.length}；系统方法个数: ${sysFunctions?.length}`);
     let connectorAINodesAll: ConnectorAINode_7_0[] = [];
 
     //根据类名分类
@@ -60,7 +58,7 @@ export async function preHandle(): Promise<void> {
 
             // 逻辑图形化中的节点数据：actionNodes、sqlNodes
             if (logic.metadata) {
-                const metadata = JSON.parse(logic.metadata) as LogicGraphicMetadata;
+                const metadata = logic.metadata;
 
                 // 获取逻辑中的所有连接器节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
                 const connectorAINodes: ConnectorAINode_7_0[] = [];
