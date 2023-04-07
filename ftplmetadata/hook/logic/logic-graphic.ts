@@ -1,7 +1,7 @@
 /**
  * 画布数据-元数据
  */
-import {LogicParamBase} from "../04-init-logic.ftpl";
+import {LogicParamBase} from "../logic-generator/logic-vo";
 
 export interface LogicGraphicMetadata {
     id: string;
@@ -284,7 +284,6 @@ export interface AssignRow {
     children: AssignRow[];
     parentAssignName?: string;
 }
-
 
 
 /**
