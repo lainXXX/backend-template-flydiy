@@ -22,71 +22,133 @@ export async function main() {
     }
 
     const hasSqlModels = sqlInfos.length > 0;
-    let hasVo: boolean = false;
-    let hasForm: boolean = false;
-    let hasQuery: boolean = false;
-    let hasAdvanceQuery: boolean = false;
     for (const api of apis) {
         // 获取主键类型
         idType = '';
         className = api.className;
         const logicServiceType = api.className + 'LogicService';
         const hasTableRelation: boolean = tableRelations != null && tableRelations.length > 0;
-        const apiHasVo = api.apiDefinitions.some(m => m.outParams);
+        const apiHasVo = api.apiDefinitions.some(m => m.outParams.some(item => item.propertyType == "Object"));
+        const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW' );
+
+
+        let logicServiceImports: string[] = [];
+        let logicServiceImplImports: string[] = [];
+
+        logicServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.*;`);
+        logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.*;`);
+
+        logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.dao.*;`);
+        logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.*;`);
+        logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.convert.basics.*;`);
+        logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.basics.*;`);
+        logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.logic.*;`);
+        logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.connector.ConnectorService;`);
+
         if (apiHasVo) {
-            hasVo = true;
+            logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
+
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`);
         }
         const apiHasForm = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams);
         if (apiHasForm) {
-            hasForm = true;
+            logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
+
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.*;`);
         }
         const apiHasQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams);
         if (apiHasQuery) {
-            hasQuery = true;
+            logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
+
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
         }
         const apiHasAdvanceQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams);
         if (apiHasAdvanceQuery) {
-            hasAdvanceQuery = true;
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.*;`);
+        }
+
+        if (hasSqlModels) {
+            logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);
+
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);
+        }
+
+        if (hasWorkflow) {
+            logicServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;');
+            logicServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.feign.WorkflowFeignClient;');
+            logicServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;');
+            logicServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;');
+
+            logicServiceImplImports.push('import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;');
+            logicServiceImplImports.push('import cn.flydiy.cloud.plugin.flowcenter.feign.WorkflowFeignClient;');
+            logicServiceImplImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;');
+            logicServiceImplImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;');
+        }
+
+        if (hasTableRelation) {
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.*;`);
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`)
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.master.*;`)
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.*;`)
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.*;`)
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.*;`)
         }
 
         // service
-        await fs.writeFile(`${autoSourceBasePath}/service/logic/${logicServiceType}.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/Logic_EntityService.ftpl.ejs`),
-            {
-                api: api,
-                tableRelations: tableRelations,
-                projectInfo: projectInfo,
-                apiClassName: className,
-                idType: idType,
-                baseDependence: baseDependence,
-                hasSqlModel: hasSqlModels,
-                util: util,
-                fn: _fn,
-                hasForm: hasForm,
-                hasQuery: hasQuery,
-                hasAdvanceQuery: hasAdvanceQuery,
-                hasVo: hasVo
-            }));
+        let basePackage = projectInfo.basePackage + ".auto.service.logic";
+        let isSwagger = false;
+        api.apiDefinitions.forEach(apiDefinition=>{
+            if (apiDefinition.base.subType == "SWAGGER"){
+                isSwagger = true;
+            }
+        })
+        if (!isSwagger){
+            await fs.writeFile(`${autoSourceBasePath}/service/logic/${logicServiceType}.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/Logic_EntityService.ftpl.ejs`),
+                {
+                    api: api,
+                    tableRelations: tableRelations,
+                    projectInfo: projectInfo,
+                    apiClassName: className,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    util: util,
+                    fn: _fn,
+                    basePackage: basePackage,
+                    logicServiceImports: logicServiceImports
+                }));
+        }
+
 
         // serviceImpl
-        await fs.writeFile(`${autoSourceBasePath}/service/logic/impl/${logicServiceType}Impl.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/impl/Logic_EntityServiceImpl.ftpl.ejs`),
-            {
-                api: api,
-                tableRelations: tableRelations,
-                projectInfo: projectInfo,
-                apiClassName: className,
-                idType: idType,
-                baseDependence: baseDependence,
-                hasSqlModel: hasSqlModels,
-                util: util,
-                fn: _fn,
-                hasForm: hasForm,
-                hasQuery: hasQuery,
-                hasAdvanceQuery: hasAdvanceQuery,
-                hasVo: hasVo,
-                hasTableRelation: hasTableRelation
-            }));
+        basePackage = projectInfo.basePackage + ".auto.service.logic.impl";
+
+        if (!isSwagger){
+            await fs.writeFile(`${autoSourceBasePath}/service/logic/impl/${logicServiceType}Impl.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/impl/Logic_EntityServiceImpl.ftpl.ejs`),
+                {
+                    api: api,
+                    tableRelations: tableRelations,
+                    projectInfo: projectInfo,
+                    apiClassName: className,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    logicServiceImplImports: logicServiceImplImports,
+                    util: util,
+                    fn: _fn
+                }));
+        }
 
     }
+    let basePackage = projectInfo.basePackage + ".auto.service.logic.impl";
+
+    await fs.writeFile(`${autoSourceBasePath}/service/logic/impl/package-info.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/impl/package-info.ftpl.ejs`),
+        {
+            basePackage: basePackage
+        }));
 }

@@ -1,27 +1,19 @@
 <%_
-const basePackage = projectInfo.basePackage;
 const masterClassName = tableRelation.base.masterClassName;
 const masterTableInfo = fn.getTable(masterClassName);
 const children = tableRelation.children;
 -%>
-package <%- basePackage %>.auto.util;
+package <%- basePackage %>;
 
 import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.ObjectUtil;
-import <%- basePackage %>.auto.enums.SearchType;
-import <%- basePackage %>.auto.pojo.query.master.<%- util.capFirst(masterClassName) + 'MasterRuleQuery' %>;
-import <%- basePackage %>.auto.pojo.query.master.<%- className + 'Query' %>;
-import <%- basePackage %>.auto.pojo.po.<%- util.capFirst(masterClassName) %>PO;
-import <%- basePackage %>.auto.pojo.query.basics.<%- util.capFirst(masterClassName) + 'RuleQuery' %>;
-<%_ if (children != null && children.length > 0) { -%>
-    <%_ children.forEach(child => { -%>
-import <%- basePackage %>.auto.pojo.po.<%- util.capFirst(child.slaveClassName) %>PO;
-import <%- basePackage %>.auto.pojo.query.basics.<%- util.capFirst(child.slaveClassName) + 'RuleQuery' %>;
-import <%- basePackage %>.auto.pojo.query.master.<%- className + 'Query.' + util.capFirst(className) + util.capFirst(child.slaveClassName) + 'Query' %>;
-    <%_ }) -%>
-<%_ } -%>
+<%_ if (tableRelationUtilImports != null && tableRelationUtilImports.length > 0) { -%>
+    <%_ tableRelationUtilImports.forEach(tableRelationUtilImport => { -%>
+<%- tableRelationUtilImport %>
+    <%_}) -%>
+<%_} -%>
 
 import java.util.ArrayList;
 import java.util.Arrays;
@@ -52,10 +44,10 @@ public class <%- util.capFirst(utilClassName) %> {
         <%_ let masterFields = masterTableInfo.fields -%>
         <%_ if (masterFields != null && masterFields.length > 0) { -%>
         <%_ for (const masterField of masterFields) { -%>
-            <%_ if (masterField.searchType == null || masterField.searchType == '' || masterField.searchType == undefined) {-%>
+            <%_ if (masterField.searchType == null || masterField.searchType == '' || masterField.searchType == undefined) { -%>
         lambdaWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>()), "<%- 't.' + masterField.columnName -%>", query.get<%- util.capFirst(masterField.propertyName) %>());
 
-                <%_ }else if (masterField.searchType == 'equals') { -%>
+                <%_} else if (masterField.searchType == 'equals') { -%>
         lambdaWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>()), "<%- 't.' + masterField.columnName -%>", query.get<%- util.capFirst(masterField.propertyName) %>());
 
                 <%_ } else if (masterField.searchType == 'notEquals') { -%>
@@ -127,6 +119,7 @@ public class <%- util.capFirst(utilClassName) %> {
 
             <%_ }) -%>
         <%_ } -%>
+        lambdaWrapper.distinct();
         return lambdaWrapper;
     }
 
@@ -454,9 +447,9 @@ public class <%- util.capFirst(utilClassName) %> {
                     break;
 
                 case IS_NULL_OR_EQ:
-                    if(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue() == null){
+                    if (<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue() == null) {
                         lambdaWrapper.isNull(slaveColumnName);
-                    }else{
+                    } else {
                         lambdaWrapper.eq(StrUtil.isNotBlank(<%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue()), slaveColumnName, <%- util.uncapFirst(child.slaveClassName) + 'RuleQuery' %>.getSearchValue())
                         .or()
                         .isNull(slaveColumnName);

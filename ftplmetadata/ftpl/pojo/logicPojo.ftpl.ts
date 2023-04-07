@@ -8,12 +8,8 @@ export async function main() {
     const baseDependence = MD.projectInfo.baseDependence;
     const DATA_DOMAIN_OBJECT = 'Object';
 
-    // Ejs模版文件基础路径
-    const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // Ejs模版文件基础路径api包
     const autoEjsApiBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
-    // 代码源文件的基础路径
-    const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
     // 代码源文件的基础路径api包
     const autoSourceApiBasePath = `${fs.getAlias("projectCode")}-auto-api/src/main/java/${fs.getAlias("basePackage")}/auto`;
 
@@ -37,6 +33,7 @@ export async function main() {
                     // 出参对象的命名
                     outParamType = _fn.getOutputObjectRealType(base.apiType, base.className, base.methodName);
 
+                    let basePackage = projectInfo.basePackage + ".auto.pojo.vo.logic";
                     // vo对象
                     await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/logic/${outParamType}.java`,
                         await ejs.render(
@@ -48,6 +45,7 @@ export async function main() {
                                 tables: tables,
                                 projectInfo: projectInfo,
                                 baseDependence: baseDependence,
+                                basePackage: basePackage,
                                 apiClassName: outParamType,
                                 util: util,
                                 fn: _fn
@@ -63,6 +61,9 @@ export async function main() {
 
                     // form对象
                     if (_fn.isInputObjectForm(base.apiType) === 'update') {
+
+                        let basePackage = projectInfo.basePackage + ".auto.pojo.form.logic";
+
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/logic/${inParamType}.java`,
                             await ejs.render(
                                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/logic/Logic_EntityForm.ftpl.ejs`),
@@ -73,11 +74,16 @@ export async function main() {
                                     moduleType: moduleType,
                                     tables: tables,
                                     baseDependence: baseDependence,
+                                    basePackage: basePackage,
                                     apiClassName: inParamType,
                                     util: util,
                                     fn: _fn
                                 }));
+
                     } else {
+
+                        let basePackage = projectInfo.basePackage + ".auto.pojo.query.logic";
+
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/logic/${inParamType}.java`,
                             await ejs.render(
                                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/logic/Logic_EntityQuery.ftpl.ejs`),
@@ -86,6 +92,7 @@ export async function main() {
                                     apiDefinition: apiDefinition,
                                     projectInfo: projectInfo,
                                     baseDependence: baseDependence,
+                                    basePackage: basePackage,
                                     apiClassName: inParamType,
                                     util: util,
                                     fn: _fn
@@ -96,5 +103,26 @@ export async function main() {
             }
         }
     }
-}
 
+    let basePackage = projectInfo.basePackage + ".auto.pojo.vo.logic";
+
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/logic/package-info.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/logic/package-info.ftpl.ejs`),
+            {basePackage: basePackage}));
+
+    basePackage = projectInfo.basePackage + ".auto.pojo.form.logic";
+
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/logic/package-info.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/logic/package-info.ftpl.ejs`),
+            {basePackage: basePackage}));
+
+    basePackage = projectInfo.basePackage + ".auto.pojo.query.logic";
+
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/query/package-info.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/logic/package-info.ftpl.ejs`),
+            {basePackage: basePackage}));
+
+}

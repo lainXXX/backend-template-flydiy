@@ -5,6 +5,8 @@ export async function main() {
     const tables = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
 
+    let basePackage = projectInfo.basePackage + ".auto.pojo.po";
+
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // Ejs模版文件基础路径api包
@@ -21,31 +23,10 @@ export async function main() {
             {
                 projectInfo: projectInfo,
                 baseDependence: baseDependence,
+                basePackage: basePackage,
                 util: util,
                 fn: _fn
             }));
-
-
-    await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/AppOperateLogPageListQuery.java`,
-        await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/AppOperateLogPageListQuery.ftpl.ejs`),
-            {
-                projectInfo: projectInfo,
-                tables: tables,
-                baseDependence: baseDependence,
-                util: util
-            }));
-
-    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/AppOperateLogPageListVO.java`,
-        await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/AppOperateLogPageListVO.ftpl.ejs`),
-            {
-                projectInfo: projectInfo,
-                tables: tables,
-                baseDependence: baseDependence,
-                util: util
-            }));
-
 
     // sequence rule
     await fs.writeFile(`${autoSourceBasePath}/pojo/po/AppSequenceInfoPO.java`,
@@ -54,9 +35,42 @@ export async function main() {
             {
                 projectInfo: projectInfo,
                 baseDependence: baseDependence,
+                basePackage: basePackage,
                 util: util,
                 fn: _fn
             }));
+
+    basePackage = projectInfo.basePackage + ".auto.pojo.vo.system";
+
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/AppOperateLogPageListVO.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/AppOperateLogPageListVO.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                tables: tables,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                util: util
+            }));
+
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/package-info.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/package-info.ftpl.ejs`),
+            {basePackage: basePackage}));
+
+    basePackage = projectInfo.basePackage + ".auto.pojo.query.system";
+
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/AppOperateLogPageListQuery.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/AppOperateLogPageListQuery.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                tables: tables,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                util: util
+            }));
+
 
     await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/AppSequenceInfoQuery.java`,
         await ejs.render(
@@ -64,9 +78,14 @@ export async function main() {
             {
                 projectInfo: projectInfo,
                 baseDependence: baseDependence,
+                basePackage: basePackage,
                 util: util,
                 fn: _fn
             }));
 
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/package-info.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/package-info.ftpl.ejs`),
+            {basePackage: basePackage}));
 }
 

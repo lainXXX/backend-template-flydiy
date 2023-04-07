@@ -1,12 +1,12 @@
 <%# 定义页面模版变量 -%>
 <%_
-const basePackage = projectInfo.basePackage
 const classNameLower = util.uncapFirst(className)
 const masterClassName = tableRelation.base.masterClassName
 const masterTableInfo = fn.getTable(masterClassName)
 const masterClassPOName = masterClassName + 'PO';
+const childrens = tableRelation.children;
 -%>
-package <%= basePackage %>.auto.service.master.impl;
+package <%= basePackage %>;
 
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -29,60 +29,14 @@ import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
 import cn.flydiy.cloud.base.exception.plugin.ValidatorException;
 import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
 import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
-import <%= basePackage %>.auto.util.DataCheckUtil;
-import <%= basePackage %>.auto.util.DataCheckUtil.Pair;
-import <%= basePackage %>.auto.util.<%= className %>SearchUtil;
-<%_ if (workFlow) { -%>
-import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;
-import cn.flydiy.cloud.plugin.flowcenter.feign.FlowCenterFeignClient;
-import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
-import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
-import <%= basePackage %>.auto.pojo.form.master.<%= className %>StartMasterFlowForm;
-<%_ } -%>
-import <%= basePackage %>.auto.util.MasterRefUtil;
-import <%= basePackage %>.auto.service.master.<%- util.capFirst(className) %>Service;
-import <%= basePackage %>.auto.plugin.master.*;
-import <%= basePackage %>.auto.convert.master.*;
-import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveForm;
-import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateForm;
-import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveBatchForm;
-import <%= basePackage %>.auto.pojo.form.master.<%= className %>UpdateBatchForm;
-import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveOrUpdateForm;
-import <%= basePackage %>.auto.pojo.form.master.<%= className %>SaveOrUpdateForm.SlaveDeleteIds;
-import <%= basePackage %>.auto.pojo.query.master.<%= className %>DeleteByParamQuery;
-import <%= basePackage %>.auto.pojo.query.master.<%= className %>PageListQuery;
-import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListOneQuery;
-import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListQuery;
-import <%= basePackage %>.auto.pojo.query.master.<%= className %>ListCountQuery;
-import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvancePageListCriteria;
-import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListCriteria;
-import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListOneCriteria;
-import <%= basePackage %>.auto.pojo.criteria.<%= className %>AdvanceListCountCriteria;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>FindByIdsVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>FindByIdVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>ListOneVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>PageListVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvancePageListVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceListVO;
-import <%= basePackage %>.auto.pojo.vo.master.<%= className %>AdvanceListOneVO;
-import <%= basePackage %>.auto.dao.<%= className %>Mapper;
-import <%= basePackage %>.auto.pojo.po.<%= masterClassPOName %>;
-<%_
-let importName = null;
-let childrens = tableRelation.children;
-childrens.forEach(children => {
-    if (importName === children.slaveClassName) {
-        return true;
-    } -%>
-import <%= basePackage %>.auto.dao.<%= util.capFirst(children.slaveClassName) -%>Mapper;
-import <%= basePackage %>.auto.pojo.po.<%= util.capFirst(children.slaveClassName) -%>PO;
-<%_ importName = children.slaveClassName
-}); -%>
 import org.apache.commons.collections4.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-
+<%_ if (tableRelationServiceImports != null && tableRelationServiceImports.length > 0) { -%>
+    <%_ tableRelationServiceImports.forEach(tableRelationServiceImport => { -%>
+<%- tableRelationServiceImport %>
+    <%_}) -%>
+<%_} -%>
 
 import java.util.*;
 import java.util.stream.Collectors;
@@ -1424,7 +1378,7 @@ if (table.table.indexJson) { -%>
                             }
                             pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
                         });  -%>
-                        DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>>Mapper, <%= table.table.logicEnable -%>, DataCheckUtil.of(<%=pairStr %>));
+                    DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%= table.table.logicEnable -%>, DataCheckUtil.of(<%=pairStr %>));
                     <%_ }) -%>
                     <%_ }  -%>
                     <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(slaveForm);
@@ -1480,7 +1434,7 @@ if (table.table.indexJson) { -%>
                 }
                 pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
             });  -%>
-                    DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>>Mapper, <%= table.table.logicEnable -%>, DataCheckUtil.of(<%=pairStr %>));
+                DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%= table.table.logicEnable -%>, DataCheckUtil.of(<%=pairStr %>));
         <%_ });
     }  -%>
                     <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(slaveForm);

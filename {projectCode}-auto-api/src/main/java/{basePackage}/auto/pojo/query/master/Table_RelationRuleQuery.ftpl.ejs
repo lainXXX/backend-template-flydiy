@@ -1,16 +1,14 @@
 <%_
-const basePackage = projectInfo.basePackage;
 const masterClassName = tableRelation.base.masterClassName;
 const children = tableRelation.children;
 -%>
-package <%- basePackage %>.auto.pojo.query.master;
+package <%- basePackage %>;
 
-import <%- basePackage %>.auto.pojo.query.basics.<%- util.capFirst(masterClassName) + 'RuleQuery' %>;
-<%_ if (children != null && children.length > 0) { -%>
-    <%_ children.forEach(child => { -%>
-import <%- basePackage %>.auto.pojo.query.basics.<%- util.capFirst(child.slaveClassName) + 'RuleQuery' %>;
-    <%_ }) -%>
-<%_ } -%>
+<%_ if (ruleQueryImports != null && ruleQueryImports.length > 0) { -%>
+    <%_ ruleQueryImports.forEach(ruleQueryImport => { -%>
+<%- ruleQueryImport %>
+    <%_}) -%>
+<%_} -%>
 
 import java.io.Serializable;
 import java.util.List;
@@ -36,11 +34,12 @@ import java.util.List;
 
     <%_ if (children != null && children.length > 0) { -%>
         <%_ fn.distinctVO(children).forEach(child => { -%>
+            <%_ if (child.isSelfRef === 0) { -%>
     /**
      * <%- util.capFirst(child.slaveClassName) + 'RuleQuery' %>
      */
     private List<<%- util.capFirst(child.slaveClassName) + 'RuleQuery' %>> <%- util.uncapFirst(child.slaveClassName) + 'RuleQueryList' %>;
-    
+            <%_ } -%>
         <%_ }) -%>
     <%_ } -%>
     public List<<%- util.capFirst(masterClassName) + 'RuleQuery' %>> <%- 'get' + util.capFirst(masterClassName) + 'RuleQueryList' %>() {
@@ -53,6 +52,7 @@ import java.util.List;
 
     <%_ if (children != null && children.length > 0) { -%>
         <%_ fn.distinctVO(children).forEach(child => { -%>
+            <%_ if (child.isSelfRef === 0) { -%>
     public List<<%- util.capFirst(child.slaveClassName) + 'RuleQuery' %>> <%- 'get' + util.capFirst(child.slaveClassName) + 'RuleQueryList' %>() {
         return <%- util.uncapFirst(child.slaveClassName) + 'RuleQueryList' %>;
     }
@@ -60,7 +60,7 @@ import java.util.List;
     public void <%- 'set' + util.capFirst(child.slaveClassName) + 'RuleQueryList' %>(List<<%- util.capFirst(child.slaveClassName) + 'RuleQuery' %>> <%- util.uncapFirst(child.slaveClassName) + 'RuleQueryList' %>) {
         this.<%- util.uncapFirst(child.slaveClassName) + 'RuleQueryList' %> = <%- util.uncapFirst(child.slaveClassName) + 'RuleQueryList' %>;
     }
-
+            <%_ } -%>
         <%_ }) -%>
     <%_ } -%>
- }
+}

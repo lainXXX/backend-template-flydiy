@@ -5,20 +5,19 @@ export async function main() {
     const tables = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
 
+    let basePackage = projectInfo.basePackage + ".auto.pojo.po";
+
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
-    // Ejs模版文件基础路径api包
-    const autoEjsApiBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
     const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
-    // 代码源文件的基础路径api包
-    const autoSourceApiBasePath = `${fs.getAlias("projectCode")}-auto-api/src/main/java/${fs.getAlias("basePackage")}/auto`;
 
     for (let entityMetadata of tables) {
         let className = entityMetadata.table.className;
         // 获取主键类型
         let field = _fn.getPrimaryKey(className);
         let idType = field.propertyType;
+
         // po
         await fs.writeFile(`${autoSourceBasePath}/pojo/po/${className}PO.java`,
             await ejs.render(
@@ -27,6 +26,7 @@ export async function main() {
                     entityMetadata: entityMetadata,
                     projectInfo: projectInfo,
                     baseDependence: baseDependence,
+                    basePackage: basePackage,
                     className: className,
                     idType: idType,
                     util: util,
@@ -35,5 +35,16 @@ export async function main() {
 
     }
 
-}
+    await fs.writeFile(`${autoSourceBasePath}/pojo/po/package-info.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/package-info.ftpl.ejs`),
+            {basePackage: basePackage}));
 
+    basePackage = projectInfo.basePackage + ".auto.pojo";
+
+    await fs.writeFile(`${autoSourceBasePath}/pojo/package-info.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/package-info.ftpl.ejs`),
+            {basePackage: basePackage}));
+
+}

@@ -1,6 +1,5 @@
 <%_
 // 定义页面模版全局变量
-const basePackage = projectInfo.basePackage;
 const className = apiClassName;
 const classNameLower = util.uncapFirst(className)
 const logicControllerType = className + 'LogicController';
@@ -11,36 +10,19 @@ const DATA_DOMAIN_OBJECT = 'Object';
 const BREAK_LINE = '\r\n';
 const PARAM_INPUT_PREFIX = 'in';
 const PARAM_LIST_SUFFIX = 'es';
-const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW' );
-const hasSqlModels = hasSqlModel;
 -%>
-package <%= basePackage %>.auto.service.logic;
+package <%= basePackage %>;
 
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.CrudService;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
+<%_ if (logicServiceImports != null && logicServiceImports.length > 0) { -%>
+    <%_ logicServiceImports.forEach(logicServiceImport => { -%>
+<%- logicServiceImport %>
+    <%_}) -%>
+<%_ } -%>
 
-<%_ if (hasForm) { -%>
-import <%= basePackage %>.auto.pojo.form.logic.*;
-<%_ } -%>
-<%_ if (hasQuery) { -%>
-import <%= basePackage %>.auto.pojo.query.logic.*;
-<%_ } -%>
-<%_ if (hasVo) { -%>
-import <%= basePackage %>.auto.pojo.vo.logic.*;
-<%_ } -%>
-import <%= basePackage %>.auto.dao.*;
-import <%= basePackage %>.auto.pojo.po.*;
-<%_ if(hasSqlModels) { -%>
-import <%= basePackage %>.auto.pojo.domain.*;
-<%_ } -%>
-<%_ if(hasWorkflow) { -%>
-import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;
-import cn.flydiy.cloud.plugin.flowcenter.feign.WorkflowFeignClient;
-import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
-import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
-<%_ } -%>
 import java.util.List;
 import java.util.Map;
 

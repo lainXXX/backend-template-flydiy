@@ -21,21 +21,26 @@ export async function preHandle(): Promise<void> {
 
         const children: RelationShip_6_0[] = [];
         for (const modelColumn of modelColumns) {
-            if (modelColumn.dataDomainId === 'REF') {
+            if (modelColumn.dataDomainId === 'REF' || modelColumn.dataDomainId === 'MASTER_SLAVE') {
                 //引用别人的
                 if (modelColumn.modelId === model.id) {
                     const relationShip = new RelationShip_6_0();
                     const refModelColumn = findOneModelColumn(modelColumns, modelColumn.refModelColumnId);
-                    if (modelColumn.refModelId === modelColumn.modelId) {
+                    if (modelColumn.refModelId === modelColumn.modelId) {//模型自己引用自己
                         const relationShip = new RelationShip_6_0();
+                        relationShip.isSelfRef = 0;
                         relationShip.relationType = 'LIST_TREE';
                         relationShip.relationName = 'children';
                         relationShip.masterPropertyName = modelColumn.fieldName;
                         relationShip.slavePropertyName = refModelColumn.fieldName;
                         relationShip.slaveClassName = util.capFirst(model?.code);
                         relationShip.slaveName = util.uncapFirst(relationShip.masterPropertyName) + util.capFirst(relationShip.slaveClassName) + util.capFirst(relationShip.slavePropertyName);
+                        if(modelColumn.refModelColumnId === refModelColumn.id && modelColumn.modelId === refModelColumn.modelId){
+                            relationShip.isSelfRef = 1;
+                        }
                         children.push(relationShip);
                     } else {
+                        relationShip.isSelfRef = 0;
                         //先判断模型本身字段是否是主键
                         if (modelColumn.fieldName === 'id') {
                             relationShip.relationType = 'LIST_REF';
@@ -62,6 +67,7 @@ export async function preHandle(): Promise<void> {
                 else if (modelColumn.refModelId === model.id && modelColumn.refModelId !== modelColumn.modelId) {
                     const refModelColumn = findOneModelColumn(modelColumns, modelColumn.refModelColumnId);
                     const relationShip = new RelationShip_6_0();
+                    relationShip.isSelfRef = 0;
                     if (refModelColumn.fieldName === 'id') {
                         relationShip.relationType = 'LIST_REF';
                     } else {
@@ -153,6 +159,7 @@ export class RelationShip_6_0 {
     slaveClassName: string;//从表类名
     slavePropertyName: string;//从表属性名
     slaveName: string;//命名规则：主表属性名+子表类名+子表属性名
+    isSelfRef: number;//是否是自我引用,0否，1是
 }
 
 export async function postHandle(): Promise<void> {
