@@ -1,7 +1,7 @@
 import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
-import {ApiDefinition_6_0} from "./04-init-logic.ftpl";
 import {InputParam_6_0, OutParam_6_0} from "./06-init-connector.ftpl";
 import {RelationShip_6_0} from "./entity/6.0/model-6.0";
+import {ApiDefinition_6_0} from "./entity/6.0/logic-6.0";
 
 export async function preHandle(): Promise<void> {
 
