@@ -120,3 +120,21 @@ export class RequiredRule_7_0 {
     conditionModelIds: string;
     logicalOperator: string;
 }
+
+export class RequiredRuleStr_7_0 {
+    operator: string;
+    requiredContents: Array<RequiredContents_7_0>;
+    conditions: Array<Conditions_7_0>
+
+}
+
+export class RequiredContents_7_0 {
+    errorTip: string;
+    modelColumnCode: string;
+    "modelCode": string;
+}
+
+export class Conditions_7_0 {
+    modelColumnCode: string;
+    modelCode: string;
+}

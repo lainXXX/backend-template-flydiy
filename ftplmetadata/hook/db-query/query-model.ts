@@ -1,11 +1,12 @@
 import {MD, dataSource} from '@flydiy/sandbox';
 import {
+    Conditions_7_0,
     ExtendJson_7_0,
     ExtendJsonAnnotation_7_0,
     Model_7_0,
     ModelColumn_7_0,
-    ModelIndex_7_0,
-    RequiredRule_7_0
+    ModelIndex_7_0, RequiredContents_7_0,
+    RequiredRule_7_0, RequiredRuleStr_7_0
 } from "../entity/7.0/model-7.0";
 
 /**
@@ -199,7 +200,52 @@ export async function queryModel(): Promise<void> {
         ]
     );
 
-    // TODO 需要对模型必填规则做特殊处理
+    // 需要对模型必填规则做特殊处理
+    if (requiredRules.length > 0 && requiredRules != null) {
+        requiredRules.forEach(requiredRule => {
+            const requiredRuleStr = new RequiredRuleStr_7_0();
+
+            requiredRuleStr.operator = requiredRule.logicalOperator;
+            const requiredContentList: Array<RequiredContents_7_0> = new Array<RequiredContents_7_0>();
+            if (requiredRule.requiredJson.length > 0 && requiredRule.requiredJson != null) {
+                const requiredContent = new RequiredContents_7_0();
+                const requiredJson = JSON.parse(requiredRule.requiredJson)[0];
+                requiredContent.errorTip = requiredJson.errorTip;
+                models.forEach(model => {
+                    if (model.id == requiredJson.modelId) {
+                        requiredContent.modelCode = model.code;
+                    }
+                })
+                modelColumns.forEach(modelColumn => {
+                    if (modelColumn.id == requiredJson.modelColumnId) {
+                        requiredContent.modelColumnCode = modelColumn.fieldName;
+                    }
+                })
+                requiredContentList.push(requiredContent);
+            }
+            requiredRuleStr.requiredContents = requiredContentList;
+
+            const conditionList: Array<Conditions_7_0> = new Array<Conditions_7_0>();
+            if (requiredRule.conditionJson.length > 0 && requiredRule.conditionJson != null) {
+                const condition = new Conditions_7_0();
+                const conditionJson = JSON.parse(requiredRule.conditionJson)[0];
+                models.forEach(model => {
+                    if (model.id == conditionJson.modelId) {
+                        condition.modelCode = model.code;
+                    }
+                })
+                modelColumns.forEach(modelColumn => {
+                    if (modelColumn.id == conditionJson.modelColumnId) {
+                        condition.modelColumnCode = modelColumn.fieldName;
+                    }
+                })
+                conditionList.push(condition);
+            }
+            requiredRuleStr.conditions = conditionList;
+
+            requiredRule.requiredRuleStr = JSON.stringify(requiredRuleStr).replaceAll('"','\\"');
+        })
+    }
 
     MD.setValue("requiredRules", requiredRules);
 }

@@ -1,5 +1,4 @@
 import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
-import {LogicInfo_7_0} from "./04-init-logic.ftpl";
 import {queryProject} from "./db-query/query-project";
 import {queryModel} from "./db-query/query-model";
 import {queryLogic} from "./db-query/query-logic";
