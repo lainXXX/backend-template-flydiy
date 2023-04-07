@@ -195,6 +195,7 @@ export async function preHandle(): Promise<void> {
                         funcNode.modelCode = callLogicInfo.code;
                         funcNode.modelName = callLogicInfo.name;
                         funcNode.modelClassName = callLogicInfo.className;
+                        funcNode.subType = callLogicInfo.subType;
                     }
 
                     funcNodes.push(funcNode);
@@ -756,6 +757,7 @@ export class LogicFuncNode_7_0 {
 
     // 执行服务的方法名称
     apiType: string;//api类型：SEARCH、FINDONE、CREATE、UPDATE 等
+    subType: string;//子类型：BACKEND：CUSTOM、MODEL、SWAGGER、REFERENCE
 }
 
 /**

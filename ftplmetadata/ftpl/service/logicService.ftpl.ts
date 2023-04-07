@@ -28,7 +28,7 @@ export async function main() {
         className = api.className;
         const logicServiceType = api.className + 'LogicService';
         const hasTableRelation: boolean = tableRelations != null && tableRelations.length > 0;
-        const apiHasVo = api.apiDefinitions.some(m => m.outParams);
+        const apiHasVo = api.apiDefinitions.some(m => m.outParams.some(item => item.propertyType == "Object"));
         const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW' );
 
 
