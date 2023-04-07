@@ -1,5 +1,4 @@
 import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
-import {ApiDefinition_6_0} from "../../hook/04-init-logic.ftpl";
 
 export async function main() {
     const apis = MD.apis;
