@@ -288,6 +288,7 @@ export async function preHandle(): Promise<void> {
         switch (apiType) {
             // 新增、保存
             case 'CREATE'://原有类型：SAVE
+            case 'SAVE':
             case 'UPDATE':
             case 'SAVE_OR_UPDATE':
             case 'BATCH_CREATE':
@@ -575,6 +576,21 @@ export async function preHandle(): Promise<void> {
         return null;
     });
 
+    /**
+     * 判断逻辑是否有出参
+     */
+    fs.addFn('isHaveInputParams', function (logicId: string) {
+        for (const api of MD.apis) {
+            for (const apiDefinition of api.apiDefinitions) {
+                if (apiDefinition.base.logicId === logicId ){
+                    console.log(apiDefinition.base.logicId)
+                    console.log(apiDefinition.inputParams.length>0 && apiDefinition.inputParams!=[])
+                    return apiDefinition.inputParams.length;
+                }
+            }
+        }
+        return false
+    });
 
     /**
      * 连接器出参处理
