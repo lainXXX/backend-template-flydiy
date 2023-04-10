@@ -1,0 +1,157 @@
+import {
+    LogicActionNode_7_0,
+    LogicFuncNode_7_0,
+    LogicSqlNode_7_0,
+    ConnectorAINode_7_0,
+
+} from "../7.0/logic-7.0";
+/**
+ * API分类，用来生成Controller的类名
+ */
+export class Api_6_0 {
+    moduleType: string; //API类型 ENTITY SQL DTO
+    className: string;//Java类名
+    logicEnable: boolean;//是否开启逻辑删除
+    workTenantId: string;//工作流租户ID
+    workName: string;//工作流名称
+    workKey: string;//工作流key
+    apiDefinitions: ApiDefinition_6_0[];
+}
+
+/**
+ * API接口方法，用来生成Controller的下的每个方法
+ */
+export class ApiDefinition_6_0 {
+    exposeApi: boolean;//是否暴露Controller true/false
+    base: ApiDefinitionBase_6_0;
+    inputParams: InputParam_6_0[];
+    outParams: OutParam_6_0[];
+    actionNodes: LogicActionNode_7_0[];
+    funcNodes: LogicFuncNode_7_0[];
+    sqlNodes: LogicSqlNode_7_0[];
+    apiOrders: ApiOrder_6_0[]; // v7.0舍弃
+    connectorAINodes: ConnectorAINode_7_0[];
+}
+
+/**
+ * 参数基类
+ */
+export class ApiParamBase<T> {
+    id!: string;// Id
+    parentId: string;
+
+    /**
+     * 逻辑编码
+     */
+    className!: string;
+    /**
+     * java类型
+     */
+    propertyType: string;
+    /**
+     * 属性名
+     */
+    propertyName: string;
+    /**
+     * 入参显示名
+     */
+    propertyDisplayName: string;
+    /**
+     * DTO主表PO属性名
+     */
+    relatedPropertyName: string;
+    /**
+     * 实际生成的对象类型名称
+     */
+    realTypeName: string;
+    /**
+     * 是否数组
+     */
+    array: boolean;
+
+    entityAttrId: string;
+    refModelCode: string;
+    children: T[] = [];
+}
+
+/**
+ * API入参
+ */
+export class InputParam_6_0 extends ApiParamBase<InputParam_6_0> {
+    /**
+     * 请求类型 BODY QUERY
+     */
+    requestType: string;
+    /**
+     * 请求类型 BODY：JSON、FORM； QUERY：QUERY_STRING、PATH
+     */
+    requestSubType: string;
+    /**
+     * 是否可空
+     */
+    notNull: boolean;
+    /**
+     * 是否内置参数
+     */
+    buildIn: boolean;
+    /**
+     * 查询规则
+     */
+    searchRule: string;
+    /**
+     * 验证规则
+     */
+    validateRule: string;
+
+    /**
+     * 引用模型code(标识符)
+     */
+    refModelCode: string;
+
+    /**
+     * 引用模型字段id
+     */
+    entityAttrId: string;
+}
+
+/**
+ * API出参
+ */
+export class OutParam_6_0 extends ApiParamBase<OutParam_6_0> {
+    /**
+     * 返回规则
+     */
+    returnRule: string;
+}
+
+/**
+ * API基本信息
+ */
+export class ApiDefinitionBase_6_0 {
+    apiType: string;//API类型
+    mainType: string;//主类型：FRONTEND、BACKEND
+    subType: string;//子类型：BACKEND：CUSTOM、MODEL、SWAGGER、REFERENCE
+    status: string;//API完成状态 FINISH UNFINISH
+    url: string;//接口地址
+    httpType: string;//Http请求方式
+    methodName: string;//接口编码
+    methodDisplayName: string;//接口名称
+    className: string;//类名
+    isWrapper: boolean;//是否启用包装类
+    relatedClassName: string;//关联的类名
+    permission: string;//权限控制(authorization:授权访问,登录访问:login,免登录:guest)（只有高级查询会用到，这期不做设置默认值，授权）
+    maxPageSize: number;//分页大小（这期不做，设置默认值200）
+    maxRemoveSize: number;//最大删除数量（这期不做，设置默认值200）
+    enableLog: boolean;//是否启用日志记录（这期不做，设置默认值false）
+    recordInput: boolean;//是否记录入参（这期不做）
+    recordOutput: boolean;//是否记录出参（这期不做）
+    sourceCode: string;
+    refModelCode: string;//引用模型code
+}
+
+export class ApiOrder_6_0 {
+    orderRule: string;//排序规则 ASC DESC
+    orderIndex: string;//排序索引
+    propertyName: string;//属性名
+    relatedPropertyName: string;//DTO主表PO属性名
+}

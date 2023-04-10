@@ -12,23 +12,23 @@ export async function main() {
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
 
-        // service
-        await fs.writeFile(`${autoSourceBasePath}/service/connector/ConnectorService.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/connector/ConnectorService.ftpl.ejs`),
-            {
-                projectInfo: projectInfo,
-                connectors: connectors,
-                _fn: _fn
-            }));
+    // service
+    await fs.writeFile(`${autoSourceBasePath}/service/connector/ConnectorService.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/service/connector/ConnectorService.ftpl.ejs`),
+        {
+            projectInfo: projectInfo,
+            connectors: connectors,
+            _fn: _fn
+        }));
 
-        // serviceImpl
-        await fs.writeFile(`${autoSourceBasePath}/service/connector/impl/ConnectorServiceImpl.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/connector/impl/ConnectorServiceImpl.ftpl.ejs`),
-            {
-                projectInfo: projectInfo,
-                connectors: connectors,
-                _fn: _fn
-            }));
+    // serviceImpl
+    await fs.writeFile(`${autoSourceBasePath}/service/connector/impl/ConnectorServiceImpl.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/service/connector/impl/ConnectorServiceImpl.ftpl.ejs`),
+        {
+            projectInfo: projectInfo,
+            connectors: connectors,
+            _fn: _fn
+        }));
 
 
 }

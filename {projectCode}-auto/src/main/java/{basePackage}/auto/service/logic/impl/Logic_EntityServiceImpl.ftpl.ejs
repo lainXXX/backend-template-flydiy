@@ -57,6 +57,8 @@ import javax.annotation.Resource;
 import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
+import cn.hutool.core.util.*;
+import cn.flydiy.cloud.common.utils.SecurityUtils;
 
 /**
  * Service层数据表接口实现
@@ -78,7 +80,9 @@ public class <%= logicServiceType + 'Impl' %>  implements <%= logicServiceType %
 let connectorlength =0;
 // 遍历接口定义，导入调用Service层
 api.apiDefinitions.forEach(apiDefinition => {
-     connectorlength = apiDefinition.connectorAINodes.length;
+    if (apiDefinition.connectorAINodes != undefined) {
+        connectorlength = apiDefinition.connectorAINodes.length;
+    }
     const base = apiDefinition.base
     if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) {
         return true

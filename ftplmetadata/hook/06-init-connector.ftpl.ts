@@ -1,5 +1,4 @@
 import {_fn, MD, util} from '@flydiy/sandbox';
-import {Model_7_0, ModelColumn_7_0} from "./02-init-model.ftpl";
 import {
     ActionNodeData,
     AssignRow, ConnectorNodeData, FuncNodeData,
@@ -13,8 +12,6 @@ export async function preHandle(): Promise<void> {
     const logicInfos: LogicInfo_7_0[] = MD.logicInfos;
     const logicVariables: LogicVariable_7_0[] = MD.logicVariables;
 
-
-    // console.log(`---逻辑入参个数：${logicInputParams?.length}；逻辑出参个数：${logicOutputParams?.length}；变量个数：${logicVariables?.length}；系统方法个数: ${sysFunctions?.length}`);
     let connectorAINodesAll: ConnectorAINode_7_0[] = [];
 
     //根据类名分类
@@ -52,7 +49,7 @@ export async function preHandle(): Promise<void> {
 
             // 逻辑图形化中的节点数据：actionNodes、sqlNodes
             if (logic.metadata) {
-                const metadata = JSON.parse(logic.metadata) as LogicGraphicMetadata;
+                const metadata = logic.metadata;
 
                 // 获取逻辑中的所有连接器节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
                 const connectorAINodes: ConnectorAINode_7_0[] = [];
@@ -71,28 +68,28 @@ export async function preHandle(): Promise<void> {
                     connectorAINode.requestType = m.requestType;
                     connectorAINode.url = m.url;
                     connectorAINode.baseUrl = m.baseUrl;
-                    const outputParams : OutParam_6_0[] = [];
+                    const outputParams: OutParam_6_0[] = [];
                     const inputParams: InputParam_6_0[] = [];
-                    for (const connectorParam of  m.rows) {
+                    for (const connectorParam of m.rows) {
                         var logicVariableINPUT = logicVariables.filter(m => m.id === connectorParam.varFieldId && m.refParamType === 'INPUT');
-                        if (logicVariableINPUT.length > 0){
+                        if (logicVariableINPUT.length > 0) {
                             const inputParam = new InputParam_6_0();
                             var logicVariable70 = logicVariableINPUT[0];
                             inputParam.propertyName = logicVariable70.name
                             inputParam.propertyType = logicVariable70.dataDomainId
-                            inputParam.array = logicVariable70.isArray=="1"?true:false;
+                            inputParam.array = logicVariable70.isArray == "1" ? true : false;
                             inputParam.propertyDisplayName = logicVariable70.displayName;
                             inputParams.push(inputParam);
                         }
                     }
 
                     var logicVariableOUTPUT = logicVariables.filter(aa => aa.id === m.returnVarId && aa.refParamType === 'OUTPUT');
-                    if (logicVariableOUTPUT.length > 0){
+                    if (logicVariableOUTPUT.length > 0) {
                         const outputParam = new OutParam_6_0();
                         var logicVariable70 = logicVariableOUTPUT[0];
                         outputParam.propertyName = logicVariable70.name
                         outputParam.propertyType = logicVariable70.dataDomainId
-                        outputParam.array = logicVariable70.isArray=="1"?true:false;
+                        outputParam.array = logicVariable70.isArray == "1" ? true : false;
                         outputParam.propertyDisplayName = logicVariable70.displayName;
                         outputParams.push(outputParam);
                     }
@@ -115,11 +112,11 @@ export async function preHandle(): Promise<void> {
     const connectormap: Map<string, ConnectorAINode_7_0> = new Map();
     let connectorFinal: ConnectorAINode_7_0[] = [];
     for (let i = 0; i < connectorAINodesAll.length; i++) {
-        if(connectormap .has(connectorAINodesAll[i].name)) {  // 如果有该key值
+        if (connectormap.has(connectorAINodesAll[i].name)) {  // 如果有该key值
             connectormap.set(connectorAINodesAll[i].name, connectorAINodesAll[i]);
         } else {
-            connectormap .set(connectorAINodesAll[i].name, connectorAINodesAll[i]);   // 如果没有该key值
-            connectorFinal .push(connectorAINodesAll[i]);
+            connectormap.set(connectorAINodesAll[i].name, connectorAINodesAll[i]);   // 如果没有该key值
+            connectorFinal.push(connectorAINodesAll[i]);
         }
     }
 
