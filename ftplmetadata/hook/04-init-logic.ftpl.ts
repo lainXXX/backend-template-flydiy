@@ -53,6 +53,8 @@ import {
 import {LogicEdge, LogicNode} from "./logic-generator/logic-node";
 import {LogicManagerUtil} from "./logic-generator";
 import {Model_7_0, ModelColumn_7_0} from "./entity/7.0/model-7.0";
+import {ConnectorAINode_7_0} from "./06-init-connector.ftpl";
+import {ConnectorNodeData} from "./logic/logic-graphic";
 
 export async function preHandle(): Promise<void> {
 
