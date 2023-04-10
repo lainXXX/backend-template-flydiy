@@ -35,7 +35,7 @@ import java.util.*;
  * @version <%= baseDependence.displayName %>
  */
 <%_ let tableAnnotationCover = false;
-if (table.extendJson && table.extendJson.annotation) {
+if (table.extendJson && table.extendJson.annotation && table.extendJson.annotation.name) {
     let tableExtendJson = table.extendJson.annotation;
     if (tableExtendJson.type == 'cover') {
         tableAnnotationCover = true;
@@ -43,7 +43,7 @@ if (table.extendJson && table.extendJson.annotation) {
 
     }
     if (tableExtendJson.name != undefined && tableExtendJson.name != '') {
-        let annotations = tableExtendJson.name.split(",");
+        let annotations = tableExtendJson.name.split("\n");
             annotations.forEach(function (annotation) { -%>
 <%- annotation %>
             <%_ }) -%>
@@ -78,7 +78,7 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
     /**
      * <%- field.columnDisplayName %>
      */
-    <%_ if (field.extendJson && field.extendJson.annotation) {
+    <%_ if (field.extendJson && field.extendJson.annotation && field.extendJson.annotation.name) {
         let annotationJson = field.extendJson.annotation;
         if (annotationJson.type == 'cover') {
             annotationCover = true;
@@ -86,7 +86,7 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
 
         }
         if (annotationJson.name != undefined && annotationJson.name != '') {
-        let annotations = annotationJson.name.split(",");
+        let annotations = annotationJson.name.split("\n");
             annotations.forEach(function (annotation) { -%>
     <%- annotation %>
             <%_ }) -%>

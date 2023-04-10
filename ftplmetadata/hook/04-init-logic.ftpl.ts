@@ -341,6 +341,7 @@ export async function preHandle(): Promise<void> {
                         funcNode.modelCode = callLogicInfo.code;
                         funcNode.modelName = callLogicInfo.name;
                         funcNode.modelClassName = callLogicInfo.className;
+                        funcNode.subType = callLogicInfo.subType;
                     }
 
                     funcNodes.push(funcNode);
@@ -411,6 +412,26 @@ export async function preHandle(): Promise<void> {
                 });
 
                 apiDefinition.sqlNodes = sqlNodes;
+
+                // 获取逻辑中的所有连接器节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
+                const connectorAINodes: ConnectorAINode_7_0[] = [];
+                const connectorAIData = getAllNodeDataByNodeType<ConnectorNodeData>('ConnectorLogicNode', metadata.nodes);
+                connectorAIData.map(m => {
+                    const connectorAINode = new ConnectorAINode_7_0();
+                    connectorAINode.logicId = logic.id;
+                    connectorAINode.logicCode = logic.code;
+                    connectorAINode.logicName = logic.name;
+                    connectorAINode.logicClassName = logic.className;
+                    connectorAINode.name = m.methodName;
+                    connectorAINode.className = util.capFirst(logic.className) + 'ConnectorAI';
+                    connectorAINode.refType = m.refType ? m.refType : 'Sql';
+                    connectorAINode.connectorId = m.connectorId;
+                    connectorAINode.displayName = m.displayName;
+                    connectorAINode.requestType = m.requestType;
+                    connectorAINodes.push(connectorAINode);
+                });
+
+                apiDefinition.connectorAINodes = connectorAINodes;
                 // console.log(`-----sqlNodes: ${sqlNodes.map(m => m.apiType + "--" + m.className + "--" + m.name + "--" + m.inputParams?.length + "--" + m.outParams?.length).join(', ')}`);
             }
 

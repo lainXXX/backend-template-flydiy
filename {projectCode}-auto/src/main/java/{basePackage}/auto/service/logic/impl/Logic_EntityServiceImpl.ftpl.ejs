@@ -110,8 +110,9 @@ api.apiDefinitions.forEach(apiDefinition => {
     funcNodes.forEach(action => {
         const upperModelCode = util.capFirst(action.modelClassName);
         if (!logicServices.includes(upperModelCode + 'LogicService')) {
-            logicServices.push(`${upperModelCode}LogicService`);
-            logicServices.push(`RestTemplate`);
+            if (action.subType !== "SWAGGER"){
+                logicServices.push(`${upperModelCode}LogicService`);
+            }
         }
     });
 
@@ -129,8 +130,11 @@ if (connectorlength >0 ){
 -%>
     @Resource
     private ConnectorService connectorService;
-<%_ }
+<%_ }-%>
 
+    @Resource
+    private RestTemplate restTemplate;
+<%_
 // 数据表的服务层
 entityServices.forEach(service => {
 -%>
