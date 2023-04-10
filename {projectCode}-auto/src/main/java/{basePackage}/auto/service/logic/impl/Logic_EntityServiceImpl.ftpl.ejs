@@ -369,23 +369,25 @@ if (api.workKey && api.workName && api.workTenantId && false) { -%>
     /**
      * @description: 递归解析树结构
      */
-    private List<BaseOrganizationInfoTreeListLogicVO.BaseOrganizationInfoTreeListChildrenLogicVO> parse<%= className %>(List<BaseOrganizationInfoTreeListVO.BaseOrganizationInfoTreeVO> varOutBaseOrganizationInfos) {
-        List<BaseOrganizationInfoTreeListLogicVO.BaseOrganizationInfoTreeListChildrenLogicVO> outChildrenes = new ArrayList<>();
+    private List<<%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO> parse<%= className %>(List<<%= className %>VO> varOut<%= className %>s) {
+        List<<%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO> outChildrenes = new ArrayList<>();
 
-        for (BaseOrganizationInfoTreeListVO.BaseOrganizationInfoTreeVO varOutBaseOrganizationInfo : varOutBaseOrganizationInfos) {
-            BaseOrganizationInfoTreeListLogicVO.BaseOrganizationInfoTreeListChildrenLogicVO outChildren = new BaseOrganizationInfoTreeListLogicVO.BaseOrganizationInfoTreeListChildrenLogicVO();
-            outChildren.setCreatedBy(varOutBaseOrganizationInfo.getCreatedBy());
-            outChildren.setOrgType(varOutBaseOrganizationInfo.getOrgType());
-            outChildren.setId(varOutBaseOrganizationInfo.getId());
-            outChildren.setUserId(varOutBaseOrganizationInfo.getUserId());
-            outChildren.setOrgName(varOutBaseOrganizationInfo.getOrgName());
-            outChildren.setOrgSeq(varOutBaseOrganizationInfo.getOrgSeq());
-            outChildren.setLastModifiedBy(varOutBaseOrganizationInfo.getLastModifiedBy());
-            outChildren.setParentId(varOutBaseOrganizationInfo.getParentId());
-            outChildren.setCreatedDate(varOutBaseOrganizationInfo.getCreatedDate());
-            outChildren.setLastModifiedDate(varOutBaseOrganizationInfo.getLastModifiedDate());
-            outChildren.setOrgCode(varOutBaseOrganizationInfo.getOrgCode());
-            List<BaseOrganizationInfoTreeListLogicVO.BaseOrganizationInfoTreeListChildrenLogicVO> outChildrenes2 = parse<%= className %>(varOutBaseOrganizationInfo.getChildren());
+        for (<%= className %>VO varOutEntity : varOut<%= className %>s) {
+            <%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO outChildren = new <%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO();
+            outChildren.setCreatedBy(varOutEntity.getCreatedBy());
+            outChildren.setOrgType(varOutEntity.getOrgType());
+            outChildren.setId(varOutEntity.getId());
+            outChildren.setUserId(varOutEntity.getUserId());
+            outChildren.setOrgName(varOutEntity.getOrgName());
+            outChildren.setOrgSeq(varOutEntity.getOrgSeq());
+            outChildren.setLastModifiedBy(varOutEntity.getLastModifiedBy());
+            outChildren.setParentId(varOutEntity.getParentId());
+            outChildren.setCreatedDate(varOutEntity.getCreatedDate());
+            outChildren.setLastModifiedDate(varOutEntity.getLastModifiedDate());
+            outChildren.setOrgCode(varOutEntity.getOrgCode());
+
+            <%= className %>Convert.toTreeVO(varOutEntity,outChildren);
+            List<<%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO> outChildrenes2 = parse<%= className %>(varOutEntity.getChildren());
             outChildren.setChildren(outChildrenes2);
             outChildrenes.add(outChildren);
         }

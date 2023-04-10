@@ -295,6 +295,7 @@ export async function main() {
         await fs.writeFile(`${autoSourceBasePath}/convert/basics/${className}Convert.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/convert/basics/Table_EntityConvert.ftpl.ejs`),
             {
+                enableTreeList: enableTreeList,
                 basePackage: basePackage,
                 convertImprots: convertImprots,
                 fn: _fn,
@@ -417,6 +418,7 @@ export async function main() {
                             await ejs.render(
                                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_VO.ftpl.ejs`),
                                 {
+                                    enableTreeList: enableTreeList,
                                     basePackage: basePackage,
                                     apiDefinition: apiDefinition,
                                     entityName: entityName,

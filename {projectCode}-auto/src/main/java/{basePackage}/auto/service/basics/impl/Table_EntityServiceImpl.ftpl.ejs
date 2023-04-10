@@ -1043,11 +1043,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         }).collect(Collectors.toList());
 
         //数据转成树结构
-        List<Map> maps = cn.flydiy.cloud.common.bean.BeanUtil.convertBeansToMaps(results);
-        List<Map> treeMap = TreeUtil.formatTree(maps, "id", propertyName);
+        List<<%= className + 'VO' %>> treeVO = (List<<%= className + 'VO' %>>) TreeUtil.formatTree(results, <%= className + 'VO' %>.class, "id", propertyName, null);
 
-        //todo 树结构使用Map不友好，需要改成javaBean
-        //treeVO.setChildren(treeMap);
+        //treeVO.setChildren(treeVO);
         // 执行预留后置事件（全部）
         <%= classNameLower %>Plugin.afterOnTreeList(treeVO, "treeList", context);
 
