@@ -583,8 +583,6 @@ export async function preHandle(): Promise<void> {
         for (const api of MD.apis) {
             for (const apiDefinition of api.apiDefinitions) {
                 if (apiDefinition.base.logicId === logicId ){
-                    console.log(apiDefinition.base.logicId)
-                    console.log(apiDefinition.inputParams.length>0 && apiDefinition.inputParams!=[])
                     return apiDefinition.inputParams.length;
                 }
             }
