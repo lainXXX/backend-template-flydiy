@@ -289,6 +289,9 @@ export async function main() {
             if (apiType == 'EXPORT') {
                 convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
+            if(enableTreeList && apiType == 'TREE_LIST'){
+                convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.${pojoClassName}LogicVO;`);
+            }
         })
 
         // convert

@@ -15,21 +15,11 @@ export async function main() {
     if (apis === null || apis.length === 0) {
         return;
     }
-    //是否有树形接口
-    let enableTreeList = false;
-    for (const table of tables) {
-        table.fields.forEach(field => {
-            if (field.enableTreeList === '1') {
-                enableTreeList = true;
-            }
-        })
-    }
 
     for (const api of apis) {
         const apiDefinitions: any[] = api.apiDefinitions;
         const entityName = util.capFirst(api.className);
         const moduleType = api.moduleType;
-
         for (let apiDefinition of apiDefinitions) {
             const base = apiDefinition.base;
 
@@ -54,7 +44,6 @@ export async function main() {
                                 projectInfo: projectInfo,
                                 baseDependence: baseDependence,
                                 basePackage: basePackage,
-                                enableTreeList: enableTreeList,
                                 apiClassName: outParamType,
                                 util: util,
                                 fn: _fn

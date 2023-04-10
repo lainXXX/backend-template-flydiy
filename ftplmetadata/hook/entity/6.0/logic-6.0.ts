@@ -15,6 +15,7 @@ export class Api_6_0 {
     workTenantId: string;//工作流租户ID
     workName: string;//工作流名称
     workKey: string;//工作流key
+    apiType: string;//接口类型
     apiDefinitions: ApiDefinition_6_0[];
 }
 

@@ -1043,9 +1043,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         }).collect(Collectors.toList());
 
         //数据转成树结构
-        List<<%= className + 'VO' %>> treeVO = (List<<%= className + 'VO' %>>) TreeUtil.formatTree(results, <%= className + 'VO' %>.class, "id", propertyName, null);
+        List<<%= className + 'VO' %>> treeData = (List<<%= className + 'VO' %>>) TreeUtil.formatTree(results, <%= className + 'VO' %>.class, "id", propertyName, null);
 
-        //treeVO.setChildren(treeVO);
+        treeVO.setChildren(treeData);
         // 执行预留后置事件（全部）
         <%= classNameLower %>Plugin.afterOnTreeList(treeVO, "treeList", context);
 

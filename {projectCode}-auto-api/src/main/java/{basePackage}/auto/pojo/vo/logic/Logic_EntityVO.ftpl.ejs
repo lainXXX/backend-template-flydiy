@@ -89,7 +89,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     private <%- listType %> <%- util.toCamelCase(outParam.propertyName, false) %> = new ArrayList<>();
 
         <%_ } else {
-        if(util.toCamelCase(outParam.propertyName, false) === 'children' && enableTreeList) {-%>
+        if(util.toCamelCase(outParam.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') {-%>
     private List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> <%- util.toCamelCase(outParam.propertyName, false) %>;
 
         <%_ } else { -%>
@@ -150,7 +150,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     }
             <%_ } else {
         //children标识这个类为树结构的类
-        if(util.toCamelCase(outParam.propertyName, false) === 'children' && enableTreeList) {-%>
+        if(util.toCamelCase(outParam.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') {-%>
         public List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> get<%- util.toCamelCase(outParam.propertyName, true) %>() {
             return this.<%- util.toCamelCase(outParam.propertyName, false) %>;
         }
@@ -229,7 +229,7 @@ outParams.forEach(outParam => {
         <%- children.returnRule %>
         <%_ } -%>
         @ApiModelProperty("<%- children.propertyDisplayName %>")
-        <%_if(util.toCamelCase(children.propertyName, false) === 'children' && enableTreeList) {-%>
+        <%_if(util.toCamelCase(children.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') {-%>
         private List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> <%- util.toCamelCase(children.propertyName, false) %>;
 
         <%_ } else { -%>
@@ -240,7 +240,7 @@ outParams.forEach(outParam => {
         /** setter/getter */
     <%_ childrens.forEach(children => {
         //children标识这个类为树结构的类
-        if(util.toCamelCase(children.propertyName, false) === 'children' && enableTreeList) {-%>
+        if(util.toCamelCase(children.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') {-%>
         public List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> get<%- util.toCamelCase(children.propertyName, true) %>() {
             return this.<%- util.toCamelCase(children.propertyName, false) %>;
         }
