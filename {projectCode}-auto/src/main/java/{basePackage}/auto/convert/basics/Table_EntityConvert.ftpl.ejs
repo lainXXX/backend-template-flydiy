@@ -232,4 +232,23 @@ public class <%= className %>Convert {
         }
         return ruleQueryList;
     }
+
+    <%_if (enableTreeList) {-%>
+    /**
+    * VO对象转换
+    *
+    * @param sourceVO
+    * @param targetVO
+    */
+    public static void toTreeVO(<%= className %>VO sourceVO,<%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO targetVO) {
+        <%_if (table != null) {
+        table.fields.forEach(item => { -%>
+         <%_if (item.propertyName !== 'children') {-%>
+        targetVO.set<%= util.capFirst(item.propertyName) %>(sourceVO.get<%= util.capFirst(item.propertyName) %>());
+         <%_}-%>
+        <%_})
+        } -%>
+    }
+    <%_} -%>
+
 }

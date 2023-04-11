@@ -3,6 +3,7 @@ package <%- basePackage %>;
 import cn.flydiy.cloud.base.data.pojo.vo.VO;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
 
 import java.io.Serializable;
 import java.util.List;
@@ -15,8 +16,9 @@ import java.util.Map;
  * @link
  * @version <%= baseDependence.displayName %>
  */
+@Data
 @ApiModel
-public class <%- className %>TreeVO extends VO implements Serializable {
+public class <%- className %>TreeListVO extends VO implements Serializable {
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
@@ -28,29 +30,6 @@ public class <%- className %>TreeVO extends VO implements Serializable {
     private String treeKey;
 
     @ApiModelProperty(value = "树形数据")
-    private List<Map> children;
+    private List<<%- className %>VO> children;
 
-    public String getTreeTitle() {
-        return TreeTitle;
-    }
-
-    public void setTreeTitle(String treeTitle) {
-        TreeTitle = treeTitle;
-    }
-
-    public String getTreeKey() {
-        return treeKey;
-    }
-
-    public void setTreeKey(String treeKey) {
-        this.treeKey = treeKey;
-    }
-
-    public List<Map> getChildren() {
-        return children;
-    }
-
-    public void setChildren(List<Map> children) {
-        this.children = children;
-    }
 }

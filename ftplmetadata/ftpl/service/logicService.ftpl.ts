@@ -4,6 +4,7 @@ import {LogicFuncNode_7_0} from "../../hook/entity/7.0/logic-7.0";
 
 export async function main() {
     const apis = MD.apis;
+    const tables = MD.tables;
     const projectInfo = MD.projectInfo;
     const tableRelations = MD.tableRelations;
     const sqlInfos: SqlInfo_7_0[] = MD.sqlInfos;
@@ -37,7 +38,6 @@ export async function main() {
                 funcNodes.push(funcNode);
             }
         }
-
         let logicServiceImports: string[] = [];
         let logicServiceImplImports: string[] = [];
 
