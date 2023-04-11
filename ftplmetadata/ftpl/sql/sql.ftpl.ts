@@ -107,7 +107,7 @@ async function renderMapperXml(obj: any) {
     let sqlDetails = [];
     let namespace = projectInfo.basePackage + ".auto.dao." + util.capFirst(obj.className);
     obj.details.forEach(apiDefinition => {
-        apiDefinition.resultType = projectInfo.basePackage + "." + util.capFirst(obj.className) + util.capFirst(apiDefinition.sqlInfo.name)
+        apiDefinition.resultType = projectInfo.basePackage + ".auto.pojo.domain." + util.capFirst(obj.className) + util.capFirst(apiDefinition.sqlInfo.name)
         sqlDetails.push(apiDefinition);
     })
     fs.writeFile(projectCode + '-auto/src/main/resources/mapper/auto/' + util.capFirst(obj.className) + 'SqlMapper.xml', await ejs.render(
