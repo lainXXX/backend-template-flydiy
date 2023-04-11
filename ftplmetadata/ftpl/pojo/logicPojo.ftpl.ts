@@ -20,7 +20,6 @@ export async function main() {
         const apiDefinitions: any[] = api.apiDefinitions;
         const entityName = util.capFirst(api.className);
         const moduleType = api.moduleType;
-
         for (let apiDefinition of apiDefinitions) {
             const base = apiDefinition.base;
 

@@ -73,7 +73,7 @@ export async function main() {
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
             }
             if (apiType == 'TREE_LIST' && enableTreeList) {
-                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}TreeVO;`);
+                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}TreeListVO;`);
             }
         })
 
@@ -122,12 +122,12 @@ export async function main() {
         if (apiHasAdvanceQuery) {
         }
         let isSwagger = false;
-        api.apiDefinitions.forEach(apiDefinition => {
-            if (apiDefinition.base.subType == "SWAGGER") {
+        api.apiDefinitions.forEach(apiDefinition=>{
+            if (apiDefinition.base.subType == "SWAGGER"){
                 isSwagger = true;
             }
         })
-        if (!isSwagger) {
+        if (!isSwagger){
             await fs.writeFile(`${autoSourceBasePath}/web/logic/${className}LogicController.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/Logic_EntityController.ftpl.ejs`),
                 {

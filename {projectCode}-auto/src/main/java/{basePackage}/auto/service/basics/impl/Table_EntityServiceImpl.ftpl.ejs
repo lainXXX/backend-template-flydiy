@@ -1007,7 +1007,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
      * @return 树形数据
      */
     @Override
-    public <%= className %>TreeVO treeList(<%= className %>Query query,String propertyName) {
+    public <%= className %>TreeListVO treeList(<%= className %>Query query,String propertyName) {
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("query", query);
@@ -1021,7 +1021,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 查询数据
         List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
 
-        <%= className %>TreeVO treeVO = new <%= className %>TreeVO();
+        <%= className %>TreeListVO treeVO = new <%= className %>TreeListVO();
         treeVO.setTreeKey("<%= table.table.id %>");
         treeVO.setTreeTitle("<%= table.table.tableDisplayName %>");
         // 返回空集合
@@ -1043,10 +1043,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         }).collect(Collectors.toList());
 
         //数据转成树结构
-        List<Map> maps = cn.flydiy.cloud.common.bean.BeanUtil.convertBeansToMaps(results);
-        List<Map> treeMap = TreeUtil.formatTree(maps, "id", propertyName);
+        List<<%= className + 'VO' %>> treeData = (List<<%= className + 'VO' %>>) TreeUtil.formatTree(results, <%= className + 'VO' %>.class, "id", propertyName, null);
 
-        treeVO.setChildren(treeMap);
+        treeVO.setChildren(treeData);
         // 执行预留后置事件（全部）
         <%= classNameLower %>Plugin.afterOnTreeList(treeVO, "treeList", context);
 

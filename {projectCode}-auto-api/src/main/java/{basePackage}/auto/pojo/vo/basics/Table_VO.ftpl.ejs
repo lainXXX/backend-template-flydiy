@@ -11,7 +11,11 @@ import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import org.hibernate.validator.constraints.Length;
 import org.hibernate.validator.constraints.Range;
+<%_ if(enableTreeList) {-%>
+import cn.flydiy.cloud.base.data.pojo.vo.TreeVO;
+<%_} else{ -%>
 import cn.flydiy.cloud.base.data.pojo.vo.VO;
+<%_} -%>
 import cn.flydiy.cloud.plugin.validator.constant.PatternConstant;
 import cn.flydiy.cloud.plugin.validator.annotation.BlankOrPattern;
 import cn.flydiy.cloud.plugin.validator.annotation.IntegerEnumPattern;
@@ -31,7 +35,11 @@ import java.math.BigDecimal;
  * @version <%= baseDependence.displayName %>
  */
 @ApiModel
+<%_ if(enableTreeList) {-%>
+public class <%- util.capFirst(className) %> extends TreeVO<<%- util.capFirst(className) %>>  implements Serializable {
+<%_} else{ -%>
 public class <%- util.capFirst(className) %> extends VO implements Serializable {
+<%_} -%>
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;

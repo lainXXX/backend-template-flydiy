@@ -3,6 +3,7 @@ import {SqlInfo_7_0} from "../../hook/entity/7.0/sql-7.0";
 
 export async function main() {
     const apis = MD.apis;
+    const tables = MD.tables;
     const projectInfo = MD.projectInfo;
     const tableRelations = MD.tableRelations;
     const sqlInfos: SqlInfo_7_0[] = MD.sqlInfos;
@@ -20,7 +21,6 @@ export async function main() {
     if (apis === null || apis.length === 0) {
         return;
     }
-
     const hasSqlModels = sqlInfos.length > 0;
     for (const api of apis) {
         // 获取主键类型
@@ -30,7 +30,6 @@ export async function main() {
         const hasTableRelation: boolean = tableRelations != null && tableRelations.length > 0;
         const apiHasVo = api.apiDefinitions.some(m => m.outParams.some(item => item.propertyType == "Object"));
         const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW');
-
 
         let logicServiceImports: string[] = [];
         let logicServiceImplImports: string[] = [];

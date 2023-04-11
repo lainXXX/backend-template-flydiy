@@ -338,6 +338,27 @@ api.apiDefinitions.forEach(apiDefinition => {
 
 
     <%_ }
+
+    if(apiType === 'TREE_LIST') {-%>
+    /**
+     * @description: 递归解析树结构
+     */
+    private List<<%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO> parse<%= className %>(List<<%= className %>VO> varOutEntitys) {
+        List<<%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO> outChildrenes = new ArrayList<>();
+        if(CollectionUtils.isEmpty(varOutEntitys)){
+            return outChildrenes;
+        }
+        for (<%= className %>VO varOutEntity : varOutEntitys) {
+            <%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO outChildren = new <%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO();
+            <%= className %>Convert.toTreeVO(varOutEntity,outChildren);
+            List<<%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO> outChildrenes2 = parse<%= className %>(varOutEntity.getChildren());
+            outChildren.setChildren(outChildrenes2);
+            outChildrenes.add(outChildren);
+        }
+        return outChildrenes;
+    }
+    <%_}
+
 });
 
 // 生成工作流所需的方法签名  先false关闭
@@ -368,5 +389,6 @@ if (api.workKey && api.workName && api.workTenantId && false) { -%>
     <%_ } -%>
     }
 <%_ } -%>
+
 
 }
