@@ -85,6 +85,7 @@ export async function main() {
         const logicApiHasAdvanceQuery = funcNodes.filter(m => m.apiType && _fn.isInputObjectForm(m.apiType) === 'advance_query').some(m=>_fn.isHaveInputParams(m.modelId));
         if (apiHasAdvanceQuery || logicApiHasAdvanceQuery) {
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.*;`);
+            logicPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.*;`);
         }
 
         if (hasSqlModels) {
@@ -165,7 +166,7 @@ export async function main() {
         // plugin
         basePackage = projectInfo.basePackage + ".auto.plugin.logic";
 
-        await fs.writeFile(`${autoSourceBasePath}/service/logic/impl/${logicPluginType}.java`, await ejs.render(
+        await fs.writeFile(`${autoSourceBasePath}/plugin/logic/${logicPluginType}.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/logic/Logic_Plugin.ftpl.ejs`),
             {
                 api: api,
