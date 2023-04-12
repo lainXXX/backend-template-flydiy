@@ -6,6 +6,7 @@ export async function main() {
     const tables: Table_6_0[] = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
     const tableRelations = MD.tableRelations;
+    const apis = MD.apis;
 
     let basePackage = projectInfo.basePackage + ".auto.plugin";
 
@@ -39,6 +40,17 @@ export async function main() {
         if (!allPlugins.includes(tableRelation.base.className)) {
             allPlugins.push(tableRelation.base.className);
             defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.${tableRelation.base.className}Plugin;`);
+        }
+    }
+
+    if (apis != null && apis.length > 0) {
+        for (const api of apis) {
+            const logicPluginType = api.className + 'Logic';
+            basePackage = projectInfo.basePackage + ".auto.plugin.logic";
+            allPlugins.push(logicPluginType);
+            defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.logic.${logicPluginType}Plugin;`);
+
+
         }
     }
 

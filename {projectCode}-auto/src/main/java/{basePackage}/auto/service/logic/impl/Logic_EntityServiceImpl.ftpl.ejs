@@ -191,14 +191,6 @@ api.apiDefinitions.forEach(apiDefinition => {
     let inParamType = '';
     let inCallParams = '';
     let outParamType = 'void';
-    // 拼凑Service方法的出入参设置
-    // if (apiType === 'EXPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
-    //     outParamType = 'void';
-    // } else  if (apiType === 'IMPORT') {
-    //     outParamType = `Boolean`;
-    // }  else  if (apiType === 'START_WORK_FLOW') {
-    //     outParamType = `Long`;
-    // } else {
         // 生成方法签名的出参，例如：Boolean
         const outParam = outParams[0];
         if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT){
@@ -236,18 +228,18 @@ api.apiDefinitions.forEach(apiDefinition => {
                     // 入参对象的命名
                     const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`List<${inObjType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
-                    inCallParamList.push(`    * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
+                    inCallParamList.push(`     * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
                 } else if(m.array){
                     inParamTypeList.push(`List<${m.propertyType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
-                    inCallParamList.push(`    * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
+                    inCallParamList.push(`     * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
                 } else if(m.propertyType === DATA_DOMAIN_OBJECT){
                     // 入参对象的命名
                     const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`${inObjType} ${lowerPropertyName}`);
-                    inCallParamList.push(`    * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
+                    inCallParamList.push(`     * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
                 } else {
                     inParamTypeList.push(`${m.propertyType} ${lowerPropertyName}`);
-                    inCallParamList.push(`    * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
+                    inCallParamList.push(`     * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
                 }
             });
         }
@@ -256,7 +248,6 @@ api.apiDefinitions.forEach(apiDefinition => {
 
     const param = inParamType.replace(/String/g, "");
 
-    // }
     // 生成Service层的方法签名
     if (apiType === 'START_') { -%>
         @Override
@@ -328,17 +319,15 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%_  } else { -%>
 
     /**
-    * <%= methodDisplayName %>
-    *
+     * <%= methodDisplayName %>
+     *
 <%- inCallParams %>
-    * @return outParamType
-    */
+     * @return outParamType
+     */
     @Override
     public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
         <%- base.sourceCode %>
     }
-
-
     <%_ }
 
     if(apiType === 'TREE_LIST') {-%>
@@ -390,7 +379,6 @@ if (api.workKey && api.workName && api.workTenantId && false) { -%>
         return this.updateById(record);
     <%_ } -%>
     }
+
 <%_ } -%>
-
-
 }
