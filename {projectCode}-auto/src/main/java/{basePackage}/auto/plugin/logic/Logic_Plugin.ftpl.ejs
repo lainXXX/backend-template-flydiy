@@ -1,0 +1,250 @@
+<%_ package <%= basePackage %>;
+
+<%_ if (logicPluginImports != null && logicPluginImports.length > 0 ) { -%>
+    <%_ logicPluginImports.forEach(logicPluginImport => { -%>
+<%- logicPluginImport %>
+    <%_ }) -%>
+<%_ } -%>
+
+import java.io.Serializable;
+import java.util.*;
+
+/**
+ * 逻辑预留的钩子事件
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+public interface <%- logicPluginType %> {
+
+    <%_
+    const apiDefinitions = api.apiDefinitions
+    if (apiDefinitions == null || apiDefinitions.length <= 0) { return true }
+    -%>
+    <%_ apiDefinitions.forEach(apiDefinition => { -%>
+        <%_
+            const base = apiDefinition.base
+            if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) {
+                return true
+            }
+            const apiType = base.apiType
+            const methodNameUpper = util.capFirst(base.methodName);
+            const pojoClassName = apiClassName + methodNameUpper + 'Logic';
+
+        -%>
+        <%_ if (apiType == 'CREATE') { -%>
+    /**
+     * 创建数据前的操作
+     *
+     * @param form 创建前的记录
+     * @param methodName 方法名称
+     */
+    default void beforeOnCreate(<%- pojoClassName + 'Form' %> form, String methodName) { }
+
+        <%_ } else if (apiType == 'UPDATE') { -%>
+    /**
+     * 更新数据前的操作
+     *
+     * @param form 更新前的记录
+     * @param methodName 方法名称
+     */
+    default void beforeOnUpdate(<%- pojoClassName + 'Form' %> form, String methodName) { }
+
+        <%_ } else if (apiType == 'BATCH_CREATE') { -%>
+    /**
+     * 创建数据前的操作
+     *
+     * @param forms 创建前的记录
+     * @param methodName 方法名称
+     */
+    default void beforeOnCreate(List<<%= pojoClassName + 'Form' %>> forms, String methodName) { }
+
+        <%_ } else if (apiType == 'BATCH_UPDATE') { -%>
+    /**
+     * 更新数据前的操作
+     *
+     * @param forms 更新前的记录
+     * @param methodName 方法名称
+     */
+    default void beforeOnUpdate(List<<%= pojoClassName + 'Form' %>> forms, String methodName) { }
+
+        <%_ } else if (apiType == 'SAVE_OR_UPDATE') { -%>
+    /**
+     * 新增或更新数据前的操作
+     *
+     * @param form 表单
+     * @param methodName 方法名称
+     */
+    default void <%- 'beforeOn' + methodNameUpper + 'Form' %>(<%- pojoClassName + 'Form' %> form, String methodName) { }
+
+        <%_ } else if (apiType == 'FINDONE') { -%>
+    /**
+     * 查询数据之前的操作
+     *
+     * @param id 查询ID（条件）
+     * @param methodName 方法名称
+     */
+    default void beforeOnQueryById(<%- idType %> id, String methodName) { }
+
+        <%_ } else if (apiType == 'BATCH_FINDONE') { -%>
+    /**
+     * 查询数据之前的操作
+     *
+     * @param ids 查询IDS（条件）
+     * @param methodName 方法名称
+     */
+    default void beforeOnQueryByIds(List<<%- idType %>> ids, String methodName) { }
+
+        <%_ } else if (apiType == 'DELETE') { -%>
+    /**
+     * 删除数据之前的操作
+     *
+     * @param id 查询ID（条件）
+     * @param methodName 方法名称
+     */
+    default void beforeOnDeleteById(<%- idType %> id, String methodName) { }
+
+        <%_ } else if (apiType == 'BATCH_DELETE') { -%>
+    /**
+     * 删除数据前的操作
+     *
+     * @param ids 即将删除的IDS
+     * @param methodName 方法名称
+     */
+    default void beforeOnDeleteByIds(List<<%- idType %>> ids, String methodName) { }
+
+        <%_ } else if (apiType == 'SEARCH' || apiType == 'FINDONE_BY_PARAM' || apiType == 'FINDALL' || apiType == 'COUNT_SEARCH' || apiType == 'DELETE_BY_PARAM') { -%>
+    /**
+     * 查询数据之前的操作
+     *
+     * @param query 查询对象（条件）
+     * @param methodName 方法名称
+     */
+    default void <%- 'beforeOn' + methodNameUpper + 'Query' %>(<%= pojoClassName %>Query query, String methodName) { }
+
+        <%_ } else if (apiType == 'EXPORT') { -%>
+    /**
+     * 查询数据之前的操作
+     *
+     * @param query 查询对象（条件）
+     * @param methodName 方法名称
+     */
+    default void <%- 'beforeOn' + methodNameUpper + 'Query' %>(<%= pojoClassName %>Query query, String methodName) { }
+
+        <%_  } else if (apiType == 'SEARCH'
+                || apiType == 'FINDONE_BY_PARAM'
+                || apiType == 'FINDALL'
+                || apiType == 'FINDONE'
+                || apiType == 'BATCH_FINDONE'
+                || apiType == 'ADVANCE_SEARCH'
+                || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+                || apiType == 'ADVANCE_FINDALL') { -%>
+    /**
+     * 查询数据之后的操作（单条记录）
+     *
+     * @param result 单个结果（VO）
+     * @param methodName 方法名称
+     */
+    default void <%- 'afterOn' + methodNameUpper + 'Query' %>(<%= pojoClassName %>VO result, String methodName) { }
+
+        <%_ } else if (apiType == 'EXPORT') { -%>
+    /**
+     * 查询数据之后的操作（单条记录）
+     *
+     * @param result 单个结果（VO）
+     * @param methodName 方法名称
+     */
+    default void <%- 'afterOn' + methodNameUpper + 'Query' %>(<%= pojoClassName %>VO result, String methodName) { }
+
+        <%_ } else if (apiType == 'FINDALL'
+            || apiType == 'BATCH_FINDONE'
+            || apiType == 'SEARCH'
+            || apiType == 'ADVANCE_SEARCH'
+            || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+            || apiType == 'ADVANCE_FINDALL') { -%>
+
+    /**
+     * 查询数据之后的操作（多条记录）
+     *
+     * @param results 多个结果（VO）
+     * @param methodName 方法名称
+     */
+    default void <%- 'afterOn' + methodNameUpper + 'QueryList' %>(List<<%= pojoClassName + 'VO' %>> results, String methodName) { }
+
+        <%_ } else if (apiType == 'EXPORT') { -%>
+    /**
+     * 查询数据之后的操作（多条记录）
+     *
+     * @param results 多个结果（VO）
+     * @param methodName 方法名称
+     */
+    default void <%- 'afterOn' + methodNameUpper + 'QueryList' %>(List<<%= pojoClassName + 'VO' %>> results, String methodName) { }
+
+        <%_ } else if (apiType == 'IMPORT') { -%>
+    /**
+     * 保存数据之前的操作（多条记录）
+     *
+     * @param forms 表单多个
+     * @param methodName 方法名称
+     */
+    default void <%= 'beforeOn' + methodNameUpper + 'FormList' %>(List<<%= pojoClassName + 'Form' %>> forms, String methodName) { }
+
+        <%_ } else if (apiType == 'ADVANCE_SEARCH'
+            || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+            || apiType == 'ADVANCE_FINDALL'
+            || apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+    /**
+     * 查询数据之前的操作
+     *
+     * @param query 高级查询对象
+     * @param methodName 方法名称
+     */
+    default void beforeOnQuery(<%= pojoClassName %>Criteria query, String methodName) { }
+
+        <%_ } else if (apiType == 'START_WORK_FLOW') { -%>
+    /**
+     * 保存数据之前的操作
+     *
+     * @param form 表单
+     * @param methodName 方法名称
+     */
+    default void <%- 'beforeOn' + methodNameUpper + 'Form' %>(<%= pojoClassName %>Form form, String methodName) { }
+
+        <%_ } else if (apiType === 'TREE_LIST') { -%>
+    /**
+     * 查询树形数据之前的操作
+     *
+     * @param query 表单
+     * @param methodName 方法名称
+     */
+    default void beforeOnTreeList(<%= pojoClassName %>Query query, String methodName) { };
+
+    /**
+     * 查询树形数据之后的操作
+     *
+     * @param result 单条数据对象
+     * @param methodName 方法名称
+     */
+    default void afterOnTreeList(<%= pojoClassName %>TreeListVO result, String methodName) { };
+
+    /**
+     * 查询树形数据之后的操作
+     *
+     * @param result 树形对象数据
+     * @param methodName 方法名称
+     */
+    default void afterOnTreeList(<%= pojoClassName %>VO result, String methodName) { };
+
+        <%_ } else if (apiType == 'COUNT_SEARCH' || apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+    /**
+     * 查询数据之后的操作
+     *
+     * @param count 数量
+     * @param methodName 方法名称
+     */
+    default void afterOnQueryCount(Long count, String methodName, Map<String, Object> context) { }
+
+        <%_ } -%>
+    <%_ }) -%>
+}

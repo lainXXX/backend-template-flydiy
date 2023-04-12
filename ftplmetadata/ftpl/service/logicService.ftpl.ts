@@ -29,6 +29,7 @@ export async function main() {
         idType = '';
         className = api.className;
         const logicServiceType = api.className + 'LogicService';
+        const logicPluginType = api.className + 'LogicPlugin';
         const hasTableRelation: boolean = tableRelations != null && tableRelations.length > 0;
         const apiHasVo = api.apiDefinitions.some(m => m.outParams.some(item => item.propertyType == "Object"));
         const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW');
@@ -40,6 +41,7 @@ export async function main() {
         }
         let logicServiceImports: string[] = [];
         let logicServiceImplImports: string[] = [];
+        let logicPluginImports: string[] = [];
 
         logicServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.*;`);
         logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.*;`);
@@ -54,6 +56,8 @@ export async function main() {
         if (apiHasVo) {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
 
+            logicPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
+
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`);
         }
@@ -62,6 +66,8 @@ export async function main() {
         if (apiHasForm || logicApiHasForm) {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
 
+            logicPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
+
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.*;`);
         }
@@ -69,6 +75,8 @@ export async function main() {
         const logicApiHasQuery = funcNodes.filter(m => m.apiType && _fn.isInputObjectForm(m.apiType) === 'query').some(m=>_fn.isHaveInputParams(m.modelId));
         if (apiHasQuery || logicApiHasQuery) {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
+
+            logicPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
 
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
@@ -81,6 +89,8 @@ export async function main() {
 
         if (hasSqlModels) {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);
+
+            logicPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);
 
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);
         }
@@ -151,6 +161,25 @@ export async function main() {
                     fn: _fn
                 }));
         }
+
+        // plugin
+        basePackage = projectInfo.basePackage + ".auto.plugin.logic";
+
+        await fs.writeFile(`${autoSourceBasePath}/service/logic/impl/${logicPluginType}.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/logic/Logic_Plugin.ftpl.ejs`),
+            {
+                api: api,
+                tableRelations: tableRelations,
+                projectInfo: projectInfo,
+                logicPluginType: logicPluginType,
+                apiClassName: className,
+                idType: idType,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                logicPluginImports: logicPluginImports,
+                util: util,
+                fn: _fn
+            }));
 
     }
     let basePackage = projectInfo.basePackage + ".auto.service.logic.impl";
