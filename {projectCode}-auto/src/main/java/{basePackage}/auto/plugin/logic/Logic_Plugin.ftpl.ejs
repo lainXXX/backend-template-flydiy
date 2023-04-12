@@ -340,7 +340,7 @@ public interface <%- logicPluginType %> {
     default void <%- 'afterOn' + methodNameUpper + 'Count' %>(Long count, String methodName) { }
 
         <%_ }
-        if (diyInParams != null && diyInParams.length > 0) { -%>
+        if (apiType == 'NONE' && diyInParams != null && diyInParams.length > 0) { -%>
     /**
      * <%= methodDisplayName %>
      *
@@ -350,7 +350,7 @@ public interface <%- logicPluginType %> {
     default void <%- 'beforeOn' + methodNameUpper %>(<%- diyInParamType %>, String methodName) { }
 
         <%_ }
-        if (outParamType != null && diyInParams != '') { -%>
+        if (apiType == 'NONE' outParamType != null && diyInParams != '') { -%>
     /**
      * <%= methodDisplayName %>
      *
