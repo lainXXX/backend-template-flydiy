@@ -51,7 +51,7 @@ export async function main() {
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.basics.*;`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.logic.*;`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.connector.ConnectorService;`);
-        logicServiceImplImports.push(`import ${projectInfo.basePackage}..auto.plugin.logic.${logicPluginType};`);
+        logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.plugin.logic.${logicPluginType};`);
 
         if (apiHasVo) {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
