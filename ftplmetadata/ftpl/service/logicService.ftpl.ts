@@ -22,7 +22,6 @@ export async function main() {
     if (apis === null || apis.length === 0) {
         return;
     }
-
     const hasSqlModels = sqlInfos.length > 0;
     for (const api of apis) {
         // 获取主键类型
