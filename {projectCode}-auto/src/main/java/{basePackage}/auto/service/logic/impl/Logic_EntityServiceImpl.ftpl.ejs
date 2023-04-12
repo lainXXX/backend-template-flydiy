@@ -43,6 +43,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.date.DateField;
 import cn.hutool.core.util.NumberUtil;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -326,7 +327,11 @@ api.apiDefinitions.forEach(apiDefinition => {
      */
     @Override
     public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
+    <%_ if (base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
+        throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
+    <%_ } else {-%>
         <%- base.sourceCode %>
+    <%_}-%>
     }
     <%_ }
 
