@@ -335,7 +335,11 @@ api.apiDefinitions.forEach(apiDefinition => {
     */
     @Override
     public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
+    <%_ if (base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
+        throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
+    <%_ } else {-%>
         <%- base.sourceCode %>
+    <%_}-%>
     }
 
 
