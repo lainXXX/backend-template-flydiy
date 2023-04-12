@@ -38,30 +38,76 @@ public interface <%- logicPluginType %> {
             const apiType = base.apiType
             const methodName = util.uncapFirst(base.methodName);
             const methodNameUpper = util.capFirst(base.methodName);
+            const methodDisplayName = util.capFirst(base.methodDisplayName);
             const pojoClassName = apiClassName + methodNameUpper + 'Logic';
             const criteriaClassName = apiClassName + methodNameUpper + 'Criteria';
             const inParams = apiDefinition.inputParams;
+            const outParams = apiDefinition.outParams;
             const inParamTypeList = [];
+            const diyInParams = [];
+            let inParamType = '';
+            let diyInParamType = '';
             if (inParams && inParams.length > 0) {
                 inParams.forEach(m => {
+                    const lowerPropertyName = PARAM_INPUT_PREFIX + util.capFirst(m.propertyName);
                     if(m.array && m.propertyType === DATA_DOMAIN_OBJECT){
                         // 入参对象的命名
                         const inObjType = fn.getInputObjectRealType(apiType, apiClassName, methodName);
                         inParamTypeList.push(`List<${inObjType}>`);
+                        diyInParams.push(`List<${inObjType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
                     } else if(m.array){
                         inParamTypeList.push(`List<${m.propertyType}>`);
+                        diyInParams.push(`List<${m.propertyType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
                     } else if(m.propertyType === DATA_DOMAIN_OBJECT){
                         // 入参对象的命名
                         const inObjType = fn.getInputObjectRealType(apiType, apiClassName, methodName);
+                        diyInParams.push(`${inObjType} ${lowerPropertyName}`);
                         inParamTypeList.push(`${inObjType}`);
                     } else {
                         inParamTypeList.push(`${m.propertyType}`);
+                        diyInParams.push(`${m.propertyType} ${lowerPropertyName}`);
                     }
                 });
             }
             inParamType = inParamTypeList.join(', ');
+            diyInParamType = diyInParams.join(', ');
 
-        -%>
+        let outParamType = '';
+        // 拼凑Service方法的出入参设置
+        if (apiType === 'EXPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
+            outParamType = '';
+        } else  if (apiType === 'IMPORT') {
+            outParamType = ``;
+        } else {
+            // 生成方法签名的出参，例如：Boolean
+            const outParam = outParams[0];
+            if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT) {
+                // 出参对象的命名
+                const outObjType = fn.getOutputObjectRealType(apiType, apiClassName, methodName);
+                outParamType = `List<${outObjType}>`;
+                // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
+                const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH');
+                if (isPaginatedApi) {
+                    // 如果为分页查询，为分页的包装类
+                    outParamType = `PageData<${outObjType}>`;
+                }
+            } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT) {
+                // 出参对象的命名
+                const outObjType = fn.getOutputObjectRealType(apiType, apiClassName, methodName);
+                outParamType = `${outObjType}`;
+                // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
+                const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH');
+                if (isPaginatedApi) {
+                    // 如果为分页查询，为分页的包装类
+                    outParamType = `PageData<${outObjType}>`;
+                }
+            } else if (outParam && outParam.array) {
+                outParamType = `List<${outParam.propertyType}>`;
+            } else if (outParam) {
+                outParamType = `${outParam.propertyType}`;
+            }
+
+        } -%>
         <%_ if (apiType == 'CREATE') { -%>
     /**
      * 创建数据前的操作
@@ -292,6 +338,26 @@ public interface <%- logicPluginType %> {
      * @param methodName 方法名称
      */
     default void <%- 'afterOn' + methodNameUpper + 'Count' %>(Long count, String methodName) { }
+
+        <%_ }
+        if (diyInParams != null && diyInParams.length > 0) { -%>
+    /**
+     * <%= methodDisplayName %>
+     *
+     * @param
+     * @param methodName 方法名称
+     */
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- diyInParamType %>, String methodName) { }
+
+        <%_ }
+        if (outParamType != null && diyInParams != '') { -%>
+    /**
+     * <%= methodDisplayName %>
+     *
+     * @param
+     * @param methodName 方法名称
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %>, String methodName) { }
 
         <%_ } -%>
     <%_ }) -%>
