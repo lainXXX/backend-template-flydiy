@@ -73,11 +73,15 @@ import cn.flydiy.cloud.common.utils.SecurityUtils;
 @Service
 public class <%= logicServiceType + 'Impl' %>  implements <%= logicServiceType %>{
 
+    @Resource
+    private <%- logicPluginType %> <%- util.uncapFirst(logicPluginType) %>;
+
 <%_ if(hasWorkflow) { -%>
     @Resource
     private WorkflowFeignClient workflowFeignClient;
 
     private static final String FLOW_STATE_START = "PAUTH";
+
 <%_ } -%>
 <%_
 let connectorlength =0;
@@ -128,15 +132,15 @@ api.apiDefinitions.forEach(apiDefinition => {
         }
     });
 });
-
 if (connectorlength >0 ){
 -%>
     @Resource
     private ConnectorService connectorService;
-<%_ }-%>
 
+<%_ }-%>
     @Resource
     private RestTemplate restTemplate;
+
 <%_
 // 数据表的服务层
 entityServices.forEach(service => {
