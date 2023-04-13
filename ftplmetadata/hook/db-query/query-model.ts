@@ -243,7 +243,7 @@ export async function queryModel(): Promise<void> {
             }
             requiredRuleStr.conditions = conditionList;
 
-            requiredRule.requiredRuleStr = JSON.stringify(requiredRuleStr).replaceAll('"','\\"');
+            requiredRule.requiredRuleStr = JSON.stringify(requiredRuleStr).replace(/"/g,'\\"');
         })
     }
 
