@@ -33,6 +33,15 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
 
 <%# 添加VO对象属性 -%>
 <%_ masterTableInfo.fields.forEach(field => { -%>
+    <%_ const checkTranslate = fn.checkTranslateField(field.columnConfig);
+        if (checkTranslate) {
+            const translate = field.columnConfig.translate
+            const bindField = fn.getFieldById(masterTableInfo.table.id, translate.modelColumn)
+            const refTable = fn.getTableById(translate.refModel)
+            const refField = fn.getFieldById(translate.refModel, translate.refColumn)
+            const showField = fn.getFieldById(translate.refModel, translate.refColumnShow) -%>
+    @TranslateField(bindField = "<%-bindField.columnName %>", refMapper = "<%-util.uncapFirst(refTable.table.className) %>Mapper", refField ="<%-refField.columnName %>" , showField = "<%-showField.columnName %>")
+        <%_ } -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
     private <%- field.propertyType %> <%- field.propertyName %>;
 
@@ -103,7 +112,16 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
 -%>
     public static class <%- relationClassName %> extends VO {
 
-    <%_ slaveTableInfo.fields.forEach(field => { -%>
+    <%_ slaveTableInfo.fields.forEach(field => {
+        const checkSlaveTranslate = fn.checkTranslateField(field.columnConfig);
+        if (checkTranslate) {
+            const translate = field.columnConfig.translate
+            const bindField = fn.getFieldById(slaveTableInfo.table.id, translate.modelColumn)
+            const refTable = fn.getTableById(translate.refModel)
+            const refField = fn.getFieldById(translate.refModel, translate.refColumn)
+            const showField = fn.getFieldById(translate.refModel, translate.refColumnShow) -%>
+        @TranslateField(bindField = "<%-bindField.columnName %>", refMapper = "<%-util.uncapFirst(refTable.table.className) %>Mapper", refField ="<%-refField.columnName %>" , showField = "<%-showField.columnName %>")
+        <%_ } -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
         private <%- field.propertyType %> <%- field.propertyName %>;
 

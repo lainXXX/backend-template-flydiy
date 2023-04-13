@@ -12,7 +12,7 @@ import {
     ApiOrder_6_0,
     InputParam_6_0,
     OutParam_6_0,
-    ApiDefinitionBase_6_0
+    ApiDefinitionBase_6_0, ColumnConfig_6_0, ColumnConfigTranslate_6_0
 } from "./entity/6.0/model-6.0";
 import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0, RequiredRule_7_0} from "./entity/7.0/model-7.0";
 
@@ -86,6 +86,7 @@ export async function preHandle(): Promise<void> {
         for (const column of modelColumns) {
             if (column.modelId === model.id) {
                 const field = new Field_6_0();
+                field.id = column.id;
                 field.bizType = column.bizType;
                 field.orderNo = column.sort;
                 field.columnDisplayName = column.displayName;
@@ -138,6 +139,23 @@ export async function preHandle(): Promise<void> {
                     extendJson_6_0.annotation = extendJsonAnnotation_6_0;
                 }
                 field.extendJson = extendJson_6_0;
+
+                // 字段翻译
+                const columnConfig_6_0: ColumnConfig_6_0 = new ColumnConfig_6_0();
+                const columnConfigTranslate: ColumnConfigTranslate_6_0 = new ColumnConfigTranslate_6_0();
+                const columnConfig = column.columnConfig;
+                if (columnConfig && columnConfig.translate && columnConfig.translate) {
+                    const translateConfig = columnConfig.translate;
+                    if (translateConfig.modelColumn && translateConfig.refModel && translateConfig.refColumn && translateConfig.refColumnShow) {
+                        columnConfigTranslate.modelColumn = translateConfig.modelColumn;
+                        columnConfigTranslate.refModel = translateConfig.refModel;
+                        columnConfigTranslate.refColumn = translateConfig.refColumn;
+                        columnConfigTranslate.refColumnShow = translateConfig.refColumnShow;
+                        columnConfig_6_0.translate = columnConfigTranslate;
+                    }
+                }
+                field.columnConfig = columnConfig_6_0;
+
                 fields.push(field);
             }
         }

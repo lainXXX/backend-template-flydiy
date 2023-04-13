@@ -25,6 +25,7 @@ export class IndexJson_6_0 {
 }
 
 export class Field_6_0 {
+    id: string;//模型字段ID
     dataDomainId: string;//数据域ID
     sequenceRule: string;  //序列号规则
     sequenceRuleStatus: string; //序列号规则状态
@@ -47,6 +48,7 @@ export class Field_6_0 {
     orderType: string; // 排序规则
     enableTreeList: string; // 是否有树形查询接口
     bizType: string; // 业务类型
+    columnConfig: ColumnConfig_6_0; // 字段配置
 }
 
 export class ExtendJson_6_0 {
@@ -54,9 +56,20 @@ export class ExtendJson_6_0 {
     annotation: ExtendJsonAnnotation_6_0; // 自定义注解
 }
 
+export class ColumnConfig_6_0 {
+    translate: ColumnConfigTranslate_6_0; // 自定义注解
+}
+
 export class ExtendJsonAnnotation_6_0 {
     type: string; // 方式 cover覆盖 append追加
     name: String; // 注解名称，多个逗号分隔
+}
+
+export class ColumnConfigTranslate_6_0 {
+    modelColumn: string; // 字段类型关联当前模型字段ID
+    refModel: string; // 字段类型关联模型ID
+    refColumn: string; // 字段类型关联模型字段ID
+    refColumnShow: string; // 字段类型关联模型需要显示的字段ID
 }
 
 export class ApiDefinition_6_0 {

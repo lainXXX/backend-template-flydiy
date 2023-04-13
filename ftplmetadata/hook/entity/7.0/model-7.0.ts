@@ -1,4 +1,4 @@
-import {InputParam_6_0, OutParam_6_0} from "../6.0/model-6.0";
+import {ColumnConfig_6_0, ColumnConfigTranslate_6_0, InputParam_6_0, OutParam_6_0} from "../6.0/model-6.0";
 export class Model_7_0 {
     id: string; //模型ID
     code: string;//类名
@@ -43,11 +43,23 @@ export class ModelColumn_7_0 {
     orderType: string; // 排序规则
     enableTreeList: string; // 是否树形查询接口
     bizType: string; // 业务类型
+    columnConfig: ColumnConfig_7_0; // 字段配置
 }
 
 export class ExtendJson_7_0 {
     fill: string; //自动填充注解
     annotation: ExtendJsonAnnotation_7_0; // 自定义注解
+}
+
+export class ColumnConfig_7_0 {
+    translate: ColumnConfigTranslate_7_0; // 自定义注解
+}
+
+export class ColumnConfigTranslate_7_0 {
+    modelColumn: string; // 字段类型关联当前模型字段ID
+    refModel: string; // 字段类型关联模型ID
+    refColumn: string; // 字段类型关联模型字段ID
+    refColumnShow: string; // 字段类型关联模型需要显示的字段ID
 }
 
 export class ExtendJsonAnnotation_7_0 {
