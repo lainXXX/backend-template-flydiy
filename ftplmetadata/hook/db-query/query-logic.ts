@@ -84,7 +84,7 @@ export async function queryLogic(): Promise<void> {
         "FROM t_logic_input_param t0 " +
         "LEFT JOIN (" +
         "   SELECT " +
-        "   t1.code AS 'data_domain_id', " +
+        "   t1.id AS 'data_domain_id', " +
         "   t3.code_field_type, " +
         "   t4.db_datatype" +
         "   FROM t_data_domain t1 " +
@@ -123,7 +123,7 @@ export async function queryLogic(): Promise<void> {
         "FROM t_logic_output_param t0 " +
         "LEFT JOIN (" +
         "   SELECT " +
-        "   t1.code AS 'data_domain_id', " +
+        "   t1.id AS 'data_domain_id', " +
         "   t3.code_field_type, " +
         "   t4.db_datatype " +
         "   FROM t_data_domain t1 " +
@@ -166,7 +166,7 @@ export async function queryLogic(): Promise<void> {
         "FROM t_logic_variable t0 " +
         "LEFT JOIN (" +
         "   SELECT " +
-        "   t1.code as 'data_domain_id', " +
+        "   t1.id as 'data_domain_id', " +
         "   t3.code_field_type, " +
         "   t4.db_datatype " +
         "   FROM t_data_domain t1 " +
@@ -225,7 +225,7 @@ export async function queryLogic(): Promise<void> {
         "FROM t_logic_system_param t0 " +
         "LEFT JOIN (" +
         "   SELECT " +
-        "   t1.code AS 'data_domain_id', " +
+        "   t1.id AS 'data_domain_id', " +
         "   t3.code_field_type, " +
         "   t4.db_datatype " +
         "   FROM t_data_domain t1 " +
