@@ -218,6 +218,16 @@ export async function preHandle(): Promise<void> {
     fs.addFn('distinctVO', function (children: RelationShip_6_0[]) {
         const relationShip = children.filter((item, index, self) =>
                 index === self.findIndex(obj => (
+                    obj.slaveClassName === item.slaveClassName
+                ))
+        );
+        return relationShip;
+    });
+
+    // Form对象子类去重
+    fs.addFn('distinctForm', function (children: RelationShip_6_0[]) {
+        const relationShip = children.filter((item, index, self) =>
+                index === self.findIndex(obj => (
                     obj.slaveClassName === item.slaveClassName && obj.relationType != 'OBJ'
                 ))
         );

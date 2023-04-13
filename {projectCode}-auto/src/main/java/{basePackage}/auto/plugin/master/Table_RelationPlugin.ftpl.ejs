@@ -10,7 +10,6 @@ package <%= basePackage %>;
     <%_}) -%>
 <%_} -%>
 
-import java.io.Serializable;
 import java.util.*;
 
 /**
@@ -20,87 +19,7 @@ import java.util.*;
  * @link
  * @version <%= baseDependence.displayName %>
  */
-public interface <%= className %>Plugin {
-
-    /**
-     * 创建数据前的操作
-     *
-     * @param records 创建前的记录
-     * @param methodName 方法名称
-     */
-    default void beforeOnCreate(List<<%= masterClassName + 'PO' %>> records, String methodName, Map<String, Object> context) { }
-
-    /**
-     * 创建数据后的操作
-     *
-     * @param records 创建后的记录（带ID）
-     * @param methodName 方法名称
-     */
-    default void afterOnCreate(List<<%= masterClassName + 'PO' %>> records, String methodName, Map<String, Object> context) { }
-
-    /**
-     * 更新数据前的操作
-     *
-     * @param records 更新前的记录
-     * @param methodName 方法名称
-     */
-    default void beforeOnUpdate(List<<%= masterClassName + 'PO' %>> records, String methodName, Map<String, Object> context) { }
-
-    /**
-     * 更新数据后的操作
-     *
-     * @param records 更新后的记录
-     * @param methodName 方法名称
-     */
-    default void afterOnUpdate(List<<%= masterClassName + 'PO' %>> records, String methodName, Map<String, Object> context) { }
-
-    /**
-     * 删除数据前的操作
-     *
-     * @param records 删除前的记录
-     * @param methodName 方法名称
-     */
-     default void beforeOnDelete(List<<%= masterClassName + 'PO' %>> records, String methodName, Map<String, Object> context) { }
-
-    /**
-     * 删除数据后的操作
-     *
-     * @param records 被删除后的记录
-     * @param methodName 方法名称
-     */
-    default void afterOnDelete(List<<%= masterClassName + 'PO' %>> records, String methodName, Map<String, Object> context) { }
-
-    /**
-     * 查询数据之前的操作
-     *
-     * @param id 查询ID（条件）
-     * @param methodName 方法名称
-     */
-    default void beforeOnQueryById(<%- idType %> id, String methodName, Map<String, Object> context) { }
-
-    /**
-     * 删除数据之前的操作
-     *
-     * @param id 查询ID（条件）
-     * @param methodName 方法名称
-     */
-    default void beforeOnDeleteById(<%- idType %> id, String methodName, Map<String, Object> context) { }
-
-    /**
-     * 查询数据之前的操作
-     *
-     * @param ids 查询IDS（条件）
-     * @param methodName 方法名称
-     */
-    default void beforeOnQueryByIds(List<<%- idType %>> ids, String methodName, Map<String, Object> context) { }
-
-    /**
-     * 删除数据前的操作
-     *
-     * @param ids 即将删除的IDS
-     * @param methodName 方法名称
-     */
-    default void beforeOnDeleteByIds(List<<%- idType %>> ids, String methodName, Map<String, Object> context) { }    
+public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%> {
 
     /**
      * 查询数据之后的操作（单条记录）
@@ -206,22 +125,6 @@ public interface <%= className %>Plugin {
      */
     default void beforeOnUpdateForm(<%= className %>UpdateForm form, String methodName, Map<String, Object> context) { }
 
-     /**
-     * 新增或更新数据前的操作
-     *
-     * @param records 创建前的记录
-     * @param methodName 方法名称
-     */
-    default void beforeOnSaveOrUpdate(List<<%= masterClassName + 'PO' %>> records, String methodName, Map<String, Object> context) { }
-
-    /**
-     * 新增或更新数据后的操作
-     *
-     * @param records 创建后的记录
-     * @param methodName 方法名称
-     */
-    default void afterOnSaveOrUpdate(List<<%= masterClassName + 'PO' %>> records, String methodName, Map<String, Object> context) { }
-
     /**
      * 新增或更新数据前的操作
      *
@@ -269,15 +172,6 @@ public interface <%= className %>Plugin {
      * @param methodName 方法名称
      */
     default void afterOnQuery<%= className %>PageListVOList(List<<%= className + 'PageListVO' %>> results, String methodName, Map<String, Object> context) { }
-
-    /**
-     * 查询数据之后的操作
-     *
-     * @param count 数量
-     * @param methodName 方法名称
-     */
-    default void afterOnQueryCount(Long count, String methodName, Map<String, Object> context) { }
-
 
     /**
      * 查询数据之前的操作
