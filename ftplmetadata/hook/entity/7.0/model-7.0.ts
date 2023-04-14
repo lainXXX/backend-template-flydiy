@@ -137,4 +137,6 @@ export class RequiredContents_7_0 {
 export class Conditions_7_0 {
     modelColumnCode: string;
     modelCode: string;
+    type: string;
+    value: string;
 }
