@@ -74,6 +74,10 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
     let primaryField = null
     let annotationCover = false
     fields.forEach(field =>{
+        const columnConfig = field.columnConfig;
+        if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+            return;
+        }
  -%>
     /**
      * <%- field.columnDisplayName %>

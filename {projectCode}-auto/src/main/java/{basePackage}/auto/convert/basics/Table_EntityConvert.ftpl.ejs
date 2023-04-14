@@ -46,6 +46,10 @@ public class <%= className %>Convert {
         <%_ tables.forEach(entityMetadata => {
              if (entityMetadata.table.className == util.capFirst(className)){
                  entityMetadata.fields.forEach(field => {
+                    const columnConfig = field.columnConfig;
+                    if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                        return;
+                    }
                  let primaryKey = fn.getPrimaryKey(className)
                  if (primaryKey.propertyName == field.propertyName) { -%>
         target.set<%= util.capFirst(field.propertyName) %>(null);
@@ -80,7 +84,11 @@ public class <%= className %>Convert {
         }
        <%_let table =  fn.getTable(className);
         if (table != null) {
-             table.fields.forEach(item => { -%>
+             table.fields.forEach(item => {
+               const columnConfig = item.columnConfig;
+               if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                   return;
+               } -%>
         target.set<%= util.capFirst(item.propertyName) %>(source.get<%= util.capFirst(item.propertyName) %>());
             <%_ })
         } -%>
@@ -105,6 +113,10 @@ public class <%= className %>Convert {
         <%_ tables.forEach(entityMetadata => {
              if (entityMetadata.table.className === util.capFirst(className)){
                  entityMetadata.fields.forEach(field => {
+                    const columnConfig = field.columnConfig;
+                    if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                        return;
+                    }
                  if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
         //序列号规则解析赋值,只在数据新增时生成序列号
             <%_ if(idType === 'String'){ -%>
@@ -138,7 +150,11 @@ public class <%= className %>Convert {
         }
         <%_let table =  fn.getTable(className);
          if (table != null) {
-             table.fields.forEach(item => { -%>
+             table.fields.forEach(item => {
+                const columnConfig = item.columnConfig;
+                if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                    return;
+                }-%>
         target.set<%= util.capFirst(item.propertyName) %>(source.get<%= util.capFirst(item.propertyName) %>());
             <%_ })
          } -%>
