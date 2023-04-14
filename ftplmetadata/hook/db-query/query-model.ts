@@ -106,7 +106,7 @@ export async function queryModel(): Promise<void> {
         "       IF(t0.ref_model_column_id = tmp2.id AND t0.ref_model_id = tmp2.model_id AND t0.ref_model_id = t0.model_id, '1',\n" +
         "          '0')                                                                                                        AS 'enableTreeList'\n" +
         "FROM t_model_column t0\n" +
-        "         LEFT JOIN (SELECT t1.code AS 'data_domain_id', t3.code_field_type, t4.db_datatype\n" +
+        "         LEFT JOIN (SELECT t1.id AS 'data_domain_id', t3.code_field_type, t4.db_datatype\n" +
         "                    FROM t_data_domain t1\n" +
         "                             LEFT JOIN t_domain_datatype t2 ON t1.datatype_id = t2.code\n" +
         "                             LEFT JOIN t_domain_code_fieldtype_ref t3 ON t1.datatype_id = t3.datatype_id\n" +
@@ -114,7 +114,7 @@ export async function queryModel(): Promise<void> {
         "                   ON t0.data_domain_id = tmp.data_domain_id\n" +
         "         LEFT JOIN (SELECT t5.model_id, t5.id, t5.length, t5.number_precision, tmp.db_datatype, tmp.code_field_type\n" +
         "                    FROM t_model_column t5\n" +
-        "                             LEFT JOIN (SELECT t1.code AS 'data_domain_id', t3.code_field_type, t4.db_datatype\n" +
+        "                             LEFT JOIN (SELECT t1.id AS 'data_domain_id', t3.code_field_type, t4.db_datatype\n" +
         "                                        FROM t_data_domain t1\n" +
         "                                                 LEFT JOIN t_domain_datatype t2 ON t1.datatype_id = t2.code\n" +
         "                                                 LEFT JOIN t_domain_code_fieldtype_ref t3 ON t1.datatype_id = t3.datatype_id\n" +
