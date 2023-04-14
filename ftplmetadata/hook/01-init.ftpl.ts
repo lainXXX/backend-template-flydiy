@@ -286,7 +286,7 @@ export async function preHandle(): Promise<void> {
     });
 
     /**
-     * 获取PO对象包含的翻译字段， 返回的数据会过滤掉关联模型中不存在的字段
+     * 校验翻译字段
      *
      * @param outParams VO字段数组
      * @param className 当前PO类名
@@ -294,7 +294,12 @@ export async function preHandle(): Promise<void> {
     fs.addFn('checkTranslateField', function (columnConfig: ColumnConfig_6_0) {
 
         // 查询PO中所有的翻译字段
-        if (columnConfig && columnConfig.translate) {
+        if (columnConfig
+            && columnConfig.translate
+            && columnConfig.translate.modelColumn
+            && columnConfig.translate.refModel
+            && columnConfig.translate.refColumn
+            && columnConfig.translate.refColumnShow) {
             // 过滤掉关联模型中已经被删除的字段
             const translateConfig: ColumnConfigTranslate_6_0 = columnConfig.translate;
 
