@@ -56,6 +56,8 @@ public class TranslateAspect {
 
         Object result = joinPoint.proceed(joinPoint.getArgs());
 
+        logger.info("开始翻译查询接口返回值:{}, 返回值: {}", joinPoint.getSignature().getDeclaringType(), JSONUtil.toJsonStr(result));
+
         if (result instanceof List) {
 
             Collection coll = (Collection) result;
@@ -65,7 +67,7 @@ public class TranslateAspect {
             PageData pageData = (PageData) result;
             List rows = pageData.getRows();
             if (CollUtil.isNotEmpty(rows)) {
-                rows.forEach(t -> TranslateUtil.translate(result));
+                rows.forEach(t -> TranslateUtil.translate(t));
             }
         } else {
             TranslateUtil.translate(result);
