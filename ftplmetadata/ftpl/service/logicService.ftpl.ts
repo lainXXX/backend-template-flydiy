@@ -1,6 +1,7 @@
 import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
 import {SqlInfo_7_0} from "../../hook/entity/7.0/sql-7.0";
 import {LogicFuncNode_7_0} from "../../hook/entity/7.0/logic-7.0";
+import {LogicFuncNode_7_0, SqlInfo_7_0} from "../../hook/04-init-logic.ftpl";
 
 export async function main() {
     const apis = MD.apis;
