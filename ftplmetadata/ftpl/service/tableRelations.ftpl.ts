@@ -743,7 +743,7 @@ export async function main() {
         // vo
         basePackage = projectInfo.basePackage + ".auto.pojo.vo.master";
         let tableRelationVOImports: string[] = [];
-        tableRelationVOImports.push(`import ${projectInfo.basePackage}.auto.util.TranslateUtil;`);
+        tableRelationVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
 
         let findByIdsClassName = className + 'FindByIds';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${findByIdsClassName}VO.java`,
