@@ -121,7 +121,7 @@ export async function preHandle(): Promise<void> {
             const apiBase = new ApiDefinitionBase_6_0();
             // base：基本信息
             {
-
+                apiBase.logicId = logic.id;
                 apiBase.mainType = logic.mainType;
                 apiBase.subType = logic.subType;
                 apiBase.apiType = convertApiType(logic.apiType);
