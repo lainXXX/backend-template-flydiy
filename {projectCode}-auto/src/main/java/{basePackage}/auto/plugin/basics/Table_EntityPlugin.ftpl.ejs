@@ -21,80 +21,129 @@ public interface <%= className %>Plugin {
 
     /**
      * 创建数据前的操作
+     * 共有五处调用该方法：
+     * 1. <%= className %>ServiceImpl 单条新增
+     * 2. <%= className %>ServiceImpl 批量新增
+     * 3. <%= className %>ServiceImpl Excel导入
+     * 4. <%= className %>MasterServiceImpl 单条新增
+     * 5. <%= className %>MasterServiceImpl 批量新增
      *
-     * @param records 创建前的记录
+     * @param records    创建前的记录
      * @param methodName 方法名称
      */
     default void beforeOnCreate(List<<%= className + 'PO' %>> records, String methodName, Map<String, Object> context) { }
 
     /**
      * 创建数据后的操作
+     * 共有五处调用该方法：
+     * 1. <%= className %>ServiceImpl 单条新增
+     * 2. <%= className %>ServiceImpl 批量新增
+     * 3. <%= className %>ServiceImpl Excel导入
+     * 4. <%= className %>MasterServiceImpl 单挑新增
+     * 5. <%= className %>MasterServiceImpl 批量新增
      *
-     * @param records 创建后的记录（带ID）
+     * @param records    创建后的记录（带ID）
      * @param methodName 方法名称
      */
     default void afterOnCreate(List<<%= className + 'PO' %>> records, String methodName, Map<String, Object> context) { }
 
     /**
      * 更新数据前的操作
+     * 共有四处调用该方法：
+     * 1. <%= className %>ServiceImpl 单挑更新
+     * 2. <%= className %>ServiceImpl 批量更新
+     * 3. <%= className %>MasterServiceImpl 单条更新
+     * 4. <%= className %>MasterServiceImpl 批量更新
      *
-     * @param records 更新前的记录
+     * @param records    更新前的记录
      * @param methodName 方法名称
      */
     default void beforeOnUpdate(List<<%= className + 'PO' %>> records, String methodName, Map<String, Object> context) { }
 
     /**
      * 更新数据后的操作
+     * 共有五处调用该方法：
+     * 1. <%= className %>ServiceImpl 单挑更新
+     * 2. <%= className %>ServiceImpl 批量更新
+     * 3. <%= className %>MasterServiceImpl 单挑更新
+     * 4. <%= className %>MasterServiceImpl 批量更新
+     * 5. <%= className %>MasterServiceImpl 新增或更新
      *
-     * @param records 更新后的记录
+     * @param records    更新后的记录
      * @param methodName 方法名称
      */
     default void afterOnUpdate(List<<%= className + 'PO' %>> records, String methodName, Map<String, Object> context) { }
 
     /**
      * 删除数据前的操作
+     * 共有六处调用该方法：
+     * 1. <%= className %>ServiceImpl 根据id删除
+     * 2. <%= className %>ServiceImpl 根据ids删除
+     * 3. <%= className %>ServiceImpl 根据条件删除
+     * 4. <%= className %>RuleServiceImpl 根据条件删除
+     * 5. <%= className %>MasterServiceImpl 根据id删除
+     * 6. <%= className %>MasterServiceImpl 根据ids删除
      *
-     * @param records 删除前的记录
+     * @param records    删除前的记录
      * @param methodName 方法名称
      */
     default void beforeOnDelete(List<<%= className + 'PO' %>> records, String methodName, Map<String, Object> context) { }
 
     /**
      * 删除数据后的操作
+     * 共有六处调用该方法：
+     * 1. <%= className %>ServiceImpl 根据id删除
+     * 2. <%= className %>ServiceImpl 根据ids删除
+     * 3. <%= className %>ServiceImpl 根据条件删除
+     * 4. <%= className %>RuleServiceImpl 根据条件删除
+     * 5. <%= className %>MasterServiceImpl 根据id删除
+     * 6. <%= className %>MasterServiceImpl 根据ids删除
      *
-     * @param records 被删除后的记录
+     * @param records    被删除后的记录
      * @param methodName 方法名称
      */
     default void afterOnDelete(List<<%= className + 'PO' %>> records, String methodName, Map<String, Object> context) { }
 
     /**
      * 查询数据之前的操作
+     * 共有两处调用该方法：
+     * 1. <%= className %>ServiceImpl 根据id查询
+     * 2. <%= className %>MasterServiceImpl 根据id查询
      *
-     * @param id 查询ID（条件）
+     * @param id         查询ID（条件）
      * @param methodName 方法名称
      */
     default void beforeOnQueryById(<%- idType %> id, String methodName, Map<String, Object> context) { }
 
     /**
      * 查询数据之前的操作
+     * 共有两处调用该方法：
+     * 1. <%= className %>ServiceImpl 根据ids查询
+     * 2. <%= className %>MasterServiceImpl 根据ids查询
      *
-     * @param ids 查询IDS（条件）
+     * @param ids        查询IDS（条件）
      * @param methodName 方法名称
      */
     default void beforeOnQueryByIds(List<<%- idType %>> ids, String methodName, Map<String, Object> context) { }
 
     /**
      * 删除数据之前的操作
+     * 共有两处调用该方法：
+     * 1. <%= className %>ServiceImpl 根据id删除
+     * 2. <%= className %>MasterServiceImpl 根据id删除
      *
-     * @param id 查询ID（条件）
+     * @param id         查询ID（条件）
      * @param methodName 方法名称
      */
     default void beforeOnDeleteById(<%- idType %> id, String methodName, Map<String, Object> context) { }
 
     /**
      * 删除数据前的操作
+     * 共有两处调用该方法：
+     * 1. <%= className %>ServiceImpl 根据ids删除
+     * 2. <%= className %>MasterServiceImpl 根据ids删除
      *
-     * @param ids 即将删除的IDS
+     * @param ids        即将删除的IDS
      * @param methodName 方法名称
      */
     default void beforeOnDeleteByIds(List<<%- idType %>> ids, String methodName, Map<String, Object> context) { }
@@ -104,8 +153,9 @@ public interface <%= className %>Plugin {
         const methodNameUpper = util.capFirst(apiDefinition.base.methodName)
         const pojoClassName = className + methodNameUpper
         const apiType = apiDefinition.base.apiType
+        const methodDisplayName = apiDefinition.base.methodDisplayName
         if (apiType == 'COUNT_SEARCH' || apiType == 'ADVANCE_COUNT_SEARCH') {
-        isQueryCount = true
+            isQueryCount = true
         }
         if (apiType == 'SEARCH'
     || apiType == 'FINDONE_BY_PARAM'
@@ -115,36 +165,43 @@ public interface <%= className %>Plugin {
 
     /**
      * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
      *
-     * @param query 查询对象（条件）
+     * @param query      查询对象（条件）
      * @param methodName 方法名称
      */
     default void <%- 'beforeOn' + methodNameUpper + 'Query' %>(<%= className %>Query query, String methodName, Map<String, Object> context) { }
 
     /**
      * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>RuleServiceImpl <%= methodDisplayName %>
      *
      * @param ruleQueryList 查询对象（条件）
-     * @param methodName 方法名称
+     * @param methodName    方法名称
      */
      default void <%- 'beforeOn' + methodNameUpper + 'RuleQuery' %>(List<<%= className %>RuleQuery> ruleQueryList, String methodName, Map<String, Object> context) { }
     <%_ } -%>
     <%_ if (apiType == 'EXPORT') { -%>
 
-
     /**
      * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
      *
-     * @param query 查询对象（条件）
+     * @param query      查询对象（条件）
      * @param methodName 方法名称
      */
     default void <%- 'beforeOn' + methodNameUpper + 'Query' %>(<%= pojoClassName %>Query query, String methodName, Map<String, Object> context) { }
 
     /**
      * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>RuleServiceImpl <%= methodDisplayName %>
      *
      * @param ruleQueryList 查询对象（条件）
-     * @param methodName 方法名称
+     * @param methodName    方法名称
      */
      default void <%- 'beforeOn' + methodNameUpper + 'RuleQuery' %>(List<<%= className %>RuleQuery> ruleQueryList, String methodName, Map<String, Object> context) { }
     <%_ } -%>
@@ -159,8 +216,11 @@ public interface <%= className %>Plugin {
 
     /**
      * 查询数据之后的操作（单条记录）
+     * 共有两处调用该方法：
+     * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
+     * 2. <%= className %>RuleServiceImpl <%= methodDisplayName %>
      *
-     * @param result 单个结果（VO）
+     * @param result     单个结果（VO）
      * @param methodName 方法名称
      */
     default void <%- 'afterOn' + methodNameUpper + 'Query' %>(<%= className %>VO result, String methodName, Map<String, Object> context) { }
@@ -169,8 +229,11 @@ public interface <%= className %>Plugin {
 
     /**
      * 查询数据之后的操作（单条记录）
+     * 共有两处调用该方法：
+     * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
+     * 2. <%= className %>RuleServiceImpl <%= methodDisplayName %>
      *
-     * @param result 单个结果（VO）
+     * @param result     单个结果（VO）
      * @param methodName 方法名称
      */
     default void <%- 'afterOn' + methodNameUpper + 'Query' %>(<%= pojoClassName %>VO result, String methodName, Map<String, Object> context) { }
@@ -184,8 +247,11 @@ public interface <%= className %>Plugin {
 
     /**
      * 查询数据之后的操作（多条记录）
+     * 共有两处调用该方法：
+     * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
+     * 2. <%= className %>RuleServiceImpl <%= methodDisplayName %>
      *
-     * @param results 多个结果（VO）
+     * @param results    多个结果（VO）
      * @param methodName 方法名称
      */
     default void <%- 'afterOn' + methodNameUpper + 'QueryList' %>(List<<%= className + 'VO' %>> results, String methodName, Map<String, Object> context) { }
@@ -194,8 +260,11 @@ public interface <%= className %>Plugin {
 
     /**
      * 查询数据之后的操作（多条记录）
+     * 共有两处调用该方法：
+     * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
+     * 2. <%= className %>RuleServiceImpl <%= methodDisplayName %>
      *
-     * @param results 多个结果（VO）
+     * @param results    多个结果（VO）
      * @param methodName 方法名称
      */
     default void <%- 'afterOn' + methodNameUpper + 'QueryList' %>(List<<%= pojoClassName + 'VO' %>> results, String methodName, Map<String, Object> context) { }
@@ -204,6 +273,8 @@ public interface <%= className %>Plugin {
 
     /**
      * 更新数据之前的操作（多条记录）
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
      *
      * @param forms 表单多个
      * @param methodName 方法名称
@@ -214,6 +285,8 @@ public interface <%= className %>Plugin {
 
     /**
      * 保存数据之前的操作（多条记录）
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
      *
      * @param forms 表单多个
      * @param methodName 方法名称
@@ -224,6 +297,8 @@ public interface <%= className %>Plugin {
 
     /**
      * 保存数据之前的操作（多条记录）
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
      *
      * @param forms 表单多个
      * @param methodName 方法名称
@@ -237,6 +312,8 @@ public interface <%= className %>Plugin {
 
     /**
      * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
      *
      * @param query 高级查询对象
      * @param methodName 方法名称
@@ -247,6 +324,8 @@ public interface <%= className %>Plugin {
 
     /**
      * 保存数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
      *
      * @param form 表单
      * @param methodName 方法名称
@@ -257,6 +336,8 @@ public interface <%= className %>Plugin {
 
     /**
      * 保存数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
      *
      * @param form 表单
      * @param methodName 方法名称
@@ -267,6 +348,8 @@ public interface <%= className %>Plugin {
 
     /**
      * 更新数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
      *
      * @param form 表单
      * @param methodName 方法名称
@@ -277,6 +360,9 @@ public interface <%= className %>Plugin {
 
     /**
      * 新增或更新数据前的操作
+     * 共有两处调用该方法：
+     * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
+     * 2. <%= className %>MasterServiceImpl <%= methodDisplayName %>
      *
      * @param records 创建前的记录
      * @param methodName 方法名称
@@ -285,6 +371,8 @@ public interface <%= className %>Plugin {
 
     /**
      * 新增或更新数据后的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
      *
      * @param records 创建后的记录
      * @param methodName 方法名称
@@ -293,6 +381,8 @@ public interface <%= className %>Plugin {
 
     /**
      * 新增或更新数据前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
      *
      * @param form 表单
      * @param methodName 方法名称
@@ -302,6 +392,8 @@ public interface <%= className %>Plugin {
      if (apiType === 'TREE_LIST' && enableTreeList) { -%>
     /**
      * 查询树形数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
      *
      * @param query 表单
      * @param methodName 方法名称
@@ -310,6 +402,8 @@ public interface <%= className %>Plugin {
 
     /**
      * 查询树形数据之后的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
      *
      * @param result 单条数据对象
      * @param methodName 方法名称
@@ -318,6 +412,8 @@ public interface <%= className %>Plugin {
 
     /**
      * 查询树形数据之后的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
      *
      * @param result 树形对象数据
      * @param methodName 方法名称
@@ -330,6 +426,12 @@ public interface <%= className %>Plugin {
 
     /**
      * 查询数据之后的操作
+     * 共有五处调用该方法：
+     * 1. <%= className %>ServiceImpl 根据条件查询数量
+     * 2. <%= className %>ServiceImpl 高级根据条件查询数量
+     * 3. <%= className %>RuleServiceImpl 根据条件查询数量
+     * 4. <%= className %>MasterServiceImpl 根据条件查询数量
+     * 5. <%= className %>MasterRuleServiceImpl 根据条件查询数量
      *
      * @param count 数量
      * @param methodName 方法名称
