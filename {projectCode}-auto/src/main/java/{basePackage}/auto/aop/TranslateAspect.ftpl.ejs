@@ -1,0 +1,76 @@
+package <%= basePackage %>;
+
+import cn.flydiy.cloud.base.response.data.PageData;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.json.JSONUtil;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Pointcut;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+<%_ if (translateImports != null && translateImports.length > 0) { -%>
+    <%_ translateImports.forEach(transImport => { -%>
+<%- transImport %>
+    <%_}) -%>
+<%_} -%>
+
+import java.util.Collection;
+import java.util.List;
+
+/**
+* 翻译切面
+*
+* @author 飞速低代码平台
+* @version <%= baseDependence.displayName %>
+* @link
+*/
+@Component
+@Aspect
+public class TranslateAspect {
+
+    private static final Logger logger = LoggerFactory.getLogger(TranslateAspect.class);
+
+    @Pointcut("(execution(* com.flydiy..*.auto.service.basics.*.list(..)) || " +
+            "execution(* com.flydiy..*.auto.service.basics.*.advanceList(..)) || " +
+            "execution(* com.flydiy..*.auto.service.basics.*.advancePageList(..)) || " +
+            "execution(* com.flydiy..*.auto.service.basics.*.findByIds(..)) || " +
+            "execution(* com.flydiy..*.auto.service.basics.*.pageList(..)) || " +
+            "execution(* com.flydiy..*.auto.service.basics.*.listOne(..)) || " +
+            "execution(* com.flydiy..*.auto.service.basics.*.advanceListOne(..)) || " +
+            "execution(* com.flydiy..*.auto.service.master.*.list(..)) || " +
+            "execution(* com.flydiy..*.auto.service.master.*.advanceList(..)) || " +
+            "execution(* com.flydiy..*.auto.service.master.*.advancePageList(..)) || " +
+            "execution(* com.flydiy..*.auto.service.master.*.findByIds(..)) || " +
+            "execution(* com.flydiy..*.auto.service.master.*.pageList(..)) || " +
+            "execution(* com.flydiy..*.auto.service.master.*.listOne(..)) || " +
+            "execution(* com.flydiy..*.auto.service.master.*.advanceListOne(..))) ")
+    public void translateAspect() {
+    }
+
+    @Around("translateAspect()")
+    public Object translateAroundAspect(ProceedingJoinPoint joinPoint) throws Throwable {
+
+        logger.info("进入查询接口返回值翻译切面:{}, 参数: {}", joinPoint.getSignature().getDeclaringType(), JSONUtil.toJsonStr(joinPoint.getArgs()));
+
+        Object result = joinPoint.proceed(joinPoint.getArgs());
+
+        if (result instanceof List) {
+
+            Collection coll = (Collection) result;
+            coll.forEach(t -> TranslateUtil.translate(t));
+        } else if (result instanceof PageData) {
+
+            PageData pageData = (PageData) result;
+            List rows = pageData.getRows();
+            if (CollUtil.isNotEmpty(rows)) {
+                rows.forEach(t -> TranslateUtil.translate(result));
+            }
+        } else {
+            TranslateUtil.translate(result);
+        }
+
+        return result;
+    }
+}

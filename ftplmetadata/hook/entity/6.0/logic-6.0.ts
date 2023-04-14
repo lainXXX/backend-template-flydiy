@@ -148,6 +148,7 @@ export class ApiDefinitionBase_6_0 {
     recordOutput: boolean;//是否记录出参（这期不做）
     sourceCode: string;
     refModelCode: string;//引用模型code
+    logicId: string;//逻辑id
 }
 
 export class ApiOrder_6_0 {

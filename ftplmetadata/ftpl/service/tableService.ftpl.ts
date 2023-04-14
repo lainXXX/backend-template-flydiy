@@ -417,6 +417,8 @@ export async function main() {
                         || base.apiType == 'ADVANCE_COUNT_SEARCH') {
                         outParamType = util.capFirst(entityName) + 'VO';
                         basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
+                        let tableVOImports: string[] = [];
+                        tableVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
                             await ejs.render(
                                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_VO.ftpl.ejs`),
@@ -425,10 +427,11 @@ export async function main() {
                                     basePackage: basePackage,
                                     apiDefinition: apiDefinition,
                                     entityName: entityName,
-                                    tables: tables,
+                                    table: table,
                                     projectInfo: projectInfo,
                                     baseDependence: baseDependence,
                                     apiClassName: outParamType,
+                                    tableVOImports: tableVOImports,
                                     util: util,
                                     fn: _fn
                                 }));

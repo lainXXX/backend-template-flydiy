@@ -232,7 +232,7 @@ export async function main() {
         if (workFlow) {
             tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm;`);
         }
-        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${masterClassName}Plugin;`);
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveForm;`);
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateForm;`);
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveBatchForm;`);
@@ -742,6 +742,8 @@ export async function main() {
 
         // vo
         basePackage = projectInfo.basePackage + ".auto.pojo.vo.master";
+        let tableRelationVOImports: string[] = [];
+        tableRelationVOImports.push(`import ${projectInfo.basePackage}.auto.util.TranslateUtil;`);
 
         let findByIdsClassName = className + 'FindByIds';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${findByIdsClassName}VO.java`,
@@ -754,6 +756,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    tableRelationVOImports: tableRelationVOImports,
                     util: util,
                     fn: _fn
                 }));
@@ -769,6 +772,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    tableRelationVOImports: tableRelationVOImports,
                     util: util,
                     fn: _fn
                 }));
@@ -784,6 +788,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    tableRelationVOImports: tableRelationVOImports,
                     util: util,
                     fn: _fn
                 }));
@@ -799,6 +804,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    tableRelationVOImports: tableRelationVOImports,
                     util: util,
                     fn: _fn
                 }));
@@ -814,6 +820,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    tableRelationVOImports: tableRelationVOImports,
                     util: util,
                     fn: _fn
                 }));
@@ -829,6 +836,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    tableRelationVOImports: tableRelationVOImports,
                     util: util,
                     fn: _fn
                 }));
@@ -844,6 +852,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    tableRelationVOImports: tableRelationVOImports,
                     util: util,
                     fn: _fn
                 }));
@@ -859,6 +868,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    tableRelationVOImports: tableRelationVOImports,
                     util: util,
                     fn: _fn
                 }));
