@@ -240,6 +240,8 @@ export async function queryModel(): Promise<void> {
                         condition.modelColumnCode = modelColumn.fieldName;
                     }
                 })
+                condition.type = conditionJson.type;
+                condition.value = conditionJson.value;
                 conditionList.push(condition);
             }
             requiredRuleStr.conditions = conditionList;
