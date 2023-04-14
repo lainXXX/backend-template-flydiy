@@ -95,7 +95,7 @@ export async function queryLogic(): Promise<void> {
         "WHERE " +
         "work_id = ? " +
         "AND project_id = ? " +
-        "AND  is_deleted = '0'" +
+        "AND  is_deleted = '0' " +
         "ORDER BY t0.sort ASC",
         [
             workId,
@@ -135,7 +135,7 @@ export async function queryLogic(): Promise<void> {
         "WHERE " +
         "work_id = ? " +
         "AND project_id = ? " +
-        "AND is_deleted = '0'" +
+        "AND is_deleted = '0' " +
         "ORDER BY t0.sort ASC",
         [
             workId,
