@@ -23,6 +23,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之后的操作（单条记录）
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 根据ids查询
      *
      * @param result 单个结果（VO）
      * @param methodName 方法名称
@@ -31,6 +33,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之后的操作（多条记录）
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 根据ids查询
      *
      * @param results 多个结果（VO）
      * @param methodName 方法名称
@@ -39,6 +43,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 根据条件查询数量
      *
      * @param query 查询对象（条件）
      * @param methodName 方法名称
@@ -47,6 +53,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 更新数据之前的操作（多条记录）
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 批量更新
      *
      * @param forms 多个记录
      * @param methodName 方法名称
@@ -55,6 +63,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之后的操作（单条记录）
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 根据id查询
      *
      * @param result 单个结果（VO）
      * @param methodName 方法名称
@@ -63,6 +73,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 不分页查询
      *
      * @param query 查询对象（条件）
      * @param methodName 方法名称
@@ -71,6 +83,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之后的操作（单条记录）
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 不分页查询
      *
      * @param result 单个结果（VO）
      * @param methodName 方法名称
@@ -79,6 +93,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之后的操作（多条记录）
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 不分页查询
      *
      * @param results 多个结果（VO）
      * @param methodName 方法名称
@@ -87,6 +103,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 根据条件查询单条
      *
      * @param query 查询对象（条件）
      * @param methodName 方法名称
@@ -95,6 +113,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之后的操作（单条记录）
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 根据条件查询单条
      *
      * @param result 单个结果（VO）
      * @param methodName 方法名称
@@ -103,6 +123,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 保存数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 单条新增
      *
      * @param form 表单
      * @param methodName 方法名称
@@ -111,6 +133,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 保存数据之前的操作（多条记录）
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 批量新增
      *
      * @param forms 多个记录
      * @param methodName 方法名称
@@ -119,6 +143,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 更新数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 单条更新
      *
      * @param form 表单
      * @param methodName 方法名称
@@ -127,6 +153,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 新增或更新数据前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 新增或更新
      *
      * @param form 表单
      * @param methodName 方法名称
@@ -135,6 +163,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 根据条件删除
      *
      * @param query 查询对象
      * @param methodName 方法名称
@@ -143,6 +173,18 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>RuleServiceImpl 根据条件删除
+     *
+     * @param query 查询对象
+     * @param methodName 方法名称
+     */
+    default void beforeOnDelete(<%= className %>RuleQuery query, String methodName, Map<String, Object> context) { }
+
+    /**
+     * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 分页查询
      *
      * @param query 查询对象（条件）
      * @param methodName 方法名称
@@ -151,6 +193,11 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 根据规则查询数据之前的操作
+     * 共有四处调用该方法：
+     * 1. <%= className %>RuleServiceImpl 分页查询
+     * 2. <%= className %>RuleServiceImpl 根据条件查询数量
+     * 3. <%= className %>RuleServiceImpl 根据条件查询单条
+     * 4. <%= className %>RuleServiceImpl 不分页查询
      *
      * @param query 查询对象（条件）
      * @param methodName 方法名称
@@ -159,6 +206,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之后的操作（单条记录）
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 分页查询
      *
      * @param result 单个结果（VO）
      * @param methodName 方法名称
@@ -167,6 +216,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之后的操作（多条记录）
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 分页查询
      *
      * @param results 多个结果（VO）
      * @param methodName 方法名称
@@ -175,6 +226,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 高级分页查询
      *
      * @param query 查询对象（条件）
      * @param methodName 方法名称
@@ -183,6 +236,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之后的操作（单条记录）
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 高级分页查询
      *
      * @param result 单个结果（VO）
      * @param methodName 方法名称
@@ -191,6 +246,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之后的操作（多条记录）
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 高级分页查询
      *
      * @param results 多个结果（VO）
      * @param methodName 方法名称
@@ -199,6 +256,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 高级不分页查询
      *
      * @param query 查询对象（条件）
      * @param methodName 方法名称
@@ -207,6 +266,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之后的操作（单条记录）
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 高级不分页查询
      *
      * @param result 单个结果（VO）
      * @param methodName 方法名称
@@ -215,6 +276,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之后的操作（多条记录）
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 高级不分页查询
      *
      * @param results 多个结果（VO）
      * @param methodName 方法名称
@@ -223,6 +286,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 高级根据条件查询单条
      *
      * @param query 查询对象（条件）
      * @param methodName 方法名称
@@ -231,6 +296,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之后的操作（单条记录）
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 高级根据条件查询单条
      *
      * @param result 单个结果（VO）
      * @param methodName 方法名称
@@ -239,6 +306,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 高级根据条件查询数量
      *
      * @param query 查询对象（条件）
      * @param methodName 方法名称
@@ -247,6 +316,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 查询数据之后的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 高级根据条件查询数量
      *
      * @param count 数量
      * @param methodName 方法名称
@@ -256,6 +327,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
     <%_ if (workFlow) { -%>
     /**
      * 保存数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 创建流
      *
      * @param form 表单
      * @param methodName 方法名称
@@ -264,6 +337,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 保存数据之前的操作（多条记录）
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 创建流
      *
      * @param records 多个记录
      * @param methodName 方法名称
@@ -272,6 +347,8 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
 
     /**
      * 新增或更新数据后的操作
+     * 共有一处调用该方法：
+     * 1. <%= className %>ServiceImpl 创建流
      *
      * @param records 创建后的记录
      * @param methodName 方法名称

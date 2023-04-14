@@ -197,6 +197,13 @@ tableRelation.children.forEach(children => {
     @Transactional(rollbackFor = Exception.class)
     public Long deleteByParam(<%= className %>RuleQuery query) {
 
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 预留钩子事件
+        <%= classNameLower %>Plugin.beforeOnDelete(query, "deleteByParam", context);
+
         // 查询数据
         MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%= className %>SearchUtil.parseWhereSql(query);
 
