@@ -1,19 +1,60 @@
 import {_fn, MD, util} from '@flydiy/sandbox';
-import {Model_7_0, ModelColumn_7_0} from "./02-init-model.ftpl";
-// import {
-//     Api_6_0, ApiDefinition_6_0, ApiDefinitionBase_6_0, ApiParamBase,
-//     InputParam_6_0, LogicActionNode_7_0, LogicInfo_7_0,
-//     LogicInputParam_7_0,
-//     LogicOutputParam_7_0, LogicSqlNode_7_0, LogicSystem_7_0, LogicSystemParam_7_0, LogicVariable_7_0,
-//     OutParam_6_0, SqlInfo_7_0, SqlParam_7_0
-// } from './logic/logic-entity';
+
 import {
     ActionNodeData,
-    AssignRow, ConnectorNodeData, FuncNodeData,
+    AssignLogicNodeData,
+    AssignRow, AssignRowDetail,
+    ConditionNodeData, DataDomainListVO,
+    DataDomainVO,
+    EachNodeData,
+    EndNodeData,
+    LogicEdgeData, LogicGetByIdVO,
+    LogicGraphicEdgeData,
+    FuncNodeData,
     LogicGraphicMetadata,
     LogicGraphicNodeData,
-    LogicNodeData, SqlNodeData
-} from "./logic/logic-graphic";
+    LogicMainType,
+    LogicNodeData,
+    LogicParamType,
+    LogicSqlType,
+    LogicSubType,
+    LogicType,
+    MethodType, ModelDetailsGetByIdVO,
+    SqlNodeData, StartNodeData
+} from "./logic-generator/interface";
+import {
+    DataModelVO,
+    LogicInputParamVO,
+    LogicOutputParamVO, LogicParamBase, LogicSqlParamVO,
+    LogicSqlVO, LogicSystemVO,
+    LogicVariableVO
+} from "./logic-generator/logic-vo";
+import {
+    Api_6_0,
+    ApiDefinition_6_0,
+    ApiDefinitionBase_6_0,
+    InputParam_6_0,
+    OutParam_6_0,
+    ApiParamBase
+} from "./entity/6.0/logic-6.0"
+import {
+    LogicInfo_7_0,
+    LogicInputParam_7_0,
+    LogicOutputParam_7_0,
+    LogicVariable_7_0,
+    SqlInfo_7_0,
+    SqlParam_7_0,
+    LogicSystem_7_0,
+    LogicSystemParam_7_0,
+    LogicActionNode_7_0,
+    LogicFuncNode_7_0,
+    LogicSqlNode_7_0
+} from "./entity/7.0/logic-7.0"
+import {LogicEdge, LogicNode} from "./logic-generator/logic-node";
+import {LogicManagerUtil} from "./logic-generator";
+import {Model_7_0, ModelColumn_7_0} from "./entity/7.0/model-7.0";
+import {ConnectorAINode_7_0} from "./06-init-connector.ftpl";
+import {ConnectorNodeData} from "./logic/logic-graphic";
 
 export async function preHandle(): Promise<void> {
 
@@ -80,7 +121,7 @@ export async function preHandle(): Promise<void> {
             const apiBase = new ApiDefinitionBase_6_0();
             // base：基本信息
             {
-
+                apiBase.logicId = logic.id;
                 apiBase.mainType = logic.mainType;
                 apiBase.subType = logic.subType;
                 apiBase.apiType = convertApiType(logic.apiType);
@@ -140,11 +181,118 @@ export async function preHandle(): Promise<void> {
                 }
             });
             apiDefinition.outParams = outParams;
-            // console.log(`---${logic.code}--${logic.name}---inputParams: ${inputParams.length}--outParams: ${outParams.length}`);
 
             // 逻辑图形化中的节点数据：actionNodes、sqlNodes
             if (logic.metadata) {
-                const metadata = JSON.parse(logic.metadata) as LogicGraphicMetadata;
+                const metadata = logic.metadata;
+                // 创建逻辑节点
+                const allNodes: LogicNode[] = [];
+                metadata.nodes.forEach((nodeData) => {
+                    const logicNode = LogicManagerUtil.createNode(nodeData.type, nodeData.data);
+                    allNodes.push(logicNode);
+                });
+                // 创建逻辑边
+                const allEdges: LogicEdge[] = [];
+                metadata.edges.forEach((edgeData) => {
+                    const logicEdge = LogicManagerUtil.createEdge(edgeData.type, edgeData.data);
+                    allEdges.push(logicEdge);
+                });
+
+                // 找到开始节点
+                const startNode = metadata.nodes.find(m => m.type === 'StartLogicNode');
+                if (startNode) {
+                    const inputParams: LogicInputParamVO[] = []; // 数据-入参列表
+                    const findLogicInputParam = logicInputParams.filter(m => m.logicId === logic.id && m.dataDomainId !== 'REF' && m.name !== 'message' && m.name !== 'statusCode');
+                    const logicInPutAllParams = findLogicInputParam.map(m => inputParamConvertV7ToVLogic(m));
+                    // 将扁平的入参列表转换为树状的列表
+                    logicInPutAllParams.forEach(m => {
+                        if (m.parentId === root_parentId) {
+                            handlerNestParamLogic(m, logicInPutAllParams);
+                            inputParams.push(m);
+                        }
+                    });
+                    const outputParams: LogicOutputParamVO[] = []; // 数据-出参列表
+                    const findLogicOutputParam = logicOutputParams.filter(m => m.logicId === logic.id && m.dataDomainId !== 'REF' && m.name !== 'message' && m.name !== 'statusCode');
+                    const logicOutPutAllParams = findLogicOutputParam.map(m => outputParamConvertV7ToVLogic(m));
+                    // 将扁平的入参列表转换为树状的列表
+                    logicOutPutAllParams.forEach(m => {
+                        if (m.parentId === root_parentId) {
+                            handlerNestParamLogic(m, logicOutPutAllParams);
+                            outputParams.push(m);
+                        }
+                    });
+                    const variables: LogicVariableVO[] = []; // 数据-变量列表
+                    for (const logicVariable of logicVariables) {
+                        if (logicVariable.logicId === logic.id) {
+                            const variable = new LogicVariableVO();
+                            variable.logicId = logicVariable.logicId;
+                            variable.refParamType = logicVariable.refParamType;
+                            variable.refObjectType = logicVariable.refObjectType;
+                            variable.refObjectId = logicVariable.refObjectId;
+                            variable.nodeId = logicVariable.nodeId;
+                            variable.nodeScope = logicVariable.nodeScope;
+                            variables.push(variable);
+                        }
+                    }
+                    const sqlModels: LogicSqlVO[] = []; // 数据-Sql模型列表
+                    for (const sqlInfo of sqlInfos) {
+                        if (sqlInfo.logicId === logic.id) {
+                            const sqlModel = new LogicSqlVO();
+                            const inputParams: LogicSqlParamVO[] = [];
+                            const outputParams: LogicSqlParamVO[] = [];
+                            sqlModel.id! = sqlInfo.id;
+                            sqlModel.nodeId! = sqlInfo.nodeId;
+                            sqlModel.logicId! = sqlInfo.logicId;
+                            sqlModel.name = sqlInfo.name;
+                            sqlModel.sqlType = sqlInfo.sqlType;
+                            sqlModel.sqlStatement = sqlInfo.sqlStatement;
+                            sqlModel.sqlParseStatement = sqlInfo.sqlParseStatement;
+                            sqlModel.inputParams = inputParams;
+                            sqlModel.outputParams = outputParams;
+                            for (const sqlParam of sqlParams) {
+                                if (sqlParam.sqlId === sqlModel.id!) {
+                                    const Param = new LogicSqlParamVO();
+                                    Param.sqlId! = sqlParam.sqlId;
+                                    Param.type = sqlParam.type;
+                                    if (sqlParam.type === 'INPUT') {
+                                        inputParams.push(Param);
+                                    } else if (sqlParam.type === 'OUTPUT') {
+                                        outputParams.push(Param);
+                                    }
+                                }
+                            }
+                            sqlModels.push(sqlModel)
+                        }
+                    }
+                    const logicInfo: LogicGetByIdVO = {
+                        parentId: "",
+                        id: logic.id,
+                        code: logic.code,
+                        name: logic.name,
+                        mainType: logic.mainType,
+                        subType: logic.subType,
+                        apiType: convertApiType(logic.apiType),
+                        className: util.capFirst(logic.className),
+                        url: logic.url,
+                        isPublic: logic.isPublic, //是否公开
+                        isWrapper: logic.isWrapper, //是否启用包装类
+                        status: logic.status === '0' ? "UNFINISH" : "FINISH",
+                        sqlModels: sqlModels,
+                        variables: variables,
+                        description: logic.description,
+                        graphic: undefined,
+                        inputParams: inputParams,
+                        outputParams: outputParams,
+                    };
+                    const dataTypes: DataDomainListVO[] = []; // 数据-数据类型列表
+                    const sysFunctions: LogicSystemVO[] = []; // 数据-系统函数列表
+                    const dataModels: DataModelVO[] = []; // 数据-数据模型列表
+                    const dataModelMethods: LogicSystemVO[] = []; // 数据-数据模型列表
+                    // const code = await LogicManagerUtil.generateCodeByData(startNode.data.id, allNodes, allEdges,
+                    //     logicInfo, sysFunctions, dataModels, dataModelMethods, dataTypes);
+                    // console.log(code);
+                }
+
                 // 获取逻辑中的所有执行方法节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
                 const actionNodes: LogicActionNode_7_0[] = [];
                 const actionData = getAllNodeDataByNodeType<ActionNodeData>('ActionLogicNode', metadata.nodes);
@@ -444,7 +592,7 @@ function inParamConvertV7ToV6(paramV7: LogicInputParam_7_0, models: Model_7_0[],
     result.searchRule = paramV7.searchRule;
     result.validateRule = handlerValidateRule(paramV7.validateRule, paramV7.displayName, paramV7.dataDomainId);
     result.requestType = paramV7.requestType;
-    result.requestSubType = paramV7.requestSubtype;
+    result.requestSubType = paramV7.requestSubType;
     result.entityAttrId = paramV7.entityAttrId;
     // 已弃用：设置关联对象的数据模型的编码
     if (paramV7.dataDomainId == 'OBJECT') {
@@ -485,6 +633,39 @@ function outParamConvertV7ToV6(paramV7: LogicOutputParam_7_0, models: Model_7_0[
     return result;
 }
 
+// 将V7版本的出参转换为逻辑出参
+function inputParamConvertV7ToVLogic(paramV7: LogicInputParam_7_0): LogicInputParamVO {
+    const result = new LogicInputParamVO()
+    result.key = paramV7.id;
+    result.requestType = paramV7.requestType;
+    result.requestSubtype = paramV7.requestSubType;
+    if (paramV7.isNotNull === "0") {
+        result.isNotNull = false;
+    } else {
+        result.isNotNull = true;
+    }
+    result.description = paramV7.description;
+    result.entityAttrId = paramV7.entityAttrId;
+    result.isBuildIn = paramV7.isBuildIn;
+    result.logicId = paramV7.logicId;
+    result.parentId = paramV7.parentId;
+    result.searchRule = paramV7.searchRule;
+    result.updateRule = paramV7.updateRule;
+    result.validateRule = paramV7.validateRule;
+    return result;
+}
+
+// 将V7版本的出参转换为逻辑出参
+function outputParamConvertV7ToVLogic(paramV7: LogicOutputParam_7_0): LogicOutputParamVO {
+    const result = new LogicOutputParamVO()
+    result.description = paramV7.description;
+    result.entityAttrId = paramV7.entityAttrId;
+    result.logicId = paramV7.logicId;
+    result.mockRule = paramV7.mockRule;
+    result.parentId = paramV7.parentId;
+    return result;
+}
+
 // 将扁平的出参列表转换为树状的列表
 function handlerNestParamV6<T extends ApiParamBase<T>>(parent: T, allNodes: T[], refModelCode: string) {
     const children = allNodes.filter(m => m.parentId === parent.id);
@@ -502,6 +683,17 @@ function handlerNestParamV6<T extends ApiParamBase<T>>(parent: T, allNodes: T[],
             parent.children.push(m);
             // console.log(`------parent.realTypeName: ${parent.realTypeName}--m.propertyName: ${m.propertyName}`);
             handlerNestParamV6(m, allNodes, refCode);
+        });
+    }
+}
+
+// 将扁平的出参列表转换为树状的列表
+function handlerNestParamLogic<T extends LogicParamBase<T>>(parent: T, allNodes: T[]) {
+    const children = allNodes.filter(m => m.parentId === parent.id);
+    if (children) {
+        children.forEach(m => {
+            parent.children.push(m);
+            handlerNestParamLogic(m, allNodes);
         });
     }
 }

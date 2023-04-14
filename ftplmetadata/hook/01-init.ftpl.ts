@@ -1,9 +1,10 @@
 import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
-import {ApiDefinition_6_0} from "./04-init-logic.ftpl";
-import {RelationShip_6_0} from "./03-init-modelRelation.ftpl";
 import {InputParam_6_0, OutParam_6_0} from "./06-init-connector.ftpl";
+import {RelationShip_6_0} from "./entity/6.0/model-6.0";
+import {ApiDefinition_6_0} from "./entity/6.0/logic-6.0";
 
 export async function preHandle(): Promise<void> {
+
     const projectType: string = MD.projectInfo.projectType;
     const basePackage: string = MD.projectInfo.basePackage;
     const databaseType: string = MD.projectInfo.databaseType;
@@ -595,7 +596,7 @@ export async function preHandle(): Promise<void> {
      */
     fs.addFn('handleConnectorOutputParams', function (outParams: OutParam_6_0[]) {
         for (const outParam of outParams) {
-            if (outParam.propertyType === 'TEXT'){
+            if (outParam.propertyType === 'TEXT') {
                 outParam.propertyType = "String";
                 return "String";
             }
@@ -610,13 +611,13 @@ export async function preHandle(): Promise<void> {
     fs.addFn('handleConnectorInputParams', function (inputParams: InputParam_6_0[]) {
 
         for (const inputParam of inputParams) {
-            if (inputParam.propertyType === 'TEXT'){
+            if (inputParam.propertyType === 'TEXT') {
                 inputParam.propertyType = "String";
             }
         }
         let inputParamresult = '';
         for (const inputParam of inputParams) {
-            inputParamresult = inputParamresult + inputParam.propertyType+" "+inputParam.propertyName+",";
+            inputParamresult = inputParamresult + inputParam.propertyType + " " + inputParam.propertyName + ",";
         }
         inputParamresult = inputParamresult.substring(0, inputParamresult.length - 1);
 

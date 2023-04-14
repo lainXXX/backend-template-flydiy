@@ -1,8 +1,11 @@
 import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {SqlInfo_7_0} from "../../hook/entity/7.0/sql-7.0";
+import {LogicFuncNode_7_0} from "../../hook/entity/7.0/logic-7.0";
 import {LogicFuncNode_7_0, SqlInfo_7_0} from "../../hook/04-init-logic.ftpl";
 
 export async function main() {
     const apis = MD.apis;
+    const tables = MD.tables;
     const projectInfo = MD.projectInfo;
     const tableRelations = MD.tableRelations;
     const sqlInfos: SqlInfo_7_0[] = MD.sqlInfos;
@@ -20,7 +23,6 @@ export async function main() {
     if (apis === null || apis.length === 0) {
         return;
     }
-
     const hasSqlModels = sqlInfos.length > 0;
     for (const api of apis) {
         // 获取主键类型
@@ -108,12 +110,12 @@ export async function main() {
         // service
         let basePackage = projectInfo.basePackage + ".auto.service.logic";
         let isSwagger = false;
-        api.apiDefinitions.forEach(apiDefinition=>{
-            if (apiDefinition.base.subType == "SWAGGER"){
+        api.apiDefinitions.forEach(apiDefinition => {
+            if (apiDefinition.base.subType == "SWAGGER") {
                 isSwagger = true;
             }
         })
-        if (!isSwagger){
+        if (!isSwagger) {
             await fs.writeFile(`${autoSourceBasePath}/service/logic/${logicServiceType}.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/Logic_EntityService.ftpl.ejs`),
                 {
@@ -134,7 +136,7 @@ export async function main() {
         // serviceImpl
         basePackage = projectInfo.basePackage + ".auto.service.logic.impl";
 
-        if (!isSwagger){
+        if (!isSwagger) {
             await fs.writeFile(`${autoSourceBasePath}/service/logic/impl/${logicServiceType}Impl.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/impl/Logic_EntityServiceImpl.ftpl.ejs`),
                 {

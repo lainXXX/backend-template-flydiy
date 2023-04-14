@@ -1,11 +1,20 @@
 import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
-import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0} from "./02-init-model.ftpl";
+import {
+    TableRelation_6_0,
+    RelationBase_6_0,
+    RelationShip_6_0
+}from "./entity/6.0/model-6.0";
+import {
+    Model_7_0,
+    ModelColumn_7_0,
+    ModelIndex_7_0,
+}from "./entity/7.0/model-7.0";
 
 export async function preHandle(): Promise<void> {
 
-    const models: Model_7_0[] = MD.models;
-    const modelColumns: ModelColumn_7_0[] = MD.modelColumns;
-    const modelIndexs: ModelIndex_7_0[] = MD.modelIndexs ? MD.modelIndexs : [];
+    const models = MD.models;
+    const modelColumns = MD.modelColumns;
+    const modelIndexs = MD.modelIndexs ? MD.modelIndexs : [];
 
     const tableRelations: TableRelation_6_0[] = [];
     // console.log('-----modelRelation models length: ' + models.length);
@@ -35,7 +44,7 @@ export async function preHandle(): Promise<void> {
                         relationShip.slavePropertyName = refModelColumn.fieldName;
                         relationShip.slaveClassName = util.capFirst(model?.code);
                         relationShip.slaveName = util.uncapFirst(relationShip.masterPropertyName) + util.capFirst(relationShip.slaveClassName) + util.capFirst(relationShip.slavePropertyName);
-                        if(modelColumn.refModelColumnId === refModelColumn.id && modelColumn.modelId === refModelColumn.modelId){
+                        if (modelColumn.refModelColumnId === refModelColumn.id && modelColumn.modelId === refModelColumn.modelId) {
                             relationShip.isSelfRef = 1;
                         }
                         children.push(relationShip);
@@ -84,10 +93,10 @@ export async function preHandle(): Promise<void> {
 
                     // console.log(`-----modelRelation【${relationShip.relationType}】被别人引用的:  对象【${relationShip.slaveClassName}--${modelColumn.modelId} 】下字段：${relationShip.slavePropertyName}`);
                 }
-                tableRelation.children = children;
-                if (!tableRelations.includes(tableRelation)) {
-                    tableRelations.push(tableRelation);
-                }
+            }
+            tableRelation.children = children;
+            if (!tableRelations.includes(tableRelation)) {
+                tableRelations.push(tableRelation);
             }
         }
     }
@@ -139,28 +148,7 @@ function isUniqueKey(modelColumn: ModelColumn_7_0, modelIndexs: ModelIndex_7_0[]
     return false;
 }
 
-export type RelationType = 'LIST_TREE' | 'LIST_REF' | 'REF_REF' | 'OBJ';
 
-export class TableRelation_6_0 {
-    base: RelationBase_6_0;
-    children: RelationShip_6_0[];
-}
-
-export class RelationBase_6_0 {
-    classDisplayName: string;//主从表class显示名称
-    className: string;//类名
-    masterClassName: string;//主表类名
-}
-
-export class RelationShip_6_0 {
-    relationType: RelationType;//关系类型
-    relationName: string;//class对应字段名称
-    masterPropertyName: string; //主表属性名
-    slaveClassName: string;//从表类名
-    slavePropertyName: string;//从表属性名
-    slaveName: string;//命名规则：主表属性名+子表类名+子表属性名
-    isSelfRef: number;//是否是自我引用,0否，1是
-}
 
 export async function postHandle(): Promise<void> {
     // console.info('postHandle.metadata--->', alias);

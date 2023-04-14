@@ -1,5 +1,4 @@
 import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
-import {ApiDefinition_6_0, TableInfo_6_0} from "../../hook/02-init-model.ftpl";
 
 export async function main() {
     const projectInfo = MD.projectInfo;

@@ -1,5 +1,5 @@
 import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
-import {ApiDefinition_6_0, TableInfo_6_0} from "../../hook/02-init-model.ftpl";
+import {TableInfo_6_0} from "../../hook/entity/6.0/model-6.0";
 
 export async function main() {
     const apis: any[] = MD.apis;
@@ -72,8 +72,8 @@ export async function main() {
                 basicControllerImports.push('import org.springframework.web.multipart.MultipartFile;');
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
             }
-            if(apiType == 'TREE_LIST' && enableTreeList){
-                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}TreeVO;`);
+            if (apiType == 'TREE_LIST' && enableTreeList) {
+                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}TreeListVO;`);
             }
         })
 

@@ -1,0 +1,56 @@
+export class Project_7_0 {
+    id: string;
+    createdBy: string;
+    type: string;
+    code: string;
+    name: string;
+    templateId: string;
+    gitlabProjectId: string;
+    branch: string;
+    tag: string;
+    sha: string;
+    description: string;
+    templateName: string;
+    workId: string;
+}
+
+//平台配置
+export class LowCodeConfig_7_0 {
+    k: string;
+    v: string;
+}
+
+export class BasicConfig_7_0 {
+    k: string;
+    v: string;
+    name: string;
+    type: string;
+}
+
+export class Component_7_0 {
+    namespace: string;
+    type: string;
+    description: string;
+    helpUrl: string;
+    component: string;
+    groupName: string;
+    module: string;
+    dependency: Dependency_7_0;
+}
+
+export class Dependency_7_0 {
+    groupId: string;
+    artifactId: string;
+    version: string;
+    exclusions: Exclusion_7_0[];
+}
+
+export class Exclusion_7_0 {
+    exclusion: Exclusion;
+}
+
+export class Exclusion {
+    groupId: string;
+    artifactId: string;
+}
+
