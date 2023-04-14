@@ -141,6 +141,7 @@ export async function preHandle(): Promise<void> {
                 apiBase.recordOutput = false;
                 apiBase.sourceCode = logic.sourceCode;
                 apiBase.refModelCode = _fn.getModelCodeByLogicRefId(logic.referenceId);
+                apiBase.logicId = logic.id;
                 apiDefinition.base = apiBase;
             }
 
