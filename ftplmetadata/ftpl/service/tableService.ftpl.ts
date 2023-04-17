@@ -345,19 +345,6 @@ export async function main() {
 
         basePackage = projectInfo.basePackage + ".auto.dao";
         let mapperImprots: string[] = [];
-        table.apiDefinitions.forEach(apiDefinition => {
-            const base = apiDefinition.base
-            if (base.status === 'UNFINISH') {
-                return true
-            }
-            let pojoClassName = util.capFirst(base.methodName)
-            pojoClassName = className + pojoClassName
-            const apiType = base.apiType
-            if (apiType === 'EXPORT') {
-                mapperImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
-            }
-        })
-        mapperImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
         mapperImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${className}PO;`);
         //dao
         await fs.writeFile(`${autoSourceBasePath}/dao/${className}Mapper.java`, await ejs.render(
