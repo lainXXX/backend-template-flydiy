@@ -118,7 +118,7 @@ export async function main() {
 
     basePackage = projectInfo.basePackage + ".auto.pojo.query.logic";
 
-    await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/query/package-info.java`,
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/logic/package-info.java`,
         await ejs.render(
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/logic/package-info.ftpl.ejs`),
             {basePackage: basePackage}));
