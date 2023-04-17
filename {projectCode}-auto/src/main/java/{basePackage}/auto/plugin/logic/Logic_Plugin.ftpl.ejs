@@ -117,6 +117,14 @@ public interface <%- logicPluginType %> {
      */
     default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName + 'Form' %> form, String methodName) { }
 
+    /**
+     * 创建数据后的操作
+     *
+     * @param outData 创建后的记录
+     * @param methodName 方法名称
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) { }
+
         <%_ }
         if (apiType == 'UPDATE') { -%>
     /**
@@ -127,6 +135,14 @@ public interface <%- logicPluginType %> {
      */
     default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName + 'Form' %> form, String methodName) { }
 
+    /**
+     * 更新数据后的操作
+     *
+     * @param outData 更新后的记录
+     * @param methodName 方法名称
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) { }
+
         <%_ }
         if (apiType == 'BATCH_CREATE') { -%>
     /**
@@ -136,6 +152,14 @@ public interface <%- logicPluginType %> {
      * @param methodName 方法名称
      */
     default void <%- 'beforeOn' + methodNameUpper %>(List<<%= pojoClassName + 'Form' %>> forms, String methodName) { }
+
+    /**
+     * 创建数据后的操作
+     *
+     * @param outData 创建后的记录
+     * @param methodName 方法名称
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) { }
 
         <%_ }
         if (apiType == 'BATCH_UPDATE') { -%>
@@ -156,6 +180,14 @@ public interface <%- logicPluginType %> {
      * @param methodName 方法名称
      */
     default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName + 'Form' %> form, String methodName) { }
+
+    /**
+     * 新增或更新数据后的操作
+     *
+     * @param outData 新增或更新数据后的数据
+     * @param methodName 方法名称
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) { }
 
         <%_ }
         if (apiType == 'FINDONE') { -%>
@@ -243,6 +275,16 @@ public interface <%- logicPluginType %> {
      * @param methodName 方法名称
      */
     default void <%- 'afterOn' + methodNameUpper %>(<%= pojoClassName %>VO result, String methodName) { }
+
+        <%_ }
+        if (apiType == 'DELETE_BY_PARAM') { -%>
+    /**
+     * 根据条件删除数据之后的操作（单条记录）
+     *
+     * @param outData 删除的数据条数
+     * @param methodName 方法名称
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(<%= outParamType %> outData, String methodName) { }
 
         <%_ }
         if (apiType == 'FINDALL'
@@ -337,7 +379,7 @@ public interface <%- logicPluginType %> {
      * @param count 数量
      * @param methodName 方法名称
      */
-    default void <%- 'afterOn' + methodNameUpper + 'Count' %>(Long count, String methodName) { }
+    default void <%- 'afterOn' + methodNameUpper %>(Long count, String methodName) { }
 
         <%_ }
         if (apiType == 'NONE' && diyInParams != null && diyInParams.length > 0) { -%>
