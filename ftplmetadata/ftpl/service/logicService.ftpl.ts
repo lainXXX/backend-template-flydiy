@@ -174,6 +174,7 @@ export async function main() {
                 tableRelations: tableRelations,
                 projectInfo: projectInfo,
                 logicPluginType: logicPluginType,
+                logicServiceType: logicServiceType,
                 apiClassName: className,
                 idType: idType,
                 baseDependence: baseDependence,
