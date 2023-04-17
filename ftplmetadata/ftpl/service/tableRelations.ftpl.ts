@@ -408,11 +408,6 @@ export async function main() {
 
         let tableRelationDaoImports: string[] = [];
 
-        tableRelationDaoImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListCountQuery;`);
-        tableRelationDaoImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListQuery;`);
-        tableRelationDaoImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListOneQuery;`);
-        tableRelationDaoImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}DeleteByParamQuery;`);
-        tableRelationDaoImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}PageListQuery;`);
         tableRelationDaoImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
 
         await fs.writeFile(`${autoSourceBasePath}/dao/${className}Mapper.java`, await ejs.render(

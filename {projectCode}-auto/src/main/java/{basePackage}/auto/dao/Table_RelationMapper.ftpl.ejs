@@ -13,7 +13,6 @@ import cn.flydiy.cloud.data.mybatis.mapper.BaseMapper;
     <%_}) -%>
 <%_} -%>
 
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 
@@ -29,66 +28,5 @@ import java.util.Date;
  */
 @Mapper
 public interface <%= className %>Mapper extends BaseMapper<<%= masterClassName %>PO> {
-
-    /**
-     * 根据条件查询数量
-     *
-     * @param query 查询对象
-     * @return 记录数
-     */
-    <%_ if (masterTableInfo.table.logicEnable) { -%>
-    Long logic<%= className %>ListCount(@Param("query")<%= className %>ListCountQuery query);
-    <%_ } else { -%>
-    Long <%= classNameLower %>ListCount(@Param("query")<%= className %>ListCountQuery query);
-    <%_ } -%>
-
-    /**
-     * 不分页列表查询
-     *
-     * @param query 查询对象
-     * @return 数据实体集合
-     */
-    <%_ if (masterTableInfo.table.logicEnable) { -%>
-    List<<%= masterClassName %>PO> logic<%= className %>List(@Param("query")<%= className %>ListQuery query);
-    <%_ } else { -%>
-    List<<%= masterClassName %>PO> <%= classNameLower %>List(@Param("query")<%= className %>ListQuery query);
-    <%_ } -%>
-
-    /**
-     * 单条记录查询
-     *
-     * @param query 查询对象
-     * @return 数据实体集合
-     */
-    <%_ if (masterTableInfo.table.logicEnable) { -%>
-    List<<%= masterClassName %>PO> logic<%= className %>ListOne(@Param("query")<%= className %>ListOneQuery query);
-    <%_ } else { -%>
-    List<<%= masterClassName %>PO> <%= classNameLower %>ListOne(@Param("query")<%= className %>ListOneQuery query);
-    <%_ } -%>
-
-    /**
-     * 根据条件删除
-     *
-     * @param query 查询对象
-     * @return 数据实体集合
-     */
-    <%_ if (masterTableInfo.table.logicEnable) { -%>
-    List<<%= masterClassName %>PO> logic<%= className %>DeleteByParam(@Param("query")<%= className %>DeleteByParamQuery query);
-    <%_ } else { -%>
-    List<<%= masterClassName %>PO> <%= classNameLower %>DeleteByParam(@Param("query")<%= className %>DeleteByParamQuery query);
-    <%_ } -%>
-
-    /**
-     * 分页查询数据
-     *
-     * @param query 查询对象
-     * @param page 分页信息
-     * @return 数据实体集合
-     */
-    <%_ if (masterTableInfo.table.logicEnable) { -%>
-    IPage<<%= masterClassName %>PO> logic<%= className %>PageList(@Param("query")<%= className %>PageListQuery query, IPage<<%= masterClassName %>PO> page);
-    <%_ } else { -%>
-    IPage<<%= masterClassName %>PO> <%= classNameLower %>PageList(@Param("query")<%= className %>PageListQuery query, IPage<<%= masterClassName %>PO> page);
-    <%_ } -%>
 
 }
