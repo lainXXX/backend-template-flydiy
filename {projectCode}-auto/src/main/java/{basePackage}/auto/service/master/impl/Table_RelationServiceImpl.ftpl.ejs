@@ -305,7 +305,7 @@ if (table.table.indexJson) { -%>
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnSaveOrUpdate(records, "saveOrUpdate", context);
 
-        //判断是新增或者更新
+        // 判断是新增或者更新
 <%_ let b = false;
 let field = fn.getPrimaryKey(masterClassName);
 childIdType = field.propertyType;
@@ -317,8 +317,8 @@ if (b) { -%>
 <%_ } else { -%>
         if (form.getId() == null) {
 <%_ }  -%>
-            //主从表新增
-            //插入数据库
+            // 主从表新增
+            // 插入数据库
             mapper.insert(masterRecord);
 <%# 一对多的主从关系 -%>
 <%_ tableRelation.children.forEach(children => {
@@ -1337,7 +1337,7 @@ tableRelation.children.forEach(children => {
         <%= classNameLower %>Plugin.beforeOnCreateStartMasterFlowFormBatch(records, "startMasterFlow", context);
 
         String flowInsertData = form.getFlowInsertData();
-        //如果为null就默认赋值：N，防止后续equals时候，报：空指针异常
+        // 如果为null就默认赋值：N，防止后续equals时候，报：空指针异常
         if (flowInsertData==null) {
             flowInsertData = "N";
         }
@@ -1499,8 +1499,8 @@ if (table.table.indexJson) { -%>
         const fieldType = field ? field.propertyType : idType;
 -%>
     /*
-    * 级联查找关联表数据
-    */
+     * 级联查找关联表数据
+     */
     private List<<%- util.capFirst(children.slaveClassName) + 'PO' %>> get<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(<%- fieldType %> id){
         LambdaQueryWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaQuery()
                 .eq(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, id);
@@ -1508,8 +1508,8 @@ if (table.table.indexJson) { -%>
     }
 
     /*
-    * 级联删除关联表数据
-    */
+     * 级联删除关联表数据
+     */
     private int <%- deleteMethodName %>(<%- fieldType %> id){
         LambdaQueryWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaQuery()
             .eq(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, id);

@@ -14,18 +14,19 @@ import java.io.InputStream;
 import java.time.Duration;
 
 /**
-* 连接器Service层接口定义
-*
-* @author 飞速低代码平台
-* @link
-* @version 飞速后端模版
-*/
+ * 连接器Service层接口定义
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
 @Service
 public class ConnectorServiceImpl implements ConnectorService{
 
 <%_ connectors.forEach(connector => { -%>
     @Override
     public String <%= connector.name %>(<%= _fn.handleConnectorInputParams(connector.inputParams) %>) {
+
         try {
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
             OkHttpClient client = new OkHttpClient().newBuilder()

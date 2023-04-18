@@ -55,7 +55,7 @@ public class <%= className %>Convert {
         target.set<%= util.capFirst(field.propertyName) %>(null);
                 <%_ } else {
                         if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
-        //序列号规则解析赋值,只在数据新增时生成序列号
+        // 序列号规则解析赋值,只在数据新增时生成序列号
         target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse("<%=projectInfo.workId %>","<%=projectInfo.moduleName %>","<%= entityMetadata.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>", BeanUtil.beanToMap(source)));
                         <%_}else{-%>
         target.set<%= util.capFirst(field.propertyName) %>(source.get<%= util.capFirst(field.propertyName) %>());
@@ -118,7 +118,7 @@ public class <%= className %>Convert {
                         return;
                     }
                  if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
-        //序列号规则解析赋值,只在数据新增时生成序列号
+        // 序列号规则解析赋值,只在数据新增时生成序列号
             <%_ if(idType === 'String'){ -%>
         if (StringUtils.isBlank(source.getId())) {
             <%_ }else { -%>
@@ -203,13 +203,13 @@ public class <%= className %>Convert {
     }
 
     /**
-    * Query对象转ruleQueryList集合
-    *
-    * @param query
-    * @param queryRulesMap
-    * @param collationMap
-    * @return
-    */
+     * Query对象转ruleQueryList集合
+     *
+     * @param query
+     * @param queryRulesMap
+     * @param collationMap
+     * @return
+     */
     public static List<<%= className %>RuleQuery> toRuleQueryList(<%= className %>Query query , Map<String,String> queryRulesMap ,Map<String,String> collationMap) {
 
         List<<%= className %>RuleQuery> ruleQueryList = new ArrayList<>();
@@ -251,11 +251,11 @@ public class <%= className %>Convert {
 
     <%_if (enableTreeList) {-%>
     /**
-    * VO对象转换
-    *
-    * @param sourceVO
-    * @param targetVO
-    */
+     * VO对象转换
+     *
+     * @param sourceVO
+     * @param targetVO
+     */
     public static void toTreeVO(<%= className %>VO sourceVO,<%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO targetVO) {
         <%_if (table != null) {
         table.fields.forEach(item => { -%>
