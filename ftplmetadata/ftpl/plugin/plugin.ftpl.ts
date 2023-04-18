@@ -46,7 +46,7 @@ export async function main() {
     if (apis != null && apis.length > 0) {
         for (const api of apis) {
             const logicPluginType = api.className + 'Logic';
-            basePackage = projectInfo.basePackage + ".auto.plugin.logic";
+           
             allPlugins.push(logicPluginType);
             defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.logic.${logicPluginType}Plugin;`);
 
