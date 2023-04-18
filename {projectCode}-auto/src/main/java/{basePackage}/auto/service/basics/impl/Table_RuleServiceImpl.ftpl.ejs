@@ -43,11 +43,9 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
         return true;
     }
     const methodName = util.uncapFirst(base.methodName);
-    const methodDisplayName = util.uncapFirst(base.methodDisplayName);
     const methodNameUpper = util.capFirst(base.methodName);
     const pojoClassName = className + methodNameUpper;
     const pojoVOClassName = pojoClassName + 'VO';
-    const pojoFormClassName = pojoClassName + 'Form';
     const apiType = base.apiType;
     const maxPageSize = base.maxPageSize;
     const maxRemoveSize = base.maxRemoveSize;
@@ -84,6 +82,7 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
         List<<%= classPOName %>> records = pageResult.getRecords();
 
         if (records == null || records.isEmpty()) {
+
             pageResultVO.setTotal(0L);
 
             // 返回空对象
@@ -93,16 +92,20 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
             <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%= methodName %>", context);
 
             pageResultVO.setRows(results);
+
         } else {
+
             pageResultVO.setTotal(pageResult.getTotal());
 
             List<<%= className + 'VO' %>> results = records.stream().map(record -> {
+
                 <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
 
                 // 执行预留后置事件（单条）
                 <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%= methodName %>", context);
 
                 return result;
+
             }).collect(Collectors.toList());
 
             // 执行预留后置事件（全部）
@@ -239,12 +242,14 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
 
         // 转换数据
         List<<%= className + 'VO' %>> results = records.stream().map(record -> {
+
             <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
 
             // 执行预留后置事件（单条）
             <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%= methodName %>", context);
 
             return result;
+
         }).collect(Collectors.toList());
 
         // 执行预留后置事件（全部）
@@ -271,6 +276,7 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
         List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
 
         if (records == null || records.size() == 0) {
+
             // 返回空集合
             List<<%= pojoVOClassName %>> results = new ArrayList<>();
 
@@ -282,12 +288,14 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
 
         // 转换数据
         List<<%= pojoVOClassName %>> results = records.stream().map(record -> {
+
             <%= pojoVOClassName %> result = <%= className %>Convert.to<%= methodNameUpper %>Vo(record);
 
             // 执行预留后置事件（单条）
             <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%= methodName %>", context);
 
             return result;
+
         }).collect(Collectors.toList());
 
         // 执行预留后置事件（全部）

@@ -255,9 +255,9 @@ api.apiDefinitions.forEach(apiDefinition => {
 
     // 生成Service层的方法签名
     if (apiType === 'START_') { -%>
-        @Override
-        @Transactional(rollbackFor = Exception.class)
-        public <%- outParamType %> <%= methodName %>(<%= pojoClassName %>Form form) {
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public <%- outParamType %> <%= methodName %>(<%= pojoClassName %>Form form) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -277,25 +277,32 @@ api.apiDefinitions.forEach(apiDefinition => {
         <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
 
         String flowInsertData = form.getFlowInsertData();
-        //如果为null就默认赋值：N，防止后续equals时候，报：空指针异常
+
+        // 如果为null就默认赋值：N，防止后续equals时候，报：空指针异常
         if (flowInsertData==null) {
             flowInsertData = "N";
         }
+
         // N(默认)：不新增数据，只做更新 Y: 新增数据
         if (flowInsertData.equals("Y")) {
             record.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
             mapper.insert(record);
         } else {
+
             // 校验id
             Object id = BeanUtil.getFieldValue(form, "id");
+
             if (id == null) {
                 throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
             }
+
             // 验证数据是否存在
             record = mapper.selectById(form.getId());
+
             if (record == null) {
                 throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST);
             }
+
             // 更新流程状态
             record.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
             mapper.updateById(record);
@@ -311,6 +318,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         Map variables = BeanUtil.beanToMap(record);
         variables.put("creator", user.getUsername());
         processOperationVO.setVariables(variables);
+
         // 判断流程是否已经启动,已启动就不能重新启动了，0未启动
         if (this.workflowFeignClient.isExists(processOperationVO.getProcessCode(), processOperationVO.getBusinessId()).getData() == 0) {
             workflowFeignClient.startFlow(processOperationVO);
@@ -331,6 +339,7 @@ api.apiDefinitions.forEach(apiDefinition => {
      */
     @Override
     public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
+
     <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
         throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
     <%_ } else {-%>
@@ -345,7 +354,7 @@ api.apiDefinitions.forEach(apiDefinition => {
      */
     private List<<%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO> parse<%= className %>(List<<%= className %>VO> varOutEntitys) {
         List<<%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO> outChildrenes = new ArrayList<>();
-        if(CollectionUtils.isEmpty(varOutEntitys)){
+        if (CollectionUtils.isEmpty(varOutEntitys)) {
             return outChildrenes;
         }
         for (<%= className %>VO varOutEntity : varOutEntitys) {

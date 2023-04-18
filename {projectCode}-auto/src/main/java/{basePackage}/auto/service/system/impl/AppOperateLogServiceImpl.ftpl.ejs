@@ -46,7 +46,9 @@ public class AppOperateLogServiceImpl extends CrudServiceImpl<AppOperateLogPO, L
         if (pageDTO.getPageSize() > 100) {
             throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{100});
         }
+
         query = queryHandle(query);
+
         // 分页查询数据
         PageData<AppOperateLogPageListVO> pageResultVO = new PageData<AppOperateLogPageListVO>();
         pageResultVO.setPageIndex(pageDTO.getPageIndex());
@@ -54,6 +56,7 @@ public class AppOperateLogServiceImpl extends CrudServiceImpl<AppOperateLogPO, L
         IPage<AppOperateLogPO> page = new Page(pageDTO.getPageIndex(), pageDTO.getPageSize());
         IPage<AppOperateLogPO> pageResult = mapper.pageList(query, page);
         List<AppOperateLogPO> records = pageResult.getRecords();
+
         if (records == null || records.isEmpty()) {
             pageResultVO.setTotal(0L);
             pageResultVO.setRows(Collections.emptyList());
@@ -76,8 +79,10 @@ public class AppOperateLogServiceImpl extends CrudServiceImpl<AppOperateLogPO, L
      * @return
      */
     private AppOperateLogPageListQuery queryHandle(AppOperateLogPageListQuery query) {
+
         query.setOperatorType(OperatorTypeEnum.getKeyByValue(query.getOperatorType()));
         return query;
+
     }
 
     enum OperatorTypeEnum {
@@ -102,26 +107,32 @@ public class AppOperateLogServiceImpl extends CrudServiceImpl<AppOperateLogPO, L
         }
 
         public static String getValueByKey(String key) {
+
             if (key == null) {
                 return null;
             }
+
             for (OperatorTypeEnum keys : OperatorTypeEnum.values()) {
                 if (key.equals(keys.key)) {
                     return keys.value;
                 }
             }
+
             return null;
         }
 
         public static String getKeyByValue(String value) {
+
             if (value == null) {
                 return null;
             }
+
             for (OperatorTypeEnum keys : OperatorTypeEnum.values()) {
                 if (value.equals(keys.value)) {
                     return keys.key;
                 }
             }
+
             return null;
         }
     }

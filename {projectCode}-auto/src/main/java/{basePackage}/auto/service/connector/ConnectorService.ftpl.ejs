@@ -3,24 +3,24 @@
 package <%= basePackage %>.auto.service.connector;
 
 /**
-* 连接器Service层接口定义
-*
-* @author 飞速低代码平台
-* @link
-* @version 飞速后端模版
-*/
+ * 连接器Service层接口定义
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
 public interface ConnectorService {
 <%_ connectors.forEach(connector => {-%>
 
     /**
-    * AI连接器
-    * <%= connector.displayName %>
-    *
-    <%_ connector.inputParams.forEach(inputParam => { -%>
-    * @param <%= inputParam.propertyName %> <%= inputParam.propertyDisplayName %>
-    <%_ }); -%>
-    * @return 处理后的图片路径
-    */
+     * AI连接器
+     * <%= connector.displayName %>
+     *
+     <%_ connector.inputParams.forEach(inputParam => { -%>
+     * @param <%= inputParam.propertyName %> <%= inputParam.propertyDisplayName %>
+     <%_ }); -%>
+     * @return 处理后的图片路径
+     */
     String <%= connector.name %>(<%= _fn.handleConnectorInputParams(connector.inputParams) %>);
 
 <%_ }); -%>
