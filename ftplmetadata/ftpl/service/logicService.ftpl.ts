@@ -30,7 +30,6 @@ export async function main() {
         const logicServiceType = api.className + 'LogicService';
         const logicPluginType = api.className + 'LogicPlugin';
         const hasTableRelation: boolean = tableRelations != null && tableRelations.length > 0;
-        const apiHasVo = api.apiDefinitions.some(m => m.outParams.some(item => item.propertyType == "Object"));
         const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW');
         const funcNodes : LogicFuncNode_7_0[] = [];
         for (const apiDefinition of api.apiDefinitions) {
@@ -53,7 +52,9 @@ export async function main() {
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.connector.ConnectorService;`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.plugin.logic.${logicPluginType};`);
 
-        if (apiHasVo) {
+        const apiHasVo = api.apiDefinitions.some(m => m.outParams.some(item => item.propertyType == "Object"));
+        const logicApiHasVo = funcNodes.filter(m => m.apiType && (_fn.isInputObjectForm(m.apiType) === 'query' || _fn.isInputObjectForm(m.apiType) === 'advance_query')).some(m=>_fn.isHaveOutputParams(m.modelId));
+        if (apiHasVo || logicApiHasVo) {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
 
             logicPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
@@ -61,6 +62,7 @@ export async function main() {
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`);
         }
+
         const apiHasForm = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams.length);
         const logicApiHasForm = funcNodes.filter(m => m.apiType && _fn.isInputObjectForm(m.apiType) === 'update').some(m=>_fn.isHaveInputParams(m.modelId));
         if (apiHasForm || logicApiHasForm) {
@@ -71,6 +73,7 @@ export async function main() {
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.*;`);
         }
+
         const apiHasQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams.length);
         const logicApiHasQuery = funcNodes.filter(m => m.apiType && _fn.isInputObjectForm(m.apiType) === 'query').some(m=>_fn.isHaveInputParams(m.modelId));
         if (apiHasQuery || logicApiHasQuery) {
@@ -81,6 +84,7 @@ export async function main() {
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
         }
+
         const apiHasAdvanceQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams.length);
         const logicApiHasAdvanceQuery = funcNodes.filter(m => m.apiType && _fn.isInputObjectForm(m.apiType) === 'advance_query').some(m=>_fn.isHaveInputParams(m.modelId));
         if (apiHasAdvanceQuery || logicApiHasAdvanceQuery) {
