@@ -8,8 +8,6 @@ import {
     ExtendJson_6_0,
     ExtendJsonAnnotation_6_0,
     ApiDefinition_6_0,
-    SqlDetail_6_0,
-    ApiOrder_6_0,
     InputParam_6_0,
     OutParam_6_0,
     ApiDefinitionBase_6_0, ColumnConfig_6_0, ColumnConfigTranslate_6_0
@@ -1314,7 +1312,6 @@ function getSaveApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     }
     return downloadTemplate;
 }
-
 
 export async function postHandle(): Promise<void> {
     // console.info('postHandle.metadata--->', alias);

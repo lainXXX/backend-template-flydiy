@@ -7,7 +7,7 @@ import {
     LogicSystem_7_0,
     LogicSystemParam_7_0
 } from "../entity/7.0/logic-7.0"
-import {LogicGraphicMetadata} from "../logic-generator/interface";
+
 /**
  * 通过SQL语句获取逻辑相关信息
  */
