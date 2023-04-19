@@ -5,7 +5,6 @@ import {
     ColumnConfigTranslate_6_0,
     Field_6_0,
     RelationShip_6_0,
-    Table_6_0,
     TableInfo_6_0
 } from "./entity/6.0/model-6.0";
 import {ApiDefinition_6_0} from "./entity/6.0/logic-6.0";
@@ -694,13 +693,27 @@ export async function preHandle(): Promise<void> {
     });
 
     /**
-     * 判断逻辑是否有出参
+     * 判断逻辑是否有入参
      */
     fs.addFn('isHaveInputParams', function (logicId: string) {
         for (const api of MD.apis) {
             for (const apiDefinition of api.apiDefinitions) {
                 if (apiDefinition.base.logicId === logicId ){
                     return apiDefinition.inputParams.length;
+                }
+            }
+        }
+        return false
+    });
+
+    /**
+     * 判断逻辑是否有出参
+     */
+    fs.addFn('isHaveOutputParams', function (logicId: string) {
+        for (const api of MD.apis) {
+            for (const apiDefinition of api.apiDefinitions) {
+                if (apiDefinition.base.logicId === logicId ){
+                    return apiDefinition.outParams.length;
                 }
             }
         }
