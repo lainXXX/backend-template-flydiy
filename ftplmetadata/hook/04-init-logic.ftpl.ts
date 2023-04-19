@@ -2,25 +2,12 @@ import {_fn, MD, util} from '@flydiy/sandbox';
 
 import {
     ActionNodeData,
-    AssignLogicNodeData,
-    AssignRow, AssignRowDetail,
-    ConditionNodeData, DataDomainListVO,
-    DataDomainVO,
-    EachNodeData,
-    EndNodeData,
-    LogicEdgeData, LogicGetByIdVO,
-    LogicGraphicEdgeData,
+    DataDomainListVO,
+    LogicGetByIdVO,
     FuncNodeData,
-    LogicGraphicMetadata,
     LogicGraphicNodeData,
-    LogicMainType,
     LogicNodeData,
-    LogicParamType,
-    LogicSqlType,
-    LogicSubType,
-    LogicType,
-    MethodType, ModelDetailsGetByIdVO,
-    SqlNodeData, StartNodeData
+    SqlNodeData
 } from "./logic-generator/interface";
 import {
     DataModelVO,
