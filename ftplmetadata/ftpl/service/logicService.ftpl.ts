@@ -52,7 +52,10 @@ export async function main() {
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.connector.ConnectorService;`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.plugin.logic.${logicPluginType};`);
 
-        const apiHasVo = api.apiDefinitions.some(m => m.outParams.some(item => item.propertyType == "Object"));
+        const apiHasVo = api.apiDefinitions
+            .some(m => m.outParams
+                .some(item => item.propertyType == "Object")
+        );
         const logicApiHasVo = funcNodes.filter(m => m.apiType && (_fn.isInputObjectForm(m.apiType) === 'query' || _fn.isInputObjectForm(m.apiType) === 'advance_query')).some(m=>_fn.isHaveOutputParams(m.modelId));
         if (apiHasVo || logicApiHasVo) {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);

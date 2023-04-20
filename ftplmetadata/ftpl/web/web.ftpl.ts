@@ -35,30 +35,40 @@ export async function main() {
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
-        //是否有树形接口
+
+        // 是否有树形接口
         let enableTreeList = false;
         tableInfo.fields.forEach(field => {
             if (field.enableTreeList === '1') {
                 enableTreeList = true;
             }
-        })
+        });
+
         let f = false
         tableInfo.apiDefinitions.forEach(apiDefinition => {
+
             const base = apiDefinition.base
+
             if (base.status == 'UNFINISH' || apiDefinition.exposeApi == false) {
                 return true
             }
+
             const pojoClassName = className + util.capFirst(base.methodName)
             const apiType = base.apiType
+
             if (apiType == 'ADVANCE_SEARCH'
                 || apiType == 'ADVANCE_FINDONE_BY_PARAM'
                 || apiType == 'ADVANCE_FINDALL'
                 || apiType == 'ADVANCE_COUNT_SEARCH') {
+
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
+
             }
+
             if (apiType == 'WORK_FLOW_APPROVAL') {
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
             }
+
             if (apiType == 'EXPORT') {
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
@@ -68,14 +78,16 @@ export async function main() {
                 }
                 f = true
             }
+
             if (apiType == 'IMPORT') {
                 basicControllerImports.push('import org.springframework.web.multipart.MultipartFile;');
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
             }
+
             if (apiType == 'TREE_LIST' && enableTreeList) {
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}TreeListVO;`);
             }
-        })
+        });
 
         await fs.writeFile(`${autoSourceBasePath}/web/basics/${className}Controller.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/web/basics/Table_EntityController.ftpl.ejs`),
@@ -107,27 +119,33 @@ export async function main() {
         const logicServiceType = className + 'LogicService';
         let logicControllerImports: string[] = [];
         logicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.logic.${logicServiceType};`);
+
         if (apiHasVo) {
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
         }
+
         const apiHasForm = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams);
         if (apiHasForm) {
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
         }
+
         const apiHasQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams);
         if (apiHasQuery) {
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
         }
+
         const apiHasAdvanceQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams);
         if (apiHasAdvanceQuery) {
         }
+
         let isSwagger = false;
         api.apiDefinitions.forEach(apiDefinition=>{
             if (apiDefinition.base.subType == "SWAGGER"){
                 isSwagger = true;
             }
-        })
-        if (!isSwagger){
+        });
+
+        if (!isSwagger) {
             await fs.writeFile(`${autoSourceBasePath}/web/logic/${className}LogicController.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/Logic_EntityController.ftpl.ejs`),
                 {
@@ -141,7 +159,6 @@ export async function main() {
                     fn: _fn
                 }));
         }
-
 
         basePackage = projectInfo.basePackage + ".auto.api";
         let clientImports: string[] = [];
@@ -162,6 +179,7 @@ export async function main() {
                 fn: _fn
             }));
     }
+
     basePackage = projectInfo.basePackage + ".auto.web.system";
     let appControllerImports: string[] = [];
     appControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.AppOperateLogPageListQuery;`);

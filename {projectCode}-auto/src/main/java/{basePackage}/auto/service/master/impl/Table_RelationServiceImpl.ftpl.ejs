@@ -94,7 +94,7 @@ if (table.table.indexJson) { -%>
         let field = fn.getField(masterClassName, col);
         const uniqueName = util.capFirst(field.propertyName);
         const uniqueValue = 'form.get' + uniqueName + '()'
-        if(pairStr) {
+        if (pairStr) {
             pairStr = pairStr + ',';
         }
         pairStr = pairStr + 'Pair.of(' + masterClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
@@ -120,7 +120,7 @@ if (table.table.indexJson) { -%>
     const slaveClassPOName = children.slaveClassName + 'PO';
     const slaveName = children.slaveName -%><%# 一对多的主从关系 -%>
             <%_ if(children.relationType != 'LIST_REF' && children.relationType != 'REF_REF') { return true } -%>
-        if(form.get<%= util.capFirst(children.slaveName) %>() != null) {
+        if (form.get<%= util.capFirst(children.slaveName) %>() != null) {
             form.get<%= util.capFirst(children.slaveName) %>().forEach(slaveForm -> {
                 <%_ table = fn.getTable(slaveClassName) -%><%#_ 验证字段组合唯一性是否重复 -%>
                 <%_ if (table.table.indexJson) { -%>
@@ -131,7 +131,7 @@ if (table.table.indexJson) { -%>
                         let field = fn.getField(slaveClassName, col);
                         const uniqueName = util.capFirst(field.propertyName);
                         const uniqueValue = 'slaveForm.get' + uniqueName + '()'
-                        if(pairStr) {
+                        if (pairStr) {
                             pairStr = pairStr + ',';
                         }
                         pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
@@ -758,7 +758,6 @@ tableRelation.children.forEach(children => {
         context.put("query", query);
         context.put("pageQuery", pageQuery);
 
-
         // 预留钩子事件
         <%= classNameLower %>Plugin.beforeOnQuery(query, "pageList", context);
 
@@ -1369,7 +1368,7 @@ if (table.table.indexJson) { -%>
         const slaveClassName = children.slaveClassName
         const slaveName = children.slaveName -%><%# 一对多的主从关系 -%>
                 <%_ if(children.relationType != 'LIST_REF' && children.relationType != 'REF_REF') { return true } -%>
-            if(form.get<%= util.capFirst(children.slaveName) %>() != null) {
+            if (form.get<%= util.capFirst(children.slaveName) %>() != null) {
                 for (<%= className %>StartMasterFlowForm.<%= className %>StartMasterFlow<%= slaveClassName %>Form slaveForm : form.get<%= util.capFirst(children.slaveName) %>()) {
                     <%_ table = fn.getTable(slaveClassName) -%><%#_ 验证字段组合唯一性是否重复 -%>
                     <%_ if (table.table.indexJson) { -%>
