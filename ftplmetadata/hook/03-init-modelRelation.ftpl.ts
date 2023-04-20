@@ -35,6 +35,7 @@ export async function preHandle(): Promise<void> {
                     const refModelColumn = findOneModelColumn(modelColumns, modelColumn.refModelColumnId);
                     if (modelColumn.refModelId === modelColumn.modelId) {//模型自己引用自己
                         const relationShip = new RelationShip_6_0();
+                        relationShip.dataDomain = modelColumn.dataDomainId
                         relationShip.isSelfRef = 0;
                         relationShip.relationType = 'LIST_TREE';
                         relationShip.relationName = 'children';
@@ -47,6 +48,7 @@ export async function preHandle(): Promise<void> {
                         }
                         children.push(relationShip);
                     } else {
+                        relationShip.dataDomain = modelColumn.dataDomainId
                         relationShip.isSelfRef = 0;
                         //先判断模型本身字段是否是主键
                         if (modelColumn.fieldName === 'id') {
@@ -72,6 +74,7 @@ export async function preHandle(): Promise<void> {
                 else if (modelColumn.refModelId === model.id && modelColumn.refModelId !== modelColumn.modelId) {
                     const refModelColumn = findOneModelColumn(modelColumns, modelColumn.refModelColumnId);
                     const relationShip = new RelationShip_6_0();
+                    relationShip.dataDomain = modelColumn.dataDomainId
                     relationShip.isSelfRef = 0;
                     if (refModelColumn.fieldName === 'id') {
                         relationShip.relationType = 'LIST_REF';

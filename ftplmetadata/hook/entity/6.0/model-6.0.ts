@@ -143,6 +143,7 @@ export class ApiDefinitionBase_6_0 {
 }
 
 export type RelationType = 'LIST_TREE' | 'LIST_REF' | 'REF_REF' | 'OBJ';
+export type DataDomain = 'REF' | 'MASTER_SLAVE';
 
 export class TableRelation_6_0 {
     base: RelationBase_6_0;
@@ -157,6 +158,7 @@ export class RelationBase_6_0 {
 
 export class RelationShip_6_0 {
     relationType: RelationType;//关系类型
+    dataDomain: DataDomain;//数据域
     relationName: string;//class对应字段名称
     masterPropertyName: string; //主表属性名
     slaveClassName: string;//从表类名
