@@ -16,6 +16,11 @@ import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
 import java.math.BigDecimal;
+<%_ if (tableRelationVOImports != null && tableRelationVOImports.length > 0) { -%>
+    <%_ tableRelationVOImports.forEach(voImport => { -%>
+<%- voImport %>
+    <%_ }) -%>
+<%_ } -%>
 
 /**
  * VO对象
@@ -33,6 +38,15 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
 
 <%# 添加VO对象属性 -%>
 <%_ masterTableInfo.fields.forEach(field => { -%>
+    <%_ const checkTranslate = fn.checkTranslateField(field.columnConfig);
+        if (checkTranslate) {
+            const translate = field.columnConfig.translate
+            const bindField = fn.getFieldById(masterTableInfo.table.id, translate.modelColumn)
+            const refTable = fn.getTableById(translate.refModel)
+            const refField = fn.getFieldById(translate.refModel, translate.refColumn)
+            const showField = fn.getFieldById(translate.refModel, translate.refColumnShow) -%>
+    @TranslateField(bindField = "<%-bindField.propertyName %>", refMapper = "<%-util.uncapFirst(refTable.table.className) %>Mapper", refField ="<%-refField.columnName %>" , showField = "<%-showField.propertyName %>", logicEnabled = <%-refTable.table.logicEnable %>)
+        <%_ } -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
     private <%- field.propertyType %> <%- field.propertyName %>;
 
@@ -103,7 +117,16 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
 -%>
     public static class <%- relationClassName %> extends VO {
 
-    <%_ slaveTableInfo.fields.forEach(field => { -%>
+    <%_ slaveTableInfo.fields.forEach(field => {
+        const checkSlaveTranslate = fn.checkTranslateField(field.columnConfig);
+        if (checkSlaveTranslate) {
+            const translate = field.columnConfig.translate
+            const bindField = fn.getFieldById(slaveTableInfo.table.id, translate.modelColumn)
+            const refTable = fn.getTableById(translate.refModel)
+            const refField = fn.getFieldById(translate.refModel, translate.refColumn)
+            const showField = fn.getFieldById(translate.refModel, translate.refColumnShow) -%>
+        @TranslateField(bindField = "<%-bindField.propertyName %>", refMapper = "<%-util.uncapFirst(refTable.table.className) %>Mapper", refField ="<%-refField.columnName %>" , showField = "<%-showField.propertyName %>", logicEnabled = <%-refTable.table.logicEnable %>)
+        <%_ } -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
         private <%- field.propertyType %> <%- field.propertyName %>;
 
@@ -131,4 +154,4 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
     }
 
 <%_ }); -%>
- }
+}

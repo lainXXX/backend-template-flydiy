@@ -3,7 +3,7 @@ const fields = entityMetadata.fields ;
 const databaseType = projectInfo.databaseType;
 const table = entityMetadata.table;
 const primaryKeyField = fn.getPrimaryKey(table.className) ;
-%>
+-%>
 package <%- basePackage %>;
 
 import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
@@ -74,6 +74,10 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
     let primaryField = null
     let annotationCover = false
     fields.forEach(field =>{
+        const columnConfig = field.columnConfig;
+        if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+            return;
+        }
  -%>
     /**
      * <%- field.columnDisplayName %>

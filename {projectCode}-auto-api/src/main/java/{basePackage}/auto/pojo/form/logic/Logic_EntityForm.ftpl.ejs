@@ -147,11 +147,11 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
         if (entityMetadata.table.className === entityName){
             entityMetadata.fields.forEach(field => { -%>
     public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
-    return this.<%- field.propertyName %>;
+        return this.<%- field.propertyName %>;
     }
 
     public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
-    this.<%- field.propertyName %> = <%- field.propertyName %>;
+        this.<%- field.propertyName %> = <%- field.propertyName %>;
     }
 
         <%_ });
@@ -183,20 +183,20 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
         <%_ } else {
             if (base.apiType === 'WORK_FLOW_APPROVAL'){-%>
     public Object get<%- util.capFirst(inputParam.propertyName) %>() {
-    return this.<%- inputParam.propertyName %>;
-            }
+        return this.<%- inputParam.propertyName %>;
+    }
 
     public void set<%- util.capFirst(inputParam.propertyName) %>(Object <%- inputParam.propertyName %>) {
     this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
             }
         <%_ }else { -%>
     public <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> get<%- util.capFirst(inputParam.propertyName) %>() {
-    return this.<%- inputParam.propertyName %>;
-            }
+        return this.<%- inputParam.propertyName %>;
+    }
 
     public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %>) {
-    this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
-            }
+        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+    }
         <%_ }
             }
             }

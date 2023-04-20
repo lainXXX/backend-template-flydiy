@@ -100,6 +100,7 @@ export async function queryModel(): Promise<void> {
         "       t0.is_sys_column                                                                                               AS isSysColumn,\n" +
         "       t0.sort                                                                                                        AS sort,\n" +
         "       t0.biz_type                                                                                                    AS bizType,\n" +
+        "       t0.column_config                                                                                               AS columnConfig,\n" +
         "       t0.extend_json                                                                                                 AS extendJson,\n" +
         "       IF(t0.data_domain_id = 'REF' || t0.data_domain_id = 'MASTER_SLAVE', tmp2.code_field_type,\n" +
         "          tmp.code_field_type)                                                                                        AS 'codeFieldType',\n" +

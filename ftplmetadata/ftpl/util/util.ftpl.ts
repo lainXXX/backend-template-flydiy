@@ -19,6 +19,13 @@ export async function main() {
         await fs.getFtplEjs(`/${autoEjsBasePath}/util/MasterRefUtil.ftpl.ejs`),
         {basePackage: basePackage}));
 
+
+    let translateUtilImports: string[] = [];
+    translateUtilImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
+    await fs.writeFile(`${autoSourceBasePath}/util/TranslateUtil.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/util/TranslateUtil.ftpl.ejs`),
+        {basePackage: basePackage, translateUtilImports: translateUtilImports}));
+
     let sequenceRuleUtilImports: string[] = [];
     sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.enums.DomainSequenceRuleEnum;`);
     sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AppSequenceInfoPO;`);

@@ -45,6 +45,19 @@ export async function main() {
             util: util
         }));
 
+    let translateImports: string[] = [];
+    translateImports.push(`import ${projectInfo.basePackage}.auto.util.TranslateUtil;`);
+    await fs.writeFile(`${autoSourceBasePath}/aop/TranslateAspect.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/aop/TranslateAspect.ftpl.ejs`),
+        {
+            fn: _fn,
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            basePackage: basePackage,
+            translateImports: translateImports,
+            util: util
+        }));
+
     let asyncImports: string[] = [];
     asyncImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AppOperateLogPO;`);
     asyncImports.push(`import ${projectInfo.basePackage}.auto.dao.AppOperateLogMapper;`);

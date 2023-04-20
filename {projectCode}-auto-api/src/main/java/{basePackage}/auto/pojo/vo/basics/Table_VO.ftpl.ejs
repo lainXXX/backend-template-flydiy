@@ -26,6 +26,11 @@ import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
 import java.math.BigDecimal;
+<%_ if (tableVOImports != null && tableVOImports.length > 0) { -%>
+    <%_ tableVOImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_}) -%>
+<%_} -%>
 
 /**
  * VO对象
@@ -44,11 +49,22 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
+    <%_
+        const translateMap = fn.getTranslateFieldsVO(outParams, entityName);
+    -%>
     <%_ outParams.forEach(outParam => {
         if (outParam.returnRule !== null && outParam.returnRule !== '') { -%>
     <%- outParam.returnRule %>
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName %>")
+    <%_ const translate = translateMap.get(outParam.propertyName);
+        if (translate) {
+            const bindField = fn.getFieldById(table.table.id, translate.modelColumn)
+            const refTable = fn.getTableById(translate.refModel)
+            const refField = fn.getFieldById(translate.refModel, translate.refColumn)
+            const showField = fn.getFieldById(translate.refModel, translate.refColumnShow) -%>
+    @TranslateField(bindField = "<%-bindField.propertyName %>", refMapper = "<%-util.uncapFirst(refTable.table.className) %>Mapper", refField ="<%-refField.columnName %>" , showField = "<%-showField.propertyName %>", logicEnabled = <%-refTable.table.logicEnable %>)
+        <%_ } -%>
     <%_
         if (outParam.propertyType === 'Object') {
             if (outParam.array) {

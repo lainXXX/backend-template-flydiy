@@ -345,19 +345,6 @@ export async function main() {
 
         basePackage = projectInfo.basePackage + ".auto.dao";
         let mapperImprots: string[] = [];
-        table.apiDefinitions.forEach(apiDefinition => {
-            const base = apiDefinition.base
-            if (base.status === 'UNFINISH') {
-                return true
-            }
-            let pojoClassName = util.capFirst(base.methodName)
-            pojoClassName = className + pojoClassName
-            const apiType = base.apiType
-            if (apiType === 'EXPORT') {
-                mapperImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
-            }
-        })
-        mapperImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
         mapperImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${className}PO;`);
         //dao
         await fs.writeFile(`${autoSourceBasePath}/dao/${className}Mapper.java`, await ejs.render(
@@ -417,6 +404,8 @@ export async function main() {
                         || base.apiType == 'ADVANCE_COUNT_SEARCH') {
                         outParamType = util.capFirst(entityName) + 'VO';
                         basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
+                        let tableVOImports: string[] = [];
+                        tableVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
                             await ejs.render(
                                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_VO.ftpl.ejs`),
@@ -425,10 +414,11 @@ export async function main() {
                                     basePackage: basePackage,
                                     apiDefinition: apiDefinition,
                                     entityName: entityName,
-                                    tables: tables,
+                                    table: table,
                                     projectInfo: projectInfo,
                                     baseDependence: baseDependence,
                                     apiClassName: outParamType,
+                                    tableVOImports: tableVOImports,
                                     util: util,
                                     fn: _fn
                                 }));

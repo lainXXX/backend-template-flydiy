@@ -73,11 +73,15 @@ import cn.flydiy.cloud.common.utils.SecurityUtils;
 @Service
 public class <%= logicServiceType + 'Impl' %>  implements <%= logicServiceType %>{
 
+    @Resource
+    private <%- logicPluginType %> <%- util.uncapFirst(classNameLower + 'Plugin') %>;
+
 <%_ if(hasWorkflow) { -%>
     @Resource
     private WorkflowFeignClient workflowFeignClient;
 
     private static final String FLOW_STATE_START = "PAUTH";
+
 <%_ } -%>
 <%_
 let connectorlength =0;
@@ -128,15 +132,15 @@ api.apiDefinitions.forEach(apiDefinition => {
         }
     });
 });
-
 if (connectorlength >0 ){
 -%>
     @Resource
     private ConnectorService connectorService;
-<%_ }-%>
 
+<%_ }-%>
     @Resource
     private RestTemplate restTemplate;
+
 <%_
 // 数据表的服务层
 entityServices.forEach(service => {
@@ -192,14 +196,6 @@ api.apiDefinitions.forEach(apiDefinition => {
     let inParamType = '';
     let inCallParams = '';
     let outParamType = 'void';
-    // 拼凑Service方法的出入参设置
-    // if (apiType === 'EXPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
-    //     outParamType = 'void';
-    // } else  if (apiType === 'IMPORT') {
-    //     outParamType = `Boolean`;
-    // }  else  if (apiType === 'START_WORK_FLOW') {
-    //     outParamType = `Long`;
-    // } else {
         // 生成方法签名的出参，例如：Boolean
         const outParam = outParams[0];
         if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT){
@@ -237,18 +233,18 @@ api.apiDefinitions.forEach(apiDefinition => {
                     // 入参对象的命名
                     const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`List<${inObjType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
-                    inCallParamList.push(`    * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
+                    inCallParamList.push(`     * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
                 } else if(m.array){
                     inParamTypeList.push(`List<${m.propertyType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
-                    inCallParamList.push(`    * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
+                    inCallParamList.push(`     * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
                 } else if(m.propertyType === DATA_DOMAIN_OBJECT){
                     // 入参对象的命名
                     const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`${inObjType} ${lowerPropertyName}`);
-                    inCallParamList.push(`    * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
+                    inCallParamList.push(`     * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
                 } else {
                     inParamTypeList.push(`${m.propertyType} ${lowerPropertyName}`);
-                    inCallParamList.push(`    * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
+                    inCallParamList.push(`     * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
                 }
             });
         }
@@ -257,12 +253,11 @@ api.apiDefinitions.forEach(apiDefinition => {
 
     const param = inParamType.replace(/String/g, "");
 
-    // }
     // 生成Service层的方法签名
     if (apiType === 'START_') { -%>
-        @Override
-        @Transactional(rollbackFor = Exception.class)
-        public <%- outParamType %> <%= methodName %>(<%= pojoClassName %>Form form) {
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public <%- outParamType %> <%= methodName %>(<%= pojoClassName %>Form form) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -282,25 +277,32 @@ api.apiDefinitions.forEach(apiDefinition => {
         <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
 
         String flowInsertData = form.getFlowInsertData();
-        //如果为null就默认赋值：N，防止后续equals时候，报：空指针异常
+
+        // 如果为null就默认赋值：N，防止后续equals时候，报：空指针异常
         if (flowInsertData==null) {
             flowInsertData = "N";
         }
+
         // N(默认)：不新增数据，只做更新 Y: 新增数据
         if (flowInsertData.equals("Y")) {
             record.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
             mapper.insert(record);
         } else {
+
             // 校验id
             Object id = BeanUtil.getFieldValue(form, "id");
+
             if (id == null) {
                 throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
             }
+
             // 验证数据是否存在
             record = mapper.selectById(form.getId());
+
             if (record == null) {
                 throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST);
             }
+
             // 更新流程状态
             record.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
             mapper.updateById(record);
@@ -316,6 +318,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         Map variables = BeanUtil.beanToMap(record);
         variables.put("creator", user.getUsername());
         processOperationVO.setVariables(variables);
+
         // 判断流程是否已经启动,已启动就不能重新启动了，0未启动
         if (this.workflowFeignClient.isExists(processOperationVO.getProcessCode(), processOperationVO.getBusinessId()).getData() == 0) {
             workflowFeignClient.startFlow(processOperationVO);
@@ -329,17 +332,20 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%_  } else { -%>
 
     /**
-    * <%= methodDisplayName %>
-    *
+     * <%= methodDisplayName %>
+     *
 <%- inCallParams %>
-    * @return outParamType
-    */
+     * @return outParamType
+     */
     @Override
     public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
+
+    <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
+        throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
+    <%_ } else {-%>
         <%- base.sourceCode %>
+    <%_}-%>
     }
-
-
     <%_ }
 
     if(apiType === 'TREE_LIST') {-%>
@@ -348,7 +354,7 @@ api.apiDefinitions.forEach(apiDefinition => {
      */
     private List<<%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO> parse<%= className %>(List<<%= className %>VO> varOutEntitys) {
         List<<%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO> outChildrenes = new ArrayList<>();
-        if(CollectionUtils.isEmpty(varOutEntitys)){
+        if (CollectionUtils.isEmpty(varOutEntitys)) {
             return outChildrenes;
         }
         for (<%= className %>VO varOutEntity : varOutEntitys) {
@@ -391,7 +397,6 @@ if (api.workKey && api.workName && api.workTenantId && false) { -%>
         return this.updateById(record);
     <%_ } -%>
     }
+
 <%_ } -%>
-
-
 }

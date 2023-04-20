@@ -1,6 +1,12 @@
 import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
 import {InputParam_6_0, OutParam_6_0} from "./06-init-connector.ftpl";
-import {RelationShip_6_0} from "./entity/6.0/model-6.0";
+import {
+    ColumnConfig_6_0,
+    ColumnConfigTranslate_6_0,
+    Field_6_0,
+    RelationShip_6_0,
+    TableInfo_6_0
+} from "./entity/6.0/model-6.0";
 import {ApiDefinition_6_0} from "./entity/6.0/logic-6.0";
 
 export async function preHandle(): Promise<void> {
@@ -89,6 +95,20 @@ export async function preHandle(): Promise<void> {
             if (table.table.className === className) {
                 for (const field of table.fields) {
                     if (field.propertyName === propertyName) {
+                        return field;
+                    }
+                }
+            }
+        }
+        return null;
+    });
+
+    // 根据类名和属性名获取字段信息
+    fs.addFn('getFieldById', function (tableId, fieldId) {
+        for (const table of MD.tables) {
+            if (table.table.id === tableId) {
+                for (const field of table.fields) {
+                    if (field.id === fieldId) {
                         return field;
                     }
                 }
@@ -222,6 +242,101 @@ export async function preHandle(): Promise<void> {
                 ))
         );
         return relationShip;
+    });
+
+    // Form对象子类去重
+    fs.addFn('distinctForm', function (children: RelationShip_6_0[]) {
+        const relationShip = children.filter((item, index, self) =>
+                index === self.findIndex(obj => (
+                    obj.slaveClassName === item.slaveClassName && obj.relationType != 'OBJ'
+                ))
+        );
+        return relationShip;
+    });
+
+    /**
+     * 获取PO对象包含的翻译字段， 返回的数据会过滤掉关联模型中不存在的字段
+     *
+     * @param outParams VO字段数组
+     * @param className 当前PO类名
+     */
+    fs.addFn('getTranslateFieldsPO', function (className: String) {
+        const table: TableInfo_6_0 = _fn.getTable(className);
+        if (!table) {
+            return null;
+        }
+
+        // 查询PO中所有的翻译字段
+        const translateFields: Field_6_0[] = table.fields.filter((t, idx, sf) => {
+            if (t.columnConfig && t.columnConfig.translate) {
+                // 过滤掉关联模型中已经被删除的字段
+                const translateConfig: ColumnConfigTranslate_6_0 = t.columnConfig.translate;
+
+                // 检查关联模型 字段 && 显示字段是否存在
+                let field = _fn.getFieldById(translateConfig.refModel, translateConfig.refColumn);
+                let showField = _fn.getFieldById(translateConfig.refModel, translateConfig.refColumnShow);
+                if (field && showField) {
+                    return true;
+                }
+            }
+            return false
+        });
+        return translateFields;
+    });
+
+    /**
+     * 校验翻译字段
+     *
+     * @param outParams VO字段数组
+     * @param className 当前PO类名
+     */
+    fs.addFn('checkTranslateField', function (columnConfig: ColumnConfig_6_0) {
+
+        // 查询PO中所有的翻译字段
+        if (columnConfig
+            && columnConfig.translate
+            && columnConfig.translate.modelColumn
+            && columnConfig.translate.refModel
+            && columnConfig.translate.refColumn
+            && columnConfig.translate.refColumnShow) {
+            // 过滤掉关联模型中已经被删除的字段
+            const translateConfig: ColumnConfigTranslate_6_0 = columnConfig.translate;
+
+            // 检查关联模型 字段 && 显示字段是否存在
+            let field = _fn.getFieldById(translateConfig.refModel, translateConfig.refColumn);
+            let showField = _fn.getFieldById(translateConfig.refModel, translateConfig.refColumnShow);
+            if (field && showField) {
+                return true;
+            }
+        }
+        return false
+    });
+
+
+    /**
+     * 获取VO对象包含的翻译字段， 返回的数据会过滤掉关联模型中不存在的字段
+     *
+     * @param outParams VO字段数组
+     * @param className 当前PO类名
+     */
+    fs.addFn('getTranslateFieldsVO', function (outParams: OutParam_6_0[], className: String) {
+        const translateFields: Field_6_0[] = _fn.getTranslateFieldsPO(className);
+        if (!translateFields || translateFields.length == 0) {
+            return new Map();
+        }
+
+        const result: Map<string, ColumnConfigTranslate_6_0> = new Map();
+
+        // 过滤出PO & VO中有的翻译字段
+        for (const outParam of outParams) {
+            for (const translateField of translateFields) {
+                if (translateField.propertyName === outParam.relatedPropertyName) {
+                    result.set(outParam.propertyName, translateField.columnConfig.translate);
+                }
+            }
+        }
+
+        return result;
     });
 
     /**
@@ -578,13 +693,27 @@ export async function preHandle(): Promise<void> {
     });
 
     /**
-     * 判断逻辑是否有出参
+     * 判断逻辑是否有入参
      */
     fs.addFn('isHaveInputParams', function (logicId: string) {
         for (const api of MD.apis) {
             for (const apiDefinition of api.apiDefinitions) {
                 if (apiDefinition.base.logicId === logicId ){
                     return apiDefinition.inputParams.length;
+                }
+            }
+        }
+        return false
+    });
+
+    /**
+     * 判断逻辑是否有出参
+     */
+    fs.addFn('isHaveOutputParams', function (logicId: string) {
+        for (const api of MD.apis) {
+            for (const apiDefinition of api.apiDefinitions) {
+                if (apiDefinition.base.logicId === logicId ){
+                    return apiDefinition.outParams.length;
                 }
             }
         }

@@ -5,7 +5,6 @@ const classNameLower = util.uncapFirst(className);
 package <%= basePackage %>;
 
 import cn.flydiy.cloud.data.mybatis.mapper.BaseMapper;
-import com.baomidou.mybatisplus.core.metadata.IPage;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 <%_ mapperImprots.forEach(mapperImprot => { -%>
@@ -24,89 +23,6 @@ import java.util.Date;
  */
 @Mapper
 public interface <%= className %>Mapper extends BaseMapper<<%= className %>PO> {
-    <%# 生成根据API模型创建的接口 -%>
-<%_
-    apiDefinitions.forEach(apiDefinition => {
-        if (apiDefinition.base.status === 'UNFINISH') { return true }
-        let methodName = util.uncapFirst(apiDefinition.base.methodName)
-        const methodDisplayName = util.uncapFirst(apiDefinition.base.methodDisplayName)
-        let pojoClassName =  util.capFirst(apiDefinition.base.methodName)
-        pojoClassName = className + pojoClassName
-        const apiType = apiDefinition.base.apiType
-        if (apiType === 'SEARCH') {
--%>
-<%_ -%>
-
-    /**
-     * 分页查询数据
-     *
-     * @param query
-     * @param page
-     * @return 数据实体集合
-     */
-    <%_
-    if (table.table.logicEnable) {
-        let capFirstMethodName = util.capFirst(methodName)
-    -%>
-    IPage<<%= className %>PO> logic<%= capFirstMethodName %>(@Param("query")<%= className %>Query query, IPage<<%= className %>PO> page);
-    <%_ } else { -%>
-    IPage<<%= className %>PO> <%= methodName %>(@Param("query")<%= className %>Query query, IPage<<%= className %>PO> page);
-    <%_ } -%>
-    <%_ } else if (apiType === 'COUNT_SEARCH') { -%>
-<%_ -%>
-
-    /**
-     * <%= methodDisplayName %>
-     *
-     * @param query
-     * @return 记录数
-     */
-    <%_
-    if (table.table.logicEnable) {
-        let capFirstMethodName = util.capFirst(methodName)
-    -%>
-    Long logic<%= capFirstMethodName %>(@Param("query")<%= className %>Query query);
-    <%_ } else { -%>
-    Long <%= methodName %>(@Param("query")<%= className %>Query query);
-    <%_ } -%>
-    <%_ } else if (apiType === 'FINDONE_BY_PARAM'
-    || apiType === 'FINDALL'
-    || apiType === 'DELETE_BY_PARAM') { -%>
-<%_ -%>
-
-    /**
-     * <%= methodDisplayName %>
-     *
-     * @param query
-     * @return 数据实体集合
-     */
-    <%_
-    if (table.table.logicEnable) {
-        let capFirstMethodName = util.capFirst(methodName)
-    -%>
-    List<<%= className %>PO> logic<%= capFirstMethodName %>(@Param("query")<%= className %>Query query);
-    <%_ } else { -%>
-    List<<%= className %>PO> <%= methodName %>(@Param("query")<%= className %>Query query);
-    <%_ } -%>
-    <%_ } else if (apiType === 'EXPORT') { -%>
-<%_ -%>
-
-    /**
-     * <%= methodDisplayName %>
-     *
-     * @param query
-     * @return 数据实体集合
-     */
-    <%_
-    if (table.table.logicEnable) {
-        let capFirstMethodName = util.capFirst(methodName)
-    -%>
-    List<<%= className %>PO> logic<%= capFirstMethodName %>(@Param("query")<%= pojoClassName %>Query query);
-    <%_ } else { -%>
-    List<<%= className %>PO> <%= methodName %>(@Param("query")<%= pojoClassName %>Query query);
-    <%_ } -%>
-        <%_ } -%>
-    <%_ }) -%>
 
     /**
      * 更新数据
