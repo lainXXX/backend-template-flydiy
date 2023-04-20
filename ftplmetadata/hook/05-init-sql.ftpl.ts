@@ -1,6 +1,5 @@
 import {MD, util} from '@flydiy/sandbox';
 import {
-    SqlInfo_7_0,
     SqlDTO_7_0,
     SqlParam_7_0
 }from "./entity/7.0/sql-7.0"
@@ -77,9 +76,6 @@ function getSqlOutputParams(sqlParams: SqlParam_7_0[], sqlId: string): SqlParam_
     }
     return sqlParamArray;
 }
-
-
-
 
 export async function postHandle(): Promise<void> {
     // console.info('postHandle.metadata--->', alias);
