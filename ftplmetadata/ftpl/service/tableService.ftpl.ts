@@ -5,6 +5,7 @@ export async function main() {
     const projectInfo = MD.projectInfo;
     const tables: TableInfo_6_0[] = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
+    const apis = MD.apis;
 
     // 主键id数据类型
     let idType = null;
@@ -25,6 +26,12 @@ export async function main() {
         return;
     }
 
+    //是否有创建属性逻辑接口
+    let hasTreeList = false;
+    for (const api of apis) {
+        const hasTreeList = api.apiDefinitions.includes(m => m.base.apiType === 'TREE_LIST');
+    }
+
     for (const table of tables) {
         // 获取主键类型
         let field = _fn.getPrimaryKey(table.table.className);
@@ -33,7 +40,7 @@ export async function main() {
         //是否有树形接口
         let enableTreeList = false;
         table.fields.forEach(field => {
-            if (field.enableTreeList === '1') {
+            if (field.enableTreeList === '1' && hasTreeList) {
                 enableTreeList = true;
             }
         })
