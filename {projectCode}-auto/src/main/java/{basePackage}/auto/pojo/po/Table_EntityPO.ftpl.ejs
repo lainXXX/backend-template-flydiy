@@ -116,7 +116,6 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
      if (!annotationCover) {
          if (field.primaryKey) { -%>
     @Id
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
             <%_ primaryField = field
              if (field.primaryKeyGenerationType === 'IDENTITY') {
                  if (databaseType === 'ORACLE') {
@@ -179,18 +178,17 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
                 columnDefinition = columnDefinition + field.columnType + '(' + field.dataMaxLength + ')';
             }
 
-            if (field.notNull) {
-                columnDefinition = columnDefinition + ' NOT NULL';
-            } else {
-                columnDefinition = columnDefinition + ' NULL';
-            }
-
             if (field.defaultValue != undefined && field.defaultValue != '' && field.defaultValue != null) {
                 if (field.propertyType == 'String') {
                     columnDefinition = columnDefinition + ' DEFAULT ' + '\'' + field.defaultValue + '\'';
                 } else {
                     columnDefinition = columnDefinition + ' DEFAULT ' + field.defaultValue;
                 }
+            }
+            if (field.notNull) {
+                columnDefinition = columnDefinition + ' NOT NULL';
+            } else {
+                columnDefinition = columnDefinition + ' NULL';
             }
 
             columnDefinition = columnDefinition + ' COMMENT' + ' \'' + field.columnDisplayName + '\'';
