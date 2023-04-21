@@ -10,7 +10,7 @@ import {
     ApiDefinition_6_0,
     InputParam_6_0,
     OutParam_6_0,
-    ApiDefinitionBase_6_0, ColumnConfig_6_0, ColumnConfigTranslate_6_0
+    ApiDefinitionBase_6_0, ColumnConfig_6_0, ColumnConfigTranslate_6_0, Index_6_0
 } from "./entity/6.0/model-6.0";
 import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0, RequiredRule_7_0} from "./entity/7.0/model-7.0";
 
@@ -36,7 +36,7 @@ export async function preHandle(): Promise<void> {
         table.workKey = model.workflowCode;
         table.workName = model.workflowName;
         table.workTenantId = '';
-
+        const indexList: Index_6_0[] = [];
         // 组合唯一索引，一个实体可能有多个
         const uniIndexMap: Map<string, string[]> = new Map();
         for (const index of modelIndexs) {
@@ -52,7 +52,15 @@ export async function preHandle(): Promise<void> {
                 }
                 uniIndexMap.set(index.indexName, columns);
             }
+            if (index.modelId === model.id && index.indexType === 'common') {
+                const index_6_0 = new Index_6_0();
+                index_6_0.indexType = index.indexType;
+                index_6_0.indexName = index.indexName;
+                index_6_0.columnName = index.columnName;
+                indexList.push(index_6_0);
+            }
         }
+        table.index = indexList;
 
         if (uniIndexMap.size > 0) {
             uniIndexMap.forEach((value: string[], key: string) => {
@@ -153,6 +161,9 @@ export async function preHandle(): Promise<void> {
                     }
                 }
                 field.columnConfig = columnConfig_6_0;
+
+                field.columnType = column.dataType;
+                field.defaultValue = column.defaultValue;
 
                 fields.push(field);
             }

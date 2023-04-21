@@ -5,6 +5,8 @@ import com.baomidou.mybatisplus.annotation.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
+import org.hibernate.annotations.Table;
+import javax.persistence.*;
 import java.util.*;
 
 /**
@@ -16,6 +18,7 @@ import java.util.*;
  */
 @Data
 @EqualsAndHashCode(callSuper = true)
+@Table(appliesTo = "t_app_sequence_info", comment = "序列号信息表")
 @TableName("t_app_sequence_info")
 public class AppSequenceInfoPO extends BasePO<Long> {
 
@@ -25,6 +28,9 @@ public class AppSequenceInfoPO extends BasePO<Long> {
     /**
      * 主键
      */
+    @Id
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
+    @Column(name = "id", columnDefinition = "BIGINT AUTO_INCREMENT NOT NULL")
     @TableId(type = IdType.AUTO, value = "id")
     private Long id;
 
@@ -32,90 +38,105 @@ public class AppSequenceInfoPO extends BasePO<Long> {
      * 创建人
      */
     @TableField(value = "created_by", fill = FieldFill.INSERT)
+    @Column(name = "created_by", columnDefinition = "VARCHAR ( 64 ) NOT NULL COMMENT '创建人'")
     private String createdBy;
 
     /**
      * 创建时间
      */
     @TableField(value = "created_date", fill = FieldFill.INSERT)
+    @Column(name = "created_date", columnDefinition = "datetime NOT NULL COMMENT '创建时间'")
     private Date createdDate;
 
     /**
      * 最后更新人
      */
     @TableField(value = "last_modified_by", fill = FieldFill.INSERT_UPDATE)
+    @Column(name = "last_modified_by", columnDefinition = "VARCHAR ( 64 ) NOT NULL COMMENT '最后更新人'")
     private String lastModifiedBy;
 
     /**
      * 最后更新时间
      */
     @TableField(value = "last_modified_date", fill = FieldFill.INSERT_UPDATE)
+    @Column(name = "last_modified_date", columnDefinition = "datetime NOT NULL COMMENT '最后更新时间'")
     private Date lastModifiedDate;
 
     /**
      * 应用id
      */
     @TableField(value = "work_id")
+    @Column(name = "work_id", columnDefinition = "VARCHAR ( 32 ) NOT NULL COMMENT '应用id'")
     private String workId;
 
     /**
      * 模块编码
      */
     @TableField(value = "project_code")
+    @Column(name = "project_code", columnDefinition = "VARCHAR ( 50 ) NOT NULL COMMENT '模块编码'")
     private String projectCode;
 
     /**
      * 表名
      */
     @TableField(value = "table_name")
+    @Column(name = "table_name", columnDefinition = "VARCHAR ( 50 ) NOT NULL COMMENT '表名'")
     private String tableName;
 
     /**
      * 字段名
      */
     @TableField(value = "column_name")
+    @Column(name = "column_name", columnDefinition = "VARCHAR ( 50 ) NOT NULL COMMENT '字段名'")
     private String columnName;
 
     /**
      * 规则
      */
     @TableField(value = "rule")
+    @Column(name = "rule", columnDefinition = "VARCHAR ( 50 ) NOT NULL COMMENT '规则'")
     private String rule;
 
     /**
      * 类型
      */
     @TableField(value = "type")
+    @Column(name = "type", columnDefinition = "VARCHAR ( 30 ) NOT NULL COMMENT '类型'")
     private String type;
 
     /**
      * 起始值
      */
     @TableField(value = "start_value")
+    @Column(name = "start_value", columnDefinition = "VARCHAR ( 50 ) NULL COMMENT '起始值'")
     private String startValue;
 
     /**
      * 步长
      */
     @TableField(value = "step")
+    @Column(name = "step", columnDefinition = "INT NULL COMMENT '步长'")
     private Integer step;
 
     /**
      * 限制最大最小值
      */
     @TableField(value = "limit_value")
+    @Column(name = "limit_value", columnDefinition = "BIGINT NULL COMMENT '限制最大最小值'")
     private Long limitValue;
 
     /**
      * 长度
      */
     @TableField(value = "len")
+    @Column(name = "len", columnDefinition = "INT NULL COMMENT '长度'")
     private Integer len;
 
     /**
      * 当前序列值
      */
     @TableField(value = "current_value")
+    @Column(name = "current_value", columnDefinition = "VARCHAR ( 50 ) NOT NULL COMMENT '当前序列值'")
     private String currentValue;
 
 
