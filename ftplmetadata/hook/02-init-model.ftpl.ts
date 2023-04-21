@@ -163,6 +163,7 @@ export async function preHandle(): Promise<void> {
                 field.columnConfig = columnConfig_6_0;
 
                 field.columnType = column.dataType;
+                field.defaultValue = column.defaultValue;
 
                 fields.push(field);
             }

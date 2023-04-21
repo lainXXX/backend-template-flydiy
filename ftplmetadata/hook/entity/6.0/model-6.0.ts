@@ -42,7 +42,8 @@ export class Field_6_0 {
     notNull: boolean; //是否允许为空
     primaryKeyGenerationType: string; //主键策略
     dataPrecision: number; //精度
-    columnType: string; //模板没有用到
+    columnType: string; // 数据类型
+    defaultValue: string // 默认值
     propertyName: string; //数据类型
     propertyType: string; //字段名称
     unique: boolean; //是否唯一
