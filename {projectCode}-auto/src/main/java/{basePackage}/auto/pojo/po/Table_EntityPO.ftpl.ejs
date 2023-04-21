@@ -56,6 +56,18 @@ if (table.extendJson && table.extendJson.annotation && table.extendJson.annotati
 @EqualsAndHashCode(callSuper = true)
 @Entity(name = "<%- table.tableName %>")
 @Table(appliesTo = "<%- table.tableName %>", comment = "<%- table.tableDisplayName %>")
+    <%_ if (table.index != null && table.index.length > 0) { -%>
+@javax.persistence.Table(indexes = {
+    <%_ table.index.forEach ((item, size) => { -%>
+        <%_ if (size == table.index.length - 1) { -%>
+    @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>", unique = false)
+        <%_ } else { -%>
+    @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>", unique = false),
+        <%_ } -%>
+    <%_ }) -%>
+    @Index(name = "", columnList = "", unique = false)
+})
+    <%_ } -%>
 @TableName("<%- table.tableName %>")
     <%_ if (databaseType === 'ORACLE' && primaryKeyField.primaryKeyGenerationType === 'IDENTITY') {
         if (util.startsWith(table.tableName, 't_') || util.startsWith(table.tableName, 'T_')) {

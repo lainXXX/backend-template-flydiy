@@ -13,6 +13,7 @@ export class Table_6_0 {
     logicEnable: boolean;
     tableName: string;
     indexJson: IndexJson_6_0[];
+    index: Index_6_0[];
     workTenantId: string;//工作流租户ID
     workName: string;//工作流名称
     workKey: string;//工作流key
@@ -22,6 +23,13 @@ export class Table_6_0 {
 export class IndexJson_6_0 {
     indexName: string; // 组合索引名
     columns: string[]; // 组合索引字段
+}
+
+export class Index_6_0 {
+    indexName: string; // 组合索引名
+    columnName: string; // 组合索引字段
+    indexType: string;//索引类型
+
 }
 
 export class Field_6_0 {
