@@ -12,6 +12,7 @@ import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
+import org.hibernate.annotations.Table;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -25,6 +26,7 @@ fields.forEach(field =>{
 <%_ if( f === true){ -%>
 import java.math.BigDecimal;
 <%_ } -%>
+import javax.persistence.*;
 import java.util.*;
 
 /**
@@ -52,6 +54,8 @@ if (table.extendJson && table.extendJson.annotation && table.extendJson.annotati
 <%_ if (!tableAnnotationCover) { -%>
 @Data
 @EqualsAndHashCode(callSuper = true)
+@Entity(name = "<%- table.tableName %>")
+@Table(appliesTo = "<%- table.tableName %>", comment = "<%- table.tableDisplayName %>")
 @TableName("<%- table.tableName %>")
     <%_ if (databaseType === 'ORACLE' && primaryKeyField.primaryKeyGenerationType === 'IDENTITY') {
         if (util.startsWith(table.tableName, 't_') || util.startsWith(table.tableName, 'T_')) {
@@ -98,8 +102,9 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
     } -%>
      <%_
      if (!annotationCover) {
-         if (field.primaryKey) {
-         primaryField = field
+         if (field.primaryKey) { -%>
+    @Id
+            <%_ primaryField = field
              if (field.primaryKeyGenerationType === 'IDENTITY') {
                  if (databaseType === 'ORACLE') {
        -%>
@@ -151,7 +156,24 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
         <%_ } -%>
         <%_ }
          }
-    }-%>
+            let columnDefinition = '';
+            if (field.dataPrecision != undefined && field.dataPrecision != '' && field.dataPrecision != null) {
+                columnDefinition = columnDefinition + field.columnType + '(' + field.dataMaxLength + ', ' + field.dataPrecision + ')';
+            } else {
+                columnDefinition = columnDefinition + field.columnType + '(' + field.dataMaxLength + ')';
+            }
+
+            if (field.notNull) {
+                columnDefinition = columnDefinition + ' NOT NULL';
+            } else {
+                columnDefinition = columnDefinition + ' NULL';
+            }
+
+            columnDefinition = columnDefinition + ' COMMENT' + ' \'' + field.columnDisplayName + '\'';
+
+        -%>
+    @Column(name = "<%- field.columnName %>", columnDefinition = "<%- columnDefinition %>")
+    <%_ } -%>
     private <%- field.propertyType %> <%- field.propertyName %>;
 
     <%_ }) -%>

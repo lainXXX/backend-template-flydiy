@@ -154,6 +154,8 @@ export async function preHandle(): Promise<void> {
                 }
                 field.columnConfig = columnConfig_6_0;
 
+                field.columnType = column.dataType;
+
                 fields.push(field);
             }
         }
