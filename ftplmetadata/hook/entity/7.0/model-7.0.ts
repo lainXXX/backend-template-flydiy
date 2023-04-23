@@ -45,6 +45,7 @@ export class ModelColumn_7_0 {
     enableTreeList: string; // 是否树形查询接口
     bizType: string; // 业务类型
     columnConfig: ColumnConfig_7_0; // 字段配置
+    dataType: string; // 数据库数据类型
 }
 
 export class ExtendJson_7_0 {
