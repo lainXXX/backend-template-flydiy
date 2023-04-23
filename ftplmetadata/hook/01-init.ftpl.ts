@@ -69,6 +69,16 @@ export async function preHandle(): Promise<void> {
         return null;
     });
 
+    // 检查模型是否存在枚举字段
+    fs.addFn('checkTableExistsEnum', function (table) {
+        for (let fd of table.fields) {
+            if (fd.propertyType == 'Enum') {
+                return true;
+            }
+        }
+        return false;
+    });
+
     // 根据类名获取API信息
     fs.addFn('getApi', function (className) {
         for (const api of MD.apis) {
@@ -95,6 +105,20 @@ export async function preHandle(): Promise<void> {
             if (table.table.className === className) {
                 for (const field of table.fields) {
                     if (field.propertyName === propertyName) {
+                        return field;
+                    }
+                }
+            }
+        }
+        return null;
+    });
+
+    // 根据类名和ID获取字段信息
+    fs.addFn('getFieldByPropertyId', function (className, propertyId) {
+        for (const table of MD.tables) {
+            if (table.table.className === className) {
+                for (const field of table.fields) {
+                    if (field.id === propertyId) {
                         return field;
                     }
                 }

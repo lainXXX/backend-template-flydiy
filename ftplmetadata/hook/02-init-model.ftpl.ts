@@ -10,7 +10,7 @@ import {
     ApiDefinition_6_0,
     InputParam_6_0,
     OutParam_6_0,
-    ApiDefinitionBase_6_0, ColumnConfig_6_0, ColumnConfigTranslate_6_0, Index_6_0
+    ApiDefinitionBase_6_0, ColumnConfig_6_0, ColumnConfigTranslate_6_0, ColumnConfigEnum_6_0, ColumnConfigEnumValue_6_0, Index_6_0
 } from "./entity/6.0/model-6.0";
 import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0, RequiredRule_7_0} from "./entity/7.0/model-7.0";
 
@@ -159,6 +159,24 @@ export async function preHandle(): Promise<void> {
                         columnConfigTranslate.refColumnShow = translateConfig.refColumnShow;
                         columnConfig_6_0.translate = columnConfigTranslate;
                     }
+                }
+
+                // 枚举
+                if (columnConfig && columnConfig.enum) {
+                    const columnConfigEnum60: ColumnConfigEnum_6_0 = new ColumnConfigEnum_6_0();
+                    const enumValues: ColumnConfigEnumValue_6_0[] = [];
+                    const enumConfig = columnConfig.enum;
+                    columnConfigEnum60.code = enumConfig.code;
+                    columnConfigEnum60.desc = enumConfig.desc;
+                    columnConfigEnum60.name = enumConfig.name;
+                    for (let eConfig of enumConfig.values) {
+                        let columnConfigEnumValue: ColumnConfigEnumValue_6_0 = new ColumnConfigEnumValue_6_0();
+                        columnConfigEnumValue.value = eConfig.value;
+                        columnConfigEnumValue.desc = eConfig.desc;
+                        enumValues.push(columnConfigEnumValue);
+                    }
+                    columnConfigEnum60.values = enumValues;
+                    columnConfig_6_0.enum = enumConfig;
                 }
                 field.columnConfig = columnConfig_6_0;
 

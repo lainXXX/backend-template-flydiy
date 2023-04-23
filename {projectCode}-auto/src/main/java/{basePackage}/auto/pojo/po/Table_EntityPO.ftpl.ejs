@@ -28,6 +28,11 @@ import java.math.BigDecimal;
 <%_ } -%>
 import javax.persistence.*;
 import java.util.*;
+<%_ if (pojoImports != null && pojoImports.length > 0) {
+pojoImports.forEach(vImport => { -%>
+    <%- vImport %>
+<%_})
+} -%>
 
 /**
  * <%- className %>PO对象
@@ -195,7 +200,12 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
         <%_ } -%>
     @Column(name = "<%- field.columnName %>", columnDefinition = "<%- columnDefinition %>")
     <%_ } -%>
-    private <%- field.propertyType %> <%- field.propertyName %>;
+    <%_ if (field.propertyType == 'Enum') {
+        let propType = className + util.capFirst(field.propertyName) + 'Enum' -%>
+        private <%- propType %> <%- field.propertyName %>;
+    <%_ }else { -%>
+        private <%- field.propertyType %> <%- field.propertyName %>;
+    <%_ } -%>
 
     <%_ }) -%>
 
