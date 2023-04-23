@@ -150,6 +150,9 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
     @TableLogicField(value = "0", delval = "1")
                <%_ } -%>
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
+            <%_ } else if (field.optimisticLock) { -%>
+    @Version
+    @TableField(value = "version")
             <%_ } else { -%>
         <%_
         let fill = '';
