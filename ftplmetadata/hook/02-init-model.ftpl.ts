@@ -129,6 +129,11 @@ export async function preHandle(): Promise<void> {
                     && column.bizType === 'IS_DELETED') {
                     field.logic = true;
                 }
+                field.optimisticLock = false;
+                if (model.enableOptimisticLock === '1'
+                    && column.bizType === 'VERSION') {
+                    field.optimisticLock = true;
+                }
                 field.columnName = column.name;
                 field.primaryKey = (column.isPrimaryKey === '1');
                 field.logicDelval = 1;

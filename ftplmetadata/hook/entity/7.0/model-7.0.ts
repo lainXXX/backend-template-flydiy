@@ -13,6 +13,7 @@ export class Model_7_0 {
     tenantColumn: string;//租户字段
     enableLogicDelete: string;//开启逻辑删除
     logicDeleteColumn: string;//逻辑删除字段
+    enableOptimisticLock: string;// 开启乐观锁字段
     extendJson: ExtendJson_7_0; // 拓展注解对象
 }
 
