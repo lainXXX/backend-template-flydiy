@@ -28,6 +28,11 @@ import java.io.Serializable;
 import java.util.*;
 import java.math.BigDecimal;
 import com.fasterxml.jackson.annotation.JsonProperty;
+<%_ if (logicImports != null && logicImports.length > 0) {
+    logicImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_})
+} -%>
 
 /**
  * Form对象
@@ -50,15 +55,16 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     tables.forEach(entityMetadata => {
         if (entityMetadata.table.className === entityName){
             entityMetadata.fields.forEach(field => {
+        let importPropType = field.propertyType == 'Enum' ? (entityName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType -%>
 -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
-    <%_ if (field.propertyType === 'Date') { -%>
+    <%_ if (importPropType === 'Date') { -%>
     @Excel(name = "<%- field.columnDisplayName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
     <%_ } else { -%>
     @Excel(name = "<%- field.columnDisplayName %>")
     <%_ } -%>
     @JsonProperty(value = "<%- field.propertyName %>")
-    private <%- field.propertyType %> <%- field.propertyName %>;
+    private <%- importPropType %> <%- field.propertyName %>;
 
     <%_ });
         }
@@ -120,19 +126,20 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
             <%_}
              }
             }
-        } else { -%>
+        } else {
+            let paramType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType  -%>
         <%_ if (inputParam.array) {  -%>
     <%_ if ( inputParam.relatedPropertyName != undefined && inputParam.relatedPropertyName != null ) { -%>
     @Meta(rawModel = "<%- inputParam.refModelCode %>",rawField = "<%- inputParam.relatedPropertyName %>")
     <%_ } -%>
     @JsonProperty(value = "<%- inputParam.propertyName %>")
-    private List<<%- inputParam.propertyType %>> <%- inputParam.propertyName %>;
+    private List<<%- paramType %>> <%- inputParam.propertyName %>;
         <%_ } else { -%>
     <%_ if ( inputParam.relatedPropertyName != undefined && inputParam.relatedPropertyName != null ) { -%>
     @Meta(rawModel = "<%- inputParam.refModelCode %>",rawField = "<%- inputParam.relatedPropertyName %>")
     <%_ } -%>
     @JsonProperty(value = "<%- inputParam.propertyName %>")
-    private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
+    private <%- paramType %> <%- inputParam.propertyName %>;
     <%_ } -%>
 
 <%_ }
@@ -145,12 +152,13 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
 if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     tables.forEach(entityMetadata => {
         if (entityMetadata.table.className === entityName){
-            entityMetadata.fields.forEach(field => { -%>
-    public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
+            entityMetadata.fields.forEach(field => {
+    let importParamType = field.propertyType == 'Enum' ? (entityName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType -%>
+    public <%- importParamType %> get<%- util.capFirst(field.propertyName) %>() {
         return this.<%- field.propertyName %>;
     }
 
-    public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
+    public void set<%- util.capFirst(field.propertyName) %>(<%- importParamType %> <%- field.propertyName %>) {
         this.<%- field.propertyName %> = <%- field.propertyName %>;
     }
 
@@ -200,21 +208,22 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
         <%_ }
             }
             }
-        } else { -%>
+        } else {
+            let inputType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType -%>
     <%_ if (inputParam.array) {  -%>
-    public List<<%- inputParam.propertyType %>> get<%- util.capFirst(inputParam.propertyName) %>() {
+    public List<<%- inputType %>> get<%- util.capFirst(inputParam.propertyName) %>() {
         return this.<%- inputParam.propertyName %>;
     }
 
-    public void set<%- util.capFirst(inputParam.propertyName) %>(List<<%- inputParam.propertyType %>> <%- inputParam.propertyName %>) {
+    public void set<%- util.capFirst(inputParam.propertyName) %>(List<<%- inputType %>> <%- inputParam.propertyName %>) {
         this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
     }
     <%_ } else { -%>
-    public <%- inputParam.propertyType %> get<%- util.capFirst(inputParam.propertyName) %>() {
+    public <%- inputType %> get<%- util.capFirst(inputParam.propertyName) %>() {
         return this.<%- inputParam.propertyName %>;
     }
 
-    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.propertyType %> <%- inputParam.propertyName %>) {
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputType %> <%- inputParam.propertyName %>) {
         this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
     }
     <%_ } -%>
