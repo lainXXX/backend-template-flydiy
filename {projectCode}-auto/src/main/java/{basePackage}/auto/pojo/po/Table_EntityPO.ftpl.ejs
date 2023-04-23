@@ -168,9 +168,6 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
         <%_ }else { -%>
     @TableField(value = "<%- field.columnName %>"<%- fill %>)
         <%_ } -%>
-        <%_ if (field.propertyType == 'Date') { -%>
-    @Temporal(TemporalType.TIMESTAMP)
-        <%_ } -%>
         <%_ }
          }
             let columnDefinition = '';
@@ -196,6 +193,9 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
             columnDefinition = columnDefinition + ' COMMENT' + ' \'' + field.columnDisplayName + '\'';
 
         -%>
+        <%_ if (field.propertyType == 'Date') { -%>
+    @Temporal(TemporalType.TIMESTAMP)
+        <%_ } -%>
     @Column(name = "<%- field.columnName %>", columnDefinition = "<%- columnDefinition %>")
     <%_ } -%>
     private <%- field.propertyType %> <%- field.propertyName %>;
