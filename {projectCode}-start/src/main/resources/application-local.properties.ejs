@@ -37,6 +37,17 @@ spring.redis.port=<%- MD.templateConfig.localRedisPort %>
 spring.redis.password=<%- MD.templateConfig.redisPassword %>
 spring.redis.database=<%- MD.templateConfig.redisDatabase %>
 
+# 分布式锁配置
+lowcode.distributed-lock.type=redis
+lowcode.distributed-lock.redis.mode=standalone
+lowcode.distributed-lock.redis.host=${spring.redis.host}
+lowcode.distributed-lock.redis.port=${spring.redis.port}
+lowcode.distributed-lock.redis.password=${spring.redis.password}
+lowcode.distributed-lock.redis.database=${spring.redis.database}
+#lowcode.distributed-lock.zk.mode=standalone
+#lowcode.distributed-lock.zk.host=127.0.0.1
+#lowcode.distributed-lock.zk.port=2181
+
 # \u6570\u636E\u6E90
 <%_ const reg = new RegExp('-', 'g'); -%>
 <%_ moduleNameReplace = MD.projectInfo.dbAccount.replace(reg, '_'); -%>
