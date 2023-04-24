@@ -31,6 +31,7 @@ export async function preHandle(): Promise<void> {
         table.className = util.capFirst(model.code);
         table.tableDisplayName = model.displayName;
         table.logicEnable = (model.enableLogicDelete === '1');
+        table.optimisticLock = (model.enableOptimisticLock === '1');
         table.tableName = model.name;
         //工作流
         table.workKey = model.workflowCode;

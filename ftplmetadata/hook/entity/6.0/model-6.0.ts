@@ -11,6 +11,7 @@ export class Table_6_0 {
     className: string;
     tableDisplayName: string;
     logicEnable: boolean;
+    optimisticLock: boolean;
     tableName: string;
     indexJson: IndexJson_6_0[];
     index: Index_6_0[];
