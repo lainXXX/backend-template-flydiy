@@ -16,6 +16,10 @@ export async function main() {
         return;
     }
 
+    // 导包
+    let commonImports: string[] = [];
+    commonImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
+
     for (const api of apis) {
         const apiDefinitions: any[] = api.apiDefinitions;
         const entityName = util.capFirst(api.className);
@@ -45,6 +49,7 @@ export async function main() {
                                 baseDependence: baseDependence,
                                 basePackage: basePackage,
                                 apiClassName: outParamType,
+                                logicImports: commonImports,
                                 util: util,
                                 fn: _fn
                             }));
@@ -74,6 +79,7 @@ export async function main() {
                                     baseDependence: baseDependence,
                                     basePackage: basePackage,
                                     apiClassName: inParamType,
+                                    logicImports: commonImports,
                                     util: util,
                                     fn: _fn
                                 }));
@@ -92,6 +98,7 @@ export async function main() {
                                     baseDependence: baseDependence,
                                     basePackage: basePackage,
                                     apiClassName: inParamType,
+                                    logicImports: commonImports,
                                     util: util,
                                     fn: _fn
                                 }));

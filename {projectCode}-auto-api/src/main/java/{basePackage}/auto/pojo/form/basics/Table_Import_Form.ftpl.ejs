@@ -36,6 +36,11 @@ import java.util.*;
 <%_ if( f == true){ -%>
 import java.math.BigDecimal;
 <%_ } -%>
+<%_ if (importFormImports != null && importFormImports.length > 0) {
+    importFormImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_})
+} -%>
 
 /**
  * Form对象
@@ -64,7 +69,12 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
                 <%_ } else { -%>
     @Excel(name = "<%- field.columnDisplayName %>")
                 <%_ } -%>
-    private <%- field.propertyType %> <%- field.propertyName %>;
+    <%_ if (field.propertyType == 'Enum') {
+        let propType = entityName + util.capFirst(field.propertyName) + 'Enum' -%>
+    private <%- propType %> <%- field.propertyName %>;
+    <%_ }else { -%>
+        private <%- field.propertyType %> <%- field.propertyName %>;
+    <%_ } -%>
 
                 <%_ }) -%>
                 <%_ } -%>
@@ -107,21 +117,26 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
                     <%_ } -%>
                 <%_ } -%>
             <%_ } else { -%>
+                <%_ if (field.propertyType == 'Enum') {
+                    let propType = entityName + util.capFirst(field.propertyName) + 'Enum' -%>
+    private <%- propType %> <%- field.propertyName %>;
+                <%_ } else { -%>
     private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
-            <%_ } -%>
-
+                <%_ } -%>
+             <%_ } -%>
     <%_ }) -%>
     <%_ } -%>
     /** setter/getter */
     <%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
         <%_ tables.forEach(entityMetadata => { -%>
-            <%_ if (entityMetadata.table.className == entityName){ -%>
-            <%_ entityMetadata.fields.forEach(field => { -%>
-    public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
+            <%_ if (entityMetadata.table.className == entityName) { -%>
+            <%_ entityMetadata.fields.forEach(field => {
+            let propType = field.propertyType == 'Enum' ? (entityName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType -%>
+    public <%- propType %> get<%- util.capFirst(field.propertyName) %>() {
         return this.<%- field.propertyName %>;
     }
 
-    public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
+    public void set<%- util.capFirst(field.propertyName) %>(<%- propType %> <%- field.propertyName %>) {
         this.<%- field.propertyName %> = <%- field.propertyName %>;
     }
 
@@ -159,12 +174,13 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
                 <%_ } -%>
             <%_ } -%>
 
-        <%_ } else { -%>
-    public <%- inputParam.propertyType %> get<%- util.capFirst(inputParam.propertyName) %>() {
+        <%_ } else {
+            let propType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType -%>
+    public <%- propType %> get<%- util.capFirst(inputParam.propertyName) %>() {
         return this.<%- inputParam.propertyName %>;
     }
 
-    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.propertyType %> <%- inputParam.propertyName %>) {
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- propType %> <%- inputParam.propertyName %>) {
         this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
     }
 
@@ -183,7 +199,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
                 <%_ }) -%>
                 <%_ } -%>
             <%_ }) -%>
-        <%_ }else {-%>
+        <%_ } else { -%>
         <%_ inputParams.forEach(inputParam =>{ -%>
         + ", <%- inputParam.propertyName %> = " + this.<%- inputParam.propertyName %>
         <%_ }) -%>
@@ -196,18 +212,22 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
             <%_ if (inputParam.propertyName == 'slaveDeleteIds') { -%>
     public static class <%- util.capFirst(inputParam.propertyName) %> extends FORM {
         <%_ const childrens = inputParam.children -%>
-        <%_ childrens.forEach(children => { -%>
+        <%_ childrens.forEach(children => {
+            const slaveTableInfo = fn.getTable(children.slaveClassName);
+            let slaveFieldType = children.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(children.propertyName) + 'Enum') : children.propertyType -%>
         @ApiModelProperty("<%- children.propertyDisplayName %>")
-        private List<<%- children.propertyType %>> <%- children.propertyName %>;
+        private List<<%- slaveFieldType %>> <%- children.propertyName %>;
 
         <%_ }) -%>
         /** setter/getter */
-        <%_ childrens.forEach(children => { -%>
-        public List<<%- children.propertyType %>> get<%- util.capFirst(children.propertyName) %>() {
+        <%_ childrens.forEach(children => {
+            const sTableInfo = fn.getTable(children.slaveClassName);
+            let seFieldType = children.propertyType == 'Enum' ? (sTableInfo.table.className + util.capFirst(children.propertyName) + 'Enum') : children.propertyType -%>
+        public List<<%- seFieldType %>> get<%- util.capFirst(children.propertyName) %>() {
             return this.<%- children.propertyName %>;
         }
 
-        public void set<%- util.capFirst(children.propertyName) %>(List<<%- children.propertyType %>> <%- children.propertyName %>) {
+        public void set<%- util.capFirst(children.propertyName) %>(List<<%- seFieldType %>> <%- children.propertyName %>) {
             this.<%- children.propertyName %> = <%- children.propertyName %>;
         }
 
@@ -225,7 +245,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
             <%_ } else { -%>
     public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form extends FORM {
         <%_ const childrens = inputParam.children -%>
-        <%_ childrens.forEach(children => { -%>
+        <%_ childrens.forEach(children => {
+            const cTable = fn.getTable(children.slaveClassName);
+            let cFieldType = children.propertyType == 'Enum' ? (cTable.table.className + util.capFirst(children.propertyName) + 'Enum') : children.propertyType -%>
             <%_ if(children.buildIn == '0') { -%>
         @ApiModelProperty("<%- children.propertyDisplayName %>")
             <%_ } else { -%>
@@ -239,16 +261,18 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
             <%_ } else if (children.notNull) { -%>
         @NotNull
             <%_ } -%>
-        private <%- children.propertyType %> <%- children.propertyName %>;
+        private <%- cFieldType %> <%- children.propertyName %>;
 
         <%_ }) -%>
         /** setter/getter */
-        <%_ childrens.forEach(children => { -%>
-        public <%- children.propertyType %> get<%- util.capFirst(children.propertyName) %>() {
+        <%_ childrens.forEach(children => {
+            const cdTable = fn.getTable(children.slaveClassName);
+            let cdFieldType = children.propertyType == 'Enum' ? (cdTable.table.className + util.capFirst(children.propertyName) + 'Enum') : children.propertyType -%>
+        public <%- cdFieldType %> get<%- util.capFirst(children.propertyName) %>() {
             return this.<%- children.propertyName %>;
         }
 
-        public void set<%- util.capFirst(children.propertyName) %>(<%- children.propertyType %> <%- children.propertyName %>) {
+        public void set<%- util.capFirst(children.propertyName) %>(<%- cdFieldType %> <%- children.propertyName %>) {
             this.<%- children.propertyName %> = <%- children.propertyName %>;
         }
 

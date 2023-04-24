@@ -578,9 +578,15 @@ function inParamConvertV7ToV6(paramV7: LogicInputParam_7_0, models: Model_7_0[],
     result.id = paramV7.id;
     result.parentId = paramV7.parentId;
     result.buildIn = paramV7.isBuildIn;
-    result.propertyType = paramV7.dataDomainId == 'OBJECT'
-        ? 'Object'
-        : paramV7.codeFieldType;
+    if (paramV7.dataDomainId == 'OBJECT') {
+        result.propertyType = 'Object';
+    } else if (paramV7.dataDomainId == 'ENUM') {
+        const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
+        const table = _fn.getTableById(modelColumn.modelId);
+        result.propertyType = util.capFirst(table.table.className) + util.capFirst(paramV7.name) + 'Enum';
+    } else {
+        result.propertyType = paramV7.codeFieldType;
+    }
     result.propertyName = paramV7.name;
     result.propertyDisplayName = paramV7.displayName;
     result.array = paramV7.isArray !== '0';
@@ -610,9 +616,15 @@ function outParamConvertV7ToV6(paramV7: LogicOutputParam_7_0, models: Model_7_0[
     const result = new OutParam_6_0()
     result.id = paramV7.id;
     result.parentId = paramV7.parentId;
-    result.propertyType = paramV7.dataDomainId == 'OBJECT'
-        ? 'Object'
-        : paramV7.codeFieldType;
+    if (paramV7.dataDomainId == 'OBJECT') {
+        result.propertyType = 'Object';
+    } else if (paramV7.dataDomainId == 'ENUM') {
+        const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
+        const table = _fn.getTableById(modelColumn.modelId);
+        result.propertyType = util.capFirst(table.table.className) + util.capFirst(paramV7.name) + 'Enum';
+    } else {
+        result.propertyType = paramV7.codeFieldType;
+    }
     result.propertyName = paramV7.name;
     result.propertyDisplayName = paramV7.displayName;
     result.array = paramV7.isArray !== '0';
