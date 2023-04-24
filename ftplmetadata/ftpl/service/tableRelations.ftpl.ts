@@ -445,6 +445,8 @@ export async function main() {
 
         // form
         basePackage = projectInfo.basePackage + ".auto.pojo.form.master";
+        let pojoCommonImports: string[] = [];
+        pojoCommonImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
 
         let saveClassName = className + 'Save';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/master/${saveClassName}Form.java`,
@@ -457,6 +459,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    pojoCommonImports: pojoCommonImports,
                     util: util,
                     fn: _fn
                 }));
@@ -472,6 +475,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    pojoCommonImports: pojoCommonImports,
                     util: util,
                     fn: _fn
                 }));
@@ -487,6 +491,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    pojoCommonImports: pojoCommonImports,
                     util: util,
                     fn: _fn
                 }));
@@ -502,6 +507,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    pojoCommonImports: pojoCommonImports,
                     util: util,
                     fn: _fn
                 }));
@@ -517,6 +523,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    pojoCommonImports: pojoCommonImports,
                     util: util,
                     fn: _fn
                 }));
@@ -542,6 +549,8 @@ export async function main() {
         // query
         basePackage = projectInfo.basePackage + ".auto.pojo.query.master";
 
+        let relationQueryImports: string[] = [];
+        relationQueryImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
         let masterQueryName = className;
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${masterQueryName}Query.java`,
             await ejs.render(
@@ -553,6 +562,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    relationQueryImports: relationQueryImports,
                     util: util,
                     fn: _fn
                 }));
@@ -674,6 +684,8 @@ export async function main() {
 
         basePackage = projectInfo.basePackage + ".auto.pojo.criteria";
 
+        let advanceQueryImports: string[] = [];
+        advanceQueryImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
         let advancePageListClassName = className + 'AdvancePageListCriteria';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${advancePageListClassName}.java`,
             await ejs.render(
@@ -685,6 +697,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    advanceQueryImports:  advanceQueryImports,
                     util: util,
                     fn: _fn
                 }));
@@ -699,6 +712,7 @@ export async function main() {
                     className: advanceListClassName,
                     idType: idType,
                     baseDependence: baseDependence,
+                    advanceQueryImports:  advanceQueryImports,
                     basePackage: basePackage,
                     util: util,
                     fn: _fn
@@ -715,6 +729,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    advanceQueryImports:  advanceQueryImports,
                     util: util,
                     fn: _fn
                 }));
@@ -730,6 +745,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
+                    advanceQueryImports:  advanceQueryImports,
                     util: util,
                     fn: _fn
                 }));
@@ -739,6 +755,7 @@ export async function main() {
         basePackage = projectInfo.basePackage + ".auto.pojo.vo.master";
         let tableRelationVOImports: string[] = [];
         tableRelationVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
+        tableRelationVOImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
 
         let findByIdsClassName = className + 'FindByIds';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${findByIdsClassName}VO.java`,

@@ -16,6 +16,11 @@ import javax.validation.Valid;
 import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
+<%_ if (advanceQueryImports != null && advanceQueryImports.length > 0) {
+    advanceQueryImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_})
+} -%>
 
 
 /**
@@ -39,6 +44,8 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
     @ApiModelProperty("<%- item.columnDisplayName %>")
                 <%_ if (util.capFirst(item.propertyType) == 'Java.time.Instant') { -%>
     private InstantFilter <%= util.uncapFirst(item.propertyName) %>;
+                <%_ } else if (item.propertyType == 'Enum') { -%>
+    private StringFilter <%= util.uncapFirst(item.propertyName) %>;
                 <%_ } else { -%>
     private <%= util.capFirst(item.propertyType) %>Filter <%= util.uncapFirst(item.propertyName) %>;
                 <%_ } -%>
@@ -54,6 +61,8 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
         <%_ table.fields.forEach(item => { -%>
             <%_ if (util.capFirst(item.propertyType) == 'Java.time.Instant') { -%>
     public InstantFilter get<%- util.capFirst(item.propertyName) %>() {
+            <%_ } else if (item.propertyType == 'Enum') { -%>
+    public StringFilter get<%- util.capFirst(item.propertyName) %>() {
             <%_ } else { -%>
     public <%- util.capFirst(item.propertyType) %>Filter get<%- util.capFirst(item.propertyName) %>() {
             <%_ } -%>
@@ -62,10 +71,11 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
 
             <%_ if (util.capFirst(item.propertyType) == 'Java.time.Instant') { -%>
     public void set<%- util.capFirst(item.propertyName) %>(InstantFilter <%- item.propertyName %>) {
+            <%_ } else if (item.propertyType == 'Enum') { -%>
+    public void set<%- util.capFirst(item.propertyName) %>(StringFilter <%- item.propertyName %>) {
             <%_ } else { -%>
     public void set<%- util.capFirst(item.propertyName) %>(<%- util.capFirst(item.propertyType) %>Filter <%- item.propertyName %>) {
             <%_ } -%>
-
         this.<%- item.propertyName %> = <%- item.propertyName %>;
     }
         <%_ }) -%>
@@ -98,4 +108,4 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
         <%_ } -%>
         + "]";
     }
- }
+}

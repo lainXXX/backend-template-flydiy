@@ -1,0 +1,35 @@
+package <%= basePackage %>;
+
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+/**
+ * 枚举
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+@Getter
+@AllArgsConstructor
+public enum <%-className %> {
+
+    <%_ if (field.columnConfig && field.columnConfig.enum) {
+        let enumConfig = field.columnConfig.enum;
+        enumConfig.values.forEach(em => { -%>
+    <%-util.toUpperCase(em.value) %>("<%-em.value %>","<%-em.desc %>"),
+        <%_ }) -%>
+    <%_ } -%>
+    ;
+
+    /**
+     * 值
+     */
+    private final String code;
+
+    /**
+     * 描述
+     */
+    private final String desc;
+
+}

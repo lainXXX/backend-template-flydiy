@@ -50,8 +50,12 @@ mybatis-plus.type-aliases-package=com.flydiy.**.po
 mybatis-plus-ext.ddl-auto=UPDATE
 <%_ if (MD.projectInfo.databaseType == 'ORACLE') { -%>
 mybatis-plus-ext.dialect=org.hibernate.dialect.Oracle12cDialect
-<%_ } else { -%>
+<%_ } else if (MD.projectInfo.databaseType == 'MYSQL') { -%>
 mybatis-plus-ext.dialect=org.hibernate.dialect.MySQL57Dialect
+<%_ } else if (MD.projectInfo.databaseType == 'SQLSERVER') { -%>
+mybatis-plus-ext.dialect=org.hibernate.dialect.SQLServer2016Dialect
+<%_ } else if (MD.projectInfo.databaseType == 'PostgreSQL') { -%>
+mybatis-plus-ext.dialect=org.hibernate.dialect.PostgreSQL95Dialect
 <%_ }-%>
 
 # API\u6587\u6863\u914D\u7F6E

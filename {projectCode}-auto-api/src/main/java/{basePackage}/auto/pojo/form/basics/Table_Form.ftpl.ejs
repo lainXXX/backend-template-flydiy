@@ -32,6 +32,11 @@ import java.util.*;
 <%_ if( f == true){ -%>
 import java.math.BigDecimal;
 <%_ } -%>
+<%_ if (tableFormImports != null && tableFormImports.length > 0) {
+    tableFormImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_})
+} -%>
 
 /**
  * Form对象
@@ -47,8 +52,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
-    <%_ inputParams.forEach(inputParam => { -%>
-        <%_ if(inputParam.buildIn == '0') { -%>
+    <%_ inputParams.forEach(inputParam => {
+        let paramType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType
+        if (inputParam.buildIn == '0') { -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
         <%_ } else { -%>
     @ApiModelProperty(hidden = true)
@@ -56,23 +62,24 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         <%_ if (inputParam.validateRule != null && inputParam.validateRule != '') { -%>
     <%- inputParam.validateRule %>
         <%_ } -%>
-        <%_ if (inputParam.notNull && inputParam.propertyType == 'String' && !inputParam.array) { -%>
+        <%_ if (inputParam.notNull && paramType == 'String' && !inputParam.array) { -%>
     @NotBlank(message = "<%- inputParam.propertyName %>不能为空")
         <%_ } else if (inputParam.notNull && inputParam.array) { -%>
     @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
         <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
         <%_ } -%>
-    private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
+    private <%- paramType %> <%- inputParam.propertyName %>;
 
     <%_ }) -%>
     /** setter/getter */
-    <%_ inputParams.forEach(inputParam => { -%>
-    public <%- inputParam.propertyType %> get<%- util.capFirst(inputParam.propertyName) %>() {
+    <%_ inputParams.forEach(inputParam => {
+        let inputType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType -%>
+    public <%- inputType %> get<%- util.capFirst(inputParam.propertyName) %>() {
         return this.<%- inputParam.propertyName %>;
     }
 
-    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.propertyType %> <%- inputParam.propertyName %>) {
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputType %> <%- inputParam.propertyName %>) {
         this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
     }
 

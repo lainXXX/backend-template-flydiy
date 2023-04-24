@@ -1350,6 +1350,7 @@ tableRelation.children.forEach(children => {
         <%= classNameLower %>Plugin.beforeOnCreateStartMasterFlowFormBatch(records, "startMasterFlow", context);
 
         String flowInsertData = form.getFlowInsertData();
+
         // 如果为null就默认赋值：N，防止后续equals时候，报：空指针异常
         if (flowInsertData==null) {
             flowInsertData = "N";
@@ -1409,16 +1410,19 @@ if (table.table.indexJson) { -%>
     <%_ }); -%>
 
         } else {
+
             // 校验id
             Object id = BeanUtil.getFieldValue(form, "id");
             if (id == null) {
                 throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
             }
+
             // 验证数据是否存在
             <%= masterClassPOName %> mRecord = mapper.selectById(form.getId());
             if (mRecord == null) {
                 throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST);
             }
+
             // 更新流程状态
             mRecord.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
             mapper.updateById(mRecord);
@@ -1487,6 +1491,7 @@ if (table.table.indexJson) { -%>
         Map variables = BeanUtil.beanToMap(masterRecord);
         variables.put("creator", user.getUsername());
         processOperationVO.setVariables(variables);
+
         // 判断流程是否已经启动,已启动就不能重新启动了，0未启动
         if (this.flowCenterFeignClient.isExists(processOperationVO.getProcessCode(),
                 processOperationVO.getBusinessId()).getData() == 0) {

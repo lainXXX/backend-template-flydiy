@@ -16,11 +16,11 @@ import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
 import java.math.BigDecimal;
-<%_ if (tableRelationVOImports != null && tableRelationVOImports.length > 0) { -%>
-    <%_ tableRelationVOImports.forEach(voImport => { -%>
+<%_ if (tableRelationVOImports != null && tableRelationVOImports.length > 0) {
+    tableRelationVOImports.forEach(voImport => { -%>
 <%- voImport %>
-    <%_ }) -%>
-<%_ } -%>
+    <%_ })
+} -%>
 
 /**
  * VO对象
@@ -37,7 +37,8 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
     private static final long serialVersionUID = 1L;
 
 <%# 添加VO对象属性 -%>
-<%_ masterTableInfo.fields.forEach(field => { -%>
+<%_ masterTableInfo.fields.forEach(field => {
+    let masterFieldType = field.propertyType == 'Enum' ? (masterTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType -%>
     <%_ const checkTranslate = fn.checkTranslateField(field.columnConfig);
         if (checkTranslate) {
             const translate = field.columnConfig.translate
@@ -48,7 +49,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
     @TranslateField(bindField = "<%-bindField.propertyName %>", refMapper = "<%-util.uncapFirst(refTable.table.className) %>Mapper", refField ="<%-refField.columnName %>" , showField = "<%-showField.propertyName %>", logicEnabled = <%-refTable.table.logicEnable %>)
         <%_ } -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
-    private <%- field.propertyType %> <%- field.propertyName %>;
+    private <%- masterFieldType %> <%- field.propertyName %>;
 
 <%_ }) -%>
 <%_ tableRelation.children.forEach(children => {
@@ -71,12 +72,13 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
 <%_ }); -%>
     /** setter/getter */
 <%# 添加VO对象属性的Get、Set方法 -%>
-<%_ masterTableInfo.fields.forEach(field => { -%>
-    public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
+<%_ masterTableInfo.fields.forEach(field => {
+    let mFieldType = field.propertyType == 'Enum' ? (masterTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType -%>
+    public <%- mFieldType %> get<%- util.capFirst(field.propertyName) %>() {
         return this.<%- field.propertyName %>;
     }
 
-    public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
+    public void set<%- util.capFirst(field.propertyName) %>(<%- mFieldType %> <%- field.propertyName %>) {
         this.<%- field.propertyName %> = <%- field.propertyName %>;
     }
 
@@ -118,6 +120,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
     public static class <%- relationClassName %> extends VO {
 
     <%_ slaveTableInfo.fields.forEach(field => {
+        let slaveFieldType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType
         const checkSlaveTranslate = fn.checkTranslateField(field.columnConfig);
         if (checkSlaveTranslate) {
             const translate = field.columnConfig.translate
@@ -128,16 +131,17 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
         @TranslateField(bindField = "<%-bindField.propertyName %>", refMapper = "<%-util.uncapFirst(refTable.table.className) %>Mapper", refField ="<%-refField.columnName %>" , showField = "<%-showField.propertyName %>", logicEnabled = <%-refTable.table.logicEnable %>)
         <%_ } -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
-        private <%- field.propertyType %> <%- field.propertyName %>;
+        private <%- slaveFieldType %> <%- field.propertyName %>;
 
     <%_ }); -%>
         /** setter/getter */
-    <%_ slaveTableInfo.fields.forEach(field => { -%>
-        public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
+    <%_ slaveTableInfo.fields.forEach(field => {
+        let sFieldType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType -%>
+        public <%- sFieldType %> get<%- util.capFirst(field.propertyName) %>() {
             return this.<%- field.propertyName %>;
         }
 
-        public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
+        public void set<%- util.capFirst(field.propertyName) %>(<%- sFieldType %> <%- field.propertyName %>) {
             this.<%- field.propertyName %> = <%- field.propertyName %>;
         }
 

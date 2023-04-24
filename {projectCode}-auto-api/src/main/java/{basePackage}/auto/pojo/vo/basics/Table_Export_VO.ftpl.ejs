@@ -5,7 +5,6 @@ const outParams = apiDefinition.outParams;
 const base = apiDefinition.base
 const DATA_DOMAIN_OBJECT = 'Object';
 -%>
-
 package <%- basePackage %>;
 
 import cn.afterturn.easypoi.excel.annotation.Excel;
@@ -24,6 +23,11 @@ import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
 import java.math.BigDecimal;
+<%_ if (exportImports != null && exportImports.length > 0) {
+    exportImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_})
+} -%>
 
 /**
  * VO对象
@@ -43,14 +47,15 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
     tables.forEach(entityMetadata => {
         if (entityMetadata.table.className == entityName){
             entityMetadata.fields.forEach(field => {
+            let propType = field.propertyType == 'Enum' ? (entityName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
 -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
-                <%_ if (field.propertyType == 'Date') { -%>
+                <%_ if (propType == 'Date') { -%>
     @Excel(name = "<%- field.propertyName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
                 <%_ } else { -%>
     @Excel(name = "<%- field.propertyName %>")
                 <%_ } -%>
-    private <%- field.propertyType %> <%- field.propertyName %>;
+    private <%- propType %> <%- field.propertyName %>;
 
         <%_ })
         }
@@ -79,8 +84,11 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
     private Map<String,Object> <%- outParam.propertyName %>;
 
         <%_ } -%>
+    <%_ } else if (outParam.propertyType == 'Enum') {
+        let enumType = entityName + util.capFirst(field.propertyName) + 'Enum' -%>
+    private <%- enumType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
     <%_ } else { -%>
-    private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
+    private <%- propType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
 
     <%_ }
     })
@@ -91,12 +99,13 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
     tables.forEach(entityMetadata => {
         if (entityMetadata.table.className == entityName){
             entityMetadata.fields.forEach(field => {
+            let fieldType = field.propertyType == 'Enum' ? (entityName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
 -%>
-    public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
+    public <%- fieldType %> get<%- util.capFirst(field.propertyName) %>() {
         return this.<%- field.propertyName %>;
     }
 
-    public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
+    public void set<%- util.capFirst(field.propertyName) %>(<%- fieldType %> <%- field.propertyName %>) {
         this.<%- field.propertyName %> = <%- field.propertyName %>;
     }
 
@@ -105,7 +114,8 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
     });
 } else {
     outParams.forEach(outParam => {
-        if (outParam.propertyType== 'Object' ) {
+        let outParamType = outParam.propertyType == 'Enum' ? (entityName + util.capFirst(outParam.propertyName) + 'Enum') : outParam.propertyType;
+        if (outParamType == 'Object' ) {
             if (outParam.array) {
     -%>
     public List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO> get<%- util.capFirst(outParam.propertyName) %>() {
@@ -126,7 +136,7 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
     }
 
             <%_ }
-        } else if (outParam.propertyType== 'Object') {
+        } else if (outParamType == 'Object') {
             if (outParam.array) {
             -%>
     public List<Map<String,Object>> get<%- util.capFirst(outParam.propertyName) %>() {
@@ -148,11 +158,11 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
 
             <%_ }
         } else { -%>
-    public <%- outParam.propertyType %> get<%- util.toCamelCase(outParam.propertyName, true) %>() {
+    public <%- outParamType %> get<%- util.toCamelCase(outParam.propertyName, true) %>() {
         return this.<%- util.toCamelCase(outParam.propertyName, false) %>;
     }
 
-    public void set<%- util.toCamelCase(outParam.propertyName, true) %>(<%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>) {
+    public void set<%- util.toCamelCase(outParam.propertyName, true) %>(<%- outParamType %> <%- util.toCamelCase(outParam.propertyName, false) %>) {
         this.<%- util.toCamelCase(outParam.propertyName, false) %> = <%- util.toCamelCase(outParam.propertyName, false) %>;
     }
 

@@ -44,6 +44,14 @@ export async function main() {
                 enableTreeList = true;
             }
         })
+
+        // 公共导包
+        let commonImports: string[] = [];
+        // 枚举包
+        if (_fn.checkTableExistsEnum(table)) {
+            commonImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
+        }
+
         let basePackage = projectInfo.basePackage + ".auto.service.basics";
         let entityServiceImprots: string[] = [];
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
@@ -411,8 +419,13 @@ export async function main() {
                         || base.apiType == 'ADVANCE_COUNT_SEARCH') {
                         outParamType = util.capFirst(entityName) + 'VO';
                         basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
+
+                        // 导包
                         let tableVOImports: string[] = [];
+                        // 翻译包
                         tableVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
+                        let voConcatImports = tableVOImports.concat(commonImports);
+
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
                             await ejs.render(
                                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_VO.ftpl.ejs`),
@@ -425,7 +438,7 @@ export async function main() {
                                     projectInfo: projectInfo,
                                     baseDependence: baseDependence,
                                     apiClassName: outParamType,
-                                    tableVOImports: tableVOImports,
+                                    tableVOImports: voConcatImports,
                                     util: util,
                                     fn: _fn
                                 }));
@@ -447,6 +460,7 @@ export async function main() {
                                     projectInfo: projectInfo,
                                     baseDependence: baseDependence,
                                     apiClassName: outParamType,
+                                    exportImports: commonImports,
                                     util: util,
                                     fn: _fn
                                 }));
@@ -479,6 +493,7 @@ export async function main() {
                                     tables: tables,
                                     baseDependence: baseDependence,
                                     apiClassName: inParamType,
+                                    tableFormImports: commonImports,
                                     util: util,
                                     fn: _fn
                                 }));
@@ -526,6 +541,7 @@ export async function main() {
                                     entityName: entityName,
                                     baseDependence: baseDependence,
                                     apiClassName: inParamType,
+                                    tableQueryImports: commonImports,
                                     util: util,
                                     fn: _fn
                                 }));
@@ -549,6 +565,7 @@ export async function main() {
                                     tables: tables,
                                     baseDependence: baseDependence,
                                     apiClassName: inParamType,
+                                    importFormImports: commonImports,
                                     util: util,
                                     fn: _fn
                                 }));
@@ -562,6 +579,7 @@ export async function main() {
                         basePackage = projectInfo.basePackage + ".auto.pojo.query.basics";
                         let exportQueryImprots: string[] = [];
                         exportQueryImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${util.capFirst(entityName)}Query;`);
+                        exportQueryImprots.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
                             await ejs.render(
                                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_Export_Query.ftpl.ejs`),
@@ -585,6 +603,11 @@ export async function main() {
                         || base.apiType == 'ADVANCE_COUNT_SEARCH'
                         || base.apiType == 'ADVANCE_FINDONE_BY_PARAM'
                         || base.apiType == 'ADVANCE_SEARCH') {
+
+                        // 导包
+                        let advanceQueryImports: string[] = [];
+                        advanceQueryImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
+
                         // 入参对象的命名
                         inParamType = _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
                         basePackage = projectInfo.basePackage + ".auto.pojo.criteria";
@@ -597,6 +620,7 @@ export async function main() {
                                     apiDefinition: apiDefinition,
                                     projectInfo: projectInfo,
                                     baseDependence: baseDependence,
+                                    advanceQueryImports:  advanceQueryImports,
                                     apiClassName: inParamType,
                                     util: util,
                                     fn: _fn

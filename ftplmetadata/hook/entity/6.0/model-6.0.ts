@@ -1,4 +1,4 @@
-import {LogicActionNode_7_0, LogicSqlNode_7_0} from "../7.0/model-7.0";
+import {ColumnConfigEnum_7_0, LogicActionNode_7_0, LogicSqlNode_7_0} from "../7.0/model-7.0";
 
 export class TableInfo_6_0 {
     table: Table_6_0;
@@ -49,6 +49,7 @@ export class Field_6_0 {
     unique: boolean; //是否唯一
     dataMaxLength: number; //数据长度
     logic: boolean; //是否逻辑删除
+    optimisticLock: boolean; //是否乐观锁
     columnName: string; //数据字段名
     primaryKey: boolean;//主键
     logicDelval: number;//
@@ -67,6 +68,7 @@ export class ExtendJson_6_0 {
 
 export class ColumnConfig_6_0 {
     translate: ColumnConfigTranslate_6_0; // 自定义注解
+    enum: ColumnConfigEnum_6_0; // 枚举字段
 }
 
 export class ExtendJsonAnnotation_6_0 {
@@ -79,6 +81,18 @@ export class ColumnConfigTranslate_6_0 {
     refModel: string; // 字段类型关联模型ID
     refColumn: string; // 字段类型关联模型字段ID
     refColumnShow: string; // 字段类型关联模型需要显示的字段ID
+}
+
+export class ColumnConfigEnum_6_0 {
+    code: string; // 枚举编码
+    name: string; // 枚举名称
+    desc: string; // 枚举描述
+    values: ColumnConfigEnumValue_6_0[];
+}
+
+export class ColumnConfigEnumValue_6_0 {
+    value: string; // 枚举值
+    desc: string; // 枚举值描述
 }
 
 export class ApiDefinition_6_0 {

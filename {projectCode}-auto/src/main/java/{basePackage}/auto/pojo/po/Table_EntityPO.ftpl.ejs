@@ -28,6 +28,11 @@ import java.math.BigDecimal;
 <%_ } -%>
 import javax.persistence.*;
 import java.util.*;
+<%_ if (pojoImports != null && pojoImports.length > 0) {
+    pojoImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_})
+} -%>
 
 /**
  * <%- className %>PO对象
@@ -65,7 +70,6 @@ if (table.extendJson && table.extendJson.annotation && table.extendJson.annotati
     @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>", unique = false),
         <%_ } -%>
     <%_ }) -%>
-    @Index(name = "", columnList = "", unique = false)
 })
     <%_ } -%>
 @TableName("<%- table.tableName %>")
@@ -151,6 +155,9 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
     @TableLogicField(value = "0", delval = "1")
                <%_ } -%>
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
+            <%_ } else if (field.optimisticLock) { -%>
+    @Version
+    @TableField(value = "version")
             <%_ } else { -%>
         <%_
         let fill = '';
@@ -165,9 +172,6 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
     @TableField(value = "`<%- field.columnName %>`"<%- fill %>)
         <%_ }else { -%>
     @TableField(value = "<%- field.columnName %>"<%- fill %>)
-        <%_ } -%>
-        <%_ if (field.propertyType == 'Date') { -%>
-    @Temporal(TemporalType.TIMESTAMP)
         <%_ } -%>
         <%_ }
          }
@@ -194,12 +198,19 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
             columnDefinition = columnDefinition + ' COMMENT' + ' \'' + field.columnDisplayName + '\'';
 
         -%>
+        <%_ if (field.propertyType == 'Date') { -%>
+    @Temporal(TemporalType.TIMESTAMP)
+        <%_ } -%>
     @Column(name = "<%- field.columnName %>", columnDefinition = "<%- columnDefinition %>")
     <%_ } -%>
+    <%_ if (field.propertyType == 'Enum') {
+        let propType = className + util.capFirst(field.propertyName) + 'Enum' -%>
+    private <%- propType %> <%- field.propertyName %>;
+    <%_ }else { -%>
     private <%- field.propertyType %> <%- field.propertyName %>;
+    <%_ } -%>
 
     <%_ }) -%>
-
     public <%- className %>PO() {
         super(null);
     }

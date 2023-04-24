@@ -25,9 +25,9 @@ public class <%=util.capFirst(className) %><%=util.capFirst(data.sqlInfo.name) %
     @ApiModelProperty("<%=column.displayName %>")
         <%_ if (column.codeFieldType == 'Object') { -%>
             <%_ if (column.isArray == '1') { -%>
-    private List<Map<String,Object>> <%- column.name %>;
+    private List<Map<String, Object>> <%- column.name %>;
             <%_ } else { -%>
-    private Map<String,Object> <%- column.name %>;
+    private Map<String, Object> <%- column.name %>;
             <%_ } -%>
         <%_ } else { -%>
     private <%= column.codeFieldType %> <%=util.toCamelCase(column.name, false) %>;
@@ -38,20 +38,20 @@ public class <%=util.capFirst(className) %><%=util.capFirst(data.sqlInfo.name) %
     <%_ data.sqlOutputParams.forEach(function(column){ -%>
         <%_ if (column.codeFieldType== 'Object') { -%>
             <%_ if (column.isArray == '1') { -%>
-    public List<Map<String,Object>> get<%- util.capFirst(column.name) %>() {
+    public List<Map<String, Object>> get<%- util.capFirst(column.name) %>() {
         return this.<%- column.name %>;
     }
 
-    public void set<%- util.capFirst(column.name) %>(List<Map<String,Object>> <%- column.name %>) {
+    public void set<%- util.capFirst(column.name) %>(List<Map<String, Object>> <%- column.name %>) {
         this.<%- column.name %> = <%- column.name %>;
     }
     
             <%_ } else { -%>
-    public Map<String,Object> get<%- util.capFirst(column.name) %>() {
+    public Map<String, Object> get<%- util.capFirst(column.name) %>() {
         return this.<%- column.name %>;
     }
 
-    public void set<%- util.capFirst(column.name) %>(Map<String,Object> <%- column.name %>) {
+    public void set<%- util.capFirst(column.name) %>(Map<String, Object> <%- column.name %>) {
         this.<%- column.name %> = <%- column.name %>;
     }
 
@@ -71,7 +71,7 @@ public class <%=util.capFirst(className) %><%=util.capFirst(data.sqlInfo.name) %
     @Override
     public String toString() {
         return "<%=util.capFirst(data.sqlInfo.name) %>DO ["
-    <%_ for(var i=0;i<data.sqlOutputParams.length;i++){ -%>
+    <%_ for(var i=0; i<data.sqlOutputParams.length; i++){ -%>
             + "<%=util.toCamelCase(data.sqlOutputParams[i].name, false) %>=" + this.<%=util.toCamelCase(data.sqlOutputParams[i].name, false) %> + ", "
     <%_ } -%>
             + "]";
