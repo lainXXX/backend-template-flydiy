@@ -26,10 +26,12 @@ export async function main() {
         return;
     }
 
-    //是否有创建属性逻辑接口
+    //是否有创建树形逻辑接口
     let hasTreeList = false;
-    for (const api of apis) {
-        const hasTreeList = api.apiDefinitions.includes(m => m.base.apiType === 'TREE_LIST');
+    for (const api of MD.logicInfos) {
+        if(api.apiType === 'TREE_LIST'){
+            hasTreeList = true;
+        }
     }
 
     for (const table of tables) {
@@ -40,7 +42,7 @@ export async function main() {
         //是否有树形接口
         let enableTreeList = false;
         table.fields.forEach(field => {
-            if (field.enableTreeList === '1' && hasTreeList) {
+            if (field.enableTreeList === '1') {
                 enableTreeList = true;
             }
         })
@@ -304,7 +306,7 @@ export async function main() {
             if (apiType == 'EXPORT') {
                 convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
-            if(enableTreeList && apiType == 'TREE_LIST'){
+            if(enableTreeList && apiType == 'TREE_LIST' && hasTreeList){
                 convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.${pojoClassName}LogicVO;`);
             }
         })
@@ -313,6 +315,7 @@ export async function main() {
         await fs.writeFile(`${autoSourceBasePath}/convert/basics/${className}Convert.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/convert/basics/Table_EntityConvert.ftpl.ejs`),
             {
+                hasTreeList: hasTreeList,
                 enableTreeList: enableTreeList,
                 basePackage: basePackage,
                 convertImprots: convertImprots,
