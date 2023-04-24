@@ -30,7 +30,8 @@ public class AppSequenceInfoPO extends BasePO<Long> {
      */
     @Id
     @GeneratedValue(strategy = GenerationType.IDENTITY)
-    @Column(name = "id", columnDefinition = "BIGINT AUTO_INCREMENT NOT NULL")
+    @Comment("id")
+    @Column(name = "id", nullable = false, length = 20)
     @TableId(type = IdType.AUTO, value = "id")
     private Long id;
 
@@ -38,7 +39,8 @@ public class AppSequenceInfoPO extends BasePO<Long> {
      * 创建人
      */
     @TableField(value = "created_by", fill = FieldFill.INSERT)
-    @Column(name = "created_by", columnDefinition = "VARCHAR ( 64 ) NOT NULL COMMENT '创建人'")
+    @Comment("创建人")
+    @Column(name = "created_by", nullable = false, length = 64)
     private String createdBy;
 
     /**
@@ -46,14 +48,16 @@ public class AppSequenceInfoPO extends BasePO<Long> {
      */
     @Temporal(TemporalType.TIMESTAMP)
     @TableField(value = "created_date", fill = FieldFill.INSERT)
-    @Column(name = "created_date", columnDefinition = "datetime NOT NULL COMMENT '创建时间'")
+    @Comment("创建时间")
+    @Column(name = "created_date", nullable = false, length = 0)
     private Date createdDate;
 
     /**
      * 最后更新人
      */
     @TableField(value = "last_modified_by", fill = FieldFill.INSERT_UPDATE)
-    @Column(name = "last_modified_by", columnDefinition = "VARCHAR ( 64 ) NOT NULL COMMENT '最后更新人'")
+    @Comment("最后更新人")
+    @Column(name = "last_modified_by", nullable = false, length = 64)
     private String lastModifiedBy;
 
     /**
@@ -61,84 +65,96 @@ public class AppSequenceInfoPO extends BasePO<Long> {
      */
     @Temporal(TemporalType.TIMESTAMP)
     @TableField(value = "last_modified_date", fill = FieldFill.INSERT_UPDATE)
-    @Column(name = "last_modified_date", columnDefinition = "datetime NOT NULL COMMENT '最后更新时间'")
+    @Comment("最后更新时间")
+    @Column(name = "last_modified_date", nullable = false, length = 0)
     private Date lastModifiedDate;
 
     /**
      * 应用id
      */
     @TableField(value = "work_id")
-    @Column(name = "work_id", columnDefinition = "VARCHAR ( 32 ) NOT NULL COMMENT '应用id'")
+    @Comment("应用id")
+    @Column(name = "work_id", nullable = false, length = 32)
     private String workId;
 
     /**
      * 模块编码
      */
     @TableField(value = "project_code")
-    @Column(name = "project_code", columnDefinition = "VARCHAR ( 50 ) NOT NULL COMMENT '模块编码'")
+    @Comment("模块编码")
+    @Column(name = "project_code", nullable = false, length = 50)
     private String projectCode;
 
     /**
      * 表名
      */
     @TableField(value = "table_name")
-    @Column(name = "table_name", columnDefinition = "VARCHAR ( 50 ) NOT NULL COMMENT '表名'")
+    @Comment("表名")
+    @Column(name = "table_name", nullable = false, length = 50)
     private String tableName;
 
     /**
      * 字段名
      */
     @TableField(value = "column_name")
-    @Column(name = "column_name", columnDefinition = "VARCHAR ( 50 ) NOT NULL COMMENT '字段名'")
+    @Comment("字段名")
+    @Column(name = "column_name", nullable = false, length = 50)
     private String columnName;
 
     /**
      * 规则
      */
     @TableField(value = "rule")
-    @Column(name = "rule", columnDefinition = "VARCHAR ( 50 ) NOT NULL COMMENT '规则'")
+    @Comment("规则")
+    @Column(name = "rule", nullable = false, length = 50)
     private String rule;
 
     /**
      * 类型
      */
     @TableField(value = "type")
-    @Column(name = "type", columnDefinition = "VARCHAR ( 30 ) NOT NULL COMMENT '类型'")
+    @Comment("类型")
+    @Column(name = "type", nullable = false, length = 30)
     private String type;
 
     /**
      * 起始值
      */
     @TableField(value = "start_value")
-    @Column(name = "start_value", columnDefinition = "VARCHAR ( 50 ) NULL COMMENT '起始值'")
+    @Comment("起始值")
+    @Column(name = "start_value", nullable = true, length = 50)
     private String startValue;
 
     /**
      * 步长
      */
     @TableField(value = "step")
-    @Column(name = "step", columnDefinition = "INT NULL COMMENT '步长'")
+    @Comment("步长")
+    @Column(name = "step", nullable = true, length = 32)
     private Integer step;
 
     /**
      * 限制最大最小值
      */
     @TableField(value = "limit_value")
-    @Column(name = "limit_value", columnDefinition = "BIGINT NULL COMMENT '限制最大最小值'")
+    @Comment("限制最大最小值")
+    @Column(name = "limit_value", nullable = true, length = 32)
     private Long limitValue;
 
     /**
      * 长度
      */
     @TableField(value = "len")
-    @Column(name = "len", columnDefinition = "INT NULL COMMENT '长度'")
+    @Comment("长度")
+    @Column(name = "len", nullable = true, length = 32)
     private Integer len;
 
     /**
      * 当前序列值
      */
     @TableField(value = "current_value")
-    @Column(name = "current_value", columnDefinition = "VARCHAR ( 50 ) NOT NULL COMMENT '当前序列值'")
+    @Comment("当前序列值")
+    @Column(name = "current_value", nullable = false, length = 50)
     private String currentValue;
 
 
