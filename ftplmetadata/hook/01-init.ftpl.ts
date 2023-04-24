@@ -776,6 +776,27 @@ export async function preHandle(): Promise<void> {
 
         return inputParamresult;
     });
+
+    /**
+     * 获取Column注解
+     * @param field
+     */
+    fs.addFn('getColumn', function (field: Field_6_0) {
+
+        let columnDefinition = '@Column(name =' + '"' + field.columnName + '", nullable = ' + field.notNull + ', ';
+
+        if (field.dataMaxLength != undefined && field.dataMaxLength != null) {
+            columnDefinition = columnDefinition + 'length = ' + field.dataMaxLength + ', ';
+        }
+
+        if (field.dataPrecision != undefined && field.dataPrecision != null) {
+            columnDefinition = columnDefinition +  'scale = ' + field.dataPrecision;
+        }
+
+        columnDefinition = columnDefinition + ')';
+
+        return columnDefinition;
+    })
 }
 
 export async function postHandle(): Promise<void> {
