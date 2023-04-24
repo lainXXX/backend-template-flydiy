@@ -24,6 +24,11 @@ import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
 import java.math.BigDecimal;
+<%_ if (logicImports != null && logicImports.length > 0) {
+    logicImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_})
+} -%>
 
 /**
  * VO对象
@@ -44,21 +49,22 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     tables.forEach(entityMetadata => {
         if (entityMetadata.table.className === entityName){
             entityMetadata.fields.forEach(field => {
+        let fieldType = field.propertyType == 'Enum' ? (entityName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType -%>
 -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
-                <%_ if (field.propertyType === 'Date') { -%>
+                <%_ if (fieldType === 'Date') { -%>
     @Excel(name = "<%- field.propertyName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
                 <%_ } else { -%>
     @Excel(name = "<%- field.propertyName %>")
                 <%_ } -%>
-    private <%- field.propertyType %> <%- field.propertyName %>;
+    private <%- fieldType %> <%- field.propertyName %>;
 
         <%_ })
         }
     }); -%>
     <%_
     if (moduleType === 'SQL' || moduleType === 'DTO') {
-        outParams.forEach(outParam => {
+        outParams.forEach(outParam => { -%>
             if (outParam.propertyType === 'Object') {
                 return true
             } -%>
@@ -110,12 +116,13 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     tables.forEach(entityMetadata => {
         if (entityMetadata.table.className === entityName){
             entityMetadata.fields.forEach(field => {
+                let oType = field.propertyType == 'Enum' ? (entityName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType -%>
 -%>
-    public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
+    public <%- oType %> get<%- util.capFirst(field.propertyName) %>() {
         return this.<%- field.propertyName %>;
     }
 
-    public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
+    public void set<%- util.capFirst(field.propertyName) %>(<%- oType %> <%- field.propertyName %>) {
         this.<%- field.propertyName %> = <%- field.propertyName %>;
     }
     <%_ })
@@ -123,7 +130,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     });
     if (moduleType === 'SQL' || moduleType === 'DTO') {
         outParams.forEach(outParam => {
-            if (outParam.propertyType === 'Object' ) { return true }
+            if (outParam.propertyType === 'Object' ) { return true } -%>
     -%>
     public <%- outParam.propertyType %> get<%- util.capFirst(outParam.propertyName) %>() {
         return this.<%- util.toCamelCase(outParam.propertyName, false) %>;

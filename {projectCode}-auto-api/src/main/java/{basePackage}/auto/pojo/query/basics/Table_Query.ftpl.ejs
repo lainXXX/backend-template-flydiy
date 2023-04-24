@@ -22,6 +22,11 @@ import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
 import java.math.BigDecimal;
+<%_ if (tableQueryImports != null && tableQueryImports.length > 0) {
+    tableQueryImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_})
+} -%>
 
 /**
  * Query对象
@@ -36,7 +41,8 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
-    <%_ inputParams.forEach(inputParam => { -%>
+    <%_ inputParams.forEach(inputParam => {
+        let paramType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType; -%>
         <%_ if(inputParam.buildIn === false) { -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
         <%_ } else { -%>
@@ -45,7 +51,7 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
         <%_ if (inputParam.validateRule !== null && inputParam.validateRule !== '') { -%>
     <%- inputParam.validateRule %>
         <%_ } -%>
-        <%_ if (inputParam.notNull && inputParam.propertyType == 'String' && !inputParam.array) { -%>
+        <%_ if (inputParam.notNull && paramType == 'String' && !inputParam.array) { -%>
     @NotBlank(message = "<%- inputParam.propertyName %>不能为空")
         <%_ } else if (inputParam.notNull && inputParam.array) { -%>
     @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
@@ -53,29 +59,30 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
         <%_ } -%>
                 <%_ if (inputParam.array) { -%>
-    private <%- inputParam.propertyType %>[] <%- util.toCamelCase(inputParam.propertyName, false) %>;
+    private <%- paramType %>[] <%- util.toCamelCase(inputParam.propertyName, false) %>;
 
                 <%_ } else { -%>
-    private <%- inputParam.propertyType %> <%- util.toCamelCase(inputParam.propertyName, false) %>;
+    private <%- paramType %> <%- util.toCamelCase(inputParam.propertyName, false) %>;
 
                 <%_ } -%>
     <%_ }) -%>
     /** setter/getter */
-    <%_ inputParams.forEach(inputParam => { -%>
+    <%_ inputParams.forEach(inputParam => {
+        let inputType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType; -%>
             <%_ if (inputParam.array) { -%>
-    public <%- inputParam.propertyType %>[] get<%- util.toCamelCase(inputParam.propertyName, true) %>() {
+    public <%- inputType %>[] get<%- util.toCamelCase(inputParam.propertyName, true) %>() {
         return this.<%- util.toCamelCase(inputParam.propertyName, false) %>;
     }
 
-    public void set<%- util.toCamelCase(inputParam.propertyName, true) %>(<%- inputParam.propertyType %>[] <%- util.toCamelCase(inputParam.propertyName, false) %>) {
+    public void set<%- util.toCamelCase(inputParam.propertyName, true) %>(<%- inputType %>[] <%- util.toCamelCase(inputParam.propertyName, false) %>) {
         this.<%- util.toCamelCase(inputParam.propertyName, false) %> = <%- util.toCamelCase(inputParam.propertyName, false) %>;
     }
             <%_ } else { -%>
-    public <%- inputParam.propertyType %> get<%- util.toCamelCase(inputParam.propertyName, true) %>() {
+    public <%- inputType %> get<%- util.toCamelCase(inputParam.propertyName, true) %>() {
         return this.<%- util.toCamelCase(inputParam.propertyName, false) %>;
     }
 
-    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.propertyType %> <%- util.toCamelCase(inputParam.propertyName, false) %>) {
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputType %> <%- util.toCamelCase(inputParam.propertyName, false) %>) {
         this.<%- util.toCamelCase(inputParam.propertyName, false) %> = <%- util.toCamelCase(inputParam.propertyName, false) %>;
     }
             <%_ } -%>
