@@ -91,7 +91,7 @@ export async function queryLogic(): Promise<void> {
         "   FROM t_data_domain t1 " +
         "   LEFT JOIN t_domain_datatype t2 ON t1.datatype_id = t2.code " +
         "   LEFT JOIN t_domain_code_fieldtype_ref t3 ON t1.datatype_id = t3.datatype_id " +
-        "   LEFT JOIN t_db_datatype_ref t4 ON t1.datatype_id = t4.datatype_id) tmp " +
+        "   LEFT JOIN t_db_datatype_ref t4 ON t1.datatype_id = t4.datatype_id and t4.datatype_id = 'mysql') tmp " +
         "ON t0.data_domain_id = tmp.data_domain_id " +
         "WHERE " +
         "work_id = ? " +
@@ -131,7 +131,7 @@ export async function queryLogic(): Promise<void> {
         "   FROM t_data_domain t1 " +
         "   LEFT JOIN t_domain_datatype t2 ON t1.datatype_id = t2.code " +
         "   LEFT JOIN t_domain_code_fieldtype_ref t3 ON t1.datatype_id = t3.datatype_id " +
-        "   LEFT JOIN t_db_datatype_ref t4 ON t1.datatype_id = t4.datatype_id) tmp " +
+        "   LEFT JOIN t_db_datatype_ref t4 ON t1.datatype_id = t4.datatype_id and t4.datatype_id = 'mysql') tmp " +
         "ON t0.data_domain_id = tmp.data_domain_id " +
         "WHERE " +
         "work_id = ? " +
@@ -175,7 +175,7 @@ export async function queryLogic(): Promise<void> {
         "   FROM t_data_domain t1 " +
         "   LEFT JOIN t_domain_datatype t2 ON t1.datatype_id = t2.code " +
         "   LEFT JOIN t_domain_code_fieldtype_ref t3 ON t1.datatype_id = t3.datatype_id " +
-        "   LEFT JOIN t_db_datatype_ref t4 ON t1.datatype_id = t4.datatype_id) tmp " +
+        "   LEFT JOIN t_db_datatype_ref t4 ON t1.datatype_id = t4.datatype_id and t4.datatype_id = 'mysql') tmp " +
         "ON t0.data_domain_id = tmp.data_domain_id " +
         "WHERE " +
         "work_id = ? " +
