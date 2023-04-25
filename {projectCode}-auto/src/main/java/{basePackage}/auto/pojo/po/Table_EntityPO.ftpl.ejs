@@ -13,6 +13,9 @@ import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import org.hibernate.annotations.Table;
+import org.hibernate.annotations.Comment;
+import org.hibernate.annotations.ColumnDefault;
+
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.ToString;
@@ -172,33 +175,15 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
         <%_ } -%>
         <%_ }
          }
-            let columnDefinition = '';
-            if (field.dataPrecision != undefined && field.dataPrecision != '' && field.dataPrecision != null) {
-                columnDefinition = columnDefinition + field.columnType + '(' + field.dataMaxLength + ', ' + field.dataPrecision + ')';
-            } else {
-                columnDefinition = columnDefinition + field.columnType + '(' + field.dataMaxLength + ')';
-            }
-
-            if (field.defaultValue != undefined && field.defaultValue != '' && field.defaultValue != null) {
-                if (field.propertyType == 'String') {
-                    columnDefinition = columnDefinition + ' DEFAULT ' + '\'' + field.defaultValue + '\'';
-                } else {
-                    columnDefinition = columnDefinition + ' DEFAULT ' + field.defaultValue;
-                }
-            }
-            if (field.notNull) {
-                columnDefinition = columnDefinition + ' NOT NULL';
-            } else {
-                columnDefinition = columnDefinition + ' NULL';
-            }
-
-            columnDefinition = columnDefinition + ' COMMENT' + ' \'' + field.columnDisplayName + '\'';
-
         -%>
-        <%_ if (field.propertyType == 'Date') { -%>
+    <%_ if (field.propertyType == 'Date') { -%>
     @Temporal(TemporalType.TIMESTAMP)
-        <%_ } -%>
-    @Column(name = "<%- field.columnName %>", columnDefinition = "<%- columnDefinition %>")
+    <%_ } -%>
+    <%_ if (field.defaultValue != undefined && field.defaultValue != '') { -%>
+    @ColumnDefault("<%- field.defaultValue %>")
+    <%_ } -%>
+    @Comment("<%- field.columnDisplayName %>")
+    <%- fn.getColumn(field) %>
     <%_ } -%>
     <%_ if (field.propertyType == 'Enum') {
         let propType = className + util.capFirst(field.propertyName) + 'Enum' -%>
