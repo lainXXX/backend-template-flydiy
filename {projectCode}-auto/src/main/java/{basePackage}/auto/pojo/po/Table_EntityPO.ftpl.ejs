@@ -8,6 +8,9 @@ package <%- basePackage %>;
 
 import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
 import com.baomidou.mybatisplus.annotation.*;
+<%_ if (table.optimisticLock) { -%>
+import com.baomidou.mybatisplus.annotation.Version;
+<%_ } -%>
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedBy;
@@ -158,6 +161,9 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
     @TableLogicField(value = "0", delval = "1")
                <%_ } -%>
     @TableField(value = "`<%- field.columnName %>`", fill = FieldFill.INSERT)
+            <%_ } else if (field.optimisticLock) { -%>
+    @Version
+    @TableField(value = "version")
             <%_ } else { -%>
         <%_
         let fill = '';
@@ -176,12 +182,12 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
         <%_ }
          }
         -%>
-    <%_ if (field.propertyType == 'Date') { -%>
+        <%_ if (field.propertyType == 'Date') { -%>
     @Temporal(TemporalType.TIMESTAMP)
-    <%_ } -%>
-    <%_ if (field.defaultValue != undefined && field.defaultValue != '') { -%>
+        <%_ } -%>
+        <%_ if (field.defaultValue != undefined && field.defaultValue != '') { -%>
     @ColumnDefault("<%- field.defaultValue %>")
-    <%_ } -%>
+        <%_ } -%>
     @Comment("<%- field.columnDisplayName %>")
     <%- fn.getColumn(field) %>
     <%_ } -%>
@@ -193,7 +199,6 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
     <%_ } -%>
 
     <%_ }) -%>
-
     public <%- className %>PO() {
         super(null);
     }
