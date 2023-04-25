@@ -253,7 +253,7 @@ if (table.table.indexJson) { -%>
             savedPOs.forEach(po -> {
                 if (!currentNeedSavedIds.contains(po.getId())) {
                 <%_ if (children.dataDomain === 'REF') { -%>
-                     this.update<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(po.getId());
+                     this.update<%= children.slaveClassName %>ById(po.getId());
                 <%_ } else {
                     if (slaveTableInfo.table.logicEnable) { -%>
                     <%= util.uncapFirst(slaveClassName) %>Mapper.logicDeleteById(po.getId());
@@ -606,7 +606,7 @@ if (b) { -%>
                 savedPOs.forEach(po -> {
                     if (!currentNeedSavedIds.contains(po.getId())) {
                     <%_ if (children.dataDomain === 'REF') { -%>
-                        this.update<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(po.getId());
+                        this.update<%= children.slaveClassName %>ById(po.getId());
                     <%_ } else {
                         if (slaveTableInfo.table.logicEnable) { -%>
                         <%= util.uncapFirst(slaveClassName) %>Mapper.logicDeleteById(po.getId());
@@ -1067,7 +1067,7 @@ tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
     <%_ if (child.dataDomain === 'REF') { -%>
         // 级联更新关联表数据
-        this.update<%= child.slaveClassName %>ById(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
+        this.update<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
     <%_ } else { -%>
         // 级联删除关联表数据
     <%_ if (slaveTableInfo.table.logicEnable) { -%>
@@ -1529,19 +1529,19 @@ if (table.table.indexJson) { -%>
 <%# 引用关系：级联更新关联id为空 -%>
 <%_ if (children.dataDomain === 'REF') { -%>
     /*
-     * 根据id级联更新关联表数据
+     * 根据关联字段级联更新关联表数据
      */
-    private int update<%= children.slaveClassName %>ById(<%- idType %> id) {
+    private int update<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(<%- fieldType %> <%= children.slavePropertyName %>) {
         LambdaUpdateWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaUpdate()
-                .eq(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, id)
+                .eq(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, <%= children.slavePropertyName %>)
                 .set(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, null);
         return <%- util.uncapFirst(children.slaveClassName) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
 
     /*
-     * 根据关联id级联更新关联表数据
+     * 根据id级联更新关联表数据
      */
-    private int update<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(<%- fieldType %> id) {
+    private int update<%= children.slaveClassName %>ById(<%- idType %> id) {
         LambdaUpdateWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaUpdate()
                 .eq(<%- util.capFirst(children.slaveClassName) %>PO::getId, id)
                 .set(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, null);
