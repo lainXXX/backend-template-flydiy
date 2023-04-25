@@ -71,9 +71,9 @@ if (table.extendJson && table.extendJson.annotation && table.extendJson.annotati
 @javax.persistence.Table(indexes = {
     <%_ table.index.forEach ((item, size) => { -%>
         <%_ if (size == table.index.length - 1) { -%>
-    @Index(name = "<%- item.indexName %>", columnList = "`<%- item.columnName %>`", unique = false)
+    @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>", unique = false)
         <%_ } else { -%>
-    @Index(name = "<%- item.indexName %>", columnList = "`<%- item.columnName %>`", unique = false),
+    @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>", unique = false),
         <%_ } -%>
     <%_ }) -%>
 })
@@ -175,11 +175,7 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
                 fill = ', fill = ' + field.extendJson.fill;
             }
         } -%>
-        <%_ if (field.columnName == 'desc') { -%>
     @TableField(value = "<%- field.columnName %>"<%- fill %>)
-        <%_ }else { -%>
-    @TableField(value = "<%- field.columnName %>"<%- fill %>)
-        <%_ } -%>
         <%_ }
          }
         -%>
