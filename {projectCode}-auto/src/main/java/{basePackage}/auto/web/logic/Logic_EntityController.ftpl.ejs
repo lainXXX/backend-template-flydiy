@@ -65,6 +65,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     const apiType = base.apiType
     const httpType = base.httpType
     const url = base.url
+    const permission = base.permission;
     if(apiType === 'EXPORT' || apiType === 'IMPORT' || apiType === 'DOWNLOAD_TEMPLATE'){
         if(flag === false){
 -%>
@@ -75,12 +76,12 @@ api.apiDefinitions.forEach(apiDefinition => {
         flag = true
     }
     // 权限控制：guest、login、DELETE、PUT
-    if(base.permission === 'guest'){
+    if(permission === 'guest'){
 -%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_GUEST_DEFAULT})
 <%_
     }
-    if(base.permission === 'login'){
+    if(permission === 'login'){
 -%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_LOGIN_DEFAULT})
 <%_ }
@@ -123,12 +124,12 @@ api.apiDefinitions.forEach(apiDefinition => {
     let returnType = '';
     let inObjType = '';
     let listFlag = false;
-   if (apiType === 'EXPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
+    if (apiType === 'EXPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
         outParamType = 'void';
     } else  if (apiType === 'IMPORT') {
        outParamType = `ResponseInfo<Boolean>`;
        returnType = `ResponseInfo.<Boolean>`;
-   } else {
+    } else {
        // 生成方法签名的出参，例如：ResponseInfo<Boolean>
        const outParam = outParams[0];
        if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT){

@@ -24,6 +24,8 @@ export class LogicInfo_7_0 {
      */
     metadata: string;
     sourceCode: string;
+
+    permission: string; // 接口权限控制类型
 }
 
 
