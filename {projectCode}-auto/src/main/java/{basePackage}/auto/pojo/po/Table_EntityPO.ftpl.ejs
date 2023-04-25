@@ -68,9 +68,9 @@ if (table.extendJson && table.extendJson.annotation && table.extendJson.annotati
 @javax.persistence.Table(indexes = {
     <%_ table.index.forEach ((item, size) => { -%>
         <%_ if (size == table.index.length - 1) { -%>
-    @Index(name = "<%- item.indexName %>", columnList = "`<%- item.columnName %>`", unique = false)
+    @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>", unique = false)
         <%_ } else { -%>
-    @Index(name = "<%- item.indexName %>", columnList = "`<%- item.columnName %>`", unique = false),
+    @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>", unique = false),
         <%_ } -%>
     <%_ }) -%>
 })
@@ -127,37 +127,37 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
              if (field.primaryKeyGenerationType === 'IDENTITY') {
                  if (databaseType === 'ORACLE') {
        -%>
-    @TableId(type = IdType.INPUT, value = "`<%- field.columnName %>`")
+    @TableId(type = IdType.INPUT, value = "<%- field.columnName %>")
                 <%_ } else { -%>
-    @TableId(type = IdType.AUTO, value = "`<%- field.columnName %>`")
+    @TableId(type = IdType.AUTO, value = "<%- field.columnName %>")
                 <%_ } -%>
             <%_ } else if (field.primaryKeyGenerationType === 'UUID') { -%>
-    @TableId(type = IdType.ASSIGN_UUID, value = "`<%- field.columnName %>`")
+    @TableId(type = IdType.ASSIGN_UUID, value = "<%- field.columnName %>")
             <%_ } else if (field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
-    @TableId(type = IdType.ASSIGN_ID, value = "`<%- field.columnName %>`")
+    @TableId(type = IdType.ASSIGN_ID, value = "<%- field.columnName %>")
             <%_ } else { -%>
-    @TableId(type = IdType.INPUT, value = "`<%- field.columnName %>`")
+    @TableId(type = IdType.INPUT, value = "<%- field.columnName %>")
             <%_ } -%>
         <%_ } else { -%>
         <%_ if (field.bizType === 'CREATED_BY') { -%>
     @CreatedBy
-    @TableField(value = "`<%- field.columnName %>`", fill = FieldFill.INSERT)
+    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
         <%_ } else if (field.bizType === 'CREATED_DATE') { -%>
     @CreatedDate
-    @TableField(value = "`<%- field.columnName %>`", fill = FieldFill.INSERT)
+    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
         <%_ } else if (field.bizType === 'LAST_MODIFIED_BY') { -%>
     @LastModifiedBy
-    @TableField(value = "`<%- field.columnName %>`", fill = FieldFill.INSERT_UPDATE)
+    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT_UPDATE)
         <%_ } else if (field.bizType === 'LAST_MODIFIED_DATE') { -%>
     @LastModifiedDate
-    @TableField(value = "`<%- field.columnName %>`", fill = FieldFill.INSERT_UPDATE)
+    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT_UPDATE)
             <%_ } else if (field.logic) {
                     if (field.propertyType === "Long") { -%>
     @TableLogicField(value = "0", delval = "unix_timestamp(now())")
                <%_ } else { -%>
     @TableLogicField(value = "0", delval = "1")
                <%_ } -%>
-    @TableField(value = "`<%- field.columnName %>`", fill = FieldFill.INSERT)
+    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
             <%_ } else { -%>
         <%_
         let fill = '';
@@ -168,11 +168,7 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
                 fill = ', fill = ' + field.extendJson.fill;
             }
         } -%>
-        <%_ if (field.columnName == 'desc') { -%>
-    @TableField(value = "`<%- field.columnName %>`"<%- fill %>)
-        <%_ }else { -%>
-    @TableField(value = "`<%- field.columnName %>`"<%- fill %>)
-        <%_ } -%>
+    @TableField(value = "<%- field.columnName %>"<%- fill %>)
         <%_ }
          }
         -%>
