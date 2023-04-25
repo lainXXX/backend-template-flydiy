@@ -783,7 +783,7 @@ export async function preHandle(): Promise<void> {
      */
     fs.addFn('getColumn', function (field: Field_6_0) {
 
-        let columnDefinition = '@Column(name =' + '"' + field.columnName + '", nullable = ' + field.notNull + ', ';
+        let columnDefinition = '@Column(name =' + '"`' + field.columnName + '`", nullable = ' + field.notNull + ', ';
 
         if (field.dataMaxLength != undefined && field.dataMaxLength != null) {
             columnDefinition = columnDefinition + 'length = ' + field.dataMaxLength + ', ';
