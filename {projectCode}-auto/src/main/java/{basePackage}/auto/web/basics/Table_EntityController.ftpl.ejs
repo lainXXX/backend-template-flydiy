@@ -403,10 +403,10 @@ public class <%= className %>Controller {
         return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
     }
 
-    <%_ }else if (base.apiType === 'TREE_LIST') {//暂只考虑一个模型只会有一个字段作自我引用，接口路径统一为：/api/v1/table/xxxxx/tree-list
-        table.fields.forEach(field => {
-             if(field.enableTreeList === '1') {  -%>
-    public ResponseInfo<<%= className %>TreeListVO> treeListBy<%= util.capFirst(field.propertyName) %>(@RequestBody <%= className %>Query query) {
+    <%_ }else if (base.apiType === 'TREE_LIST') {//暂只考虑一个模型只会有一个字段作自我引用，接口路径统一为：/api/v1/table/xxxxx/tree-list-%>
+        <%_ table.fields.forEach(field => {-%>
+        <%_ if(field.enableTreeList === '1') {  -%>
+    public ResponseInfo<List<<%= className %>VO>> treeListBy<%= util.capFirst(field.propertyName) %>(@RequestBody <%= className %>Query query) {
         // 验证入参
         ParameterSupport.validateParameter(query);
 
@@ -414,9 +414,8 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        return ResponseInfo.<<%= className %>TreeListVO>success().data(<%= classNameLower %>Service.treeList(query,"<%= field.propertyName %>"));
+        return ResponseInfo.<List<<%= className %>VO>>success().data(<%= classNameLower %>Service.treeList(query,"<%= field.propertyName %>"));
     }
-
              <%_ }-%>
         <%_ })-%>
     <%_ }

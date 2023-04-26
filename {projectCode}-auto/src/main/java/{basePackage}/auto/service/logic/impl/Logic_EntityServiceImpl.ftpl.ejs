@@ -350,17 +350,17 @@ api.apiDefinitions.forEach(apiDefinition => {
 
     if(apiType === 'TREE_LIST') {-%>
     /**
-     * @description: 递归解析树结构
+     * 递归解析树结构
      */
-    private List<<%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO> parse<%= className %>(List<<%= className %>VO> varOutEntitys) {
-        List<<%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO> outChildrenes = new ArrayList<>();
+    private List<<%= className %>TreeListLogicVO> parse<%= className %>(List<<%= className %>VO> varOutEntitys) {
+        List<<%= className %>TreeListLogicVO> outChildrenes = new ArrayList<>();
         if (CollectionUtils.isEmpty(varOutEntitys)) {
             return outChildrenes;
         }
         for (<%= className %>VO varOutEntity : varOutEntitys) {
-            <%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO outChildren = new <%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO();
+            <%= className %>TreeListLogicVO outChildren = new <%= className %>TreeListLogicVO();
             <%= className %>Convert.toTreeVO(varOutEntity,outChildren);
-            List<<%= className %>TreeListLogicVO.<%= className %>TreeListChildrenLogicVO> outChildrenes2 = parse<%= className %>(varOutEntity.getChildren());
+            List<<%= className %>TreeListLogicVO> outChildrenes2 = parse<%= className %>(varOutEntity.getChildren());
             outChildren.setChildren(outChildrenes2);
             outChildrenes.add(outChildren);
         }
