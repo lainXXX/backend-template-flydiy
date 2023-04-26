@@ -91,17 +91,13 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
         if (outParam.propertyType === 'Object') {
             if (outParam.array) {
                 let listType = `List<${outParam.realTypeName + SUFFIX_CLASS_NAME}>`;
-    -%>
+                if(util.toCamelCase(outParam.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') {-%>
+    private List<<%- util.capFirst(className) %>> <%- util.toCamelCase(outParam.propertyName, false) %>;
+                <%_ } else { -%>
     private <%- listType %> <%- util.toCamelCase(outParam.propertyName, false) %> = new ArrayList<>();
-
-        <%_ } else {
-        if(util.toCamelCase(outParam.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') {-%>
-    private List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> <%- util.toCamelCase(outParam.propertyName, false) %>;
-
-        <%_ } else { -%>
+                <%_ }-%>
+        <%_ } else {-%>
     private <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- util.toCamelCase(outParam.propertyName, false) %>;
-
-        <%_ }-%>
         <%_ } -%>
     <%_ } else { -%>
     private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
@@ -117,7 +113,6 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
         if (entityMetadata.table.className === entityName){
             entityMetadata.fields.forEach(field => {
                 let oType = field.propertyType == 'Enum' ? (entityName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType -%>
--%>
     public <%- oType %> get<%- util.capFirst(field.propertyName) %>() {
         return this.<%- field.propertyName %>;
     }
@@ -147,7 +142,16 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
         if (outParam.propertyType=== 'Object') {
             if (outParam.array) {
                 let listType = `List<${outParam.realTypeName + SUFFIX_CLASS_NAME}>`;
-    -%>
+                //children标识这个类为树结构的类
+                if(util.toCamelCase(outParam.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') {-%>
+    public List<<%- util.capFirst(className) %>> get<%- util.toCamelCase(outParam.propertyName, true) %>() {
+        return this.<%- util.toCamelCase(outParam.propertyName, false) %>;
+    }
+
+    public void set<%- util.toCamelCase(outParam.propertyName, true) %>(List<<%- util.capFirst(className) %>> <%- util.toCamelCase(outParam.propertyName, false) %>) {
+        this.<%- util.toCamelCase(outParam.propertyName, false) %> = <%- util.toCamelCase(outParam.propertyName, false) %>;
+    }
+                <%_ } else { -%>
     public <%- listType %> get<%- util.capFirst(outParam.propertyName) %>() {
         return this.<%- util.toCamelCase(outParam.propertyName, false) %>;
     }
@@ -155,28 +159,18 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     public void set<%- util.capFirst(outParam.propertyName) %>(<%- listType %> <%- util.toCamelCase(outParam.propertyName, false) %>) {
         this.<%- util.toCamelCase(outParam.propertyName, false) %> = <%- util.toCamelCase(outParam.propertyName, false) %>;
     }
-            <%_ } else {
-        //children标识这个类为树结构的类
-        if(util.toCamelCase(outParam.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') {-%>
-        public List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> get<%- util.toCamelCase(outParam.propertyName, true) %>() {
-            return this.<%- util.toCamelCase(outParam.propertyName, false) %>;
-        }
+                <%_ }
+             } else {-%>
+    public <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> get<%- util.capFirst(outParam.propertyName) %>() {
+        return this.<%- outParam.propertyName %>;
+    }
 
-        public void set<%- util.toCamelCase(outParam.propertyName, true) %>(List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> <%- util.toCamelCase(outParam.propertyName, false) %>) {
-            this.<%- util.toCamelCase(outParam.propertyName, false) %> = <%- util.toCamelCase(outParam.propertyName, false) %>;
-        }
-        <%_ } else { -%>
-        public <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> get<%- util.capFirst(outParam.propertyName) %>() {
-            return this.<%- outParam.propertyName %>;
-        }
-
-        public void set<%- util.capFirst(outParam.propertyName) %>(<%- outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- outParam.propertyName %>) {
-            this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
-        }
+    public void set<%- util.capFirst(outParam.propertyName) %>(<%- outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- outParam.propertyName %>) {
+        this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
+    }
         <%_ }-%>
 
-            <%_ }
-        } else { -%>
+        <%_} else { -%>
     public <%- outParam.propertyType %> get<%- util.toCamelCase(outParam.propertyName, true) %>() {
         return this.<%- util.toCamelCase(outParam.propertyName, false) %>;
     }
@@ -225,7 +219,7 @@ outParams.forEach(outParam => {
     if (base.apiType === 'EXPORT') {
         return true
     }
-    if(outParam.propertyType=== 'Object') {
+    if(outParam.propertyType=== 'Object' && base.apiType !== 'TREE_LIST') {
 -%>
     public static class <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> extends VO {
 

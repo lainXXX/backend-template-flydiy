@@ -113,7 +113,7 @@ export async function queryModel(): Promise<void> {
         "                    FROM t_data_domain t1\n" +
         "                             LEFT JOIN t_domain_datatype t2 ON t1.datatype_id = t2.code\n" +
         "                             LEFT JOIN t_domain_code_fieldtype_ref t3 ON t1.datatype_id = t3.datatype_id\n" +
-        "                             LEFT JOIN t_db_datatype_ref t4 on t1.datatype_id = t4.datatype_id) tmp\n" +
+        "                             LEFT JOIN t_db_datatype_ref t4 on t1.datatype_id = t4.datatype_id and t4.datatype_id = 'mysql') tmp\n" +
         "                   ON t0.data_domain_id = tmp.data_domain_id\n" +
         "         LEFT JOIN (SELECT t5.model_id, t5.id, t5.length, t5.number_precision, tmp.db_datatype, tmp.code_field_type\n" +
         "                    FROM t_model_column t5\n" +
@@ -121,7 +121,7 @@ export async function queryModel(): Promise<void> {
         "                                        FROM t_data_domain t1\n" +
         "                                                 LEFT JOIN t_domain_datatype t2 ON t1.datatype_id = t2.code\n" +
         "                                                 LEFT JOIN t_domain_code_fieldtype_ref t3 ON t1.datatype_id = t3.datatype_id\n" +
-        "                                                 LEFT JOIN t_db_datatype_ref t4 ON t1.datatype_id = t4.datatype_id) tmp\n" +
+        "                                                 LEFT JOIN t_db_datatype_ref t4 ON t1.datatype_id = t4.datatype_id and t4.datatype_id = 'mysql') tmp\n" +
         "                                       ON t5.data_domain_id = tmp.data_domain_id) tmp2\n" +
         "                   ON t0.ref_model_column_id = tmp2.id and t0.ref_model_id = tmp2.model_id\n" +
         "         LEFT JOIN (SELECT t1.column_id, t1.sequence_rule, t1.status FROM t_domain_sequence_rule t1) tmp3\n" +
