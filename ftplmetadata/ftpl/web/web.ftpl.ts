@@ -72,9 +72,6 @@ export async function main() {
                 basicControllerImports.push('import org.springframework.web.multipart.MultipartFile;');
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
             }
-            if (apiType == 'TREE_LIST' && enableTreeList) {
-                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}TreeListVO;`);
-            }
         })
 
         await fs.writeFile(`${autoSourceBasePath}/web/basics/${className}Controller.java`, await ejs.render(

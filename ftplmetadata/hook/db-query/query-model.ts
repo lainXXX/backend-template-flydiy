@@ -8,6 +8,7 @@ import {
     ModelIndex_7_0, RequiredContents_7_0,
     RequiredRule_7_0, RequiredRuleStr_7_0
 } from "../entity/7.0/model-7.0";
+import {BasicConfig_7_0} from "../entity/7.0/project-7.0";
 
 /**
  * 通过SQL语句获取数据表模型相关信息
@@ -19,6 +20,13 @@ export async function queryModel(): Promise<void> {
 
     // 应用ID
     const workId = MD.project[0].workId;
+    const basicConfigs: BasicConfig_7_0[] = MD.basicConfigs;
+    const basicConfigMap: Map<string, string> = new Map();
+    for (const basicConfig of basicConfigs) {
+        basicConfigMap.set(basicConfig.k, basicConfig.v);
+    }
+
+    const databaseType = basicConfigMap.get("databaseType") ? basicConfigMap.get("databaseType").toLowerCase() : 'mysql';
 
     /**
      * 获取数据表模型元数据
@@ -111,7 +119,7 @@ export async function queryModel(): Promise<void> {
         "                    FROM t_data_domain t1\n" +
         "                             LEFT JOIN t_domain_datatype t2 ON t1.datatype_id = t2.code\n" +
         "                             LEFT JOIN t_domain_code_fieldtype_ref t3 ON t1.datatype_id = t3.datatype_id\n" +
-        "                             LEFT JOIN t_db_datatype_ref t4 on t1.datatype_id = t4.datatype_id) tmp\n" +
+        "                             LEFT JOIN t_db_datatype_ref t4 on t1.datatype_id = t4.datatype_id and t4.db_id = '" + `${databaseType}` + "') tmp\n" +
         "                   ON t0.data_domain_id = tmp.data_domain_id\n" +
         "         LEFT JOIN (SELECT t5.model_id, t5.id, t5.length, t5.number_precision, tmp.db_datatype, tmp.code_field_type\n" +
         "                    FROM t_model_column t5\n" +
@@ -119,7 +127,7 @@ export async function queryModel(): Promise<void> {
         "                                        FROM t_data_domain t1\n" +
         "                                                 LEFT JOIN t_domain_datatype t2 ON t1.datatype_id = t2.code\n" +
         "                                                 LEFT JOIN t_domain_code_fieldtype_ref t3 ON t1.datatype_id = t3.datatype_id\n" +
-        "                                                 LEFT JOIN t_db_datatype_ref t4 ON t1.datatype_id = t4.datatype_id) tmp\n" +
+        "                                                 LEFT JOIN t_db_datatype_ref t4 ON t1.datatype_id = t4.datatype_id and t4.db_id = '" + `${databaseType}` + "') tmp\n" +
         "                                       ON t5.data_domain_id = tmp.data_domain_id) tmp2\n" +
         "                   ON t0.ref_model_column_id = tmp2.id and t0.ref_model_id = tmp2.model_id\n" +
         "         LEFT JOIN (SELECT t1.column_id, t1.sequence_rule, t1.status FROM t_domain_sequence_rule t1) tmp3\n" +
