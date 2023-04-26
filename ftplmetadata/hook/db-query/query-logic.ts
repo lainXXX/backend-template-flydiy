@@ -7,6 +7,7 @@ import {
     LogicSystem_7_0,
     LogicSystemParam_7_0
 } from "../entity/7.0/logic-7.0"
+import {BasicConfig_7_0} from "../entity/7.0/project-7.0";
 
 /**
  * 通过SQL语句获取逻辑相关信息
@@ -18,6 +19,14 @@ export async function queryLogic(): Promise<void> {
 
     // 应用ID
     const workId = MD.project[0].workId;
+
+    const basicConfigs: BasicConfig_7_0[] = MD.basicConfigs;
+    const basicConfigMap: Map<string, string> = new Map();
+    for (const basicConfig of basicConfigs) {
+        basicConfigMap.set(basicConfig.k, basicConfig.v);
+    }
+
+    const databaseType = basicConfigMap.get("databaseType") ? basicConfigMap.get("databaseType").toLowerCase() : 'mysql';
 
     /**
      * 获取逻辑信息
@@ -91,7 +100,7 @@ export async function queryLogic(): Promise<void> {
         "   FROM t_data_domain t1 " +
         "   LEFT JOIN t_domain_datatype t2 ON t1.datatype_id = t2.code " +
         "   LEFT JOIN t_domain_code_fieldtype_ref t3 ON t1.datatype_id = t3.datatype_id " +
-        "   LEFT JOIN t_db_datatype_ref t4 ON t1.datatype_id = t4.datatype_id and t4.datatype_id = 'mysql') tmp " +
+        "   LEFT JOIN t_db_datatype_ref t4 ON t1.datatype_id = t4.datatype_id and t4.db_id = '" + `${databaseType}` + "') tmp " +
         "ON t0.data_domain_id = tmp.data_domain_id " +
         "WHERE " +
         "work_id = ? " +
@@ -131,7 +140,7 @@ export async function queryLogic(): Promise<void> {
         "   FROM t_data_domain t1 " +
         "   LEFT JOIN t_domain_datatype t2 ON t1.datatype_id = t2.code " +
         "   LEFT JOIN t_domain_code_fieldtype_ref t3 ON t1.datatype_id = t3.datatype_id " +
-        "   LEFT JOIN t_db_datatype_ref t4 ON t1.datatype_id = t4.datatype_id and t4.datatype_id = 'mysql') tmp " +
+        "   LEFT JOIN t_db_datatype_ref t4 ON t1.datatype_id = t4.datatype_id and t4.db_id = '" + `${databaseType}` + "') tmp " +
         "ON t0.data_domain_id = tmp.data_domain_id " +
         "WHERE " +
         "work_id = ? " +
@@ -175,7 +184,7 @@ export async function queryLogic(): Promise<void> {
         "   FROM t_data_domain t1 " +
         "   LEFT JOIN t_domain_datatype t2 ON t1.datatype_id = t2.code " +
         "   LEFT JOIN t_domain_code_fieldtype_ref t3 ON t1.datatype_id = t3.datatype_id " +
-        "   LEFT JOIN t_db_datatype_ref t4 ON t1.datatype_id = t4.datatype_id and t4.datatype_id = 'mysql') tmp " +
+        "   LEFT JOIN t_db_datatype_ref t4 ON t1.datatype_id = t4.datatype_id and t4.db_id = '" + `${databaseType}` + "') tmp " +
         "ON t0.data_domain_id = tmp.data_domain_id " +
         "WHERE " +
         "work_id = ? " +
@@ -234,7 +243,7 @@ export async function queryLogic(): Promise<void> {
         "   FROM t_data_domain t1 " +
         "   LEFT JOIN t_domain_datatype t2 ON t1.datatype_id = t2.code " +
         "   LEFT JOIN t_domain_code_fieldtype_ref t3 ON t1.datatype_id = t3.datatype_id " +
-        "   LEFT JOIN t_db_datatype_ref t4 ON t1.datatype_id = t4.datatype_id) tmp " +
+        "   LEFT JOIN t_db_datatype_ref t4 ON t1.datatype_id = t4.datatype_id and t4.db_id = '" + `${databaseType}` + "') tmp " +
         "ON t0.data_domain_id = tmp.data_domain_id "
     );
 
