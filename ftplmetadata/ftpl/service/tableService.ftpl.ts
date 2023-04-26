@@ -25,6 +25,14 @@ export async function main() {
         return;
     }
 
+    //是否有创建树形逻辑接口
+    let hasTreeList = false;
+    for (const api of MD.logicInfos) {
+        if(api.apiType === 'TREE_LIST'){
+            hasTreeList = true;
+        }
+    }
+
     for (const table of tables) {
         // 获取主键类型
         let field = _fn.getPrimaryKey(table.table.className);
@@ -282,7 +290,7 @@ export async function main() {
             if (apiType == 'EXPORT') {
                 convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
-            if(enableTreeList && apiType == 'TREE_LIST'){
+            if(enableTreeList && apiType == 'TREE_LIST' && hasTreeList){
                 convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.${pojoClassName}LogicVO;`);
             }
         })
@@ -291,6 +299,7 @@ export async function main() {
         await fs.writeFile(`${autoSourceBasePath}/convert/basics/${className}Convert.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/convert/basics/Table_EntityConvert.ftpl.ejs`),
             {
+                hasTreeList: hasTreeList,
                 enableTreeList: enableTreeList,
                 basePackage: basePackage,
                 convertImprots: convertImprots,
