@@ -21,6 +21,9 @@ import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
 import org.hibernate.validator.constraints.Range;
 import javax.validation.Valid;
 import javax.validation.constraints.*;
+import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 import java.io.Serializable;
 import java.util.*;
 import java.math.BigDecimal;
@@ -38,6 +41,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @link
  * @version <%= baseDependence.displayName %>
  */
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 @ApiModel
 public class <%- util.capFirst(className) %> extends QUERY implements Serializable {
 
@@ -108,67 +114,15 @@ inputParams.forEach(inputParam => {
     <%_
     }
 });-%>
-    /** setter/getter */
-<%_
-// 添加Export导入字段列表的默认属性的Get、Set方法
-if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
-    const titleType = `List<ColHeader>`;
--%>
-    public <%- titleType %> getTitleList() {
-        return titleList;
-    }
-
-    public void setTitleList(<%- titleType %> titleList) {
-        this.titleList = titleList;
-    }
-<%_
-}
-// 添加Query对象属性的Get、Set方法
-inputParams.forEach(inputParam => {
-    if (inputParam.propertyType === 'Object') {
-        let inParamType = inputParam.realTypeName + SUFFIX_CLASS_NAME;
-        if (inputParam.array) {
-            inParamType = `List<${inputParam.realTypeName + SUFFIX_CLASS_NAME}>`;
-        }
--%>
-    public <%- inParamType %> get<%- util.capFirst(inputParam.propertyName) %>() {
-        return this.<%- util.toCamelCase(inputParam.propertyName, false) %>;
-    }
-
-    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inParamType %> <%- util.toCamelCase(inputParam.propertyName, false) %>) {
-        this.<%- util.toCamelCase(inputParam.propertyName, false) %> = <%- util.toCamelCase(inputParam.propertyName, false) %>;
-    }
-
-<%_ } else { -%>
-    public <%- inputParam.propertyType %> get<%- util.toCamelCase(inputParam.propertyName, true) %>() {
-        return this.<%- util.toCamelCase(inputParam.propertyName, false) %>;
-    }
-
-    public void set<%- util.toCamelCase(inputParam.propertyName, true) %>(<%- inputParam.propertyType %> <%- util.toCamelCase(inputParam.propertyName, false) %>) {
-        this.<%- util.toCamelCase(inputParam.propertyName, false) %> = <%- util.toCamelCase(inputParam.propertyName, false) %>;
-    }
-
-    <%_
-    }
-});
--%>
-    /** toString() */
-    @Override
-    public String toString() {
-        return "<%- util.capFirst(className) %> ["
-<%_
-// 重写Query对象的ToString()方法
-inputParams.forEach(inputParam =>{ -%>
-        + ", <%- util.toCamelCase(inputParam.propertyName, false) %> = " + this.<%- util.toCamelCase(inputParam.propertyName, false) %>
-<%_ }); -%>
-        + "]";
-    }
 
 <%_
 // 添加Query对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
 inputParams.forEach(inputParam => {
     if (inputParam.propertyType === 'Object') {
     -%>
+    @Data
+    @AllArgsConstructor
+    @NoArgsConstructor
     public static class <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends QUERY {
 
     <%_
@@ -198,41 +152,6 @@ inputParams.forEach(inputParam => {
 
     <%_ }
         }); -%>
-        /** setter/getter */
-    <%_
-        childrens.forEach(children => {
-            if (children.array) {
-    -%>
-        public <%- children.propertyType %>[] get<%- util.toCamelCase(children.propertyName, true) %>() {
-            return this.<%- util.toCamelCase(children.propertyName, false) %>;
-        }
-
-        public void set<%- util.toCamelCase(children.propertyName, true) %>(<%- children.propertyType %>[] <%- util.toCamelCase(children.propertyName, false) %>) {
-            this.<%- util.toCamelCase(children.propertyName, false) %> = <%- util.toCamelCase(children.propertyName, false) %>;
-        }
-
-    <%_ } else { -%>
-        public <%- children.propertyType %> get<%- util.toCamelCase(children.propertyName, true) %>() {
-            return this.<%- util.toCamelCase(children.propertyName, false) %>;
-        }
-
-        public void set<%- util.toCamelCase(children.propertyName, true) %>(<%- children.propertyType %> <%- util.toCamelCase(children.propertyName, false) %>) {
-            this.<%- util.toCamelCase(children.propertyName, false) %> = <%- util.toCamelCase(children.propertyName, false) %>;
-        }
-
-    <%_ }
-        }); -%>
-        /** toString() */
-        @Override
-        public String toString() {
-            return "<%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> ["
-    <%_
-        // 重写Query子对象的ToString()方法
-        childrens.forEach(children =>{ -%>
-            + ", <%- util.toCamelCase(children.propertyName, false) %> = " + this.<%- util.toCamelCase(children.propertyName, false) %>
-    <%_ }); -%>
-            + "]";
-        }
     }
     <%_ }
 });

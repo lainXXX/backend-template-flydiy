@@ -20,13 +20,6 @@ export async function queryModel(): Promise<void> {
 
     // 应用ID
     const workId = MD.project[0].workId;
-    const basicConfigs: BasicConfig_7_0[] = MD.basicConfigs;
-    const basicConfigMap: Map<string, string> = new Map();
-    for (const basicConfig of basicConfigs) {
-        basicConfigMap.set(basicConfig.k, basicConfig.v);
-    }
-
-    const databaseType = basicConfigMap.get("databaseType") ? basicConfigMap.get("databaseType").toLowerCase() : 'mysql';
 
     const basicConfigs: BasicConfig_7_0[] = MD.basicConfigs;
     const basicConfigMap: Map<string, string> = new Map();
