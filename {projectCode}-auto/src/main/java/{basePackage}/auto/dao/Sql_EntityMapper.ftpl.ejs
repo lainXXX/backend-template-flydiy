@@ -1,6 +1,6 @@
 package <%= sqlBasePackage %>;
 
-import cn.flydiy.cloud.base.response.data.PageData;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 <%_ if (sqlEntityMappeImprots != null && sqlEntityMappeImprots.length > 0) { -%>
@@ -39,7 +39,7 @@ public interface <%=util.capFirst(data.className) %>SqlMapper {
      * @param page
      * @return
      */
-    PageData<<%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%=util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("page") PageData<<%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> page, @Param("query") <%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+    Page<<%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%=util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("page") Page<<%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> page, @Param("query") <%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
 
     <%_ } -%>
     <%_ if(apiDefinitionVO.sqlInfo.apiType === 'FINDONE_BY_PARAM'){ -%>
