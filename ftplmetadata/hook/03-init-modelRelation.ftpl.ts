@@ -17,7 +17,6 @@ export async function preHandle(): Promise<void> {
     const modelIndexs = MD.modelIndexs ? MD.modelIndexs : [];
 
     const tableRelations: TableRelation_6_0[] = [];
-    // console.log('-----modelRelation models length: ' + models.length);
     for (const model of models) {
         const tableRelation = new TableRelation_6_0();
 
@@ -26,7 +25,6 @@ export async function preHandle(): Promise<void> {
         relationBase.classDisplayName = model.displayName + '-主从';
         relationBase.className = util.capFirst(model?.code) + 'Master';
         tableRelation.base = relationBase;
-        // console.log(`=======modelRelation relationBase name:  ${relationBase.className}；id: ${model.id}=========`);
 
         const children: RelationShip_6_0[] = [];
         for (const modelColumn of modelColumns) {
@@ -37,6 +35,7 @@ export async function preHandle(): Promise<void> {
                     const refModelColumn = findOneModelColumn(modelColumns, modelColumn.refModelColumnId);
                     if (modelColumn.refModelId === modelColumn.modelId) {//模型自己引用自己
                         const relationShip = new RelationShip_6_0();
+                        relationShip.dataDomain = modelColumn.dataDomainId
                         relationShip.isSelfRef = 0;
                         relationShip.relationType = 'LIST_TREE';
                         relationShip.relationName = 'children';
@@ -49,6 +48,7 @@ export async function preHandle(): Promise<void> {
                         }
                         children.push(relationShip);
                     } else {
+                        relationShip.dataDomain = modelColumn.dataDomainId
                         relationShip.isSelfRef = 0;
                         //先判断模型本身字段是否是主键
                         if (modelColumn.fieldName === 'id') {
@@ -69,12 +69,12 @@ export async function preHandle(): Promise<void> {
                         relationShip.slaveName = util.uncapFirst(relationShip.masterPropertyName) + util.capFirst(relationShip.slaveClassName) + util.capFirst(relationShip.slavePropertyName);
                         children.push(relationShip);
                     }
-                    // console.log(`-----modelRelation【${relationShip.relationType}】引用别人的:  对象【${relationShip.slaveClassName}--${modelColumn.modelId}】下字段：${relationShip.slavePropertyName}`);
                 }
                 //被别人引用的(又不是自己引用自己的)
                 else if (modelColumn.refModelId === model.id && modelColumn.refModelId !== modelColumn.modelId) {
                     const refModelColumn = findOneModelColumn(modelColumns, modelColumn.refModelColumnId);
                     const relationShip = new RelationShip_6_0();
+                    relationShip.dataDomain = modelColumn.dataDomainId
                     relationShip.isSelfRef = 0;
                     if (refModelColumn.fieldName === 'id') {
                         relationShip.relationType = 'LIST_REF';
@@ -90,7 +90,6 @@ export async function preHandle(): Promise<void> {
                     relationShip.slaveName = util.uncapFirst(relationShip.masterPropertyName) + util.capFirst(relationShip.slaveClassName) + util.capFirst(relationShip.slavePropertyName);
                     children.push(relationShip);
 
-                    // console.log(`-----modelRelation【${relationShip.relationType}】被别人引用的:  对象【${relationShip.slaveClassName}--${modelColumn.modelId} 】下字段：${relationShip.slavePropertyName}`);
                 }
             }
             tableRelation.children = children;
@@ -146,8 +145,6 @@ function isUniqueKey(modelColumn: ModelColumn_7_0, modelIndexs: ModelIndex_7_0[]
     }
     return false;
 }
-
-
 
 export async function postHandle(): Promise<void> {
     // console.info('postHandle.metadata--->', alias);

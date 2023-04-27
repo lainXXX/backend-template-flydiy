@@ -18,7 +18,6 @@ export async function main() {
         await renderMapperXml(sql[idx]);
     }
 
-
     for (let idx = 0; idx < sql.length; idx++) {
         const className = sql[idx].className;
         for (let y = 0; y < sql[idx].details.length; y++) {
@@ -80,7 +79,6 @@ async function renderPlugin(obj: any, className: string) {
             }));
 }
 
-
 async function renderMapper(obj: any) {
     let sqlBasePackage = projectInfo.basePackage + ".auto.dao";
     let sqlEntityMappeImprots: string[] = [];
@@ -122,5 +120,3 @@ async function renderMapperXml(obj: any) {
             util: util
         }));
 }
-
-

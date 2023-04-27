@@ -31,6 +31,7 @@ import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
 import cn.flydiy.cloud.data.mybatis.query.MPJLambdaQueryWrapper;
 import org.apache.commons.collections4.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 <%_ if (tableRelationServiceImports != null && tableRelationServiceImports.length > 0) { -%>
     <%_ tableRelationServiceImports.forEach(tableRelationServiceImport => { -%>
@@ -94,7 +95,7 @@ if (table.table.indexJson) { -%>
         let field = fn.getField(masterClassName, col);
         const uniqueName = util.capFirst(field.propertyName);
         const uniqueValue = 'form.get' + uniqueName + '()'
-        if(pairStr) {
+        if (pairStr) {
             pairStr = pairStr + ',';
         }
         pairStr = pairStr + 'Pair.of(' + masterClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
@@ -120,7 +121,7 @@ if (table.table.indexJson) { -%>
     const slaveClassPOName = children.slaveClassName + 'PO';
     const slaveName = children.slaveName -%><%# 一对多的主从关系 -%>
             <%_ if(children.relationType != 'LIST_REF' && children.relationType != 'REF_REF') { return true } -%>
-        if(form.get<%= util.capFirst(children.slaveName) %>() != null) {
+        if (form.get<%= util.capFirst(children.slaveName) %>() != null) {
             form.get<%= util.capFirst(children.slaveName) %>().forEach(slaveForm -> {
                 <%_ table = fn.getTable(slaveClassName) -%><%#_ 验证字段组合唯一性是否重复 -%>
                 <%_ if (table.table.indexJson) { -%>
@@ -131,7 +132,7 @@ if (table.table.indexJson) { -%>
                         let field = fn.getField(slaveClassName, col);
                         const uniqueName = util.capFirst(field.propertyName);
                         const uniqueValue = 'slaveForm.get' + uniqueName + '()'
-                        if(pairStr) {
+                        if (pairStr) {
                             pairStr = pairStr + ',';
                         }
                         pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
@@ -251,11 +252,15 @@ if (table.table.indexJson) { -%>
             List<<%= slaveClassName + 'PO' %>> savedPOs = this.get<%= slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(masterRecord.get<%= util.capFirst(children.masterPropertyName) %>());
             savedPOs.forEach(po -> {
                 if (!currentNeedSavedIds.contains(po.getId())) {
-<%_ if (slaveTableInfo.table.logicEnable) { -%>
+                <%_ if (children.dataDomain === 'REF') { -%>
+                     this.update<%= children.slaveClassName %>ById(po.getId());
+                <%_ } else {
+                    if (slaveTableInfo.table.logicEnable) { -%>
                     <%= util.uncapFirst(slaveClassName) %>Mapper.logicDeleteById(po.getId());
-<%_ } else { -%>
+                    <%_ } else { -%>
                     <%= util.uncapFirst(slaveClassName) %>Mapper.deleteById(po.getId());
-<%_ } -%>
+                    <%_ }
+                    } -%>
                 }
             });
         }
@@ -600,11 +605,15 @@ if (b) { -%>
                 List<<%= slaveClassName + 'PO' %>> savedPOs = this.get<%= slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(masterRecord.get<%= util.capFirst(children.masterPropertyName) %>());
                 savedPOs.forEach(po -> {
                     if (!currentNeedSavedIds.contains(po.getId())) {
-    <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                    <%= util.uncapFirst(slaveClassName) %>Mapper.logicDeleteById(po.getId());
-    <%_ } else { -%>
-                    <%= util.uncapFirst(slaveClassName) %>Mapper.deleteById(po.getId());
-    <%_ } -%>
+                    <%_ if (children.dataDomain === 'REF') { -%>
+                        this.update<%= children.slaveClassName %>ById(po.getId());
+                    <%_ } else {
+                        if (slaveTableInfo.table.logicEnable) { -%>
+                        <%= util.uncapFirst(slaveClassName) %>Mapper.logicDeleteById(po.getId());
+                        <%_ } else { -%>
+                        <%= util.uncapFirst(slaveClassName) %>Mapper.deleteById(po.getId());
+                        <%_ }
+                        } -%>
                     }
                 });
             }
@@ -757,7 +766,6 @@ tableRelation.children.forEach(children => {
         Map<String, Object> context = new HashMap<>();
         context.put("query", query);
         context.put("pageQuery", pageQuery);
-
 
         // 预留钩子事件
         <%= classNameLower %>Plugin.beforeOnQuery(query, "pageList", context);
@@ -1057,13 +1065,18 @@ tableRelation.children.forEach(children => {
         return true
     }
     const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
+    <%_ if (child.dataDomain === 'REF') { -%>
+        // 级联更新关联表数据
+        this.update<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
+    <%_ } else { -%>
         // 级联删除关联表数据
-<%_ if (slaveTableInfo.table.logicEnable) { -%>
+    <%_ if (slaveTableInfo.table.logicEnable) { -%>
         this.logicDeleteBy<%= util.capFirst(child.slaveName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
 
-<%_ } else { -%>
+    <%_ } else { -%>
         this.deleteBy<%= util.capFirst(child.slaveName) %>(masterRecord.get<%= util.capFirst(child.masterPropertyName) %>());
-<%_ }
+    <%_ }
+    }
 }); -%>
 
         // 执行预留后置事件
@@ -1369,7 +1382,7 @@ if (table.table.indexJson) { -%>
         const slaveClassName = children.slaveClassName
         const slaveName = children.slaveName -%><%# 一对多的主从关系 -%>
                 <%_ if(children.relationType != 'LIST_REF' && children.relationType != 'REF_REF') { return true } -%>
-            if(form.get<%= util.capFirst(children.slaveName) %>() != null) {
+            if (form.get<%= util.capFirst(children.slaveName) %>() != null) {
                 for (<%= className %>StartMasterFlowForm.<%= className %>StartMasterFlow<%= slaveClassName %>Form slaveForm : form.get<%= util.capFirst(children.slaveName) %>()) {
                     <%_ table = fn.getTable(slaveClassName) -%><%#_ 验证字段组合唯一性是否重复 -%>
                     <%_ if (table.table.indexJson) { -%>
@@ -1494,6 +1507,7 @@ if (table.table.indexJson) { -%>
     const deleteMethodName = slaveTableInfo.table.logicEnable
         ? `logicDeleteBy${util.capFirst(children.slaveName)}`
         : `deleteBy${util.capFirst(children.slaveName)}`;
+    const updateMethodName = slaveTableInfo.table.logicEnable ? 'logicUpdate' : 'update';
     if(children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') {
         const field = fn.getField(children.slaveClassName, children.slavePropertyName);
         const fieldType = field ? field.propertyType : idType;
@@ -1501,21 +1515,44 @@ if (table.table.indexJson) { -%>
     /*
      * 级联查找关联表数据
      */
-    private List<<%- util.capFirst(children.slaveClassName) + 'PO' %>> get<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(<%- fieldType %> id){
+    private List<<%- util.capFirst(children.slaveClassName) + 'PO' %>> get<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(<%- fieldType %> id) {
         LambdaQueryWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaQuery()
                 .eq(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, id);
         return <%- util.uncapFirst(children.slaveClassName) %>Mapper.selectList(wrapper);
     }
 
+<%# 引用关系：级联更新关联id为空 -%>
+<%_ if (children.dataDomain === 'REF') { -%>
+    /*
+     * 根据关联字段级联更新关联表数据
+     */
+    private int update<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(<%- fieldType %> <%= children.slavePropertyName %>) {
+        LambdaUpdateWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaUpdate()
+                .eq(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, <%= children.slavePropertyName %>)
+                .set(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, null);
+        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.<%- updateMethodName %>(null, wrapper);
+    }
+
+    /*
+     * 根据id级联更新关联表数据
+     */
+    private int update<%= children.slaveClassName %>ById(<%- idType %> id) {
+        LambdaUpdateWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaUpdate()
+                .eq(<%- util.capFirst(children.slaveClassName) %>PO::getId, id)
+                .set(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, null);
+        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.<%- updateMethodName %>(null, wrapper);
+    }
+<%_ } else { -%>
     /*
      * 级联删除关联表数据
      */
-    private int <%- deleteMethodName %>(<%- fieldType %> id){
+    private int <%- deleteMethodName %>(<%- fieldType %> id) {
         LambdaQueryWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaQuery()
-            .eq(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, id);
+                .eq(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, id);
         return <%- util.uncapFirst(children.slaveClassName) %>Mapper.delete(wrapper);
     }
     <%_ }
+    }
 }); -%>
 
 }

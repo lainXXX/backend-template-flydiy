@@ -4,6 +4,7 @@ import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.openfeign.EnableFeignClients;
 import springfox.documentation.swagger2.annotations.EnableSwagger2;
+import org.springframework.boot.autoconfigure.domain.EntityScan;
 <% const baseDependence = MD.projectInfo.baseDependence %>
 /**
  * 启动类
@@ -13,6 +14,7 @@ import springfox.documentation.swagger2.annotations.EnableSwagger2;
  * @version <%= baseDependence.displayName %>
  */
 @EnableSwagger2
+@EntityScan({"<%= MD.projectInfo.basePackage %>.auto.pojo.po", "<%= MD.projectInfo.basePackage %>.ext.pojo.po"})
 @EnableFeignClients(basePackages = {"<%= MD.projectInfo.basePackage %>.auto.api","<%= MD.projectInfo.basePackage %>.ext.api","<%= MD.projectInfo.basePackage %>.auto.config"})
 @SpringBootApplication
 public class StartupApplication {

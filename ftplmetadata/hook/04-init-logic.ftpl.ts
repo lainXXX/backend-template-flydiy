@@ -57,8 +57,6 @@ export async function preHandle(): Promise<void> {
     const modelColumns: ModelColumn_7_0[] = MD.modelColumns;
     const root_parentId = '00000000000000000000000000000000';
 
-    // console.log(`---逻辑入参个数：${logicInputParams?.length}；逻辑出参个数：${logicOutputParams?.length}；变量个数：${logicVariables?.length}；系统方法个数: ${sysFunctions?.length}`);
-
     const apis: Api_6_0[] = [];
     //根据类名分类
     const map: Map<string, LogicInfo_7_0[]> = new Map();
@@ -134,8 +132,12 @@ export async function preHandle(): Promise<void> {
 
             // 入参处理
             const inputParams: InputParam_6_0[] = [];
-            const findInputParam = logicInputParams.filter(m => m.logicId === logic.id && (m.dataDomainId !== 'REF' && m.dataDomainId !== 'MASTER_SLAVE'));
-            const inputAllParams = findInputParam.map(m => inParamConvertV7ToV6(m, models, modelColumns));
+            const findInputParam = logicInputParams.filter(
+                m => m.logicId === logic.id && (m.dataDomainId !== 'REF' && m.dataDomainId !== 'MASTER_SLAVE')
+            );
+            const inputAllParams = findInputParam.map(
+                m => inParamConvertV7ToV6(m, models, modelColumns)
+            );
             // 将扁平的入参列表转换为树状的列表
             inputAllParams.forEach(m => {
                 if (m.parentId === root_parentId) {
@@ -152,8 +154,12 @@ export async function preHandle(): Promise<void> {
 
             // 出参处理
             const outParams: OutParam_6_0[] = [];
-            const findOutputParam = logicOutputParams.filter(m => m.logicId === logic.id && m.dataDomainId !== 'REF' && m.dataDomainId !== 'MASTER_SLAVE' && m.name !== 'message' && m.name !== 'statusCode');
-            const outAllParams = findOutputParam.map(m => outParamConvertV7ToV6(m, models, modelColumns));
+            const findOutputParam = logicOutputParams.filter(
+                m => m.logicId === logic.id && m.dataDomainId !== 'REF' && m.dataDomainId !== 'MASTER_SLAVE' && m.name !== 'message' && m.name !== 'statusCode'
+            );
+            const outAllParams = findOutputParam.map(
+                m => outParamConvertV7ToV6(m, models, modelColumns)
+            );
             // 将扁平的出参列表转换为树状的列表
             outAllParams.forEach(m => {
                 if (m.parentId === root_parentId) {
@@ -189,8 +195,12 @@ export async function preHandle(): Promise<void> {
                 const startNode = metadata.nodes.find(m => m.type === 'StartLogicNode');
                 if (startNode) {
                     const inputParams: LogicInputParamVO[] = []; // 数据-入参列表
-                    const findLogicInputParam = logicInputParams.filter(m => m.logicId === logic.id && m.dataDomainId !== 'REF' && m.name !== 'message' && m.name !== 'statusCode');
-                    const logicInPutAllParams = findLogicInputParam.map(m => inputParamConvertV7ToVLogic(m));
+                    const findLogicInputParam = logicInputParams.filter(
+                        m => m.logicId === logic.id && m.dataDomainId !== 'REF' && m.name !== 'message' && m.name !== 'statusCode'
+                    );
+                    const logicInPutAllParams = findLogicInputParam.map(
+                        m => inputParamConvertV7ToVLogic(m))
+                    ;
                     // 将扁平的入参列表转换为树状的列表
                     logicInPutAllParams.forEach(m => {
                         if (m.parentId === root_parentId) {
@@ -199,8 +209,12 @@ export async function preHandle(): Promise<void> {
                         }
                     });
                     const outputParams: LogicOutputParamVO[] = []; // 数据-出参列表
-                    const findLogicOutputParam = logicOutputParams.filter(m => m.logicId === logic.id && m.dataDomainId !== 'REF' && m.name !== 'message' && m.name !== 'statusCode');
-                    const logicOutPutAllParams = findLogicOutputParam.map(m => outputParamConvertV7ToVLogic(m));
+                    const findLogicOutputParam = logicOutputParams.filter(
+                        m => m.logicId === logic.id && m.dataDomainId !== 'REF' && m.name !== 'message' && m.name !== 'statusCode'
+                    );
+                    const logicOutPutAllParams = findLogicOutputParam.map(
+                        m => outputParamConvertV7ToVLogic(m)
+                    );
                     // 将扁平的入参列表转换为树状的列表
                     logicOutPutAllParams.forEach(m => {
                         if (m.parentId === root_parentId) {
@@ -310,7 +324,6 @@ export async function preHandle(): Promise<void> {
                 });
 
                 apiDefinition.actionNodes = actionNodes;
-                // console.log(`-----actionNodes: ${actionNodes.map(m => m.modelType + "--" + m.modelDisplayName + "--" + m.methodDisplayName).join(', ')}`);
 
                 // 获取逻辑中的所有执行逻辑节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
                 const funcNodes: LogicFuncNode_7_0[] = [];
@@ -338,7 +351,6 @@ export async function preHandle(): Promise<void> {
                 });
 
                 apiDefinition.funcNodes = funcNodes;
-                // console.log(`-----funcNodes: ${funcNodes.map(m => m.apiType + "--" + m.modelName + "--" + m.modelClassName).join(', ')}`);
 
                 // 获取逻辑中的所有Sql节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
                 const sqlNodes: LogicSqlNode_7_0[] = [];
@@ -422,7 +434,6 @@ export async function preHandle(): Promise<void> {
                 });
 
                 apiDefinition.connectorAINodes = connectorAINodes;
-                // console.log(`-----sqlNodes: ${sqlNodes.map(m => m.apiType + "--" + m.className + "--" + m.name + "--" + m.inputParams?.length + "--" + m.outParams?.length).join(', ')}`);
             }
 
             apiDefinitions.push(apiDefinition);
@@ -558,8 +569,6 @@ function handlerReturnRule(returnRule: string): string {
             return "@ParameterFormatStrategy(paramterType = ParameterFormatStrategy.ParameterTypeEnum.OUT,formatType = ParameterFormatStrategy.FormatTypeEnum.DESEN, desenType = DesenTypeEnum.Birthday)";
         }
     }
-
-
     return returnRule;
 }
 
@@ -569,9 +578,15 @@ function inParamConvertV7ToV6(paramV7: LogicInputParam_7_0, models: Model_7_0[],
     result.id = paramV7.id;
     result.parentId = paramV7.parentId;
     result.buildIn = paramV7.isBuildIn;
-    result.propertyType = paramV7.dataDomainId == 'OBJECT'
-        ? 'Object'
-        : paramV7.codeFieldType;
+    if (paramV7.dataDomainId == 'OBJECT') {
+        result.propertyType = 'Object';
+    } else if (paramV7.dataDomainId == 'ENUM') {
+        const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
+        const table = _fn.getTableById(modelColumn.modelId);
+        result.propertyType = util.capFirst(table.table.className) + util.capFirst(paramV7.name) + 'Enum';
+    } else {
+        result.propertyType = paramV7.codeFieldType;
+    }
     result.propertyName = paramV7.name;
     result.propertyDisplayName = paramV7.displayName;
     result.array = paramV7.isArray !== '0';
@@ -601,9 +616,15 @@ function outParamConvertV7ToV6(paramV7: LogicOutputParam_7_0, models: Model_7_0[
     const result = new OutParam_6_0()
     result.id = paramV7.id;
     result.parentId = paramV7.parentId;
-    result.propertyType = paramV7.dataDomainId == 'OBJECT'
-        ? 'Object'
-        : paramV7.codeFieldType;
+    if (paramV7.dataDomainId == 'OBJECT') {
+        result.propertyType = 'Object';
+    } else if (paramV7.dataDomainId == 'ENUM') {
+        const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
+        const table = _fn.getTableById(modelColumn.modelId);
+        result.propertyType = util.capFirst(table.table.className) + util.capFirst(paramV7.name) + 'Enum';
+    } else {
+        result.propertyType = paramV7.codeFieldType;
+    }
     result.propertyName = paramV7.name;
     result.propertyDisplayName = paramV7.displayName;
     result.array = paramV7.isArray !== '0';

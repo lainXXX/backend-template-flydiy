@@ -8,6 +8,7 @@ import {
     LogicSystemParam_7_0
 } from "../entity/7.0/logic-7.0"
 import {BasicConfig_7_0} from "../entity/7.0/project-7.0";
+
 /**
  * 通过SQL语句获取逻辑相关信息
  */
@@ -26,7 +27,6 @@ export async function queryLogic(): Promise<void> {
     }
 
     const databaseType = basicConfigMap.get("databaseType") ? basicConfigMap.get("databaseType").toLowerCase() : 'mysql';
-
 
     /**
      * 获取逻辑信息
@@ -48,7 +48,7 @@ export async function queryLogic(): Promise<void> {
         "t0.url, " +
         "t0.reference_id AS referenceId, " +
         "t0.module_type AS moduleType, " +
-        "t0.parent_id, " +
+        "t0.parent_id AS parentId, " +
         "t1.metadata, " +
         "t1.source_code AS sourceCode " +
         "FROM t_logic t0 " +

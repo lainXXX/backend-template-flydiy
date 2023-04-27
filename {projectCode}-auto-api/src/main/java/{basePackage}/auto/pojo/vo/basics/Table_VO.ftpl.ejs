@@ -83,6 +83,9 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     private Map<String,Object> <%- outParam.propertyName %>;
 
         <%_ } -%>
+    <%_ } else if (outParam.propertyType == 'Enum') {
+        let enumName = entityName + util.capFirst(outParam.propertyName) + 'Enum' -%>
+    private <%- enumName %> <%- util.toCamelCase(outParam.propertyName, false) %>;
     <%_ } else { -%>
     private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
 
@@ -132,7 +135,16 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     }
 
             <%_ }
-        } else { -%>
+        } else if (outParam.propertyType == 'Enum') {
+            let emName = entityName + util.capFirst(outParam.propertyName) + 'Enum' -%>
+    public <%- emName %> get<%- util.toCamelCase(outParam.propertyName, true) %>() {
+        return this.<%- util.toCamelCase(outParam.propertyName, false) %>;
+    }
+
+    public void set<%- util.toCamelCase(outParam.propertyName, true) %>(<%- emName %> <%- util.toCamelCase(outParam.propertyName, false) %>) {
+        this.<%- util.toCamelCase(outParam.propertyName, false) %> = <%- util.toCamelCase(outParam.propertyName, false) %>;
+    }
+        <%_ } else { -%>
     public <%- outParam.propertyType %> get<%- util.toCamelCase(outParam.propertyName, true) %>() {
         return this.<%- util.toCamelCase(outParam.propertyName, false) %>;
     }

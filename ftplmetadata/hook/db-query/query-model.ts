@@ -20,6 +20,7 @@ export async function queryModel(): Promise<void> {
 
     // 应用ID
     const workId = MD.project[0].workId;
+
     const basicConfigs: BasicConfig_7_0[] = MD.basicConfigs;
     const basicConfigMap: Map<string, string> = new Map();
     for (const basicConfig of basicConfigs) {
@@ -109,6 +110,7 @@ export async function queryModel(): Promise<void> {
         "       t0.sort                                                                                                        AS sort,\n" +
         "       t0.biz_type                                                                                                    AS bizType,\n" +
         "       t0.column_config                                                                                               AS columnConfig,\n" +
+        "       t0.dataType                                                                                                    AS dataType,\n" +
         "       t0.extend_json                                                                                                 AS extendJson,\n" +
         "       IF(t0.data_domain_id = 'REF' || t0.data_domain_id = 'MASTER_SLAVE', tmp2.code_field_type,\n" +
         "          tmp.code_field_type)                                                                                        AS 'codeFieldType',\n" +
@@ -254,7 +256,7 @@ export async function queryModel(): Promise<void> {
             }
             requiredRuleStr.conditions = conditionList;
 
-            requiredRule.requiredRuleStr = JSON.stringify(requiredRuleStr).replace(/"/g,'\\"');
+            requiredRule.requiredRuleStr = JSON.stringify(requiredRuleStr).replace(/"/g, '\\"');
         })
     }
 

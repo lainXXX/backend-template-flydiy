@@ -44,6 +44,7 @@ export class ModelColumn_7_0 {
     enableTreeList: string; // 是否树形查询接口
     bizType: string; // 业务类型
     columnConfig: ColumnConfig_7_0; // 字段配置
+    dataType: string; // 数据库数据类型
 }
 
 export class ExtendJson_7_0 {
@@ -53,6 +54,7 @@ export class ExtendJson_7_0 {
 
 export class ColumnConfig_7_0 {
     translate: ColumnConfigTranslate_7_0; // 自定义注解
+    enum: ColumnConfigEnum_7_0; // 枚举字段
 }
 
 export class ColumnConfigTranslate_7_0 {
@@ -60,6 +62,18 @@ export class ColumnConfigTranslate_7_0 {
     refModel: string; // 字段类型关联模型ID
     refColumn: string; // 字段类型关联模型字段ID
     refColumnShow: string; // 字段类型关联模型需要显示的字段ID
+}
+
+export class ColumnConfigEnum_7_0 {
+    code: string; // 枚举编码
+    name: string; // 枚举名称
+    desc: string; // 枚举描述
+    values: ColumnConfigEnumValue_7_0[];
+}
+
+export class ColumnConfigEnumValue_7_0 {
+    value: string; // 枚举值
+    desc: string; // 枚举值描述
 }
 
 export class ExtendJsonAnnotation_7_0 {

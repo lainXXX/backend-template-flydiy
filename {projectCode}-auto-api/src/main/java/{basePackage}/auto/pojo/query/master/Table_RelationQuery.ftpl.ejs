@@ -15,6 +15,11 @@ import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
 import java.math.BigDecimal;
+<%_ if (relationQueryImports != null && relationQueryImports.length > 0) {
+    relationQueryImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_})
+} -%>
 
 /**
  * Query对象
@@ -31,9 +36,10 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
     private static final long serialVersionUID = 1L;
 
 <%# 添加Query对象的属性 -%>
-<%_ masterTableInfo.fields.forEach(field => { -%>
+<%_ masterTableInfo.fields.forEach(field => {
+    let masterParamType = field.propertyType == 'Enum' ? (masterClassName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
-    private <%- field.propertyType %> <%- field.propertyName %>;
+    private <%- masterParamType %> <%- field.propertyName %>;
 
 <%_ }); -%>
 <%_ tableRelation.children.forEach(children => {
@@ -47,12 +53,13 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
 <%_ }); -%>
     /** setter/getter */
 <%# 添加Query对象属性的Get、Set方法 -%>
-<%_ masterTableInfo.fields.forEach(field => { -%>
-    public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
+<%_ masterTableInfo.fields.forEach(field => {
+    let mParamType = field.propertyType == 'Enum' ? (masterClassName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+    public <%- mParamType %> get<%- util.capFirst(field.propertyName) %>() {
         return this.<%- field.propertyName %>;
     }
 
-    public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
+    public void set<%- util.capFirst(field.propertyName) %>(<%- mParamType %> <%- field.propertyName %>) {
         this.<%- field.propertyName %> = <%- field.propertyName %>;
     }
 
@@ -90,18 +97,20 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
 -%>
     public static class <%- relationClassName %> extends QUERY {
 
-        <%_ slaveTableInfo.fields.forEach(field => { -%>
+        <%_ slaveTableInfo.fields.forEach(field => {
+            let slaveParamType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
-        private <%- field.propertyType %> <%- field.propertyName %>;
+        private <%- slaveParamType %> <%- field.propertyName %>;
 
         <%_ }); -%>
         /** setter/getter */
-        <%_ slaveTableInfo.fields.forEach(field => { -%>
-        public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
+        <%_ slaveTableInfo.fields.forEach(field => {
+            let sParamType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+        public <%- sParamType %> get<%- util.capFirst(field.propertyName) %>() {
             return this.<%- field.propertyName %>;
         }
 
-        public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
+        public void set<%- util.capFirst(field.propertyName) %>(<%- sParamType %> <%- field.propertyName %>) {
             this.<%- field.propertyName %> = <%- field.propertyName %>;
         }
 

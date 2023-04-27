@@ -47,6 +47,16 @@ mybatis-plus.global-config.db-config.oracle-seq-enabled=true
 mybatis-plus.global-config.banner=false
 mybatis-plus.mapper-locations=classpath*:mapper/**/*.xml
 mybatis-plus.type-aliases-package=com.flydiy.**.po
+mybatis-plus-ext.ddl-auto=UPDATE
+<%_ if (MD.projectInfo.databaseType == 'ORACLE') { -%>
+mybatis-plus-ext.dialect=org.hibernate.dialect.Oracle12cDialect
+<%_ } else if (MD.projectInfo.databaseType == 'MYSQL') { -%>
+mybatis-plus-ext.dialect=org.hibernate.dialect.MySQL57Dialect
+<%_ } else if (MD.projectInfo.databaseType == 'SQLSERVER') { -%>
+mybatis-plus-ext.dialect=org.hibernate.dialect.SQLServer2016Dialect
+<%_ } else if (MD.projectInfo.databaseType == 'POSTGRESQL') { -%>
+mybatis-plus-ext.dialect=org.hibernate.dialect.PostgreSQL95Dialect
+<%_ }-%>
 
 # API\u6587\u6863\u914D\u7F6E
 lowcode.api-docs.title=\u4F4E\u4EE3\u7801\u5E73\u53F0API

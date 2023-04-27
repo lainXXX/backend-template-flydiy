@@ -72,18 +72,18 @@ public class ApiLogAspect {
     public Object apiLog(ProceedingJoinPoint point) throws Throwable {
         ResponseInfo responseInfo = null;
         int operatorStatus = 1;
-        //获取参数
+        // 获取参数
         Object obj = getArg(point);
         //获取请求url
         String apiUrl = getUrI();
         ApiOperation logApiOperation = (ApiOperation) getAnnotation(point, ApiOperation.class);
-        //获取注解中的参数
+        // 获取注解中的参数
         Map<String, String> paramMap = getParamMap(logApiOperation);
         String apiName = logApiOperation.value();
         String apiType = getParamMapValue("apiType", paramMap);
         String apiModule = getParamMapValue("apiModule", paramMap);
 
-        //异常信息
+        // 异常信息
         String message = "";
         RuntimeException exception = null;
         try {
@@ -107,13 +107,13 @@ public class ApiLogAspect {
         }
 
         String objJson = obj != null ? obj2Json(obj) : "";
-        //构建日志对象
+        // 构建日志对象
         AppOperateLogPO operatorLog = createApiLog(objJson, apiName, apiType, apiUrl, apiModule, message, operatorStatus, systemName);
 
         if (operatorLog == null) {
             return responseInfo;
         }
-        //保存日志
+        // 保存日志
         AsyncManager.me().execute(AsyncFactory.recordOper(operatorLog));
 
         if (exception != null) {

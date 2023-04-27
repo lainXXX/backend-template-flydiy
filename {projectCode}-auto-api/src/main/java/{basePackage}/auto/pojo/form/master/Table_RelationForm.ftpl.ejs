@@ -16,6 +16,11 @@ import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
 import java.math.BigDecimal;
+<%_ if (pojoCommonImports != null && pojoCommonImports.length > 0) {
+    pojoCommonImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_})
+} -%>
 
 /**
  * Form对象
@@ -32,9 +37,10 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
     private static final long serialVersionUID = 1L;
 
 <%# 添加Form对象属性 -%>
-<%_ masterTableInfo.fields.forEach(field => { -%>
+<%_ masterTableInfo.fields.forEach(field => {
+    let masterFieldType = field.propertyType == 'Enum' ? (masterClassName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
-    private <%- field.propertyType %> <%- field.propertyName %>;
+    private <%- masterFieldType %> <%- field.propertyName %>;
 
 <%_ }); -%>
 <%_ tableRelation.children.forEach(children => {
@@ -58,12 +64,13 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 <%_ } -%>
     /** setter/getter */
 <%# 添加Form对象属性的Get、Set方法 -%>
-<%_ masterTableInfo.fields.forEach(field => { -%>
-    public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
+<%_ masterTableInfo.fields.forEach(field => {
+    let mParamType = field.propertyType == 'Enum' ? (masterClassName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+    public <%- mParamType %> get<%- util.capFirst(field.propertyName) %>() {
         return this.<%- field.propertyName %>;
     }
 
-    public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
+    public void set<%- util.capFirst(field.propertyName) %>(<%- mParamType %> <%- field.propertyName %>) {
         this.<%- field.propertyName %> = <%- field.propertyName %>;
     }
 
@@ -121,18 +128,20 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
     if (isOneToMany) { -%>
     public static class <%- relationClassName %> extends FORM {
 
-    <%_ slaveTableInfo.fields.forEach(field => { -%>
+    <%_ slaveTableInfo.fields.forEach(field => {
+        let slaveParamType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
-        private <%- field.propertyType %> <%- field.propertyName %>;
+        private <%- slaveParamType %> <%- field.propertyName %>;
 
     <%_ }); -%>
         /** setter/getter */
-    <%_ slaveTableInfo.fields.forEach(field => { -%>
-        public <%- field.propertyType %> get<%- util.capFirst(field.propertyName) %>() {
+    <%_ slaveTableInfo.fields.forEach(field => {
+        let sParamType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+        public <%- sParamType %> get<%- util.capFirst(field.propertyName) %>() {
             return this.<%- field.propertyName %>;
         }
 
-        public void set<%- util.capFirst(field.propertyName) %>(<%- field.propertyType %> <%- field.propertyName %>) {
+        public void set<%- util.capFirst(field.propertyName) %>(<%- sParamType %> <%- field.propertyName %>) {
             this.<%- field.propertyName %> = <%- field.propertyName %>;
         }
 
