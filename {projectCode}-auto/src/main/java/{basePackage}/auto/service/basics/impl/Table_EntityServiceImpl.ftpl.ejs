@@ -1020,7 +1020,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
      * @return 树形数据
      */
     @Override
-    public <%= className %>TreeListVO treeList(<%= className %>Query query,String propertyName) {
+    public List<<%= className %>VO> treeList(<%= className %>Query query,String propertyName) {
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("query", query);
@@ -1034,22 +1034,19 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 查询数据
         List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
 
-        <%= className %>TreeListVO treeVO = new <%= className %>TreeListVO();
-        treeVO.setTreeKey("<%= table.table.id %>");
-        treeVO.setTreeTitle("<%= table.table.tableDisplayName %>");
-        // 返回空集合
         if (records == null || records.size() == 0) {
-
+            // 返回空集合
+            List<<%= className %>VO> results = new ArrayList<>();
             // 执行预留后置事件（全部）
-            <%= classNameLower %>Plugin.afterOnTreeList(treeVO, "treeList", context);
+            <%= classNameLower %>Plugin.afterOnTreeList(results, "treeList", context);
 
-            return treeVO;
+            return results;
         }
 
         // 转换数据
-        List<<%= className + 'VO' %>> results = records.stream().map(record -> {
+        List<<%= className %>VO> results = records.stream().map(record -> {
 
-            <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
+            <%= className %>VO result = <%= className %>Convert.toVo(record);
 
             // 执行预留后置事件（单条）
             <%= classNameLower %>Plugin.afterOnTreeList(result, "treeList", context);
@@ -1059,14 +1056,12 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         }).collect(Collectors.toList());
 
         // 数据转成树结构
-        List<<%= className + 'VO' %>> treeData = (List<<%= className + 'VO' %>>) TreeUtil.formatTree(results, <%= className + 'VO' %>.class, "id", propertyName, null);
-
-        treeVO.setChildren(treeData);
+        List<<%= className %>VO> resultTree = (List<<%= className %>VO>) TreeUtil.formatTree(results, <%= className %>VO.class, "id", propertyName, null);
 
         // 执行预留后置事件（全部）
-        <%= classNameLower %>Plugin.afterOnTreeList(treeVO, "treeList", context);
+        <%= classNameLower %>Plugin.afterOnTreeList(resultTree, "treeList", context);
 
-        return treeVO;
+        return resultTree;
     }
     <%_}
 });
