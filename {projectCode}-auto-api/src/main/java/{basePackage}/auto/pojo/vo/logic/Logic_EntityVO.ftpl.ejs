@@ -121,8 +121,10 @@ outParams.forEach(outParam => {
     if(outParam.propertyType=== 'Object' && base.apiType !== 'TREE_LIST') {
 -%>
     @Data
-    @AllArgsConstructor
     @NoArgsConstructor
+    <%- if (outParam.children != null && outParam.children.length > 0) { -%>
+    @AllArgsConstructor
+    <%- } -%>
     public static class <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> extends VO {
 
     <%_
