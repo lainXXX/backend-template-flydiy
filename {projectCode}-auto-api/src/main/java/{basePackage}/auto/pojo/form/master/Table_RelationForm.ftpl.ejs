@@ -76,8 +76,10 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
     let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
     if (isOneToMany) { -%>
     @Data
-    @AllArgsConstructor
     @NoArgsConstructor
+    <%_ if (slaveTableInfo.fields != null && slaveTableInfo.fields.length > 0) { -%>
+    @AllArgsConstructor
+    <%_ } -%>
     public static class <%- relationClassName %> extends FORM {
 
     <%_ slaveTableInfo.fields.forEach(field => {
@@ -92,8 +94,10 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 
 <%_ if (tableRelation.base.className + 'SaveOrUpdate' === className) { -%>
     @Data
-    @AllArgsConstructor
     @NoArgsConstructor
+    <%_ if (tableRelation.children != null && tableRelation.children.length > 0) { -%>
+    @AllArgsConstructor
+    <%_ } -%>
     public static class SlaveDeleteIds extends FORM {
     <%_ tableRelation.children.forEach(children => {
         let field = fn.getPrimaryKey(children.slaveClassName) -%>

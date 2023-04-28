@@ -64,8 +64,10 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
     let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
 -%>
     @Data
-    @AllArgsConstructor
     @NoArgsConstructor
+    <%_ if (slaveTableInfo.fields != null && slaveTableInfo.fields.length > 0) { -%>
+    @AllArgsConstructor
+    <%_ } -%>
     public static class <%- relationClassName %> extends QUERY {
 
         <%_ slaveTableInfo.fields.forEach(field => {

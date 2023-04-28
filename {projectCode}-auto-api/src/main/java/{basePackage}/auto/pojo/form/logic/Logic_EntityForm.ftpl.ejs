@@ -160,8 +160,10 @@ inputParams.forEach(inputParam => {
         if (inputParam.propertyName === 'slaveDeleteIds') {
 -%>
     @Data
-    @AllArgsConstructor
     @NoArgsConstructor
+    <%_ if (inputParam.children != null && inputParam.children.length > 0) { -%>
+    @AllArgsConstructor
+    <%_ } -%>
     public static class <%- util.capFirst(inputParam.propertyName) %> extends FORM {
     <%_ const childrens = inputParam.children;
             childrens.forEach(children => { -%>
@@ -173,8 +175,10 @@ inputParams.forEach(inputParam => {
     }
 <%_ } else { -%>
     @Data
-    @AllArgsConstructor
     @NoArgsConstructor
+    <%_ if (inputParam.children != null && inputParam.children.length > 0) { -%>
+    @AllArgsConstructor
+    <%_ } -%>
     public static class <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends FORM {
     <%_
         const childrens = inputParam.children;
