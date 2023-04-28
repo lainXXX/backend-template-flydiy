@@ -121,8 +121,10 @@ inputParams.forEach(inputParam => {
     if (inputParam.propertyType === 'Object') {
     -%>
     @Data
-    @AllArgsConstructor
     @NoArgsConstructor
+    <%- if (inputParam.children != null && inputParam.children.length > 0) { -%>
+    @AllArgsConstructor
+    <%- } -%>
     public static class <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends QUERY {
 
     <%_

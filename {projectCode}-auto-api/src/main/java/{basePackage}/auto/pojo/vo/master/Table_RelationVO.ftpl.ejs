@@ -83,8 +83,10 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
     let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
 -%>
     @Data
-    @AllArgsConstructor
     @NoArgsConstructor
+    <%- if (slaveTableInfo.fields != null && slaveTableInfo.fields.length > 0) { -%>
+    @AllArgsConstructor
+    <%- } -%>
     public static class <%- relationClassName %> extends VO {
 
     <%_ slaveTableInfo.fields.forEach(field => {

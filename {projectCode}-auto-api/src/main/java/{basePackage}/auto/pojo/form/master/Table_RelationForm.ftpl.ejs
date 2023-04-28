@@ -92,8 +92,10 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 
 <%_ if (tableRelation.base.className + 'SaveOrUpdate' === className) { -%>
     @Data
-    @AllArgsConstructor
     @NoArgsConstructor
+    <%- if (tableRelation.children != null && tableRelation.children.length > 0) { -%>
+    @AllArgsConstructor
+    <%- } -%>
     public static class SlaveDeleteIds extends FORM {
     <%_ tableRelation.children.forEach(children => {
         let field = fn.getPrimaryKey(children.slaveClassName) -%>
