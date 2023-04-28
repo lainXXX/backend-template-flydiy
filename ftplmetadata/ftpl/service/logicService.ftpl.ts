@@ -97,6 +97,7 @@ export async function main() {
         if (hasSqlModels) {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.*;`)
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.sql.*;`)
             logicPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);
 
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);
