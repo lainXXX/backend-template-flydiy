@@ -96,7 +96,8 @@ export async function main() {
 
         if (hasSqlModels) {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);
-
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.*;`)
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.sql.*;`)
             logicPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);
 
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);
@@ -118,7 +119,9 @@ export async function main() {
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.*;`);
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`)
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.master.*;`)
-            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.*;`)
+            if (logicServiceImplImports.indexOf(`import ${projectInfo.basePackage}.auto.pojo.query.master.*;`) == -1) {
+                logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.*;`)
+            }
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.*;`)
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.*;`)
         }

@@ -77,7 +77,8 @@ export async function querySql(): Promise<void> {
         "   WHERE " +
         "   t5.work_id = ? " +
         "   AND t5.project_id = ? " +
-        "   AND t5.is_deleted = '0')",
+        "   AND t5.is_deleted = '0')" +
+        "   GROUP BY t0.id" ,
         [
             workId,
             projectId
