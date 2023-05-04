@@ -66,6 +66,10 @@ api.apiDefinitions.forEach(apiDefinition => {
     const httpType = base.httpType
     const url = base.url
     const permission = base.permission;
+    let controllerCustomAnnotation = '';
+    if (base.controllerCustomAnnotation != undefined && base.controllerCustomAnnotation != null && base.controllerCustomAnnotation != '') {
+        controllerCustomAnnotation = base.controllerCustomAnnotation;
+    }
     if(apiType === 'EXPORT' || apiType === 'IMPORT' || apiType === 'DOWNLOAD_TEMPLATE'){
         if(flag === false){
 -%>
@@ -74,18 +78,20 @@ api.apiDefinitions.forEach(apiDefinition => {
 
 <%_ }
         flag = true
-    }
+    } _%>
+    <%- controllerCustomAnnotation %>
+<%_
     // 权限控制：guest、login、DELETE、PUT
-    if(permission === 'guest'){
+    if (permission === 'guest') {
 -%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_GUEST_DEFAULT})
 <%_
     }
-    if(permission === 'login'){
+    if (permission === 'login') {
 -%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_LOGIN_DEFAULT})
 <%_ }
-    if(base.enableLog){
+    if (base.enableLog) {
 -%>
     @WebLog(value = "<%= base.logDescription %>", level = Level.<%= base.logLevel %>, body = Body.JSON, inPrint = <%= base.recordInput %>, outPrint = <%= base.recordOutput %>)
 <%_ } -%>
@@ -95,7 +101,7 @@ api.apiDefinitions.forEach(apiDefinition => {
             })
     })
 <%_
-    if(base.permission === 'guest'){ -%>
+    if (base.permission === 'guest') { -%>
     @Inner(needLoginUser = false, injectLoginUser = true)
 <%_ } else {-%>
     @Inner(needLoginUser = true)

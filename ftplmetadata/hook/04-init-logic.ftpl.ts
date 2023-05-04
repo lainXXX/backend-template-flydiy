@@ -128,6 +128,8 @@ export async function preHandle(): Promise<void> {
                 apiBase.refModelCode = _fn.getModelCodeByLogicRefId(logic.referenceId);
                 apiBase.logicId = logic.id;
                 apiBase.permission = logic.permission;
+                apiBase.serviceCustomAnnotation = logic.serviceCustomAnnotation;
+                apiBase.controllerCustomAnnotation = logic.controllerCustomAnnotation;
                 apiDefinition.base = apiBase;
             }
 

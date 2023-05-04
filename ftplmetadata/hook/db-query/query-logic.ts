@@ -50,6 +50,8 @@ export async function queryLogic(): Promise<void> {
         "t0.module_type AS moduleType, " +
         "t0.parent_id AS parentId, " +
         "t0.permission, " +
+        "t0.service_custom_annotation AS serviceCustomAnnotation, " +
+        "t0.controller_custom_annotation AS controllerCustomAnnotation, " +
         "t1.metadata, " +
         "t1.source_code AS sourceCode " +
         "FROM t_logic t0 " +
