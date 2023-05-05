@@ -32,6 +32,7 @@ export async function preHandle(): Promise<void> {
         table.tableDisplayName = model.displayName;
         table.logicEnable = (model.enableLogicDelete === '1');
         table.optimisticLock = (model.enableOptimisticLock === '1');
+        table.fuzzyMatchConfig = model.fuzzyMatchConfig;
         table.tableName = model.name;
         //工作流
         table.workKey = model.workflowCode;
@@ -237,6 +238,8 @@ function getDefaultApi(className: string, fields: Field_6_0[]): ApiDefinition_6_
     apiDefinition60s.push(getListCountApi(className, fields));
     apiDefinition60s.push(getAdvanceListOneApi(className, fields));
     apiDefinition60s.push(getSaveApi(className, fields));
+    apiDefinition60s.push(getFuzzyListApi(className, fields));
+    apiDefinition60s.push(getFuzzyPageListApi(className, fields));
     return apiDefinition60s;
 }
 
@@ -433,6 +436,61 @@ function getPageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6
         inputParam60.propertyType = field.propertyType;
         downloadTemplate.inputParams.push(inputParam60);
 
+        const outParam60 = new OutParam_6_0();
+        outParam60.propertyDisplayName = field.columnDisplayName;
+        outParam60.relatedPropertyName = field.propertyName;
+        outParam60.array = false;
+        outParam60.children = [];
+        outParam60.propertyName = field.propertyName;
+        outParam60.propertyType = field.propertyType;
+        outParam60.returnRule = '';
+        downloadTemplate.outParams.push(outParam60);
+    }
+    return downloadTemplate;
+}
+
+/**
+ * 分页列表模糊查询API
+ * @param className
+ */
+function getFuzzyPageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+    const downloadTemplate = new ApiDefinition_6_0();
+    downloadTemplate.exposeApi = true;
+    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+    apiDefinitionBase60.recordOutput = false;
+    apiDefinitionBase60.maxPageSize = 100;
+    apiDefinitionBase60.methodName = 'fuzzyPageList';
+    apiDefinitionBase60.className = className;
+    apiDefinitionBase60.permission = 'authorization';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/fuzzy-page-list';
+    apiDefinitionBase60.maxRemoveSize = 100;
+    apiDefinitionBase60.httpType = 'POST';
+    apiDefinitionBase60.recordInput = false;
+    apiDefinitionBase60.enableLog = false;
+    apiDefinitionBase60.relatedClassName = className;
+    apiDefinitionBase60.methodDisplayName = '分页列表模糊查询';
+    apiDefinitionBase60.apiType = 'FUZZY_SEARCH';
+    apiDefinitionBase60.status = 'FINISH';
+    downloadTemplate.base = apiDefinitionBase60;
+    downloadTemplate.inputParams = [];
+    downloadTemplate.apiOrders = [];
+    downloadTemplate.outParams = [];
+
+    const inputParam60 = new InputParam_6_0();
+    inputParam60.buildIn = false;
+    inputParam60.propertyDisplayName = '模糊查询关键字';
+    inputParam60.searchRule = "equals";
+    // inputParam60.relatedPropertyName = field.propertyName;
+    inputParam60.validateRule = '';
+    inputParam60.requestType = 'BODY';
+    inputParam60.array = false;
+    inputParam60.children = [];
+    inputParam60.notNull = false;
+    inputParam60.propertyName = 'keyword';
+    inputParam60.propertyType = 'String';
+    downloadTemplate.inputParams.push(inputParam60);
+
+    for (const field of fields) {
         const outParam60 = new OutParam_6_0();
         outParam60.propertyDisplayName = field.columnDisplayName;
         outParam60.relatedPropertyName = field.propertyName;
@@ -698,6 +756,61 @@ function getListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
         inputParam60.propertyType = field.propertyType;
         downloadTemplate.inputParams.push(inputParam60);
 
+        const outParam60 = new OutParam_6_0();
+        outParam60.propertyDisplayName = field.columnDisplayName;
+        outParam60.relatedPropertyName = field.propertyName;
+        outParam60.array = false;
+        outParam60.children = [];
+        outParam60.propertyName = field.propertyName;
+        outParam60.propertyType = field.propertyType;
+        outParam60.returnRule = '';
+        downloadTemplate.outParams.push(outParam60);
+    }
+    return downloadTemplate;
+}
+
+/**
+ * 不分页列表模糊查询API
+ * @param className
+ */
+function getFuzzyListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+    const downloadTemplate = new ApiDefinition_6_0();
+    downloadTemplate.exposeApi = true;
+    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+    apiDefinitionBase60.recordOutput = false;
+    apiDefinitionBase60.maxPageSize = 100;
+    apiDefinitionBase60.methodName = 'fuzzyList';
+    apiDefinitionBase60.className = className;
+    apiDefinitionBase60.permission = 'authorization';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/fuzzy-list';
+    apiDefinitionBase60.maxRemoveSize = 100;
+    apiDefinitionBase60.httpType = 'POST';
+    apiDefinitionBase60.recordInput = false;
+    apiDefinitionBase60.enableLog = false;
+    apiDefinitionBase60.relatedClassName = className;
+    apiDefinitionBase60.methodDisplayName = '不分页列表模糊查询';
+    apiDefinitionBase60.apiType = 'FUZZY_FINDALL';
+    apiDefinitionBase60.status = 'FINISH';
+    downloadTemplate.base = apiDefinitionBase60;
+    downloadTemplate.inputParams = [];
+    downloadTemplate.apiOrders = [];
+    downloadTemplate.outParams = [];
+
+    const inputParam60 = new InputParam_6_0();
+    inputParam60.buildIn = false;
+    inputParam60.propertyDisplayName = '模糊查询关键字';
+    inputParam60.searchRule = "equals";
+    // inputParam60.relatedPropertyName = 'keyword';
+    inputParam60.validateRule = '';
+    inputParam60.requestType = 'BODY';
+    inputParam60.array = false;
+    inputParam60.children = [];
+    inputParam60.notNull = false;
+    inputParam60.propertyName = 'keyword';
+    inputParam60.propertyType = 'String';
+    downloadTemplate.inputParams.push(inputParam60);
+
+    for (const field of fields) {
         const outParam60 = new OutParam_6_0();
         outParam60.propertyDisplayName = field.columnDisplayName;
         outParam60.relatedPropertyName = field.propertyName;
