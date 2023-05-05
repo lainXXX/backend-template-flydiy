@@ -24,8 +24,9 @@ export class LogicInfo_7_0 {
      */
     metadata: string;
     sourceCode: string;
-
     permission: string; // 接口权限控制类型
+    serviceCustomAnnotation: string; // Service自定义注解
+    controllerCustomAnnotation: string; // Controller自定义注解
 }
 
 
