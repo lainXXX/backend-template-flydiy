@@ -40,7 +40,11 @@ import lombok.NoArgsConstructor;
  * @version <%= baseDependence.displayName %>
  */
 @Data
+<%_ if (outParams != null && outParams.length > 0) { -%>
 @AllArgsConstructor
+<%_ } else if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') { -%>
+@AllArgsConstructor
+<%_ } -%>
 @NoArgsConstructor
 @ApiModel
 public class <%- util.capFirst(className) %> extends VO implements Serializable {
