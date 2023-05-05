@@ -18,7 +18,9 @@ import java.math.BigDecimal;
  * @version <%= baseDependence.displayName %>
  */
 @Data
+<%_ if (data.sqlInputParams != null && data.sqlInputParams.length >0) { -%>
 @AllArgsConstructor
+<%_ } -%>
 @NoArgsConstructor
 @ApiModel
 public class <%=util.capFirst(className) %><%=util.capFirst(data.sqlInfo.name) %>VO extends VO implements Serializable {
@@ -28,7 +30,7 @@ public class <%=util.capFirst(className) %><%=util.capFirst(data.sqlInfo.name) %
      */
     private static final long serialVersionUID = 1L;
 
-<% if(data.sqlInputParams != null && data.sqlInputParams.length >0) { %>
+<%_ if(data.sqlInputParams != null && data.sqlInputParams.length >0) { -%>
     <%_ data.sqlOutputParams.forEach(function(column){ -%>
     @ApiModelProperty("<%=column.displayName %>")
         <%_ if (column.codeFieldType == 'Object') { -%>
