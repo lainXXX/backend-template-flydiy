@@ -19,6 +19,7 @@ export class Table_6_0 {
     workName: string;//工作流名称
     workKey: string;//工作流key
     extendJson: ExtendJson_6_0; // 拓展注解对象
+    fuzzyMatchConfig: string[]; // 模糊匹配相关字段配置
 }
 
 export class IndexJson_6_0 {

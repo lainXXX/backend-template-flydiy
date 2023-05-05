@@ -567,6 +567,74 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
     }
 
     <%_ }
+    if (apiType == 'FUZZY_SEARCH') { -%>
+    @Override
+    public PageData<<%= className + 'VO' %>> <%= methodName %>(<%= className %>FuzzyQuery query, PageQuery pageQuery) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+        context.put("pageQuery", pageQuery);
+
+        if (pageQuery.getPageSize() > <%= maxPageSize %>) {
+            throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{<%= maxPageSize %>});
+        }
+
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%= methodName %>", context);
+
+        // 分页查询数据
+        PageData<<%= className + 'VO' %>> pageResultVO = new PageData<>();
+        pageResultVO.setPageIndex(pageQuery.getPageIndex());
+        pageResultVO.setPageSize(pageQuery.getPageSize());
+
+        IPage<<%= classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
+
+        // 构造QueryWrapper
+
+        LambdaQueryWrapper<<%= classPOName %>> queryWrapper = Wrappers.<<%-classPOName%>>lambdaQuery().and(t -> {
+        <%_ const fuzzyConfig = table.fuzzyMatchConfig;
+        if (fuzzyConfig) {
+            for (var i = 0; i < fuzzyConfig.size; i++) { -%>
+            t.or().like(<%-classPOName%>::get<%-util.toCamelCase(fuzzyConfig[i], true) %>, query.getKeyword());
+            <%_ }
+        } -%>
+        });
+
+        IPage<<%= classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+        List<<%= classPOName %>> records = pageResult.getRecords();
+
+        if (records == null || records.isEmpty()) {
+            pageResultVO.setTotal(0L);
+
+            // 返回空对象
+            List<<%= className + 'VO' %>> results = new ArrayList<>();
+
+            // 执行预留后置事件（全部）
+            <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%= methodName %>", context);
+
+            pageResultVO.setRows(results);
+        } else {
+            pageResultVO.setTotal(pageResult.getTotal());
+
+            List<<%= className + 'VO' %>> results = records.stream().map(record -> {
+                <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
+
+                // 执行预留后置事件（单条）
+                <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%= methodName %>", context);
+
+                return result;
+            }).collect(Collectors.toList());
+
+            // 执行预留后置事件（全部）
+            <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%= methodName %>", context);
+
+            pageResultVO.setRows(results);
+        }
+        return pageResultVO;
+    }
+
+    <%_ }
     if (apiType == 'COUNT_SEARCH') { -%>
     @Override
     public Long <%= methodName %>(<%= className %>Query query) {
@@ -665,6 +733,57 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%= methodName %>", context);
 
         return result;
+    }
+
+    <%_ }
+    if (apiType == 'FUZZY_FINDALL') { -%>
+    @Override
+    public List<<%= className + 'VO' %>> <%= methodName %>(<%= className %>FuzzyQuery query) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 执行预留前置事件
+        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%= methodName %>", context);
+
+        // 构造QueryWrapper
+        LambdaQueryWrapper<<%= classPOName %>> queryWrapper = Wrappers.<<%-classPOName%>>lambdaQuery().and(t -> {
+        <%_ const fuzzyConfig = table.fuzzyMatchConfig;
+        if (fuzzyConfig) {
+            for (var i = 0; i < fuzzyConfig.length; i++) { -%>
+            t.or().like(<%-classPOName%>::get<%-util.toCamelCase(fuzzyConfig[i], true) %>, query.getKeyword());
+            <%_ }
+        } -%>
+        });
+
+        // 查询数据
+        List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
+
+        if (records == null || records.size() == 0) {
+            // 返回空集合
+            List<<%= className + 'VO' %>> results = new ArrayList<>();
+
+            // 执行预留后置事件（全部）
+            <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%= methodName %>", context);
+
+            return results;
+        }
+
+        // 转换数据
+        List<<%= className + 'VO' %>> results = records.stream().map(record -> {
+            <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
+
+            // 执行预留后置事件（单条）
+            <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%= methodName %>", context);
+
+            return result;
+        }).collect(Collectors.toList());
+
+        // 执行预留后置事件（全部）
+        <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%= methodName %>", context);
+
+        return results;
     }
 
     <%_ }

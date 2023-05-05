@@ -233,6 +233,24 @@ public class <%= className %>Controller {
         return ResponseInfo.<PageData<<%= className %>VO>>success().data(pageResult);
     }
 
+    <%_ } else if (apiType === 'FUZZY_SEARCH') { -%>
+    public ResponseInfo<PageData<<%= className %>VO>> <%= methodName %>(PageQuery pageDTO, @RequestBody <%= className %>FuzzyQuery query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        PageData<<%= className %>VO> pageResult = <%= classNameLower %>Service.<%= methodName %>(query, pageDTO);
+
+        // 格式化出参
+        pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
+
+        return ResponseInfo.<PageData<<%= className %>VO>>success().data(pageResult);
+    }
+
     <%_ } else if (apiType === 'COUNT_SEARCH') { -%>
     public ResponseInfo<Long> <%= methodName %>(@RequestBody <%= className %>Query query) {
 
@@ -279,6 +297,24 @@ public class <%= className %>Controller {
 
     <%_ } else if (apiType === 'FINDALL') { -%>
     public ResponseInfo<List<<%= className %>VO>> <%= methodName %>(@RequestBody <%= className %>Query query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        List<<%= className %>VO> results = <%= classNameLower %>Service.<%= methodName %>(query);
+
+        // 格式化出参
+        results.stream().forEach(data -> ParameterSupport.formatParameter(data));
+
+        return ResponseInfo.<List<<%= className %>VO>>success().data(results);
+    }
+
+    <%_ } else if (apiType === 'FUZZY_FINDALL') { -%>
+    public ResponseInfo<List<<%= className %>VO>> <%= methodName %>(@RequestBody <%= className %>FuzzyQuery query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);

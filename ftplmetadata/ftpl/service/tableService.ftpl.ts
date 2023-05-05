@@ -35,6 +35,7 @@ export async function main() {
     }
 
     for (const table of tables) {
+        debugger
         // 获取主键类型
         let field = _fn.getPrimaryKey(table.table.className);
         idType = field.propertyType;
@@ -85,6 +86,7 @@ export async function main() {
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${className}PO;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
+        entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}FuzzyQuery;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
 
         // service
@@ -141,6 +143,7 @@ export async function main() {
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${className}Plugin;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
+        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}FuzzyQuery;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
@@ -238,6 +241,7 @@ export async function main() {
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${className}PO;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
+        entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}FuzzyQuery;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}RuleQuery;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
         table.apiDefinitions.forEach(apiDefinition => {
@@ -525,6 +529,28 @@ export async function main() {
                         || base.apiType == 'DELETE_BY_PARAM'
                         || base.apiType == 'FINDALL') {
                         inParamType = util.capFirst(entityName) + 'Query';
+                        basePackage = projectInfo.basePackage + ".auto.pojo.query.basics";
+                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
+                            await ejs.render(
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_Query.ftpl.ejs`),
+                                {
+                                    basePackage: basePackage,
+                                    tables: tables,
+                                    apiDefinition: apiDefinition,
+                                    projectInfo: projectInfo,
+                                    entityName: entityName,
+                                    baseDependence: baseDependence,
+                                    apiClassName: inParamType,
+                                    tableQueryImports: commonImports,
+                                    util: util,
+                                    fn: _fn
+                                }));
+
+                    }
+
+                    // 默认query对象
+                    if (base.apiType == 'FUZZY_SEARCH' || base.apiType == 'FUZZY_FINDALL') {
+                        inParamType = util.capFirst(entityName) + 'FuzzyQuery';
                         basePackage = projectInfo.basePackage + ".auto.pojo.query.basics";
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
                             await ejs.render(
