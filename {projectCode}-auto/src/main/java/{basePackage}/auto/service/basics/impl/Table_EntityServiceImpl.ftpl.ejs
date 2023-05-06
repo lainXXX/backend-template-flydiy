@@ -591,12 +591,12 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         IPage<<%= classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
 
         // 构造QueryWrapper
-
         LambdaQueryWrapper<<%= classPOName %>> queryWrapper = Wrappers.<<%-classPOName%>>lambdaQuery().and(t -> {
-        <%_ const fuzzyConfig = table.fuzzyMatchConfig;
+        <%_ const fuzzyConfig = table.table.fuzzyMatchConfig;
         if (fuzzyConfig) {
-            for (var i = 0; i < fuzzyConfig.size; i++) { -%>
-            t.or().like(<%-classPOName%>::get<%-util.toCamelCase(fuzzyConfig[i], true) %>, query.getKeyword());
+            for (let columnId of fuzzyConfig) {
+                let tableField = fn.getFieldById(table.table.id, columnId); -%>
+            t.or().like(<%-classPOName%>::get<%-util.toCamelCase(tableField.columnName, true) %>, query.getKeyword());
             <%_ }
         } -%>
         });
@@ -749,10 +749,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
         // 构造QueryWrapper
         LambdaQueryWrapper<<%= classPOName %>> queryWrapper = Wrappers.<<%-classPOName%>>lambdaQuery().and(t -> {
-        <%_ const fuzzyConfig = table.fuzzyMatchConfig;
+        <%_ const fuzzyConfig = table.table.fuzzyMatchConfig;
         if (fuzzyConfig) {
-            for (var i = 0; i < fuzzyConfig.length; i++) { -%>
-            t.or().like(<%-classPOName%>::get<%-util.toCamelCase(fuzzyConfig[i], true) %>, query.getKeyword());
+            for (let columnId of fuzzyConfig) {
+                let tableField = fn.getFieldById(table.table.id, columnId); -%>
+            t.or().like(<%-classPOName%>::get<%-util.toCamelCase(tableField.columnName, true) %>, query.getKeyword());
             <%_ }
         } -%>
         });

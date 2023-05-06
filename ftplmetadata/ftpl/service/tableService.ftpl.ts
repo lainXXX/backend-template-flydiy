@@ -35,7 +35,6 @@ export async function main() {
     }
 
     for (const table of tables) {
-        debugger
         // 获取主键类型
         let field = _fn.getPrimaryKey(table.table.className);
         idType = field.propertyType;
