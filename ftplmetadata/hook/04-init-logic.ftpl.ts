@@ -104,6 +104,8 @@ export async function preHandle(): Promise<void> {
             const apiDefinition = new ApiDefinition_6_0();
             apiDefinition.exposeApi = logic.isPublic === "1";
             const apiBase = new ApiDefinitionBase_6_0();
+            let serviceCustomAnnotation = [];
+            let controllerCustomAnnotation = [];
             // base：基本信息
             {
                 apiBase.logicId = logic.id;
@@ -128,8 +130,15 @@ export async function preHandle(): Promise<void> {
                 apiBase.refModelCode = _fn.getModelCodeByLogicRefId(logic.referenceId);
                 apiBase.logicId = logic.id;
                 apiBase.permission = logic.permission;
-                apiBase.serviceCustomAnnotation = logic.serviceCustomAnnotation;
-                apiBase.controllerCustomAnnotation = logic.controllerCustomAnnotation;
+
+                if (logic.serviceCustomAnnotation != undefined && logic.serviceCustomAnnotation != null && logic.serviceCustomAnnotation != '') {
+                    serviceCustomAnnotation = logic.serviceCustomAnnotation.split('\n');
+                }
+                apiBase.serviceCustomAnnotation = serviceCustomAnnotation;
+                if (logic.serviceCustomAnnotation != undefined && logic.serviceCustomAnnotation != null && logic.serviceCustomAnnotation != '') {
+                    controllerCustomAnnotation = logic.controllerCustomAnnotation.split('\n');
+                }
+                apiBase.controllerCustomAnnotation = controllerCustomAnnotation;
                 apiDefinition.base = apiBase;
             }
 

@@ -66,9 +66,9 @@ api.apiDefinitions.forEach(apiDefinition => {
     const httpType = base.httpType
     const url = base.url
     const permission = base.permission;
-    let controllerCustomAnnotation = '';
-    if (base.controllerCustomAnnotation != undefined && base.controllerCustomAnnotation != null && base.controllerCustomAnnotation != '') {
-        controllerCustomAnnotation = base.controllerCustomAnnotation;
+    let controllerCustomAnnotationList = [];
+    if (base.controllerCustomAnnotation != null && base.controllerCustomAnnotation.length > 0) {
+        controllerCustomAnnotationList = base.controllerCustomAnnotation;
     }
     if(apiType === 'EXPORT' || apiType === 'IMPORT' || apiType === 'DOWNLOAD_TEMPLATE'){
         if(flag === false){
@@ -79,7 +79,9 @@ api.apiDefinitions.forEach(apiDefinition => {
 <%_ }
         flag = true
     } _%>
+<%_ controllerCustomAnnotationList.forEach(controllerCustomAnnotation => { -%>
     <%- controllerCustomAnnotation %>
+<%_ }) -%>
 <%_
     // 权限控制：guest、login、DELETE、PUT
     if (permission === 'guest') {
