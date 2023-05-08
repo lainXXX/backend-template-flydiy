@@ -28,14 +28,6 @@ export async function main() {
         }
     }
 
-    for (const table of tables) {
-        if (!allPlugins.includes(table.table.className)) {
-            allPlugins.push(table.table.className);
-            defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${table.table.className}Plugin;`);
-
-        }
-    }
-
     for (const tableRelation of tableRelations) {
         if (!allPlugins.includes(tableRelation.base.className)) {
             allPlugins.push(tableRelation.base.className);
@@ -46,11 +38,8 @@ export async function main() {
     if (apis != null && apis.length > 0) {
         for (const api of apis) {
             const logicPluginType = api.className + 'Logic';
-           
             allPlugins.push(logicPluginType);
             defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.logic.${logicPluginType}Plugin;`);
-
-
         }
     }
 
