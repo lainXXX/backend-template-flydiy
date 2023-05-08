@@ -58,6 +58,14 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
     private static final String FLOW_STATE_START = "PAUTH";
 
 <%_ }
+ let optimisticLockName = null;
+ let optimisticLockType = null;
+ table.fields.forEach(field => {
+     if (field.optimisticLock) {
+         optimisticLockName = field.propertyName;
+         optimisticLockType = field.propertyType;
+     }
+ })
  let isDelete = false
  table.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base;
@@ -190,6 +198,10 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
     } -%>
         int updateFlag = 0;
     <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
+        <%_ if (table.table.optimisticLock) { -%>
+        // 检查乐观锁
+        checkOptimisticLock(form.getId(), form.get<%= util.capFirst(optimisticLockName) %>());
+        <%_ } -%>
         // 更新数据库
         <%_ if (table.table.logicEnable) { -%>
         updateFlag = mapper.logicUpdateById(record);
@@ -264,6 +276,10 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
             // 写入数据库
             mapper.insert(record);
         } else {
+            <%_ if (table.table.optimisticLock) { -%>
+            // 检查乐观锁
+            checkOptimisticLock(form.getId(), form.get<%= util.capFirst(optimisticLockName) %>());
+            <%_ } -%>
             // 更新数据库
             <%_ if (table.table.logicEnable) { -%>
             mapper.logicUpdateById(record);
@@ -1139,5 +1155,15 @@ if (isDelete) { -%>
         return true;
     }
 
+<%_ }
+
+if (table.table.optimisticLock) { -%>
+    private void checkOptimisticLock(<%= idType %> id, <%= optimisticLockType %> <%= optimisticLockName %>) {
+        // 检查乐观锁版本号是否一致
+        <%= classPOName %> record = mapper.selectById(id);
+        if (record != null && !record.get<%= util.capFirst(optimisticLockName) %>().equals(<%= optimisticLockName %>)) {
+            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "版本号不一致，数据已经被修改，请重新获取最新数据");
+        }
+    }
 <%_ } -%>
 }

@@ -62,7 +62,15 @@ childrens.forEach(children => {
     private <%= children.slaveClassName %>Mapper <%= util.uncapFirst(children.slaveClassName) %>Mapper;
 
     <%_ resouceName = children.slaveClassName;
-}); -%>
+});
+let optimisticLockName = null
+let optimisticLockType = null
+masterTableInfo.fields.forEach(field => {
+    if (field.optimisticLock) {
+        optimisticLockName = field.propertyName;
+        optimisticLockType = field.propertyType;
+    }
+})  -%>
     @Resource
     private <%= className %>Plugin <%= classNameLower %>Plugin;
 
@@ -192,6 +200,10 @@ if (table.table.indexJson) { -%>
         // 执行预留后置事件
         <%= classNameLower %>Plugin.beforeOnUpdate(records, "update", context);
 
+        <%_ if (masterTableInfo.table.optimisticLock) { -%>
+        // 检查乐观锁
+        checkOptimisticLock(form.getId(), form.get<%= util.capFirst(optimisticLockName) %>());
+        <%_ } -%>
         // 更新主表
 <%_ if (masterTableInfo.table.logicEnable) { -%>
         int updateFlag = mapper.logicUpdateById(masterRecord);
@@ -360,6 +372,10 @@ if (b) { -%>
             }
 <%_ }); -%>
         } else {
+            <%_ if (masterTableInfo.table.optimisticLock) { -%>
+            // 检查乐观锁
+            checkOptimisticLock(form.getId(), form.get<%= util.capFirst(optimisticLockName) %>());
+            <%_ } -%>
             // 更新主表
 <%_ if (masterTableInfo.table.logicEnable) { -%>
             int updateFlag = mapper.logicUpdateById(masterRecord);
@@ -1556,8 +1572,18 @@ if (table.table.indexJson) { -%>
                 .eq(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, id);
         return <%- util.uncapFirst(children.slaveClassName) %>Mapper.delete(wrapper);
     }
+
     <%_ }
     }
-}); -%>
+});
 
+if (masterTableInfo.table.optimisticLock) { -%>
+    private void checkOptimisticLock(<%= idType %> id, <%= optimisticLockType %> <%= optimisticLockName %>) {
+        // 检查乐观锁版本号是否一致
+        <%= masterClassPOName %> record = mapper.selectById(id);
+        if (record != null && !record.get<%= util.capFirst(optimisticLockName) %>().equals(<%= optimisticLockName %>)) {
+            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "版本号不一致，数据已经被修改，请重新获取最新数据");
+        }
+    }
+<%_ } -%>
 }
