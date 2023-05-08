@@ -58,23 +58,19 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
 
 <%_
 if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
-    tables.forEach(entityMetadata => {
-        if (entityMetadata.table.className === entityName){
-            entityMetadata.fields.forEach(field => {
-        let importPropType = field.propertyType == 'Enum' ? (entityName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType -%>
+    inputParams.forEach(inputParam => {
+    let importPropType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType -%>
 -%>
-    @ApiModelProperty("<%- field.columnDisplayName %>")
+    @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
     <%_ if (importPropType === 'Date') { -%>
-    @Excel(name = "<%- field.columnDisplayName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "<%- inputParam.propertyName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
     <%_ } else { -%>
-    @Excel(name = "<%- field.columnDisplayName %>")
+    @Excel(name = "<%- inputParam.propertyName %>")
     <%_ } -%>
-    @JsonProperty(value = "<%- field.propertyName %>")
-    private <%- importPropType %> <%- field.propertyName %>;
+    @JsonProperty(value = "<%- inputParam.propertyName %>")
+    private <%- importPropType %> <%- inputParam.propertyName %>;
 
-    <%_ });
-        }
-    });
+<%_})
 } else {
     // 添加Form对象的固定值规则、验证规则、非空规则，添加子对象属性
     inputParams.forEach(inputParam => {
