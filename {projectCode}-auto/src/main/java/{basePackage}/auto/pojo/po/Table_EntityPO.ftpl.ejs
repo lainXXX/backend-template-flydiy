@@ -15,6 +15,7 @@ import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
+import org.hibernate.annotations.Type;
 import org.hibernate.annotations.Table;
 import org.hibernate.annotations.Comment;
 import org.hibernate.annotations.ColumnDefault;
@@ -184,6 +185,9 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
         <%_ } -%>
         <%_ if (field.dataDomainId == 'LONGTEXT') { -%>
     @Lob
+            <%_ if (databaseType === 'ORACLE' || databaseType === 'POSTGRESQL') { -%>
+    @Type(type = "org.hibernate.type.TextType")
+            <%_ } -%>
         <%_ } -%>
         <%_ if (field.defaultValue != undefined && field.defaultValue != '') { -%>
     @ColumnDefault("<%- field.defaultValue %>")
