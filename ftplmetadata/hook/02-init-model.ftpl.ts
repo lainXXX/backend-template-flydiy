@@ -98,7 +98,7 @@ export async function preHandle(): Promise<void> {
                 field.bizType = column.bizType;
                 field.orderNo = column.sort;
                 field.columnDisplayName = column.displayName;
-                field.notNull = (column.nullable === '1');
+                field.notNull = (column.nullable === '0');
                 field.primaryKeyGenerationType = column.primaryKeyPolicy;
                 field.dataPrecision = column.numberPrecision;
                 field.propertyName = column.fieldName;
