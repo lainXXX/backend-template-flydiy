@@ -58,7 +58,13 @@ public class <%= className %>Convert {
                 <%_ } else {
                         if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
         // 序列号规则解析赋值,只在数据新增时生成序列号
-        target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse("<%=projectInfo.workId %>","<%=projectInfo.moduleName %>","<%= entityMetadata.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>", BeanUtil.beanToMap(source)));
+        FindSequenceRuleQuery <%= util.uncapFirst(field.propertyName) %>Query = FindSequenceRuleQuery.builder()
+                .workId("<%=projectInfo.workId %>")
+                .projectId("<%=projectInfo.id %>")
+                .modelId("<%= entityMetadata.table.id %>")
+                .columnId("<%= field.id %>")
+                .build();
+        target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%= util.uncapFirst(field.propertyName) %>Query,"<%=projectInfo.moduleName %>","<%= entityMetadata.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>", BeanUtil.beanToMap(source)));
                         <%_}else{-%>
         target.set<%= util.capFirst(field.propertyName) %>(source.get<%= util.capFirst(field.propertyName) %>());
                         <%_}
@@ -121,12 +127,18 @@ public class <%= className %>Convert {
                     }
                  if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
         // 序列号规则解析赋值,只在数据新增时生成序列号
+        FindSequenceRuleQuery <%= util.uncapFirst(field.propertyName) %>Query = FindSequenceRuleQuery.builder()
+                .workId("<%=projectInfo.workId %>")
+                .projectId("<%=projectInfo.id %>")
+                .modelId("<%= entityMetadata.table.id %>")
+                .columnId("<%= field.id %>")
+                .build();
             <%_ if(idType === 'String'){ -%>
         if (StringUtils.isBlank(source.getId())) {
             <%_ }else { -%>
         if (null == source.getId()) {
             <%_ } -%>
-            target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse("<%=projectInfo.workId %>","<%=projectInfo.moduleName %>","<%= entityMetadata.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>", BeanUtil.beanToMap(source)));
+            target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%= util.uncapFirst(field.propertyName) %>Query,"<%=projectInfo.moduleName %>","<%= entityMetadata.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>", BeanUtil.beanToMap(source)));
         }
                  <%_}else{-%>
         target.set<%= util.capFirst(field.propertyName) %>(source.get<%= util.capFirst(field.propertyName) %>());

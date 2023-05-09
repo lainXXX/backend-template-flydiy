@@ -1,6 +1,7 @@
 
 
 export class ProjectInfo_6_0 {
+    id: string; //模块id
     workId: string; //应用id
     creator: string; //创建者
     moduleType: string; //前后端标识，front前端，server后端

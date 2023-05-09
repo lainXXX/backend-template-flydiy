@@ -5,7 +5,6 @@ export async function main() {
     const projectInfo = MD.projectInfo;
     const tables: TableInfo_6_0[] = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
-    const apis = MD.apis;
 
     // 主键id数据类型
     let idType = null;
@@ -288,6 +287,7 @@ export async function main() {
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.util.SequenceRuleUtil;`);
+        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.FindSequenceRuleQuery;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
         table.apiDefinitions.forEach(element => {
             if (element.base.status == 'UNFINISH') {
