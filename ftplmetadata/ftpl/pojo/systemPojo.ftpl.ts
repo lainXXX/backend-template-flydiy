@@ -83,6 +83,17 @@ export async function main() {
                 fn: _fn
             }));
 
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/FindSequenceRuleQuery.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/FindSequenceRuleQuery.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                util: util,
+                fn: _fn
+            }));
+
     await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/package-info.java`,
         await ejs.render(
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/package-info.ftpl.ejs`),

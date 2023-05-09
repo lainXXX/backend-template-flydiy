@@ -213,4 +213,19 @@ export async function main() {
             util: util,
             fn: _fn
         }));
+
+    basePackage = projectInfo.basePackage + ".auto.api";
+    let sequenceRuleImports: string[] = [];
+    sequenceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.FindSequenceRuleQuery;`);
+    await fs.writeFile(`${autoSourceApiBasePath}/api/SequenceRuleApi.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/SequenceRuleApi.ftpl.ejs`),
+        {
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            basePackage: basePackage,
+            sequenceRuleImports: sequenceRuleImports,
+            util: util,
+            fn: _fn
+        }));
+
 }
