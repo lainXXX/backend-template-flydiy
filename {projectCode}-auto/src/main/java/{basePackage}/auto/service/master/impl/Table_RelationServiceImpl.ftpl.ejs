@@ -1545,7 +1545,11 @@ if (table.table.indexJson) { -%>
     }
 
 }); -%>
-<%_ fn.distinctForm(tableRelation.children).forEach(children => { -%>
+<%_ fn.distinctForm(tableRelation.children).forEach(children => {
+    const slaveTableInfo = fn.getTable(children.slaveClassName);
+    const updateMethodName = slaveTableInfo.table.logicEnable ? 'logicUpdate' : 'update';
+
+-%>
     /*
      * 根据id级联更新关联表数据
      */
