@@ -4,6 +4,8 @@ import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
 import com.baomidou.mybatisplus.annotation.*;
 import org.hibernate.annotations.Table;
 import org.hibernate.annotations.Comment;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
 
 import java.io.Serializable;
 import javax.persistence.*;
@@ -11,11 +13,14 @@ import java.util.*;
 
 /**
  * AppOperateLogPO对象
- * 
+ *
  * @author 飞速低代码平台
  * @link
  * @version 飞速后端模版
  */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@Entity(name = "t_app_operate_log")
 @Table(appliesTo = "t_app_operate_log", comment = "应用操作日志")
 @TableName("t_app_operate_log")
 public class AppOperateLogPO extends BasePO<Long> {
@@ -112,110 +117,12 @@ public class AppOperateLogPO extends BasePO<Long> {
     @Column(name = "api_name", nullable = false, length = 64)
     private String apiName;
 
-    /** setter/getter */
-    public Long getId() {
-        return this.id;
+    public AppOperateLogPO() {
+        super(null);
     }
 
-    public void setId(Long id) {
-        this.id = id;
-    }
-    
-    public String getOperatorType() {
-        return this.operatorType;
-    }
-
-    public void setOperatorType(String operatorType) {
-        this.operatorType = operatorType;
-    }
-    
-    public String getSystemName() {
-        return this.systemName;
-    }
-
-    public void setSystemName(String systemName) {
-        this.systemName = systemName;
-    }
-    
-    public String getBusiness() {
-        return this.business;
-    }
-
-    public void setBusiness(String business) {
-        this.business = business;
-    }
-    
-    public String getError() {
-        return this.error;
-    }
-
-    public void setError(String error) {
-        this.error = error;
-    }
-    
-    public String getCreatedBy() {
-        return this.createdBy;
-    }
-
-    public void setCreatedBy(String createdBy) {
-        this.createdBy = createdBy;
-    }
-    
-    public Date getCreatedDate() {
-        return this.createdDate;
-    }
-
-    public void setCreatedDate(Date createdDate) {
-        this.createdDate = createdDate;
-    }
-    
-    public String getUrl() {
-        return this.url;
-    }
-
-    public void setUrl(String url) {
-        this.url = url;
-    }
-
-    public String getApiName() {
-        return this.apiName;
-    }
-
-    public void setApiName(String apiName) {
-        this.apiName = apiName;
-    }
-
-    public String getParam() {
-        return this.param;
-    }
-
-    public void setParam(String param) {
-        this.param = param;
-    }
-    
-    public Integer getOperatorStatus() {
-        return this.operatorStatus;
-    }
-
-    public void setOperatorStatus(Integer operatorStatus) {
-        this.operatorStatus = operatorStatus;
-    }
-    
-    /** toString() */
-    @Override
-    public String toString() {
-        return "AppOperateLogPO ["
-        + ", id = " + this.id
-        + ", operatorType = " + this.operatorType
-        + ", systemName = " + this.systemName
-        + ", business = " + this.business
-        + ", error = " + this.error
-        + ", createdBy = " + this.createdBy
-        + ", createdDate = " + this.createdDate
-        + ", url = " + this.url
-        + ", param = " + this.param
-        + ", operatorStatus = " + this.operatorStatus
-        + "]";
+    public AppOperateLogPO(Long id) {
+        super(id);
     }
 
 }
