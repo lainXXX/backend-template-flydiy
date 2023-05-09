@@ -36,6 +36,7 @@ export async function preHandle(): Promise<void> {
     }
 
     const projectInfo = new ProjectInfo_6_0();
+    projectInfo.id = project.id;
     projectInfo.creator = project.createdBy;
     projectInfo.projectType = project.type;
     projectInfo.javaVersion = basicConfigMap.get("javaVersion") ? basicConfigMap.get("javaVersion") : '8';
