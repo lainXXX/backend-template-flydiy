@@ -379,7 +379,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%= classNameLower %>Plugin.beforeOnUpdate(records, "<%= methodName %>", context);
 
         // 批量更新数据库
+        <%_ if (table.table.logicEnable) { -%>
+        logicUpdateBatchById(records);
+        <%_ } else { -%>
         updateBatchById(records);
+        <%_ } -%>
 
         // 执行预留后置事件（全部）
         <%= classNameLower %>Plugin.afterOnUpdate(records, "<%= methodName %>", context);
@@ -612,7 +616,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         // 查询要删除数据
+        <%_ if (table.table.logicEnable) { -%>
+        List<<%= classPOName %>> records = mapper.logicSelectList(queryWrapper);
+        <%_ } else { -%>
         List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
+        <%_ } -%>
 
         // 执行预留前置事件（将要被删除的数据）
         <%= classNameLower %>Plugin.beforeOnDelete(records, "<%= methodName %>", context);

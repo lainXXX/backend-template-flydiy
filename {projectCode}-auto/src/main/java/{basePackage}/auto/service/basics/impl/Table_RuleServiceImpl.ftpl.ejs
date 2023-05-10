@@ -74,9 +74,9 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(ruleQueryList);
 
         <%_ if (table.table.logicEnable) { -%>
-            IPage<<%= classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+        IPage<<%= classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
         <%_ } else { -%>
-            IPage<<%= classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+        IPage<<%= classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
         <%_ } -%>
 
         List<<%= classPOName %>> records = pageResult.getRecords();
@@ -157,8 +157,13 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
 
         // 查询要删除数据
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(ruleQueryList);
-        
+
+        <%_ if (table.table.logicEnable) { -%>
+        List<<%= classPOName %>> records = mapper.logicSelectList(queryWrapper);
+        <%_ } else { -%>
         List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
+        <%_ } -%>
+
         // 执行预留前置事件（将要被删除的数据）
         <%= classNameLower %>Plugin.beforeOnDelete(records, "<%= methodName %>", context);
 
