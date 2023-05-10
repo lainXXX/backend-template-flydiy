@@ -19,9 +19,6 @@ import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
 <%_ exportQueryImprots.forEach(exportQueryImprot => { -%>
 <%- exportQueryImprot %>
 <%_ }) -%>
-import lombok.Data;
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.Range;
 import javax.validation.Valid;
 import javax.validation.constraints.*;
@@ -36,9 +33,6 @@ import java.math.BigDecimal;
  * @link
  * @version <%= baseDependence.displayName %>
  */
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
 @ApiModel
 public class <%- util.capFirst(className) %> extends <%- util.capFirst(entityName) + 'Query' %> implements Serializable {
 
@@ -49,4 +43,20 @@ public class <%- util.capFirst(className) %> extends <%- util.capFirst(entityNam
     private List<ColHeader> titleList;
 
     <%_ } -%>
+    /** setter/getter */
+    <%_ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') { -%>
+    public List<ColHeader> getTitleList() {
+        return titleList;
+    }
+
+    public void setTitleList(List<ColHeader> titleList) {
+        this.titleList = titleList;
+    }
+    <%_ } -%>
+    /** toString() */
+    @Override
+    public String toString() {
+        return "<%- util.capFirst(className) %> ["
+        + "]";
+    }
 }

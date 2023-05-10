@@ -11,7 +11,6 @@ export class Table_6_0 {
     className: string;
     tableDisplayName: string;
     logicEnable: boolean;
-    optimisticLock: boolean;
     tableName: string;
     indexJson: IndexJson_6_0[];
     index: Index_6_0[];
@@ -50,7 +49,6 @@ export class Field_6_0 {
     unique: boolean; //是否唯一
     dataMaxLength: number; //数据长度
     logic: boolean; //是否逻辑删除
-    optimisticLock: boolean; //是否乐观锁
     columnName: string; //数据字段名
     primaryKey: boolean;//主键
     logicDelval: number;//

@@ -87,11 +87,5 @@ export async function main() {
         await ejs.render(
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/package-info.ftpl.ejs`),
             {basePackage: basePackage}));
-
-
-    basePackage = projectInfo.basePackage + ".auto.enums";
-    await fs.writeFile(`${autoSourceApiBasePath}/enums/DomainSequenceRuleEnum.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsApiBasePath}/enums/DomainSequenceRuleEnum.ftpl.ejs`),
-        {basePackage: basePackage}));
 }
 

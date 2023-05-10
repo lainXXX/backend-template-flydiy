@@ -21,9 +21,6 @@ import cn.flydiy.cloud.plugin.validator.annotation.IntegerEnumPattern;
 import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
 import cn.flydiy.cloud.plugin.validator.annotation.StringEnumPattern;
 import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy.DesenTypeEnum;
-import lombok.Data;
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
 import javax.validation.Valid;
 import javax.validation.constraints.*;
 import java.io.Serializable;
@@ -52,9 +49,6 @@ import java.math.BigDecimal;
  * @link
  * @version <%= baseDependence.displayName %>
  */
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
 @ApiModel
 <%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
 @ExcelTarget(value = "<%- util.capFirst(className) %>Form")
@@ -79,7 +73,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         let propType = entityName + util.capFirst(field.propertyName) + 'Enum' -%>
     private <%- propType %> <%- field.propertyName %>;
     <%_ }else { -%>
-    private <%- field.propertyType %> <%- field.propertyName %>;
+        private <%- field.propertyType %> <%- field.propertyName %>;
     <%_ } -%>
 
                 <%_ }) -%>
@@ -132,6 +126,86 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
              <%_ } -%>
     <%_ }) -%>
     <%_ } -%>
+    /** setter/getter */
+    <%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
+        <%_ tables.forEach(entityMetadata => { -%>
+            <%_ if (entityMetadata.table.className == entityName) { -%>
+            <%_ entityMetadata.fields.forEach(field => {
+            let propType = field.propertyType == 'Enum' ? (entityName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType -%>
+    public <%- propType %> get<%- util.capFirst(field.propertyName) %>() {
+        return this.<%- field.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(field.propertyName) %>(<%- propType %> <%- field.propertyName %>) {
+        this.<%- field.propertyName %> = <%- field.propertyName %>;
+    }
+
+            <%_ }) -%>
+            <%_ } -%>
+        <%_ }) -%>
+    <%_ } else {-%>
+    <%_ inputParams.forEach(inputParam => { -%>
+            <%_ if (inputParam.propertyType == 'Object') { -%>
+            <%_ if (inputParam.array) { -%>
+    public List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form> get<%- util.capFirst(inputParam.propertyName) %>() {
+        return this.<%- inputParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form> <%- inputParam.propertyName %>) {
+        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+    }
+            <%_ } else { -%>
+                <%_ if (inputParam.propertyName == 'slaveDeleteIds') { -%>
+    public <%- util.capFirst(inputParam.propertyName) %> get<%- util.capFirst(inputParam.propertyName) %>() {
+        return this.<%- inputParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- util.capFirst(inputParam.propertyName) %> <%- inputParam.propertyName %>) {
+        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+    }
+                <%_ } else { -%>
+    public <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form get<%- util.capFirst(inputParam.propertyName) %>() {
+        return this.<%- inputParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form <%- inputParam.propertyName %>) {
+        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+    }
+                <%_ } -%>
+            <%_ } -%>
+
+        <%_ } else {
+            let propType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType -%>
+    public <%- propType %> get<%- util.capFirst(inputParam.propertyName) %>() {
+        return this.<%- inputParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- propType %> <%- inputParam.propertyName %>) {
+        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+    }
+
+        <%_ } -%>
+    <%_ }) -%>
+    <%_ } -%>
+    /** toString() */
+    @Override
+    public String toString() {
+        return "<%- util.capFirst(className) %>Form ["
+        <%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
+            <%_ tables.forEach(entityMetadata => { -%>
+                <%_ if (entityMetadata.table.className == entityName){ -%>
+                <%_ entityMetadata.fields.forEach(field => { -%>
+        + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
+                <%_ }) -%>
+                <%_ } -%>
+            <%_ }) -%>
+        <%_ } else { -%>
+        <%_ inputParams.forEach(inputParam =>{ -%>
+        + ", <%- inputParam.propertyName %> = " + this.<%- inputParam.propertyName %>
+        <%_ }) -%>
+        <%_ } -%>
+        + "]";
+    }
 
     <%_ inputParams.forEach(inputParam => { -%>
         <%_ if(inputParam.propertyType == 'Object') { -%>
@@ -145,6 +219,28 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         private List<<%- slaveFieldType %>> <%- children.propertyName %>;
 
         <%_ }) -%>
+        /** setter/getter */
+        <%_ childrens.forEach(children => {
+            const sTableInfo = fn.getTable(children.slaveClassName);
+            let seFieldType = children.propertyType == 'Enum' ? (sTableInfo.table.className + util.capFirst(children.propertyName) + 'Enum') : children.propertyType -%>
+        public List<<%- seFieldType %>> get<%- util.capFirst(children.propertyName) %>() {
+            return this.<%- children.propertyName %>;
+        }
+
+        public void set<%- util.capFirst(children.propertyName) %>(List<<%- seFieldType %>> <%- children.propertyName %>) {
+            this.<%- children.propertyName %> = <%- children.propertyName %>;
+        }
+
+        <%_ }) -%>
+        /** toString() */
+        @Override
+        public String toString() {
+            return "<%- base.relatedClassName %><%- util.capFirst(base.methodName) %>Form ["
+            <%_ childrens.forEach(children =>{ -%>
+            + ", <%- children.propertyName %> = " + this.<%- children.propertyName %>
+            <%_ }) -%>
+            + "]";
+        }
     }
             <%_ } else { -%>
     public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form extends FORM {
@@ -168,8 +264,31 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         private <%- cFieldType %> <%- children.propertyName %>;
 
         <%_ }) -%>
+        /** setter/getter */
+        <%_ childrens.forEach(children => {
+            const cdTable = fn.getTable(children.slaveClassName);
+            let cdFieldType = children.propertyType == 'Enum' ? (cdTable.table.className + util.capFirst(children.propertyName) + 'Enum') : children.propertyType -%>
+        public <%- cdFieldType %> get<%- util.capFirst(children.propertyName) %>() {
+            return this.<%- children.propertyName %>;
+        }
+
+        public void set<%- util.capFirst(children.propertyName) %>(<%- cdFieldType %> <%- children.propertyName %>) {
+            this.<%- children.propertyName %> = <%- children.propertyName %>;
+        }
+
+        <%_ }) -%>
+        /** toString() */
+        @Override
+        public String toString() {
+            return "<%- base.relatedClassName %><%- util.capFirst(base.methodName) %>Form ["
+            <%_ childrens.forEach(children =>{ -%>
+            + ", <%- children.propertyName %> = " + this.<%- children.propertyName %>
+            <%_ }) -%>
+            + "]";
+        }
     }
             <%_ } -%>
+
         <%_ } -%>
     <%_ }) -%>
 }

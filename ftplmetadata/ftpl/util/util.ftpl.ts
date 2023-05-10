@@ -35,4 +35,8 @@ export async function main() {
         await fs.getFtplEjs(`/${autoEjsBasePath}/util/SequenceRuleUtil.ftpl.ejs`),
         {basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports}));
 
+    basePackage = projectInfo.basePackage + ".auto.enums";
+    await fs.writeFile(`${autoSourceBasePath}/enums/DomainSequenceRuleEnum.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/enums/DomainSequenceRuleEnum.ftpl.ejs`),
+        {basePackage: basePackage}));
 }

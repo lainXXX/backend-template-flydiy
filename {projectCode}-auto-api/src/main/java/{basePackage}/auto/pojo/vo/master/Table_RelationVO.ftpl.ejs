@@ -16,9 +16,6 @@ import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
 import java.math.BigDecimal;
-import lombok.Data;
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
 <%_ if (tableRelationVOImports != null && tableRelationVOImports.length > 0) {
     tableRelationVOImports.forEach(voImport => { -%>
 <%- voImport %>
@@ -32,9 +29,6 @@ import lombok.NoArgsConstructor;
  * @link
  * @version <%= baseDependence.displayName %>
  */
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
 @ApiModel
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
 public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO implements Serializable {
@@ -76,17 +70,53 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
 
     <%_ } -%>
 <%_ }); -%>
+    /** setter/getter */
+<%# 添加VO对象属性的Get、Set方法 -%>
+<%_ masterTableInfo.fields.forEach(field => {
+    let mFieldType = field.propertyType == 'Enum' ? (masterTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType -%>
+    public <%- mFieldType %> get<%- util.capFirst(field.propertyName) %>() {
+        return this.<%- field.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(field.propertyName) %>(<%- mFieldType %> <%- field.propertyName %>) {
+        this.<%- field.propertyName %> = <%- field.propertyName %>;
+    }
+
+<%_ }); -%>
+<%_ tableRelation.children.forEach(children => {
+    const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
+    let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
+    if (isOneToMany) {
+        relationClassName = `List<${relationClassName}>`;
+    }
+-%>
+    public <%- relationClassName %> get<%- util.capFirst(children.slaveName) %>() {
+        return this.<%- util.uncapFirst(children.slaveName) %>;
+    }
+
+    public void set<%- util.capFirst(children.slaveName) %>(<%- relationClassName %> <%- util.uncapFirst(children.slaveName) %>) {
+        this.<%- util.uncapFirst(children.slaveName) %> = <%- util.uncapFirst(children.slaveName) %>;
+    }
+<%_ }); -%>
+    /** toString() */
+    @Override
+    public String toString() {
+        return "<%- util.capFirst(className) + SUFFIX_CLASS_NAME %> ["
+<%# 重写VO对象的ToString()方法 -%>
+<%_ masterTableInfo.fields.forEach(field => { -%>
+        + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
+<%_ }); -%>
+<%_ tableRelation.children.forEach(children => { -%>
+        + ", <%- children.slaveName %> = " + this.<%- util.uncapFirst(children.slaveName) %>
+<%_ }); -%>
+        + "]";
+    }
 
 <%# 添加VO子对象的类型及其属性 -%>
 <%_ fn.distinctVO(tableRelation.children).forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
     let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
 -%>
-    @Data
-    @NoArgsConstructor
-    <%_ if (slaveTableInfo.fields != null && slaveTableInfo.fields.length > 0) { -%>
-    @AllArgsConstructor
-    <%_ } -%>
     public static class <%- relationClassName %> extends VO {
 
     <%_ slaveTableInfo.fields.forEach(field => {
@@ -104,6 +134,27 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
         private <%- slaveFieldType %> <%- field.propertyName %>;
 
     <%_ }); -%>
+        /** setter/getter */
+    <%_ slaveTableInfo.fields.forEach(field => {
+        let sFieldType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType -%>
+        public <%- sFieldType %> get<%- util.capFirst(field.propertyName) %>() {
+            return this.<%- field.propertyName %>;
+        }
+
+        public void set<%- util.capFirst(field.propertyName) %>(<%- sFieldType %> <%- field.propertyName %>) {
+            this.<%- field.propertyName %> = <%- field.propertyName %>;
+        }
+
+    <%_ }); -%>
+        /** toString() */
+        @Override
+        public String toString() {
+            return "<%- relationClassName %> ["
+    <%_ slaveTableInfo.fields.forEach(field => { -%>
+            + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
+    <%_ }); -%>
+            + "]";
+        }
     }
 
 <%_ }); -%>

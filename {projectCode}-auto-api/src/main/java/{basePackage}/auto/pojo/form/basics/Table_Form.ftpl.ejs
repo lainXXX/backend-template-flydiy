@@ -17,9 +17,6 @@ import cn.flydiy.cloud.plugin.validator.annotation.IntegerEnumPattern;
 import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
 import cn.flydiy.cloud.plugin.validator.annotation.StringEnumPattern;
 import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy.DesenTypeEnum;
-import lombok.Data;
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
 import javax.validation.Valid;
 import javax.validation.constraints.*;
 import java.io.Serializable;
@@ -48,9 +45,6 @@ import java.math.BigDecimal;
  * @link
  * @version <%= baseDependence.displayName %>
  */
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
 @ApiModel
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
 public class <%- util.capFirst(className) %> extends FORM implements Serializable {
@@ -78,4 +72,25 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     private <%- paramType %> <%- inputParam.propertyName %>;
 
     <%_ }) -%>
+    /** setter/getter */
+    <%_ inputParams.forEach(inputParam => {
+        let inputType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType -%>
+    public <%- inputType %> get<%- util.capFirst(inputParam.propertyName) %>() {
+        return this.<%- inputParam.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputType %> <%- inputParam.propertyName %>) {
+        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
+    }
+
+    <%_ }) -%>
+    /** toString() */
+    @Override
+    public String toString() {
+        return "<%- util.capFirst(className) %>Form ["
+        <%_ inputParams.forEach(inputParam =>{ -%>
+        + ", <%- inputParam.propertyName %> = " + this.<%- inputParam.propertyName %>
+        <%_ }) -%>
+        + "]";
+    }
 }

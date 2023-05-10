@@ -1,9 +1,9 @@
 import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
-import {Table_6_0, TableInfo_6_0} from "../../hook/entity/6.0/model-6.0";
+import {Table_6_0} from "../../hook/entity/6.0/model-6.0";
 
 export async function main() {
     const projectInfo = MD.projectInfo;
-    const tables: TableInfo_6_0[] = MD.tables;
+    const tables: Table_6_0[] = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
     const tableRelations = MD.tableRelations;
     const apis = MD.apis;
@@ -28,14 +28,6 @@ export async function main() {
         }
     }
 
-    for (const table of tables) {
-        if (!allPlugins.includes(table.table.className)) {
-            allPlugins.push(table.table.className);
-            defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${table.table.className}Plugin;`);
-
-        }
-    }
-
     for (const tableRelation of tableRelations) {
         if (!allPlugins.includes(tableRelation.base.className)) {
             allPlugins.push(tableRelation.base.className);
@@ -46,11 +38,8 @@ export async function main() {
     if (apis != null && apis.length > 0) {
         for (const api of apis) {
             const logicPluginType = api.className + 'Logic';
-           
             allPlugins.push(logicPluginType);
             defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.logic.${logicPluginType}Plugin;`);
-
-
         }
     }
 

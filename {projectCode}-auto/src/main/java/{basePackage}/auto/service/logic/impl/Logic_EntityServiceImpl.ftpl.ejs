@@ -129,7 +129,6 @@ api.apiDefinitions.forEach(apiDefinition => {
         const upperSqlCode = util.capFirst(base.className);
         if (!sqlServices.includes(upperSqlCode + 'SqlMapper')) {
             sqlServices.push(`${upperSqlCode}SqlMapper`);
-            sqlServices.push(`${upperSqlCode}SqlService`);
         }
     });
 });
@@ -286,10 +285,8 @@ api.apiDefinitions.forEach(apiDefinition => {
 
         // N(默认)：不新增数据，只做更新 Y: 新增数据
         if (flowInsertData.equals("Y")) {
-
             record.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
             mapper.insert(record);
-
         } else {
 
             // 校验id

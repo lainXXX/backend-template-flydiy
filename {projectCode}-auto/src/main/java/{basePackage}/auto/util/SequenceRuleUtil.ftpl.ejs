@@ -1,32 +1,31 @@
 package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.lock.Callback;
-import cn.flydiy.cloud.base.lock.DistributedLockTemplate;
 import cn.flydiy.cloud.common.lang.StringUtils;
-import cn.flydiy.cloud.common.utils.SecurityUtils;
 import cn.flydiy.cloud.core.utils.SpringContext;
+import cn.flydiy.cloud.common.utils.SecurityUtils;
+import cn.flydiy.cloud.plugin.lock.redisLock.RedisDistributedLockTemplate;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.RandomUtil;
-import cn.hutool.extra.spring.SpringUtil;
 <%_ if (sequenceRuleUtilImports != null && sequenceRuleUtilImports.length > 0) { -%>
     <%_ sequenceRuleUtilImports.forEach(sequenceRuleUtilImport => { -%>
 <%- sequenceRuleUtilImport %>
-    <%_ }) -%>
-<%_ } -%>
+    <%_}) -%>
+<%_} -%>
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.MapUtils;
+import org.apache.commons.pool2.impl.GenericObjectPoolConfig;
+import org.springframework.boot.autoconfigure.data.redis.RedisProperties;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
-import org.springframework.stereotype.Component;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
 import org.springframework.transaction.support.DefaultTransactionDefinition;
+import redis.clients.jedis.JedisPool;
 
-import javax.annotation.PostConstruct;
 import java.util.Date;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
-
 
 /**
  * 序列号规则工具
@@ -36,17 +35,18 @@ import java.util.regex.Pattern;
  * @version 飞速后端模版
  */
 @Slf4j
-@Component
 public class SequenceRuleUtil {
-
-    private static DistributedLockTemplate distributedLock = null;
 
     // 默认日期格式
     public static final String DEFAULT_DETAFORMAT = "yyyyMMdd";
     // 自增时，默认起始序列号
     public static final long DEFAULT_INC_START_SEQUENCE = 1;
+    // 自减时，默认起始序列号
+    public static final long DEFAULT_DEC_START_SEQUENCE = 1000000;
     // 默认步长
     public static final int DEFAULT_STEP = 1;
+    // 自增时，默认最大序列号
+    public static final long DEFAULT_INC_END_SEQUENCE = 1000000;
     // 自减时，默认最小序列号
     public static final long DEFAULT_DEC_END_SEQUENCE = 0;
     // 默认序列长度
@@ -54,11 +54,6 @@ public class SequenceRuleUtil {
     // 序列号规则的正则表达式
     private static final String PATTERN = "\\{\\{([\\w]+):([\\w]+):?([\\w]+)?}}";
     private static final Pattern COMPILE = Pattern.compile(PATTERN);
-
-    @PostConstruct
-    private void init() {
-        distributedLock = SpringUtil.getBean(DistributedLockTemplate.class);
-    }
 
     /**
      * @description: 解析序列号规则
@@ -85,6 +80,9 @@ public class SequenceRuleUtil {
         sequenceInfo.setRule(rule);
 
         // 使用分布式锁保证自增、自减序列的顺序性
+        RedisProperties redisPropertie = SpringContext.getBean(RedisProperties.class);
+        JedisPool jedisPool = new JedisPool(new GenericObjectPoolConfig<>(), redisPropertie.getHost(), redisPropertie.getPort(), 2000, redisPropertie.getPassword());
+        RedisDistributedLockTemplate distributedLock = new RedisDistributedLockTemplate(jedisPool);
         String lockId = sequenceInfo.getProjectCode() + "_" + StringUtils.capCamelCase(sequenceInfo.getTableName()) + "_" + StringUtils.capCamelCase(sequenceInfo.getColumnName());
         log.info("lockId:{}", lockId);
 

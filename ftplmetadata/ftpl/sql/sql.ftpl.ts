@@ -10,15 +10,12 @@ const BASE = {"basePackage": basePackage, "pageCode": projectCode, "projectCode"
 
 
 export async function main() {
-    const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
-    const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
+
     let sql: Array<any> = MD.sqlInfos;
     for (let idx = 0; idx < sql.length; idx++) {
         //生成一个文件，里面循环生成多个方法
         await renderMapper(sql[idx]);
         await renderMapperXml(sql[idx]);
-        await renderService(sql[idx]);
-        await renderServiceImpl(sql[idx]);
     }
 
     for (let idx = 0; idx < sql.length; idx++) {
@@ -32,17 +29,11 @@ export async function main() {
         }
 
     }
-    let sqlPackage = basePackage+".auto.service.sql.impl"
-    await fs.writeFile(`${autoSourceBasePath}/service/sql/impl/package-info.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/service/sql/impl/package-info.ftpl.ejs`),
-        {
-            sqlPackage: sqlPackage
-        }));
 }
 
 async function renderQuery(obj: any, className: string) {
     let sqlBasePackage = projectInfo.basePackage + ".auto.pojo.query.master";
-    fs.writeFile(projectCode + '-auto-api/src/main/java/' + basePackageReplace + '/auto/pojo/query/master/' + util.capFirst(className) + util.capFirst(obj.sqlInfo.name) + 'SqlQuery.java',
+    fs.writeFile(projectCode + '-auto-api/src/main/java/' + basePackageReplace + '/auto/pojo/query/master/' + util.capFirst(className) + util.capFirst(obj.sqlInfo.name) + 'Query.java',
         await ejs.render(
             fs.getFtplEjs('/{projectCode}-auto-api/src/main/java/{basePackage}/auto/pojo/query/master/Sql_EntityQuery.ftpl.ejs'),
             {
@@ -57,9 +48,9 @@ async function renderQuery(obj: any, className: string) {
 
 async function renderDO(obj: any, className: string) {
     let sqlBasePackage = projectInfo.basePackage + ".auto.pojo.domain";
-    fs.writeFile(projectCode + '-auto-api/src/main/java/' + basePackageReplace + '/auto/pojo/domain/' + util.capFirst(className) + util.capFirst(obj.sqlInfo.name) + 'VO.java',
+    fs.writeFile(projectCode + '-auto-api/src/main/java/' + basePackageReplace + '/auto/pojo/domain/' + util.capFirst(className) + util.capFirst(obj.sqlInfo.name) + 'DO.java',
         await ejs.render(
-            fs.getFtplEjs('/{projectCode}-auto-api/src/main/java/{basePackage}/auto/pojo/domain/SqlModelVO.ftpl.ejs'), {
+            fs.getFtplEjs('/{projectCode}-auto-api/src/main/java/{basePackage}/auto/pojo/domain/SqlModelDO.ftpl.ejs'), {
                 sqlBasePackage: sqlBasePackage,
                 data: obj,
                 BASE: BASE,
@@ -72,8 +63,8 @@ async function renderDO(obj: any, className: string) {
 async function renderPlugin(obj: any, className: string) {
     let sqlBasePackage = projectInfo.basePackage + ".auto.plugin.master";
     let SqlModelPluginImprots: string[] = [];
-    SqlModelPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.domain.${util.capFirst(className)}${util.capFirst(obj.sqlInfo.name)}VO;`);
-    SqlModelPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${util.capFirst(className)}${util.capFirst(obj.sqlInfo.name)}SqlQuery;`);
+    SqlModelPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.domain.${util.capFirst(className)}${util.capFirst(obj.sqlInfo.name)}DO;`);
+    SqlModelPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${util.capFirst(className)}${util.capFirst(obj.sqlInfo.name)}Query;`);
     fs.writeFile(projectCode + '-auto/src/main/java/' + basePackageReplace + '/auto/plugin/master/' + util.capFirst(className) + util.capFirst(obj.sqlInfo.name) + 'Plugin.java',
         await ejs.render(
             fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/plugin/master/SqlModelPlugin.ftpl.ejs'),
@@ -92,54 +83,12 @@ async function renderMapper(obj: any) {
     let sqlBasePackage = projectInfo.basePackage + ".auto.dao";
     let sqlEntityMappeImprots: string[] = [];
     obj.details.forEach(function (defVO) {
-        sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.pojo.domain.${util.capFirst(obj.className)}${util.capFirst(defVO.sqlInfo.name)}VO;`);
-        sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${util.capFirst(obj.className)}${util.capFirst(defVO.sqlInfo.name)}SqlQuery;`);
+        sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.pojo.domain.${util.capFirst(obj.className)}${util.capFirst(defVO.sqlInfo.name)}DO;`);
+        sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${util.capFirst(obj.className)}${util.capFirst(defVO.sqlInfo.name)}Query;`);
     })
     fs.writeFile(projectCode + '-auto/src/main/java/' + basePackageReplace + '/auto/dao/' + util.capFirst(obj.className) + 'SqlMapper.java',
         await ejs.render(
             fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/dao/Sql_EntityMapper.ftpl.ejs'),
-            {
-                sqlBasePackage: sqlBasePackage,
-                sqlEntityMappeImprots: sqlEntityMappeImprots,
-                data: obj,
-                BASE: BASE,
-                baseDependence: baseDependence,
-                util: util
-            }));
-}
-
-async function renderService(obj: any) {
-    let sqlBasePackage = projectInfo.basePackage + ".auto.service.sql";
-    let sqlEntityMappeImprots: string[] = [];
-    obj.details.forEach(function (defVO) {
-        sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.pojo.domain.${util.capFirst(obj.className)}${util.capFirst(defVO.sqlInfo.name)}VO;`);
-        sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${util.capFirst(obj.className)}${util.capFirst(defVO.sqlInfo.name)}SqlQuery;`);
-    })
-    fs.writeFile(projectCode + '-auto/src/main/java/' + basePackageReplace + '/auto/service/sql/' + util.capFirst(obj.className) + 'SqlService.java',
-        await ejs.render(
-            fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/service/sql/Sql_EntityService.ftpl.ejs'),
-            {
-                sqlBasePackage: sqlBasePackage,
-                sqlEntityMappeImprots: sqlEntityMappeImprots,
-                data: obj,
-                BASE: BASE,
-                baseDependence: baseDependence,
-                util: util
-            }));
-}
-
-async function renderServiceImpl(obj: any) {
-    let sqlBasePackage = projectInfo.basePackage + ".auto.service.sql.impl";
-    let sqlEntityMappeImprots: string[] = [];
-    obj.details.forEach(function (defVO) {
-        sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.pojo.domain.${util.capFirst(obj.className)}${util.capFirst(defVO.sqlInfo.name)}VO;`);
-        sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${util.capFirst(obj.className)}${util.capFirst(defVO.sqlInfo.name)}SqlQuery;`);
-    })
-    sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(obj.className)}SqlMapper;`);
-    sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.service.sql.${util.capFirst(obj.className)}SqlService;`)
-    fs.writeFile(projectCode + '-auto/src/main/java/' + basePackageReplace + '/auto/service/sql/impl/' + util.capFirst(obj.className) + 'SqlServiceImpl.java',
-        await ejs.render(
-            fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/service/sql/impl/Sql_EntityServiceImpl.ftpl.ejs'),
             {
                 sqlBasePackage: sqlBasePackage,
                 sqlEntityMappeImprots: sqlEntityMappeImprots,

@@ -15,9 +15,6 @@ import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
 import java.math.BigDecimal;
-import lombok.Data;
-import lombok.AllArgsConstructor;
-import lombok.NoArgsConstructor;
 <%_ if (relationQueryImports != null && relationQueryImports.length > 0) {
     relationQueryImports.forEach(vImport => { -%>
 <%- vImport %>
@@ -31,9 +28,6 @@ import lombok.NoArgsConstructor;
  * @link
  * @version <%= baseDependence.displayName %>
  */
-@Data
-@AllArgsConstructor
-@NoArgsConstructor
 @ApiModel
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
 public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY implements Serializable {
@@ -57,17 +51,50 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
     private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %> = new <%- relationClassName %>();
 
 <%_ }); -%>
+    /** setter/getter */
+<%# 添加Query对象属性的Get、Set方法 -%>
+<%_ masterTableInfo.fields.forEach(field => {
+    let mParamType = field.propertyType == 'Enum' ? (masterClassName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+    public <%- mParamType %> get<%- util.capFirst(field.propertyName) %>() {
+        return this.<%- field.propertyName %>;
+    }
+
+    public void set<%- util.capFirst(field.propertyName) %>(<%- mParamType %> <%- field.propertyName %>) {
+        this.<%- field.propertyName %> = <%- field.propertyName %>;
+    }
+
+<%_ }); -%>
+<%_ tableRelation.children.forEach(children => {
+    let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
+-%>
+    public <%- relationClassName %> get<%- util.capFirst(children.slaveName) %>() {
+        return this.<%- util.uncapFirst(children.slaveName) %>;
+    }
+
+    public void set<%- util.capFirst(children.slaveName) %>(<%- relationClassName %> <%- util.uncapFirst(children.slaveName) %>) {
+        this.<%- util.uncapFirst(children.slaveName) %> = <%- util.uncapFirst(children.slaveName) %>;
+    }
+
+<%_ }); -%>
+    /** toString() */
+    @Override
+    public String toString() {
+        return "<%- util.capFirst(className) + SUFFIX_CLASS_NAME %> ["
+<%# 重写Query对象的ToString()方法 -%>
+<%_ masterTableInfo.fields.forEach(field => { -%>
+        + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
+<%_ }); -%>
+<%_ tableRelation.children.forEach(children => { -%>
+        + ", <%- children.slaveName %> = " + this.<%- util.uncapFirst(children.slaveName) %>
+<%_ }); -%>
+        + "]";
+    }
 
 <%#添加Quer子对象的类型及其属性 -%>
 <%_ fn.distinctVO(tableRelation.children).forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
     let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
 -%>
-    @Data
-    @NoArgsConstructor
-    <%_ if (slaveTableInfo.fields != null && slaveTableInfo.fields.length > 0) { -%>
-    @AllArgsConstructor
-    <%_ } -%>
     public static class <%- relationClassName %> extends QUERY {
 
         <%_ slaveTableInfo.fields.forEach(field => {
@@ -76,6 +103,27 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
         private <%- slaveParamType %> <%- field.propertyName %>;
 
         <%_ }); -%>
+        /** setter/getter */
+        <%_ slaveTableInfo.fields.forEach(field => {
+            let sParamType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+        public <%- sParamType %> get<%- util.capFirst(field.propertyName) %>() {
+            return this.<%- field.propertyName %>;
+        }
+
+        public void set<%- util.capFirst(field.propertyName) %>(<%- sParamType %> <%- field.propertyName %>) {
+            this.<%- field.propertyName %> = <%- field.propertyName %>;
+        }
+
+        <%_ }); -%>
+        /** toString() */
+        @Override
+        public String toString() {
+            return "<%- relationClassName %> ["
+        <%_ slaveTableInfo.fields.forEach(field => { -%>
+            + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
+        <%_ }); -%>
+            + "]";
+        }
     }
 
 <%_ }); -%>
