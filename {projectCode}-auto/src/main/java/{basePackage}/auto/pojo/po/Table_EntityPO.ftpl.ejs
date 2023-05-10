@@ -12,6 +12,7 @@ import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
+import org.hibernate.annotations.Type;
 import org.hibernate.annotations.Table;
 import org.hibernate.annotations.Comment;
 import org.hibernate.annotations.ColumnDefault;
@@ -130,6 +131,7 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
     @TableId(type = IdType.INPUT, value = "<%- field.columnName %>")
                 <%_ } else { -%>
     @TableId(type = IdType.AUTO, value = "<%- field.columnName %>")
+    @GeneratedValue(strategy = GenerationType.IDENTITY)
                 <%_ } -%>
             <%_ } else if (field.primaryKeyGenerationType === 'UUID') { -%>
     @TableId(type = IdType.ASSIGN_UUID, value = "<%- field.columnName %>")
@@ -138,7 +140,6 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
             <%_ } else { -%>
     @TableId(type = IdType.INPUT, value = "<%- field.columnName %>")
             <%_ } -%>
-    @GeneratedValue(strategy = GenerationType.IDENTITY)
         <%_ } else { -%>
         <%_ if (field.bizType === 'CREATED_BY') { -%>
     @CreatedBy
@@ -154,7 +155,11 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT_UPDATE)
             <%_ } else if (field.logic) {
                     if (field.propertyType === "Long") { -%>
+                        <%_ if (databaseType === 'POSTGRESQL') { -%>
+    @TableLogicField(value = "0", delval = "floor(extract(epoch from now())*1000)")
+                        <%_ } else { -%>
     @TableLogicField(value = "0", delval = "unix_timestamp(now())")
+                        <%_ } -%>
                <%_ } else { -%>
     @TableLogicField(value = "0", delval = "1")
                <%_ } -%>
@@ -178,6 +183,9 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
     <%_ } -%>
     <%_ if (field.dataDomainId == 'LONGTEXT') { -%>
     @Lob
+        <%_ if (databaseType === 'ORACLE' || databaseType === 'POSTGRESQL') { -%>
+    @Type(type = "org.hibernate.type.TextType")
+        <%_ } -%>
     <%_ } -%>
     <%_ if (field.defaultValue != undefined && field.defaultValue != '') { -%>
     @ColumnDefault("<%- field.defaultValue %>")
