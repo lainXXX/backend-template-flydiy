@@ -82,7 +82,11 @@ childrens.forEach(children => {
 
         MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%= className %>SearchUtil.parseWhereSql(query);
 
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        Page<<%= masterClassPOName %>> pageResult = mapper.logicSelectPage(page, lambdaWrapper);
+        <%_ } else { -%>
         Page<<%= masterClassPOName %>> pageResult = mapper.selectPage(page, lambdaWrapper);
+        <%_ } -%>
 
         List<<%= masterClassPOName %>> records = pageResult.getRecords();
 
@@ -182,7 +186,11 @@ tableRelation.children.forEach(children => {
 
         MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%= className %>SearchUtil.parseWhereSql(query);
 
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        Long count = mapper.logicSelectCount(lambdaWrapper);
+        <%_ } else { -%>
         Long count = mapper.selectCount(lambdaWrapper);
+        <%_ } -%>
 
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnQueryCount(count, "listCount", context);
@@ -204,14 +212,22 @@ tableRelation.children.forEach(children => {
         // 查询数据
         MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%= className %>SearchUtil.parseWhereSql(query);
 
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        List<<%= masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
+        <%_ } else { -%>
         List<<%= masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
+        <%_ } -%>
 
         if (records.size() == 0) {
             return 0L;
         }
 
         records.forEach(record -> {
+            <%_ if (masterTableInfo.table.logicEnable) { -%>
+            mapper.logicDeleteById(record.getId());
+            <%_ } else { -%>
             mapper.deleteById(record.getId());
+            <%_ } -%>
         });
 
         return Long.valueOf(records.size());
@@ -231,7 +247,11 @@ tableRelation.children.forEach(children => {
         // 查询数据
         MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%= className %>SearchUtil.parseWhereSql(query);
 
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        List<<%= masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
+        <%_ } else { -%>
         List<<%= masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
+        <%_ } -%>
 
         if (records.size() == 0) {
             return new <%= className %>ListOneVO();
@@ -290,7 +310,11 @@ tableRelation.children.forEach(children => {
         // 查询数据
         MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%= className %>SearchUtil.parseWhereSql(query);
 
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        List<<%= masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
+        <%_ } else { -%>
         List<<%= masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
+        <%_ } -%>
 
         if (records == null || records.size() == 0) {
 
@@ -365,6 +389,8 @@ tableRelation.children.forEach(children => {
     if(children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') {
         const field = fn.getField(children.slaveClassName, children.slavePropertyName);
         const fieldType = field ? field.propertyType : idType;
+        const slaveTableInfo = fn.getTable(children.slaveClassName);
+
 -%>
     /*
      * 级联查找关联表数据
@@ -374,7 +400,11 @@ tableRelation.children.forEach(children => {
         LambdaQueryWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaQuery()
                 .eq(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, id);
 
+        <%_ if (slaveTableInfo.table.logicEnable) { -%>
+        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.logicSelectList(wrapper);
+        <%_ } else { -%>
         return <%- util.uncapFirst(children.slaveClassName) %>Mapper.selectList(wrapper);
+        <%_ } -%>
     }
 
     <%_ }
