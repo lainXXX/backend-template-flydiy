@@ -548,7 +548,11 @@ if (b) { -%>
         <%= classNameLower %>Plugin.beforeOnUpdate(records, "updateBatch", context);
 
         records.forEach(masterRecord -> {
+            <%_ if (masterTableInfo.table.logicEnable) { -%>
+            mapper.logicUpdateById(masterRecord);
+            <%_ } else { -%>
             mapper.updateById(masterRecord);
+            <%_ } -%>
 
             <%= className %>UpdateBatchForm form = refMap.get(masterRecord);
 <%# 一对多的主从关系 -%>
@@ -779,7 +783,11 @@ tableRelation.children.forEach(children => {
 
         MPJLambdaQueryWrapper<<%- masterClassPOName %>> lambdaWrapper = <%= className %>SearchUtil.constructMasterWrapper(query);
 
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        Page<<%= masterClassPOName %>> pageResult = mapper.logicSelectPage(page, lambdaWrapper);
+        <%_ } else { -%>
         Page<<%= masterClassPOName %>> pageResult = mapper.selectPage(page, lambdaWrapper);
+        <%_ } -%>
 
         List<<%= masterClassPOName %>> records = pageResult.getRecords();
         if (records == null || records.isEmpty()) {
@@ -861,7 +869,11 @@ tableRelation.children.forEach(children => {
 
         MPJLambdaQueryWrapper<<%- masterClassPOName %>> lambdaWrapper = <%= className %>SearchUtil.constructMasterWrapper(query);
 
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        Long count = mapper.logicSelectCount(lambdaWrapper);
+        <%_ } else { -%>
         Long count = mapper.selectCount(lambdaWrapper);
+        <%_ } -%>
 
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnQueryCount(count, "listCount", context);
@@ -883,7 +895,11 @@ tableRelation.children.forEach(children => {
         // 查询数据
         MPJLambdaQueryWrapper<<%= masterClassPOName %>> lambdaWrapper = <%= className %>SearchUtil.constructMasterWrapper(query);
 
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        List<<%= masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
+        <%_ } else { -%>
         List<<%= masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
+        <%_ } -%>
 
         if (records.size() == 0) {
             return 0L;
@@ -909,7 +925,11 @@ tableRelation.children.forEach(children => {
         // 查询数据
         MPJLambdaQueryWrapper<<%= masterClassPOName %>> lambdaWrapper = <%= className %>SearchUtil.constructMasterWrapper(query);
 
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        List<<%= masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
+        <%_ } else { -%>
         List<<%= masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
+        <%_ } -%>
 
         if (records.size() == 0) {
             return new <%= className %>ListOneVO();
@@ -963,7 +983,11 @@ tableRelation.children.forEach(children => {
 
         MPJLambdaQueryWrapper<<%= masterClassPOName %>> lambdaWrapper = <%= className %>SearchUtil.constructMasterWrapper(query);
 
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        List<<%= masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
+        <%_ } else { -%>
         List<<%= masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
+        <%_ } -%>
 
         if (records == null || records.size() == 0) {
 
@@ -1510,6 +1534,7 @@ if (table.table.indexJson) { -%>
     if(children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') {
         const field = fn.getField(children.slaveClassName, children.slavePropertyName);
         const fieldType = field ? field.propertyType : idType;
+        const slaveTableInfo = fn.getTable(children.slaveClassName);
 -%>
     /*
      * 级联查找关联表数据
@@ -1517,7 +1542,12 @@ if (table.table.indexJson) { -%>
     private List<<%- util.capFirst(children.slaveClassName) + 'PO' %>> get<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(<%- fieldType %> id) {
         LambdaQueryWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaQuery()
                 .eq(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, id);
+
+        <%_ if (slaveTableInfo.table.logicEnable) { -%>
+        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.logicSelectList(wrapper);
+        <%_ } else { -%>
         return <%- util.uncapFirst(children.slaveClassName) %>Mapper.selectList(wrapper);
+        <%_ } -%>
     }
 
 <%# 引用关系：级联更新关联id为空 -%>
@@ -1539,7 +1569,12 @@ if (table.table.indexJson) { -%>
     private int <%- deleteMethodName %>(<%- fieldType %> id) {
         LambdaQueryWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaQuery()
                 .eq(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, id);
+
+        <%_ if (slaveTableInfo.table.logicEnable) { -%>
+        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.logicDelete(wrapper);
+        <%_ } else { -%>
         return <%- util.uncapFirst(children.slaveClassName) %>Mapper.delete(wrapper);
+        <%_ } -%>
     }
     <%_ }
     }
