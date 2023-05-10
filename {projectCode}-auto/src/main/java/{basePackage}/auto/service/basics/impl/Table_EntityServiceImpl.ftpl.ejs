@@ -530,7 +530,12 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 构造QueryWrapper
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
+        <%_ if (table.table.logicEnable) { -%>
+        IPage<<%= classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+        <%_ } else { -%>
         IPage<<%= classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+        <%_ } -%>
+
         List<<%= classPOName %>> records = pageResult.getRecords();
 
         if (records == null || records.isEmpty()) {
@@ -577,7 +582,12 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
         // 构造QueryWrapper
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+
+        <%_ if (table.table.logicEnable) { -%>
+        Long count = mapper.logicSelectCount(queryWrapper);
+        <%_ } else { -%>
         Long count = mapper.selectCount(queryWrapper);
+        <%_ } -%>
 
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnQueryCount(count, "<%= methodName %>", context);
@@ -643,7 +653,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         // 查询数据
+        <%_ if (table.table.logicEnable) { -%>
+        List<<%= classPOName %>> records = mapper.logicSelectList(queryWrapper);
+        <%_ } else { -%>
         List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
+        <%_ } -%>
 
         if (records.size() == 0) {
             return new <%= className + 'VO' %>();
@@ -680,7 +694,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         // 查询数据
+        <%_ if (table.table.logicEnable) { -%>
+        List<<%= classPOName %>> records = mapper.logicSelectList(queryWrapper);
+        <%_ } else { -%>
         List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
+        <%_ } -%>
 
         if (records == null || records.size() == 0) {
             // 返回空集合
@@ -724,7 +742,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         // 查询数据
+        <%_ if (table.table.logicEnable) { -%>
+        List<<%= classPOName %>> records = mapper.logicSelectList(queryWrapper);
+        <%_ } else { -%>
         List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
+        <%_ } -%>
 
         if (records == null || records.size() == 0) {
             // 返回空集合
@@ -776,7 +798,12 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         pageResultVO.setPageIndex(pageQuery.getPageIndex());
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
+        <%_ if (table.table.logicEnable) { -%>
+        IPage<<%= classPOName %>> pageResult = logicPage(pageQuery, query);
+        <%_ } else { -%>
         IPage<<%= classPOName %>> pageResult = page(pageQuery, query);
+        <%_ } -%>
+
         List<<%= classPOName %>> records = pageResult.getRecords();
 
         if (records == null || records.isEmpty()) {
@@ -825,7 +852,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>", context);
 
         // 查询数据
+        <%_ if (table.table.logicEnable) { -%>
+        <%= classPOName %> record = logicGetOne(query);
+        <%_ } else { -%>
         <%= classPOName %> record = getOne(query);
+        <%_ } -%>
 
         // 转换
         <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
@@ -849,7 +880,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>", context);
 
         // 查询数据
+        <%_ if (table.table.logicEnable) { -%>
+        List<<%= classPOName %>> records = logicList(query);
+        <%_ } else { -%>
         List<<%= classPOName %>> records = list(query);
+        <%_ } -%>
 
         if (records == null || records.size() == 0) {
             // 返回空对象
@@ -891,7 +926,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>", context);
 
+        <%_ if (table.table.logicEnable) { -%>
+        Long count = logicCount(query);
+        <%_ } else { -%>
         Long count = count(query);
+        <%_ } -%>
 
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnQueryCount(count, "<%= methodName %>", context);
