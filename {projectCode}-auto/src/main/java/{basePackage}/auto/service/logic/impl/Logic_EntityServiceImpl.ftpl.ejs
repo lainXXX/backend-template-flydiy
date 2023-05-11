@@ -281,17 +281,10 @@ api.apiDefinitions.forEach(apiDefinition => {
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
 
-        String flowInsertData = form.getFlowInsertData();
+        // 判断id是否为空，空就插入数据，不为空就更新
+        if (StrUtil.isEmpty(record.getId())) {
 
-        // 如果为null就默认赋值：N，防止后续equals时候，报：空指针异常
-        if (flowInsertData==null) {
-            flowInsertData = "N";
-        }
-
-        // N(默认)：不新增数据，只做更新 Y: 新增数据
-        if (flowInsertData.equals("Y")) {
-
-            record.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
+            record.setFlowStatus(ProcessStatusEnum.APPROVALING.name());
             mapper.insert(record);
 
         } else {
@@ -311,7 +304,7 @@ api.apiDefinitions.forEach(apiDefinition => {
             }
 
             // 更新流程状态
-            record.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
+            record.setFlowStatus(ProcessStatusEnum.APPROVALING.name());
             mapper.updateById(record);
         }
         // 获取当前登录用户信息
