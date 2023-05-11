@@ -1108,28 +1108,23 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
 
-        String flowInsertData = form.getFlowInsertData();
-        // 如果为null就默认赋值：N，防止后续equals时候，报：空指针异常
-        if (flowInsertData==null) {
-            flowInsertData = "N";
-        }
-        // N(默认)：不新增数据，只做更新 Y: 新增数据
-        if (flowInsertData.equals("Y")) {
-            record.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
+        // 判断id是否为null，null就新增，否则更新
+        if (StrUtil.isEmpty(record.getId())) {
+            record.setFlowStatus(ProcessStatusEnum.APPROVALING.name());
             mapper.insert(record);
         } else {
             // 校验id
             Object id = BeanUtil.getFieldValue(form, "id");
-            if (id == null) {
-                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
-            }
-            // 验证数据是否存在
-            record = mapper.selectById(form.getId());
-            if (record == null) {
-                throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST);
-            }
-            // 更新流程状态
-            record.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
+        if (id == null) {
+            throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
+        }
+        // 验证数据是否存在
+        record = mapper.selectById(form.getId());
+        if (record == null) {
+            throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST);
+        }
+        // 更新流程状态
+            record.setFlowStatus(ProcessStatusEnum.APPROVALING.name());
             mapper.updateById(record);
         }
         // 获取当前登录用户信息
@@ -1167,14 +1162,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         }
         // 获取实体对象
         <%= classPOName %> record = mapper.selectById(id);
-        String flowInsertData = (String) variables.getOrDefault("flowInsertData", record.getFlowInsertData());
-        // A:使用同意流程表单更新的数据
-        if ("A".equals(flowInsertData)) {
-            BeanUtil.copyProperties(variables, record, true);
-            record.setLastModifiedDate(new Date());
-        } else {
-            logger.info("workflowChangeStateById record:{}",record);
-        }
+        BeanUtil.copyProperties(variables, record, true);
+        record.setLastModifiedDate(new Date());
         // 更新实体对象的流程状态
         record.setFlowStatus(state);
         return this.updateById(record);

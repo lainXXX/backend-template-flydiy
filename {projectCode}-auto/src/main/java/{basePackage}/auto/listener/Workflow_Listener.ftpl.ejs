@@ -41,6 +41,19 @@ public class <%= className %>FlowCenterListener extends AbstractFlowCenterTaskEv
      */
     @Override
     public boolean lastApprove(ProcessHandlerParamsVo params) {
-        return SpringContext.getBean(<%= className %>Service.class).flowCenterChangeStateById(params, ProcessStatusEnum.APPROVAL_AGREE.name());
+        String actionType = params.getActionType();
+        String processStatus;
+        switch (actionType) {
+            case "refuse":
+            processStatus = ProcessStatusEnum.APPROVAL_REFUSE.name();
+            break;
+        case "cancel":
+            processStatus = ProcessStatusEnum.APPROVAL_CANCEL.name();
+            break;
+        default:
+            processStatus = ProcessStatusEnum.APPROVAL_AGREE.name();
+            break;
+        }
+        return SpringContext.getBean(<%= className %>Service.class).flowCenterChangeStateById(params, processStatus);
     }
 }
