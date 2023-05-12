@@ -785,7 +785,7 @@ export async function preHandle(): Promise<void> {
 
         let columnDefinition = '@Column(name =' + '"' + field.columnName + '"';
 
-        columnDefinition = columnDefinition + ', nullable = ' + true + ', ';
+        columnDefinition = columnDefinition + ', nullable = true, ';
 
         if (field.dataMaxLength != undefined && field.dataMaxLength != null) {
             columnDefinition = columnDefinition + 'length = ' + field.dataMaxLength + ', ';
