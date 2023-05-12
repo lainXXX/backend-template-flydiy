@@ -19,6 +19,9 @@ import cn.flydiy.cloud.plugin.validator.annotation.StringEnumPattern;
 import org.hibernate.validator.constraints.Range;
 import javax.validation.Valid;
 import javax.validation.constraints.*;
+import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 import java.io.Serializable;
 import java.util.*;
 import java.math.BigDecimal;
@@ -35,6 +38,9 @@ import java.math.BigDecimal;
  * @link
  * @version <%= baseDependence.displayName %>
  */
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 @ApiModel
 public class <%- util.capFirst(className) %> extends QUERY implements Serializable {
 
@@ -66,35 +72,4 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
 
                 <%_ } -%>
     <%_ }) -%>
-    /** setter/getter */
-    <%_ inputParams.forEach(inputParam => {
-        let inputType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType; -%>
-            <%_ if (inputParam.array) { -%>
-    public <%- inputType %>[] get<%- util.toCamelCase(inputParam.propertyName, true) %>() {
-        return this.<%- util.toCamelCase(inputParam.propertyName, false) %>;
-    }
-
-    public void set<%- util.toCamelCase(inputParam.propertyName, true) %>(<%- inputType %>[] <%- util.toCamelCase(inputParam.propertyName, false) %>) {
-        this.<%- util.toCamelCase(inputParam.propertyName, false) %> = <%- util.toCamelCase(inputParam.propertyName, false) %>;
-    }
-            <%_ } else { -%>
-    public <%- inputType %> get<%- util.toCamelCase(inputParam.propertyName, true) %>() {
-        return this.<%- util.toCamelCase(inputParam.propertyName, false) %>;
-    }
-
-    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputType %> <%- util.toCamelCase(inputParam.propertyName, false) %>) {
-        this.<%- util.toCamelCase(inputParam.propertyName, false) %> = <%- util.toCamelCase(inputParam.propertyName, false) %>;
-    }
-            <%_ } -%>
-
-    <%_ }) -%>
-    /** toString() */
-    @Override
-    public String toString() {
-        return "<%- util.capFirst(className) %> ["
-        <%_ inputParams.forEach(inputParam =>{ -%>
-        + ", <%- util.toCamelCase(inputParam.propertyName, false) %> = " + this.<%- util.toCamelCase(inputParam.propertyName, false) %>
-        <%_ }) -%>
-        + "]";
-    }
 }
