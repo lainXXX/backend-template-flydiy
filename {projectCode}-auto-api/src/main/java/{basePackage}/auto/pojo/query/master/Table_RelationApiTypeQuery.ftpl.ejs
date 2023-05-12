@@ -17,7 +17,6 @@ import javax.validation.constraints.*;
     <%_ }) -%>
 <%_ } -%>
 import lombok.Data;
-import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import java.io.Serializable;
 import java.util.*;
@@ -30,6 +29,8 @@ import java.math.BigDecimal;
  * @link
  * @version <%= baseDependence.displayName %>
  */
+@Data
+@NoArgsConstructor
 @ApiModel
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
 public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends <%- masterQueryName + SUFFIX_CLASS_NAME %> implements Serializable {
@@ -37,6 +38,8 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends <%- mas
     <%_ fn.distinctVO(tableRelation.children).forEach(children => {
         let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
     -%>
+    @Data
+    @NoArgsConstructor
     public static class <%- relationClassName %> extends  <%- masterQueryName+ SUFFIX_CLASS_NAME  + '.' +  masterQueryName + children.slaveClassName + SUFFIX_CLASS_NAME %> {
 
     }
