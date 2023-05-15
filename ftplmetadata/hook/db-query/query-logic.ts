@@ -49,6 +49,7 @@ export async function queryLogic(): Promise<void> {
         "t0.reference_id AS referenceId, " +
         "t0.module_type AS moduleType, " +
         "t0.parent_id AS parentId, " +
+        "t0.permission, " +
         "t1.metadata, " +
         "t1.source_code AS sourceCode " +
         "FROM t_logic t0 " +
@@ -249,3 +250,4 @@ export async function queryLogic(): Promise<void> {
     MD.setValue("sysFunctionParams", sysFunctionParams);
 
 }
+

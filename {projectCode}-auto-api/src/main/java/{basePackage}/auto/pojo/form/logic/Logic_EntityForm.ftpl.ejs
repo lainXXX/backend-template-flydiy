@@ -22,6 +22,9 @@ import cn.flydiy.cloud.plugin.validator.annotation.StringEnumPattern;
 import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy.DesenTypeEnum;
 import cn.afterturn.easypoi.excel.annotation.Excel;
 import cn.afterturn.easypoi.excel.annotation.ExcelTarget;
+import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 import javax.validation.Valid;
 import javax.validation.constraints.*;
 import java.io.Serializable;
@@ -41,6 +44,9 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * @link
  * @version <%= baseDependence.displayName %>
  */
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
 @ApiModel
 <%_ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') { -%>
 @ExcelTarget(value = "<%- util.capFirst(className) %>")
@@ -52,23 +58,19 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
 
 <%_
 if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
-    tables.forEach(entityMetadata => {
-        if (entityMetadata.table.className === entityName){
-            entityMetadata.fields.forEach(field => {
-        let importPropType = field.propertyType == 'Enum' ? (entityName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType -%>
+    inputParams.forEach(inputParam => {
+    let importPropType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType -%>
 -%>
-    @ApiModelProperty("<%- field.columnDisplayName %>")
+    @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
     <%_ if (importPropType === 'Date') { -%>
-    @Excel(name = "<%- field.columnDisplayName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "<%- inputParam.propertyName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
     <%_ } else { -%>
-    @Excel(name = "<%- field.columnDisplayName %>")
+    @Excel(name = "<%- inputParam.propertyName %>")
     <%_ } -%>
-    @JsonProperty(value = "<%- field.propertyName %>")
-    private <%- importPropType %> <%- field.propertyName %>;
+    @JsonProperty(value = "<%- inputParam.propertyName %>")
+    private <%- importPropType %> <%- inputParam.propertyName %>;
 
-    <%_ });
-        }
-    });
+<%_})
 } else {
     // 添加Form对象的固定值规则、验证规则、非空规则，添加子对象属性
     inputParams.forEach(inputParam => {
@@ -146,113 +148,6 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     });
 }
 -%>
-    /** setter/getter */
-<%_
-// 添加Import导出字段列表的默认属性的Get、Set方法
-if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
-    tables.forEach(entityMetadata => {
-        if (entityMetadata.table.className === entityName){
-            entityMetadata.fields.forEach(field => {
-    let importParamType = field.propertyType == 'Enum' ? (entityName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType -%>
-    public <%- importParamType %> get<%- util.capFirst(field.propertyName) %>() {
-        return this.<%- field.propertyName %>;
-    }
-
-    public void set<%- util.capFirst(field.propertyName) %>(<%- importParamType %> <%- field.propertyName %>) {
-        this.<%- field.propertyName %> = <%- field.propertyName %>;
-    }
-
-        <%_ });
-        }
-    });
-} else {
-    // 添加Form对象属性的Get、Set方法
-    inputParams.forEach(inputParam => {
-        if (inputParam.propertyType === 'Object') {
-            if (inputParam.array) {
-                const listType = `List<${inputParam.realTypeName + SUFFIX_CLASS_NAME}>`;
-        -%>
-    public <%- listType %> get<%- util.capFirst(inputParam.propertyName) %>() {
-        return this.<%- inputParam.propertyName %>;
-    }
-
-    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- listType %> <%- inputParam.propertyName %>) {
-        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
-    }
-        <%_ } else {
-            if (inputParam.propertyName === 'slaveDeleteIds') { -%>
-    public <%- util.capFirst(inputParam.propertyName) %> get<%- util.capFirst(inputParam.propertyName) %>() {
-        return this.<%- inputParam.propertyName %>;
-    }
-
-    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- util.capFirst(inputParam.propertyName) %> <%- inputParam.propertyName %>) {
-        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
-    }
-        <%_ } else {
-            if (base.apiType === 'WORK_FLOW_APPROVAL'){-%>
-    public Object get<%- util.capFirst(inputParam.propertyName) %>() {
-        return this.<%- inputParam.propertyName %>;
-    }
-
-    public void set<%- util.capFirst(inputParam.propertyName) %>(Object <%- inputParam.propertyName %>) {
-    this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
-            }
-        <%_ }else { -%>
-    public <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> get<%- util.capFirst(inputParam.propertyName) %>() {
-        return this.<%- inputParam.propertyName %>;
-    }
-
-    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %>) {
-        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
-    }
-        <%_ }
-            }
-            }
-        } else {
-            let inputType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType -%>
-    <%_ if (inputParam.array) {  -%>
-    public List<<%- inputType %>> get<%- util.capFirst(inputParam.propertyName) %>() {
-        return this.<%- inputParam.propertyName %>;
-    }
-
-    public void set<%- util.capFirst(inputParam.propertyName) %>(List<<%- inputType %>> <%- inputParam.propertyName %>) {
-        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
-    }
-    <%_ } else { -%>
-    public <%- inputType %> get<%- util.capFirst(inputParam.propertyName) %>() {
-        return this.<%- inputParam.propertyName %>;
-    }
-
-    public void set<%- util.capFirst(inputParam.propertyName) %>(<%- inputType %> <%- inputParam.propertyName %>) {
-        this.<%- inputParam.propertyName %> = <%- inputParam.propertyName %>;
-    }
-    <%_ } -%>
-
-<%_ }
-    });
-}
--%>
-    /** toString() */
-    @Override
-    public String toString() {
-        return "<%- util.capFirst(className) %> ["
-<%_
-// 重写Form对象的ToString()方法
-if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
-    tables.forEach(entityMetadata => {
-        if (entityMetadata.table.className === entityName){
-            entityMetadata.fields.forEach(field => { -%>
-        + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
-        <%_ });
-        }
-    });
-} else {
-    inputParams.forEach(inputParam =>{ -%>
-        + ", <%- inputParam.propertyName %> = " + this.<%- inputParam.propertyName %>
-<%_ });
-} -%>
-        + "]";
-    }
 
 <%_
 // 添加Form对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
@@ -260,6 +155,11 @@ inputParams.forEach(inputParam => {
     if(inputParam.propertyType === 'Object') {
         if (inputParam.propertyName === 'slaveDeleteIds') {
 -%>
+    @Data
+    @NoArgsConstructor
+    <%_ if (inputParam.children != null && inputParam.children.length > 0) { -%>
+    @AllArgsConstructor
+    <%_ } -%>
     public static class <%- util.capFirst(inputParam.propertyName) %> extends FORM {
     <%_ const childrens = inputParam.children;
             childrens.forEach(children => { -%>
@@ -268,28 +168,13 @@ inputParams.forEach(inputParam => {
         private List<<%- children.propertyType %>> <%- children.propertyName %>;
 
     <%_ }); -%>
-        /** setter/getter */
-    <%_ childrens.forEach(children => { -%>
-        public List<<%- children.propertyType %>> get<%- util.capFirst(children.propertyName) %>() {
-            return this.<%- children.propertyName %>;
-        }
-
-        public void set<%- util.capFirst(children.propertyName) %>(List<<%- children.propertyType %>> <%- children.propertyName %>) {
-            this.<%- children.propertyName %> = <%- children.propertyName %>;
-        }
-
-    <%_ }); -%>
-        /** toString() */
-        @Override
-        public String toString() {
-            return "<%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> ["
-    <%_ childrens.forEach(children =>{ -%>
-            + ", <%- children.propertyName %> = " + this.<%- children.propertyName %>
-    <%_ }); -%>
-            + "]";
-        }
     }
 <%_ } else { -%>
+    @Data
+    @NoArgsConstructor
+    <%_ if (inputParam.children != null && inputParam.children.length > 0) { -%>
+    @AllArgsConstructor
+    <%_ } -%>
     public static class <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends FORM {
     <%_
         const childrens = inputParam.children;
@@ -314,26 +199,6 @@ inputParams.forEach(inputParam => {
         private <%- children.propertyType %> <%- children.propertyName %>;
 
 <%_ }); -%>
-        /** setter/getter */
-    <%_ childrens.forEach(children => { -%>
-        public <%- children.propertyType %> get<%- util.capFirst(children.propertyName) %>() {
-            return this.<%- children.propertyName %>;
-        }
-
-        public void set<%- util.capFirst(children.propertyName) %>(<%- children.propertyType %> <%- children.propertyName %>) {
-            this.<%- children.propertyName %> = <%- children.propertyName %>;
-        }
-
-    <%_ }); -%>
-        /** toString() */
-        @Override
-        public String toString() {
-            return "<%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> ["
-        <%_ childrens.forEach(children =>{ -%>
-            + ", <%- children.propertyName %> = " + this.<%- children.propertyName %>
-        <%_ }); -%>
-            + "]";
-        }
     }
     <%_ }
     }

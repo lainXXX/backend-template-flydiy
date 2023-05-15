@@ -5,7 +5,6 @@ const outParams = apiDefinition.outParams;
 const base = apiDefinition.base
 const DATA_DOMAIN_OBJECT = 'Object';
 -%>
-
 package <%- basePackage %>;
 
 import cn.afterturn.easypoi.excel.annotation.Excel;
@@ -24,6 +23,9 @@ import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
 import java.math.BigDecimal;
+import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
 <%_ if (exportImports != null && exportImports.length > 0) {
     exportImports.forEach(vImport => { -%>
 <%- vImport %>
@@ -37,6 +39,13 @@ import java.math.BigDecimal;
  * @link
  * @version <%= baseDependence.displayName %>
  */
+@Data
+<%_ if (outParams != null && outParams.length > 0) { -%>
+@AllArgsConstructor
+<%_ } else if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') { -%>
+@AllArgsConstructor
+<%_ } -%>
+@NoArgsConstructor
 @ApiModel
 public class <%- util.capFirst(className) %> extends VO implements Serializable {
 
@@ -94,102 +103,4 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
     <%_ }
     })
 } -%>
-    /** setter/getter */
-<%_
-if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
-    tables.forEach(entityMetadata => {
-        if (entityMetadata.table.className == entityName){
-            entityMetadata.fields.forEach(field => {
-            let fieldType = field.propertyType == 'Enum' ? (entityName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
--%>
-    public <%- fieldType %> get<%- util.capFirst(field.propertyName) %>() {
-        return this.<%- field.propertyName %>;
-    }
-
-    public void set<%- util.capFirst(field.propertyName) %>(<%- fieldType %> <%- field.propertyName %>) {
-        this.<%- field.propertyName %> = <%- field.propertyName %>;
-    }
-
-    <%_ })
-        }
-    });
-} else {
-    outParams.forEach(outParam => {
-        let outParamType = outParam.propertyType == 'Enum' ? (entityName + util.capFirst(outParam.propertyName) + 'Enum') : outParam.propertyType;
-        if (outParamType == 'Object' ) {
-            if (outParam.array) {
-    -%>
-    public List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO> get<%- util.capFirst(outParam.propertyName) %>() {
-        return this.<%- outParam.propertyName %>;
-    }
-
-    public void set<%- util.capFirst(outParam.propertyName) %>(List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO> <%- outParam.propertyName %>) {
-        this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
-    }
-
-            <%_ } else { -%>
-    public <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO get<%- util.capFirst(outParam.propertyName) %>() {
-        return this.<%- outParam.propertyName %>;
-    }
-
-    public void set<%- util.capFirst(outParam.propertyName) %>(<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO <%- outParam.propertyName %>) {
-        this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
-    }
-
-            <%_ }
-        } else if (outParamType == 'Object') {
-            if (outParam.array) {
-            -%>
-    public List<Map<String,Object>> get<%- util.capFirst(outParam.propertyName) %>() {
-        return this.<%- outParam.propertyName %>;
-    }
-
-    public void set<%- util.capFirst(outParam.propertyName) %>(List<Map<String,Object>> <%- outParam.propertyName %>) {
-        this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
-    }
-
-            <%_ } else { -%>
-    public Map<String,Object> get<%- util.capFirst(outParam.propertyName) %>() {
-        return this.<%- outParam.propertyName %>;
-    }
-
-    public void set<%- util.capFirst(outParam.propertyName) %>(Map<String,Object> <%- outParam.propertyName %>) {
-      this.<%- outParam.propertyName %> = <%- outParam.propertyName %>;
-    }
-
-            <%_ }
-        } else { -%>
-    public <%- outParamType %> get<%- util.toCamelCase(outParam.propertyName, true) %>() {
-        return this.<%- util.toCamelCase(outParam.propertyName, false) %>;
-    }
-
-    public void set<%- util.toCamelCase(outParam.propertyName, true) %>(<%- outParamType %> <%- util.toCamelCase(outParam.propertyName, false) %>) {
-        this.<%- util.toCamelCase(outParam.propertyName, false) %> = <%- util.toCamelCase(outParam.propertyName, false) %>;
-    }
-
-        <%_ }
-    })
-} -%>
-    /** toString() */
-    @Override
-    public String toString() {
-    return "<%- util.capFirst(className) %> ["
-<%_
-if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
-    tables.forEach(entityMetadata => {
-        if (entityMetadata.table.className == entityName){
-            entityMetadata.fields.forEach(field => {
--%>
-        + ", <%- field.propertyName %> = " + this.<%- field.propertyName %>
-            <%_ })
-        }
-    });
-} else {
-    outParams.forEach(outParam =>{ -%>
-        + ", <%- util.toCamelCase(outParam.propertyName, false) %> = " + this.<%- util.toCamelCase(outParam.propertyName, false) %>
-<%_ })
-} -%>
-        + "]";
-    }
-
 }

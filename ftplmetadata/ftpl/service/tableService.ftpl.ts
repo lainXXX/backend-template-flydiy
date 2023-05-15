@@ -5,6 +5,7 @@ export async function main() {
     const projectInfo = MD.projectInfo;
     const tables: TableInfo_6_0[] = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
+    const apis = MD.apis;
 
     // 主键id数据类型
     let idType = null;

@@ -1,9 +1,9 @@
 import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
-import {Table_6_0} from "../../hook/entity/6.0/model-6.0";
+import {Table_6_0, TableInfo_6_0} from "../../hook/entity/6.0/model-6.0";
 
 export async function main() {
     const projectInfo = MD.projectInfo;
-    const tables: Table_6_0[] = MD.tables;
+    const tables: TableInfo_6_0[] = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
     const tableRelations = MD.tableRelations;
     const apis = MD.apis;

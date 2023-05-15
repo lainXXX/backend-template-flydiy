@@ -5,9 +5,12 @@ const classPOName = className + 'PO';
 -%>
 package <%= basePackage %>;
 
-<%_ entityServiceImplImprots.forEach(entityServiceImplImprot => { -%>
+<%_ if (entityServiceImplImprots != null && entityServiceImplImprots.length > 0) { -%>
+    <%_ entityServiceImplImprots.forEach(entityServiceImplImprot => { -%>
 <%- entityServiceImplImprot %>
-<%_ }) -%>
+    <%_ }) -%>
+<%_ } -%>
+
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.common.collection.MapUtils;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
@@ -55,6 +58,14 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
     private static final String FLOW_STATE_START = "PAUTH";
 
 <%_ }
+ let optimisticLockName = null;
+ let optimisticLockType = null;
+ table.fields.forEach(field => {
+     if (field.optimisticLock) {
+         optimisticLockName = field.propertyName;
+         optimisticLockType = field.propertyType;
+     }
+ })
  let isDelete = false
  table.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base;
@@ -187,6 +198,10 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
     } -%>
         int updateFlag = 0;
     <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
+        <%_ if (table.table.optimisticLock) { -%>
+        // 检查乐观锁
+        checkOptimisticLock(form.getId(), form.get<%= util.capFirst(optimisticLockName) %>());
+        <%_ } -%>
         // 更新数据库
         <%_ if (table.table.logicEnable) { -%>
         updateFlag = mapper.logicUpdateById(record);
@@ -261,6 +276,10 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
             // 写入数据库
             mapper.insert(record);
         } else {
+            <%_ if (table.table.optimisticLock) { -%>
+            // 检查乐观锁
+            checkOptimisticLock(form.getId(), form.get<%= util.capFirst(optimisticLockName) %>());
+            <%_ } -%>
             // 更新数据库
             <%_ if (table.table.logicEnable) { -%>
             mapper.logicUpdateById(record);
@@ -379,7 +398,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%= classNameLower %>Plugin.beforeOnUpdate(records, "<%= methodName %>", context);
 
         // 批量更新数据库
+        <%_ if (table.table.logicEnable) { -%>
+        logicUpdateBatchById(records);
+        <%_ } else { -%>
         updateBatchById(records);
+        <%_ } -%>
 
         // 执行预留后置事件（全部）
         <%= classNameLower %>Plugin.afterOnUpdate(records, "<%= methodName %>", context);
@@ -530,7 +553,12 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 构造QueryWrapper
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
+        <%_ if (table.table.logicEnable) { -%>
+        IPage<<%= classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+        <%_ } else { -%>
         IPage<<%= classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+        <%_ } -%>
+
         List<<%= classPOName %>> records = pageResult.getRecords();
 
         if (records == null || records.isEmpty()) {
@@ -577,7 +605,12 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
         // 构造QueryWrapper
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+
+        <%_ if (table.table.logicEnable) { -%>
+        Long count = mapper.logicSelectCount(queryWrapper);
+        <%_ } else { -%>
         Long count = mapper.selectCount(queryWrapper);
+        <%_ } -%>
 
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnQueryCount(count, "<%= methodName %>", context);
@@ -602,7 +635,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         // 查询要删除数据
+        <%_ if (table.table.logicEnable) { -%>
+        List<<%= classPOName %>> records = mapper.logicSelectList(queryWrapper);
+        <%_ } else { -%>
         List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
+        <%_ } -%>
 
         // 执行预留前置事件（将要被删除的数据）
         <%= classNameLower %>Plugin.beforeOnDelete(records, "<%= methodName %>", context);
@@ -643,7 +680,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         // 查询数据
+        <%_ if (table.table.logicEnable) { -%>
+        List<<%= classPOName %>> records = mapper.logicSelectList(queryWrapper);
+        <%_ } else { -%>
         List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
+        <%_ } -%>
 
         if (records.size() == 0) {
             return new <%= className + 'VO' %>();
@@ -680,7 +721,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         // 查询数据
+        <%_ if (table.table.logicEnable) { -%>
+        List<<%= classPOName %>> records = mapper.logicSelectList(queryWrapper);
+        <%_ } else { -%>
         List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
+        <%_ } -%>
 
         if (records == null || records.size() == 0) {
             // 返回空集合
@@ -724,7 +769,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         // 查询数据
+        <%_ if (table.table.logicEnable) { -%>
+        List<<%= classPOName %>> records = mapper.logicSelectList(queryWrapper);
+        <%_ } else { -%>
         List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
+        <%_ } -%>
 
         if (records == null || records.size() == 0) {
             // 返回空集合
@@ -776,7 +825,12 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         pageResultVO.setPageIndex(pageQuery.getPageIndex());
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
+        <%_ if (table.table.logicEnable) { -%>
+        IPage<<%= classPOName %>> pageResult = logicPage(pageQuery, query);
+        <%_ } else { -%>
         IPage<<%= classPOName %>> pageResult = page(pageQuery, query);
+        <%_ } -%>
+
         List<<%= classPOName %>> records = pageResult.getRecords();
 
         if (records == null || records.isEmpty()) {
@@ -825,7 +879,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>", context);
 
         // 查询数据
+        <%_ if (table.table.logicEnable) { -%>
+        <%= classPOName %> record = logicGetOne(query);
+        <%_ } else { -%>
         <%= classPOName %> record = getOne(query);
+        <%_ } -%>
 
         // 转换
         <%= className + 'VO' %> result = <%= className %>Convert.toVo(record);
@@ -849,7 +907,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>", context);
 
         // 查询数据
+        <%_ if (table.table.logicEnable) { -%>
+        List<<%= classPOName %>> records = logicList(query);
+        <%_ } else { -%>
         List<<%= classPOName %>> records = list(query);
+        <%_ } -%>
 
         if (records == null || records.size() == 0) {
             // 返回空对象
@@ -891,7 +953,11 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnQuery(query, "<%= methodName %>", context);
 
+        <%_ if (table.table.logicEnable) { -%>
+        Long count = logicCount(query);
+        <%_ } else { -%>
         Long count = count(query);
+        <%_ } -%>
 
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnQueryCount(count, "<%= methodName %>", context);
@@ -1136,5 +1202,15 @@ if (isDelete) { -%>
         return true;
     }
 
+<%_ }
+
+if (table.table.optimisticLock) { -%>
+    private void checkOptimisticLock(<%= idType %> id, <%= optimisticLockType %> <%= optimisticLockName %>) {
+        // 检查乐观锁版本号是否一致
+        <%= classPOName %> record = mapper.selectById(id);
+        if (record != null && !record.get<%= util.capFirst(optimisticLockName) %>().equals(<%= optimisticLockName %>)) {
+            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "版本号不一致，数据已经被修改，请重新获取最新数据");
+        }
+    }
 <%_ } -%>
 }

@@ -1,11 +1,12 @@
 <%# 定义页面模版变量 -%>
-<%_
-    const classNameLower = util.uncapFirst(className) -%>
+<%_ const classNameLower = util.uncapFirst(className) -%>
 package <%= basePackage %>;
 
-<%_ entityPluginImprots.forEach(entityPluginImprot => { -%>
+<%_ if (entityPluginImprots != null && entityPluginImprots.length > 0) { -%>
+    <%_ entityPluginImprots.forEach(entityPluginImprot => { -%>
 <%- entityPluginImprot %>
-<%_ }) -%>
+    <%_ }) -%>
+<%_ } -%>
 
 import java.io.Serializable;
 import java.util.*;
