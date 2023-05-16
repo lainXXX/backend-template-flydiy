@@ -1123,7 +1123,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
 
         // 判断id是否为null，null就新增，否则更新
-        if (StrUtil.isEmpty(record.getId())) {
+        if (record.getId() == null) {
             record.setFlowStatus(ProcessStatusEnum.APPROVALING.name());
             mapper.insert(record);
         } else {
