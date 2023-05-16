@@ -14,6 +14,7 @@ import org.springframework.transaction.annotation.Transactional;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.NumberUtil;
 import org.apache.commons.lang3.StringUtils;
 import com.google.common.collect.Lists;
 import javax.annotation.Resource;
@@ -999,10 +1000,24 @@ tableRelation.children.forEach(children => {
 
         MPJLambdaQueryWrapper<<%= masterClassPOName %>> lambdaWrapper = <%= className %>SearchUtil.constructMasterWrapper(query);
 
+        List<<%= masterClassPOName %>> records = new ArrayList<>();
+
         <%_ if (masterTableInfo.table.logicEnable) { -%>
-        List<<%= masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
+        Long count = mapper.logicSelectCount(lambdaWrapper);
+
+        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+            IPage<<%= masterClassPOName %>> page = new Page<>(i, 10000L);
+            IPage<<%= masterClassPOName %>> pageResult = mapper.logicSelectPage(page, lambdaWrapper);
+            records.addAll(pageResult.getRecords());
+        }
         <%_ } else { -%>
-        List<<%= masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
+        Long count = mapper.selectCount(lambdaWrapper);
+
+        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+            IPage<<%= masterClassPOName %>> page = new Page<>(i, 10000L);
+            IPage<<%= masterClassPOName %>> pageResult = mapper.selectPage(page, lambdaWrapper);
+            records.addAll(pageResult.getRecords());
+        }
         <%_ } -%>
 
         if (records == null || records.size() == 0) {
