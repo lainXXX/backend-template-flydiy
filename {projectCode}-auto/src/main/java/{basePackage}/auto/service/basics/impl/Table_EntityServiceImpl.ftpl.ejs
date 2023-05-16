@@ -597,6 +597,13 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
     @Override
     public PageData<<%= className + 'VO' %>> <%= methodName %>(<%= className %>FuzzyQuery query, PageQuery pageQuery) {
 
+        <%_ const fuzzyConfig = table.table.fuzzyMatchConfig; -%>
+        <%_ if (fuzzyConfig && fuzzyConfig.length > 0) { -%>
+        // 不传入参，则默认返回空数据
+        if (StrUtil.isBlank(query.getKeyword())) {
+            return new PageData<>();
+        }
+
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("query", query);
@@ -618,13 +625,10 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
         // 构造QueryWrapper
         LambdaQueryWrapper<<%= classPOName %>> queryWrapper = Wrappers.<<%-classPOName%>>lambdaQuery().and(t -> {
-        <%_ const fuzzyConfig = table.table.fuzzyMatchConfig;
-        if (fuzzyConfig) {
-            for (let columnId of fuzzyConfig) {
+            <%_ for (let columnId of fuzzyConfig) {
                 let tableField = fn.getFieldById(table.table.id, columnId); -%>
             t.or().like(<%-classPOName%>::get<%-util.toCamelCase(tableField.columnName, true) %>, query.getKeyword());
-            <%_ }
-        } -%>
+            <%_ } -%>
         });
 
         IPage<<%= classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
@@ -658,6 +662,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
             pageResultVO.setRows(results);
         }
         return pageResultVO;
+    <%_ } else { -%>
+        throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "该查询API缺少配置");
+    <%_ } -%>
     }
 
     <%_ }
@@ -779,6 +786,13 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
     @Override
     public List<<%= className + 'VO' %>> <%= methodName %>(<%= className %>FuzzyQuery query) {
 
+        <%_ const fuzzyConfig = table.table.fuzzyMatchConfig; -%>
+        <%_ if (fuzzyConfig && fuzzyConfig.length > 0) { -%>
+        // 不传入参，则默认返回空数据
+        if (StrUtil.isBlank(query.getKeyword())) {
+            return new ArrayList<>();
+        }
+
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("query", query);
@@ -788,13 +802,10 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 
         // 构造QueryWrapper
         LambdaQueryWrapper<<%= classPOName %>> queryWrapper = Wrappers.<<%-classPOName%>>lambdaQuery().and(t -> {
-        <%_ const fuzzyConfig = table.table.fuzzyMatchConfig;
-        if (fuzzyConfig) {
-            for (let columnId of fuzzyConfig) {
+            <%_ for (let columnId of fuzzyConfig) {
                 let tableField = fn.getFieldById(table.table.id, columnId); -%>
             t.or().like(<%-classPOName%>::get<%-util.toCamelCase(tableField.columnName, true) %>, query.getKeyword());
-            <%_ }
-        } -%>
+            <%_ } -%>
         });
 
         // 查询数据
@@ -824,6 +835,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         <%= classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%= methodName %>", context);
 
         return results;
+        <%_ } else { -%>
+        throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "该查询API缺少配置");
+        <%_ } -%>
     }
 
     <%_ }
