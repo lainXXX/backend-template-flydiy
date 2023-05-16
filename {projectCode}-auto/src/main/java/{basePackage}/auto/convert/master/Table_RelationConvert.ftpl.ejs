@@ -7,6 +7,7 @@ const masterTableInfo = fn.getTable(masterClassName)
 package <%- basePackage %>;
 
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.bean.BeanUtil;
 <%_ if (tableRelationConvertImports != null && tableRelationConvertImports.length > 0) { -%>
     <%_ tableRelationConvertImports.forEach(tableRelationConvertImport => { -%>
 <%- tableRelationConvertImport %>
@@ -27,7 +28,7 @@ import java.util.Map;
 public class <%- className %>Convert {
 
     /**
-     * Form转PO对象
+     * Form转PO对象,新增
      *
      * @param source
      * @return
@@ -41,16 +42,27 @@ public class <%- className %>Convert {
             const columnConfig = field.columnConfig;
             if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                 return;
-            } -%>
+            }
+            if (field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0') { -%>
+        // 序列号规则解析赋值,只在数据新增时生成序列号
+        FindSequenceRuleQuery <%= util.uncapFirst(field.propertyName) %>Query = FindSequenceRuleQuery.builder()
+                .workId("<%=projectInfo.workId %>")
+                .projectId("<%=projectInfo.id %>")
+                .modelId("<%= masterTableInfo.table.id %>")
+                .columnId("<%= field.id %>")
+                .build();
+        target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%= util.uncapFirst(field.propertyName) %>Query,"<%=projectInfo.moduleName %>","<%= masterTableInfo.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>", BeanUtil.beanToMap(source)));
+            <%_ } else { -%>
         target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
+            <%_ }
+        }) -%>
         return target;
     }
 
     <%_ fn.distinctForm(tableRelation.children).forEach(children => {
          if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
     /**
-     * Form转PO对象
+     * Form转PO对象，主从表新增
      *
      * @param source
      * @return
@@ -65,16 +77,27 @@ public class <%- className %>Convert {
             const columnConfig = field.columnConfig;
             if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                 return;
-            } -%>
+            }
+            if (field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0') { -%>
+        // 序列号规则解析赋值,只在数据新增时生成序列号
+        FindSequenceRuleQuery <%= util.uncapFirst(field.propertyName) %>Query = FindSequenceRuleQuery.builder()
+                .workId("<%=projectInfo.workId %>")
+                .projectId("<%=projectInfo.id %>")
+                .modelId("<%= slaveTableInfo.table.id %>")
+                .columnId("<%= field.id %>")
+                .build();
+        target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%= util.uncapFirst(field.propertyName) %>Query,"<%=projectInfo.moduleName %>","<%= slaveTableInfo.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>", BeanUtil.beanToMap(source)));
+            <%_ } else { -%>
         target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
+            <%_ }
+         }) -%>
         return target;
     }
 
         <%_ }
      }) -%>
     /**
-     * Form转PO对象
+     * Form转PO对象，更新
      *
      * @param source
      * @return
@@ -88,16 +111,20 @@ public class <%- className %>Convert {
             const columnConfig = field.columnConfig;
             if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                 return;
-            } -%>
+            }
+            if (field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0') { -%>
+        // 属性<%- field.propertyName %>在新增时采用序列号自动生成，修改时不再处理
+            <%_ } else { -%>
         target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
+            <%_ }
+            }) -%>
         return target;
     }
 
     <%_ fn.distinctForm(tableRelation.children).forEach(children => {
          if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
     /**
-     * Form转PO对象
+     * Form转PO对象，主从表更新
      *
      * @param source
      * @return
@@ -112,16 +139,20 @@ public class <%- className %>Convert {
             const columnConfig = field.columnConfig;
             if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                 return;
-            } -%>
+            }
+            if (field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0') { -%>
+         // 属性<%- field.propertyName %>在新增时采用序列号自动生成，修改时不再处理
+            <%_ } else { -%>
         target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
+            <%_ }
+            }) -%>
         return target;
     }
 
         <%_ }
      }) -%>
     /**
-     * Form转PO对象
+     * Form转PO对象，批量新增
      *
      * @param source
      * @return
@@ -135,16 +166,27 @@ public class <%- className %>Convert {
             const columnConfig = field.columnConfig;
             if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                 return;
-            } -%>
+            }
+            if (field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0') { -%>
+        // 序列号规则解析赋值,只在数据新增时生成序列号
+        FindSequenceRuleQuery <%= util.uncapFirst(field.propertyName) %>Query = FindSequenceRuleQuery.builder()
+                .workId("<%=projectInfo.workId %>")
+                .projectId("<%=projectInfo.id %>")
+                .modelId("<%= masterTableInfo.table.id %>")
+                .columnId("<%= field.id %>")
+                .build();
+        target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%= util.uncapFirst(field.propertyName) %>Query,"<%=projectInfo.moduleName %>","<%= masterTableInfo.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>", BeanUtil.beanToMap(source)));
+            <%_ } else { -%>
         target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
+            <%_ }
+        }) -%>
         return target;
     }
 
     <%_ fn.distinctForm(tableRelation.children).forEach(children => {
          if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
     /**
-     * Form转PO对象
+     * Form转PO对象，主从表批量新增
      *
      * @param source
      * @return
@@ -159,15 +201,26 @@ public class <%- className %>Convert {
             const columnConfig = field.columnConfig;
             if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                 return;
-            } -%>
+            }
+            if (field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0') { -%>
+        // 序列号规则解析赋值,只在数据新增时生成序列号
+        FindSequenceRuleQuery <%= util.uncapFirst(field.propertyName) %>Query = FindSequenceRuleQuery.builder()
+                .workId("<%=projectInfo.workId %>")
+                .projectId("<%=projectInfo.id %>")
+                .modelId("<%= slaveTableInfo.table.id %>")
+                .columnId("<%= field.id %>")
+                .build();
+        target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%= util.uncapFirst(field.propertyName) %>Query,"<%=projectInfo.moduleName %>","<%= slaveTableInfo.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>", BeanUtil.beanToMap(source)));
+            <%_ } else { -%>
         target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
+            <%_ }
+         }) -%>
         return target;
     }
         <%_ }
      }) -%>
     /**
-     * Form转PO对象
+     * Form转PO对象，批量更新
      *
      * @param source
      * @return
@@ -181,16 +234,20 @@ public class <%- className %>Convert {
             const columnConfig = field.columnConfig;
             if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                 return;
-            } -%>
+            }
+            if (field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0') { -%>
+        // 属性<%- field.propertyName %>在新增时采用序列号自动生成，修改时不再处理
+            <%_ } else { -%>
         target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
+            <%_ }
+         }) -%>
         return target;
     }
 
     <%_ fn.distinctForm(tableRelation.children).forEach(children => {
          if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
     /**
-     * Form转PO对象
+     * Form转PO对象，主从表批量更新
      *
      * @param source
      * @return
@@ -205,16 +262,20 @@ public class <%- className %>Convert {
             const columnConfig = field.columnConfig;
             if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                 return;
-            } -%>
+            }
+            if (field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0') { -%>
+         // 属性<%- field.propertyName %>在新增时采用序列号自动生成，修改时不再处理
+            <%_ } else { -%>
         target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
+            <%_ }
+        }) -%>
         return target;
     }
 
         <%_ }
      }) -%>
     /**
-     * Form转PO对象
+     * Form转PO对象，新增或更新
      *
      * @param source
      * @return
@@ -228,16 +289,34 @@ public class <%- className %>Convert {
             const columnConfig = field.columnConfig;
             if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                 return;
-            } -%>
+            }
+            if (field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0') { -%>
+        // 序列号规则解析赋值,只在数据新增时生成序列号
+        FindSequenceRuleQuery <%= util.uncapFirst(field.propertyName) %>Query = FindSequenceRuleQuery.builder()
+                .workId("<%=projectInfo.workId %>")
+                .projectId("<%=projectInfo.id %>")
+                .modelId("<%= masterTableInfo.table.id %>")
+                .columnId("<%= field.id %>")
+                .build();
+            <%_ const idType = fn.getPrimaryKey(table.table.className).propertyType;
+            if ( idType === 'String') { -%>
+        if (StrUtil.isBlank(source.getId())) {
+            <%_ } else { -%>
+        if (null == source.getId()) {
+            <%_ } -%>
+            target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%= util.uncapFirst(field.propertyName) %>Query,"<%=projectInfo.moduleName %>","<%= masterTableInfo.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>", BeanUtil.beanToMap(source)));
+        }
+            <%_ } else { -%>
         target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
+            <%_ }
+         }) -%>
         return target;
     }
 
     <%_ fn.distinctForm(tableRelation.children).forEach(children => {
          if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
     /**
-     * Form转PO对象
+     * Form转PO对象，主从表新增或更新
      *
      * @param source
      * @return
@@ -252,9 +331,27 @@ public class <%- className %>Convert {
             const columnConfig = field.columnConfig;
             if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                 return;
-            } -%>
+            }
+            if (field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0') { -%>
+        // 序列号规则解析赋值,只在数据新增时生成序列号
+        FindSequenceRuleQuery <%= util.uncapFirst(field.propertyName) %>Query = FindSequenceRuleQuery.builder()
+                .workId("<%=projectInfo.workId %>")
+                .projectId("<%=projectInfo.id %>")
+                .modelId("<%= slaveTableInfo.table.id %>")
+                .columnId("<%= field.id %>")
+                .build();
+            <%_ const idType = fn.getPrimaryKey(table.table.className).propertyType;
+            if ( idType === 'String') { -%>
+        if (StrUtil.isBlank(source.getId())) {
+            <%_ } else { -%>
+        if (null == source.getId()) {
+            <%_ } -%>
+            target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%= util.uncapFirst(field.propertyName) %>Query,"<%=projectInfo.moduleName %>","<%= slaveTableInfo.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>", BeanUtil.beanToMap(source)));
+        }
+            <%_ } else { -%>
         target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
+            <%_ }
+        }) -%>
         return target;
     }
 
@@ -263,7 +360,7 @@ public class <%- className %>Convert {
 
 <%_ if (workFlow) { -%>
     /**
-     * Form转PO对象
+     * Form转PO对象，流程启动
      *
      * @param source
      * @return
@@ -286,7 +383,7 @@ public class <%- className %>Convert {
     <%_ fn.distinctForm(tableRelation.children).forEach(children => { -%>
         <%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
     /**
-     * Form转PO对象
+     * Form转PO对象，流程启动
      *
      * @param source
      * @return
@@ -766,7 +863,7 @@ public class <%- className %>Convert {
         <%_} else if ( item.propertyType === "Date" ) {-%>
             <%- util.uncapFirst(masterClassName) %>RuleQuery<%= num %>.setSearchValue(sdf.format(query.get<%= util.capFirst(item.propertyName) %>()));
         <%_} else {-%>
-            <%- util.uncapFirst(masterClassName) %>RuleQuery<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>().toString());
+            <%- util.uncapFirst(masterClassName) %>RuleQuery<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
     <%_}-%>
         }
         <%- util.uncapFirst(masterClassName) %>RuleQueryList.add(<%- util.uncapFirst(masterClassName) %>RuleQuery<%= num %>);
@@ -795,7 +892,7 @@ public class <%- className %>Convert {
         <%_} else if ( item.propertyType === "Date" ) {-%>
             <%- util.uncapFirst(children.slaveClassName) %>RuleQuery<%= num %>.setSearchValue(sdf.format(query.get<%- util.capFirst(children.slaveName) %>().get<%= util.capFirst(item.propertyName) %>()));
         <%_} else {-%>
-            <%- util.uncapFirst(children.slaveClassName) %>RuleQuery<%= num %>.setSearchValue(query.get<%- util.capFirst(children.slaveName) %>().get<%= util.capFirst(item.propertyName) %>().toString());
+            <%- util.uncapFirst(children.slaveClassName) %>RuleQuery<%= num %>.setSearchValue(query.get<%- util.capFirst(children.slaveName) %>().get<%= util.capFirst(item.propertyName) %>());
         <%_}-%>
         }
         <%- util.uncapFirst(children.slaveName) %>RuleQueryList.add(<%- util.uncapFirst(children.slaveClassName) %>RuleQuery<%= num %>);
@@ -840,7 +937,7 @@ public class <%- className %>Convert {
         <%_} else if ( item.propertyType === "Date" ) {-%>
             <%- util.uncapFirst(masterClassName) %>RuleQuery<%= num %>.setSearchValue(sdf.format(query.get<%= util.capFirst(item.propertyName) %>()));
         <%_} else {-%>
-            <%- util.uncapFirst(masterClassName) %>RuleQuery<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>().toString());
+            <%- util.uncapFirst(masterClassName) %>RuleQuery<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
         <%_}-%>
         }
         <%- util.uncapFirst(masterClassName) %>RuleQueryList.add(<%- util.uncapFirst(masterClassName) %>RuleQuery<%= num %>);
@@ -875,7 +972,7 @@ public class <%- className %>Convert {
         <%_} else if ( item.propertyType === "Date" ) {-%>
             <%- util.uncapFirst(children.slaveClassName) %>RuleQuery<%= num %>.setSearchValue(sdf.format(query.get<%- util.capFirst(children.slaveName) %>().get<%= util.capFirst(item.propertyName) %>()));
         <%_} else {-%>
-            <%- util.uncapFirst(children.slaveClassName) %>RuleQuery<%= num %>.setSearchValue(query.get<%- util.capFirst(children.slaveName) %>().get<%= util.capFirst(item.propertyName) %>().toString());
+            <%- util.uncapFirst(children.slaveClassName) %>RuleQuery<%= num %>.setSearchValue(query.get<%- util.capFirst(children.slaveName) %>().get<%= util.capFirst(item.propertyName) %>());
         <%_}-%>
         }
         <%- util.uncapFirst(children.slaveName) %>RuleQueryList.add(<%- util.uncapFirst(children.slaveClassName) %>RuleQuery<%= num %>);
