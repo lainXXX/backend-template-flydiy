@@ -671,10 +671,37 @@ if (b) { -%>
         // 执行预留前置事件（即将被删除的数据）
         <%= classNameLower %>Plugin.beforeOnDelete(records, "deleteByIds", context);
 
-        ids.forEach(id -> {
-            deleteById(id);
-        });
+        if (ids.size() > 100) {
+            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{100});
+        }
 
+        // 删除主表数据
+<%_ if (masterTableInfo.table.logicEnable) { -%>
+        mapper.logicDeleteBatchByIds(ids);
+<%_ } else { -%>
+        mapper.deleteBatchIds(ids);
+<%_ } -%>
+
+<%_ tableRelation.children.forEach(child => {
+    if (child.relationType !== 'LIST_REF' && child.relationType !== 'REF_REF') {
+        return true
+    }
+    const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
+    <%_ if (child.dataDomain === 'REF') { -%>
+        // 级联更新关联表数据
+        this.update<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(records.stream().map(<%= masterClassPOName %>::get<%= util.capFirst(child.masterPropertyName) %>).collect(Collectors.toList()));
+
+    <%_ } else { -%>
+        // 级联删除关联表数据
+    <%_ if (slaveTableInfo.table.logicEnable) { -%>
+        this.logicDeleteBy<%= util.capFirst(child.slaveName) %>(records.stream().map(<%= masterClassPOName %>::get<%= util.capFirst(child.masterPropertyName) %>).collect(Collectors.toList()));
+
+    <%_ } else { -%>
+        this.deleteBy<%= util.capFirst(child.slaveName) %>(records.stream().map(<%= masterClassPOName %>::get<%= util.capFirst(child.masterPropertyName) %>).collect(Collectors.toList()));
+
+    <%_ }
+    }
+    }); -%>
         // 执行预留前置事件（已被删除的数据）
         <%= classNameLower %>Plugin.afterOnDelete(records, "deleteByIds", context);
 
@@ -922,9 +949,37 @@ tableRelation.children.forEach(children => {
             return 0L;
         }
 
-        records.forEach(record -> {
-            deleteById(record.getId());
-        });
+        if (records.size() > 100) {
+            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{100});
+        }
+
+        // 删除主表数据
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        mapper.logicDeleteBatchByIds(records.stream().map(<%= masterClassPOName %>::getId).collect(Collectors.toList()));
+        <%_ } else { -%>
+        mapper.deleteBatchIds(records.stream().map(<%= masterClassPOName %>::getId).collect(Collectors.toList()));
+        <%_ } -%>
+
+    <%_ tableRelation.children.forEach(child => {
+        if (child.relationType !== 'LIST_REF' && child.relationType !== 'REF_REF') {
+            return true
+        }
+        const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
+    <%_ if (child.dataDomain === 'REF') { -%>
+        // 级联更新关联表数据
+        this.update<%= child.slaveClassName %>By<%= util.capFirst(child.slavePropertyName) %>(records.stream().map(<%= masterClassPOName %>::get<%= util.capFirst(child.masterPropertyName) %>).collect(Collectors.toList()));
+
+    <%_ } else { -%>
+        // 级联删除关联表数据
+    <%_ if (slaveTableInfo.table.logicEnable) { -%>
+        this.logicDeleteBy<%= util.capFirst(child.slaveName) %>(records.stream().map(<%= masterClassPOName %>::get<%= util.capFirst(child.masterPropertyName) %>).collect(Collectors.toList()));
+
+    <%_ } else { -%>
+        this.deleteBy<%= util.capFirst(child.slaveName) %>(records.stream().map(<%= masterClassPOName %>::get<%= util.capFirst(child.masterPropertyName) %>).collect(Collectors.toList()));
+
+    <%_ }
+    }
+    }); -%>
 
         return Long.valueOf(records.size());
     }
@@ -1556,6 +1611,16 @@ if (table.table.indexJson) { -%>
         return <%- util.uncapFirst(children.slaveClassName) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
 
+    /*
+     * 根据关联字段级联更新关联表数据
+     */
+    private int update<%= children.slaveClassName %>By<%= util.capFirst(children.slavePropertyName) %>(List<<%- fieldType %>> <%= children.slavePropertyName %>s) {
+        LambdaUpdateWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaUpdate()
+                .in(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, <%= children.slavePropertyName %>s)
+                .set(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, null);
+        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.<%- updateMethodName %>(null, wrapper);
+    }
+
 <%_ } else { -%>
     /*
      * 级联删除关联表数据
@@ -1569,6 +1634,20 @@ if (table.table.indexJson) { -%>
         <%_ } else { -%>
         return <%- util.uncapFirst(children.slaveClassName) %>Mapper.delete(wrapper);
         <%_ } -%>
+    }
+
+    /*
+     * 级联删除关联表数据
+     */
+    private int <%- deleteMethodName %>(List<<%- fieldType %>> ids) {
+        LambdaQueryWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaQuery()
+                .in(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, ids);
+
+    <%_ if (slaveTableInfo.table.logicEnable) { -%>
+        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.logicDelete(wrapper);
+    <%_ } else { -%>
+        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.delete(wrapper);
+    <%_ } -%>
     }
 
     <%_ }
@@ -1586,6 +1665,16 @@ if (table.table.indexJson) { -%>
     private int update<%= children.slaveClassName %>ById(<%- idType %> id) {
         LambdaUpdateWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaUpdate()
                 .eq(<%- util.capFirst(children.slaveClassName) %>PO::getId, id)
+                .set(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, null);
+        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.<%- updateMethodName %>(null, wrapper);
+    }
+
+    /*
+     * 根据id级联更新关联表数据
+     */
+    private int update<%= children.slaveClassName %>ById(List<<%- idType %>> ids) {
+        LambdaUpdateWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaUpdate()
+                .in(<%- util.capFirst(children.slaveClassName) %>PO::getId, ids)
                 .set(<%- util.capFirst(children.slaveClassName) %>PO::get<%= util.capFirst(children.slavePropertyName) %>, null);
         return <%- util.uncapFirst(children.slaveClassName) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
