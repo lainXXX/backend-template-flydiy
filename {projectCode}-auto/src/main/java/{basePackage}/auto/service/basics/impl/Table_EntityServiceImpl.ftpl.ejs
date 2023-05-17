@@ -321,9 +321,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 执行预留前置事件（全部）
         <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
 
-        // 循环保存数据库
+        // 保存数据库
+        mapper.insertBatchSomeColumn(records);
         records.forEach(record -> {
-            mapper.insert(record);
             ids.add(record.getId());
         });
 
@@ -356,10 +356,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 执行预留前置事件（全部）
         <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
 
-        // 循环保存数据库
-        records.forEach(record -> {
-            mapper.insert(record);
-        });
+        // 保存数据库
+        mapper.insertBatchSomeColumn(records);
 
         // 执行预留后置事件（全部）
         <%= classNameLower %>Plugin.afterOnCreate(records, "<%= methodName %>", context);
@@ -916,11 +914,25 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 构造QueryWrapper
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
+        List<<%= classPOName %>> records = new ArrayList<>();
+
         // 查询数据
         <%_ if (table.table.logicEnable) { -%>
-        List<<%= classPOName %>> records = mapper.logicSelectList(queryWrapper);
+        Long count = mapper.logicSelectCount(queryWrapper);
+
+        for (int i = 1; i <=NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+            IPage<<%= classPOName %>> page = new Page<>(i, 10000L);
+            IPage<<%= classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+            records.addAll(pageResult.getRecords());
+        }
         <%_ } else { -%>
-        List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
+        Long count = mapper.selectCount(queryWrapper);
+
+        for (int i = 1; i <=NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+            IPage<<%= classPOName %>> page = new Page<>(i, 10000L);
+            IPage<<%= classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+            records.addAll(pageResult.getRecords());
+        }
         <%_ } -%>
 
         if (records == null || records.size() == 0) {
