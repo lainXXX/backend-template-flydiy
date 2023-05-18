@@ -48,7 +48,7 @@ export async function preHandle(): Promise<void> {
     projectInfo.packageType = basicConfigMap.get("packaging") ? basicConfigMap.get("packaging") : 'jar';
     projectInfo.databaseType = basicConfigMap.get("databaseType") ? basicConfigMap.get("databaseType").toUpperCase() : 'MYSQL';
     projectInfo.groupName = basicConfigMap.get("groupId") ? basicConfigMap.get("groupId").toLowerCase() : 'com.flydiy';
-    projectInfo.dbAccount = work.code + '_' + project.code;
+    projectInfo.dbAccount = project.code;
     projectInfo.workId = project.workId;
 
     const baseDependence = new BaseDependence_6_0();
