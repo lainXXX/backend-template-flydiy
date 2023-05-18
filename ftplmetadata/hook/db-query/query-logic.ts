@@ -52,6 +52,11 @@ export async function queryLogic(): Promise<void> {
         "t0.permission, " +
         "t0.service_custom_annotation AS serviceCustomAnnotation, " +
         "t0.controller_custom_annotation AS controllerCustomAnnotation, " +
+        "t0.enable_log AS enableLog, " +
+        "t0.record_input_params AS recordInputParams, " +
+        "t0.record_output_params AS recordOutputParams, " +
+        "t0.log_level AS logLevel, " +
+        "t0.log_description AS logDescription, " +
         "t0.cron, " +
         "t0.description, " +
         "t1.metadata, " +

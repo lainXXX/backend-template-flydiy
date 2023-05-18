@@ -21,6 +21,7 @@ export async function preHandle(): Promise<void> {
     await queryLogic();
     await querySql();
 
+    const work: any = MD.work[0];
     const project: Project_7_0 = MD.project[0];
     const component70s: Component_7_0[] = MD.components;
     const lowcodeConfigs: LowCodeConfig_7_0[] = MD.lowcodeConfigs;
@@ -47,7 +48,7 @@ export async function preHandle(): Promise<void> {
     projectInfo.packageType = basicConfigMap.get("packaging") ? basicConfigMap.get("packaging") : 'jar';
     projectInfo.databaseType = basicConfigMap.get("databaseType") ? basicConfigMap.get("databaseType").toUpperCase() : 'MYSQL';
     projectInfo.groupName = basicConfigMap.get("groupId") ? basicConfigMap.get("groupId").toLowerCase() : 'com.flydiy';
-    projectInfo.dbAccount = project.code;
+    projectInfo.dbAccount = work.code + '_' + project.code;
     projectInfo.workId = project.workId;
 
     const baseDependence = new BaseDependence_6_0();

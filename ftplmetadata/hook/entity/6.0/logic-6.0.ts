@@ -144,14 +144,16 @@ export class ApiDefinitionBase_6_0 {
     permission: string;//权限控制(authorization:授权访问,登录访问:login,免登录:guest)（只有高级查询会用到，这期不做设置默认值，授权）
     maxPageSize: number;//分页大小（这期不做，设置默认值200）
     maxRemoveSize: number;//最大删除数量（这期不做，设置默认值200）
-    enableLog: boolean;//是否启用日志记录（这期不做，设置默认值false）
-    recordInput: boolean;//是否记录入参（这期不做）
-    recordOutput: boolean;//是否记录出参（这期不做）
     sourceCode: string;
     refModelCode: string;//引用模型code
     logicId: string;//逻辑id
     serviceCustomAnnotation: string[]; // Service自定义注解
     controllerCustomAnnotation: string[]; // Controller自定义注解
+    enableLog: boolean;
+    recordInputParams: boolean;
+    recordOutputParams: boolean;
+    logLevel: string;
+    logDescription: string;
     description: string;//逻辑描述
     cron: string;//定时任务表达式
 }

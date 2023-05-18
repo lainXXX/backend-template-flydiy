@@ -1,6 +1,7 @@
 package <%= sqlBasePackage %>;
 
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import cn.flydiy.cloud.data.dynamicsource.anno.DS;
 import org.apache.ibatis.annotations.Mapper;
 import org.apache.ibatis.annotations.Param;
 <%_ if (sqlEntityMappeImprots != null && sqlEntityMappeImprots.length > 0) { -%>
@@ -18,6 +19,11 @@ import java.util.List;
  * @link
  * @version <%= baseDependence.displayName %>
  */
+<%_ if (data.dataSource == null || data.dataSource == '') { -%>
+@DS("master")
+<%_ } else { -%>
+@DS("<%- data.dataSource %>")
+<%_ } -%>
 @Mapper
 public interface <%=util.capFirst(data.className) %>SqlMapper {
 
