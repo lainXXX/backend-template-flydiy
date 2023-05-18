@@ -20,6 +20,7 @@ export async function querySql(): Promise<void> {
         "lsql.id, " +
         "lsql.logic_id AS logicId, " +
         "lsql.name, " +
+        "lsql.data_source AS dataSource, " +
         "lsql.api_type AS apiType, " +
         "lsql.sql_type AS sqlType, " +
         "lsql.sql_statement AS sqlStatement, " +
