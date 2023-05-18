@@ -49,6 +49,7 @@ lowcode.distributed-lock.redis.database=${spring.redis.database}
 #lowcode.distributed-lock.zk.port=2181
 
 # \u6570\u636E\u6E90
+spring.datasource.dynamic.primary=master
 <%_ const reg = new RegExp('-', 'g'); -%>
 <%_ moduleNameReplace = MD.projectInfo.dbAccount.replace(reg, '_'); -%>
 <%_ if (MD.projectInfo.databaseType == 'MYSQL') { -%>
@@ -72,17 +73,17 @@ spring.datasource.url=jdbc:postgresql://<%- MD.templateConfig.localPostGreSqlDbH
 spring.datasource.username=<%- moduleNameReplace %>
 spring.datasource.password=<%- moduleNameReplace %>
 <%_ } -%>
-spring.datasource.type=com.alibaba.druid.pool.DruidDataSource
-spring.datasource.druid.max-active=20
-spring.datasource.druid.initial-size=5
-spring.datasource.druid.min-idle=5
-spring.datasource.druid.min-evictable-idle-time-millis=300000
-spring.datasource.druid.max-wait=60000
-spring.datasource.druid.validation-query=select 1
-spring.datasource.druid.test-on-borrow=false
-spring.datasource.druid.test-on-return=false
-spring.datasource.druid.test-while-idle=true
-spring.datasource.druid.time-between-eviction-runs-millis=60000
+spring.dynamic.datasource.type=com.alibaba.druid.pool.DruidDataSource
+spring.dynamic.datasource.druid.max-active=20
+spring.dynamic.datasource.druid.initial-size=5
+spring.dynamic.datasource.druid.min-idle=5
+spring.dynamic.datasource.druid.min-evictable-idle-time-millis=300000
+spring.dynamic.datasource.druid.max-wait=60000
+spring.dynamic.datasource.druid.validation-query=select 1
+spring.dynamic.datasource.druid.test-on-borrow=false
+spring.dynamic.datasource.druid.test-on-return=false
+spring.dynamic.datasource.druid.test-while-idle=true
+spring.dynamic.datasource.druid.time-between-eviction-runs-millis=60000
 
 # mybatis\u914D\u7F6E
 mybatis-plus.configuration.log-impl=org.apache.ibatis.logging.stdout.StdOutImpl

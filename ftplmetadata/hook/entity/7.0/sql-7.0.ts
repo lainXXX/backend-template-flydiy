@@ -13,6 +13,7 @@ export class SqlInfo_7_0 {
     sqlStatement: string;//原始的SQL语句
     sqlParseStatement: string;//解析后的sql语句
     className: string;//逻辑类名（用于分不同的Mapper）
+    dataSource: string;// 命名空间
 }
 
 export class SqlParam_7_0 {
