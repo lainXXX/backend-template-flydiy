@@ -149,27 +149,21 @@ export async function main() {
         if (apiHasAdvanceQuery) {
         }
 
-        let isSwagger = false;
-        api.apiDefinitions.forEach(apiDefinition=>{
-            if (apiDefinition.base.subType == "SWAGGER"){
-                isSwagger = true;
-            }
-        });
 
-        if (!isSwagger) {
-            await fs.writeFile(`${autoSourceBasePath}/web/logic/${className}LogicController.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/Logic_EntityController.ftpl.ejs`),
-                {
-                    api: api,
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    apiClassName: className,
-                    logicControllerImports: logicControllerImports,
-                    util: util,
-                    fn: _fn
-                }));
-        }
+
+        await fs.writeFile(`${autoSourceBasePath}/web/logic/${className}LogicController.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/Logic_EntityController.ftpl.ejs`),
+            {
+                api: api,
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                apiClassName: className,
+                logicControllerImports: logicControllerImports,
+                util: util,
+                fn: _fn
+            }));
+
 
         basePackage = projectInfo.basePackage + ".auto.api";
         let clientImports: string[] = [];

@@ -152,6 +152,8 @@ export class ApiDefinitionBase_6_0 {
     logicId: string;//逻辑id
     serviceCustomAnnotation: string[]; // Service自定义注解
     controllerCustomAnnotation: string[]; // Controller自定义注解
+    description: string;//逻辑描述
+    cron: string;//定时任务表达式
 }
 
 export class ApiOrder_6_0 {

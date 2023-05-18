@@ -1,0 +1,178 @@
+<%_
+// 定义页面模版全局变量
+const className = apiClassName + apiDefinition.base.methodName + 'JobHandler';
+const DATA_DOMAIN_OBJECT = 'Object';
+const BREAK_LINE = '\r\n';
+const SPACE_CHAR = '  ';
+const PARAM_INPUT_PREFIX = 'in';
+const PARAM_LIST_SUFFIX = 'es';
+const base = apiDefinition.base
+
+
+const entityServices = [];
+const dtoServices = [];
+const logicServices = [];
+const sqlServices = [];
+-%>
+package <%= basePackage %>;
+
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpMethod;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.stereotype.Component;
+import cn.flydiy.cloud.base.response.ResponseInfo;
+import cn.flydiy.cloud.plugin.job.handler.annotation.JobHandler;
+import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
+import cn.flydiy.cloud.base.context.User;
+import cn.flydiy.cloud.common.collection.MapUtils;
+import cn.flydiy.cloud.common.utils.SecurityUtils;
+import cn.flydiy.cloud.base.request.PageQuery;
+import cn.flydiy.cloud.base.response.data.PageData;
+import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
+import cn.flydiy.cloud.base.exception.plugin.ValidatorException;
+import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
+import cn.flydiy.cloud.base.exception.sys.CommonException;
+import cn.flydiy.cloud.base.exception.sys.enums.CommonExceptionEnum;
+import cn.flydiy.cloud.plugin.job.enums.ExecutorBlockStrategyEnum;
+import cn.flydiy.cloud.plugin.job.enums.ExecutorRouteStrategyEnum;
+import cn.flydiy.cloud.plugin.job.enums.TriggerModeEnum;
+import cn.flydiy.cloud.plugin.job.handler.IJobHandler;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.date.DateUtil;
+import cn.hutool.core.date.DateField;
+import cn.hutool.core.util.NumberUtil;
+import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
+import org.apache.commons.collections4.CollectionUtils;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+<%_ if (logicServiceImplImports != null && logicServiceImplImports.length > 0) { -%>
+<%_ logicServiceImplImports.forEach(logicServiceImplImport => { -%>
+<%- logicServiceImplImport %>
+<%_ }) -%>
+<%_ } -%>
+
+import javax.annotation.Resource;
+import java.io.Serializable;
+import java.util.*;
+import java.util.stream.Collectors;
+import cn.hutool.core.util.*;
+import cn.flydiy.cloud.common.utils.SecurityUtils;
+
+/**
+* Job定时任务
+*
+* @author 飞速低代码平台
+* @link
+* @version <%= baseDependence.displayName %>
+*/
+@Component
+@JobHandler(
+    value = "<%- className %>",
+    description = "<%- base.description %>",
+    param = "",
+    cron = "<%- base.description %>",
+    author = "",
+    alarmEmail = "",
+    timeout = 0,
+    retryCount = 0,
+    blockStrategy = ExecutorBlockStrategyEnum.SERIAL_EXECUTION,
+    routeStrategy = ExecutorRouteStrategyEnum.ROUND,
+    triggerMode = TriggerModeEnum.RPC
+)
+public class <%= className  %>  extends IJobHandler{
+<%_
+let connectorlength =0;
+// 遍历接口定义，导入调用Service层
+
+
+    // 调用的数据表及主从表的Service层
+    const actionNodes = apiDefinition.actionNodes;
+    actionNodes.forEach(action => {
+        const upperModelCode = util.capFirst(action.modelCode);
+        if (action.modelType === 'ENTITY') {
+            if (!entityServices.includes(upperModelCode + 'Service')) {
+                entityServices.push(`${upperModelCode}Service`);
+                entityServices.push(`${upperModelCode}RuleService`);
+            }
+        } else if (action.modelType === 'DTO') {
+            if (!dtoServices.includes(upperModelCode + 'MasterService')) {
+                dtoServices.push(`${upperModelCode}MasterService`);
+                dtoServices.push(`${upperModelCode}MasterRuleService`);
+            }
+        }
+    });
+
+    // 调用的逻辑的Service层
+    const funcNodes = apiDefinition.funcNodes;
+    funcNodes.forEach(action => {
+        const upperModelCode = util.capFirst(action.modelClassName);
+        if (!logicServices.includes(upperModelCode + 'LogicService')) {
+            if (action.subType !== "SWAGGER"){
+                logicServices.push(`${upperModelCode}LogicService`);
+            }
+        }
+    });
+
+    // Sql的服务层
+    const sqlNodes = apiDefinition.sqlNodes;
+    sqlNodes.forEach(sql => {
+        const upperSqlCode = util.capFirst(base.className);
+        if (!sqlServices.includes(upperSqlCode + 'SqlMapper')) {
+            sqlServices.push(`${upperSqlCode}SqlMapper`);
+            sqlServices.push(`${upperSqlCode}SqlService`);
+        }
+    });
+
+if (connectorlength >0 ) {
+-%>
+@Resource
+private ConnectorService connectorService;
+<%_ }-%>
+
+<%_
+// 数据表的服务层
+entityServices.forEach(service => {
+-%>
+    @Resource
+    private <%- service %> <%- util.uncapFirst(service) %>;
+
+<%_
+});
+// 主从表的服务层
+dtoServices.forEach(service => {
+-%>
+    @Resource
+    private <%- service %> <%- util.uncapFirst(service) %>;
+
+<%_
+});
+// 逻辑的服务层
+logicServices.forEach(service => {
+-%>
+    @Resource
+    private <%- service %> <%- util.uncapFirst(service) %>;
+
+<%_
+});
+//Sql的服务层
+sqlServices.forEach(service => {
+-%>
+    @Resource
+    private <%- service %> <%- util.uncapFirst(service) %>;
+
+<%_
+});
+    // 生成定时任务
+    const methodName = util.uncapFirst(base.methodName);
+  -%>
+    @Override
+    public ResponseInfo<String> execute(String param) throws Exception {
+        <%- base.sourceCode %>
+        return null;
+    }
+}
