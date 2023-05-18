@@ -53,25 +53,25 @@ spring.datasource.dynamic.primary=master
 <%_ const reg = new RegExp('-', 'g'); -%>
 <%_ moduleNameReplace = MD.projectInfo.dbAccount.replace(reg, '_'); -%>
 <%_ if (MD.projectInfo.databaseType == 'MYSQL') { -%>
-spring.datasource.driver-class-name=com.mysql.cj.jdbc.Driver
-spring.datasource.url=jdbc:mysql://<%- MD.templateConfig.localMysqlDbHost %>:<%- MD.templateConfig.localMysqlDbPort %>/<%- moduleNameReplace %>?useSSL=false&characterEncoding=UTF-8&&serverTimezone=GMT%2b8&nullCatalogMeansCurrent=true
-spring.datasource.username=<%- moduleNameReplace %>
-spring.datasource.password=<%- moduleNameReplace %>
+spring.datasource.dynamic.datasource.master.driver-class-name=com.mysql.cj.jdbc.Driver
+spring.datasource.dynamic.datasource.master.url=jdbc:mysql://<%- MD.templateConfig.localMysqlDbHost %>:<%- MD.templateConfig.localMysqlDbPort %>/<%- moduleNameReplace %>?useSSL=false&characterEncoding=UTF-8&&serverTimezone=GMT%2b8&nullCatalogMeansCurrent=true
+spring.datasource.dynamic.datasource.master.username=<%- moduleNameReplace %>
+spring.datasource.dynamic.datasource.master.password=<%- moduleNameReplace %>
 <%_ } else if (MD.projectInfo.databaseType == 'ORACLE') { -%>
-spring.datasource.driver-class-name=oracle.jdbc.driver.OracleDriver
-spring.datasource.url=jdbc:oracle:thin:@<%- MD.templateConfig.localOracleDbHost %>:<%- MD.templateConfig.localOracleDbPort %>:<%- moduleNameReplace %>
-spring.datasource.username=<%- moduleNameReplace %>
-spring.datasource.password=<%- moduleNameReplace %>
+spring.datasource.dynamic.datasource.master.driver-class-name=oracle.jdbc.driver.OracleDriver
+spring.datasource.dynamic.datasource.master.url=jdbc:oracle:thin:@<%- MD.templateConfig.localOracleDbHost %>:<%- MD.templateConfig.localOracleDbPort %>:<%- moduleNameReplace %>
+spring.datasource.dynamic.datasource.master.username=<%- moduleNameReplace %>
+spring.datasource.dynamic.datasource.master.password=<%- moduleNameReplace %>
 <%_ } else if (MD.projectInfo.databaseType == 'SQLSERVER') { -%>
-spring.datasource.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver
-spring.datasource.url=jdbc:sqlserver://<%- MD.templateConfig.localSqlserverDbHost %>:<%- MD.templateConfig.localSqlserverDbPort %>;DatabaseName=<%- moduleNameReplace %>
-spring.datasource.username=<%- moduleNameReplace %>
-spring.datasource.password=<%- moduleNameReplace %>
+spring.datasource.dynamic.datasource.master.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver
+spring.datasource.dynamic.datasource.master.url=jdbc:sqlserver://<%- MD.templateConfig.localSqlserverDbHost %>:<%- MD.templateConfig.localSqlserverDbPort %>;DatabaseName=<%- moduleNameReplace %>
+spring.datasource.dynamic.datasource.master.username=<%- moduleNameReplace %>
+spring.datasource.dynamic.datasource.master.password=<%- moduleNameReplace %>
 <%_ } else if (MD.projectInfo.databaseType == 'POSTGRESQL') { -%>
-spring.datasource.driver-class-name=org.postgresql.Driver
-spring.datasource.url=jdbc:postgresql://<%- MD.templateConfig.localPostGreSqlDbHost %>:<%- MD.templateConfig.localPostGreSqlDbPort %>/<%= moduleNameReplace %>?searchpath=<%= moduleNameReplace %>
-spring.datasource.username=<%- moduleNameReplace %>
-spring.datasource.password=<%- moduleNameReplace %>
+spring.datasource.dynamic.datasource.master.driver-class-name=org.postgresql.Driver
+spring.datasource.dynamic.datasource.master.url=jdbc:postgresql://<%- MD.templateConfig.localPostGreSqlDbHost %>:<%- MD.templateConfig.localPostGreSqlDbPort %>/<%= moduleNameReplace %>?searchpath=<%= moduleNameReplace %>
+spring.datasource.dynamic.datasource.master.username=<%- moduleNameReplace %>
+spring.datasource.dynamic.datasource.master.password=<%- moduleNameReplace %>
 <%_ } -%>
 spring.dynamic.datasource.type=com.alibaba.druid.pool.DruidDataSource
 spring.dynamic.datasource.druid.max-active=20
