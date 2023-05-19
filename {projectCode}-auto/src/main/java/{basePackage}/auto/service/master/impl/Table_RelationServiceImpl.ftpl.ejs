@@ -1388,12 +1388,7 @@ tableRelation.children.forEach(children => {
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnCreateStartMasterFlowFormBatch(records, "startMasterFlow", context);
 
-        String flowInsertData = form.getFlowInsertData();
 
-        // 如果为null就默认赋值：N，防止后续equals时候，报：空指针异常
-        if (flowInsertData==null) {
-            flowInsertData = "N";
-        }
 <%# 验证字段组合唯一性是否重复 -%>
 <%_ table = fn.getTable(masterClassName);
 if (table.table.indexJson) { -%>
@@ -1412,59 +1407,22 @@ if (table.table.indexJson) { -%>
         DataCheckUtil.checkUniIndex(mapper, <%= table.table.logicEnable -%>, DataCheckUtil.of(<%=pairStr %>));
     <%_ });
 }  -%>
-        // N(默认)：不新增数据，只做更新 Y: 新增数据
-        if (flowInsertData.equals("Y")) {
-            masterRecord.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
-            mapper.insert(masterRecord);
 
-    <%_ tableRelation.children.forEach(children => {
-        const slaveClassPOName = children.slaveClassName + 'PO';
-        const slaveClassName = children.slaveClassName
-        const slaveName = children.slaveName -%><%# 一对多的主从关系 -%>
-                <%_ if(children.relationType != 'LIST_REF' && children.relationType != 'REF_REF') { return true } -%>
-            if (form.get<%= util.capFirst(children.slaveName) %>() != null) {
-                for (<%= className %>StartMasterFlowForm.<%= className %>StartMasterFlow<%= slaveClassName %>Form slaveForm : form.get<%= util.capFirst(children.slaveName) %>()) {
-                    <%_ table = fn.getTable(slaveClassName) -%><%#_ 验证字段组合唯一性是否重复 -%>
-                    <%_ if (table.table.indexJson) { -%>
-                    // 验证字段组合唯一性是否重复
-                    <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
-                        let pairStr = "";
-                        complexIndex.columns.forEach((col, idx) => {
-                            let field = fn.getField(slaveClassName, col);
-                            const uniqueName = util.capFirst(field.propertyName);
-                            const uniqueValue = 'slaveForm.get' + uniqueName + '()'
-                            if(pairStr) {
-                                pairStr = pairStr + ',';
-                            }
-                            pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-                        });  -%>
-                    DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%= table.table.logicEnable -%>, DataCheckUtil.of(<%=pairStr %>));
-                    <%_ }) -%>
-                    <%_ }  -%>
-                    <%= slaveClassName %>PO slavePO = <%= className %>Convert.toPo(slaveForm);
-                    slavePO.set<%= util.capFirst(children.slavePropertyName) %>(masterRecord.get<%= util.capFirst(children.masterPropertyName) %>());
-                    <%= util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
-                }
-            }
-    <%_ }); -%>
+        // 校验id
+        Object id = BeanUtil.getFieldValue(form, "id");
+        if (id == null) {
+            throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
+        }
 
-        } else {
+        // 验证数据是否存在
+        <%= masterClassPOName %> mRecord = mapper.selectById(form.getId());
+        if (mRecord == null) {
+            throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST);
+        }
 
-            // 校验id
-            Object id = BeanUtil.getFieldValue(form, "id");
-            if (id == null) {
-                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
-            }
-
-            // 验证数据是否存在
-            <%= masterClassPOName %> mRecord = mapper.selectById(form.getId());
-            if (mRecord == null) {
-                throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST);
-            }
-
-            // 更新流程状态
-            mRecord.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
-            mapper.updateById(mRecord);
+        // 更新流程状态
+        mRecord.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
+        mapper.updateById(mRecord);
 
 <%# 一对多的主从关系 -%>
 <%_ tableRelation.children.forEach(children => {
@@ -1518,7 +1476,7 @@ if (table.table.indexJson) { -%>
                 }
             }
 <%_ }); -%>
-        }
+
         // 获取当前登录用户信息
         User user = SecurityUtils.getLoginUser().get();
         ProcessOperationVO processOperationVO = new ProcessOperationVO();

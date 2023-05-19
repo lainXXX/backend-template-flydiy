@@ -493,7 +493,7 @@ export async function preHandle(): Promise<void> {
             return objectParam.children;
         }
 
-        if (apiDefinition && (apiDefinition.base.apiType === 'SEARCH' || apiDefinition.base.apiType === 'ADVANCE_SEARCH')) {
+        if (apiDefinition && (apiDefinition.base.apiType === 'SEARCH' || apiDefinition.base.apiType === 'ADVANCE_SEARCH' || apiDefinition.base.apiType === 'FUZZY_SEARCH')) {
             //处理出参
             const outParam = apiDefinition.outParams.filter(m =>m.propertyType === 'Object')[0].children.find(m => m.propertyName === 'rows' && m.propertyType === 'Object');
             return outParam.children
@@ -785,7 +785,7 @@ export async function preHandle(): Promise<void> {
 
         let columnDefinition = '@Column(name =' + '"' + field.columnName + '"';
 
-        columnDefinition = columnDefinition + ', nullable = ' + true + ', ';
+        columnDefinition = columnDefinition + ', nullable = true, ';
 
         if (field.dataMaxLength != undefined && field.dataMaxLength != null) {
             columnDefinition = columnDefinition + 'length = ' + field.dataMaxLength + ', ';

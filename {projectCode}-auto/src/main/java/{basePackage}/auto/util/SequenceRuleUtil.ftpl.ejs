@@ -40,6 +40,7 @@ import java.util.regex.Pattern;
 public class SequenceRuleUtil {
 
     private static DistributedLockTemplate distributedLock = null;
+    private static SequenceRuleApi sequenceRuleApi = null;
 
     // 默认日期格式
     public static final String DEFAULT_DETAFORMAT = "yyyyMMdd";
@@ -58,11 +59,12 @@ public class SequenceRuleUtil {
     @PostConstruct
     private void init() {
         distributedLock = SpringUtil.getBean(DistributedLockTemplate.class);
+        sequenceRuleApi = SpringUtil.getBean(SequenceRuleApi.class);
     }
 
     /**
      * @description: 解析序列号规则
-     * @param: workId       应用id
+     * @param: query        规则查询参数
      * @param: projectCode  模块id
      * @param: tableName    表名
      * @param: columnName   字段名
@@ -70,7 +72,13 @@ public class SequenceRuleUtil {
      * @param: formMap      保存的表单数据
      * @return: java.lang.String
      */
-    public static String parse(String workId, String projectCode, String tableName, String columnName, String rule, Map<String,Object> formMap) {
+    public static String parse(FindSequenceRuleQuery query, String projectCode, String tableName, String columnName, String rule, Map<String,Object> formMap) {
+
+        // 从MD服务查询序列号规则
+        String dbRule = sequenceRuleApi.findSequenceRule(query).getData();
+        if (StringUtils.isNotBlank(dbRule)) {
+            rule = dbRule;
+        }
 
         String sequenceValue = null;
         if (StringUtils.isBlank(rule)) {
@@ -78,7 +86,7 @@ public class SequenceRuleUtil {
         }
 
         AppSequenceInfoPO sequenceInfo = new AppSequenceInfoPO();
-        sequenceInfo.setWorkId(workId);
+        sequenceInfo.setWorkId(query.getWorkId());
         sequenceInfo.setProjectCode(projectCode);
         sequenceInfo.setTableName(tableName);
         sequenceInfo.setColumnName(columnName);

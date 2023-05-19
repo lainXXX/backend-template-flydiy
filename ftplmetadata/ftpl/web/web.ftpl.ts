@@ -16,6 +16,21 @@ export async function main() {
     // 代码源文件的基础路径api包
     const autoSourceApiBasePath = `${fs.getAlias("projectCode")}-auto-api/src/main/java/${fs.getAlias("basePackage")}/auto`;
 
+    //生成默认的feign接口
+    let basePackage = projectInfo.basePackage + ".auto.api";
+    let sequenceRuleImports: string[] = [];
+    sequenceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.FindSequenceRuleQuery;`);
+    await fs.writeFile(`${autoSourceApiBasePath}/api/SequenceRuleApi.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/SequenceRuleApi.ftpl.ejs`),
+        {
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            basePackage: basePackage,
+            sequenceRuleImports: sequenceRuleImports,
+            util: util,
+            fn: _fn
+        }));
+
     if (tables == null || tables.length == 0) {
         return;
     }
@@ -33,6 +48,7 @@ export async function main() {
 
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
+        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}FuzzyQuery;`);
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
 
@@ -106,7 +122,6 @@ export async function main() {
     }
 
     // entityController
-    let basePackage = null;
     for (const api of apis) {
         basePackage = projectInfo.basePackage + ".auto.web.logic";
         // 主键id数据类型
@@ -212,4 +227,5 @@ export async function main() {
             util: util,
             fn: _fn
         }));
+
 }

@@ -5,6 +5,7 @@ import {
     ConnectorAINode_7_0,
 
 } from "../7.0/logic-7.0";
+
 /**
  * API分类，用来生成Controller的类名
  */
@@ -149,6 +150,8 @@ export class ApiDefinitionBase_6_0 {
     sourceCode: string;
     refModelCode: string;//引用模型code
     logicId: string;//逻辑id
+    serviceCustomAnnotation: string[]; // Service自定义注解
+    controllerCustomAnnotation: string[]; // Controller自定义注解
 }
 
 export class ApiOrder_6_0 {

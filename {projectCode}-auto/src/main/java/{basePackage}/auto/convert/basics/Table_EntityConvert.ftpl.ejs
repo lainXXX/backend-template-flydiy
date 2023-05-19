@@ -4,7 +4,7 @@ const classNameLower = util.uncapFirst(className)
 -%>
 package <%= basePackage %>;
 
-import cn.flydiy.cloud.common.lang.StringUtils;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.bean.BeanUtil;
 <%_ if (convertImprots != null && convertImprots.length > 0) { -%>
     <%_ convertImprots.forEach(convertImprot => { -%>
@@ -56,10 +56,16 @@ public class <%= className %>Convert {
                  if (primaryKey.propertyName == field.propertyName) { -%>
         target.set<%= util.capFirst(field.propertyName) %>(null);
                 <%_ } else {
-                        if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+                        if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0') {-%>
         // 序列号规则解析赋值,只在数据新增时生成序列号
-        target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse("<%=projectInfo.workId %>","<%=projectInfo.moduleName %>","<%= entityMetadata.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>", BeanUtil.beanToMap(source)));
-                        <%_}else{-%>
+        FindSequenceRuleQuery <%= util.uncapFirst(field.propertyName) %>Query = FindSequenceRuleQuery.builder()
+                .workId("<%=projectInfo.workId %>")
+                .projectId("<%=projectInfo.id %>")
+                .modelId("<%= entityMetadata.table.id %>")
+                .columnId("<%= field.id %>")
+                .build();
+        target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%= util.uncapFirst(field.propertyName) %>Query,"<%=projectInfo.moduleName %>","<%= entityMetadata.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>", BeanUtil.beanToMap(source)));
+                        <%_} else {-%>
         target.set<%= util.capFirst(field.propertyName) %>(source.get<%= util.capFirst(field.propertyName) %>());
                         <%_}
                     }
@@ -121,12 +127,18 @@ public class <%= className %>Convert {
                     }
                  if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
         // 序列号规则解析赋值,只在数据新增时生成序列号
-            <%_ if(idType === 'String'){ -%>
-        if (StringUtils.isBlank(source.getId())) {
-            <%_ }else { -%>
+        FindSequenceRuleQuery <%= util.uncapFirst(field.propertyName) %>Query = FindSequenceRuleQuery.builder()
+                .workId("<%=projectInfo.workId %>")
+                .projectId("<%=projectInfo.id %>")
+                .modelId("<%= entityMetadata.table.id %>")
+                .columnId("<%= field.id %>")
+                .build();
+            <%_ if (idType === 'String') { -%>
+        if (StrUtil.isBlank(source.getId())) {
+            <%_ } else { -%>
         if (null == source.getId()) {
             <%_ } -%>
-            target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse("<%=projectInfo.workId %>","<%=projectInfo.moduleName %>","<%= entityMetadata.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>", BeanUtil.beanToMap(source)));
+            target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%= util.uncapFirst(field.propertyName) %>Query,"<%=projectInfo.moduleName %>","<%= entityMetadata.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>", BeanUtil.beanToMap(source)));
         }
                  <%_}else{-%>
         target.set<%= util.capFirst(field.propertyName) %>(source.get<%= util.capFirst(field.propertyName) %>());

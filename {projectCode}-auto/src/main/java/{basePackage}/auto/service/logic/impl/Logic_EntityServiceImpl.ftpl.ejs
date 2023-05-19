@@ -12,7 +12,6 @@ const SPACE_CHAR = '  ';
 const PARAM_INPUT_PREFIX = 'in';
 const PARAM_LIST_SUFFIX = 'es';
 const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW' );
-// const enableConnector = api.apiDefinitions.some(m=>m.connectorAINodes);
 const isDelete = api.apiDefinitions.includes(m => m.apiType === 'DELETE' || m.apiType === 'BATCH_DELETE' || m.apiType === 'DELETE_BY_PARAM' );
 
 const entityServices = [];
@@ -76,7 +75,7 @@ public class <%= logicServiceType + 'Impl' %>  implements <%= logicServiceType %
     @Resource
     private <%- logicPluginType %> <%- util.uncapFirst(classNameLower + 'Plugin') %>;
 
-<%_ if(hasWorkflow) { -%>
+<%_ if (hasWorkflow) { -%>
     @Resource
     private WorkflowFeignClient workflowFeignClient;
 
@@ -133,7 +132,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         }
     });
 });
-if (connectorlength >0 ){
+if (connectorlength >0 ) {
 -%>
     @Resource
     private ConnectorService connectorService;
@@ -186,14 +185,16 @@ api.apiDefinitions.forEach(apiDefinition => {
 
     const methodDisplayName = util.capFirst(base.methodDisplayName)
     const apiType = base.apiType
-    const httpType = base.httpType
-    const url = base.url
     // 生成方法签名
     const methodName = util.uncapFirst(base.methodName);
     const methodNameUpper = util.capFirst(base.methodName);
     const pojoClassName = className + methodNameUpper + 'Logic';
     const inParams = apiDefinition.inputParams;
     const outParams = apiDefinition.outParams;
+    let serviceCustomAnnotationList = [];
+    if (base.serviceCustomAnnotation != null && base.serviceCustomAnnotation.length > 0) {
+        serviceCustomAnnotationList = base.serviceCustomAnnotation;
+    }
     let inParamType = '';
     let inCallParams = '';
     let outParamType = 'void';
@@ -204,7 +205,7 @@ api.apiDefinitions.forEach(apiDefinition => {
             const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `List<${outObjType}>`;
             // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-            const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH');
+            const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH');
             if (isPaginatedApi) {
                 // 如果为分页查询，为分页的包装类
                 outParamType = `PageData<${outObjType}>`;
@@ -216,7 +217,7 @@ api.apiDefinitions.forEach(apiDefinition => {
             const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `${outObjType}`;
             // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-            const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH');
+            const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH');
             if (isPaginatedApi) {
                 // 如果为分页查询，为分页的包装类
                 outParamType = `PageData<${outObjType}>`;
@@ -258,6 +259,9 @@ api.apiDefinitions.forEach(apiDefinition => {
     if (apiType === 'START_') { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
+    <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
+    <%- serviceCustomAnnotation %>
+    <%_ }) -%>
     public <%- outParamType %> <%= methodName %>(<%= pojoClassName %>Form form) {
 
         // 构建上下文
@@ -277,17 +281,10 @@ api.apiDefinitions.forEach(apiDefinition => {
         // 执行预留前置事件
         <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
 
-        String flowInsertData = form.getFlowInsertData();
+        // 判断id是否为空，空就插入数据，不为空就更新
+        if (record.getId() == null) {
 
-        // 如果为null就默认赋值：N，防止后续equals时候，报：空指针异常
-        if (flowInsertData==null) {
-            flowInsertData = "N";
-        }
-
-        // N(默认)：不新增数据，只做更新 Y: 新增数据
-        if (flowInsertData.equals("Y")) {
-
-            record.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
+            record.setFlowStatus(ProcessStatusEnum.APPROVALING.name());
             mapper.insert(record);
 
         } else {
@@ -307,7 +304,7 @@ api.apiDefinitions.forEach(apiDefinition => {
             }
 
             // 更新流程状态
-            record.setFlowStatus(ProcessStatusEnum.NOSUBMIT.name());
+            record.setFlowStatus(ProcessStatusEnum.APPROVALING.name());
             mapper.updateById(record);
         }
         // 获取当前登录用户信息
@@ -341,6 +338,9 @@ api.apiDefinitions.forEach(apiDefinition => {
      * @return outParamType
      */
     @Override
+    <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
+    <%- serviceCustomAnnotation %>
+    <%_ }) -%>
     public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
 
     <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
@@ -376,6 +376,9 @@ api.apiDefinitions.forEach(apiDefinition => {
 // 生成工作流所需的方法签名  先false关闭
 if (api.workKey && api.workName && api.workTenantId && false) { -%>
     @Override
+    <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
+    <%- serviceCustomAnnotation %>
+    <%_ }) -%>
     public boolean workflowChangeStateById(ProcessHandlerParamsVo params, String state) {
 
         // 从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键

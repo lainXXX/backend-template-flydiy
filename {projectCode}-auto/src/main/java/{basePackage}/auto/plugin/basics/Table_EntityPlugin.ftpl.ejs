@@ -40,7 +40,7 @@ public interface <%= className %>Plugin {
      * 1. <%= className %>ServiceImpl 单条新增
      * 2. <%= className %>ServiceImpl 批量新增
      * 3. <%= className %>ServiceImpl Excel导入
-     * 4. <%= className %>MasterServiceImpl 单挑新增
+     * 4. <%= className %>MasterServiceImpl 单条新增
      * 5. <%= className %>MasterServiceImpl 批量新增
      *
      * @param records    创建后的记录（带ID）
@@ -51,7 +51,7 @@ public interface <%= className %>Plugin {
     /**
      * 更新数据前的操作
      * 共有四处调用该方法：
-     * 1. <%= className %>ServiceImpl 单挑更新
+     * 1. <%= className %>ServiceImpl 单条更新
      * 2. <%= className %>ServiceImpl 批量更新
      * 3. <%= className %>MasterServiceImpl 单条更新
      * 4. <%= className %>MasterServiceImpl 批量更新
@@ -64,9 +64,9 @@ public interface <%= className %>Plugin {
     /**
      * 更新数据后的操作
      * 共有五处调用该方法：
-     * 1. <%= className %>ServiceImpl 单挑更新
+     * 1. <%= className %>ServiceImpl 单条更新
      * 2. <%= className %>ServiceImpl 批量更新
-     * 3. <%= className %>MasterServiceImpl 单挑更新
+     * 3. <%= className %>MasterServiceImpl 单条更新
      * 4. <%= className %>MasterServiceImpl 批量更新
      * 5. <%= className %>MasterServiceImpl 新增或更新
      *
@@ -184,6 +184,28 @@ public interface <%= className %>Plugin {
      */
      default void <%- 'beforeOn' + methodNameUpper + 'RuleQuery' %>(List<<%= className %>RuleQuery> ruleQueryList, String methodName, Map<String, Object> context) { }
     <%_ } -%>
+    <%_ if (apiType == 'FUZZY_SEARCH' || apiType == 'FUZZY_FINDALL') { -%>
+
+    /**
+    * 查询数据之前的操作
+    * 共有一处调用该方法：
+    * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
+    *
+    * @param query      查询对象（条件）
+    * @param methodName 方法名称
+    */
+    default void <%- 'beforeOn' + methodNameUpper + 'Query' %>(<%= className %>FuzzyQuery query, String methodName, Map<String, Object> context) { }
+
+    /**
+    * 查询数据之前的操作
+    * 共有一处调用该方法：
+    * 1. <%= className %>RuleServiceImpl <%= methodDisplayName %>
+    *
+    * @param ruleQueryList 查询对象（条件）
+    * @param methodName    方法名称
+    */
+    default void <%- 'beforeOn' + methodNameUpper + 'RuleQuery' %>(List<<%= className %>RuleQuery> ruleQueryList, String methodName, Map<String, Object> context) { }
+        <%_ } -%>
     <%_ if (apiType == 'EXPORT') { -%>
 
     /**
@@ -210,6 +232,8 @@ public interface <%= className %>Plugin {
         || apiType == 'FINDONE_BY_PARAM'
         || apiType == 'FINDALL'
         || apiType == 'FINDONE'
+        || apiType == 'FUZZY_SEARCH'
+        || apiType == 'FUZZY_FINDALL'
         || apiType == 'BATCH_FINDONE'
         || apiType == 'ADVANCE_SEARCH'
         || apiType == 'ADVANCE_FINDONE_BY_PARAM'
@@ -241,6 +265,8 @@ public interface <%= className %>Plugin {
         if (apiType == 'FINDALL'
         || apiType == 'BATCH_FINDONE'
         || apiType == 'SEARCH'
+        || apiType == 'FUZZY_SEARCH'
+        || apiType == 'FUZZY_FINDALL'
         || apiType == 'ADVANCE_SEARCH'
         || apiType == 'ADVANCE_FINDONE_BY_PARAM'
         || apiType == 'ADVANCE_FINDALL') { -%>
