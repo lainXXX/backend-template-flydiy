@@ -126,29 +126,40 @@ export async function main() {
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.*;`)
         }
 
+        let isGenerate = false;
+        api.apiDefinitions.forEach(apiDefinition => {
+            if (apiDefinition.base.subType !== "SWAGGER" && apiDefinition.base.subType !== "JOB") {
+                isGenerate = true;
+            }
+        })
+
         // service
         let basePackage = projectInfo.basePackage + ".auto.service.logic";
 
-        await fs.writeFile(`${autoSourceBasePath}/service/logic/${logicServiceType}.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/Logic_EntityService.ftpl.ejs`),
-            {
-                api: api,
-                tableRelations: tableRelations,
-                projectInfo: projectInfo,
-                apiClassName: className,
-                idType: idType,
-                baseDependence: baseDependence,
-                util: util,
-                fn: _fn,
-                basePackage: basePackage,
-                logicServiceImports: logicServiceImports
-            }));
+        if (isGenerate) {
+            await fs.writeFile(`${autoSourceBasePath}/service/logic/${logicServiceType}.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/Logic_EntityService.ftpl.ejs`),
+                {
+                    api: api,
+                    tableRelations: tableRelations,
+                    projectInfo: projectInfo,
+                    apiClassName: className,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    util: util,
+                    fn: _fn,
+                    basePackage: basePackage,
+                    logicServiceImports: logicServiceImports
+                }));
+        }
+
 
 
 
         // serviceImpl
         basePackage = projectInfo.basePackage + ".auto.service.logic.impl";
 
+        if (isGenerate) {
             await fs.writeFile(`${autoSourceBasePath}/service/logic/impl/${logicServiceType}Impl.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/impl/Logic_EntityServiceImpl.ftpl.ejs`),
                 {
@@ -164,6 +175,7 @@ export async function main() {
                     util: util,
                     fn: _fn
                 }));
+        }
 
         // job
         for (const apiDefinition of api.apiDefinitions) {
@@ -194,23 +206,24 @@ export async function main() {
         // plugin
         basePackage = projectInfo.basePackage + ".auto.plugin.logic";
 
-        await fs.writeFile(`${autoSourceBasePath}/plugin/logic/${logicPluginType}.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/logic/Logic_Plugin.ftpl.ejs`),
-            {
-                api: api,
-                tableRelations: tableRelations,
-                projectInfo: projectInfo,
-                logicPluginType: logicPluginType,
-                logicServiceType: logicServiceType,
-                apiClassName: className,
-                idType: idType,
-                baseDependence: baseDependence,
-                basePackage: basePackage,
-                logicPluginImports: logicPluginImports,
-                util: util,
-                fn: _fn
-            }));
-
+        if (isGenerate) {
+            await fs.writeFile(`${autoSourceBasePath}/plugin/logic/${logicPluginType}.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/logic/Logic_Plugin.ftpl.ejs`),
+                {
+                    api: api,
+                    tableRelations: tableRelations,
+                    projectInfo: projectInfo,
+                    logicPluginType: logicPluginType,
+                    logicServiceType: logicServiceType,
+                    apiClassName: className,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    logicPluginImports: logicPluginImports,
+                    util: util,
+                    fn: _fn
+                }));
+        }
     }
     let basePackage = projectInfo.basePackage + ".auto.service.logic.impl";
 
