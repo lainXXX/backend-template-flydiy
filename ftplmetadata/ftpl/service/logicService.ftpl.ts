@@ -128,34 +128,27 @@ export async function main() {
 
         // service
         let basePackage = projectInfo.basePackage + ".auto.service.logic";
-        let isSwagger = false;
-        api.apiDefinitions.forEach(apiDefinition => {
-            if (apiDefinition.base.subType == "SWAGGER") {
-                isSwagger = true;
-            }
-        })
-        if (!isSwagger) {
-            await fs.writeFile(`${autoSourceBasePath}/service/logic/${logicServiceType}.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/Logic_EntityService.ftpl.ejs`),
-                {
-                    api: api,
-                    tableRelations: tableRelations,
-                    projectInfo: projectInfo,
-                    apiClassName: className,
-                    idType: idType,
-                    baseDependence: baseDependence,
-                    util: util,
-                    fn: _fn,
-                    basePackage: basePackage,
-                    logicServiceImports: logicServiceImports
-                }));
-        }
+
+        await fs.writeFile(`${autoSourceBasePath}/service/logic/${logicServiceType}.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/Logic_EntityService.ftpl.ejs`),
+            {
+                api: api,
+                tableRelations: tableRelations,
+                projectInfo: projectInfo,
+                apiClassName: className,
+                idType: idType,
+                baseDependence: baseDependence,
+                util: util,
+                fn: _fn,
+                basePackage: basePackage,
+                logicServiceImports: logicServiceImports
+            }));
+
 
 
         // serviceImpl
         basePackage = projectInfo.basePackage + ".auto.service.logic.impl";
 
-        if (!isSwagger) {
             await fs.writeFile(`${autoSourceBasePath}/service/logic/impl/${logicServiceType}Impl.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/impl/Logic_EntityServiceImpl.ftpl.ejs`),
                 {
@@ -171,7 +164,32 @@ export async function main() {
                     util: util,
                     fn: _fn
                 }));
+
+        // job
+        for (const apiDefinition of api.apiDefinitions) {
+            if (apiDefinition.base.subType === "JOB") {
+                basePackage = projectInfo.basePackage + ".auto.job";
+                await fs.writeFile(`${autoSourceBasePath}/job/${api.className + apiDefinition.base.methodName}JobHandler.java`, await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/job/Job_Handler.ftpl.ejs`),
+                    {
+                        apiDefinition:apiDefinition,
+                        api: api,
+                        tableRelations: tableRelations,
+                        projectInfo: projectInfo,
+                        apiClassName: className,
+                        logicPluginType: logicPluginType,
+                        idType: idType,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        logicServiceImplImports: logicServiceImplImports,
+                        util: util,
+                        fn: _fn
+                    }));
+            }
         }
+
+
+
 
         // plugin
         basePackage = projectInfo.basePackage + ".auto.plugin.logic";

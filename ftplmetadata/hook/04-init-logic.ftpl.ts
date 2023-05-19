@@ -119,6 +119,8 @@ export async function preHandle(): Promise<void> {
                 apiBase.methodDisplayName = logic.name;
                 apiBase.isWrapper = logic.isWrapper === '1';
                 apiBase.status = logic.status === '0' ? "UNFINISH" : "FINISH";
+                apiBase.description = logic.description;
+                apiBase.cron = logic.cron;
                 apiBase.relatedClassName = util.capFirst(logic.className);
                 // 7.0当前版本没有实现，设置默认值
                 apiBase.maxPageSize = 200;

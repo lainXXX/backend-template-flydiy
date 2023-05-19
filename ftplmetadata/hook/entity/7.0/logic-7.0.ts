@@ -18,6 +18,7 @@ export class LogicInfo_7_0 {
     referenceId: string;//引用模型Id
     moduleType: string;//逻辑的模型类型 ENTITY SQL DTO
     description: string;//逻辑描述
+    cron: string;//定时任务表达式
 
     /**
      * 逻辑图形数据

@@ -154,6 +154,8 @@ export class ApiDefinitionBase_6_0 {
     recordOutputParams: boolean;
     logLevel: string;
     logDescription: string;
+    description: string;//逻辑描述
+    cron: string;//定时任务表达式
 }
 
 export class ApiOrder_6_0 {
