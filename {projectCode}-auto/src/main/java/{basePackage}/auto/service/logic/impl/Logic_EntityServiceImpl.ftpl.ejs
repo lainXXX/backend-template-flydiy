@@ -282,7 +282,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
 
         // 判断id是否为空，空就插入数据，不为空就更新
-        if (StrUtil.isEmpty(record.getId())) {
+        if (record.getId() == null) {
 
             record.setFlowStatus(ProcessStatusEnum.APPROVALING.name());
             mapper.insert(record);
