@@ -1,7 +1,6 @@
 package <%- basePackage %>;
 
 import cn.hutool.core.collection.CollUtil;
-import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.ObjectUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 <%_ if (searchUtilImprots != null && searchUtilImprots.length > 0) { -%>
@@ -125,49 +124,49 @@ public class <%- className %>SearchUtil {
             switch (SearchType.getByCode(logicQuery.getSearchType())) {
 
                 case EQ:
-                    queryWrapper.eq(StrUtil.isNotBlank(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    queryWrapper.eq(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case NE:
-                    queryWrapper.ne(StrUtil.isNotBlank(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    queryWrapper.ne(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case LIKE:
-                    queryWrapper.like(StrUtil.isNotBlank(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    queryWrapper.like(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case LIKE_LEFT:
-                    queryWrapper.likeLeft(StrUtil.isNotBlank(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    queryWrapper.likeLeft(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case LIKE_RIGHT:
-                    queryWrapper.likeRight(StrUtil.isNotBlank(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    queryWrapper.likeRight(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case NOT_LIKE:
-                    queryWrapper.notLike(StrUtil.isNotBlank(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    queryWrapper.notLike(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case GT:
-                    queryWrapper.gt(StrUtil.isNotBlank(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    queryWrapper.gt(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case LT:
-                    queryWrapper.lt(StrUtil.isNotBlank(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    queryWrapper.lt(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case GE:
-                    queryWrapper.ge(StrUtil.isNotBlank(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    queryWrapper.ge(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case LE:
-                    queryWrapper.le(StrUtil.isNotBlank(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    queryWrapper.le(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case BETWEEN:
-                    List<String> betweenList = new ArrayList<>();
-                    if (StrUtil.isNotBlank(logicQuery.getSearchValue())) {
-                        betweenList = Arrays.asList(logicQuery.getSearchValue().split(","));
+                    List<Object> betweenList = new ArrayList<>();
+                    if (ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
+                        betweenList = Arrays.asList(logicQuery.getSearchValue());
                     }
                     if (CollUtil.isNotEmpty(betweenList) && betweenList.size() == 2) {
                         queryWrapper.between(logicQuery.getColumnName(), betweenList.get(0), betweenList.get(1));
@@ -175,9 +174,9 @@ public class <%- className %>SearchUtil {
                     break;
 
                 case NOT_BETWEEN:
-                    List<String> notBetweenList = new ArrayList<>();
-                    if (StrUtil.isNotBlank(logicQuery.getSearchValue())) {
-                        notBetweenList = Arrays.asList(logicQuery.getSearchValue().split(","));
+                    List<Object> notBetweenList = new ArrayList<>();
+                    if (ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
+                        notBetweenList = Arrays.asList(logicQuery.getSearchValue());
                     }
                     if (CollUtil.isNotEmpty(notBetweenList) && notBetweenList.size() == 2) {
                         queryWrapper.notBetween(logicQuery.getColumnName(), notBetweenList.get(0), notBetweenList.get(1));
@@ -185,17 +184,17 @@ public class <%- className %>SearchUtil {
                     break;
 
                 case IN:
-                    List<String> inList = new ArrayList<>();
-                    if (StrUtil.isNotBlank(logicQuery.getSearchValue())) {
-                        inList = Arrays.asList(logicQuery.getSearchValue().split(","));
+                    List<Object> inList = new ArrayList<>();
+                    if (ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
+                        inList = Arrays.asList(logicQuery.getSearchValue());
                     }
                     queryWrapper.in(CollUtil.isNotEmpty(inList), logicQuery.getColumnName(), inList);
                     break;
 
                 case NOT_IN:
-                    List<String> notInList = new ArrayList<>();
-                    if (StrUtil.isNotBlank(logicQuery.getSearchValue())) {
-                        notInList = Arrays.asList(logicQuery.getSearchValue().split(","));
+                    List<Object> notInList = new ArrayList<>();
+                    if (ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
+                        notInList = Arrays.asList(logicQuery.getSearchValue());
                     }
                     queryWrapper.notIn(CollUtil.isNotEmpty(notInList), logicQuery.getColumnName(), notInList);
                     break;
@@ -211,7 +210,7 @@ public class <%- className %>SearchUtil {
                 case IS_NULL_OR_EQ:
                     queryWrapper.isNull(logicQuery.getColumnName())
                                 .or()
-                                .eq(StrUtil.isNotBlank(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                                .eq(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case ORDER_BY_ASC:

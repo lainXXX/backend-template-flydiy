@@ -2,9 +2,13 @@ package <%- basePackage %>;
 
 import cn.flydiy.cloud.data.mybatis.mapper.BaseMapper;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.NumberUtil;
+import com.baomidou.mybatisplus.core.metadata.IPage;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
+import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -24,11 +28,23 @@ public class MasterRefUtil {
      */
     public static <F, T, M> Map<F, T> getObjectRefMap(List<M> masterRecords, SFunction<? super M, F> masterField, BaseMapper<T> refMapper, SFunction<T, F> refField, Boolean logicEnabled) {
         List<F> refIds = masterRecords.stream().<F>map(masterField).distinct().collect(Collectors.toList());
-        List<T> list;
+        List<T> list = new ArrayList<>();
         if (logicEnabled) {
-            list = refMapper.logicSelectList(Wrappers.<T>lambdaQuery().in(refField, refIds));
+            Long count = refMapper.logicSelectCount(Wrappers.<T>lambdaQuery().in(refField, refIds));
+
+            for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+                IPage<T> page = new Page<>(i, 10000L);
+                IPage<T> pageResult = refMapper.logicSelectPage(page, Wrappers.<T>lambdaQuery().in(refField, refIds));
+                list.addAll(pageResult.getRecords());
+            }
         } else {
-            list = refMapper.selectList(Wrappers.<T>lambdaQuery().in(refField, refIds));
+            Long count = refMapper.selectCount(Wrappers.<T>lambdaQuery().in(refField, refIds));
+
+            for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+                IPage<T> page = new Page<>(i, 10000L);
+                IPage<T> pageResult = refMapper.selectPage(page, Wrappers.<T>lambdaQuery().in(refField, refIds));
+                list.addAll(pageResult.getRecords());
+            }
         }
         Map<F, T> map = new HashMap<>();
         if (CollUtil.isNotEmpty(list)) {
@@ -42,11 +58,23 @@ public class MasterRefUtil {
      */
     public static <F, T> Map<F, List<T>> getListRefMap(List<F> masterIds, BaseMapper<T> refMapper, SFunction<T, F> refField, Boolean logicEnabled) {
         Map<F, List<T>> map = new HashMap<>();
-        List<T> list;
+        List<T> list = new ArrayList<>();
         if (logicEnabled) {
-            list = refMapper.logicSelectList(Wrappers.<T>lambdaQuery().in(refField, masterIds));
+            Long count = refMapper.logicSelectCount(Wrappers.<T>lambdaQuery().in(refField, masterIds));
+
+            for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+                IPage<T> page = new Page<>(i, 10000L);
+                IPage<T> pageResult = refMapper.logicSelectPage(page, Wrappers.<T>lambdaQuery().in(refField, masterIds));
+                list.addAll(pageResult.getRecords());
+            }
         } else {
-            list = refMapper.selectList(Wrappers.<T>lambdaQuery().in(refField, masterIds));
+            Long count = refMapper.selectCount(Wrappers.<T>lambdaQuery().in(refField, masterIds));
+
+            for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+                IPage<T> page = new Page<>(i, 10000L);
+                IPage<T> pageResult = refMapper.selectPage(page, Wrappers.<T>lambdaQuery().in(refField, masterIds));
+                list.addAll(pageResult.getRecords());
+            }
         }
         if (CollUtil.isNotEmpty(list)) {
             map = list.stream().collect(Collectors.groupingBy(refField));

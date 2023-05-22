@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.NumberUtil;
 import org.apache.commons.lang3.StringUtils;
 import com.google.common.collect.Lists;
 import javax.annotation.Resource;
@@ -222,13 +223,17 @@ tableRelation.children.forEach(children => {
             return 0L;
         }
 
-        records.forEach(record -> {
-            <%_ if (masterTableInfo.table.logicEnable) { -%>
-            mapper.logicDeleteById(record.getId());
-            <%_ } else { -%>
-            mapper.deleteById(record.getId());
-            <%_ } -%>
-        });
+        if (records.size() > 100) {
+            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{100});
+        }
+
+        // 删除数据
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        mapper.logicDeleteBatchByIds(records.stream().map(<%= masterClassPOName %>::getId).collect(Collectors.toList()));
+        <%_ } else { -%>
+        mapper.deleteBatchIds(records.stream().map(<%= masterClassPOName %>::getId).collect(Collectors.toList()));
+        <%_ } -%>
+
 
         return Long.valueOf(records.size());
     }
@@ -310,10 +315,24 @@ tableRelation.children.forEach(children => {
         // 查询数据
         MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%= className %>SearchUtil.parseWhereSql(query);
 
+        List<<%= masterClassPOName %>> records = new ArrayList<>();
+
         <%_ if (masterTableInfo.table.logicEnable) { -%>
-        List<<%= masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
+        Long count = mapper.logicSelectCount(lambdaWrapper);
+
+        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+            IPage<<%= masterClassPOName %>> page = new Page<>(i, 10000L);
+            IPage<<%= masterClassPOName %>> pageResult = mapper.logicSelectPage(page, lambdaWrapper);
+            records.addAll(pageResult.getRecords());
+        }
         <%_ } else { -%>
-        List<<%= masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
+        Long count = mapper.selectCount(lambdaWrapper);
+
+        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+            IPage<<%= masterClassPOName %>> page = new Page<>(i, 10000L);
+            IPage<<%= masterClassPOName %>> pageResult = mapper.selectPage(page, lambdaWrapper);
+            records.addAll(pageResult.getRecords());
+        }
         <%_ } -%>
 
         if (records == null || records.size() == 0) {
