@@ -38,6 +38,21 @@ export async function main() {
             fn: _fn
         }));
 
+    if (projectInfo.isSyncDict) {
+        await fs.writeFile(`${autoSourceBasePath}/service/system/DictDataService.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/DictDataService.ftpl.ejs`),
+            {
+                tableRelations: tableRelations,
+                projectInfo: projectInfo,
+                className: className,
+                idType: idType,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                util: util,
+                fn: _fn
+            }));
+    }
+
     basePackage = projectInfo.basePackage + ".auto.service.system.impl";
 
     let appOperateLogServiceImplImports: string[] = [];
@@ -68,4 +83,19 @@ export async function main() {
         {
             basePackage: basePackage
         }));
+
+    if (projectInfo.isSyncDict) {
+        await fs.writeFile(`${autoSourceBasePath}/service/system/impl/DictDataServiceImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/DictDataServiceImpl.ftpl.ejs`),
+            {
+                tableRelations: tableRelations,
+                projectInfo: projectInfo,
+                className: className,
+                idType: idType,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                util: util,
+                fn: _fn
+            }));
+    }
 }

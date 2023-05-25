@@ -66,4 +66,25 @@ export async function main() {
             fn: _fn
         }));
 
+    if (projectInfo.isSyncDict) {
+        await fs.writeFile(`${autoSourceBasePath}/dao/DictDataMapper.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/dao/DictDataMapper.ftpl.ejs`),
+            {
+                basePackage: basePackage,
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                util: util,
+                fn: _fn
+            }));
+
+        await fs.writeFile(`${autoSourceBasePath}/dao/DictTypeMapper.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/dao/DictTypeMapper.ftpl.ejs`),
+            {
+                basePackage: basePackage,
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                util: util,
+                fn: _fn
+            }));
+    }
 }
