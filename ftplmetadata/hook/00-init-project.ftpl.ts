@@ -50,6 +50,7 @@ export async function preHandle(): Promise<void> {
     projectInfo.groupName = basicConfigMap.get("groupId") ? basicConfigMap.get("groupId").toLowerCase() : 'com.flydiy';
     projectInfo.dbAccount = project.code;
     projectInfo.workId = project.workId;
+    projectInfo.isSyncDict = false;
 
     const baseDependence = new BaseDependence_6_0();
     baseDependence.shaId = project.sha;

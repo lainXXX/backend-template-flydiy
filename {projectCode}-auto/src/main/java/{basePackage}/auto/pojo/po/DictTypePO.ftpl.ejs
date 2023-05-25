@@ -1,0 +1,229 @@
+package <%= basePackage %>;
+
+import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
+import com.baomidou.mybatisplus.annotation.FieldFill;
+import com.baomidou.mybatisplus.annotation.TableField;
+import com.baomidou.mybatisplus.annotation.TableLogicField;
+import com.baomidou.mybatisplus.annotation.TableName;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import org.hibernate.annotations.ColumnDefault;
+import org.hibernate.annotations.Comment;
+import org.hibernate.annotations.Table;
+
+import javax.persistence.Column;
+import javax.persistence.Entity;
+import javax.persistence.Id;
+import javax.persistence.Temporal;
+import javax.persistence.TemporalType;
+import java.util.Date;
+
+/**
+ * DictTypePO对象
+ *
+ * @author 飞速低代码平台
+ * @version 飞速后端模版
+ * @link
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@Entity(name = "t_dict_type")
+@Table(appliesTo = "t_dict_type", comment = "字典类型表")
+@TableName("t_dict_type")
+public class DictTypePO extends BasePO<String> {
+
+    /**
+     * default serialVersionUID
+     */
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 主键
+     */
+    @Id
+    @Comment("id")
+    @Column(name = "id", nullable = false, length = 32)
+    private String id;
+
+    /**
+     * 应用id
+     */
+    @TableField(value = "work_id")
+    @Comment("应用id")
+    @Column(name = "work_id", nullable = true, length = 32)
+    private String workId;
+
+    /**
+     * 类型：GROUP、DICT_TYPE
+     */
+    @TableField(value = "type")
+    @Comment("类型：GROUP、DICT_TYPE")
+    @Column(name = "type", nullable = true, length = 20)
+    private String type;
+
+    /**
+     * 字典类型编码
+     */
+    @TableField(value = "code")
+    @Comment("字典类型编码")
+    @Column(name = "code", nullable = true, length = 64)
+    private String code;
+
+    /**
+     * 字典类型名称
+     */
+    @TableField(value = "name")
+    @Comment("字典类型名称")
+    @Column(name = "name", nullable = true, length = 64)
+    private String name;
+
+    /**
+     * 描述
+     */
+    @TableField(value = "description")
+    @Comment("描述")
+    @Column(name = "description", nullable = true, length = 512)
+    private String description;
+
+    /**
+     * 系统内置（1是 0否）
+     */
+    @TableField(value = "is_sys")
+    @Comment("系统内置（1是 0否）")
+    @Column(name = "is_sys", nullable = true, length = 1)
+    @ColumnDefault("0")
+    private String isSys;
+
+    /**
+     * 是否删除（0:否 1:是）
+     */
+    @TableField(value = "is_deleted")
+    @TableLogicField(value = "0", delval = "1")
+    @Comment("是否删除（0:否 1:是）")
+    @Column(name = "is_deleted", nullable = false, length = 1)
+    @ColumnDefault("0")
+    private String isDeleted;
+
+    /**
+     * 父节点ID
+     */
+    @TableField(value = "parent_id")
+    @Comment("父节点ID")
+    @Column(name = "parent_id", nullable = false, length = 32)
+    private String parentId;
+
+    /**
+     * 所有父级编号,用英文逗号隔开
+     */
+    @TableField(value = "parent_ids")
+    @Comment("所有父级编号,用英文逗号隔开")
+    @Column(name = "parent_ids", nullable = true, length = 1024)
+    private String parentIds;
+
+    /**
+     * 本级排序号（升序）
+     */
+    @TableField(value = "tree_sort")
+    @Comment("本级排序号（升序）")
+    @Column(name = "tree_sort", nullable = true, length = 11)
+    private Integer treeSort;
+
+    /**
+     * 所有级别排序号
+     */
+    @TableField(value = "tree_sorts")
+    @Comment("所有级别排序号")
+    @Column(name = "tree_sorts", nullable = true, length = 100)
+    private String treeSorts;
+
+    /**
+     * 左值
+     */
+    @TableField(value = "tree_left")
+    @Comment("左值")
+    @Column(name = "tree_left", nullable = true, length = 11)
+    private Integer treeLeft;
+
+    /**
+     * 右值
+     */
+    @TableField(value = "tree_right")
+    @Comment("右值")
+    @Column(name = "tree_right", nullable = true, length = 11)
+    private Integer treeRight;
+
+    /**
+     * 是否最末级(1:是 0:否)
+     */
+    @TableField(value = "tree_leaf")
+    @Comment("是否最末级(1:是 0:否)")
+    @Column(name = "tree_leaf", nullable = true, length = 1)
+    private String treeLeaf;
+
+    /**
+     * 层次级别
+     */
+    @TableField(value = "tree_level")
+    @Comment("层次级别")
+    @Column(name = "tree_level", nullable = true, length = 11)
+    private Integer treeLevel;
+
+    /**
+     * 全节点名，用/隔开
+     */
+    @TableField(value = "tree_names")
+    @Comment("全节点名，用/隔开")
+    @Column(name = "tree_names", nullable = true, length = 1024)
+    private String treeNames;
+
+    /**
+     * 备注信息
+     */
+    @TableField(value = "remarks")
+    @Comment("备注信息")
+    @Column(name = "remarks", nullable = true, length = 500)
+    private String remarks;
+
+    /**
+     * 创建人
+     */
+    @TableField(value = "created_by", fill = FieldFill.INSERT)
+    @Comment("创建人")
+    @Column(name = "created_by", nullable = false, length = 64)
+    private String createdBy;
+
+    /**
+     * 创建时间
+     */
+    @Temporal(TemporalType.TIMESTAMP)
+    @TableField(value = "created_date", fill = FieldFill.INSERT)
+    @Comment("创建时间")
+    @Column(name = "created_date", nullable = false, length = 0)
+    private Date createdDate;
+
+    /**
+     * 最后更新人
+     */
+    @TableField(value = "last_modified_by", fill = FieldFill.INSERT_UPDATE)
+    @Comment("最后更新人")
+    @Column(name = "last_modified_by", nullable = false, length = 64)
+    private String lastModifiedBy;
+
+    /**
+     * 最后更新时间
+     */
+    @Temporal(TemporalType.TIMESTAMP)
+    @TableField(value = "last_modified_date", fill = FieldFill.INSERT_UPDATE)
+    @Comment("最后更新时间")
+    @Column(name = "last_modified_date", nullable = false, length = 0)
+    private Date lastModifiedDate;
+
+    public DictTypePO() {
+        super(null);
+    }
+
+    public DictTypePO(String id) {
+        super(id);
+    }
+
+}
