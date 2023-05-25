@@ -15,6 +15,7 @@ export class ProjectInfo_6_0 {
     groupName: string;//工程依赖中的Group
     dbAccount: string;//数据库账号
     moduleDisplayName: string;//后端模块描述
+    isSyncDict: boolean;//是否同步字典
     baseDependence: BaseDependence_6_0;
     components: { [key in ComponentType]?: Component_6_0[] };
 }

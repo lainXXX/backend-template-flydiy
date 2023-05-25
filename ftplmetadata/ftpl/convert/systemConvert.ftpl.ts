@@ -28,6 +28,18 @@ export async function main() {
             util: util
         }));
 
+    if (projectInfo.isSyncDict) {
+        await fs.writeFile(`${autoSourceBasePath}/convert/system/DictDataConvert.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/convert/system/DictDataConvert.ftpl.ejs`),
+            {
+                fn: _fn,
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                util: util
+            }));
+    }
+
     await fs.writeFile(`${autoSourceBasePath}/convert/system/package-info.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/convert/system/package-info.ftpl.ejs`),
         {basePackage: basePackage}));
