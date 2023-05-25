@@ -13,7 +13,7 @@ package <%= basePackage %>;
 
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.common.collection.MapUtils;
-import cn.flydiy.cloud.common.utils.SecurityUtils;
+import <%- basePackageAutoApi %>;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
@@ -1172,7 +1172,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
             mapper.updateById(record);
         }
         // 获取当前登录用户信息
-        User user = SecurityUtils.getLoginUser().get();
+        User user = UserUtils.getLoginUser().get();
         ProcessOperationVO processOperationVO = new ProcessOperationVO();
         processOperationVO.setProcessCode("<%= table.table.workKey %>");
         processOperationVO.setTenantId("<%= table.table.workTenantId %>");

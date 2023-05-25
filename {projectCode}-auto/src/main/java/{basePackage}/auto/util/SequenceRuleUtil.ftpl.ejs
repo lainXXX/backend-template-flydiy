@@ -3,7 +3,7 @@ package <%- basePackage %>;
 import cn.flydiy.cloud.base.lock.Callback;
 import cn.flydiy.cloud.base.lock.DistributedLockTemplate;
 import cn.flydiy.cloud.common.lang.StringUtils;
-import cn.flydiy.cloud.common.utils.SecurityUtils;
+import <%- basePackageAutoApi %>;
 import cn.flydiy.cloud.core.utils.SpringContext;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.RandomUtil;
@@ -338,7 +338,7 @@ public class SequenceRuleUtil {
         log.info("currentSequence:{},nextSequence:{}",currentSequence,nextSequence);
         // 更新库里的当前序列号
         sequenceInfoPO.setCurrentValue(String.valueOf(nextSequence));
-        sequenceInfoPO.setLastModifiedBy(SecurityUtils.getUsername());
+        sequenceInfoPO.setLastModifiedBy(UserUtils.getUsername());
         sequenceInfoPO.setLastModifiedDate(new Date());
         sequenceInfoMapper.updateById(sequenceInfoPO);
         return nextSequence;

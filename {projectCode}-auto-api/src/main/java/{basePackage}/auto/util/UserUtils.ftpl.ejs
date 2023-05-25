@@ -1,0 +1,33 @@
+package <%- basePackage %>.auto.util;
+
+import cn.flydiy.cloud.base.context.User;
+import cn.flydiy.cloud.common.utils.RequestContext;
+import co.elastic.apm.api.ElasticApm;
+
+import java.util.Optional;
+
+public final class UserUtils {
+    private UserUtils() {
+    }
+
+    public static Optional<String> getLoginUsername() {
+        return getLoginUser().map(User::getUsername);
+    }
+
+    public static Optional<User> getLoginUser() {
+        return RequestContext.getContext().getCurrentUser();
+    }
+
+    public static void setLoginUser(User user) {
+        if (user != null) {
+            ElasticApm.currentTransaction().setUser(user.getId(), user.getEmail(), user.getUsername());
+        }
+
+        RequestContext.getContext().setCurrentUser(user);
+    }
+
+    public static String getUsername() {
+        Optional<String> loginUsername = getLoginUsername();
+        return (String)loginUsername.orElse("");
+    }
+}

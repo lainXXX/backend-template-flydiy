@@ -155,6 +155,7 @@ export async function main() {
 
         // serviceImpl
         basePackage = projectInfo.basePackage + ".auto.service.master.impl";
+        let basePackageAutoApi = projectInfo.basePackage + ".auto.util.UserUtils";
 
         tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;');
         tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.feign.FlowCenterFeignClient;');
@@ -191,7 +192,8 @@ export async function main() {
                 basePackage: basePackage,
                 tableRelationServiceImports: tableRelationServiceImports,
                 util: util,
-                fn: _fn
+                fn: _fn,
+                basePackageAutoApi:basePackageAutoApi
             }));
 
         tableRelationRuleServiceImports.push(`import ${projectInfo.basePackage}.auto.util.MasterRefUtil;`);

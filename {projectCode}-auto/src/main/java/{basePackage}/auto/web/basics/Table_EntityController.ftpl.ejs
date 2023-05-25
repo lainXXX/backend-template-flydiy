@@ -22,7 +22,6 @@ import org.springframework.web.bind.annotation.*;
 import cn.flydiy.cloud.log.annotation.WebLog;
 import cn.flydiy.cloud.log.enums.Body;
 import cn.flydiy.cloud.log.enums.Level;
-import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
 
 import javax.annotation.Resource;
 import java.lang.reflect.Field;
@@ -55,12 +54,6 @@ public class <%= className %>Controller {
     const apiType = base.apiType
     const httpType = base.httpType
     const url = base.url
-    if(base.permission === 'guest'){ -%>
-    @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_GUEST_DEFAULT})
-    <%_ }
-     if(base.permission === 'login'){ -%>
-    @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_LOGIN_DEFAULT})
-    <%_ }
     if(base.enableLog){ -%>
     @WebLog(value = "<%= base.logDescription %>", level = Level.<%= base.logLevel %>, body = Body.JSON, inPrint = <%= base.recordInput %>, outPrint = <%= base.recordOutput %>)
     <%_ } -%>

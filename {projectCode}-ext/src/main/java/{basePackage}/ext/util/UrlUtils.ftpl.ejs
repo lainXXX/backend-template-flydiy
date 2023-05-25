@@ -1,0 +1,82 @@
+package <%- basePackage %>.ext.util;
+
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.http.*;
+import org.springframework.web.client.RestTemplate;
+
+@Slf4j
+public class UrlUtils {
+
+    private static RestTemplate restTemplate = new RestTemplate();
+
+
+    //应用编码
+    public static final String appCode = "d720abb44d6248bb946850724d362024";
+    //点链网关地址
+    public static final String urlPrefix = "https://service-uat.dianliantech.com";
+
+    //用户信息详情
+    public static final String queryCurrentUserDetails = urlPrefix+"/api-external/sysuser/queryCurrentUserDetails";
+
+    //分级查询组织信息
+    public static final String queryOrganizationPage = urlPrefix+"/api-external/sysOrganization/queryOrganizationPage";
+
+    //获取企业用户列表(分页)
+    public static final String queryEnterpriseUserList = urlPrefix+"/api-external/sysEnterpriseAppUser/queryEnterpriseUserList";
+
+    //查询企业应用下的所有角色
+    public static final String queryList = urlPrefix+"/api-external/sysRole/queryList";
+
+    //查询角色下用户
+    public static final String queryRoleUsers = urlPrefix+"/api-external/sysRole/queryRoleUsers";
+
+    public static String token="bearer "+"26e055a3-a1a0-4016-bca8-104d7a06c2e8";
+
+
+
+    /**
+     * 调用点链接口
+     * @param requestEntity
+     * @param method
+     * @param url
+     * @return
+     */
+    public static ResponseEntity<String> doRequest(HttpEntity<String> requestEntity,String method,String url) {
+        ResponseEntity<String> entity = null;
+        log.info("开始调用点链接口");
+        try {
+            switch (method) {
+                case "POST":
+                    entity = restTemplate.postForEntity(url, requestEntity, String.class);
+                    break;
+                case "PUT":
+                    entity = restTemplate.exchange(url, HttpMethod.PUT, requestEntity, String.class);
+                    break;
+                case "DELETE":
+                    entity = restTemplate.exchange(url, HttpMethod.DELETE, requestEntity, String.class);
+                    break;
+                default:
+                    entity = restTemplate.exchange(url, HttpMethod.GET, requestEntity, String.class);
+                    break;
+            }
+        }catch (Exception e){
+            log.info("调用点链接口异常[{}]",e.getMessage());
+            e.printStackTrace();
+        }
+        return entity;
+    }
+
+
+    /**
+     * 构建请求头
+     * @return
+     */
+    public static HttpHeaders builderHeaders(){
+        HttpHeaders httpHeaders = new HttpHeaders();
+        httpHeaders.setContentType(MediaType.APPLICATION_JSON);
+        httpHeaders.add("x-encryption-header",UrlUtils.appCode);
+        httpHeaders.add("Authorization",UrlUtils.token);
+        return httpHeaders;
+    }
+
+}

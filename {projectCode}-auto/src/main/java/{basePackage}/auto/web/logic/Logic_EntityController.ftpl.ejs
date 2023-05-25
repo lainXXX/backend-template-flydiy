@@ -16,7 +16,6 @@ import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
 import cn.flydiy.cloud.plugin.validator.rule.RequiredRuleSupport;
-import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
 import cn.flydiy.cloud.security.annotation.Inner;
 import cn.flydiy.cloud.log.annotation.WebLog;
 import cn.flydiy.cloud.log.enums.Body;
@@ -84,15 +83,6 @@ api.apiDefinitions.forEach(apiDefinition => {
 <%_ }) -%>
 <%_
     // 权限控制：guest、login、DELETE、PUT
-    if (permission === 'guest') {
--%>
-    @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_GUEST_DEFAULT})
-<%_
-    }
-    if (permission === 'login') {
--%>
-    @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_LOGIN_DEFAULT})
-<%_ }
     if (base.enableLog) {
 -%>
     @WebLog(value = "<%= base.logDescription %>", level = Level.<%= base.logLevel %>, body = Body.JSON, inPrint = <%= base.recordInputParams %>, outPrint = <%= base.recordOutputParams %>)

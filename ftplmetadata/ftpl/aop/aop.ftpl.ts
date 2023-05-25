@@ -10,6 +10,8 @@ export async function main() {
     const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
 
     let basePackage = projectInfo.basePackage + ".auto.aop";
+
+    let basePackageAutoApi = projectInfo.basePackage + ".auto.util.UserUtils";
     await fs.writeFile(`${autoSourceBasePath}/aop/AsyncManager.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/aop/AsyncManager.ftpl.ejs`),
         {
@@ -32,7 +34,8 @@ export async function main() {
             baseDependence: baseDependence,
             basePackage: basePackage,
             aspectImprots: aspectImprots,
-            util: util
+            util: util,
+            basePackageAutoApi: basePackageAutoApi
         }));
 
     await fs.writeFile(`${autoSourceBasePath}/aop/AppOperateLogConfiguration.java`, await ejs.render(
