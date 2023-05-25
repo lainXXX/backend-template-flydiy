@@ -3,7 +3,7 @@ import {Himalaya} from "../../utils";
 import {
     BasicConfig_7_0,
     Component_7_0,
-    Dependency_7_0, Exclusion, Exclusion_7_0,
+    Dependency_7_0, Exclusion, Exclusion_7_0, LocalProjectProperties,
     LowCodeConfig_7_0,
     Project_7_0
 } from "../entity/7.0/project-7.0";
@@ -197,4 +197,26 @@ export async function queryProject(): Promise<void> {
     );
 
     MD.setValue('lowcodeConfigs', lowcodeConfigs);
+
+    /**
+     * 获取项目配置
+     */
+    const localProjectProperties: Array<LocalProjectProperties> = await dataSource.query(
+        "SELECT " +
+        "property_key as propertyKey," +
+        "property_value as propertyValue," +
+        "description " +
+        "FROM t_environment_config " +
+        "WHERE " +
+        "type = 'CONFIG' " +
+        "AND env = 'local' " +
+        "AND is_deleted = '0' " +
+        "AND project_id = ?",
+        [
+            projectId
+        ]
+    );
+
+    MD.setValue('localProjectProperties', localProjectProperties);
+
 }
