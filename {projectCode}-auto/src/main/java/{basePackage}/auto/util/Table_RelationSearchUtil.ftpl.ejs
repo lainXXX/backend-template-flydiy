@@ -332,7 +332,11 @@ public class <%- util.capFirst(utilClassName) %> {
             }
         }
         <%_ if (children != null && children.length > 0) { -%>
-            <%_ fn.distinctVO(children).forEach(child => { -%>
+            <%_ fn.distinctVO(children).forEach(child => {
+                if (child.relationType === 'LIST_TREE') {
+                    return;
+                }
+            -%>
         if (CollUtil.isNotEmpty(masterRuleQuery.<%- 'get' + util.capFirst(child.slaveClassName) + 'RuleQueryList' %>())) {
             parse<%- util.capFirst(child.slaveClassName) %>WhereSql(masterRuleQuery.<%- 'get' + util.capFirst(child.slaveClassName) + 'RuleQueryList' %>(), lambdaWrapper);
         }
@@ -344,7 +348,11 @@ public class <%- util.capFirst(utilClassName) %> {
 
     <%_ let i = 1; -%>
     <%_ if (children != null && children.length > 0) { -%>
-        <%_ fn.distinctVO(children).forEach(child => { -%>
+        <%_ fn.distinctVO(children).forEach(child => {
+            if (child.relationType === 'LIST_TREE') {
+                return;
+            }
+        -%>
             <%_ let t = 't' + i; -%>
     /**
      * 构造逻辑节点接口子表查询条件
