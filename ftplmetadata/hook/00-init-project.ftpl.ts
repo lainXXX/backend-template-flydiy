@@ -21,6 +21,7 @@ export async function preHandle(): Promise<void> {
     await queryLogic();
     await querySql();
 
+    const work: any = MD.work[0];
     const project: Project_7_0 = MD.project[0];
     const component70s: Component_7_0[] = MD.components;
     const lowcodeConfigs: LowCodeConfig_7_0[] = MD.lowcodeConfigs;

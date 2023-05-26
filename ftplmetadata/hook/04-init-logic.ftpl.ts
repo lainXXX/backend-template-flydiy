@@ -119,13 +119,17 @@ export async function preHandle(): Promise<void> {
                 apiBase.methodDisplayName = logic.name;
                 apiBase.isWrapper = logic.isWrapper === '1';
                 apiBase.status = logic.status === '0' ? "UNFINISH" : "FINISH";
+                apiBase.description = logic.description;
+                apiBase.cron = logic.cron;
                 apiBase.relatedClassName = util.capFirst(logic.className);
                 // 7.0当前版本没有实现，设置默认值
                 apiBase.maxPageSize = 200;
                 apiBase.maxRemoveSize = 200;
-                apiBase.enableLog = false;
-                apiBase.recordInput = false;
-                apiBase.recordOutput = false;
+                apiBase.enableLog = logic.enableLog === '1';
+                apiBase.recordInputParams = logic.recordInputParams === '1';
+                apiBase.recordOutputParams = logic.recordOutputParams === '1';
+                apiBase.logLevel = logic.logLevel;
+                apiBase.logDescription = logic.logDescription;
                 apiBase.sourceCode = logic.sourceCode;
                 apiBase.refModelCode = _fn.getModelCodeByLogicRefId(logic.referenceId);
                 apiBase.logicId = logic.id;

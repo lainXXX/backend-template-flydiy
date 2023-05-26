@@ -7,6 +7,7 @@ const masterTableInfo = fn.getTable(masterClassName);
 package <%= basePackage %>;
 
 import cn.flydiy.cloud.data.mybatis.mapper.BaseMapper;
+import cn.flydiy.cloud.data.dynamicsource.anno.DS;
 <%_ if (tableRelationDaoImports != null && tableRelationDaoImports.length > 0) { -%>
     <%_ tableRelationDaoImports.forEach(tableRelationDaoImport => { -%>
 <%- tableRelationDaoImport %>
@@ -26,6 +27,7 @@ import java.util.Date;
  * @link
  * @version <%= baseDependence.displayName %>
  */
+@DS("master")
 @Mapper
 public interface <%= className %>Mapper extends BaseMapper<<%= masterClassName %>PO> {
 

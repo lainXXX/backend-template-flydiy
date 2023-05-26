@@ -63,7 +63,7 @@ import cn.hutool.core.util.*;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
 
 /**
- * Service层数据表接口实现
+ * Service层数据表的接口实现
  *
  * @author 飞速低代码平台
  * @link
@@ -90,7 +90,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         connectorlength = apiDefinition.connectorAINodes.length;
     }
     const base = apiDefinition.base
-    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) {
+    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false || base.subType === "SWAGGER" || base.subType === "JOB") {
         return true
     }
 
@@ -179,7 +179,7 @@ sqlServices.forEach(service => {
 // 遍历接口定义，生成对应的Service方法
 api.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
-    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) {
+    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false || base.subType === "SWAGGER" || base.subType === "JOB") {
         return true
     }
 

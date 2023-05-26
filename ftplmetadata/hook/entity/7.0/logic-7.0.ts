@@ -18,6 +18,7 @@ export class LogicInfo_7_0 {
     referenceId: string;//引用模型Id
     moduleType: string;//逻辑的模型类型 ENTITY SQL DTO
     description: string;//逻辑描述
+    cron: string;//定时任务表达式
 
     /**
      * 逻辑图形数据
@@ -27,6 +28,11 @@ export class LogicInfo_7_0 {
     permission: string; // 接口权限控制类型
     serviceCustomAnnotation: string; // Service自定义注解
     controllerCustomAnnotation: string; // Controller自定义注解
+    enableLog: string;
+    recordInputParams: string;
+    recordOutputParams: string;
+    logLevel: string;
+    logDescription: string;
 }
 
 

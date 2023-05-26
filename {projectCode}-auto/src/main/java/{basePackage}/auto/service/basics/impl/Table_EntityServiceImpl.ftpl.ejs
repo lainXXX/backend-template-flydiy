@@ -24,6 +24,7 @@ import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.ObjectUtil;
+import cn.hutool.core.util.NumberUtil;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -60,10 +61,14 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
 <%_ }
  let optimisticLockName = null;
  let optimisticLockType = null;
+ let parentPropertyName  = null;
  table.fields.forEach(field => {
      if (field.optimisticLock) {
          optimisticLockName = field.propertyName;
          optimisticLockType = field.propertyType;
+     }
+     if (field.enableTreeList === '1') {
+         parentPropertyName = field.propertyName;
      }
  })
  let isDelete = false
@@ -320,9 +325,9 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 执行预留前置事件（全部）
         <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
 
-        // 循环保存数据库
+        // 保存数据库
+        mapper.insertBatchSomeColumn(records);
         records.forEach(record -> {
-            mapper.insert(record);
             ids.add(record.getId());
         });
 
@@ -355,10 +360,8 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 执行预留前置事件（全部）
         <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
 
-        // 循环保存数据库
-        records.forEach(record -> {
-            mapper.insert(record);
-        });
+        // 保存数据库
+        mapper.insertBatchSomeColumn(records);
 
         // 执行预留后置事件（全部）
         <%= classNameLower %>Plugin.afterOnCreate(records, "<%= methodName %>", context);
@@ -854,11 +857,24 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 构造QueryWrapper
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
+        List<<%= classPOName %>> records = new ArrayList<>();
         // 查询数据
         <%_ if (table.table.logicEnable) { -%>
-        List<<%= classPOName %>> records = mapper.logicSelectList(queryWrapper);
+        Long count = mapper.logicSelectCount(queryWrapper);
+
+        for (int i = 1; i <=NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+            IPage<<%= classPOName %>> page = new Page<>(i, 10000L);
+            IPage<<%= classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+            records.addAll(pageResult.getRecords());
+        }
         <%_ } else { -%>
-        List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
+        Long count = mapper.selectCount(queryWrapper);
+
+        for (int i = 1; i <=NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+            IPage<<%= classPOName %>> page = new Page<>(i, 10000L);
+            IPage<<%= classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+            records.addAll(pageResult.getRecords());
+        }
         <%_ } -%>
 
         if (records == null || records.size() == 0) {
@@ -902,11 +918,25 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         // 构造QueryWrapper
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
+        List<<%= classPOName %>> records = new ArrayList<>();
+
         // 查询数据
         <%_ if (table.table.logicEnable) { -%>
-        List<<%= classPOName %>> records = mapper.logicSelectList(queryWrapper);
+        Long count = mapper.logicSelectCount(queryWrapper);
+
+        for (int i = 1; i <=NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+            IPage<<%= classPOName %>> page = new Page<>(i, 10000L);
+            IPage<<%= classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+            records.addAll(pageResult.getRecords());
+        }
         <%_ } else { -%>
-        List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
+        Long count = mapper.selectCount(queryWrapper);
+
+        for (int i = 1; i <=NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+            IPage<<%= classPOName %>> page = new Page<>(i, 10000L);
+            IPage<<%= classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+            records.addAll(pageResult.getRecords());
+        }
         <%_ } -%>
 
         if (records == null || records.size() == 0) {
@@ -1200,7 +1230,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
     }
 
 <%_ }
-    if (apiType === 'TREE_LIST' && enableTreeList) {-%>
+    if (apiType === 'TREE_LIST' && enableTreeList) { -%>
 
     /**
      * 树形数据查询接口
@@ -1209,7 +1239,7 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
      * @return 树形数据
      */
     @Override
-    public List<<%= className %>VO> treeList(<%= className %>Query query,String propertyName) {
+    public List<<%= className %>VO> treeList(<%= className %>Query query) {
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("query", query);
@@ -1221,7 +1251,24 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         // 查询数据
-        List<<%= classPOName %>> records = mapper.selectList(queryWrapper);
+        List<<%= classPOName %>> records = new ArrayList<>();
+        <%_ if (table.table.logicEnable) { -%>
+        Long count = mapper.logicSelectCount(queryWrapper);
+
+        for (int i = 1; i <=NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+            IPage<<%= classPOName %>> page = new Page<>(i, 10000L);
+            IPage<<%= classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+            records.addAll(pageResult.getRecords());
+        }
+        <%_ } else { -%>
+        Long count = mapper.selectCount(queryWrapper);
+
+        for (int i = 1; i <=NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+            IPage<<%= classPOName %>> page = new Page<>(i, 10000L);
+            IPage<<%= classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+            records.addAll(pageResult.getRecords());
+        }
+        <%_ } -%>
 
         if (records == null || records.size() == 0) {
             // 返回空集合
@@ -1245,13 +1292,14 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         }).collect(Collectors.toList());
 
         // 数据转成树结构
-        List<<%= className %>VO> resultTree = (List<<%= className %>VO>) TreeUtil.formatTree(results, <%= className %>VO.class, "id", propertyName, null);
+        List<<%= className %>VO> resultTree = (List<<%= className %>VO>) TreeUtil.formatTree(results, <%= className %>VO.class, "id", "<%= parentPropertyName %>", query.get<%= util.capFirst(parentPropertyName) %>());
 
         // 执行预留后置事件（全部）
         <%= classNameLower %>Plugin.afterOnTreeList(resultTree, "treeList", context);
 
         return resultTree;
     }
+
     <%_}
 });
 if (table.table.workKey) { -%>

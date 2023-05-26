@@ -149,14 +149,14 @@ export async function main() {
         if (apiHasAdvanceQuery) {
         }
 
-        let isSwagger = false;
-        api.apiDefinitions.forEach(apiDefinition=>{
-            if (apiDefinition.base.subType == "SWAGGER"){
-                isSwagger = true;
-            }
-        });
 
-        if (!isSwagger) {
+        let isGenerate = false;
+        api.apiDefinitions.forEach(apiDefinition => {
+            if (apiDefinition.base.subType !== "SWAGGER" && apiDefinition.base.subType !== "JOB") {
+                isGenerate = true;
+            }
+        })
+        if (isGenerate) {
             await fs.writeFile(`${autoSourceBasePath}/web/logic/${className}LogicController.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/Logic_EntityController.ftpl.ejs`),
                 {

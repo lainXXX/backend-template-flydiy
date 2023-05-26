@@ -126,15 +126,17 @@ export async function main() {
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.*;`)
         }
 
-        // service
-        let basePackage = projectInfo.basePackage + ".auto.service.logic";
-        let isSwagger = false;
+        let isGenerate = false;
         api.apiDefinitions.forEach(apiDefinition => {
-            if (apiDefinition.base.subType == "SWAGGER") {
-                isSwagger = true;
+            if (apiDefinition.base.subType !== "SWAGGER" && apiDefinition.base.subType !== "JOB") {
+                isGenerate = true;
             }
         })
-        if (!isSwagger) {
+
+        // service
+        let basePackage = projectInfo.basePackage + ".auto.service.logic";
+
+        if (isGenerate) {
             await fs.writeFile(`${autoSourceBasePath}/service/logic/${logicServiceType}.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/Logic_EntityService.ftpl.ejs`),
                 {
@@ -155,7 +157,7 @@ export async function main() {
         // serviceImpl
         basePackage = projectInfo.basePackage + ".auto.service.logic.impl";
 
-        if (!isSwagger) {
+        if (isGenerate) {
             await fs.writeFile(`${autoSourceBasePath}/service/logic/impl/${logicServiceType}Impl.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/impl/Logic_EntityServiceImpl.ftpl.ejs`),
                 {
@@ -172,6 +174,33 @@ export async function main() {
                     fn: _fn
                 }));
         }
+
+        // job
+        for (const apiDefinition of api.apiDefinitions) {
+            if (apiDefinition.base.subType === "JOB") {
+                let jobImports = logicServiceImplImports.filter(item => item !== `import ${projectInfo.basePackage}.auto.plugin.logic.${logicPluginType};`)
+                basePackage = projectInfo.basePackage + ".auto.job";
+                await fs.writeFile(`${autoSourceBasePath}/job/${api.className + apiDefinition.base.methodName}JobHandler.java`, await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/job/Job_Handler.ftpl.ejs`),
+                    {
+                        apiDefinition:apiDefinition,
+                        api: api,
+                        tableRelations: tableRelations,
+                        projectInfo: projectInfo,
+                        apiClassName: className,
+                        logicPluginType: logicPluginType,
+                        idType: idType,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        jobImports: jobImports,
+                        util: util,
+                        fn: _fn
+                    }));
+            }
+        }
+
+
+
 
         // plugin
         basePackage = projectInfo.basePackage + ".auto.plugin.logic";
