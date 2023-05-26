@@ -17,8 +17,9 @@ public enum <%-className %> {
 
     <%_ if (field.columnConfig && field.columnConfig.enum) {
         let enumConfig = field.columnConfig.enum;
-        enumConfig.values.forEach(em => { -%>
-    <%-util.toUpperCase(em.value) %>("<%-em.value %>","<%-em.desc %>"),
+        enumConfig.values.forEach(em => {
+        let enumName = field.propertyName + "_" + em.value -%>
+    <%-util.toUpperCase(enumName) %>("<%-em.value %>","<%-em.desc %>"),
         <%_ }) -%>
     <%_ } -%>
     ;
