@@ -1,0 +1,23 @@
+package <%- basePackage %>;
+
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.context.annotation.Configuration;
+import org.springframework.web.servlet.config.annotation.InterceptorRegistry;
+import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
+
+import javax.annotation.Resource;
+
+@Configuration
+@Slf4j
+public class InterceptorConfig implements WebMvcConfigurer {
+    @Resource
+    private CommonInterceptor commonInterceptor;
+    @Override
+    public void addInterceptors(InterceptorRegistry registry) {
+
+        //拦截所有请求
+        registry.addInterceptor(commonInterceptor).addPathPatterns("/api/**");
+
+    }
+
+}

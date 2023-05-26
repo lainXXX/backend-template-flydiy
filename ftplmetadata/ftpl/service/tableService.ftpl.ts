@@ -54,6 +54,8 @@ export async function main() {
         }
 
         let basePackage = projectInfo.basePackage + ".auto.service.basics";
+            let basePackageAutoApi = projectInfo.basePackage + ".auto.util.UserUtils";
+
         let entityServiceImprots: string[] = [];
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
         table.apiDefinitions.forEach(apiDefinition => {
@@ -197,7 +199,8 @@ export async function main() {
                 idType: idType,
                 baseDependence: baseDependence,
                 util: util,
-                fn: _fn
+                fn: _fn,
+                basePackageAutoApi: basePackageAutoApi
             }));
 
         let ruleServiceImplImprots: string[] = [];

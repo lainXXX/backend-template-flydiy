@@ -156,6 +156,7 @@ export async function main() {
 
         // serviceImpl
         basePackage = projectInfo.basePackage + ".auto.service.logic.impl";
+        let basePackageAutoApi = projectInfo.basePackage + ".auto.util.UserUtils";
 
         if (isGenerate) {
             await fs.writeFile(`${autoSourceBasePath}/service/logic/impl/${logicServiceType}Impl.java`, await ejs.render(
@@ -171,7 +172,8 @@ export async function main() {
                     basePackage: basePackage,
                     logicServiceImplImports: logicServiceImplImports,
                     util: util,
-                    fn: _fn
+                    fn: _fn,
+                     basePackageAutoApi: basePackageAutoApi
                 }));
         }
 

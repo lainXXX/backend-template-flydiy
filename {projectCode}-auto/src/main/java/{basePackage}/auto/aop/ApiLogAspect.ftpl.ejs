@@ -2,7 +2,7 @@ package <%= basePackage %>;
 
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.base.response.ResponseInfo;
-import cn.flydiy.cloud.common.utils.SecurityUtils;
+import <%- basePackageAutoApi %>;
 import cn.hutool.json.JSONUtil;
 <%_ aspectImprots.forEach(aspect => { -%>
 <%- aspect %>
@@ -200,7 +200,7 @@ public class ApiLogAspect {
      * 获取用户信息
      */
     private User getUser() {
-        User user = SecurityUtils.getLoginUser().get();
+        User user = UserUtils.getLoginUser().get();
         if (Objects.isNull(user)) {
             user = new User();
             user.setUsername("NOLOGINUSER");

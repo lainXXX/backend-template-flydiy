@@ -1,0 +1,52 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.context.User;
+import cn.hutool.core.codec.Base64;
+import cn.hutool.json.JSONObject;
+import com.flydiy.example.auto.util.UserUtils;
+import com.flydiy.example.ext.util.UrlUtils;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.lang.StringUtils;
+import org.springframework.stereotype.Component;
+import org.springframework.web.servlet.HandlerInterceptor;
+
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+
+
+/**
+ * 公共拦截器
+ */
+@Slf4j
+@Component
+public class CommonInterceptor implements HandlerInterceptor {
+    @Override
+    public boolean preHandle(HttpServletRequest request, HttpServletResponse response, Object handler) throws Exception {
+        log.info("拦截到了请求：" + request.getRequestURI());
+        try{
+            //将用户信息设置进全局上下文中
+            String userInfos = request.getHeader("userinfos");
+            //将token修改一下
+            String token =  request.getHeader("authorization");
+            if(token!=null && !UrlUtils.token.equals(token)){
+                UrlUtils.token = token;
+            }
+            //base64解密 将用户信息放入全局上下文中
+            if(StringUtils.isNotEmpty(userInfos)){
+                String decodeStr = Base64.decodeStr(userInfos);
+                JSONObject obj = new JSONObject(decodeStr);
+                User user = new User();
+                user.setUsername(obj.get("username").toString());
+                user.setRealName(obj.get("realName").toString());
+                user.setEmail(obj.get("email").toString());
+                UserUtils.setLoginUser(user);
+            }
+        }catch (Exception e){
+            e.printStackTrace();
+            log.error("设置全局上下文信息异常{}",e.getMessage());
+        }
+
+
+        return true;
+    }
+}

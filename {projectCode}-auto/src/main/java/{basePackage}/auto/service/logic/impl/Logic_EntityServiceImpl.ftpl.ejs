@@ -29,7 +29,7 @@ import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.common.collection.MapUtils;
-import cn.flydiy.cloud.common.utils.SecurityUtils;
+import <%- basePackageAutoApi %>;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
@@ -60,7 +60,7 @@ import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
 import cn.hutool.core.util.*;
-import cn.flydiy.cloud.common.utils.SecurityUtils;
+
 
 /**
  * Service层数据表接口实现
@@ -308,7 +308,7 @@ api.apiDefinitions.forEach(apiDefinition => {
             mapper.updateById(record);
         }
         // 获取当前登录用户信息
-        User user = SecurityUtils.getLoginUser().get();
+        User user = UserUtils.getLoginUser().get();
         ProcessOperationVO processOperationVO = new ProcessOperationVO();
         processOperationVO.setProcessCode("<%= api.workKey %>");
         processOperationVO.setTenantId("<%= api.workTenantId %>");
