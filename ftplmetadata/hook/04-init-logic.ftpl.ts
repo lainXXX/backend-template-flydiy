@@ -12,7 +12,7 @@ import {
 import {
     DataModelVO,
     LogicInputParamVO,
-    LogicOutputParamVO, LogicParamBase, LogicSqlParamVO,
+    LogicOutputParamVO, LogicSqlParamVO,
     LogicSqlVO, LogicSystemVO,
     LogicVariableVO
 } from "./logic-generator/logic-vo";
@@ -29,19 +29,16 @@ import {
     LogicInputParam_7_0,
     LogicOutputParam_7_0,
     LogicVariable_7_0,
-    SqlInfo_7_0,
-    SqlParam_7_0,
     LogicSystem_7_0,
     LogicSystemParam_7_0,
     LogicActionNode_7_0,
-    LogicFuncNode_7_0,
-    LogicSqlNode_7_0
+    LogicFuncNode_7_0, ConnectorAINode_7_0, LogicParamBase,
 } from "./entity/7.0/logic-7.0"
 import {LogicEdge, LogicNode} from "./logic-generator/logic-node";
 import {LogicManagerUtil} from "./logic-generator";
 import {Model_7_0, ModelColumn_7_0} from "./entity/7.0/model-7.0";
-import {ConnectorAINode_7_0} from "./06-init-connector.ftpl";
-import {ConnectorNodeData} from "./logic/logic-graphic";
+import {ConnectorNodeData} from "./entity/7.0/logic-graphic";
+import {LogicSqlNode_7_0, SqlInfo_7_0, SqlParam_7_0} from "./entity/7.0/sql-7.0";
 
 export async function preHandle(): Promise<void> {
 
@@ -305,9 +302,6 @@ export async function preHandle(): Promise<void> {
                     const sysFunctions: LogicSystemVO[] = []; // 数据-系统函数列表
                     const dataModels: DataModelVO[] = []; // 数据-数据模型列表
                     const dataModelMethods: LogicSystemVO[] = []; // 数据-数据模型列表
-                    // const code = await LogicManagerUtil.generateCodeByData(startNode.data.id, allNodes, allEdges,
-                    //     logicInfo, sysFunctions, dataModels, dataModelMethods, dataTypes);
-                    // console.log(code);
                 }
 
                 // 获取逻辑中的所有执行方法节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
@@ -398,10 +392,6 @@ export async function preHandle(): Promise<void> {
                             inputParam.propertyType = logicInputParam.codeFieldType;
                             //暂时没有，赋默认值
                             inputParam.buildIn = false;
-                            // inputParam.searchRule = '';
-                            // inputParam.relatedPropertyName = '';
-                            // inputParam.validateRule = '';
-                            // inputParam.requestType = '';
                             inputParam.notNull = false;
                             inputParam.children = [];
                             inputParams.push(inputParam);
@@ -417,9 +407,6 @@ export async function preHandle(): Promise<void> {
                             outputParam.array = logicOutputParam.isArray !== '0';
                             outputParam.propertyName = logicOutputParam.name;
                             outputParam.propertyType = logicOutputParam.codeFieldType;
-                            //暂时没有，赋默认值
-                            // outputParam.relatedPropertyName = '';
-                            // outputParam.returnRule = '';
                             outputParam.children = [];
                             outParams.push(outputParam);
                         }

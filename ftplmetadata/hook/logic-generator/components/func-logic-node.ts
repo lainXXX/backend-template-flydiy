@@ -1,6 +1,5 @@
 import {StringBuilder} from '../base/string-builder';
 import {LogicGenerateUtil} from '../base/logic-generate-util';
-import {LogicParamBase, LogicVariableVO} from '../logic-vo';
 import {FuncNodeData, AssignRow, AssignRowDetail, LogicNodeData} from '../interface';
 import {LogicGenerateData, LogicNode, LogicEdge} from '../logic-node';
 import {LogicManagerUtil} from '../logic-manager';

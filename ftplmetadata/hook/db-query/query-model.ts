@@ -5,8 +5,7 @@ import {
     ExtendJsonAnnotation_7_0,
     Model_7_0,
     ModelColumn_7_0,
-    ModelIndex_7_0, RequiredContents_7_0,
-    RequiredRule_7_0, RequiredRuleStr_7_0
+    ModelIndex_7_0, RequiredContents_7_0, RequiredRule_7_0, RequiredRuleStr_7_0
 } from "../entity/7.0/model-7.0";
 import {BasicConfig_7_0} from "../entity/7.0/project-7.0";
 

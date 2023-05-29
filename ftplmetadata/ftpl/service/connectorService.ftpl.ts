@@ -1,5 +1,5 @@
 import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
-import {ConnectorAINode_7_0} from "../../hook/06-init-connector.ftpl";
+import {ConnectorAINode_7_0} from "../../hook/entity/7.0/logic-7.0";
 
 
 export async function main() {

@@ -1,5 +1,4 @@
 import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
-import {InputParam_6_0, OutParam_6_0} from "./06-init-connector.ftpl";
 import {
     ColumnConfig_6_0,
     ColumnConfigTranslate_6_0,
@@ -7,7 +6,7 @@ import {
     RelationShip_6_0,
     TableInfo_6_0
 } from "./entity/6.0/model-6.0";
-import {ApiDefinition_6_0} from "./entity/6.0/logic-6.0";
+import {ApiDefinition_6_0, InputParam_6_0, OutParam_6_0} from "./entity/6.0/logic-6.0";
 
 export async function preHandle(): Promise<void> {
 
@@ -495,12 +494,12 @@ export async function preHandle(): Promise<void> {
 
         if (apiDefinition && (apiDefinition.base.apiType === 'SEARCH' || apiDefinition.base.apiType === 'ADVANCE_SEARCH' || apiDefinition.base.apiType === 'FUZZY_SEARCH')) {
             //处理出参
-            const outParam = apiDefinition.outParams.filter(m =>m.propertyType === 'Object')[0].children.find(m => m.propertyName === 'rows' && m.propertyType === 'Object');
+            const outParam = apiDefinition.outParams.filter(m => m.propertyType === 'Object')[0].children.find(m => m.propertyName === 'rows' && m.propertyType === 'Object');
             return outParam.children
 
         } else if (apiDefinition) {
             //处理出参
-            const outParam = apiDefinition.outParams.filter(m =>m.propertyType === 'Object')[0]
+            const outParam = apiDefinition.outParams.filter(m => m.propertyType === 'Object')[0]
             if (outParam.children.length > 0 && outParam.propertyType === 'Object') {
                 return outParam.children
             }
@@ -722,7 +721,7 @@ export async function preHandle(): Promise<void> {
     fs.addFn('isHaveInputParams', function (logicId: string) {
         for (const api of MD.apis) {
             for (const apiDefinition of api.apiDefinitions) {
-                if (apiDefinition.base.logicId === logicId ){
+                if (apiDefinition.base.logicId === logicId) {
                     return apiDefinition.inputParams.length;
                 }
             }
@@ -736,7 +735,7 @@ export async function preHandle(): Promise<void> {
     fs.addFn('isHaveOutputParams', function (logicId: string) {
         for (const api of MD.apis) {
             for (const apiDefinition of api.apiDefinitions) {
-                if (apiDefinition.base.logicId === logicId ){
+                if (apiDefinition.base.logicId === logicId) {
                     return apiDefinition.outParams.length;
                 }
             }
@@ -792,7 +791,7 @@ export async function preHandle(): Promise<void> {
         }
 
         if (field.dataPrecision != undefined && field.dataPrecision != null) {
-            columnDefinition = columnDefinition +  'scale = ' + field.dataPrecision;
+            columnDefinition = columnDefinition + 'scale = ' + field.dataPrecision;
         }
 
         columnDefinition = columnDefinition + ')';

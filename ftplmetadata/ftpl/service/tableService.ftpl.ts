@@ -1,5 +1,6 @@
 import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
-import {ApiDefinition_6_0, TableInfo_6_0} from "../../hook/entity/6.0/model-6.0";
+import {TableInfo_6_0} from "../../hook/entity/6.0/model-6.0";
+import {ApiDefinition_6_0} from "../../hook/entity/6.0/logic-6.0";
 
 export async function main() {
     const projectInfo = MD.projectInfo;

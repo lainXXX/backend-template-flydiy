@@ -1,5 +1,3 @@
-
-
 export class ProjectInfo_6_0 {
     id: string; //模块id
     workId: string; //应用id

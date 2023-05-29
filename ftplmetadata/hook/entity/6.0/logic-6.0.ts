@@ -1,10 +1,10 @@
 import {
     LogicActionNode_7_0,
     LogicFuncNode_7_0,
-    LogicSqlNode_7_0,
-    ConnectorAINode_7_0,
-
+    ConnectorAINode_7_0
 } from "../7.0/logic-7.0";
+import {LogicSqlNode_7_0} from "../7.0/sql-7.0";
+import {SqlDetail_6_0} from "./sql-6.0";
 
 /**
  * API分类，用来生成Controller的类名
@@ -24,7 +24,7 @@ export class Api_6_0 {
  * API接口方法，用来生成Controller的下的每个方法
  */
 export class ApiDefinition_6_0 {
-    exposeApi: boolean;//是否暴露Controller true/false
+    exposeApi: boolean; // 是否暴露Controller true/false
     base: ApiDefinitionBase_6_0;
     inputParams: InputParam_6_0[];
     outParams: OutParam_6_0[];
@@ -32,6 +32,7 @@ export class ApiDefinition_6_0 {
     funcNodes: LogicFuncNode_7_0[];
     sqlNodes: LogicSqlNode_7_0[];
     apiOrders: ApiOrder_6_0[]; // v7.0舍弃
+    sqlDetail: SqlDetail_6_0; // v7.0舍弃
     connectorAINodes: ConnectorAINode_7_0[];
 }
 
@@ -41,6 +42,7 @@ export class ApiDefinition_6_0 {
 export class ApiParamBase<T> {
     id!: string;// Id
     parentId: string;
+    name!: string;// 名称
 
     /**
      * 逻辑编码
