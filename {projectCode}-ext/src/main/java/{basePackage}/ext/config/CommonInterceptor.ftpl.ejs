@@ -1,6 +1,7 @@
 package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.context.User;
+import cn.flydiy.cloud.feign.utils.FeignContext;
 import cn.hutool.core.codec.Base64;
 import cn.hutool.json.JSONObject;
 import com.flydiy.example.auto.util.UserUtils;
@@ -40,6 +41,8 @@ public class CommonInterceptor implements HandlerInterceptor {
                 user.setRealName(obj.get("realName").toString());
                 user.setEmail(obj.get("email").toString());
                 UserUtils.setLoginUser(user);
+
+                FeignContext.getCustomHeaders().put("userinfos", userInfos);
             }
         }catch (Exception e){
             e.printStackTrace();
