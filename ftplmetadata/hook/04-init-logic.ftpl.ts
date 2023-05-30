@@ -13,7 +13,7 @@ import {
     DataModelVO,
     LogicInputParamVO,
     LogicOutputParamVO, LogicSqlParamVO,
-    LogicSqlVO, LogicSystemVO,
+    LogicSqlVO, LogicSystemParamVO, LogicSystemVO,
     LogicVariableVO
 } from "./logic-generator/logic-vo";
 import {
@@ -298,10 +298,44 @@ export async function preHandle(): Promise<void> {
                         inputParams: inputParams,
                         outputParams: outputParams,
                     };
-                    const dataTypes: DataDomainListVO[] = []; // 数据-数据类型列表
-                    const sysFunctions: LogicSystemVO[] = []; // 数据-系统函数列表
+                    const sysFunctions: LogicSystemVO[] = []; // 数据-系统函数列表 暂时没用到
                     const dataModels: DataModelVO[] = []; // 数据-数据模型列表
+                    for (const model of MD.models) {
+                        dataModels.push({
+                            id: model.id,
+                            name: model.code,
+                            displayName: model.displayName,
+                            dataDomainId: '',
+                            datatype: '',
+                            isArray: false,
+                            remark: '',
+                            sort: 0,
+                            children: [],
+                        })
+                    }
+
                     const dataModelMethods: LogicSystemVO[] = []; // 数据-数据模型列表
+                    for (const sysFunction of MD.sysFunctions) {
+                        if (sysFunction.type !== 'MODEL' || sysFunction.logicType !== 'BACKEND') {
+                            return ;
+                        }
+                        dataModelMethods.push({
+                        id: sysFunction.id,
+                        logicType: sysFunction.logicType,
+                        type:  sysFunction.type,
+                        subType:  sysFunction.subType,
+                        name:  sysFunction.name,
+                        displayName:  sysFunction.displayName,
+                        path:  sysFunction.path,
+                        description:  sysFunction.description,
+                        inputParams:  [],
+                        outputParams: [],
+                        })
+                    }
+
+                    const dataTypes: DataDomainListVO[] = []; // 数据-数据类型列表
+                    apiDefinition.base.sourceCode = await LogicManagerUtil.generateCodeByData(startNode.data.id, allNodes, allEdges,
+                        logicInfo, sysFunctions, dataModels, dataModelMethods, dataTypes);
                 }
 
                 // 获取逻辑中的所有执行方法节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
