@@ -332,8 +332,22 @@ export async function preHandle(): Promise<void> {
                         outputParams: [],
                         })
                     }
-
-                    const dataTypes: DataDomainListVO[] = []; // 数据-数据类型列表
+                    const dataTypes: DataDomainListVO[] = MD.dataDomains; // 数据-数据类型列表
+                    for (const dataDomain of MD.dataDomains) {
+                        dataTypes.push({
+                            code: '',
+                            codeFieldType: dataDomain.codeFieldType,
+                            datatype: '',
+                            dbDatatype: '',
+                            displayName: '',
+                            id: dataDomain.id,
+                            isSys: '',
+                            length: 0,
+                            numberPrecision: 0,
+                            remarks: '',
+                            uiSuggest: '',
+                        })
+                    }
                     apiDefinition.base.sourceCode = await LogicManagerUtil.generateCodeByData(startNode.data.id, allNodes, allEdges,
                         logicInfo, sysFunctions, dataModels, dataModelMethods, dataTypes);
                 }

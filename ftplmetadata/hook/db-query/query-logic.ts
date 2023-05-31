@@ -8,6 +8,7 @@ import {
     LogicSystemParam_7_0
 } from "../entity/7.0/logic-7.0"
 import {BasicConfig_7_0} from "../entity/7.0/project-7.0";
+import {DataDomainListVO} from "../logic-generator/interface";
 
 /**
  * 通过SQL语句获取逻辑相关信息
@@ -257,6 +258,23 @@ export async function queryLogic(): Promise<void> {
     );
 
     MD.setValue("sysFunctionParams", sysFunctionParams);
+
+    const dataDomains: Array<DataDomainListVO> = await dataSource.query(
+        "SELECT " +
+        "t0.id, " +
+        "t1.code_field_type AS codeFieldType " +
+        "FROM t_data_domain t0 " +
+        "LEFT JOIN t_domain_code_fieldtype_ref t1 ON t0.datatype_id = t1.datatype_id" +
+        "WHERE t0.is_deleted = 0 " +
+        "AND t1.code_type = 'JAVA' " +
+        "AND t0.is_deleted = '0'" +
+        "AND ( t0.project_id = ? OR t0.is_sys = 1 )",
+        [
+            projectId
+        ]
+    );
+
+    MD.setValue("dataDomains", dataDomains);
 
 }
 
