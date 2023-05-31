@@ -45,9 +45,11 @@ public class EnumController {
                 if (enumConstants != null && enumConstants.length > 0) {
                     for (Enum enumConstant : enumConstants) {
                         EnumMeta meta = new EnumMeta();
+                        Object name = enumConstant.name();
                         Object enumCode = ReflectUtil.getFieldValue(enumConstant, "code");
                         Object desc = ReflectUtil.getFieldValue(enumConstant, "desc");
-                        meta.setValue(String.valueOf(enumCode));
+                        meta.setValue(String.valueOf(name));
+                        meta.setCode(String.valueOf(enumCode));
                         meta.setDesc(String.valueOf(desc));
                         result.add(meta);
                     }

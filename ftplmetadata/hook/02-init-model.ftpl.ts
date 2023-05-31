@@ -28,7 +28,7 @@ export async function preHandle(): Promise<void> {
         table.className = util.capFirst(model.code);
         table.tableDisplayName = model.displayName;
         table.logicEnable = (model.enableLogicDelete === '1');
-        table.optimisticLock = (model.enableOptimisticLock === '1');
+        table.optimisticLock = false;
         table.fuzzyMatchConfig = model.fuzzyMatchConfig;
         table.tableName = model.name;
         //工作流
@@ -132,6 +132,7 @@ export async function preHandle(): Promise<void> {
                 if (model.enableOptimisticLock === '1'
                     && column.bizType === 'VERSION') {
                     field.optimisticLock = true;
+                    table.optimisticLock = true;
                 }
                 field.columnName = column.name;
                 field.primaryKey = (column.isPrimaryKey === '1');

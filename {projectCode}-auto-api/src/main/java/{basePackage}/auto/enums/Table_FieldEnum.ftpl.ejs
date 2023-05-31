@@ -1,6 +1,7 @@
 package <%= basePackage %>;
 
 import com.baomidou.mybatisplus.annotation.EnumValue;
+import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -13,13 +14,14 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
+@JsonFormat(shape = JsonFormat.Shape.OBJECT)
 public enum <%-className %> {
 
     <%_ if (field.columnConfig && field.columnConfig.enum) {
         let enumConfig = field.columnConfig.enum;
         enumConfig.values.forEach(em => {
         let enumName = field.propertyName + "_" + em.value -%>
-    <%-util.toUpperCase(enumName) %>("<%-em.value %>","<%-em.desc %>"),
+    <%-util.toUpperCase(enumName) %>("<%-em.value %>", "<%-util.toUpperCase(enumName) %>", "<%-em.desc %>"),
         <%_ }) -%>
     <%_ } -%>
     ;
@@ -28,11 +30,16 @@ public enum <%-className %> {
      * 值
      */
     @EnumValue
-    private final String code;
+    private String code;
+
+    /**
+    * name
+    */
+    private String name;
 
     /**
      * 描述
      */
-    private final String desc;
+    private String desc;
 
 }
