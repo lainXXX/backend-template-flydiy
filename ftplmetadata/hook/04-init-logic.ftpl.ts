@@ -301,13 +301,6 @@ export async function preHandle(): Promise<void> {
                         inputParams: inputParams,
                         outputParams: outputParams,
                     };
-                    const dataTypes: DataDomainListVO[] = []; // 数据-数据类型列表
-                    const sysFunctions: LogicSystemVO[] = []; // 数据-系统函数列表
-                    const dataModels: DataModelVO[] = []; // 数据-数据模型列表
-                    const dataModelMethods: LogicSystemVO[] = []; // 数据-数据模型列表
-                    // const code = await LogicManagerUtil.generateCodeByData(startNode.data.id, allNodes, allEdges,
-                    //     logicInfo, sysFunctions, dataModels, dataModelMethods, dataTypes);
-                    // console.log(code);
                 }
 
                 // 获取逻辑中的所有执行方法节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
