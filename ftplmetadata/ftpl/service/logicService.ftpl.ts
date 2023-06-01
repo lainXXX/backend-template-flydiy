@@ -1,6 +1,6 @@
 import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
 import {SqlInfo_7_0} from "../../hook/entity/7.0/sql-7.0";
-import {LogicFuncNode_7_0} from "../../hook/entity/7.0/logic-7.0";
+import {LogicActionNode_7_0, LogicFuncNode_7_0} from "../../hook/entity/7.0/logic-7.0";
 
 export async function main() {
     const apis = MD.apis;
@@ -31,9 +31,13 @@ export async function main() {
         const hasTableRelation: boolean = tableRelations != null && tableRelations.length > 0;
         const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW');
         const funcNodes : LogicFuncNode_7_0[] = [];
+        const actionNodes : LogicActionNode_7_0[] = [];
         for (const apiDefinition of api.apiDefinitions) {
             for (const funcNode of apiDefinition.funcNodes) {
                 funcNodes.push(funcNode);
+            }
+            for (const actionNode of apiDefinition.actionNodes) {
+                actionNodes.push(actionNode);
             }
         }
         let logicServiceImports: string[] = [];
@@ -56,7 +60,8 @@ export async function main() {
                 .some(item => item.propertyType == "Object")
         );
         const logicApiHasVo = funcNodes.filter(m => m.apiType && (_fn.isInputObjectForm(m.apiType) === 'query' || _fn.isInputObjectForm(m.apiType) === 'advance_query')).some(m=>_fn.isHaveOutputParams(m.modelId));
-        if (apiHasVo || logicApiHasVo) {
+        const sysApiHasVo = actionNodes.filter(m => m.methodApiType && (_fn.isInputObjectForm(m.methodApiType) === 'query' || _fn.isInputObjectForm(m.methodApiType) === 'advance_query'));
+        if (apiHasVo || logicApiHasVo || sysApiHasVo) {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
 
             logicPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
@@ -64,26 +69,38 @@ export async function main() {
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`);
         }
+        if (sysApiHasVo) {
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`);
+        }
 
         const apiHasForm = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams.length);
         const logicApiHasForm = funcNodes.filter(m => m.apiType && _fn.isInputObjectForm(m.apiType) === 'update').some(m=>_fn.isHaveInputParams(m.modelId));
-        if (apiHasForm || logicApiHasForm) {
+        const sysApiHasForm = actionNodes.filter(m => m.methodApiType && _fn.isInputObjectForm(m.methodApiType) === 'update');
+
+        if (apiHasForm || logicApiHasForm || sysApiHasForm) {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
-
             logicPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
-
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.*;`);
+        }
+
+        if (sysApiHasForm) {
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.*;`);
         }
 
         const apiHasQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams.length);
         const logicApiHasQuery = funcNodes.filter(m => m.apiType && _fn.isInputObjectForm(m.apiType) === 'query').some(m=>_fn.isHaveInputParams(m.modelId));
+        const sysApiHasQuery = actionNodes.filter(m => m.methodApiType && _fn.isInputObjectForm(m.methodApiType) === 'query');
         if (apiHasQuery || logicApiHasQuery) {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
-
             logicPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
-
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.*;`);
+
+        }
+
+        if (sysApiHasQuery) {
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
         }
 
@@ -121,6 +138,9 @@ export async function main() {
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.master.*;`)
             if (logicServiceImplImports.indexOf(`import ${projectInfo.basePackage}.auto.pojo.query.master.*;`) == -1) {
                 logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.*;`)
+            }
+            if (logicServiceImplImports.indexOf(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.*;`) == -1) {
+                logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.*;`)
             }
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.*;`)
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.*;`)
