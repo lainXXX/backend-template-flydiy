@@ -85,6 +85,8 @@ export async function main() {
 
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.*;`);
+
         }
 
         const apiHasAdvanceQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams.length);
@@ -121,6 +123,9 @@ export async function main() {
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.master.*;`)
             if (logicServiceImplImports.indexOf(`import ${projectInfo.basePackage}.auto.pojo.query.master.*;`) == -1) {
                 logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.*;`)
+            }
+            if (logicServiceImplImports.indexOf(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.*;`) == -1) {
+                logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.*;`)
             }
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.*;`)
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.*;`)
