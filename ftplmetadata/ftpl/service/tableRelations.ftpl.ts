@@ -134,7 +134,7 @@ export async function main() {
 
         let tableRelationRuleServiceImports: string[] = [];
         tableRelationRuleServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
-        tableRelationRuleServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}RuleQuery;`);
+        tableRelationRuleServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.${className}RuleQuery;`);
         tableRelationRuleServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
         tableRelationRuleServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO;`);
         tableRelationRuleServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
@@ -255,7 +255,7 @@ export async function main() {
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCriteria;`);
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListOneCriteria;`);
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCountCriteria;`);
-        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}RuleQuery;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.${className}RuleQuery;`);
 
         await fs.writeFile(`${autoSourceBasePath}/plugin/master/${className}Plugin.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/master/Table_RelationPlugin.ftpl.ejs`),
@@ -280,6 +280,8 @@ export async function main() {
         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.*;`);
         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.*;`);
         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
+        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.*;`);
+        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.*;`);
         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveForm;`);
         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.FindSequenceRuleQuery;`);
         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.util.SequenceRuleUtil;`);
@@ -375,16 +377,16 @@ export async function main() {
         let tableRelationUtilImports: string[] = [];
         tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.enums.SearchType;`);
 
-        tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${util.capFirst(masterClassName)}MasterRuleQuery;`);
+        tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.${util.capFirst(masterClassName)}MasterRuleQuery;`);
         tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}Query;`);
         tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(masterClassName)}PO;`);
-        tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${util.capFirst(masterClassName)}RuleQuery;`);
+        tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(masterClassName)}RuleQuery;`);
 
         const children = tableRelation.children;
         if (children != null && children.length > 0) {
             children.forEach(child => {
                 tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(child.slaveClassName)}PO;`);
-                tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${util.capFirst(child.slaveClassName)}RuleQuery;`);
+                tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(child.slaveClassName)}RuleQuery;`);
                 tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}Query.${util.capFirst(className)}${util.capFirst(child.slaveClassName)}Query;`);
             })
         }
@@ -658,20 +660,21 @@ export async function main() {
                 }));
 
         // ruleQuery
+        basePackage = projectInfo.basePackage + ".auto.pojo.query.master.rule";
         let ruleQueryImports: string[] = [];
-        ruleQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${tableRelation.base.masterClassName}RuleQuery;`);
+        ruleQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${tableRelation.base.masterClassName}RuleQuery;`);
 
         if (tableRelation.children != null && tableRelation.children.length > 0) {
             tableRelation.children.forEach(child => {
                 if (child.isSelfRef === 0) {
-                    ruleQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${util.capFirst(child.slaveClassName)}RuleQuery;`);
+                    ruleQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(child.slaveClassName)}RuleQuery;`);
                 }
             })
         }
         let ruleQueryClassName = className + 'RuleQuery';
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${ruleQueryClassName}.java`,
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/rule/${ruleQueryClassName}.java`,
             await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationRuleQuery.ftpl.ejs`),
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/rule/Table_RelationRuleQuery.ftpl.ejs`),
                 {
                     tableRelation: tableRelation,
                     projectInfo: projectInfo,
