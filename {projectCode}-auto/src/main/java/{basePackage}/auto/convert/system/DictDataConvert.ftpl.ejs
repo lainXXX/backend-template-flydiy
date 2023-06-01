@@ -1,0 +1,71 @@
+package <%= basePackage %>;
+
+import <%= projectInfo.basePackage %>.auto.pojo.po.DictDataPO;
+import <%= projectInfo.basePackage %>.auto.pojo.vo.system.DictDataListVO;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 数据表POJO模型转换器
+ *
+ * @author 飞速低代码平台
+ * @version 飞速后端模版
+ * @link
+ */
+public class DictDataConvert {
+
+    /**
+     * PO转VO对象
+     *
+     * @param source PO对象
+     * @return VO对象
+     */
+    public static DictDataListVO toDictTypeListVO(DictDataPO source) {
+        DictDataListVO target = new DictDataListVO();
+        if (source == null) {
+            return target;
+        }
+
+        target.setId(source.getId());
+        target.setParentId(source.getParentId());
+        target.setCode(source.getCode());
+        target.setName(source.getName());
+        target.setDescription(source.getDescription());
+        target.setIsSys(source.getIsSys());
+        target.setTreeSort(source.getTreeSort());
+        target.setTreeLeft(source.getTreeLeft());
+        target.setTreeRight(source.getTreeRight());
+        target.setTreeLevel(source.getTreeLevel());
+        target.setTreeLeaf(source.getTreeLeaf());
+        target.setTreeSorts(source.getTreeSorts());
+        target.setTreeNames(source.getTreeNames());
+        target.setParentIds(source.getParentIds());
+        target.setRemarks(source.getRemarks());
+        target.setCreatedBy(source.getCreatedBy());
+        target.setCreatedDate(source.getCreatedDate());
+        target.setLastModifiedBy(source.getLastModifiedBy());
+        target.setLastModifiedDate(source.getLastModifiedDate());
+
+        return target;
+    }
+
+    /**
+     * PO转VO对象集合
+     *
+     * @param poList PO对象集合
+     * @return VO对象集合
+     */
+    public static List<DictDataListVO> toDictTypeListVOs(List<DictDataPO> poList) {
+        if (poList == null) {
+            return null;
+        }
+
+        List<DictDataListVO> list = new ArrayList<>(poList.size());
+        for (DictDataPO dictDataPO : poList) {
+            list.add(toDictTypeListVO(dictDataPO));
+        }
+
+        return list;
+    }
+}

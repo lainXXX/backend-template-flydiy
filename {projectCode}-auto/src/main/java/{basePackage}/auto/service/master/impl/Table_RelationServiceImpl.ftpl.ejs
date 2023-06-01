@@ -187,7 +187,7 @@ if (table.table.indexJson) { -%>
             }
             pairStr = pairStr + 'Pair.of(' + masterClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
         });  -%>
-        DataCheckUtil.checkUniIndex(mapper, <%= table.table.logicEnable -%>, DataCheckUtil.of(<%=pairStr %>));
+        DataCheckUtil.checkUniIndex(mapper, <%= table.table.logicEnable -%>, DataCheckUtil.of(<%=pairStr %>), DataCheckUtil.of(Pair.of(<%= masterClassPOName %>::getId, form.getId())));
     <%_ })
 }  -%>
 
@@ -310,7 +310,7 @@ if (table.table.indexJson) { -%>
                 }
                 pairStr = pairStr + 'Pair.of(' + masterClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
             });  -%>
-            DataCheckUtil.checkUniIndex(mapper, <%= table.table.logicEnable -%>, DataCheckUtil.of(<%=pairStr %>));
+        DataCheckUtil.checkUniIndex(mapper, <%= table.table.logicEnable -%>, DataCheckUtil.of(<%=pairStr %>), DataCheckUtil.of(Pair.of(<%= masterClassPOName %>::getId, form.getId())));
         <%_ });
 }  -%>
         // 表单转换PO

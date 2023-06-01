@@ -40,6 +40,32 @@ export async function main() {
                 fn: _fn
             }));
 
+    if (projectInfo.isSyncDict) {
+        // dict type
+        await fs.writeFile(`${autoSourceBasePath}/pojo/po/DictTypePO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/DictTypePO.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util,
+                    fn: _fn
+                }));
+
+        // dict data
+        await fs.writeFile(`${autoSourceBasePath}/pojo/po/DictDataPO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/DictDataPO.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util,
+                    fn: _fn
+                }));
+    }
+
     basePackage = projectInfo.basePackage + ".auto.pojo.vo.system";
 
     await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/AppOperateLogPageListVO.java`,
@@ -57,6 +83,13 @@ export async function main() {
         await ejs.render(
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/package-info.ftpl.ejs`),
             {basePackage: basePackage}));
+
+    if (projectInfo.isSyncDict) {
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/DictDataListVO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/DictDataListVO.ftpl.ejs`),
+                {basePackage: basePackage}));
+    }
 
     basePackage = projectInfo.basePackage + ".auto.pojo.query.system";
 
@@ -99,10 +132,29 @@ export async function main() {
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/package-info.ftpl.ejs`),
             {basePackage: basePackage}));
 
+    if (projectInfo.isSyncDict) {
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/GetDictByCodeQuery.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/GetDictByCodeQuery.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    tables: tables,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util
+                }));
+    }
+
 
     basePackage = projectInfo.basePackage + ".auto.enums";
     await fs.writeFile(`${autoSourceApiBasePath}/enums/DomainSequenceRuleEnum.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsApiBasePath}/enums/DomainSequenceRuleEnum.ftpl.ejs`),
         {basePackage: basePackage}));
+
+    if (projectInfo.isSyncDict) {
+        await fs.writeFile(`${autoSourceApiBasePath}/enums/DictTypeTypeEnum.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/enums/DictTypeTypeEnum.ftpl.ejs`),
+            {basePackage: basePackage}));
+    }
 }
 

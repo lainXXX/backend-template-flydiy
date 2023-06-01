@@ -117,6 +117,19 @@ export async function main() {
 
     }
 
+    basePackage = projectInfo.basePackage + ".auto.web.system";
+    if (projectInfo.isSyncDict) {
+        await fs.writeFile(`${autoSourceBasePath}/web/system/DictDataController.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/web/system/DictDataController.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                util: util,
+                fn: _fn
+            }));
+    }
+
     if (apis === null || apis.length === 0) {
         return;
     }

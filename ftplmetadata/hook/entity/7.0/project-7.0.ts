@@ -20,6 +20,13 @@ export class LowCodeConfig_7_0 {
     v: string;
 }
 
+// 项目配置
+export class LocalProjectProperties {
+    propertyKey: string;
+    propertyValue: string;
+    description: string;
+}
+
 export class BasicConfig_7_0 {
     k: string;
     v: string;
