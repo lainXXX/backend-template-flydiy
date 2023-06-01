@@ -1,13 +1,14 @@
 import { StringBuilder } from '../base/string-builder';
 import { LogicGenerateUtil } from '../base/logic-generate-util';
 import { LogicParamBase, LogicVariableVO } from '../logic-vo';
-import { ActionNodeData, AssignRow, AssignRowDetail } from '../interface';
-import { ModelManager } from '../../store';
+import {ActionNodeData, AssignRow, AssignRowDetail, ModelColumnVO, ModelDetailsGetByIdVO} from '../interface';
+
 import { LogicGenerateData, LogicNode } from '../logic-node';
 import { LogicManagerUtil } from '../logic-manager';
+import {MD} from "@flydiy/sandbox";
 
 export class ActionLogicNode extends LogicNode<ActionNodeData> {
-  modelManager = ModelManager.inject();
+
   /**
    * 执行动作组件生成代码
    *    实例代码：
@@ -183,7 +184,28 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
         // 获取当前查询表ID
         const tableId = this.data.refObjId;
         // 查询表详情
-        const modelDetail = await this.modelManager.findModelDetailsById(tableId);
+        const model = MD.models.find(m => m.id == tableId);
+        const modelColumns : ModelColumnVO[] =[]
+        for (const modelColumn of MD.modelColumns) {
+          if (modelColumn.modelId !== tableId) {
+            continue;
+          }
+          modelColumns.push({
+            name:modelColumn.name,
+            displayName: modelColumn.displayName,
+            id: modelColumn.id
+          })
+        }
+
+        const modelDetail : ModelDetailsGetByIdVO = {
+          createdBy: "",
+          createdDate: undefined,
+          displayName: "",
+          id: model.id,
+          lastModifiedBy: "",
+          lastModifiedDate: undefined,
+          modelColumns: modelColumns
+        }
         let sortType = '';
         if (this.data.sorts) {
           for (const sort of this.data.sorts) {

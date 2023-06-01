@@ -1,12 +1,13 @@
 import { StringBuilder } from '../base/string-builder';
 import { LogicGenerateUtil } from '../base/logic-generate-util';
-import { AssignRow, AssignRowDetail, FuncNodeData } from '../interface';
+import {AssignRow, AssignRowDetail, FuncNodeData, LogicGetByIdVO, LogicGraphicVO, METHOD_TYPE} from '../interface';
 import { LogicGenerateData, LogicNode, LogicEdge } from '../logic-node';
-import { LogicManager } from '../../store';
 import { LogicManagerUtil } from '../logic-manager';
+import {MD, util} from "@flydiy/sandbox";
+import {LogicInputParamVO} from "../logic-vo";
+import {LogicParamBase} from "../logic-vo";
 
 export class FuncLogicNode extends LogicNode<FuncNodeData> {
-  logicManager = LogicManager.inject();
   /**
    * 调用逻辑组件生成代码
    *    实例代码：
@@ -19,7 +20,68 @@ export class FuncLogicNode extends LogicNode<FuncNodeData> {
    *    }
    */
   public override async generateCode(logicData: LogicGenerateData): Promise<string> {
-    const getRefLogic = await this.logicManager.getLogic(this.data.refFunId);
+    const logic = MD.logicInfos.find(m => m.logicId == this.data.refFunId);
+    const inputParams: LogicInputParamVO[] = [];//逻辑入参
+    const root_parentId = '00000000000000000000000000000000';
+    const findInputParam = MD.logicInputParams.filter(
+        m => m.logicId === logic.id
+    );
+
+    for (const logicInputParam of findInputParam) {
+      inputParams.push({
+        requestType: logicInputParam.requestType,
+        children: [],
+        dataDomainId: "",
+        datatype: "",
+        displayName: "",
+        id: "",
+        isArray: false,
+        isNotNull: false,
+        name: logicInputParam.name,
+        remark: "",
+        requestSubtype: logicInputParam.requestSubtype,
+        sort: 0,
+        parentId: logicInputParam.parentId
+      })
+    }
+
+    // 将扁平的入参列表转换为树状的列表
+    inputParams.forEach(m => {
+      if (m.parentId === root_parentId) {
+        handlerNestParamLogic(m, inputParams);
+        inputParams.push(m);
+      }
+    });
+
+    function handlerNestParamLogic<T extends LogicParamBase<T>>(parent: T, allNodes: T[]) {
+      const children = allNodes.filter(m => m.parentId === parent.id);
+      if (children) {
+        children.forEach(m => {
+          parent.children.push(m);
+          handlerNestParamLogic(m, allNodes);
+        });
+      }
+    }
+
+    const getRefLogic : LogicGetByIdVO =  {
+      description: "",
+      graphic: undefined,
+      id: "",
+      name: "",
+      outputParams: [],
+      parentId: "",
+      parentPropertyName: "",
+      sqlModels: [],
+      variables: [],
+      apiType: logic.apiType,
+      subType: logic.subType,
+      className: logic.className,
+      urlPrefix: logic.urlPrefix,
+      url: logic.url,
+      methodType: logic.methodType,
+      code: logic.code,
+      inputParams:inputParams,
+    }
     let isSwaggerPageDate = false;
     // 逻辑节点缓存存储数据
     logicData.logicDataByNodeId.set(this.data.id, getRefLogic);

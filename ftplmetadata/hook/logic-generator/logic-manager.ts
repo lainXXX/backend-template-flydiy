@@ -9,14 +9,13 @@ import { ConditionLogicNode } from './components/condition-logic-node';
 import { EachLogicNode } from './components/each-logic-node';
 import { SqlLogicNode } from './components/sql-logic-node';
 import { DataModelVO, LogicParamBase, LogicSystemParamVO, LogicSystemVO, LogicVariableVO, LogicVO } from './logic-vo';
-import { UUIDUtil } from '@flydiy/lowcode-designer/utils';
+import { UUIDUtil } from './base/uuid';
 import { StringBuilder } from './base/string-builder';
 import { RaiseExceptionLogicNode } from './components/raise-exception-logic-node';
 import { NoteLogicNode } from './components/note-logic-node';
 import { ConnectorLogicNode } from './components/connector-logic-node';
 import { AiLogicNode } from './components/ai-logic-node';
-import { AssignRow } from '../logic-component/assign/interface';
-import { LogicUpdateForm, LogicManager, DataDomainManager, LogicGraphicNodeData, LogicGraphicEdgeData } from '../store';
+import { AssignRow } from '../logic-generator/interface';
 
 export class LogicManagerUtil {
   public static PARAM_INPUT_PREFIX = 'in';
@@ -758,103 +757,8 @@ export class LogicManagerUtil {
     return await logicStartNode.generateCode(generateData);
   }
 
-  /**
-   * 批量保存导入后的代码
-   */
-  public static async saveAllLogicSourceCode(logicIds: string[]): Promise<void> {
-    if (!(logicIds && logicIds.length > 0)) {
-      return;
-    }
-    const logicManager = LogicManager.inject();
-    const domainManager = DataDomainManager.inject();
 
-    const sysFunctions = await logicManager.findAllSystemLogics();
-    const modelWrappers = await logicManager.listModelByProjectId();
-    const dataModels: DataModelVO[] = [];
-    const dataModelMethods: LogicSystemVO[] = [];
-    modelWrappers.forEach((modelWrapper) => {
-      dataModels.push({
-        id: modelWrapper.model.id,
-        name: modelWrapper.model.code,
-        displayName: modelWrapper.model.displayName,
-        dataDomainId: '',
-        datatype: '',
-        isArray: false,
-        remark: '',
-        sort: 0,
-        children: [],
-      });
-      // 每个模型下都有重复的接口方法，故只需要存储一次
-      if (dataModelMethods.length === 0) {
-        modelWrapper.modelMethods.forEach((method) => {
-          dataModelMethods.push(method);
-        });
-      }
-    });
 
-    const fieldTypes: DataDomainListVO[] = await domainManager.findFieldType();
-    const logics = await logicManager.batchGetLogic(logicIds);
-    const updateDateList: LogicUpdateForm[] = [];
-    for (const logic of logics) {
-      // 创建逻辑节点
-      const allNodes: LogicGenNode[] = [];
-      logic.graphic.metadata.nodes.forEach((nodeData) => {
-        const logicNode = LogicManagerUtil.createNode(nodeData.type, nodeData.data);
-        allNodes.push(logicNode);
-      });
-      // 创建逻辑边
-      const allEdges: LogicGenEdge[] = [];
-      logic.graphic.metadata.edges.forEach((edgeData) => {
-        const logicEdge = LogicManagerUtil.createEdge(edgeData.type, edgeData.data);
-        allEdges.push(logicEdge);
-      });
-
-      const startNode = allNodes.find(m => m.type === 'StartLogicNode');
-      if (!startNode) {
-        continue;
-      }
-      const generateData = LogicManagerUtil.getLogicGenerateData(logic, sysFunctions, dataModels, dataModelMethods, fieldTypes);
-      const allNodeData = allNodes.map(m => m.data);
-      // 主流程
-      // 设置主流程的数据
-      startNode.initLogicFlow(logic.id, allNodeData, allNodes, allEdges, undefined);
-      logic.graphic.sourceCode = await startNode.generateCode(generateData);
-      const logicUpdateForm = this.toGenData(logic, allNodes, allEdges);
-      updateDateList.push(logicUpdateForm);
-    }
-    await logicManager.batchUpdateLogic(updateDateList);
-  }
-
-  private static toGenData(logicInfo: LogicGetByIdVO, allNodes: LogicGenNode[], allEdges: LogicGenEdge[]): LogicUpdateForm {
-    const nodes: LogicGraphicNodeData[] = allNodes.map((node) => {
-      return node.toData();
-    });
-    const edges: LogicGraphicEdgeData[] = allEdges.map((edge) => {
-      return edge.toData();
-    });
-    return {
-      id: logicInfo.id,
-      name: logicInfo.name,
-      code: logicInfo.code,
-      description: logicInfo.description,
-      isPublic: logicInfo.isPublic,
-      status: logicInfo.status,
-      url: logicInfo.url,
-      urlPrefix: logicInfo.urlPrefix,
-      permission: logicInfo.permission,
-      methodType: logicInfo.methodType,
-      className: logicInfo.className,
-      apiType: logicInfo.apiType,
-      metadata: {
-        id: logicInfo.graphic.metadata.id,
-        label: logicInfo.name,
-        logicId: logicInfo.graphic.metadata.logicId,
-        nodes: nodes,
-        edges: edges,
-      },
-      sourceCode: logicInfo.graphic.sourceCode,
-    };
-  }
 
   /**
    * 首字母大写

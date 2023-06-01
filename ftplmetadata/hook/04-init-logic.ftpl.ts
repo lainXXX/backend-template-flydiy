@@ -302,6 +302,7 @@ export async function preHandle(): Promise<void> {
                     const dataModels: DataModelVO[] = []; // 数据-数据模型列表
                     for (const model of MD.models) {
                         dataModels.push({
+                            parentId: "",
                             id: model.id,
                             name: model.code,
                             displayName: model.displayName,
@@ -310,14 +311,14 @@ export async function preHandle(): Promise<void> {
                             isArray: false,
                             remark: '',
                             sort: 0,
-                            children: [],
+                            children: []
                         })
                     }
 
                     const dataModelMethods: LogicSystemVO[] = []; // 数据-数据模型列表
                     for (const sysFunction of MD.sysFunctions) {
                         if (sysFunction.type !== 'MODEL' || sysFunction.logicType !== 'BACKEND') {
-                            return ;
+                            continue ;
                         }
                         dataModelMethods.push({
                         id: sysFunction.id,
@@ -332,8 +333,10 @@ export async function preHandle(): Promise<void> {
                         outputParams: [],
                         })
                     }
-                    const dataTypes: DataDomainListVO[] = MD.dataDomains; // 数据-数据类型列表
+                    const dataTypes: DataDomainListVO[] = []; // 数据-数据类型列表
+                    console.log(MD.dataDomains.length)
                     for (const dataDomain of MD.dataDomains) {
+                        console.log(dataDomain.id+" "+dataDomain.codeFieldType)
                         dataTypes.push({
                             code: '',
                             codeFieldType: dataDomain.codeFieldType,
@@ -486,7 +489,6 @@ export async function preHandle(): Promise<void> {
 
                 apiDefinition.connectorAINodes = connectorAINodes;
             }
-
             apiDefinitions.push(apiDefinition);
         }
         api.apiDefinitions = apiDefinitions;

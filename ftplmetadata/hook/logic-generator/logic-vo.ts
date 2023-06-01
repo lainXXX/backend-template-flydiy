@@ -79,6 +79,7 @@ export class LogicParamBase<T> {
   isArray: boolean = false;// 是否主键
   remark: string = '';// 描述
   sort: number = 0;// 排序
+  parentId:string;//父级id
   children: LogicParamBase<T>[] = [];
 }
 

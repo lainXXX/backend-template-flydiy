@@ -18,6 +18,7 @@ export class LogicInfo_7_0 {
     moduleType: string;//逻辑的模型类型 ENTITY SQL DTO
     description: string;//逻辑描述
     cron: string;//定时任务表达式
+    urlPrefix:string;//swagger导入逻辑须带请求前缀
 
     /**
      * 逻辑图形数据
