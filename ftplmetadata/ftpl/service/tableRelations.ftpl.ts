@@ -783,6 +783,7 @@ export async function main() {
                     projectInfo: projectInfo,
                     className: findByIdsClassName,
                     idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
                     tableRelationVOImports: tableRelationVOImports,

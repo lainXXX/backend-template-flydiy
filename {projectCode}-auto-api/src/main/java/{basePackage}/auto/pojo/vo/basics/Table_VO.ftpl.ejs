@@ -70,7 +70,7 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     <%- outParam.returnRule %>
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName %>")
-    <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
+    <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE' && outParam.propertyName === 'id') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ } -%>
     <%_ const translate = translateMap.get(outParam.propertyName);

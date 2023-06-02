@@ -69,7 +69,7 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
         <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
         <%_ } -%>
-        <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
+        <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE' && inputParam.propertyName === 'id') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
                 <%_ if (inputParam.array) { -%>
