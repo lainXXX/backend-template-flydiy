@@ -115,17 +115,17 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
                 modelServiceName = `${lowerModelCode}MasterService`;
             }
 
-            // 设置查询规则，并使用查询规则特有的Service：ModelNameRuleService.list();
+            // 设置查询规则，并使用查询规则特有的Service：ModelNameServiceRule.list();
             const searchRuleMap = this.getSearchRule(logicData);
-            const searchRuleListName = `varRuleQueryList`;
+            const searchRuleListName = `varQueryRuleList`;
             const hasSearchRule = LogicGenerateUtil.DEFAULT_SEARCH_RULE.includes(logicData.apiType);
             if (hasSearchRule && searchRuleMap.size > 0) {
                 let modelConvertName = `${upperModelCode}Convert`;
                 const searchRuleMapName = `varSearchRuleMap`;
-                let ruleQueryList = 'toRuleQueryList';
+                let queryRuleList = 'toQueryRuleList';
                 let returnValue = '';
                 if (this.data.refObjType === 'ENTITY') {
-                    modelServiceName = `${lowerModelCode}RuleService`;
+                    modelServiceName = `${lowerModelCode}ServiceRule`;
                     modelConvertName = `${upperModelCode}Convert`;
 
                     // 普通查询
@@ -138,12 +138,12 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
                             LogicManagerUtil.appendWithSpace(logicData.level, ownCode, searchDef, true);
                         }
                     }
-                    returnValue = `List<${upperModelCode}RuleQuery>`;
+                    returnValue = `List<${upperModelCode}QueryRule>`;
                 } else if (this.data.refObjType === 'DTO') {
-                    modelServiceName = `${lowerModelCode}MasterRuleService`;
+                    modelServiceName = `${lowerModelCode}MasterServiceRule`;
                     modelConvertName = `${upperModelCode}MasterConvert`;
 
-                    ruleQueryList = 'toMasterRuleQuery';
+                    queryRuleList = 'toMasterQueryRule';
                     // 主子查询
                     const mapDef = `Map<String, Map<String, String>> ${searchRuleMapName} = new HashMap<String, Map<String, String>>();`;
                     LogicManagerUtil.appendWithSpace(logicData.level, ownCode, mapDef, true);
@@ -160,12 +160,12 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
                             LogicManagerUtil.appendWithSpace(logicData.level, ownCode, searchDef, true);
                         }
                     }
-                    returnValue = `${upperModelCode}MasterRuleQuery`;
+                    returnValue = `${upperModelCode}MasterQueryRule`;
                 }
 
                 actionInParams.push(searchRuleMapName);
                 const searchRuleParams = actionInParams.join(', ');
-                const convertMethod = `${returnValue} ${searchRuleListName} = ${modelConvertName}.${ruleQueryList}(${searchRuleParams});`;
+                const convertMethod = `${returnValue} ${searchRuleListName} = ${modelConvertName}.${queryRuleList}(${searchRuleParams});`;
                 LogicManagerUtil.appendWithSpace(logicData.level, ownCode, convertMethod, true);
                 // 查询规则，拼凑
                 actionInParams = [];

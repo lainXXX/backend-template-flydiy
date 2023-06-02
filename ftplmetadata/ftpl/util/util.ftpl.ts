@@ -30,7 +30,7 @@ export async function main() {
     sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.enums.DomainSequenceRuleEnum;`);
     sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AppSequenceInfoPO;`);
     sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.dao.AppSequenceInfoMapper;`);
-    sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.FindSequenceRuleQuery;`);
+    sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.FindSequenceQueryRule;`);
     sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.api.SequenceRuleApi;`);
 
     await fs.writeFile(`${autoSourceBasePath}/util/SequenceRuleUtil.java`, await ejs.render(

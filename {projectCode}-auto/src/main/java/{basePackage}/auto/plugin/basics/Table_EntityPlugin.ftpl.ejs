@@ -81,7 +81,7 @@ public interface <%= className %>Plugin {
      * 1. <%= className %>ServiceImpl 根据id删除
      * 2. <%= className %>ServiceImpl 根据ids删除
      * 3. <%= className %>ServiceImpl 根据条件删除
-     * 4. <%= className %>RuleServiceImpl 根据条件删除
+     * 4. <%= className %>ServiceRuleImpl 根据条件删除
      * 5. <%= className %>MasterServiceImpl 根据id删除
      * 6. <%= className %>MasterServiceImpl 根据ids删除
      *
@@ -96,7 +96,7 @@ public interface <%= className %>Plugin {
      * 1. <%= className %>ServiceImpl 根据id删除
      * 2. <%= className %>ServiceImpl 根据ids删除
      * 3. <%= className %>ServiceImpl 根据条件删除
-     * 4. <%= className %>RuleServiceImpl 根据条件删除
+     * 4. <%= className %>ServiceRuleImpl 根据条件删除
      * 5. <%= className %>MasterServiceImpl 根据id删除
      * 6. <%= className %>MasterServiceImpl 根据ids删除
      *
@@ -177,12 +177,12 @@ public interface <%= className %>Plugin {
     /**
      * 查询数据之前的操作
      * 共有一处调用该方法：
-     * 1. <%= className %>RuleServiceImpl <%= methodDisplayName %>
+     * 1. <%= className %>ServiceRuleImpl <%= methodDisplayName %>
      *
-     * @param ruleQueryList 查询对象（条件）
+     * @param queryRuleList 查询对象（条件）
      * @param methodName    方法名称
      */
-     default void <%- 'beforeOn' + methodNameUpper + 'RuleQuery' %>(List<<%= className %>RuleQuery> ruleQueryList, String methodName, Map<String, Object> context) { }
+     default void <%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(List<<%= className %>QueryRule> queryRuleList, String methodName, Map<String, Object> context) { }
     <%_ } -%>
     <%_ if (apiType == 'FUZZY_SEARCH' || apiType == 'FUZZY_FINDALL') { -%>
 
@@ -199,12 +199,12 @@ public interface <%= className %>Plugin {
     /**
     * 查询数据之前的操作
     * 共有一处调用该方法：
-    * 1. <%= className %>RuleServiceImpl <%= methodDisplayName %>
+    * 1. <%= className %>ServiceRuleImpl <%= methodDisplayName %>
     *
-    * @param ruleQueryList 查询对象（条件）
+    * @param queryRuleList 查询对象（条件）
     * @param methodName    方法名称
     */
-    default void <%- 'beforeOn' + methodNameUpper + 'RuleQuery' %>(List<<%= className %>RuleQuery> ruleQueryList, String methodName, Map<String, Object> context) { }
+    default void <%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(List<<%= className %>QueryRule> queryRuleList, String methodName, Map<String, Object> context) { }
         <%_ } -%>
     <%_ if (apiType == 'EXPORT') { -%>
 
@@ -221,12 +221,12 @@ public interface <%= className %>Plugin {
     /**
      * 查询数据之前的操作
      * 共有一处调用该方法：
-     * 1. <%= className %>RuleServiceImpl <%= methodDisplayName %>
+     * 1. <%= className %>ServiceRuleImpl <%= methodDisplayName %>
      *
-     * @param ruleQueryList 查询对象（条件）
+     * @param queryRuleList 查询对象（条件）
      * @param methodName    方法名称
      */
-     default void <%- 'beforeOn' + methodNameUpper + 'RuleQuery' %>(List<<%= className %>RuleQuery> ruleQueryList, String methodName, Map<String, Object> context) { }
+     default void <%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(List<<%= className %>QueryRule> queryRuleList, String methodName, Map<String, Object> context) { }
     <%_ } -%>
     <%_ if (apiType == 'SEARCH'
         || apiType == 'FINDONE_BY_PARAM'
@@ -255,7 +255,7 @@ public interface <%= className %>Plugin {
      * 查询数据之后的操作（单条记录）
      * 共有两处调用该方法：
      * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
-     * 2. <%= className %>RuleServiceImpl <%= methodDisplayName %>
+     * 2. <%= className %>ServiceRuleImpl <%= methodDisplayName %>
      *
      * @param result     单个结果（VO）
      * @param methodName 方法名称
@@ -287,7 +287,7 @@ public interface <%= className %>Plugin {
      * 查询数据之后的操作（多条记录）
      * 共有两处调用该方法：
      * 1. <%= className %>ServiceImpl <%= methodDisplayName %>
-     * 2. <%= className %>RuleServiceImpl <%= methodDisplayName %>
+     * 2. <%= className %>ServiceRuleImpl <%= methodDisplayName %>
      *
      * @param results    多个结果（VO）
      * @param methodName 方法名称
@@ -454,9 +454,9 @@ public interface <%= className %>Plugin {
      * 共有五处调用该方法：
      * 1. <%= className %>ServiceImpl 根据条件查询数量
      * 2. <%= className %>ServiceImpl 高级根据条件查询数量
-     * 3. <%= className %>RuleServiceImpl 根据条件查询数量
+     * 3. <%= className %>ServiceRuleImpl 根据条件查询数量
      * 4. <%= className %>MasterServiceImpl 根据条件查询数量
-     * 5. <%= className %>MasterRuleServiceImpl 根据条件查询数量
+     * 5. <%= className %>MasterServiceRuleImpl 根据条件查询数量
      *
      * @param count 数量
      * @param methodName 方法名称

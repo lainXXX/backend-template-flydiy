@@ -174,12 +174,12 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
     /**
      * 查询数据之前的操作
      * 共有一处调用该方法：
-     * 1. <%= className %>RuleServiceImpl 根据条件删除
+     * 1. <%= className %>ServiceRuleImpl 根据条件删除
      *
      * @param query 查询对象
      * @param methodName 方法名称
      */
-    default void beforeOnDelete(<%= className %>RuleQuery query, String methodName, Map<String, Object> context) { }
+    default void beforeOnDelete(<%= className %>QueryRule query, String methodName, Map<String, Object> context) { }
 
     /**
      * 查询数据之前的操作
@@ -194,15 +194,15 @@ public interface <%= className %>Plugin extends <%- masterClassName + 'Plugin'%>
     /**
      * 根据规则查询数据之前的操作
      * 共有四处调用该方法：
-     * 1. <%= className %>RuleServiceImpl 分页查询
-     * 2. <%= className %>RuleServiceImpl 根据条件查询数量
-     * 3. <%= className %>RuleServiceImpl 根据条件查询单条
-     * 4. <%= className %>RuleServiceImpl 不分页查询
+     * 1. <%= className %>ServiceRuleImpl 分页查询
+     * 2. <%= className %>ServiceRuleImpl 根据条件查询数量
+     * 3. <%= className %>ServiceRuleImpl 根据条件查询单条
+     * 4. <%= className %>ServiceRuleImpl 不分页查询
      *
      * @param query 查询对象（条件）
      * @param methodName 方法名称
      */
-    default void beforeOnRuleQuery(<%= className %>RuleQuery query, String methodName, Map<String, Object> context) { }
+    default void beforeOnQueryRule(<%= className %>QueryRule query, String methodName, Map<String, Object> context) { }
 
     /**
      * 查询数据之后的操作（单条记录）

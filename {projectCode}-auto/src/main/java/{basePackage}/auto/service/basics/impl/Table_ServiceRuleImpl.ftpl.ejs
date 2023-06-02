@@ -16,9 +16,9 @@ import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import cn.hutool.core.util.NumberUtil;
-<%_ if (ruleServiceImplImprots != null && ruleServiceImplImprots.length > 0) { -%>
-    <%_ ruleServiceImplImprots.forEach(ruleServiceImplImprot => { -%>
-<%- ruleServiceImplImprot %>
+<%_ if (serviceRuleImplImprots != null && serviceRuleImplImprots.length > 0) { -%>
+    <%_ serviceRuleImplImprots.forEach(serviceRuleImplImprot => { -%>
+<%- serviceRuleImplImprot %>
     <%_ }) -%>
 <%_ } -%>
 
@@ -27,14 +27,14 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * RuleService层数据表接口实现
+ * ServiceRule层数据表接口实现
  *
  * @author 飞速低代码平台
  * @link
  * @version <%= baseDependence.displayName %>
  */
 @Service
-public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPOName %>, <%- idType %>, <%= className %>Mapper> implements <%= className %>RuleService {
+public class <%= className %>ServiceRuleImpl extends CrudServiceImpl<<%= classPOName %>, <%- idType %>, <%= className %>Mapper> implements <%= className %>ServiceRule {
 
     @Resource
     private <%= className %>Plugin <%= classNameLower %>Plugin;
@@ -54,11 +54,11 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
     const maxRemoveSize = base.maxRemoveSize;
     if (apiType == 'SEARCH') { -%>
     @Override
-    public PageData<<%= className + 'VO' %>> <%= methodName %>(List<<%= className %>RuleQuery> ruleQueryList, PageQuery pageQuery) {
+    public PageData<<%= className + 'VO' %>> <%= methodName %>(List<<%= className %>QueryRule> queryRuleList, PageQuery pageQuery) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
-        context.put("ruleQueryList", ruleQueryList);
+        context.put("queryRuleList", queryRuleList);
         context.put("pageQuery", pageQuery);
 
         if (pageQuery.getPageSize() > <%= maxPageSize %>) {
@@ -66,7 +66,7 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
         }
 
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'RuleQuery' %>(ruleQueryList, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%= methodName %>", context);
 
         // 分页查询数据
         PageData<<%= className + 'VO' %>> pageResultVO = new PageData<>();
@@ -74,7 +74,7 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
         IPage<<%= classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
-        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(ruleQueryList);
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
         IPage<<%= classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
@@ -122,16 +122,16 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
     <%_ }
     if (apiType == 'COUNT_SEARCH') { -%>
     @Override
-    public Long <%= methodName %>(List<<%= className %>RuleQuery> ruleQueryList) {
+    public Long <%= methodName %>(List<<%= className %>QueryRule> queryRuleList) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
-        context.put("ruleQueryList", ruleQueryList);
+        context.put("queryRuleList", queryRuleList);
 
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'RuleQuery' %>(ruleQueryList, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%= methodName %>", context);
 
-        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(ruleQueryList);
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
@@ -149,17 +149,17 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
     if (apiType == 'DELETE_BY_PARAM') { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Long <%= methodName %>(List<<%= className %>RuleQuery> ruleQueryList) {
+    public Long <%= methodName %>(List<<%= className %>QueryRule> queryRuleList) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
-        context.put("ruleQueryList", ruleQueryList);
+        context.put("queryRuleList", queryRuleList);
 
         // 执行预留前置事件（查询参数）
-        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'RuleQuery' %>(ruleQueryList, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%= methodName %>", context);
 
         // 查询要删除数据
-        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(ruleQueryList);
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
         List<<%= classPOName %>> records = mapper.logicSelectList(queryWrapper);
@@ -193,17 +193,17 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
     <%_ }
     if (apiType == 'FINDONE_BY_PARAM') { -%>
     @Override
-    public <%= className + 'VO' %> <%= methodName %>(List<<%= className %>RuleQuery> ruleQueryList) {
+    public <%= className + 'VO' %> <%= methodName %>(List<<%= className %>QueryRule> queryRuleList) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
-        context.put("ruleQueryList", ruleQueryList);
+        context.put("queryRuleList", queryRuleList);
 
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'RuleQuery' %>(ruleQueryList, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%= methodName %>", context);
 
         // 查询数据
-        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(ruleQueryList);
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
         List<<%= classPOName %>> records = mapper.logicSelectList(queryWrapper);
@@ -233,17 +233,17 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
     <%_ }
     if (apiType == 'FINDALL') { -%>
     @Override
-    public List<<%= className + 'VO' %>> <%= methodName %>(List<<%= className %>RuleQuery> ruleQueryList) {
+    public List<<%= className + 'VO' %>> <%= methodName %>(List<<%= className %>QueryRule> queryRuleList) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
-        context.put("ruleQueryList", ruleQueryList);
+        context.put("queryRuleList", queryRuleList);
 
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'RuleQuery' %>(ruleQueryList, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%= methodName %>", context);
 
         // 查询数据
-        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(ruleQueryList);
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
 
         List<<%= classPOName %>> records = new ArrayList<>();
 
@@ -296,17 +296,17 @@ public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= classPO
     <%_ }
     if (apiType == 'EXPORT') { -%>
     @Override
-    public List<<%= pojoVOClassName %>> <%= methodName %>(List<<%= className %>RuleQuery> ruleQueryList) {
+    public List<<%= pojoVOClassName %>> <%= methodName %>(List<<%= className %>QueryRule> queryRuleList) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
-        context.put("ruleQueryList", ruleQueryList);
+        context.put("queryRuleList", queryRuleList);
 
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'RuleQuery' %>(ruleQueryList, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%= methodName %>", context);
 
         // 查询数据
-        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(ruleQueryList);
+        QueryWrapper<<%= classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
         List<<%= classPOName %>> records = mapper.logicSelectList(queryWrapper);
