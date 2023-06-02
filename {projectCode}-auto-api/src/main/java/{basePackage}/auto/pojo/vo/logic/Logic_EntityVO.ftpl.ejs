@@ -20,6 +20,8 @@ import cn.flydiy.cloud.plugin.validator.annotation.IntegerEnumPattern;
 import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
 import cn.flydiy.cloud.plugin.validator.annotation.StringEnumPattern;
 import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy.DesenTypeEnum;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import cn.flydiy.cloud.web.base.jackson.serializer.LongJsonSerializer;
 import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
@@ -65,6 +67,9 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     @Excel(name = "<%- util.toCamelCase(outParam.propertyName, false) %>")
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName -%>")
+    <%_ if (fn.getPrimaryKeyByEntityAttrId(outParam.entityAttrId)) { -%>
+    @JsonSerialize(using = LongJsonSerializer.class)
+    <%_ }-%>
     private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
 
     <%_ }
@@ -81,6 +86,9 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
             <%_ } else { -%>
     @Excel(name = "<%- outParam.propertyName %>")
             <%_ } -%>
+    <%_ if (fn.getPrimaryKeyByEntityAttrId(outParam.entityAttrId)) { -%>
+    @JsonSerialize(using = LongJsonSerializer.class)
+    <%_ }-%>
     private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
 
         <%_ })
@@ -93,6 +101,9 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     <%_ outParam.returnRule -%>
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName -%>")
+    <%_ if (fn.getPrimaryKeyByEntityAttrId(outParam.entityAttrId)) { -%>
+    @JsonSerialize(using = LongJsonSerializer.class)
+    <%_ }-%>
     <%_
         // 添加入参的子对象及其非空规则
         if (outParam.propertyType === 'Object') {
@@ -135,6 +146,9 @@ outParams.forEach(outParam => {
         <%- children.returnRule %>
         <%_ } -%>
         @ApiModelProperty("<%- children.propertyDisplayName %>")
+        <%_ if (fn.getPrimaryKeyByEntityAttrId(children.entityAttrId)) { -%>
+        @JsonSerialize(using = LongJsonSerializer.class)
+        <%_ }-%>
         <%_if(util.toCamelCase(children.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') {-%>
         private List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> <%- util.toCamelCase(children.propertyName, false) %>;
 

@@ -19,7 +19,7 @@ export async function main() {
     //生成默认的feign接口
     let basePackage = projectInfo.basePackage + ".auto.api";
     let sequenceRuleImports: string[] = [];
-    sequenceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.FindSequenceRuleQuery;`);
+    sequenceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.FindSequenceQueryRule;`);
     await fs.writeFile(`${autoSourceApiBasePath}/api/SequenceRuleApi.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/SequenceRuleApi.ftpl.ejs`),
         {

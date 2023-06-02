@@ -4,9 +4,9 @@ const children = tableRelation.children;
 -%>
 package <%- basePackage %>;
 
-<%_ if (ruleQueryImports != null && ruleQueryImports.length > 0) { -%>
-    <%_ ruleQueryImports.forEach(ruleQueryImport => { -%>
-<%- ruleQueryImport %>
+<%_ if (queryRuleImports != null && queryRuleImports.length > 0) { -%>
+    <%_ queryRuleImports.forEach(queryRuleImport => { -%>
+<%- queryRuleImport %>
     <%_}) -%>
 <%_} -%>
 import lombok.Data;
@@ -16,7 +16,7 @@ import java.io.Serializable;
 import java.util.List;
 
 /**
- * RuleQuery对象
+ * QueryRule对象
  *
  * @author 飞速低代码平台
  * @link
@@ -33,17 +33,17 @@ public class <%- util.capFirst(className) %> implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * <%- util.capFirst(masterClassName) + 'RuleQuery' %>
+     * <%- util.capFirst(masterClassName) + 'QueryRule' %>
      */
-    private List<<%- util.capFirst(masterClassName) + 'RuleQuery' %>> <%- util.uncapFirst(masterClassName) + 'RuleQueryList' %>;
+    private List<<%- util.capFirst(masterClassName) + 'QueryRule' %>> <%- util.uncapFirst(masterClassName) + 'QueryRuleList' %>;
 
     <%_ if (children != null && children.length > 0) { -%>
         <%_ fn.distinctVO(children).forEach(child => { -%>
             <%_ if (child.isSelfRef === 0) { -%>
     /**
-     * <%- util.capFirst(child.slaveClassName) + 'RuleQuery' %>
+     * <%- util.capFirst(child.slaveClassName) + 'QueryRule' %>
      */
-    private List<<%- util.capFirst(child.slaveClassName) + 'RuleQuery' %>> <%- util.uncapFirst(child.slaveClassName) + 'RuleQueryList' %>;
+    private List<<%- util.capFirst(child.slaveClassName) + 'QueryRule' %>> <%- util.uncapFirst(child.slaveClassName) + 'QueryRuleList' %>;
 
             <%_ } -%>
         <%_ }) -%>
