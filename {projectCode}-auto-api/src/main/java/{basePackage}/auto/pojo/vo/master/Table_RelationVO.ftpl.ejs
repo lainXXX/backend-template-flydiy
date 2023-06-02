@@ -24,6 +24,10 @@ import lombok.NoArgsConstructor;
 <%- voImport %>
     <%_ })
 } -%>
+<%_ if (masterPrimaryKeyField.propertyType == 'Long' && masterPrimaryKeyField.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import cn.flydiy.cloud.web.base.jackson.serializer.LongJsonSerializer;
+<%_ } -%>
 
 /**
  * VO对象
@@ -54,6 +58,9 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
             const showField = fn.getFieldById(translate.refModel, translate.refColumnShow) -%>
     @TranslateField(bindField = "<%-bindField.propertyName %>", refMapper = "<%-util.uncapFirst(refTable.table.className) %>Mapper", refField ="<%-refField.columnName %>" , showField = "<%-showField.propertyName %>", logicEnabled = <%-refTable.table.logicEnable %>)
         <%_ } -%>
+    <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
+    @JsonSerialize(using = LongJsonSerializer.class)
+    <%_ } -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
     private <%- masterFieldType %> <%- field.propertyName %>;
 
@@ -99,6 +106,9 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
             const refField = fn.getFieldById(translate.refModel, translate.refColumn)
             const showField = fn.getFieldById(translate.refModel, translate.refColumnShow) -%>
         @TranslateField(bindField = "<%-bindField.propertyName %>", refMapper = "<%-util.uncapFirst(refTable.table.className) %>Mapper", refField ="<%-refField.columnName %>" , showField = "<%-showField.propertyName %>", logicEnabled = <%-refTable.table.logicEnable %>)
+        <%_ } -%>
+        <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
+        @JsonSerialize(using = LongJsonSerializer.class)
         <%_ } -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
         private <%- slaveFieldType %> <%- field.propertyName %>;
