@@ -58,7 +58,7 @@ public class <%= className %>Convert {
                 <%_ } else {
                         if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0') {-%>
         // 序列号规则解析赋值,只在数据新增时生成序列号
-        FindSequenceRuleQuery <%= util.uncapFirst(field.propertyName) %>Query = FindSequenceRuleQuery.builder()
+        FindSequenceQueryRule <%= util.uncapFirst(field.propertyName) %>Query = FindSequenceQueryRule.builder()
                 .workId("<%=projectInfo.workId %>")
                 .projectId("<%=projectInfo.id %>")
                 .modelId("<%= entityMetadata.table.id %>")
@@ -127,7 +127,7 @@ public class <%= className %>Convert {
                     }
                  if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
         // 序列号规则解析赋值,只在数据新增时生成序列号
-        FindSequenceRuleQuery <%= util.uncapFirst(field.propertyName) %>Query = FindSequenceRuleQuery.builder()
+        FindSequenceQueryRule <%= util.uncapFirst(field.propertyName) %>Query = FindSequenceQueryRule.builder()
                 .workId("<%=projectInfo.workId %>")
                 .projectId("<%=projectInfo.id %>")
                 .modelId("<%= entityMetadata.table.id %>")
@@ -177,90 +177,90 @@ public class <%= className %>Convert {
     }
 
     /**
-     * Query对象转ruleQueryList集合
+     * Query对象转queryRuleList集合
      *
      * @param query
      * @param queryRulesMap
      * @return
      */
-    public static List<<%= className %>RuleQuery> toRuleQueryList(<%= className %>Query query , Map<String,String> queryRulesMap) {
+    public static List<<%= className %>QueryRule> toQueryRuleList(<%= className %>Query query , Map<String,String> queryRulesMap) {
 
-        List<<%= className %>RuleQuery> ruleQueryList = new ArrayList<>();
+        List<<%= className %>QueryRule> queryRuleList = new ArrayList<>();
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         <%_ let num = 1
         if (table != null) {
         table.fields.forEach(item => { -%>
-        <%= className %>RuleQuery ruleQuery<%= num %> = new <%= className %>RuleQuery();
-        ruleQuery<%= num %>.setColumnName("<%= item.columnName %>");
-        ruleQuery<%= num %>.setSearchType(queryRulesMap.get("<%= item.propertyName %>"));
+        <%= className %>QueryRule queryRule<%= num %> = new <%= className %>QueryRule();
+        queryRule<%= num %>.setColumnName("<%= item.columnName %>");
+        queryRule<%= num %>.setSearchType(queryRulesMap.get("<%= item.propertyName %>"));
         if (query.get<%= util.capFirst(item.propertyName) %>() != null) {
         <%_if ( item.propertyType === "String" ) {-%>
-            ruleQuery<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
+            queryRule<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
         <%_} else if ( item.propertyType === "Boolean" ){-%>
             if (query.get<%= util.capFirst(item.propertyName) %>() != null && query.get<%= util.capFirst(item.propertyName) %>()) {
-                ruleQuery<%= num %>.setSearchValue("1");
+                queryRule<%= num %>.setSearchValue("1");
             } else if (query.get<%= util.capFirst(item.propertyName) %>() != null && !query.get<%= util.capFirst(item.propertyName) %>()) {
-                ruleQuery<%= num %>.setSearchValue("0");
+                queryRule<%= num %>.setSearchValue("0");
             }
         <%_}else if ( item.propertyType === "Date" ) {-%>
-            ruleQuery<%= num %>.setSearchValue(sdf.format(query.get<%= util.capFirst(item.propertyName) %>()));
+            queryRule<%= num %>.setSearchValue(sdf.format(query.get<%= util.capFirst(item.propertyName) %>()));
         <%_} else {-%>
-            ruleQuery<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
+            queryRule<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
         <%_} -%>
         }
-        ruleQueryList.add(ruleQuery<%= num %>);
+        queryRuleList.add(queryRule<%= num %>);
 
         <%_ num = num + 1;
             })
         } -%>
-        return ruleQueryList;
+        return queryRuleList;
     }
 
     /**
-     * Query对象转ruleQueryList集合
+     * Query对象转queryRuleList集合
      *
      * @param query
      * @param queryRulesMap
      * @param collationMap
      * @return
      */
-    public static List<<%= className %>RuleQuery> toRuleQueryList(<%= className %>Query query , Map<String,String> queryRulesMap ,Map<String,String> collationMap) {
+    public static List<<%= className %>QueryRule> toQueryRuleList(<%= className %>Query query , Map<String,String> queryRulesMap ,Map<String,String> collationMap) {
 
-        List<<%= className %>RuleQuery> ruleQueryList = new ArrayList<>();
+        List<<%= className %>QueryRule> queryRuleList = new ArrayList<>();
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         <%_ num = 1
         if (table != null) {
         table.fields.forEach(item => { -%>
-        <%= className %>RuleQuery ruleQuery<%= num %> = new <%= className %>RuleQuery();
-        ruleQuery<%= num %>.setColumnName("<%= item.columnName %>");
-        ruleQuery<%= num %>.setSearchType(queryRulesMap.get("<%= item.propertyName %>"));
+        <%= className %>QueryRule queryRule<%= num %> = new <%= className %>QueryRule();
+        queryRule<%= num %>.setColumnName("<%= item.columnName %>");
+        queryRule<%= num %>.setSearchType(queryRulesMap.get("<%= item.propertyName %>"));
         if (query.get<%= util.capFirst(item.propertyName) %>() != null) {
         <%_if ( item.propertyType === "String" ) {-%>
-            ruleQuery<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
+            queryRule<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
         <%_} else if ( item.propertyType === "Boolean" ){-%>
             if (query.get<%= util.capFirst(item.propertyName) %>() != null && query.get<%= util.capFirst(item.propertyName) %>()) {
-                ruleQuery<%= num %>.setSearchValue("1");
+                queryRule<%= num %>.setSearchValue("1");
             } else if (query.get<%= util.capFirst(item.propertyName) %>() != null && !query.get<%= util.capFirst(item.propertyName) %>()) {
-                ruleQuery<%= num %>.setSearchValue("0");
+                queryRule<%= num %>.setSearchValue("0");
             }
         <%_}else if ( item.propertyType === "Date" ) {-%>
-            ruleQuery<%= num %>.setSearchValue(sdf.format(query.get<%= util.capFirst(item.propertyName) %>()));
+            queryRule<%= num %>.setSearchValue(sdf.format(query.get<%= util.capFirst(item.propertyName) %>()));
         <%_} else {-%>
-            ruleQuery<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
+            queryRule<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
         <%_} -%>
         }
-        ruleQueryList.add(ruleQuery<%= num %>);
+        queryRuleList.add(queryRule<%= num %>);
 
         <%_ num = num + 1;
         })
         } -%>
         for (Map.Entry<String, String> entry : collationMap.entrySet()) {
-            <%= className %>RuleQuery ruleQuery = new <%= className %>RuleQuery();
-            ruleQuery.setColumnName(entry.getKey());
-            ruleQuery.setSearchType(entry.getValue());
-            ruleQueryList.add(ruleQuery);
+            <%= className %>QueryRule queryRule = new <%= className %>QueryRule();
+            queryRule.setColumnName(entry.getKey());
+            queryRule.setSearchType(entry.getValue());
+            queryRuleList.add(queryRule);
         }
-        return ruleQueryList;
+        return queryRuleList;
     }
 
     <%_if (enableTreeList && hasTreeList) {-%>

@@ -628,6 +628,7 @@ function outParamConvertV7ToV6(paramV7: LogicOutputParam_7_0, models: Model_7_0[
     } else {
         result.propertyType = paramV7.codeFieldType;
     }
+    result.entityAttrId = paramV7.entityAttrId;
     result.propertyName = paramV7.name;
     result.propertyDisplayName = paramV7.displayName;
     result.array = paramV7.isArray !== '0';

@@ -23,6 +23,8 @@ import lombok.NoArgsConstructor;
 <%- vImport %>
     <%_})
 } -%>
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import cn.flydiy.cloud.web.base.jackson.deserializer.LongJsonDeserializer;
 
 /**
  * Query对象
@@ -44,6 +46,9 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
 <%# 添加Query对象的属性 -%>
 <%_ masterTableInfo.fields.forEach(field => {
     let masterParamType = field.propertyType == 'Enum' ? (masterClassName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+    <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
+    @JsonDeserialize(using = LongJsonDeserializer.class)
+    <%_ } -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
     private <%- masterParamType %> <%- field.propertyName %>;
 
@@ -72,6 +77,9 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
 
         <%_ slaveTableInfo.fields.forEach(field => {
             let slaveParamType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+        <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
+        @JsonDeserialize(using = LongJsonDeserializer.class)
+        <%_ } -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
         private <%- slaveParamType %> <%- field.propertyName %>;
 

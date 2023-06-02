@@ -103,11 +103,11 @@ export async function main() {
                 util: util
             }));
 
-        let ruleServiceImprots: string[] = [];
-        ruleServiceImprots.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
-        ruleServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${className}PO;`);
-        ruleServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${className}RuleQuery;`);
-        ruleServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
+        let serviceRuleImprots: string[] = [];
+        serviceRuleImprots.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
+        serviceRuleImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${className}PO;`);
+        serviceRuleImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${className}QueryRule;`);
+        serviceRuleImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
         table.apiDefinitions.forEach(apiDefinition => {
             const base = apiDefinition.base;
             if (base.status == 'UNFINISH') {
@@ -116,14 +116,14 @@ export async function main() {
             const pojoClassName = className + util.capFirst(base.methodName)
             const apiType = base.apiType
             if (apiType == 'EXPORT') {
-                ruleServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                serviceRuleImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
         })
-        await fs.writeFile(`${autoSourceBasePath}/service/basics/${className}RuleService.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/Table_RuleService.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceBasePath}/service/basics/${className}ServiceRule.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/Table_ServiceRule.ftpl.ejs`),
             {
                 basePackage: basePackage,
-                ruleServiceImprots: ruleServiceImprots,
+                serviceRuleImprots: serviceRuleImprots,
                 projectInfo: projectInfo,
                 className: className,
                 table: table,
@@ -201,15 +201,15 @@ export async function main() {
                 fn: _fn
             }));
 
-        let ruleServiceImplImprots: string[] = [];
-        ruleServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
-        ruleServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${className}PO;`);
-        ruleServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.convert.basics.${className}Convert;`);
-        ruleServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${className}Plugin;`);
-        ruleServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${className}RuleQuery;`);
-        ruleServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
-        ruleServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}RuleService;`);
-        ruleServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
+        let serviceRuleImplImprots: string[] = [];
+        serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
+        serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${className}PO;`);
+        serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.convert.basics.${className}Convert;`);
+        serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${className}Plugin;`);
+        serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${className}QueryRule;`);
+        serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
+        serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}ServiceRule;`);
+        serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
         table.apiDefinitions.forEach(apiDefinition => {
             const base = apiDefinition.base;
             if (base.status === 'UNFINISH') {
@@ -218,14 +218,14 @@ export async function main() {
             const pojoClassName = className + util.capFirst(base.methodName);
             const apiType = base.apiType;
             if (apiType === 'EXPORT') {
-                ruleServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
         })
-        await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}RuleServiceImpl.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_RuleServiceImpl.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceRuleImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_ServiceRuleImpl.ftpl.ejs`),
             {
                 basePackage: basePackage,
-                ruleServiceImplImprots: ruleServiceImplImprots,
+                serviceRuleImplImprots: serviceRuleImplImprots,
                 projectInfo: projectInfo,
                 className: className,
                 table: table,
@@ -241,7 +241,7 @@ export async function main() {
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}FuzzyQuery;`);
-        entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${className}RuleQuery;`);
+        entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${className}QueryRule;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
         table.apiDefinitions.forEach(apiDefinition => {
             if (apiDefinition.base.status == 'UNFINISH') {
@@ -288,7 +288,7 @@ export async function main() {
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.util.SequenceRuleUtil;`);
-        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.FindSequenceRuleQuery;`);
+        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.FindSequenceQueryRule;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.*;`);
         table.apiDefinitions.forEach(element => {
@@ -330,7 +330,7 @@ export async function main() {
         let searchUtilImprots: string[] = [];
         searchUtilImprots.push(`import  ${projectInfo.basePackage}.auto.enums.SearchType;`);
         searchUtilImprots.push(`import  ${projectInfo.basePackage}.auto.pojo.po.${className}PO;`);
-        searchUtilImprots.push(`import  ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${className}RuleQuery;`);
+        searchUtilImprots.push(`import  ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${className}QueryRule;`);
         searchUtilImprots.push(`import  ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
         // util
         await fs.writeFile(`${autoSourceBasePath}/util/${className}SearchUtil.java`, await ejs.render(
@@ -347,9 +347,9 @@ export async function main() {
             }));
 
         basePackage = projectInfo.basePackage + ".auto.pojo.query.basics.rule";
-        // RuleQuery
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/rule/${className}RuleQuery.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/rule/Table_RuleQuery.ftpl.ejs`),
+        // QueryRule
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/rule/${className}QueryRule.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/rule/Table_QueryRule.ftpl.ejs`),
             {
                 basePackage: basePackage,
                 fn: _fn,

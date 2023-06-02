@@ -7,22 +7,22 @@ package <%= basePackage %>;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.CrudService;
-<%_ if (tableRelationRuleServiceImports != null && tableRelationRuleServiceImports.length > 0) { -%>
-    <%_ tableRelationRuleServiceImports.forEach(tableRelationRuleServiceImport => { -%>
-<%- tableRelationRuleServiceImport %>
+<%_ if (tableRelationServiceRuleImports != null && tableRelationServiceRuleImports.length > 0) { -%>
+    <%_ tableRelationServiceRuleImports.forEach(tableRelationServiceRuleImport => { -%>
+<%- tableRelationServiceRuleImport %>
     <%_}) -%>
 <%_} -%>
 
 import java.util.List;
 
 /**
- * RuleService层接口定义
+ * ServiceRule层接口定义
  *
  * @author 飞速低代码平台
  * @link
  * @version <%= baseDependence.displayName %>
  */
-public interface <%= className %>RuleService extends CrudService<<%= masterClassName %>PO, <%- idType %>, <%= className %>Mapper> {
+public interface <%= className %>ServiceRule extends CrudService<<%= masterClassName %>PO, <%- idType %>, <%= className %>Mapper> {
 
     /**
      * 根据条件查询数量
@@ -30,7 +30,7 @@ public interface <%= className %>RuleService extends CrudService<<%= masterClass
      * @param query 查询对象
      * @return 数量
      */
-    Long listCount(<%= className %>RuleQuery query);
+    Long listCount(<%= className %>QueryRule query);
 
     /**
      * 不分页列表查询
@@ -38,7 +38,7 @@ public interface <%= className %>RuleService extends CrudService<<%= masterClass
      * @param query 查询对象
      * @return 数据实体集合
      */
-    List<<%= className %>ListVO> list(<%= className %>RuleQuery query);
+    List<<%= className %>ListVO> list(<%= className %>QueryRule query);
 
     /**
      * 单条记录查询
@@ -46,7 +46,7 @@ public interface <%= className %>RuleService extends CrudService<<%= masterClass
      * @param query 查询对象
      * @return 数据实体
      */
-    <%= className %>ListOneVO listOne(<%= className %>RuleQuery query);
+    <%= className %>ListOneVO listOne(<%= className %>QueryRule query);
 
     /**
      * 根据条件删除
@@ -54,7 +54,7 @@ public interface <%= className %>RuleService extends CrudService<<%= masterClass
      * @param query 删除对象
      * @return 删除的条数
      */
-    Long deleteByParam(<%= className %>RuleQuery query);
+    Long deleteByParam(<%= className %>QueryRule query);
 
     /**
      * 分页列表查询
@@ -63,6 +63,6 @@ public interface <%= className %>RuleService extends CrudService<<%= masterClass
      * @param pageQuery 分页信息对象
      * @return 数据实体集合
      */
-    PageData<<%= className %>PageListVO> pageList(<%= className %>RuleQuery query, PageQuery pageQuery);
+    PageData<<%= className %>PageListVO> pageList(<%= className %>QueryRule query, PageQuery pageQuery);
 
 }
