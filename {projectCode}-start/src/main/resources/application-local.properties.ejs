@@ -1,4 +1,4 @@
-# \u81EA\u5B9A\u4E49\u7AEF\u53E3
+# 自定义端口
 server.port=8080
 
 # 标记应用类型为自动生成的应用
@@ -7,31 +7,31 @@ spring.cloud.nacos.discovery.metadata.type=autoapp
 # 开启接口权限检查
 lowcode.permission.enabled=true
 
-## \u6a21\u62df\u767b\u5f55\u7528\u6237\uff0c\u0074\u0072\u0075\u0065\u4e3a\u5f00\u542f\u6a21\u62df\u767b\u5f55\uff0c\u9ed8\u8ba4\u4e3a\u0066\u0061\u006c\u0073\u0065\uff0c
-## \u5f00\u542f\u540e\u53ef\u4ece\u5934\u90e8\u6216\u8005\u5165\u53c2\u4e2d\u4f20\u5165\u0064\u0065\u0062\u0075\u0067\u002d\u0075\u0073\u0065\u0072\u006e\u0061\u006d\u0065\u003d\u0078\u0078\u0078
-## \u6216\u8005\u901a\u8fc7\u006c\u006f\u0077\u0063\u006f\u0064\u0065\u002e\u0073\u0065\u0063\u0075\u0072\u0069\u0074\u0079\u002e\u0064\u0065\u0062\u0075\u0067\u002e\u0075\u0073\u0065\u0072\u002e\u0075\u0073\u0065\u0072\u006e\u0061\u006d\u0065\u9884\u8bbe\u6a21\u62df\u767b\u5f55\u7528\u6237
+## 模拟登录用户，true为开启模拟登录，默认为false，
+## 开启后可从头部或者入参中传入debug-username=xxx
+## 或者通过lowcode.security.debug.user.username预设模拟登录用户
 ## lowcode.security.auth.filter.mock.enabled=true
-## \u4e0a\u8ff0\u006d\u006f\u0063\u006b\u002e\u0065\u006e\u0061\u0062\u006c\u0065\u0064\u8bbe\u7f6e\u4e3a\u0074\u0072\u0075\u0065\u540e\uff0c\u914d\u7f6e\u9ed8\u8ba4\u7684\u6a21\u62df\u767b\u5f55\u7528\u6237\u540d\uff0c\u4f18\u5148\u7ea7\u6bd4\u63a5\u53e3\u7684\u5165\u53c2\u4f4e
+## 上述mock.enabled设置为true后，配置默认的模拟登录用户名，优先级比接口的入参低
 lowcode.security.auth.filter.mock.username=xxx
 
-## \u9274\u6743\u5e94\u7528\u540d\u914d\u7f6e\uff0c\u76ee\u524d\u670d\u52a1\u95f4\u9274\u6743\u4f1a\u4f7f\u7528\u5230\uff0c\u5efa\u8bae\u4e3a\u0024\u007b\u0073\u0070\u0072\u0069\u006e\u0067\u002e\u0061\u0070\u0070\u006c\u0069\u0063\u0061\u0074\u0069\u006f\u006e\u002e\u006e\u0061\u006d\u0065\u007d
+## 鉴权应用名配置，目前服务间鉴权会使用到，建议为${spring.application.name}
 ## lowcode.security.appname=${spring.application.name}
-## \u9ed8\u8ba4\u670d\u52a1\u95f4\u9274\u6743\u0074\u006f\u006b\u0065\u006e\uff08\u540c\u4e00\u73af\u5883\u7684\u6240\u6709\u670d\u52a1\uff0c\u8be5\u503c\u90fd\u5fc5\u987b\u914d\u7f6e\u4e00\u6837\uff09
+## 默认服务间鉴权token（同一环境的所有服务，该值都必须配置一样）
 lowcode.security.auth.inner.filter.innerDefault.token=xxxx
 
-## \u6ce8\u518c\u5143\u6570\u636e\uff0c\u9ed8\u8ba4\u8bbe\u7f6e\u672c\u673a\u0049\u0050
+## 注册元数据，默认设置本机IP
 spring.cloud.nacos.discovery.metadata.region=[ip]
 
-## \u8c03\u8bd5\u7528\uff0c\u54cd\u5e94\u5934\u589e\u52a0\u672c\u670d\u52a1\u7684\u54cd\u5e94\u4fe1\u606f
+## 调试用，响应头增加本服务的响应信息
 spring.application.strategy.request.info.enabled=true
 
 spring.application.strategy.service.header.priority=false
 spring.application.strategy.region.failover.enabled=true
 
-# \u76D1\u63A7\u7AEF\u70B9
+# 监控端点
 management.metrics.export.prometheus.enabled=false
 
-# redis\u914D\u7F6E
+# redis配置
 spring.redis.host=<%- MD.templateConfig.localRedisHost %>
 spring.redis.port=<%- MD.templateConfig.localRedisPort %>
 spring.redis.password=<%- MD.templateConfig.redisPassword %>
@@ -54,25 +54,25 @@ spring.datasource.dynamic.primary=master
 <%_ const reg = new RegExp('-', 'g'); -%>
 <%_ moduleNameReplace = MD.projectInfo.dbAccount.replace(reg, '_'); -%>
 <%_ if (MD.projectInfo.databaseType == 'MYSQL') { -%>
-spring.datasource.dynamic.datasource.master.driver-class-name=com.mysql.cj.jdbc.Driver
-spring.datasource.dynamic.datasource.master.url=jdbc:mysql://<%- MD.templateConfig.localMysqlDbHost %>:<%- MD.templateConfig.localMysqlDbPort %>/<%- moduleNameReplace %>?useSSL=false&characterEncoding=UTF-8&&serverTimezone=GMT%2b8&nullCatalogMeansCurrent=true
-spring.datasource.dynamic.datasource.master.username=<%- moduleNameReplace %>
-spring.datasource.dynamic.datasource.master.password=<%- moduleNameReplace %>
+    spring.datasource.dynamic.datasource.master.driver-class-name=com.mysql.cj.jdbc.Driver
+    spring.datasource.dynamic.datasource.master.url=jdbc:mysql://<%- MD.templateConfig.localMysqlDbHost %>:<%- MD.templateConfig.localMysqlDbPort %>/<%- moduleNameReplace %>?useSSL=false&characterEncoding=UTF-8&&serverTimezone=GMT%2b8&nullCatalogMeansCurrent=true
+    spring.datasource.dynamic.datasource.master.username=<%- moduleNameReplace %>
+    spring.datasource.dynamic.datasource.master.password=<%- moduleNameReplace %>
 <%_ } else if (MD.projectInfo.databaseType == 'ORACLE') { -%>
-spring.datasource.dynamic.datasource.master.driver-class-name=oracle.jdbc.driver.OracleDriver
-spring.datasource.dynamic.datasource.master.url=jdbc:oracle:thin:@<%- MD.templateConfig.localOracleDbHost %>:<%- MD.templateConfig.localOracleDbPort %>:<%- moduleNameReplace %>
-spring.datasource.dynamic.datasource.master.username=<%- moduleNameReplace %>
-spring.datasource.dynamic.datasource.master.password=<%- moduleNameReplace %>
+    spring.datasource.dynamic.datasource.master.driver-class-name=oracle.jdbc.driver.OracleDriver
+    spring.datasource.dynamic.datasource.master.url=jdbc:oracle:thin:@<%- MD.templateConfig.localOracleDbHost %>:<%- MD.templateConfig.localOracleDbPort %>:<%- moduleNameReplace %>
+    spring.datasource.dynamic.datasource.master.username=<%- moduleNameReplace %>
+    spring.datasource.dynamic.datasource.master.password=<%- moduleNameReplace %>
 <%_ } else if (MD.projectInfo.databaseType == 'SQLSERVER') { -%>
-spring.datasource.dynamic.datasource.master.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver
-spring.datasource.dynamic.datasource.master.url=jdbc:sqlserver://<%- MD.templateConfig.localSqlserverDbHost %>:<%- MD.templateConfig.localSqlserverDbPort %>;DatabaseName=<%- moduleNameReplace %>
-spring.datasource.dynamic.datasource.master.username=<%- moduleNameReplace %>
-spring.datasource.dynamic.datasource.master.password=<%- moduleNameReplace %>
+    spring.datasource.dynamic.datasource.master.driver-class-name=com.microsoft.sqlserver.jdbc.SQLServerDriver
+    spring.datasource.dynamic.datasource.master.url=jdbc:sqlserver://<%- MD.templateConfig.localSqlserverDbHost %>:<%- MD.templateConfig.localSqlserverDbPort %>;DatabaseName=<%- moduleNameReplace %>
+    spring.datasource.dynamic.datasource.master.username=<%- moduleNameReplace %>
+    spring.datasource.dynamic.datasource.master.password=<%- moduleNameReplace %>
 <%_ } else if (MD.projectInfo.databaseType == 'POSTGRESQL') { -%>
-spring.datasource.dynamic.datasource.master.driver-class-name=org.postgresql.Driver
-spring.datasource.dynamic.datasource.master.url=jdbc:postgresql://<%- MD.templateConfig.localPostGreSqlDbHost %>:<%- MD.templateConfig.localPostGreSqlDbPort %>/<%= moduleNameReplace %>?searchpath=<%= moduleNameReplace %>
-spring.datasource.dynamic.datasource.master.username=<%- moduleNameReplace %>
-spring.datasource.dynamic.datasource.master.password=<%- moduleNameReplace %>
+    spring.datasource.dynamic.datasource.master.driver-class-name=org.postgresql.Driver
+    spring.datasource.dynamic.datasource.master.url=jdbc:postgresql://<%- MD.templateConfig.localPostGreSqlDbHost %>:<%- MD.templateConfig.localPostGreSqlDbPort %>/<%= moduleNameReplace %>?searchpath=<%= moduleNameReplace %>
+    spring.datasource.dynamic.datasource.master.username=<%- moduleNameReplace %>
+    spring.datasource.dynamic.datasource.master.password=<%- moduleNameReplace %>
 <%_ } -%>
 spring.dynamic.datasource.type=com.alibaba.druid.pool.DruidDataSource
 spring.dynamic.datasource.druid.max-active=20
@@ -86,19 +86,19 @@ spring.dynamic.datasource.druid.test-on-return=false
 spring.dynamic.datasource.druid.test-while-idle=true
 spring.dynamic.datasource.druid.time-between-eviction-runs-millis=60000
 
-# mybatis\u914D\u7F6E
+# mybatis配置
 mybatis-plus.configuration.log-impl=org.apache.ibatis.logging.stdout.StdOutImpl
 
-# \u8DE8\u57DF\u914D\u7F6E
+# 跨域配置
 lowcode.cors.enabled=true
 lowcode.cors.allowed-origin-patterns=*
 #lowcode.cors.allowed-origins=*
 lowcode.cors.allowed-methods=*
 lowcode.cors.allowed-headers=*
-## \u524D\u7AEFjs\u4E2D\u80FD\u83B7\u53D6\u4EC0\u4E48\u5934\u90E8\uFF0C\u8FD9\u4E2A\u4E0D\u914D\u7F6E\u4E0D\u4F1A\u5F71\u54CD\u8DE8\u57DF\uFF0C\u4F46\u662F\u524D\u7AEF\u83B7\u53D6\u7684\u5934\u90E8\u503C\u4E3Anull
+## 前端js中能获取什么头部，这个不配置不会影响跨域，但是前端获取的头部值为null
 lowcode.cors.exposed-headers=Authorization,x-fly-workid,x-fly-tenantid,x-fly-projectid
 lowcode.cors.allow-credentials=true
-## \u9884\u68C0pre-flight\u8BF7\u6C42\u8FC7\u671F\u65F6\u95F4\uFF0C\u5355\u4F4Ds\uFF083600=1\u5C0F\u65F6\uFF0C86400=1\u5929\uFF09
+## 预检pre-flight请求过期时间，单位s（3600=1小时，86400=1天）
 lowcode.cors.max-age=86400
 
 # 内部访问过滤器配置
