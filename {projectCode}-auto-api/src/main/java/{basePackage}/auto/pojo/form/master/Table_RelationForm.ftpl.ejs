@@ -24,6 +24,10 @@ import java.math.BigDecimal;
 <%- vImport %>
     <%_})
 } -%>
+<%_ if (masterPrimaryKeyField.propertyType == 'Long' && masterPrimaryKeyField.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import cn.flydiy.cloud.web.base.jackson.deserializer.LongJsonDeserializer;
+<%_ } -%>
 
 /**
  * Form对象
@@ -45,6 +49,9 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 <%# 添加Form对象属性 -%>
 <%_ masterTableInfo.fields.forEach(field => {
     let masterFieldType = field.propertyType == 'Enum' ? (masterClassName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+    <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
+    @JsonDeserialize(using = LongJsonDeserializer.class)
+    <%_ } -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
     private <%- masterFieldType %> <%- field.propertyName %>;
 
@@ -84,6 +91,9 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 
     <%_ slaveTableInfo.fields.forEach(field => {
         let slaveParamType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+        <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
+        @JsonDeserialize(using = LongJsonDeserializer.class)
+        <%_ } -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
         private <%- slaveParamType %> <%- field.propertyName %>;
 
