@@ -11,6 +11,7 @@ package <%= basePackage %>;
     <%_ }) -%>
 <%_ } -%>
 
+import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.common.collection.MapUtils;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
@@ -31,6 +32,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.apache.commons.collections4.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import javax.annotation.Resource;
 import java.io.Serializable;
 import java.util.*;
@@ -1133,17 +1135,17 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
     if (apiType == 'START_WORK_FLOW') { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public <%- idType %> <%= methodName %>(<%= className %>Form form) {
+    public ResponseInfo<Object> <%= methodName %>(<%= className %>DTO dto) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
-        context.put("form", form);
+        context.put("form", dto);
 
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Form' %>(form, "<%= methodName %>", context);
+        <%= classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Form' %>(dto, "<%= methodName %>", context);
 
         // 表单转换PO
-        <%= classPOName %> record = <%= className %>Convert.toPo(form);
+        <%= classPOName %> record = <%= className %>Convert.toPo(dto);
 
         // 使用集合透传给钩子
         List<<%= classPOName %>> records = new ArrayList<>();
@@ -1158,12 +1160,12 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
             mapper.insert(record);
         } else {
             // 校验id
-            Object id = BeanUtil.getFieldValue(form, "id");
+            Object id = BeanUtil.getFieldValue(dto, "id");
         if (id == null) {
             throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
         }
         // 验证数据是否存在
-        record = mapper.selectById(form.getId());
+        record = mapper.selectById(dto.getId());
         if (record == null) {
             throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST);
         }
@@ -1177,21 +1179,27 @@ public class <%= className %>ServiceImpl extends CrudServiceImpl<<%= classPOName
         processOperationVO.setProcessCode("<%= table.table.workKey %>");
         processOperationVO.setTenantId("<%= table.table.workTenantId %>");
         processOperationVO.setBusinessId(record.getId().toString());
+        processOperationVO.setSelectAssignees(dto.getSelectAssignees());
 
         // 访问工作流中心开启流程
         Map variables = BeanUtil.beanToMap(record);
         variables.put("creator", user.getUsername());
         processOperationVO.setVariables(variables);
         // 判断流程是否已经启动,已启动就不能重新启动了，0未启动
-        if (this.flowCenterFeignClient.isExists(processOperationVO.getProcessCode(),
-                processOperationVO.getBusinessId()).getData() == 0) {
-            flowCenterFeignClient.startFlow(processOperationVO);
+        ResponseInfo<Integer> existsResponseInfo = flowCenterFeignClient.isExists(processOperationVO.getProcessCode(), processOperationVO.getBusinessId());
+        if (existsResponseInfo.getStatusCode() == 200 && existsResponseInfo.getData() == 0) {
+            ResponseInfo startResponseInfo = flowCenterFeignClient.startFlow(processOperationVO);
+            if ("10000".equals(String.valueOf(startResponseInfo.getStatusCode()))) {
+                // 进行回滚更改数据库更改事务
+                TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                return startResponseInfo;
+            }
         }
 
         // 执行预留后置事件
         <%= classNameLower %>Plugin.afterOnCreate(records, "<%= methodName %>", context);
 
-        return record.getId();
+        ResponseInfo.<Object>success().data(record.getId());
     }
 
     <%_ }

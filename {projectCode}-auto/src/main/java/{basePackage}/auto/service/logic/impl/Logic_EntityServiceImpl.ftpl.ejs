@@ -18,6 +18,7 @@ const entityServices = [];
 const dtoServices = [];
 const logicServices = [];
 const sqlServices = [];
+const moduleName = projectInfo.moduleName;
 -%>
 package <%= basePackage %>;
 
@@ -44,6 +45,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.date.DateField;
 import cn.hutool.core.util.NumberUtil;
+import org.apache.commons.beanutils.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.apache.commons.collections4.CollectionUtils;
@@ -54,6 +56,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 <%- logicServiceImplImport %>
     <%_ }) -%>
 <%_ } -%>
+import io.seata.spring.annotation.GlobalTransactional;
 
 import javax.annotation.Resource;
 import java.io.Serializable;
@@ -83,7 +86,7 @@ public class <%= logicServiceType + 'Impl' %>  implements <%= logicServiceType %
 
 <%_ } -%>
 <%_
-let connectorlength =0;
+let connectorlength = 0;
 // 遍历接口定义，导入调用Service层
 api.apiDefinitions.forEach(apiDefinition => {
     if (apiDefinition.connectorAINodes != undefined) {
@@ -262,6 +265,9 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
     <%- serviceCustomAnnotation %>
     <%_ }) -%>
+    <%_ if (base.enableTransaction) { -%>
+    @GlobalTransactional(timeoutMills = 180000, name = "<%= moduleName %>-<%= methodName %>")
+    <%_ } -%>
     public <%- outParamType %> <%= methodName %>(<%= pojoClassName %>Form form) {
 
         // 构建上下文
@@ -341,6 +347,9 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
     <%- serviceCustomAnnotation %>
     <%_ }) -%>
+    <%_ if (base.enableTransaction) { -%>
+    @GlobalTransactional(timeoutMills = 180000, name = "<%= moduleName %>-<%= methodName %>")
+    <%_ } -%>
     public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
 
     <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
@@ -379,6 +388,9 @@ if (api.workKey && api.workName && api.workTenantId && false) { -%>
     <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
     <%- serviceCustomAnnotation %>
     <%_ }) -%>
+    <%_ if (base.enableTransaction) { -%>
+    @GlobalTransactional(timeoutMills = 180000, name = "<%= moduleName %>-workflowChangeStateById")
+    <%_ } -%>
     public boolean workflowChangeStateById(ProcessHandlerParamsVo params, String state) {
 
         // 从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键

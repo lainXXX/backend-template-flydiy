@@ -332,16 +332,16 @@ public class <%= className %>Controller {
     }
 
     <%_ } else if (apiType === 'START_WORK_FLOW') { -%>
-    public ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody <%= className %>Form form) {
+    public ResponseInfo<Object> <%= methodName %>(@RequestBody <%= className %>DTO dto) {
 
         // 验证入参
-        ParameterSupport.validateParameter(form);
+        ParameterSupport.validateParameter(dto);
 
         // 格式化入参
-        ParameterSupport.formatParameter(form);
+        ParameterSupport.formatParameter(dto);
 
         // 调用Service
-        return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
+        return <%= classNameLower %>Service.<%= methodName %>(dto));
     }
 
     <%_ } else if (apiType === 'WORK_FLOW_APPROVAL') { -%>

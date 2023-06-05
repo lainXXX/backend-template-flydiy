@@ -83,42 +83,43 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%- controllerCustomAnnotation %>
 <%_ }) -%>
 <%_
-    // 权限控制：guest、login、DELETE、PUT
-    if (permission === 'guest') {
+    if (base.controllerCustomAnnotationMethod !== 'cover') {
+        // 权限控制：guest、login、DELETE、PUT
+        if (permission === 'guest') {
 -%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_GUEST_DEFAULT})
 <%_
-    }
-    if (permission === 'login') {
+        }
+        if (permission === 'login') {
 -%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_LOGIN_DEFAULT})
-<%_ }
-    if (base.enableLog) {
+<%_     }
+        if (base.enableLog) {
 -%>
     @WebLog(value = "<%= base.logDescription %>", level = Level.<%= base.logLevel %>, body = Body.JSON, inPrint = <%= base.recordInputParams %>, outPrint = <%= base.recordOutputParams %>)
-<%_ } -%>
+    <%_ } -%>
     @ApiOperation(value="<%= methodDisplayName %>", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "<%= base.apiType %>")
             })
     })
-<%_
-    if (base.permission === 'guest') { -%>
+        <%_ if (base.permission === 'guest') { -%>
     @Inner(needLoginUser = false, injectLoginUser = true)
-<%_ } else {-%>
+        <%_ } else { -%>
     @Inner(needLoginUser = true)
-<%_ }
+        <%_ }
     // 请求类型：POST、GET、DELETE、PUT
-    if (httpType === 'POST') {
--%>
+        if (httpType === 'POST') {
+        -%>
     @PostMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
-<%_ } else if (httpType === 'GET') { -%>
+        <%_ } else if (httpType === 'GET') { -%>
     @GetMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
-<%_ } else if (httpType === 'DELETE') { -%>
+        <%_ } else if (httpType === 'DELETE') { -%>
     @DeleteMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
-<%_ } else if (httpType === 'PUT') { -%>
+        <%_ } else if (httpType === 'PUT') { -%>
     @PutMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
-<%_ }
+        <%_ }
+    }
 
     // 生成方法签名
     const methodName = util.uncapFirst(base.methodName);
@@ -239,15 +240,30 @@ api.apiDefinitions.forEach(apiDefinition => {
         List<<%= pojoClassName + 'Form' %>> results = excelTemplate.importExcel(file,0,1,<%= pojoClassName %>Form.class);
 
         // 调用Service
-        return <%-  returnType %>success().data(<%= logicServiceTypeVarName %>.<%= methodName %>(results));
+        return <%- returnType %>success().data(<%= logicServiceTypeVarName %>.<%= methodName %>(results));
     }
 
-<%_  } else {-%>
-    public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
+<%_ } else if (apiType === 'START_WORK_FLOW') { -%>
+    public ResponseInfo<Object> <%= methodName %>(@RequestBody <%- util.capFirst(className) + util.capFirst(methodName) -%>DTO <%-  inObject %>) {
     <%_ if(inObject){ -%>
 
         // 验证入参
         ParameterSupport.validateParameter(<%-  inObject %>);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(<%-  inObject %>);
+    <%_ } -%>
+        // 调用Service
+        return ResponseInfo.<Object>success().data(<%= logicServiceTypeVarName %>.<%= methodName %>(<%- inCallParams%>));
+    }
+
+
+<%_ } else { -%>
+    public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
+    <%_  if (inObject) { -%>
+
+        // 验证入参
+        ParameterSupport.validateParameter(<%- inObject %>);
 
         <%_ let str = inObjType.substring(inObjType.length-5)
             if (str != 'Query' && apiType != 'START_WORK_FLOW' && listFlag) { -%>
@@ -255,11 +271,11 @@ api.apiDefinitions.forEach(apiDefinition => {
         ParameterSupport.validateForm(<%-  inObject %>);
 
         // 验证表单必填规则
-        RequiredRuleSupport.validateForm(<%-  inObject %>);
+        RequiredRuleSupport.validateForm(<%- inObject %>);
 
         <%_ } -%>
         // 格式化入参
-        ParameterSupport.formatParameter(<%-  inObject %>);
+        ParameterSupport.formatParameter(<%- inObject %>);
     <%_ } -%>
 
         // 调用Service
