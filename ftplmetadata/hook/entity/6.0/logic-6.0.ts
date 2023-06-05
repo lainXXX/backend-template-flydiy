@@ -149,7 +149,9 @@ export class ApiDefinitionBase_6_0 {
     sourceCode: string;
     refModelCode: string;//引用模型code
     logicId: string;//逻辑id
+    serviceCustomAnnotationMethod: string; // Service自定义注解添加规则
     serviceCustomAnnotation: string[]; // Service自定义注解
+    controllerCustomAnnotationMethod: string; // Controller自定义注解添加规则
     controllerCustomAnnotation: string[]; // Controller自定义注解
     enableLog: boolean;
     recordInputParams: boolean;

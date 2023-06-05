@@ -131,11 +131,12 @@ export async function preHandle(): Promise<void> {
                 apiBase.refModelCode = _fn.getModelCodeByLogicRefId(logic.referenceId);
                 apiBase.logicId = logic.id;
                 apiBase.permission = logic.permission;
-
+                apiBase.serviceCustomAnnotationMethod = logic.serviceCustomAnnotationMethod;
                 if (logic.serviceCustomAnnotation != undefined && logic.serviceCustomAnnotation != null && logic.serviceCustomAnnotation != '') {
                     serviceCustomAnnotation = logic.serviceCustomAnnotation.split('\n');
                 }
                 apiBase.serviceCustomAnnotation = serviceCustomAnnotation;
+                apiBase.controllerCustomAnnotationMethod = logic.controllerCustomAnnotationMethod;
                 if (logic.serviceCustomAnnotation != undefined && logic.serviceCustomAnnotation != null && logic.serviceCustomAnnotation != '') {
                     controllerCustomAnnotation = logic.controllerCustomAnnotation.split('\n');
                 }
