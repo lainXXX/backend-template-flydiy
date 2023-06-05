@@ -13,6 +13,7 @@ const PARAM_LIST_SUFFIX = 'es';
 -%>
 package <%= basePackage %>;
 
+import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.CrudService;
@@ -51,6 +52,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     const methodName = util.uncapFirst(base.methodName);
     const methodNameUpper = util.capFirst(base.methodName);
     const pojoClassName = className + methodNameUpper + 'Logic';
+    const flowClassName = className + methodNameUpper;
     const inParams = apiDefinition.inputParams;
     const outParams = apiDefinition.outParams;
     let inParamType = '';
@@ -141,10 +143,10 @@ if (apiType === 'EXPORT') {
     /**
      * <%= methodDisplayName %>
      *
-     * @param form
+     * @param dto
      * @return 数据实体id
      */
-    <%- outParamType %> <%= methodName %>(<%= pojoClassName %>Form form);
+    ResponseInfo<Object> <%= methodName %>(<%= flowClassName %>DTO dto);
 
 <%_  } else {-%>
     /**

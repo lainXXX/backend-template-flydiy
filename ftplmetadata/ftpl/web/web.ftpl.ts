@@ -47,6 +47,7 @@ export async function main() {
         let basicControllerImports: string[] = [];
 
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
+        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}DTO;`);
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}FuzzyQuery;`);
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
