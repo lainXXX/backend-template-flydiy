@@ -102,7 +102,7 @@ export async function main() {
 
         const apiHasQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams.length);
         // 判断是否只有SQL逻辑
-        const isOnlySql = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'query' && m.subType !== 'SQL').length === api.apiDefinitions.length;
+        const isOnlySql = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'query' && m.base.subType === 'SQL').length === api.apiDefinitions.length;
         const logicApiHasQuery = funcNodes.filter(m => m.apiType && _fn.isInputObjectForm(m.apiType) === 'query').some(m=>_fn.isHaveInputParams(m.modelId));
         const sysApiHasQuery = actionNodes.filter(m => m.methodApiType && _fn.isInputObjectForm(m.methodApiType) === 'query');
 
@@ -110,8 +110,8 @@ export async function main() {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
             logicPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
-            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
             if (!isOnlySql) {
+                logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
                 logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.*;`);
             }
         }
