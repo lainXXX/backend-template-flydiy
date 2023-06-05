@@ -234,21 +234,7 @@ public class <%= className %>Convert {
         <%= className %>QueryRule queryRule<%= num %> = new <%= className %>QueryRule();
         queryRule<%= num %>.setColumnName("<%= item.columnName %>");
         queryRule<%= num %>.setSearchType(queryRulesMap.get("<%= item.propertyName %>"));
-        if (query.get<%= util.capFirst(item.propertyName) %>() != null) {
-        <%_if ( item.propertyType === "String" ) {-%>
-            queryRule<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
-        <%_} else if ( item.propertyType === "Boolean" ){-%>
-            if (query.get<%= util.capFirst(item.propertyName) %>() != null && query.get<%= util.capFirst(item.propertyName) %>()) {
-                queryRule<%= num %>.setSearchValue("1");
-            } else if (query.get<%= util.capFirst(item.propertyName) %>() != null && !query.get<%= util.capFirst(item.propertyName) %>()) {
-                queryRule<%= num %>.setSearchValue("0");
-            }
-        <%_}else if ( item.propertyType === "Date" ) {-%>
-            queryRule<%= num %>.setSearchValue(sdf.format(query.get<%= util.capFirst(item.propertyName) %>()));
-        <%_} else {-%>
-            queryRule<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
-        <%_} -%>
-        }
+        queryRule<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
         queryRuleList.add(queryRule<%= num %>);
 
         <%_ num = num + 1;
