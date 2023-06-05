@@ -240,15 +240,15 @@ api.apiDefinitions.forEach(apiDefinition => {
         List<<%= pojoClassName + 'Form' %>> results = excelTemplate.importExcel(file,0,1,<%= pojoClassName %>Form.class);
 
         // 调用Service
-        return <%-  returnType %>success().data(<%= logicServiceTypeVarName %>.<%= methodName %>(results));
+        return <%- returnType %>success().data(<%= logicServiceTypeVarName %>.<%= methodName %>(results));
     }
 
-<%_  } else {-%>
+<%_  } else { -%>
     public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
-    <%_ if(inObject){ -%>
+    <%_  if (inObject) { -%>
 
         // 验证入参
-        ParameterSupport.validateParameter(<%-  inObject %>);
+        ParameterSupport.validateParameter(<%- inObject %>);
 
         <%_ let str = inObjType.substring(inObjType.length-5)
             if (str != 'Query' && apiType != 'START_WORK_FLOW' && listFlag) { -%>
@@ -256,11 +256,11 @@ api.apiDefinitions.forEach(apiDefinition => {
         ParameterSupport.validateForm(<%-  inObject %>);
 
         // 验证表单必填规则
-        RequiredRuleSupport.validateForm(<%-  inObject %>);
+        RequiredRuleSupport.validateForm(<%- inObject %>);
 
         <%_ } -%>
         // 格式化入参
-        ParameterSupport.formatParameter(<%-  inObject %>);
+        ParameterSupport.formatParameter(<%- inObject %>);
     <%_ } -%>
 
         // 调用Service
