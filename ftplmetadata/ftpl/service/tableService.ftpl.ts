@@ -85,7 +85,7 @@ export async function main() {
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${className}PO;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
-        entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.from.basics.${className}DTO;`);
+        entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}DTO;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}FuzzyQuery;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
 
