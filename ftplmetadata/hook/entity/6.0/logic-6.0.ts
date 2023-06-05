@@ -158,6 +158,7 @@ export class ApiDefinitionBase_6_0 {
     recordOutputParams: boolean;
     logLevel: string;
     logDescription: string;
+    enableTransaction: boolean; // 是否开启事务
     description: string;//逻辑描述
     cron: string;//定时任务表达式
 }

@@ -34,6 +34,7 @@ export class LogicInfo_7_0 {
     recordOutputParams: string;
     logLevel: string;
     logDescription: string;
+    enableTransaction: string; // 是否开启事务
 }
 
 /**

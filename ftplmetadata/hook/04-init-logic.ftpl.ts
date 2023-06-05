@@ -141,6 +141,7 @@ export async function preHandle(): Promise<void> {
                     controllerCustomAnnotation = logic.controllerCustomAnnotation.split('\n');
                 }
                 apiBase.controllerCustomAnnotation = controllerCustomAnnotation;
+                apiBase.enableTransaction = logic.enableTransaction === '1';
                 apiDefinition.base = apiBase;
             }
 

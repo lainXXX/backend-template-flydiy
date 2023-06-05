@@ -59,6 +59,7 @@ export async function queryLogic(): Promise<void> {
         "t0.record_output_params AS recordOutputParams, " +
         "t0.log_level AS logLevel, " +
         "t0.log_description AS logDescription, " +
+        "t0.enable_transaction AS enableTransaction, " +
         "t0.cron, " +
         "t0.description, " +
         "t1.metadata, " +
