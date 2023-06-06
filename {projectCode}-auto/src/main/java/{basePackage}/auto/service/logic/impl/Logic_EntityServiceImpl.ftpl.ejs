@@ -192,6 +192,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     const methodName = util.uncapFirst(base.methodName);
     const methodNameUpper = util.capFirst(base.methodName);
     const pojoClassName = className + methodNameUpper + 'Logic';
+    const flowClassName = className + methodNameUpper;
     const inParams = apiDefinition.inputParams;
     const outParams = apiDefinition.outParams;
     let serviceCustomAnnotationList = [];
@@ -247,6 +248,9 @@ api.apiDefinitions.forEach(apiDefinition => {
                     const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`${inObjType} ${lowerPropertyName}`);
                     inCallParamList.push(`     * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
+                } else if (apiType === 'START_WORK_FLOW') {
+                    inParamTypeList.push(`${flowClassName} ${lowerPropertyName}`);
+                    inCallParamList.push(`     * @param ${lowerPropertyName} ${flowClassName}`);
                 } else {
                     inParamTypeList.push(`${m.propertyType} ${lowerPropertyName}`);
                     inCallParamList.push(`     * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
@@ -335,6 +339,29 @@ api.apiDefinitions.forEach(apiDefinition => {
 
         return record.getId();
     }
+    <%_  } else if (apiType === 'START_WORK_FLOW') {-%>
+        /**
+        * <%= methodDisplayName %>
+        *
+        <%- inCallParams %>
+        * @return outParamType
+        */
+        @Override
+        <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
+            <%- serviceCustomAnnotation %>
+        <%_ }) -%>
+        <%_ if (base.enableTransaction) { -%>
+            @GlobalTransactional(timeoutMills = 180000, name = "<%= moduleName %>-<%= methodName %>")
+        <%_ } -%>
+        public ResponseInfo<Object> <%= methodName %>(<%- inParamType %>) {
+
+        <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
+        throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
+        <%_ } else {-%>
+            <%- base.sourceCode %>
+        <%_}-%>
+        }
+
     <%_  } else { -%>
 
     /**
