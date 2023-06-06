@@ -190,7 +190,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     const methodName = util.uncapFirst(base.methodName);
     const methodNameUpper = util.capFirst(base.methodName);
     const pojoClassName = className + methodNameUpper + 'Logic';
-    const flowClassName = className + methodNameUpper;
+    const flowClassName = className + methodNameUpper + 'DTO';
     const inParams = apiDefinition.inputParams;
     const outParams = apiDefinition.outParams;
     let serviceCustomAnnotationList = [];
@@ -233,7 +233,10 @@ api.apiDefinitions.forEach(apiDefinition => {
         if (inParams && inParams.length > 0) {
             inParams.forEach(m => {
                 const lowerPropertyName = PARAM_INPUT_PREFIX + util.capFirst(m.propertyName);
-                if(m.array && m.propertyType === DATA_DOMAIN_OBJECT){
+                if (apiType === 'START_WORK_FLOW') {
+                    inParamTypeList.push(`${flowClassName} ${lowerPropertyName}`);
+                    inCallParamList.push(`     * @param ${lowerPropertyName} ${flowClassName}`);
+                } else if(m.array && m.propertyType === DATA_DOMAIN_OBJECT){
                     // 入参对象的命名
                     const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`List<${inObjType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
@@ -246,9 +249,6 @@ api.apiDefinitions.forEach(apiDefinition => {
                     const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`${inObjType} ${lowerPropertyName}`);
                     inCallParamList.push(`     * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
-                } else if (apiType === 'START_WORK_FLOW') {
-                    inParamTypeList.push(`${flowClassName} ${lowerPropertyName}`);
-                    inCallParamList.push(`     * @param ${lowerPropertyName} ${flowClassName}`);
                 } else {
                     inParamTypeList.push(`${m.propertyType} ${lowerPropertyName}`);
                     inCallParamList.push(`     * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
