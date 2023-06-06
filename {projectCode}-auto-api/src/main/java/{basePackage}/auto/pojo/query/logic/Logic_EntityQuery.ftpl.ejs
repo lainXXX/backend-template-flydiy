@@ -114,9 +114,17 @@ inputParams.forEach(inputParam => {
         <%_
         }
     } else {-%>
-    @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
-    private <%- inputParam.propertyType %> <%- util.toCamelCase(inputParam.propertyName, false) %>;
-
+        <%_
+            debugger;
+            console.log("==========="+inputParam.array)
+            console.log("*************"+inputParam.propertyName)
+        if (inputParam.array) { -%>
+            @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
+            private <%- inputParam.propertyType %>[] <%- util.toCamelCase(inputParam.propertyName, false) %>;
+        <%_ } else { -%>
+            @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
+            private <%- inputParam.propertyType %> <%- util.toCamelCase(inputParam.propertyName, false) %>;
+        <%_ } -%>
     <%_
     }
 });-%>
