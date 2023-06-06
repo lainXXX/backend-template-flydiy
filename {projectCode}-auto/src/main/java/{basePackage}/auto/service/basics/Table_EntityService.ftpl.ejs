@@ -2,6 +2,7 @@
 <%_ const classNameLower = util.uncapFirst(className) -%>
 package <%= basePackage %>;
 
+import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.CrudService;
@@ -232,10 +233,10 @@ public interface <%= className %>Service extends CrudService<<%= className %>PO,
     /**
      * <%= methodDisplayName %>
      *
-     * @param form
+     * @param dto
      * @return 数据实体id
      */
-    <%- idType %> <%= methodName %>(<%= className %>Form form);
+     ResponseInfo<Object> <%= methodName %>(<%= className %>DTO dto);
     <%_ }
 
     if (apiType == 'WORK_FLOW_APPROVAL') { -%>
