@@ -56,7 +56,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
             const showField = fn.getFieldById(translate.refModel, translate.refColumnShow) -%>
     @TranslateField(bindField = "<%-bindField.propertyName %>", refMapper = "<%-util.uncapFirst(refTable.table.className) %>Mapper", refField ="<%-refField.columnName %>" , showField = "<%-showField.propertyName %>", logicEnabled = <%-refTable.table.logicEnable %>)
         <%_ } -%>
-    <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
+    <%_ if (field.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ } -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
@@ -105,7 +105,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
             const showField = fn.getFieldById(translate.refModel, translate.refColumnShow) -%>
         @TranslateField(bindField = "<%-bindField.propertyName %>", refMapper = "<%-util.uncapFirst(refTable.table.className) %>Mapper", refField ="<%-refField.columnName %>" , showField = "<%-showField.propertyName %>", logicEnabled = <%-refTable.table.logicEnable %>)
         <%_ } -%>
-        <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
+        <%_ if (field.propertyType === 'Long') { -%>
         @JsonSerialize(using = LongJsonSerializer.class)
         <%_ } -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")

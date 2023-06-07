@@ -4,7 +4,6 @@ const className = apiClassName;
 const outParams = apiDefinition.outParams;
 const base = apiDefinition.base
 const DATA_DOMAIN_OBJECT = 'Object';
-let field = fn.getPrimaryKey(entityName)
 -%>
 package <%- basePackage %>;
 
@@ -32,10 +31,8 @@ import lombok.NoArgsConstructor;
 <%- vImport %>
     <%_})
 } -%>
-<%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import cn.flydiy.cloud.web.base.jackson.serializer.LongJsonSerializer;
-<%_ } -%>
 
 /**
  * VO对象
@@ -70,7 +67,7 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
                 <%_ } else { -%>
     @Excel(name = "<%- field.propertyName %>")
                 <%_ } -%>
-    <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
+    <%_ if (field.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ } -%>
     private <%- propType %> <%- field.propertyName %>;
@@ -84,6 +81,9 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
     <%- outParam.returnRule %>
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName %>")
+    <%_ if (outParam.propertyType === 'Long') { -%>
+    @JsonSerialize(using = LongJsonSerializer.class)
+    <%_ } -%>
     <%_
         if (outParam.propertyType === 'Object') {
             if (outParam.array) {

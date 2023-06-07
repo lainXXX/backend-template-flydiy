@@ -44,6 +44,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.date.DateField;
 import cn.hutool.core.util.NumberUtil;
+import org.apache.commons.beanutils.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.apache.commons.collections4.CollectionUtils;
@@ -179,7 +180,7 @@ sqlServices.forEach(service => {
 // 遍历接口定义，生成对应的Service方法
 api.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
-    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false || base.subType === "SWAGGER" || base.subType === "JOB") {
+    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false || base.subType === "SWAGGER" || base.subType === "JOB" || base.apiType === "DOWNLOAD_TEMPLATE") {
         return true
     }
 
@@ -189,6 +190,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     const methodName = util.uncapFirst(base.methodName);
     const methodNameUpper = util.capFirst(base.methodName);
     const pojoClassName = className + methodNameUpper + 'Logic';
+    const flowClassName = className + methodNameUpper + 'DTO';
     const inParams = apiDefinition.inputParams;
     const outParams = apiDefinition.outParams;
     let serviceCustomAnnotationList = [];
@@ -231,7 +233,10 @@ api.apiDefinitions.forEach(apiDefinition => {
         if (inParams && inParams.length > 0) {
             inParams.forEach(m => {
                 const lowerPropertyName = PARAM_INPUT_PREFIX + util.capFirst(m.propertyName);
-                if(m.array && m.propertyType === DATA_DOMAIN_OBJECT){
+                if (apiType === 'START_WORK_FLOW') {
+                    inParamTypeList.push(`${flowClassName} ${lowerPropertyName}`);
+                    inCallParamList.push(`     * @param ${lowerPropertyName} ${flowClassName}`);
+                } else if(m.array && m.propertyType === DATA_DOMAIN_OBJECT){
                     // 入参对象的命名
                     const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`List<${inObjType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
@@ -329,6 +334,28 @@ api.apiDefinitions.forEach(apiDefinition => {
 
         return record.getId();
     }
+    <%_  } else if (apiType === 'START_WORK_FLOW') {-%>
+        /**
+        * <%= methodDisplayName %>
+        *
+        <%- inCallParams %>
+        * @return outParamType
+        */
+        @Override
+        <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
+            <%- serviceCustomAnnotation %>
+        <%_ }) -%>
+        <%_ if (base.enableTransaction) { -%>
+            @GlobalTransactional(timeoutMills = 180000, name = "<%= moduleName %>-<%= methodName %>")
+        <%_ } -%>
+        public ResponseInfo<Object> <%= methodName %>(<%- inParamType %>) {
+
+        <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
+        throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
+        <%_ } else {-%>
+            <%- base.sourceCode %>
+        <%_}-%>
+        }
     <%_  } else { -%>
 
     /**
