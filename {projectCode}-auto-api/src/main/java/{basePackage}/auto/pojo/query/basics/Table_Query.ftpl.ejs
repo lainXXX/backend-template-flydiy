@@ -4,7 +4,6 @@ const className = apiClassName;
 const inputParams = apiDefinition.inputParams;
 const base = apiDefinition.base
 const DATA_DOMAIN_OBJECT = 'Object';
-let field = fn.getPrimaryKey(entityName)
 -%>
 package <%- basePackage %>;
 
@@ -31,10 +30,8 @@ import java.math.BigDecimal;
 <%- vImport %>
     <%_})
 } -%>
-<%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import cn.flydiy.cloud.web.base.jackson.deserializer.LongJsonDeserializer;
-<%_ } -%>
 
 /**
  * Query对象
@@ -69,7 +66,7 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
         <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
         <%_ } -%>
-        <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE' && inputParam.propertyName === 'id') { -%>
+        <%_ if (inputParam.propertyType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
                 <%_ if (inputParam.array) { -%>
