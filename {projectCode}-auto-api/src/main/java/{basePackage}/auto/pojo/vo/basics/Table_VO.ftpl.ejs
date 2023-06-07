@@ -35,10 +35,8 @@ import lombok.NoArgsConstructor;
 <%- vImport %>
     <%_}) -%>
 <%_} -%>
-<%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import cn.flydiy.cloud.web.base.jackson.serializer.LongJsonSerializer;
-<%_ } -%>
 
 /**
  * VO对象
@@ -70,7 +68,7 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     <%- outParam.returnRule %>
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName %>")
-    <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE' && outParam.propertyName === 'id') { -%>
+    <%_ if (outParam.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ } -%>
     <%_ const translate = translateMap.get(outParam.propertyName);
