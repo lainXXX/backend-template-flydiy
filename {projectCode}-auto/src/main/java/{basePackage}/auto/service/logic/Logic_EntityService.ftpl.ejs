@@ -40,7 +40,7 @@ public interface <%= logicServiceType %> {
 let flag = false
 api.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
-    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false || base.subType === "SWAGGER" || base.subType === "JOB") {
+    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false || base.subType === "SWAGGER" || base.subType === "JOB" || base.apiType === "DOWNLOAD_TEMPLATE") {
         return true
     }
 
@@ -147,7 +147,6 @@ if (apiType === 'EXPORT') {
      * @return 数据实体id
      */
     ResponseInfo<Object> <%= methodName %>(<%= flowClassName %>DTO dto);
-
 <%_  } else {-%>
     /**
      * <%= methodDisplayName %>

@@ -104,7 +104,6 @@ export async function main() {
                                     }));
                         }
 
-
                     } else {
 
                         let basePackage = projectInfo.basePackage + ".auto.pojo.query.logic";
