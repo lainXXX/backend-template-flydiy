@@ -69,12 +69,11 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
         <%_ if (inputParam.propertyType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
-                <%_ if (inputParam.array) { -%>
-    private <%- paramType %>[] <%- util.toCamelCase(inputParam.propertyName, false) %>;
-
-                <%_ } else { -%>
     private <%- paramType %> <%- util.toCamelCase(inputParam.propertyName, false) %>;
 
-                <%_ } -%>
+                <%_ if (paramType === 'String' || paramType === 'Long' || paramType === 'Date' || paramType === 'Integer') { -%>
+    private <%- paramType %>[] <%- util.toCamelCase(inputParam.propertyName, false) %>List;
+
+                <%_ }  -%>
     <%_ }) -%>
 }

@@ -227,33 +227,27 @@ public class <%= className %>Convert {
     public static List<<%= className %>QueryRule> toQueryRuleList(<%= className %>Query query , Map<String,String> queryRulesMap ,Map<String,String> collationMap) {
 
         List<<%= className %>QueryRule> queryRuleList = new ArrayList<>();
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         <%_ num = 1
         if (table != null) {
-        table.fields.forEach(item => { -%>
-        <%= className %>QueryRule queryRule<%= num %> = new <%= className %>QueryRule();
+        table.fields.forEach(item => { %>
+        <%- className %>QueryRule queryRule<%= num %> = new <%= className %>QueryRule();
         queryRule<%= num %>.setColumnName("<%= item.columnName %>");
         queryRule<%= num %>.setSearchType(queryRulesMap.get("<%= item.propertyName %>"));
-        if (query.get<%= util.capFirst(item.propertyName) %>() != null) {
-        <%_if ( item.propertyType === "String" ) {-%>
-            queryRule<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
-        <%_} else if ( item.propertyType === "Boolean" ){-%>
-            if (query.get<%= util.capFirst(item.propertyName) %>() != null && query.get<%= util.capFirst(item.propertyName) %>()) {
-                queryRule<%= num %>.setSearchValue("1");
-            } else if (query.get<%= util.capFirst(item.propertyName) %>() != null && !query.get<%= util.capFirst(item.propertyName) %>()) {
-                queryRule<%= num %>.setSearchValue("0");
-            }
-        <%_}else if ( item.propertyType === "Date" ) {-%>
-            queryRule<%= num %>.setSearchValue(sdf.format(query.get<%= util.capFirst(item.propertyName) %>()));
-        <%_} else {-%>
-            queryRule<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
-        <%_} -%>
-        }
+        queryRule<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
         queryRuleList.add(queryRule<%= num %>);
 
-        <%_ num = num + 1;
-        })
-        } -%>
+        <%_ num = num + 1 -%>
+        <%_if ( item.propertyType === 'String' || item.propertyType === 'Long' || item.propertyType === 'Date' || item.propertyType === 'Integer' ) { -%>
+        <%- className %>QueryRule queryRule<%= num %> = new <%= className %>QueryRule();
+        queryRule<%= num %>.setColumnName("<%= item.columnName %>");
+        queryRule<%= num %>.setSearchType(queryRulesMap.get("<%= item.propertyName %>"));
+        queryRule<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>List());
+        queryRuleList.add(queryRule<%= num %>);
+
+        <%_ num = num + 1 -%>
+        <% } -%>
+        <%_})
+        } %>
         for (Map.Entry<String, String> entry : collationMap.entrySet()) {
             <%= className %>QueryRule queryRule = new <%= className %>QueryRule();
             queryRule.setColumnName(entry.getKey());

@@ -916,33 +916,28 @@ public class <%- className %>Convert {
 
     <%_ mainTable = fn.getTable(util.capFirst(masterClassName))
      num  = 1-%>
-    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-    <%- className %>QueryRule masterQueryRule = new <%- className %>QueryRule();
-    List<<%- util.capFirst(masterClassName) %>QueryRule> <%- util.uncapFirst(masterClassName) %>QueryRuleList = new ArrayList<>();
-    <%_ mainTable.fields.forEach(item=>{ -%>
-        <%- util.capFirst(masterClassName) %>QueryRule <%- util.uncapFirst(masterClassName) %>QueryRule<%= num %> = new <%- util.capFirst(masterClassName) %>QueryRule();
-        <%- util.uncapFirst(masterClassName) %>QueryRule<%= num %>.setColumnName("<%= item.columnName%>");
+        <%- className %>QueryRule masterQueryRule = new <%- className %>QueryRule();
+        List<<%- util.capFirst(masterClassName) %>QueryRule> <%- util.uncapFirst(masterClassName) %>QueryRuleList = new ArrayList<>();
         if (queryRulesMap.get("<%- util.capFirst(masterClassName) %>") != null) {
-        <%- util.uncapFirst(masterClassName) %>QueryRule<%= num %>.setSearchType(queryRulesMap.get("<%- util.capFirst(masterClassName) %>").get("<%= item.propertyName %>"));
-        }
-        if (query.get<%= util.capFirst(item.propertyName) %>() != null) {
-        <%_if (item.propertyType === "String") {-%>
+        <%_ mainTable.fields.forEach(item=>{ %>
+            <%- util.capFirst(masterClassName) %>QueryRule <%- util.uncapFirst(masterClassName) %>QueryRule<%= num %> = new <%- util.capFirst(masterClassName) %>QueryRule();
+            <%- util.uncapFirst(masterClassName) %>QueryRule<%= num %>.setColumnName("<%= item.columnName%>");
+            <%- util.uncapFirst(masterClassName) %>QueryRule<%= num %>.setSearchType(queryRulesMap.get("<%- util.capFirst(masterClassName) %>").get("<%= item.propertyName %>"));
             <%- util.uncapFirst(masterClassName) %>QueryRule<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
-        <%_} else if (item.propertyType === "Boolean") {-%>
-            if (query.get<%= util.capFirst(item.propertyName) %>()) {
-                <%- util.uncapFirst(masterClassName) %>QueryRule<%= num %>.setSearchValue("1");
-            } else if (!query.get<%= util.capFirst(item.propertyName) %>()) {
-                <%- util.uncapFirst(masterClassName) %>QueryRule<%= num %>.setSearchValue("0");
-            }
-        <%_} else if ( item.propertyType === "Date" ) {-%>
-            <%- util.uncapFirst(masterClassName) %>QueryRule<%= num %>.setSearchValue(sdf.format(query.get<%= util.capFirst(item.propertyName) %>()));
-        <%_} else {-%>
-            <%- util.uncapFirst(masterClassName) %>QueryRule<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
-        <%_}-%>
+            <%- util.uncapFirst(masterClassName) %>QueryRuleList.add(<%- util.uncapFirst(masterClassName) %>QueryRule<%= num %>);
+
+        <%_num = num + 1
+            if (item.propertyType === 'String' || item.propertyType === 'Long' || item.propertyType === 'Date' || item.propertyType === 'Integer') { %>
+            <%- util.capFirst(masterClassName) %>QueryRule <%- util.uncapFirst(masterClassName) %>QueryRule<%= num %> = new <%- util.capFirst(masterClassName) %>QueryRule();
+            <%- util.uncapFirst(masterClassName) %>QueryRule<%= num %>.setColumnName("<%= item.columnName%>");
+            <%- util.uncapFirst(masterClassName) %>QueryRule<%= num %>.setSearchType(queryRulesMap.get("<%- util.capFirst(masterClassName) %>").get("<%= item.propertyName %>"));
+            <%- util.uncapFirst(masterClassName) %>QueryRule<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>List());
+            <%- util.uncapFirst(masterClassName) %>QueryRuleList.add(<%- util.uncapFirst(masterClassName) %>QueryRule<%= num %>);
+            <%_num = num + 1-%>
+
+        <%}
+         }) -%>
         }
-        <%- util.uncapFirst(masterClassName) %>QueryRuleList.add(<%- util.uncapFirst(masterClassName) %>QueryRule<%= num %>);
-    <%_num = num + 1
-    })-%>
         for (Map.Entry<String, String> entry : collationMap.entrySet()) {
             <%- util.capFirst(masterClassName) %>QueryRule <%- util.uncapFirst(masterClassName) %>QueryRule = new <%- util.capFirst(masterClassName) %>QueryRule();
             <%- util.uncapFirst(masterClassName) %>QueryRule.setColumnName(entry.getKey());
@@ -963,22 +958,22 @@ public class <%- className %>Convert {
             <%- util.uncapFirst(children.slaveClassName) %>QueryRule<%= num %>.setColumnName("<%= item.columnName%>");
             <%- util.uncapFirst(children.slaveClassName) %>QueryRule<%= num %>.setSearchType(queryRulesMap.get("<%- util.capFirst(children.slaveClassName) %>").get("<%= item.propertyName %>"));
             if (query.get<%- util.capFirst(children.slaveName) %>() != null && query.get<%- util.capFirst(children.slaveName) %>().get<%= util.capFirst(item.propertyName) %>() != null) {
-            <%_if ( item.propertyType === "String" ) {-%>
                 <%- util.uncapFirst(children.slaveClassName) %>QueryRule<%= num %>.setSearchValue(query.get<%- util.capFirst(children.slaveName) %>().get<%= util.capFirst(item.propertyName) %>());
-            <%_} else if ( item.propertyType === "Boolean" ) {-%>
-                if (query.get<%- util.capFirst(children.slaveName) %>().get<%= util.capFirst(item.propertyName) %>()) {
-                    <%- util.uncapFirst(children.slaveClassName) %>QueryRule<%= num %>.setSearchValue("1");
-                } else if (!query.get<%- util.capFirst(children.slaveName) %>().get<%= util.capFirst(item.propertyName) %>()) {
-                    <%- util.uncapFirst(children.slaveClassName) %>QueryRule<%= num %>.setSearchValue("0");
-                }
-            <%_} else if ( item.propertyType === "Date" ) {-%>
-                <%- util.uncapFirst(children.slaveClassName) %>QueryRule<%= num %>.setSearchValue(sdf.format(query.get<%- util.capFirst(children.slaveName) %>().get<%= util.capFirst(item.propertyName) %>()));
-            <%_} else {-%>
-                <%- util.uncapFirst(children.slaveClassName) %>QueryRule<%= num %>.setSearchValue(query.get<%- util.capFirst(children.slaveName) %>().get<%= util.capFirst(item.propertyName) %>());
-            <%_}-%>
             }
             <%- util.uncapFirst(children.slaveName) %>QueryRuleList.add(<%- util.uncapFirst(children.slaveClassName) %>QueryRule<%= num %>);
+
             <%_num = num + 1
+            if (item.propertyType === 'String' || item.propertyType === 'Long' || item.propertyType === 'Date' || item.propertyType === 'Integer') {-%>
+            <%- util.capFirst(children.slaveClassName) %>QueryRule <%- util.uncapFirst(children.slaveClassName) %>QueryRule<%= num %> = new <%- util.capFirst(children.slaveClassName) %>QueryRule();
+            <%- util.uncapFirst(children.slaveClassName) %>QueryRule<%= num %>.setColumnName("<%= item.columnName%>");
+            <%- util.uncapFirst(children.slaveClassName) %>QueryRule<%= num %>.setSearchType(queryRulesMap.get("<%- util.capFirst(children.slaveClassName) %>").get("<%= item.propertyName %>"));
+            if (query.get<%- util.capFirst(children.slaveName) %>() != null && query.get<%- util.capFirst(children.slaveName) %>().get<%= util.capFirst(item.propertyName) %>() != null) {
+                <%- util.uncapFirst(children.slaveClassName) %>QueryRule<%= num %>.setSearchValue(query.get<%- util.capFirst(children.slaveName) %>().get<%= util.capFirst(item.propertyName) %>List());
+            }
+            <%- util.uncapFirst(children.slaveName) %>QueryRuleList.add(<%- util.uncapFirst(children.slaveClassName) %>QueryRule<%= num %>);
+
+            <%_num = num + 1
+            }
             })-%>
             masterQueryRule.set<%- util.capFirst(children.slaveClassName) %>QueryRuleList(<%- util.uncapFirst(children.slaveName) %>QueryRuleList);
         }
