@@ -99,7 +99,7 @@ export async function preHandle(): Promise<void> {
         const apiDefinitions: ApiDefinition_6_0[] = [];
         for (let logic of logicArray) {
             const apiDefinition = new ApiDefinition_6_0();
-            apiDefinition.exposeApi = logic.isPublic === "1";
+            apiDefinition.exposeApi = logic.isPublic;
             const apiBase = new ApiDefinitionBase_6_0();
             let serviceCustomAnnotation = [];
             let controllerCustomAnnotation = [];
