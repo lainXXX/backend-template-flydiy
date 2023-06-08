@@ -47,11 +47,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @Aspect
 public class ApiLogAspect {
 
-    @Pointcut("(execution(* cn.flydiy.*.*.web.*.*(..)) || " +
-            "execution(* cn.flydiy.*.*.controller.*.*(..)) || " +
-            "execution(* com.flydiy.*.*.web.*.*(..)) || " +
-            "execution(* com.flydiy.*.*.controller.*.*(..)))&& " +
-            "@annotation(io.swagger.annotations.ApiOperation)")
+    @Pointcut("(execution(* cn.flydiy.*..web..*(..)) || " +
+                "execution(* cn.flydiy.*..controller..*(..)) || " +
+                "execution(* com.flydiy..*.web..*(..)) || " +
+                "execution(* com.flydiy..*.controller..*(..)))&& " +
+                "@annotation(io.swagger.annotations.ApiOperation)")
     public void pointcut() {
     }
 
@@ -89,8 +89,8 @@ public class ApiLogAspect {
         try {
             responseInfo = (ResponseInfo) point.proceed();
         } catch (Throwable e) {
+            operatorStatus = 0;
             if (responseInfo != null && responseInfo.getException() != null) {
-                operatorStatus = 0;
                 message = responseInfo.getMessage();
             }
             //判断操作是否成功
