@@ -10,7 +10,6 @@ import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
-import cn.flydiy.cloud.security.annotation.Inner;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.Extension;
@@ -44,8 +43,7 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "CREATE")
             })
     })
-    @Inner(needLoginUser = true)
-    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>"})
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>"})
     public ResponseInfo<<%- idType %>> save(@RequestBody <%= className %>SaveForm form) {
 
         // 验证入参
@@ -69,8 +67,7 @@ public class <%= className %>Controller {
     })
     <%_ let resouceType = 'Boolean'
         let longType = 'Long' -%>
-    @Inner(needLoginUser = true)
-    @PutMapping({"/api/v1/table-relation/<%- masterClassName %>", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>"})
+    @PutMapping({"/api/v1/table-relation/<%- masterClassName %>"})
     public ResponseInfo<<%= resouceType %>> update(@RequestBody <%= className %>UpdateForm form) {
 
         // 验证入参
@@ -92,8 +89,7 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "SAVE_OR_UPDATE")
             })
     })
-    @Inner(needLoginUser = true)
-    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/save-or-update", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/save-or-update"})
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/save-or-update"})
     public ResponseInfo<<%- idType %>> saveOrUpdate(@RequestBody <%= className %>SaveOrUpdateForm form) {
 
         // 验证入参
@@ -115,8 +111,7 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "BATCH_CREATE")
             })
     })
-    @Inner(needLoginUser = true)
-    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/save-batch", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/save-batch"})
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/save-batch"})
     public ResponseInfo<List<<%- idType %>>> saveBatch(@RequestBody List<<%= className+'SaveBatchForm'%>> forms){
 
         // 验证入参
@@ -138,8 +133,7 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "BATCH_UPDATE")
             })
     })
-    @Inner(needLoginUser = true)
-    @PutMapping({"/api/v1/table-relation/<%- masterClassName %>/update-batch", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/update-batch"})
+    @PutMapping({"/api/v1/table-relation/<%- masterClassName %>/update-batch"})
     public ResponseInfo<<%= resouceType %>> updateBatch(@RequestBody List<<%= className+'UpdateBatchForm'%>> forms){
 
         // 验证入参
@@ -161,8 +155,7 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "DELETE")
             })
     })
-    @Inner(needLoginUser = true)
-    @DeleteMapping({"/api/v1/table-relation/<%- masterClassName %>/{id}", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/{id}"})
+    @DeleteMapping({"/api/v1/table-relation/<%- masterClassName %>/{id}"})
     public ResponseInfo<<%= resouceType %>> deleteById(@PathVariable("id") <%- idType %> id) {
 
         // 调用Service
@@ -175,8 +168,7 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "BATCH_DELETE")
             })
     })
-    @Inner(needLoginUser = true)
-    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/delete-by-ids", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/delete-by-ids"})
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/delete-by-ids"})
     public ResponseInfo<<%= resouceType %>> deleteByIds(@RequestBody List<<%- idType %>> ids) {
 
         // 调用Service
@@ -189,8 +181,7 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "FINDONE")
             })
     })
-    @Inner(needLoginUser = true)
-    @GetMapping({"/api/v1/table-relation/<%- masterClassName %>/{id}", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/{id}"})
+    @GetMapping({"/api/v1/table-relation/<%- masterClassName %>/{id}"})
     public ResponseInfo<<%= className +'FindByIdVO' %>> findById(@PathVariable("id") <%- idType %> id) {
 
         // 调用Service
@@ -208,8 +199,7 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "BATCH_FINDONE")
             })
     })
-    @Inner(needLoginUser = true)
-    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/find-by-ids", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/find-by-ids"})
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/find-by-ids"})
     public ResponseInfo<List<<%= className +'FindByIdsVO' %>>> findByIds(@RequestBody List<<%- idType %>> ids) {
 
         // 调用Service
@@ -227,8 +217,7 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "SEARCH")
             })
     })
-    @Inner(needLoginUser = true)
-    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/page-list", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/page-list"})
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/page-list"})
     public ResponseInfo<PageData<<%= className + 'PageListVO' %>>> pageList(PageQuery pageQuery, @RequestBody <%= className %>PageListQuery query) {
 
         // 验证入参
@@ -252,8 +241,7 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "COUNT_SEARCH")
             })
     })
-    @Inner(needLoginUser = true)
-    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list-count", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/list-count"})
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list-count"})
     public ResponseInfo<<%= longType %>> listCount(@RequestBody <%= className %>ListCountQuery query) {
 
         // 验证入参
@@ -272,8 +260,7 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "DELETE_BY_PARAM")
             })
     })
-    @Inner(needLoginUser = true)
-    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/delete-by-param", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/delete-by-param"})
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/delete-by-param"})
     public ResponseInfo<<%= longType %>> deleteByParam(@RequestBody <%= className %>DeleteByParamQuery query) {
 
         // 验证入参
@@ -292,8 +279,7 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "FINDONE_BY_PARAM")
             })
     })
-    @Inner(needLoginUser = true)
-    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list-one", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/list-one"})
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list-one"})
     public ResponseInfo<<%= className +'ListOneVO' %>> listOne(@RequestBody <%= className %>ListOneQuery query) {
 
         // 验证入参
@@ -317,8 +303,7 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "FINDALL")
             })
     })
-    @Inner(needLoginUser = true)
-    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/list"})
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list"})
     public ResponseInfo<List<<%= className + 'ListVO' %>>> list(@RequestBody <%= className %>ListQuery query) {
 
         // 验证入参
@@ -342,8 +327,7 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "ADVANCE_SEARCH")
             })
     })
-    @Inner(needLoginUser = true)
-    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-page-list", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/advance-page-list"})
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-page-list"})
     public ResponseInfo<PageData<<%= className %>AdvancePageListVO>> advancePageList(PageQuery pageQuery, @RequestBody <%= className %>AdvancePageListCriteria query) {
 
         // 验证入参
@@ -367,8 +351,7 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "ADVANCE_FINDALL")
             })
     })
-    @Inner(needLoginUser = true)
-    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/advance-list"})
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list"})
     public ResponseInfo<List<<%= className %>AdvanceListVO>> advanceList(@RequestBody <%= className %>AdvanceListCriteria query) {
 
         // 验证入参
@@ -392,8 +375,7 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "ADVANCE_FINDONE_BY_PARAM")
             })
     })
-    @Inner(needLoginUser = true)
-    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list-one", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/advance-list-one"})
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list-one"})
     public ResponseInfo<<%= className %>AdvanceListOneVO> advanceListOne(@RequestBody <%= className %>AdvanceListOneCriteria query) {
 
         // 验证入参
@@ -417,8 +399,7 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "ADVANCE_COUNT_SEARCH")
             })
     })
-    @Inner(needLoginUser = true)
-    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list-count", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/advance-list-count"})
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list-count"})
     public ResponseInfo<Long> advanceListCount(@RequestBody <%= className %>AdvanceListCountCriteria query) {
 
         // 验证入参
@@ -438,8 +419,7 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "START_WORK_FLOW")
             })
     })
-    @Inner(needLoginUser = true)
-    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/start-flow", Constant.INNER_PATH_PREFIX + "/api/v1/table-relation/<%- masterClassName %>/start-flow"})
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/start-flow"})
     public ResponseInfo<<%- idType %>> startMasterFlow(@RequestBody <%= className %>StartMasterFlowForm form) {
 
         // 验证入参

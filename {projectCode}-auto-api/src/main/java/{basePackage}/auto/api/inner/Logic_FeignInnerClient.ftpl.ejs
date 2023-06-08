@@ -1,0 +1,148 @@
+<%_
+// 定义页面模版变量
+const className = apiClassName;
+const classNameLower = util.uncapFirst(className);
+const controllerDisplayName = api.displayName;
+const DATA_DOMAIN_OBJECT = 'Object';
+-%>
+package <%= basePackage %>;
+
+import cn.flydiy.cloud.base.constant.Constant;
+import cn.flydiy.cloud.base.request.PageQuery;
+import cn.flydiy.cloud.base.response.data.PageData;
+import cn.flydiy.cloud.base.response.ResponseInfo;
+<%_ if (clientImports != null && clientImports.length > 0) { -%>
+    <%_ clientImports.forEach(clientImport => { -%>
+<%- clientImport %>
+    <%_ }) -%>
+<%_ } -%>
+
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.cloud.openfeign.SpringQueryMap;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiModelProperty;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.web.bind.annotation.*;
+import java.util.*;
+
+/**
+ * Controller控制器
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+@Api(tags = "<%= controllerDisplayName %>")
+@FeignClient(
+    name = "<%= projectInfo.moduleName %>",
+    url = "#{NTSFeignUrlSupport.convert('" + "<%= projectInfo.moduleName %>" + "')}"
+)
+public interface <%= className %>InnerApi {
+<%# 遍历接口定义，生成对应的控制器方法 %>
+<%_
+api.apiDefinitions.forEach(apiDefinition => {
+    const base = apiDefinition.base
+    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === '0' || apiDefinition.exposeApi === '2') {
+        return true
+    }
+
+    const methodDisplayName = util.capFirst(base.methodDisplayName)
+    const apiType = base.apiType
+    const httpType = base.httpType
+    const url = base.url
+    if (apiType === 'EXPORT'|| apiType === 'IMPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
+        return true
+    }
+-%>
+    @ApiOperation("【feign】<%= methodDisplayName %>")
+<%_ if (httpType === 'POST') { -%>
+    @PostMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
+<%_ } else if (httpType === 'GET') { -%>
+    @GetMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
+<%_ } else if (httpType === 'DELETE') { -%>
+    @DeleteMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
+<%_ } else if (httpType === 'PUT') { -%>
+    @PutMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
+<%_ } -%>
+<%_
+    // 生成方法签名
+    const methodName = util.uncapFirst(base.methodName);
+    const methodNameUpper = util.capFirst(base.methodName);
+    const pojoClassName = className + methodNameUpper + 'Logic';
+    const inParams = apiDefinition.inputParams;
+    const outParams = apiDefinition.outParams;
+    let inParamType = '';
+    let inCallParams = '';
+    let outParamType = 'void';
+    let returnType = '';
+    if (apiType === 'EXPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
+        outParamType = 'void';
+    } else  if (apiType === 'IMPORT') {
+        outParamType = `ResponseInfo<Boolean>`;
+        returnType = `ResponseInfo.<Boolean>`;
+    } else {
+        // 生成方法签名的出参，例如：ResponseInfo<Boolean>
+        const outParam = outParams[0];
+        if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT){
+            // 出参对象的命名
+            const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
+            outParamType = `ResponseInfo<List<${outObjType}>>`;
+            returnType = `ResponseInfo.<List<${outObjType}>>`;
+            // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
+            const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH');
+            if (isPaginatedApi) {
+                // 如果为分页查询，为分页的包装类
+                outParamType = `PageData<${outObjType}>`;
+            }
+        } else if (outParam && outParam.array){
+            outParamType = `ResponseInfo<List<${outParam.propertyType}>>`;
+            returnType = `ResponseInfo.<List<${outParam.propertyType}>>`;
+        } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT){
+            // 出参对象的命名
+            const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
+            outParamType = `ResponseInfo<${outObjType}>`;
+            returnType = `ResponseInfo.<${outObjType}>`;
+            // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
+            const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH');
+            if (isPaginatedApi) {
+                // 如果为分页查询，为分页的包装类
+                outParamType = `ResponseInfo<PageData<${outObjType}>>`;
+            }
+        } else if (outParam){
+            outParamType = `ResponseInfo<${outParam.propertyType}>`;
+            returnType = `ResponseInfo.<${outParam.propertyType}>`;
+        }
+        // 生成方法签名的入参，例如：@RequestBody UserMasterQuery query, @RequestParam String pageSize, @RequestParam String pageIndex
+        var inObject = '';
+        const inParamTypeList = [];
+        const inCallParamList = [];
+
+        if (inParams && inParams.length > 0) {
+            inParams.forEach(m => {
+                const lowerPropertyName = util.uncapFirst(m.propertyName);
+                if(m.array && m.propertyType === DATA_DOMAIN_OBJECT){
+                    // 入参对象的命名
+                    const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                    inParamTypeList.push(`@RequestBody List<${inObjType}> ${lowerPropertyName}`);
+                    inObject = lowerPropertyName;
+                } else if(m.array){
+                    inParamTypeList.push(`@RequestBody List<${m.propertyType}> ${lowerPropertyName}`);
+                } else if(m.propertyType === DATA_DOMAIN_OBJECT){
+                    // 入参对象的命名
+                    const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                    inParamTypeList.push(`@RequestBody ${inObjType} ${lowerPropertyName}`);
+                    inObject = lowerPropertyName;
+                } else {
+                    inParamTypeList.push(`@RequestParam ${m.propertyType} ${lowerPropertyName}`);
+                }
+                inCallParamList.push(`${lowerPropertyName}`);
+            });
+        }
+        inParamType = inParamTypeList.join(', ');
+        inCallParams = inCallParamList.join(', ');
+    }
+-%>
+    public <%- outParamType %> <%= methodName %>(<%- inParamType %>);
+
+<%_ }); -%>
+}

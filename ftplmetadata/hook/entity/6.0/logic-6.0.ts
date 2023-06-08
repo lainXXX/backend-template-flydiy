@@ -24,7 +24,7 @@ export class Api_6_0 {
  * API接口方法，用来生成Controller的下的每个方法
  */
 export class ApiDefinition_6_0 {
-    exposeApi: boolean; // 是否暴露Controller true/false
+    exposeApi: string; // 是否暴露Controller true/false
     base: ApiDefinitionBase_6_0;
     inputParams: InputParam_6_0[];
     outParams: OutParam_6_0[];
