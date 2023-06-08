@@ -89,8 +89,8 @@ public class ApiLogAspect {
         try {
             responseInfo = (ResponseInfo) point.proceed();
         } catch (Throwable e) {
+            operatorStatus = 0;
             if (responseInfo != null && responseInfo.getException() != null) {
-                operatorStatus = 0;
                 message = responseInfo.getMessage();
             }
             //判断操作是否成功
