@@ -221,6 +221,7 @@ export async function preHandle(): Promise<void> {
                             inputParams.push(m);
                         }
                     });
+
                     const outputParams: LogicOutputParamVO[] = []; // 数据-出参列表
                     const findLogicOutputParam = logicOutputParams.filter(
                         m => m.logicId === logic.id && m.dataDomainId !== 'REF' && m.name !== 'message' && m.name !== 'statusCode'
@@ -235,19 +236,22 @@ export async function preHandle(): Promise<void> {
                             outputParams.push(m);
                         }
                     });
+
                     const variables: LogicVariableVO[] = []; // 数据-变量列表
-                    for (const logicVariable of logicVariables) {
-                        if (logicVariable.logicId === logic.id) {
-                            const variable = new LogicVariableVO();
-                            variable.logicId = logicVariable.logicId;
-                            variable.refParamType = logicVariable.refParamType;
-                            variable.refObjectType = logicVariable.refObjectType;
-                            variable.refObjectId = logicVariable.refObjectId;
-                            variable.nodeId = logicVariable.nodeId;
-                            variable.nodeScope = logicVariable.nodeScope;
-                            variables.push(variable);
+                    const findLogicVariableParam = logicVariables.filter(
+                        m => m.logicId === logic.id
+                    );
+                    const logicVariableAllParams = findLogicVariableParam.map(
+                        m => variableParamConvertV7ToVLogic(m)
+                    );
+                    // 将扁平的入参列表转换为树状的列表
+                    logicVariableAllParams.forEach(m => {
+                        if (m.parentId === root_parentId) {
+                            handlerNestParamLogic(m, logicVariableAllParams);
+                            variables.push(m);
                         }
-                    }
+                    });
+
                     const sqlModels: LogicSqlVO[] = []; // 数据-Sql模型列表
                     for (const sqlInfo of sqlInfos) {
                         if (sqlInfo.logicId === logic.id) {
@@ -285,7 +289,7 @@ export async function preHandle(): Promise<void> {
                         name: logic.name,
                         mainType: logic.mainType,
                         subType: logic.subType,
-                        apiType: convertApiType(logic.apiType),
+                        apiType: logic.apiType,
                         className: util.capFirst(logic.className),
                         url: logic.url,
                         isPublic: logic.isPublic, //是否公开
@@ -630,7 +634,7 @@ function inParamConvertV7ToV6(paramV7: LogicInputParam_7_0, models: Model_7_0[],
     const result = new InputParam_6_0();
     result.id = paramV7.id;
     result.parentId = paramV7.parentId;
-    result.buildIn = paramV7.isBuildIn;
+    result.buildIn = paramV7.isBuildIn === '1';
     if (paramV7.dataDomainId == 'OBJECT') {
         result.propertyType = 'Object';
     } else if (paramV7.dataDomainId == 'ENUM') {
@@ -707,12 +711,19 @@ function inputParamConvertV7ToVLogic(paramV7: LogicInputParam_7_0): LogicInputPa
     }
     result.description = paramV7.description;
     result.entityAttrId = paramV7.entityAttrId;
-    result.isBuildIn = paramV7.isBuildIn;
+    result.isBuildIn = paramV7.isBuildIn === '1'; // 模板0    前端为false
     result.logicId = paramV7.logicId;
     result.parentId = paramV7.parentId;
     result.searchRule = paramV7.searchRule;
     result.updateRule = paramV7.updateRule;
     result.validateRule = paramV7.validateRule;
+    result.id = paramV7.id;
+    result.name = paramV7.name;
+    result.displayName = paramV7.displayName;
+    result.dataDomainId = paramV7.dataDomainId;
+    result.isArray = paramV7.isArray === 'true';
+    result.sort = paramV7.sort;
+    // result.datatype = paramV7.datatype; 数据域Id   暂未找到数据来源  前端生成代码暂未使用
     return result;
 }
 
@@ -724,6 +735,37 @@ function outputParamConvertV7ToVLogic(paramV7: LogicOutputParam_7_0): LogicOutpu
     result.logicId = paramV7.logicId;
     result.mockRule = paramV7.mockRule;
     result.parentId = paramV7.parentId;
+    result.id = paramV7.id;
+    result.name = paramV7.name;
+    result.displayName = paramV7.displayName;
+    result.dataDomainId = paramV7.dataDomainId;
+    result.isArray = paramV7.isArray === 'true';
+    result.sort = paramV7.sort;
+    // result.datatype = paramV7.datatype; 数据域Id   暂未找到数据来源  前端生成代码暂未使用
+    return result;
+}
+
+// 将V7版本的参数转换为逻辑参数
+function variableParamConvertV7ToVLogic(paramV7: LogicVariable_7_0): LogicVariableVO {
+    const result = new LogicVariableVO();
+    result.logicId = paramV7.logicId;
+    result.refParamType = paramV7.refParamType;
+    result.refObjectType = paramV7.refObjectType;
+    result.refObjectId = paramV7.refObjectId;
+    result.nodeId = paramV7.nodeId;
+    result.nodeScope = paramV7.nodeScope;
+    result.id = paramV7.id;
+    result.parentId = paramV7.parentId;
+    result.name = paramV7.name;
+    result.displayName = paramV7.displayName;
+    result.dataDomainId = paramV7.dataDomainId;
+    result.isArray = paramV7.isArray === 'true';
+    result.description = paramV7.description;
+    result.sort = paramV7.sort;
+    result.logicId = paramV7.logicId;
+    result.workId = paramV7.workId;
+    result.projectId = paramV7.projectId;
+    //result.datatype = paramV7.datatype; 数据域Id   暂未找到数据来源  前端生成代码暂未使用
     return result;
 }
 

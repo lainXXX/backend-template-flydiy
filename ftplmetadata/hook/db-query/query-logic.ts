@@ -100,6 +100,7 @@ export async function queryLogic(): Promise<void> {
         "t0.search_rule AS searchRule, " +
         "t0.update_rule AS updateRule, " +
         "t0.data_domain_id AS dataDomainId, " +
+        "t0.sort AS sort, " +
         "tmp.db_datatype, " +
         "tmp.code_field_type AS codeFieldType " +
         "FROM t_logic_input_param t0 " +
@@ -140,6 +141,7 @@ export async function queryLogic(): Promise<void> {
         "t0.return_rule AS returnRule, " +
         "t0.entity_attr_id AS entityAttrId, " +
         "t0.data_domain_id AS dataDomainId, " +
+        "t0.sort AS sort, " +
         "tmp.db_datatype, " +
         "tmp.code_field_type AS codeFieldType " +
         "FROM t_logic_output_param t0 " +
@@ -172,6 +174,8 @@ export async function queryLogic(): Promise<void> {
     const logicVariables: Array<LogicVariable_7_0> = await dataSource.query(
         "SELECT " +
         "t0.id, " +
+        "t0.work_id AS workId, " +
+        "t0.project_id AS projectId, " +
         "t0.logic_id AS logicId, " +
         "t0.parent_id AS parentId, " +
         "t0.name, " +

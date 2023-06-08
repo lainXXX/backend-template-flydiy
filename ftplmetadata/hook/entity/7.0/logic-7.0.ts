@@ -86,7 +86,7 @@ export class LogicInputParam_7_0 extends LogicParamBase<LogicInputParam_7_0> {
     /**
      * 是否内置（0:否 1:是）
      */
-    isBuildIn: boolean;
+    isBuildIn: string;
     /**
      * 固定值
      */
@@ -175,6 +175,18 @@ export class LogicVariable_7_0 extends LogicParamBase<LogicVariable_7_0> {
      * 备用：作用域（变量的影响范围）
      */
     nodeScope?: string;
+    /**
+     * 描述
+     */
+    description?: string;
+    /**
+     * 应用ID
+     */
+    workId?: string;
+    /**
+     * 模块ID
+     */
+    projectId?: string;
 }
 
 /**

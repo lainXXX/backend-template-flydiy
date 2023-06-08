@@ -23,6 +23,7 @@ export class FuncLogicNode extends LogicNode<FuncNodeData> {
     const logic = MD.logicInfos.find(m => m.logicId == this.data.refFunId);
     const inputParams: LogicInputParamVO[] = [];//逻辑入参
     const root_parentId = '00000000000000000000000000000000';
+    // MD.logicInputParams   is   null
     const findInputParam = MD.logicInputParams.filter(
         m => m.logicId === logic.id
     );
