@@ -186,6 +186,7 @@ tableRelation.children.forEach(children => {
         <%= classNameLower %>Plugin.beforeOnQueryRule(query, "listCount", context);
 
         MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%= className %>SearchUtil.parseWhereSql(query);
+        lambdaWrapper.getSelectColumns().clear();
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(lambdaWrapper);
@@ -317,11 +318,14 @@ tableRelation.children.forEach(children => {
 
         List<<%= masterClassPOName %>> records = new ArrayList<>();
 
+        lambdaWrapper.getSelectColumns().clear();
+
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(lambdaWrapper);
 
-        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(),10000); i++) {
             IPage<<%= masterClassPOName %>> page = new Page<>(i, 10000L);
+            lambdaWrapper.selectAll(<%= masterClassPOName %>.class, "t");
             IPage<<%= masterClassPOName %>> pageResult = mapper.logicSelectPage(page, lambdaWrapper);
             records.addAll(pageResult.getRecords());
         }
