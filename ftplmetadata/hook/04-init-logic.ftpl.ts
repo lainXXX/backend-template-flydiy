@@ -721,7 +721,7 @@ function inputParamConvertV7ToVLogic(paramV7: LogicInputParam_7_0): LogicInputPa
     result.name = paramV7.name;
     result.displayName = paramV7.displayName;
     result.dataDomainId = paramV7.dataDomainId;
-    result.isArray = paramV7.isArray === 'true';
+    result.isArray = paramV7.isArray === '1';
     result.sort = paramV7.sort;
     // result.datatype = paramV7.datatype; 数据域Id   暂未找到数据来源  前端生成代码暂未使用
     return result;
@@ -739,7 +739,7 @@ function outputParamConvertV7ToVLogic(paramV7: LogicOutputParam_7_0): LogicOutpu
     result.name = paramV7.name;
     result.displayName = paramV7.displayName;
     result.dataDomainId = paramV7.dataDomainId;
-    result.isArray = paramV7.isArray === 'true';
+    result.isArray = paramV7.isArray === '1';
     result.sort = paramV7.sort;
     // result.datatype = paramV7.datatype; 数据域Id   暂未找到数据来源  前端生成代码暂未使用
     return result;
@@ -759,7 +759,7 @@ function variableParamConvertV7ToVLogic(paramV7: LogicVariable_7_0): LogicVariab
     result.name = paramV7.name;
     result.displayName = paramV7.displayName;
     result.dataDomainId = paramV7.dataDomainId;
-    result.isArray = paramV7.isArray === 'true';
+    result.isArray = paramV7.isArray === '1';
     result.description = paramV7.description;
     result.sort = paramV7.sort;
     result.logicId = paramV7.logicId;
