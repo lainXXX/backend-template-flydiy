@@ -1,9 +1,10 @@
 import {StringBuilder} from '../base/string-builder';
 import {LogicGenerateUtil} from '../base/logic-generate-util';
-import {LogicParamBase, LogicVariableVO} from '../logic-vo';
+import {LogicVariableVO} from '../logic-vo';
 import {ActionNodeData, AssignRow, AssignRowDetail} from '../interface';
 import {LogicGenerateData, LogicNode} from '../logic-node';
 import {LogicManagerUtil} from '../logic-manager';
+import {LogicParamBase} from "../../entity/7.0/logic-7.0";
 
 export class ActionLogicNode extends LogicNode<ActionNodeData> {
     /**

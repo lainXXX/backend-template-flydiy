@@ -1,4 +1,3 @@
-import {ColumnConfig_6_0, ColumnConfigTranslate_6_0, InputParam_6_0, OutParam_6_0} from "../6.0/model-6.0";
 export class Model_7_0 {
     id: string; //模型ID
     code: string;//类名
@@ -89,52 +88,6 @@ export class ModelIndex_7_0 {
     indexType: string;//索引类型
     columnName: string;//字段名称
     direction: string;//索引排序方向
-}
-
-/**
- * 逻辑执行服务节点数据
- */
-export class LogicActionNode_7_0 {
-    logicId: string;
-    logicCode: string;
-    logicName: string;
-    logicClassName: string;
-    refType: string; // 引用方法类型（LogicActionRefType：Logic--逻辑、Model--模型逻辑、System--系统逻辑）
-
-    // 执行服务的数据模型（根据modelType区分是数据表模型还是主从模型）
-    modelId: string; // 引用模型Id
-    modelType: string;  // 引用对象类型（ENTITY、DTO）默认为ENTITY，如果选择的模型包含引用对象--DTO
-    modelCode: string; // 引用模型编码
-    modelName: string; // 引用模型名称
-    modelDisplayName: string; // 引用模型名称
-
-    // 执行服务的方法名称
-    methodId: string; // 引用方法Id
-    methodApiType: string; // 引用方法Api类型：SEARCH、FIND_BY_ID
-    methodName: string; // 引用方法名称
-    methodDisplayName: string; // 引用方法名称
-    returnVarId: string;
-}
-
-/**
- * 逻辑Sql节点数据
- */
-export class LogicSqlNode_7_0 {
-    logicId: string;
-    logicCode: string;
-    logicName: string;
-    logicClassName: string;
-    refType: string; // 'Model' | 'Logic' | 'System' | 'Sql'
-    // sql模型
-    sqlId: string; // 点击解析Sql后返回的Sql组件Id
-    name: string; // Sql编码，默认为SqlModel+6位随机数
-    className: string;  // Sq类名
-    apiType: string; // 接口类型：分页查询--SEARCH、不分页查询--FINDALL、根据Id查询--FIND_BY_ID
-    sqlType: string; // 'COMMON' | 'ADVANCED'
-    sqlStatement: string; // 需要解析的sql语句
-    sqlParseStatement: string; // 解析之后返回的sql语句
-    inputParams: InputParam_6_0[];
-    outParams: OutParam_6_0[];
 }
 
 /**

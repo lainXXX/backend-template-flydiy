@@ -1,7 +1,7 @@
 /**
  * 画布数据-元数据
  */
-import {LogicParamBase} from "../logic-generator/logic-vo";
+import {LogicParamBase} from "./logic-7.0";
 
 export interface LogicGraphicMetadata {
     id: string;

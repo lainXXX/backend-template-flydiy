@@ -8,11 +8,11 @@ import {
     DataDomainVO,
     LogicMainType,
     LogicParamType,
-    LogicSqlType,
     LogicSubType,
     LogicType,
     MethodType
 } from './interface';
+import {LogicParamBase} from "../entity/7.0/logic-7.0";
 
 export class LogicBaseVO {
     id!: string; // ID
@@ -73,20 +73,7 @@ export class LogicVO {
     variables: LogicVariableVO[] = []; // 数据-变量列表
 }
 
-/**
- * 参数基类
- */
-export class LogicParamBase<T> {
-    id!: string;// Id
-    parentId?: string;
-    name!: string;// 名称
-    displayName!: string;// 显示名称
-    dataDomainId!: string;// 数据域Id
-    isArray: string = 'false';// 是否主键
-    remark: string = '';// 描述
-    sort: number = 0;// 排序
-    children: LogicParamBase<T>[] = [];
-}
+
 
 /**
  * 入参参数

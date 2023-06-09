@@ -1,4 +1,4 @@
-import {ColumnConfigEnum_7_0, LogicActionNode_7_0, LogicSqlNode_7_0} from "../7.0/model-7.0";
+import {ApiDefinition_6_0} from "./logic-6.0";
 
 export class TableInfo_6_0 {
     table: Table_6_0;
@@ -97,74 +97,10 @@ export class ColumnConfigEnumValue_6_0 {
     desc: string; // 枚举值描述
 }
 
-export class ApiDefinition_6_0 {
-    exposeApi: boolean;//是否暴露Controller true/false
-    base: ApiDefinitionBase_6_0;
-    inputParams: InputParam_6_0[];
-    outParams: OutParam_6_0[];
-    actionNodes: LogicActionNode_7_0[];
-    sqlNodes: LogicSqlNode_7_0[];
-    apiOrders: ApiOrder_6_0[]; // v7.0舍弃
-}
-
 export class SqlDetail_6_0 {
     sqlType: string;//sql语法,MYBATIS:mybatis语法 , SQL:sql语法
     sqlStatemen: string;//原始的SQL语句
     sqlParseStatement: string;//解析后的sql语句
-}
-
-export class ApiOrder_6_0 {
-    orderRule: string;//排序规则 ASC DESC
-    orderIndex: string;//排序索引
-    propertyName: string;//属性名
-    relatedPropertyName: string;//DTO主表PO属性名
-}
-/**
- * 参数基类
- */
-export class ApiParamBase<T> {
-    id!: string;// Id
-    parentId: string;
-
-    name!: string;// 名称
-    propertyType: string;//java类型
-    propertyName: string;//属性名
-    propertyDisplayName: string;//入参显示名
-    relatedPropertyName: string;//DTO主表PO属性名
-    array: boolean;//是否数组true false
-    children: ApiParamBase<T>[] = [];
-}
-
-export class InputParam_6_0 extends ApiParamBase<InputParam_6_0> {
-    requestType: string;//请求类型 BODY QUERY
-    requestSubType: string;//请求类型 BODY：JSON、FORM； QUERY：QUERY_STRING、PATH
-
-    notNull: boolean;//true false
-    buildIn: boolean;//是否内置参数true false
-    searchRule: string;//查询规则
-    validateRule: string;//验证规则
-}
-
-export class OutParam_6_0 extends ApiParamBase<OutParam_6_0> {
-    returnRule: string;//返回规则
-}
-
-export class ApiDefinitionBase_6_0 {
-    methodName: string;//接口编码
-    className: string;//类名
-    permission: string;//权限控制(authorization:授权访问,登录访问:login,免登录:guest)（只有高级查询会用到，这期不做设置默认值，授权）
-    url: string;//接口地址
-    httpType: string;//Http请求方式
-    maxPageSize: number;//分页大小（这期不做，设置默认值200）
-    maxRemoveSize: number;//最大删除数量（这期不做，设置默认值200）
-    enableLog: boolean;//是否启用日志记录（这期不做，设置默认值false）
-    recordInput: boolean;//是否记录入参（这期不做）
-    recordOutput: boolean;//是否记录出参（这期不做）
-    relatedClassName: string;//关联的类名
-    methodDisplayName: string;//接口名称
-    apiType: string;//API类型
-    status: string;//API完成状态 FINISH UNFINISH
-    sourceCode: string;
 }
 
 export type RelationType = 'LIST_TREE' | 'LIST_REF' | 'REF_REF' | 'OBJ';

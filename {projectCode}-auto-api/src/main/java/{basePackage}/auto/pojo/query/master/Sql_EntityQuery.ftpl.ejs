@@ -44,8 +44,12 @@ public class <%=util.capFirst(className) %><%=util.capFirst(data.sqlInfo.name) %
     private String <%=util.uncapFirst(param.name) %>HiddenStr;
 
     <%_ } else { -%>
-    private <%=util.capFirst(param.codeFieldType) %> <%=util.uncapFirst(param.name) %>;
-
+    <%_
+    if (param.isArray == '1') { -%>
+        private <%=util.capFirst(param.codeFieldType) %>[] <%=util.uncapFirst(param.name) %>;
+    <%_ } else { -%>
+        private <%=util.capFirst(param.codeFieldType) %> <%=util.uncapFirst(param.name) %>;
+    <%_ } -%>
      <%_ }}) -%>
 <% } %>
 }

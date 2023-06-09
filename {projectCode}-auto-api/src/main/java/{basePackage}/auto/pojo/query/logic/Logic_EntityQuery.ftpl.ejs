@@ -114,9 +114,14 @@ inputParams.forEach(inputParam => {
         <%_
         }
     } else {-%>
+        <%_
+        if (inputParam.array) { -%>
+    @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
+    private <%- inputParam.propertyType %>[] <%- util.toCamelCase(inputParam.propertyName, false) %>;
+        <%_ } else { -%>
     @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
     private <%- inputParam.propertyType %> <%- util.toCamelCase(inputParam.propertyName, false) %>;
-
+        <%_ } -%>
     <%_
     }
 });-%>
