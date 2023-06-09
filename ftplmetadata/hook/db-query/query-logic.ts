@@ -271,7 +271,6 @@ export async function queryLogic(): Promise<void> {
         "FROM t_data_domain t0 " +
         "LEFT JOIN t_domain_code_fieldtype_ref t1 ON t0.datatype_id = t1.datatype_id " +
         "WHERE t0.is_deleted = '0'" +
-        "AND t1.code_type = 'JAVA' " +
         "AND ( t0.project_id = ? OR t0.is_sys = 1 )",
         [
             projectId

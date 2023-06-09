@@ -15,7 +15,6 @@ export class StartLogicNode extends LogicNode<StartNodeData> {
     // 定义方法的所有变量，以便方法体使用
     let strCode = '';
     const ownCode = new StringBuilder();
-    LogicManagerUtil.appendWithSpace(logicData.level, ownCode, JSON.stringify(logicData), true);
     const pageParamNames = ['inPageIndex', 'inPageSize'];
     const isPaginatedApi = LogicGenerateUtil.DEFAULT_PAGE_TYPE.includes(logicData.apiType);
     // 高级查询
