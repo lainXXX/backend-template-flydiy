@@ -27,6 +27,13 @@ export class LocalProjectProperties {
     description: string;
 }
 
+// 数据权限规则
+export class DataPermissionRule {
+    code: string;
+    conditionWhere: string;
+    conditionSelect: string;
+}
+
 export class BasicConfig_7_0 {
     k: string;
     v: string;

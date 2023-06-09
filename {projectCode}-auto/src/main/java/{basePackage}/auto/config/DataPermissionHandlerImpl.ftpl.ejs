@@ -1,0 +1,113 @@
+package <%= basePackage %>;
+
+import cn.flydiy.cloud.data.mybatis.plugins.handler.DefalutDataPermissionHandlerImpl;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.extension.plugins.handler.DataPermissionHandler;
+import lombok.RequiredArgsConstructor;
+import net.sf.jsqlparser.JSQLParserException;
+import net.sf.jsqlparser.expression.Alias;
+import net.sf.jsqlparser.expression.Expression;
+import net.sf.jsqlparser.parser.CCJSqlParserUtil;
+import net.sf.jsqlparser.schema.Column;
+import net.sf.jsqlparser.schema.Table;
+import net.sf.jsqlparser.statement.select.PlainSelect;
+import net.sf.jsqlparser.statement.select.SelectExpressionItem;
+import net.sf.jsqlparser.statement.select.SelectItem;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.stream.Collectors;
+
+/**
+ * 数据权限处理 实现类
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%= baseDependence.displayName %>
+ */
+@Component
+@RequiredArgsConstructor(onConstructor = @__(@Autowired))
+public class DataPermissionHandlerImpl implements DataPermissionHandler {
+    private static final Logger logger = LoggerFactory.getLogger(DefalutDataPermissionHandlerImpl.class);
+
+    private final DataPermissionRuleProvider dataPermissionRuleProvider;
+
+    @Override
+    public Expression getWhereSqlSegment(PlainSelect plainSelect, String mappedStatementId) {
+
+        // 待执行 SQL Where 条件表达式
+        Expression plainSelectwhere = plainSelect.getWhere();
+
+        logger.info("plainSelectwhere ==> {}, mappedStatementId ==> {}", plainSelectwhere, mappedStatementId);
+
+        // 从上下文中获取权限规则
+        String whereRule = DataPermissionContext.getDataPermissionRule();
+        if (StrUtil.isEmpty(whereRule)) {
+            return plainSelectwhere;
+        }
+        // 根据权限规则获取SQL条件
+        String whereSQL = dataPermissionRuleProvider.getWhereSQL(whereRule);
+        if (StrUtil.isEmpty(whereSQL)) {
+            return plainSelectwhere;
+        }
+
+        // 获取主表信息
+        Table fromItem = (Table) plainSelect.getFromItem();
+        // 有别名用别名，无别名用表名，防止字段冲突报错
+        Alias fromItemAlias = fromItem.getAlias();
+        String mainTableName = fromItemAlias == null ? fromItem.getName() : fromItemAlias.getName();
+
+        // TODO 这里开始拼接where条件
+
+        // 组合新的 WHERE 条件字符串
+        String combinedWhereCondition;
+        if (plainSelectwhere != null) {
+            combinedWhereCondition = plainSelectwhere.toString() + " AND " + whereSQL;
+        } else {
+            combinedWhereCondition = whereSQL;
+        }
+
+        // 设置新的 WHERE 条件字符串
+        Expression whereExpression = null;
+        try {
+            if (StrUtil.isEmpty(combinedWhereCondition)) {
+                return plainSelectwhere;
+            }
+            return CCJSqlParserUtil.parseCondExpression(combinedWhereCondition);
+        } catch (JSQLParserException e) {
+            throw new RuntimeException(e);
+        }
+    }
+
+    @Override
+    public List<SelectItem> getSelectSqlSegment(PlainSelect plainSelect, String mappedStatementId) {
+
+        // 待执行 SQL Select 条件表达式
+        List<SelectItem> selectItems = plainSelect.getSelectItems();
+
+        logger.info("selectItems ==> {}, mappedStatementId ==> {}", selectItems, mappedStatementId);
+
+        // 从上下文中获取权限规则
+        String selectRule = DataPermissionContext.getDataPermissionRule();
+        if (StrUtil.isEmpty(selectRule)) {
+            return selectItems;
+        }
+        // 根据权限规则获取SQL条件
+        String selectSQL = dataPermissionRuleProvider.getSelectSQL(selectRule);
+        if (StrUtil.isEmpty(selectSQL)) {
+            return selectItems;
+        }
+        // 根据逗号切割
+        List<String> columnNameList = StrUtil.split(selectSQL, StrUtil.COMMA);
+        if (CollUtil.isNotEmpty(columnNameList)) {
+            return columnNameList.stream().map(columnName -> new SelectExpressionItem(new Column(columnName))).collect(Collectors.toList());
+        } else {
+            return selectItems;
+        }
+    }
+
+}
