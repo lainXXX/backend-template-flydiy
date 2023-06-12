@@ -44,6 +44,8 @@ import java.math.BigDecimal;
 <%- vImport %>
     <%_})
 } -%>
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import cn.flydiy.cloud.web.base.jackson.deserializer.LongJsonDeserializer;
 
 /**
  * Form对象
@@ -75,6 +77,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
                 <%_ } else { -%>
     @Excel(name = "<%- field.columnDisplayName %>")
                 <%_ } -%>
+    <%_ if (field.propertyType === 'Long') { -%>
+    @JsonDeserialize(using = LongJsonDeserializer.class)
+    <%_ } -%>
     <%_ if (field.propertyType == 'Enum') {
         let propType = entityName + util.capFirst(field.propertyName) + 'Enum' -%>
     private <%- propType %> <%- field.propertyName %>;
@@ -101,6 +106,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
         <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
+        <%_ } -%>
+        <%_ if (inputParam.propertyType === 'Long') { -%>
+    @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
             <%_ if (inputParam.propertyType == 'Object') { -%>
                 <%_ if (inputParam.notNull) { return true } -%>
@@ -148,7 +156,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     }
             <%_ } else { -%>
     public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form extends FORM {
-        <%_ const childrens = inputParam.children -%>
+        <%_
+            const childrens = inputParam.children
+        -%>
         <%_ childrens.forEach(children => {
             const cTable = fn.getTable(children.slaveClassName);
             let cFieldType = children.propertyType == 'Enum' ? (cTable.table.className + util.capFirst(children.propertyName) + 'Enum') : children.propertyType -%>
@@ -164,6 +174,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         @NotBlank
             <%_ } else if (children.notNull) { -%>
         @NotNull
+            <%_ } -%>
+            <%_ if (children.propertyType === 'Long') { -%>
+        @JsonDeserialize(using = LongJsonDeserializer.class)
             <%_ } -%>
         private <%- cFieldType %> <%- children.propertyName %>;
 

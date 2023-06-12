@@ -13,6 +13,7 @@ package <%= basePackage %>;
     <%_ }) -%>
 <%_ } -%>
 
+import cn.flydiy.cloud.base.response.ResponseInfo;
 import java.io.Serializable;
 import java.util.*;
 
@@ -32,7 +33,7 @@ public interface <%- logicPluginType %> {
     <%_ apiDefinitions.forEach(apiDefinition => { -%>
         <%_
             const base = apiDefinition.base
-            if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) {
+            if (base.status === 'UNFINISH') {
                 return true
             }
             const apiType = base.apiType
@@ -40,6 +41,7 @@ public interface <%- logicPluginType %> {
             const methodNameUpper = util.capFirst(base.methodName);
             const methodDisplayName = util.capFirst(base.methodDisplayName);
             const pojoClassName = apiClassName + methodNameUpper + 'Logic';
+            const flowClassName = apiClassName + methodNameUpper;
             const criteriaClassName = apiClassName + methodNameUpper + 'Criteria';
             const inParams = apiDefinition.inputParams;
             const outParams = apiDefinition.outParams;
@@ -405,7 +407,7 @@ public interface <%- logicPluginType %> {
     default void <%- 'beforeOn' + methodNameUpper %>(<%= criteriaClassName %> query, String methodName) { }
 
         <%_ }
-        if (apiType == 'START_WORK_FLOW' || apiType == 'WORK_FLOW_APPROVAL') { -%>
+        if (apiType == 'WORK_FLOW_APPROVAL') { -%>
     /**
      * 保存数据之前的操作
      * 共有一处调用该方法：
@@ -427,6 +429,28 @@ public interface <%- logicPluginType %> {
     default void <%- 'afterOn' + methodNameUpper %>(<%= outParamType %> outData, String methodName) { }
 
         <%_ }
+        if (apiType == 'START_WORK_FLOW' ) { -%>
+    /**
+    * 保存数据之前的操作
+    * 共有一处调用该方法：
+    * 1. <%= logicServiceType %>Impl <%= methodDisplayName %>
+    *
+    * @param dto 表单
+    * @param methodName 方法名称
+    */
+    default void <%- 'beforeOn' + methodNameUpper %>(<%= flowClassName %>DTO dto, String methodName) { }
+
+    /**
+    * 保存数据之后的操作
+    * 共有一处调用该方法：
+    * 1. <%= logicServiceType %>Impl <%= methodDisplayName %>
+    *
+    * @param form 表单
+    * @param methodName 方法名称
+    */
+    default void <%- 'afterOn' + methodNameUpper %>(ResponseInfo<Object> outData, String methodName) { }
+
+    <%_ }
         if (apiType === 'TREE_LIST') { -%>
     /**
      * 查询树形数据之前的操作

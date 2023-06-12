@@ -28,7 +28,7 @@ export async function preHandle(): Promise<void> {
         table.className = util.capFirst(model.code);
         table.tableDisplayName = model.displayName;
         table.logicEnable = (model.enableLogicDelete === '1');
-        table.optimisticLock = (model.enableOptimisticLock === '1');
+        table.optimisticLock = false;
         table.fuzzyMatchConfig = model.fuzzyMatchConfig;
         table.tableName = model.name;
         //工作流
@@ -132,6 +132,7 @@ export async function preHandle(): Promise<void> {
                 if (model.enableOptimisticLock === '1'
                     && column.bizType === 'VERSION') {
                     field.optimisticLock = true;
+                    table.optimisticLock = true;
                 }
                 field.columnName = column.name;
                 field.primaryKey = (column.isPrimaryKey === '1');
@@ -246,7 +247,7 @@ function getDefaultApi(className: string, fields: Field_6_0[]): ApiDefinition_6_
  */
 function getAdvanceListOneApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -300,7 +301,7 @@ function getAdvanceListOneApi(className: string, fields: Field_6_0[]): ApiDefini
  */
 function getListCountApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -344,7 +345,7 @@ function getListCountApi(className: string, fields: Field_6_0[]): ApiDefinition_
  */
 function getListOneApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -398,7 +399,7 @@ function getListOneApi(className: string, fields: Field_6_0[]): ApiDefinition_6_
  */
 function getPageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -452,7 +453,7 @@ function getPageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6
  */
 function getFuzzyPageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -507,7 +508,7 @@ function getFuzzyPageListApi(className: string, fields: Field_6_0[]): ApiDefinit
  */
 function getBatchUpdateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -551,7 +552,7 @@ function getBatchUpdateApi(className: string, fields: Field_6_0[]): ApiDefinitio
  */
 function getSaveOrUpdateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -595,7 +596,7 @@ function getSaveOrUpdateApi(className: string, fields: Field_6_0[]): ApiDefiniti
  */
 function getFindByIdsApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -635,7 +636,7 @@ function getFindByIdsApi(className: string, fields: Field_6_0[]): ApiDefinition_
  */
 function getDownloadTemplateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -664,7 +665,7 @@ function getDownloadTemplateApi(className: string, fields: Field_6_0[]): ApiDefi
  */
 function getTreeListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = -1;
@@ -718,7 +719,7 @@ function getTreeListApi(className: string, fields: Field_6_0[]): ApiDefinition_6
  */
 function getListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -772,7 +773,7 @@ function getListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
  */
 function getFuzzyListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -827,7 +828,7 @@ function getFuzzyListApi(className: string, fields: Field_6_0[]): ApiDefinition_
  */
 function getSaveBatchApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -871,7 +872,7 @@ function getSaveBatchApi(className: string, fields: Field_6_0[]): ApiDefinition_
  */
 function getImportExcelApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -915,7 +916,7 @@ function getImportExcelApi(className: string, fields: Field_6_0[]): ApiDefinitio
  */
 function getExportApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -969,7 +970,7 @@ function getExportApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0
  */
 function getApprovalFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -1014,7 +1015,7 @@ function getApprovalFlowApi(className: string, fields: Field_6_0[]): ApiDefiniti
  */
 function getStartFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -1059,7 +1060,7 @@ function getStartFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_
  */
 function getDeleteByIdsApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -1088,7 +1089,7 @@ function getDeleteByIdsApi(className: string, fields: Field_6_0[]): ApiDefinitio
  */
 function getDeleteByParamApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -1132,7 +1133,7 @@ function getDeleteByParamApi(className: string, fields: Field_6_0[]): ApiDefinit
  */
 function getAdvanceListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -1186,7 +1187,7 @@ function getAdvanceListApi(className: string, fields: Field_6_0[]): ApiDefinitio
  */
 function getFindByIdApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -1226,7 +1227,7 @@ function getFindByIdApi(className: string, fields: Field_6_0[]): ApiDefinition_6
  */
 function getAdvanceListCountApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -1280,7 +1281,7 @@ function getAdvanceListCountApi(className: string, fields: Field_6_0[]): ApiDefi
  */
 function getDeleteByIdApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -1309,7 +1310,7 @@ function getDeleteByIdApi(className: string, fields: Field_6_0[]): ApiDefinition
  */
 function getAdvancePageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -1364,7 +1365,7 @@ function getAdvancePageListApi(className: string, fields: Field_6_0[]): ApiDefin
  */
 function getUpdateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;
@@ -1409,7 +1410,7 @@ function getUpdateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0
  */
 function getSaveApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = true;
+    downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 100;

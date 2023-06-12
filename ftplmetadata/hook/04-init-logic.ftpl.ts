@@ -99,7 +99,7 @@ export async function preHandle(): Promise<void> {
         const apiDefinitions: ApiDefinition_6_0[] = [];
         for (let logic of logicArray) {
             const apiDefinition = new ApiDefinition_6_0();
-            apiDefinition.exposeApi = logic.isPublic === "1";
+            apiDefinition.exposeApi = logic.isPublic;
             const apiBase = new ApiDefinitionBase_6_0();
             let serviceCustomAnnotation = [];
             let controllerCustomAnnotation = [];
@@ -131,15 +131,17 @@ export async function preHandle(): Promise<void> {
                 apiBase.refModelCode = _fn.getModelCodeByLogicRefId(logic.referenceId);
                 apiBase.logicId = logic.id;
                 apiBase.permission = logic.permission;
-
+                apiBase.serviceCustomAnnotationMethod = logic.serviceCustomAnnotationMethod;
                 if (logic.serviceCustomAnnotation != undefined && logic.serviceCustomAnnotation != null && logic.serviceCustomAnnotation != '') {
                     serviceCustomAnnotation = logic.serviceCustomAnnotation.split('\n');
                 }
                 apiBase.serviceCustomAnnotation = serviceCustomAnnotation;
+                apiBase.controllerCustomAnnotationMethod = logic.controllerCustomAnnotationMethod;
                 if (logic.serviceCustomAnnotation != undefined && logic.serviceCustomAnnotation != null && logic.serviceCustomAnnotation != '') {
                     controllerCustomAnnotation = logic.controllerCustomAnnotation.split('\n');
                 }
                 apiBase.controllerCustomAnnotation = controllerCustomAnnotation;
+                apiBase.enableTransaction = logic.enableTransaction === '1';
                 apiDefinition.base = apiBase;
             }
 
@@ -682,6 +684,7 @@ function outParamConvertV7ToV6(paramV7: LogicOutputParam_7_0, models: Model_7_0[
     } else {
         result.propertyType = paramV7.codeFieldType;
     }
+    result.entityAttrId = paramV7.entityAttrId;
     result.propertyName = paramV7.name;
     result.propertyDisplayName = paramV7.displayName;
     result.array = paramV7.isArray !== '0';

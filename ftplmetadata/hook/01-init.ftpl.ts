@@ -201,6 +201,19 @@ export async function preHandle(): Promise<void> {
         return null;
     });
 
+    fs.addFn('getPrimaryKeyByEntityAttrId', function (entityAttrId: string) {
+        for (const item of MD.tables) {
+            for (const field of item.fields) {
+                if (field.id === entityAttrId) {
+                    if (field.primaryKey && field.propertyType === 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE')
+                    return true;
+                }
+            }
+
+        }
+        return false;
+    });
+
     // 根据类名获取主键Key
     fs.addFn('getPrimaryKey', function (className) {
         for (const item of MD.tables) {

@@ -19,7 +19,7 @@ export async function main() {
     //生成默认的feign接口
     let basePackage = projectInfo.basePackage + ".auto.api";
     let sequenceRuleImports: string[] = [];
-    sequenceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.FindSequenceRuleQuery;`);
+    sequenceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.FindSequenceQueryRule;`);
     await fs.writeFile(`${autoSourceApiBasePath}/api/SequenceRuleApi.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/SequenceRuleApi.ftpl.ejs`),
         {
@@ -47,6 +47,7 @@ export async function main() {
         let basicControllerImports: string[] = [];
 
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
+        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}DTO;`);
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}FuzzyQuery;`);
         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
@@ -65,7 +66,7 @@ export async function main() {
 
             const base = apiDefinition.base
 
-            if (base.status == 'UNFINISH' || apiDefinition.exposeApi == false) {
+            if (base.status == 'UNFINISH') {
                 return true
             }
 
@@ -136,7 +137,6 @@ export async function main() {
 
     // entityController
     for (const api of apis) {
-        basePackage = projectInfo.basePackage + ".auto.web.logic";
         // 主键id数据类型
         const className = api.className;
         const apiHasVo = api.apiDefinitions.some(m => m.outParams.some(item => item.propertyType == "Object"));
@@ -164,14 +164,24 @@ export async function main() {
 
 
         let isGenerate = false;
+        let isInner = false;
+        let isOpen = false;
         api.apiDefinitions.forEach(apiDefinition => {
             if (apiDefinition.base.subType !== "SWAGGER" && apiDefinition.base.subType !== "JOB") {
                 isGenerate = true;
             }
+            if (apiDefinition.exposeApi === '1' || apiDefinition.exposeApi === '3') {
+                isInner = true;
+            }
+            if (apiDefinition.exposeApi === '2' || apiDefinition.exposeApi === '3') {
+                isOpen = true
+            }
         })
+
+        basePackage = projectInfo.basePackage + ".auto.web.logic.normal";
         if (isGenerate) {
-            await fs.writeFile(`${autoSourceBasePath}/web/logic/${className}LogicController.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/Logic_EntityController.ftpl.ejs`),
+            await fs.writeFile(`${autoSourceBasePath}/web/logic/normal/${className}LogicController.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/normal/Logic_EntityController.ftpl.ejs`),
                 {
                     api: api,
                     projectInfo: projectInfo,
@@ -184,24 +194,74 @@ export async function main() {
                 }));
         }
 
-        basePackage = projectInfo.basePackage + ".auto.api";
+        basePackage = projectInfo.basePackage + ".auto.web.logic.inner";
+        if (isGenerate && isInner) {
+            await fs.writeFile(`${autoSourceBasePath}/web/logic/inner/${className}LogicInnerController.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/inner/Logic_EntityInnerController.ftpl.ejs`),
+                {
+                    api: api,
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    apiClassName: className,
+                    logicControllerImports: logicControllerImports,
+                    util: util,
+                    fn: _fn
+                }));
+        }
+
+        basePackage = projectInfo.basePackage + ".auto.web.logic.open";
+        if (isGenerate && isOpen) {
+            await fs.writeFile(`${autoSourceBasePath}/web/logic/open/${className}LogicOpenController.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/open/Logic_EntityOpenController.ftpl.ejs`),
+                {
+                    api: api,
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    apiClassName: className,
+                    logicControllerImports: logicControllerImports,
+                    util: util,
+                    fn: _fn
+                }));
+        }
+
+        basePackage = projectInfo.basePackage + ".auto.api.inner";
         let clientImports: string[] = [];
         clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
         clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
         clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
 
-        await fs.writeFile(`${autoSourceApiBasePath}/api/${className}Api.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/Logic_FeignClient.ftpl.ejs`),
-            {
-                api: api,
-                projectInfo: projectInfo,
-                baseDependence: baseDependence,
-                basePackage: basePackage,
-                clientImports: clientImports,
-                apiClassName: className,
-                util: util,
-                fn: _fn
-            }));
+        if (isGenerate && isInner) {
+            await fs.writeFile(`${autoSourceApiBasePath}/api/inner/${className}InnerApi.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/inner/Logic_FeignInnerClient.ftpl.ejs`),
+                {
+                    api: api,
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    clientImports: clientImports,
+                    apiClassName: className,
+                    util: util,
+                    fn: _fn
+                }));
+        }
+
+        basePackage = projectInfo.basePackage + ".auto.api.open";
+        if (isGenerate && isOpen) {
+            await fs.writeFile(`${autoSourceApiBasePath}/api/open/${className}OpenApi.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/open/Logic_FeignOpenClient.ftpl.ejs`),
+                {
+                    api: api,
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    clientImports: clientImports,
+                    apiClassName: className,
+                    util: util,
+                    fn: _fn
+                }));
+        }
     }
 
     basePackage = projectInfo.basePackage + ".auto.web.system";

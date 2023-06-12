@@ -84,6 +84,26 @@ export async function main() {
                                     fn: _fn
                                 }));
 
+                        if (base.apiType === 'START_WORK_FLOW') {
+                            let apiClassName = util.capFirst(base.className)  + util.capFirst(base.methodName);
+                            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/logic/${apiClassName}DTO.java`,
+                                await ejs.render(
+                                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/logic/Logic_EntityDTO.ftpl.ejs`),
+                                    {
+                                        apiDefinition: apiDefinition,
+                                        projectInfo: projectInfo,
+                                        entityName: entityName,
+                                        moduleType: moduleType,
+                                        tables: tables,
+                                        baseDependence: baseDependence,
+                                        basePackage: basePackage,
+                                        apiClassName: apiClassName,
+                                        logicImports: commonImports,
+                                        util: util,
+                                        fn: _fn
+                                    }));
+                        }
+
                     } else {
 
                         let basePackage = projectInfo.basePackage + ".auto.pojo.query.logic";

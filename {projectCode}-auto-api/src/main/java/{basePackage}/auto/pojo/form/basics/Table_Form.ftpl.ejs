@@ -40,6 +40,8 @@ import java.math.BigDecimal;
 <%- vImport %>
     <%_})
 } -%>
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import cn.flydiy.cloud.web.base.jackson.deserializer.LongJsonDeserializer;
 
 /**
  * Form对象
@@ -76,6 +78,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
         <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
+        <%_ } -%>
+        <%_ if (inputParam.propertyType === 'Long') { -%>
+    @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
     private <%- paramType %> <%- inputParam.propertyName %>;
 

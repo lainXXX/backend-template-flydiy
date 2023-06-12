@@ -31,6 +31,8 @@ import lombok.NoArgsConstructor;
 <%- vImport %>
     <%_})
 } -%>
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import cn.flydiy.cloud.web.base.jackson.serializer.LongJsonSerializer;
 
 /**
  * VO对象
@@ -65,6 +67,9 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
                 <%_ } else { -%>
     @Excel(name = "<%- field.propertyName %>")
                 <%_ } -%>
+    <%_ if (field.propertyType === 'Long') { -%>
+    @JsonSerialize(using = LongJsonSerializer.class)
+    <%_ } -%>
     private <%- propType %> <%- field.propertyName %>;
 
         <%_ })
@@ -76,6 +81,9 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
     <%- outParam.returnRule %>
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName %>")
+    <%_ if (outParam.propertyType === 'Long') { -%>
+    @JsonSerialize(using = LongJsonSerializer.class)
+    <%_ } -%>
     <%_
         if (outParam.propertyType === 'Object') {
             if (outParam.array) {

@@ -4,6 +4,7 @@ import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
 import cn.hutool.json.JSONUtil;
+import com.alibaba.fastjson.JSONObject;
 <%_ aspectImprots.forEach(aspect => { -%>
 <%- aspect %>
 <%_ }) -%>
@@ -47,11 +48,11 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @Aspect
 public class ApiLogAspect {
 
-    @Pointcut("(execution(* cn.flydiy.*.*.web.*.*(..)) || " +
-            "execution(* cn.flydiy.*.*.controller.*.*(..)) || " +
-            "execution(* com.flydiy.*.*.web.*.*(..)) || " +
-            "execution(* com.flydiy.*.*.controller.*.*(..)))&& " +
-            "@annotation(io.swagger.annotations.ApiOperation)")
+    @Pointcut("(execution(* cn.flydiy.*..web..*(..)) || " +
+                "execution(* cn.flydiy.*..controller..*(..)) || " +
+                "execution(* com.flydiy..*.web..*(..)) || " +
+                "execution(* com.flydiy..*.controller..*(..)))&& " +
+                "@annotation(io.swagger.annotations.ApiOperation)")
     public void pointcut() {
     }
 
@@ -89,8 +90,8 @@ public class ApiLogAspect {
         try {
             responseInfo = (ResponseInfo) point.proceed();
         } catch (Throwable e) {
+            operatorStatus = 0;
             if (responseInfo != null && responseInfo.getException() != null) {
-                operatorStatus = 0;
                 message = responseInfo.getMessage();
             }
             //判断操作是否成功
@@ -192,7 +193,7 @@ public class ApiLogAspect {
      * 对象转json字符串
      */
     private String obj2Json(Object obj) {
-        String json = JSONUtil.toJsonStr(obj);
+        String json = JSONObject.toJSONString(obj);
         return json;
     }
 

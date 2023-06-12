@@ -26,9 +26,9 @@ import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
 import cn.flydiy.cloud.data.mybatis.query.MPJLambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-<%_ if (tableRelationRuleServiceImports != null && tableRelationRuleServiceImports.length > 0) { -%>
-    <%_ tableRelationRuleServiceImports.forEach(tableRelationRuleServiceImport => { -%>
-<%- tableRelationRuleServiceImport %>
+<%_ if (tableRelationServiceRuleImports != null && tableRelationServiceRuleImports.length > 0) { -%>
+    <%_ tableRelationServiceRuleImports.forEach(tableRelationServiceRuleImport => { -%>
+<%- tableRelationServiceRuleImport %>
     <%_}) -%>
 <%_} -%>
 
@@ -36,14 +36,14 @@ import java.util.*;
 import java.util.stream.Collectors;
 
 /**
- * RuleService层主从表接口定义
+ * ServiceRule层主从表接口定义
  *
  * @author 飞速低代码平台
  * @link
  * @version <%= baseDependence.displayName %>
  */
 @Service
-public class <%= className %>RuleServiceImpl extends CrudServiceImpl<<%= masterClassPOName %>, <%- idType %>, <%= className %>Mapper> implements <%= className %>RuleService {
+public class <%= className %>ServiceRuleImpl extends CrudServiceImpl<<%= masterClassPOName %>, <%- idType %>, <%= className %>Mapper> implements <%= className %>ServiceRule {
 
 <%_
 let resouceName = null;
@@ -60,7 +60,7 @@ childrens.forEach(children => {
     private <%= className %>Plugin <%= classNameLower %>Plugin;
 
     @Override
-    public PageData<<%= className + 'PageListVO' %>> pageList(<%= className %>RuleQuery query, PageQuery pageQuery) {
+    public PageData<<%= className + 'PageListVO' %>> pageList(<%= className %>QueryRule query, PageQuery pageQuery) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -70,7 +70,7 @@ childrens.forEach(children => {
         context.put("pageQuery", pageQuery);
 
         // 预留钩子事件
-        <%= classNameLower %>Plugin.beforeOnRuleQuery(query, "pageList", context);
+        <%= classNameLower %>Plugin.beforeOnQueryRule(query, "pageList", context);
 
         // 执行查询逻辑
         PageData<<%= className + 'PageListVO' %>> pageResultVO = new PageData<>();
@@ -175,7 +175,7 @@ tableRelation.children.forEach(children => {
     }
 
     @Override
-    public Long listCount(<%= className %>RuleQuery query) {
+    public Long listCount(<%= className %>QueryRule query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -183,9 +183,11 @@ tableRelation.children.forEach(children => {
         context.put("query", query);
 
         // 预留钩子事件
-        <%= classNameLower %>Plugin.beforeOnRuleQuery(query, "listCount", context);
+        <%= classNameLower %>Plugin.beforeOnQueryRule(query, "listCount", context);
 
         MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%= className %>SearchUtil.parseWhereSql(query);
+
+        lambdaWrapper.getSelectColumns().clear();
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(lambdaWrapper);
@@ -201,7 +203,7 @@ tableRelation.children.forEach(children => {
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Long deleteByParam(<%= className %>RuleQuery query) {
+    public Long deleteByParam(<%= className %>QueryRule query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -239,7 +241,7 @@ tableRelation.children.forEach(children => {
     }
 
     @Override
-    public <%= className %>ListOneVO listOne(<%= className %>RuleQuery query) {
+    public <%= className %>ListOneVO listOne(<%= className %>QueryRule query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -247,7 +249,7 @@ tableRelation.children.forEach(children => {
         context.put("query", query);
 
         // 预留钩子事件
-        <%= classNameLower %>Plugin.beforeOnRuleQuery(query, "listOne", context);
+        <%= classNameLower %>Plugin.beforeOnQueryRule(query, "listOne", context);
 
         // 查询数据
         MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%= className %>SearchUtil.parseWhereSql(query);
@@ -299,7 +301,7 @@ tableRelation.children.forEach(children => {
     }
 
     @Override
-    public List<<%= className + 'ListVO' %>> list(<%= className %>RuleQuery query) {
+    public List<<%= className + 'ListVO' %>> list(<%= className %>QueryRule query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -307,7 +309,7 @@ tableRelation.children.forEach(children => {
         context.put("query", query);
 
         // 预留钩子事件
-        <%= classNameLower %>Plugin.beforeOnRuleQuery(query, "list", context);
+        <%= classNameLower %>Plugin.beforeOnQueryRule(query, "list", context);
 
         // 执行查询逻辑
         List<<%= className + 'ListVO' %>> results = new ArrayList<>();
@@ -317,11 +319,14 @@ tableRelation.children.forEach(children => {
 
         List<<%= masterClassPOName %>> records = new ArrayList<>();
 
+        lambdaWrapper.getSelectColumns().clear();
+
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(lambdaWrapper);
 
-        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(),10000); i++) {
             IPage<<%= masterClassPOName %>> page = new Page<>(i, 10000L);
+            lambdaWrapper.selectAll(<%= masterClassPOName %>.class, "t");
             IPage<<%= masterClassPOName %>> pageResult = mapper.logicSelectPage(page, lambdaWrapper);
             records.addAll(pageResult.getRecords());
         }
@@ -330,6 +335,7 @@ tableRelation.children.forEach(children => {
 
         for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
             IPage<<%= masterClassPOName %>> page = new Page<>(i, 10000L);
+            lambdaWrapper.selectAll(<%= masterClassPOName %>.class, "t");
             IPage<<%= masterClassPOName %>> pageResult = mapper.selectPage(page, lambdaWrapper);
             records.addAll(pageResult.getRecords());
         }
