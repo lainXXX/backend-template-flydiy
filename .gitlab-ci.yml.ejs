@@ -67,6 +67,25 @@ mvn_build:
     - api
     - web
 
+########################################################### Analyze ###################################################################
+
+# sonar 代码检测
+sonar-analyze:
+  stage: Analyze
+  image:
+    name: $CI_REGISTRY/middleware/sonar-scanner-cli:4.8
+    entrypoint: [""]
+  variables:
+    SONAR_HOST_URL: "$SONAR_HOST_URL"
+    SONAR_TOKEN: "$SONAR_TOKEN"
+  script:
+    - pwd
+    - ls -al
+    - sonar-scanner -Dsonar.projectKey=$CI_PROJECT_NAME -Dsonar.modules=lowcode-kernel-application,lowcode-kernel-common,lowcode-kernel-domain,lowcode-kernel-infrastructure,lowcode-kernel-interfaces,lowcode-kernel-rpc,lowcode-kernel-start -Dsonar.java.binaries=. -Dsonar.java.source=11 -Dsonar.analysis.CI_COMMIT_REF_NAME=$CI_COMMIT_REF_NAME -Dsonar.analysis.GITLAB_USER_EMAIL=$GITLAB_USER_EMAIL -Dsonar.analysis.GITLAB_USER_NAME=$GITLAB_USER_NAME -Dsonar.analysis.CI_PROJECT_PATH=$CI_PROJECT_PATH
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "develop"'
+    when: always
+
 ###########################################################Publish##################################################################
 
 mvn_publish:
