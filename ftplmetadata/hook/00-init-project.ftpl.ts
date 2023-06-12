@@ -44,7 +44,7 @@ export async function preHandle(): Promise<void> {
     projectInfo.basePackage = basicConfigMap.get("basePackage") ? basicConfigMap.get("basePackage") : 'com.flydiy.example';
     projectInfo.moduleName = project.code;
     projectInfo.projectType = basicConfigMap.get("projectType") ? basicConfigMap.get("projectType") : 'maven';
-    projectInfo.appCode = '';
+    projectInfo.appCode = work.code;
     projectInfo.packageType = basicConfigMap.get("packaging") ? basicConfigMap.get("packaging") : 'jar';
     projectInfo.databaseType = basicConfigMap.get("databaseType") ? basicConfigMap.get("databaseType").toUpperCase() : 'MYSQL';
     projectInfo.groupName = basicConfigMap.get("groupId") ? basicConfigMap.get("groupId").toLowerCase() : 'com.flydiy';
