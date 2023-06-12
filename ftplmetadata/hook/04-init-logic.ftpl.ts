@@ -357,8 +357,8 @@ export async function preHandle(): Promise<void> {
                             uiSuggest: '',
                         })
                     }
-                    apiDefinition.base.sourceCode = await LogicManagerUtil.generateCodeByData(startNode.data.id, allNodes, allEdges,
-                        logicInfo, sysFunctions, dataModels, dataModelMethods, dataTypes);
+                    // apiDefinition.base.sourceCode = await LogicManagerUtil.generateCodeByData(startNode.data.id, allNodes, allEdges,
+                    //     logicInfo, sysFunctions, dataModels, dataModelMethods, dataTypes);
                 }
 
                 // 获取逻辑中的所有执行方法节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
