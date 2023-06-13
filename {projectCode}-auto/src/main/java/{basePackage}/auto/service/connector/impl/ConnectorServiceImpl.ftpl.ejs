@@ -1,8 +1,8 @@
 <%# 定义页面模版变量 -%>
 <%_ const basePackage = projectInfo.basePackage -%>
-package <%= basePackage %>.auto.service.connector.impl;
+package <%- basePackage %>.auto.service.connector.impl;
 
-import <%= basePackage %>.auto.service.connector.ConnectorService;
+import <%- basePackage %>.auto.service.connector.ConnectorService;
 import cn.flydiy.cloud.common.utils.RequestContext;
 import org.springframework.stereotype.Service;
 import com.alibaba.fastjson.JSON;
@@ -25,7 +25,7 @@ public class ConnectorServiceImpl implements ConnectorService{
 
 <%_ connectors.forEach(connector => { -%>
     @Override
-    public String <%= connector.name %>(<%= _fn.handleConnectorInputParams(connector.inputParams) %>) {
+    public String <%- connector.name %>(<%- _fn.handleConnectorInputParams(connector.inputParams) %>) {
 
         try {
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
@@ -36,12 +36,12 @@ public class ConnectorServiceImpl implements ConnectorService{
                     .build();
             RequestBody body = new MultipartBody.Builder().setType(MultipartBody.FORM)
             <%_ connector.inputParams.forEach(inputParam => { -%>
-                    .addFormDataPart("<%= inputParam.propertyName %>", <%= inputParam.propertyName %>)
+                    .addFormDataPart("<%- inputParam.propertyName %>", <%- inputParam.propertyName %>)
             <%_ }); -%>
                     .build();
             Request request = new Request.Builder()
-                    .url("<%= connector.baseUrl %><%= connector.url %>")
-                    .method("<%= connector.requestType %>", body)
+                    .url("<%- connector.baseUrl %><%- connector.url %>")
+                    .method("<%- connector.requestType %>", body)
                     .header("Authorization",authorization)
                     .build();
             Response response = client.newCall(request).execute();
@@ -50,7 +50,7 @@ public class ConnectorServiceImpl implements ConnectorService{
             JSONObject jsonObject = JSON.parseObject(s);
             return (String) jsonObject.get("data");
         } catch (Exception ex) {
-            throw new RuntimeException("连接器<%= connector.displayName %>出错，请检查！"+ ex.getMessage());
+            throw new RuntimeException("连接器<%- connector.displayName %>出错，请检查！"+ ex.getMessage());
         }
     }
 <%_ }); -%>

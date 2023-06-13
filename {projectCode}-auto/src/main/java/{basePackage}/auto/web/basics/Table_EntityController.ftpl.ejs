@@ -1,6 +1,6 @@
 <%# 定义页面模版变量 -%>
 <%_ const classNameLower = util.uncapFirst(className) -%>
-package <%= basePackage %>;
+package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.constant.Constant;
 import cn.flydiy.cloud.base.request.PageQuery;
@@ -32,14 +32,14 @@ import java.util.*;
  * 
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
-@Api(tags = "<%= className %>Controller")
+@Api(tags = "<%- className %>Controller")
 @RestController
-public class <%= className %>Controller {
+public class <%- className %>Controller {
 
     @Resource
-    private <%= className %>Service <%= classNameLower %>Service;
+    private <%- className %>Service <%- classNameLower %>Service;
 
     @Resource
     private ExcelTemplate excelTemplate;
@@ -61,12 +61,12 @@ public class <%= className %>Controller {
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_LOGIN_DEFAULT})
     <%_ }
     if(base.enableLog){ -%>
-    @WebLog(value = "<%= base.logDescription %>", level = Level.<%= base.logLevel %>, body = Body.JSON, inPrint = <%= base.recordInput %>, outPrint = <%= base.recordOutput %>)
+    @WebLog(value = "<%- base.logDescription %>", level = Level.<%- base.logLevel %>, body = Body.JSON, inPrint = <%- base.recordInput %>, outPrint = <%- base.recordOutput %>)
     <%_ } -%>
 
-    @ApiOperation(value="<%= methodDisplayName %>", extensions = {
+    @ApiOperation(value="<%- methodDisplayName %>", extensions = {
             @Extension(name = "apiBaseParams", properties = {
-                    @ExtensionProperty(name = "apiType", value = "<%= base.apiType %>")
+                    @ExtensionProperty(name = "apiType", value = "<%- base.apiType %>")
             })
     })
 <%_ if (httpType === 'POST') { -%>
@@ -79,7 +79,7 @@ public class <%= className %>Controller {
     @PutMapping({"<%- url %>"})
     <%_ }
     if (apiType === 'CREATE' || apiType === 'SAVE_OR_UPDATE') { -%>
-    public ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody <%= className %>Form form) {
+    public ResponseInfo<<%- idType %>> <%- methodName %>(@RequestBody <%- className %>Form form) {
 
         // 验证入参
         ParameterSupport.validateParameter(form);
@@ -91,11 +91,11 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(form);
 
         // 调用Service
-        return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
+        return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
     }
 
     <%_ } else if (apiType === 'UPDATE') { -%>
-    public ResponseInfo<Boolean> <%= methodName %>(@RequestBody <%= className %>Form form) {
+    public ResponseInfo<Boolean> <%- methodName %>(@RequestBody <%- className %>Form form) {
 
         // 验证入参
         ParameterSupport.validateParameter(form);
@@ -107,11 +107,11 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(form);
 
         // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
+        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
     }
 
     <%_ } else if (apiType === 'BATCH_CREATE') { -%>
-    public ResponseInfo<List<<%- idType %>>> <%= methodName %>(@RequestBody List<<%= className %>Form> forms){
+    public ResponseInfo<List<<%- idType %>>> <%- methodName %>(@RequestBody List<<%- className %>Form> forms){
 
         // 验证入参
         ParameterSupport.validateParameter(forms);
@@ -123,11 +123,11 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(forms);
 
         // 调用Service
-        return ResponseInfo.<List<<%- idType %>>>success().data(<%= classNameLower %>Service.<%= methodName %>(forms));
+        return ResponseInfo.<List<<%- idType %>>>success().data(<%- classNameLower %>Service.<%- methodName %>(forms));
     }
 
     <%_ } else if (apiType === 'BATCH_UPDATE') { -%>
-    public ResponseInfo<Boolean> <%= methodName %>(@RequestBody List<<%= className %>Form> forms){
+    public ResponseInfo<Boolean> <%- methodName %>(@RequestBody List<<%- className %>Form> forms){
 
         // 验证入参
         ParameterSupport.validateParameter(forms);
@@ -139,49 +139,49 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(forms);
 
         // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.<%= methodName %>(forms));
+        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(forms));
     }
 
     <%_ } else if (apiType === 'DELETE') { -%>
-    public ResponseInfo<Boolean> <%= methodName %>(@PathVariable("id") <%- idType %> id) {
+    public ResponseInfo<Boolean> <%- methodName %>(@PathVariable("id") <%- idType %> id) {
 
         // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.deleteById(id));
+        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.deleteById(id));
     }
 
     <%_ } else if (apiType === 'BATCH_DELETE') { -%>
-    public ResponseInfo<Boolean> <%= methodName %>(@RequestBody List<<%- idType %>> ids) {
+    public ResponseInfo<Boolean> <%- methodName %>(@RequestBody List<<%- idType %>> ids) {
 
         // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.<%= methodName %>(ids));
+        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(ids));
     }
 
     <%_ } else if (apiType === 'FINDONE') { -%>
-    public ResponseInfo<<%= className %>VO> <%= methodName %>(@PathVariable("id") <%- idType %> id) {
+    public ResponseInfo<<%- className %>VO> <%- methodName %>(@PathVariable("id") <%- idType %> id) {
 
         // 调用Service
-        <%= className %>VO result = <%= classNameLower %>Service.<%= methodName %>(id);
+        <%- className %>VO result = <%- classNameLower %>Service.<%- methodName %>(id);
 
         // 格式化出参
         ParameterSupport.formatParameter(result);
 
-        return ResponseInfo.<<%= className %>VO>success().data(result);
+        return ResponseInfo.<<%- className %>VO>success().data(result);
     }
     
     <%_ } else if (apiType === 'BATCH_FINDONE') { -%>
-    public ResponseInfo<List<<%= className %>VO>> <%= methodName %>(@RequestBody List<<%- idType %>> ids) {
+    public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody List<<%- idType %>> ids) {
 
         // 调用Service
-        List<<%= className %>VO> results = <%= classNameLower %>Service.<%= methodName %>(ids);
+        List<<%- className %>VO> results = <%- classNameLower %>Service.<%- methodName %>(ids);
 
         // 格式化出参
         results.stream().forEach(data -> ParameterSupport.formatParameter(data));
 
-        return ResponseInfo.<List<<%= className %>VO>>success().data(results);
+        return ResponseInfo.<List<<%- className %>VO>>success().data(results);
     }
 
     <%_ } else if (apiType === 'EXPORT') { -%>
-    public void <%= methodName %>(@RequestBody <%= pojoClassName %>Query query, HttpServletRequest request, HttpServletResponse response){
+    public void <%- methodName %>(@RequestBody <%- pojoClassName %>Query query, HttpServletRequest request, HttpServletResponse response){
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -190,27 +190,27 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        List<<%= pojoClassName %>VO> results = <%= classNameLower %>Service.<%= methodName %>(query);
+        List<<%- pojoClassName %>VO> results = <%- classNameLower %>Service.<%- methodName %>(query);
 
         // 格式化出参
         ParameterSupport.formatParameter(results);
 
         // 导出
-        excelTemplate.exportExcel(response,"<%= methodDisplayName %>",query.getTitleList(), results, <%= pojoClassName %>VO.class);
+        excelTemplate.exportExcel(response,"<%- methodDisplayName %>",query.getTitleList(), results, <%- pojoClassName %>VO.class);
     }
 
     <%_ } else if (apiType === 'IMPORT') { -%>
-        public ResponseInfo<Boolean> <%= methodName %>(MultipartFile file){
+        public ResponseInfo<Boolean> <%- methodName %>(MultipartFile file){
 
         //导入
-        List<<%= pojoClassName %>Form> results = excelTemplate.importExcel(file,0,1,<%= pojoClassName %>Form.class);
+        List<<%- pojoClassName %>Form> results = excelTemplate.importExcel(file,0,1,<%- pojoClassName %>Form.class);
 
         // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.<%= methodName %>(results));
+        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(results));
     }
 
     <%_ } else if (apiType === 'SEARCH') { -%>
-    public ResponseInfo<PageData<<%= className %>VO>> <%= methodName %>(PageQuery pageDTO, @RequestBody <%= className %>Query query) {
+    public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- className %>Query query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -219,16 +219,16 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        PageData<<%= className %>VO> pageResult = <%= classNameLower %>Service.<%= methodName %>(query, pageDTO);
+        PageData<<%- className %>VO> pageResult = <%- classNameLower %>Service.<%- methodName %>(query, pageDTO);
 
         // 格式化出参
         pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
 
-        return ResponseInfo.<PageData<<%= className %>VO>>success().data(pageResult);
+        return ResponseInfo.<PageData<<%- className %>VO>>success().data(pageResult);
     }
 
     <%_ } else if (apiType === 'FUZZY_SEARCH') { -%>
-    public ResponseInfo<PageData<<%= className %>VO>> <%= methodName %>(PageQuery pageDTO, @RequestBody <%= className %>FuzzyQuery query) {
+    public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- className %>FuzzyQuery query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -237,16 +237,16 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        PageData<<%= className %>VO> pageResult = <%= classNameLower %>Service.<%= methodName %>(query, pageDTO);
+        PageData<<%- className %>VO> pageResult = <%- classNameLower %>Service.<%- methodName %>(query, pageDTO);
 
         // 格式化出参
         pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
 
-        return ResponseInfo.<PageData<<%= className %>VO>>success().data(pageResult);
+        return ResponseInfo.<PageData<<%- className %>VO>>success().data(pageResult);
     }
 
     <%_ } else if (apiType === 'COUNT_SEARCH') { -%>
-    public ResponseInfo<Long> <%= methodName %>(@RequestBody <%= className %>Query query) {
+    public ResponseInfo<Long> <%- methodName %>(@RequestBody <%- className %>Query query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -255,11 +255,11 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        return ResponseInfo.<Long>success().data(<%= classNameLower %>Service.<%= methodName %>(query));
+        return ResponseInfo.<Long>success().data(<%- classNameLower %>Service.<%- methodName %>(query));
     }
 
     <%_ } else if (apiType === 'DELETE_BY_PARAM') { -%>
-    public ResponseInfo<Long> <%= methodName %>(@RequestBody <%= className %>Query query) {
+    public ResponseInfo<Long> <%- methodName %>(@RequestBody <%- className %>Query query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -268,11 +268,11 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        return ResponseInfo.<Long>success().data(<%= classNameLower %>Service.<%= methodName %>(query));
+        return ResponseInfo.<Long>success().data(<%- classNameLower %>Service.<%- methodName %>(query));
     }
 
     <%_ } else if (apiType === 'FINDONE_BY_PARAM') { -%>
-    public ResponseInfo<<%= className %>VO> <%= methodName %>(@RequestBody <%= className %>Query query) {
+    public ResponseInfo<<%- className %>VO> <%- methodName %>(@RequestBody <%- className %>Query query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -281,16 +281,16 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        <%= className %>VO result = <%= classNameLower %>Service.<%= methodName %>(query);
+        <%- className %>VO result = <%- classNameLower %>Service.<%- methodName %>(query);
 
         // 格式化出参
         ParameterSupport.formatParameter(result);
 
-        return ResponseInfo.<<%= className %>VO>success().data(result);
+        return ResponseInfo.<<%- className %>VO>success().data(result);
     }
 
     <%_ } else if (apiType === 'FINDALL') { -%>
-    public ResponseInfo<List<<%= className %>VO>> <%= methodName %>(@RequestBody <%= className %>Query query) {
+    public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody <%- className %>Query query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -299,16 +299,16 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        List<<%= className %>VO> results = <%= classNameLower %>Service.<%= methodName %>(query);
+        List<<%- className %>VO> results = <%- classNameLower %>Service.<%- methodName %>(query);
 
         // 格式化出参
         results.stream().forEach(data -> ParameterSupport.formatParameter(data));
 
-        return ResponseInfo.<List<<%= className %>VO>>success().data(results);
+        return ResponseInfo.<List<<%- className %>VO>>success().data(results);
     }
 
     <%_ } else if (apiType === 'FUZZY_FINDALL') { -%>
-    public ResponseInfo<List<<%= className %>VO>> <%= methodName %>(@RequestBody <%= className %>FuzzyQuery query) {
+    public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody <%- className %>FuzzyQuery query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -317,16 +317,16 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        List<<%= className %>VO> results = <%= classNameLower %>Service.<%= methodName %>(query);
+        List<<%- className %>VO> results = <%- classNameLower %>Service.<%- methodName %>(query);
 
         // 格式化出参
         results.stream().forEach(data -> ParameterSupport.formatParameter(data));
 
-        return ResponseInfo.<List<<%= className %>VO>>success().data(results);
+        return ResponseInfo.<List<<%- className %>VO>>success().data(results);
     }
 
     <%_ } else if (apiType === 'START_WORK_FLOW') { -%>
-    public ResponseInfo<Object> <%= methodName %>(@RequestBody <%= className %>DTO dto) {
+    public ResponseInfo<Object> <%- methodName %>(@RequestBody <%- className %>DTO dto) {
 
         // 验证入参
         ParameterSupport.validateParameter(dto);
@@ -335,11 +335,11 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(dto);
 
         // 调用Service
-        return <%= classNameLower %>Service.<%= methodName %>(dto);
+        return <%- classNameLower %>Service.<%- methodName %>(dto);
     }
 
     <%_ } else if (apiType === 'WORK_FLOW_APPROVAL') { -%>
-    public ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody ApprovalForm form) {
+    public ResponseInfo<<%- idType %>> <%- methodName %>(@RequestBody ApprovalForm form) {
 
         // 验证入参
         ParameterSupport.validateParameter(form);
@@ -348,11 +348,11 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(form);
 
         // 调用Service
-        return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
+        return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
     }
 
     <%_ } else if (apiType === 'ADVANCE_SEARCH') { -%>
-    public ResponseInfo<PageData<<%= className %>VO>> <%= methodName %>(PageQuery pageDTO, @RequestBody <%= pojoClassName %>Criteria query) {
+    public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- pojoClassName %>Criteria query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -361,16 +361,16 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        PageData<<%= className %>VO> pageResult = <%= classNameLower %>Service.<%= methodName %>(query, pageDTO);
+        PageData<<%- className %>VO> pageResult = <%- classNameLower %>Service.<%- methodName %>(query, pageDTO);
 
         // 格式化出参
         pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
 
-        return ResponseInfo.<PageData<<%= className %>VO>>success().data(pageResult);
+        return ResponseInfo.<PageData<<%- className %>VO>>success().data(pageResult);
     }
 
     <%_ } else if (apiType === 'ADVANCE_FINDONE_BY_PARAM') { -%>
-    public ResponseInfo<<%= className %>VO> <%= methodName %>(@RequestBody <%= pojoClassName %>Criteria query) {
+    public ResponseInfo<<%- className %>VO> <%- methodName %>(@RequestBody <%- pojoClassName %>Criteria query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -379,16 +379,16 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        <%= className %>VO result = <%= classNameLower %>Service.<%= methodName %>(query);
+        <%- className %>VO result = <%- classNameLower %>Service.<%- methodName %>(query);
 
         // 格式化出参
         ParameterSupport.formatParameter(result);
 
-        return ResponseInfo.<<%= className %>VO>success().data(result);
+        return ResponseInfo.<<%- className %>VO>success().data(result);
     }
 
     <%_ } else if (apiType === 'ADVANCE_FINDALL') { -%>
-    public ResponseInfo<List<<%= className %>VO>> <%= methodName %>(@RequestBody <%= pojoClassName %>Criteria query) {
+    public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody <%- pojoClassName %>Criteria query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -397,16 +397,16 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        List<<%= className %>VO> results = <%= classNameLower %>Service.<%= methodName %>(query);
+        List<<%- className %>VO> results = <%- classNameLower %>Service.<%- methodName %>(query);
 
         // 格式化出参
         results.stream().forEach(data -> ParameterSupport.formatParameter(data));
 
-        return ResponseInfo.<List<<%= className %>VO>>success().data(results);
+        return ResponseInfo.<List<<%- className %>VO>>success().data(results);
     }
 
     <%_ } else if (apiType === 'ADVANCE_COUNT_SEARCH') { -%>
-    public ResponseInfo<Long> <%= methodName %>(@RequestBody <%= pojoClassName %>Criteria query) {
+    public ResponseInfo<Long> <%- methodName %>(@RequestBody <%- pojoClassName %>Criteria query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -415,11 +415,11 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        return ResponseInfo.<Long>success().data(<%= classNameLower %>Service.<%= methodName %>(query));
+        return ResponseInfo.<Long>success().data(<%- classNameLower %>Service.<%- methodName %>(query));
     }
 
     <%_ } else if (apiType === 'UPDATE_OPTIMIZE') { -%>
-    public ResponseInfo<Boolean> <%= methodName %>(@RequestBody <%= className %>Form form) {
+    public ResponseInfo<Boolean> <%- methodName %>(@RequestBody <%- className %>Form form) {
 
         // 验证入参
         ParameterSupport.validateParameter(form);
@@ -431,11 +431,11 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(form);
 
         // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%= classNameLower %>Service.<%= methodName %>(form));
+        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
     }
 
     <%_ } else if (base.apiType === 'TREE_LIST') {//暂只考虑一个模型只会有一个字段作自我引用，接口路径统一为：/api/v1/table/xxxxx/tree-list-%>
-    public ResponseInfo<List<<%= className %>VO>> treeListBy<%= util.capFirst(field.propertyName) %>(@RequestBody <%= className %>Query query) {
+    public ResponseInfo<List<<%- className %>VO>> treeListBy<%- util.capFirst(field.propertyName) %>(@RequestBody <%- className %>Query query) {
         // 验证入参
         ParameterSupport.validateParameter(query);
 
@@ -443,7 +443,7 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        return ResponseInfo.<List<<%= className %>VO>>success().data(<%= classNameLower %>Service.treeList(query));
+        return ResponseInfo.<List<<%- className %>VO>>success().data(<%- classNameLower %>Service.treeList(query));
     }
 
     <%_ }

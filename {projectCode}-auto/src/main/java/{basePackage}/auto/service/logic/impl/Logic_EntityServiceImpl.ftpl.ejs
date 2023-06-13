@@ -20,7 +20,7 @@ const logicServices = [];
 const sqlServices = [];
 const moduleName = projectInfo.moduleName;
 -%>
-package <%= basePackage %>;
+package <%- basePackage %>;
 
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
@@ -70,10 +70,10 @@ import cn.flydiy.cloud.common.utils.SecurityUtils;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
 @Service
-public class <%= logicServiceType + 'Impl' %>  implements <%= logicServiceType %>{
+public class <%- logicServiceType + 'Impl' %>  implements <%- logicServiceType %>{
 
     @Resource
     private <%- logicPluginType %> <%- util.uncapFirst(classNameLower + 'Plugin') %>;
@@ -270,26 +270,26 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%- serviceCustomAnnotation %>
     <%_ }) -%>
     <%_ if (base.enableTransaction) { -%>
-    @GlobalTransactional(timeoutMills = 180000, name = "<%= moduleName %>-<%= methodName %>")
+    @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
     <%_ } -%>
-    public <%- outParamType %> <%= methodName %>(<%= pojoClassName %>Form form) {
+    public <%- outParamType %> <%- methodName %>(<%- pojoClassName %>Form form) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("form", form);
 
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.beforeOnCreateForm(form, "<%= methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnCreateForm(form, "<%- methodName %>", context);
 
         // 表单转换PO
-        <%= className %>PO record = <%= className %>Convert.toPo(form);
+        <%- className %>PO record = <%- className %>Convert.toPo(form);
 
         // 使用集合透传给钩子
-        List<<%= className + 'PO' %>> records = new ArrayList<>();
+        List<<%- className + 'PO' %>> records = new ArrayList<>();
         records.add(record);
 
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnCreate(records, "<%- methodName %>", context);
 
         // 判断id是否为空，空就插入数据，不为空就更新
         if (record.getId() == null) {
@@ -320,8 +320,8 @@ api.apiDefinitions.forEach(apiDefinition => {
         // 获取当前登录用户信息
         User user = SecurityUtils.getLoginUser().get();
         ProcessOperationVO processOperationVO = new ProcessOperationVO();
-        processOperationVO.setProcessCode("<%= api.workKey %>");
-        processOperationVO.setTenantId("<%= api.workTenantId %>");
+        processOperationVO.setProcessCode("<%- api.workKey %>");
+        processOperationVO.setTenantId("<%- api.workTenantId %>");
         processOperationVO.setBusinessId(record.getId().toString());
 
         // 访问工作流中心开启流程
@@ -335,13 +335,13 @@ api.apiDefinitions.forEach(apiDefinition => {
         }
 
         // 执行预留后置事件
-        <%= classNameLower %>Plugin.afterOnCreate(records, "<%= methodName %>", context);
+        <%- classNameLower %>Plugin.afterOnCreate(records, "<%- methodName %>", context);
 
         return record.getId();
     }
     <%_  } else if (apiType === 'START_WORK_FLOW') {-%>
         /**
-        * <%= methodDisplayName %>
+        * <%- methodDisplayName %>
         *
         <%- inCallParams %>
         * @return outParamType
@@ -351,9 +351,9 @@ api.apiDefinitions.forEach(apiDefinition => {
             <%- serviceCustomAnnotation %>
         <%_ }) -%>
         <%_ if (base.enableTransaction) { -%>
-            @GlobalTransactional(timeoutMills = 180000, name = "<%= moduleName %>-<%= methodName %>")
+            @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
         <%_ } -%>
-        public ResponseInfo<Object> <%= methodName %>(<%- inParamType %>) {
+        public ResponseInfo<Object> <%- methodName %>(<%- inParamType %>) {
 
         <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
         throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
@@ -364,7 +364,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%_  } else { -%>
 
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
 <%- inCallParams %>
      * @return outParamType
@@ -374,9 +374,9 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%- serviceCustomAnnotation %>
     <%_ }) -%>
     <%_ if (base.enableTransaction) { -%>
-    @GlobalTransactional(timeoutMills = 180000, name = "<%= moduleName %>-<%= methodName %>")
+    @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
     <%_ } -%>
-    public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
+    public <%-  outParamType %> <%- methodName %>(<%- inParamType %>) {
 
     <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
         throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
@@ -390,15 +390,15 @@ api.apiDefinitions.forEach(apiDefinition => {
     /**
      * 递归解析树结构
      */
-    private List<<%= className %>TreeListLogicVO> parse<%= className %>(List<<%= className %>VO> varOutEntitys) {
-        List<<%= className %>TreeListLogicVO> outChildrenes = new ArrayList<>();
+    private List<<%- className %>TreeListLogicVO> parse<%- className %>(List<<%- className %>VO> varOutEntitys) {
+        List<<%- className %>TreeListLogicVO> outChildrenes = new ArrayList<>();
         if (CollectionUtils.isEmpty(varOutEntitys)) {
             return outChildrenes;
         }
-        for (<%= className %>VO varOutEntity : varOutEntitys) {
-            <%= className %>TreeListLogicVO outChildren = new <%= className %>TreeListLogicVO();
-            <%= className %>Convert.toTreeVO(varOutEntity,outChildren);
-            List<<%= className %>TreeListLogicVO> outChildrenes2 = parse<%= className %>(varOutEntity.getChildren());
+        for (<%- className %>VO varOutEntity : varOutEntitys) {
+            <%- className %>TreeListLogicVO outChildren = new <%- className %>TreeListLogicVO();
+            <%- className %>Convert.toTreeVO(varOutEntity,outChildren);
+            List<<%- className %>TreeListLogicVO> outChildrenes2 = parse<%- className %>(varOutEntity.getChildren());
             outChildren.setChildren(outChildrenes2);
             outChildrenes.add(outChildren);
         }
@@ -415,7 +415,7 @@ if (api.workKey && api.workName && api.workTenantId && false) { -%>
     <%- serviceCustomAnnotation %>
     <%_ }) -%>
     <%_ if (base.enableTransaction) { -%>
-    @GlobalTransactional(timeoutMills = 180000, name = "<%= moduleName %>-workflowChangeStateById")
+    @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-workflowChangeStateById")
     <%_ } -%>
     public boolean workflowChangeStateById(ProcessHandlerParamsVo params, String state) {
 
@@ -427,9 +427,9 @@ if (api.workKey && api.workName && api.workTenantId && false) { -%>
 
         // 获取实体对象
     <%_ if (api.logicEnable) { -%>
-    <%= className %>PO record = mapper.logicSelectById(id);
+    <%- className %>PO record = mapper.logicSelectById(id);
     <%_ } else { -%>
-    <%= className %>PO record = mapper.selectById(id);
+    <%- className %>PO record = mapper.selectById(id);
     <%_ } -%>
         record.setLastModifiedDate(new Date());
         // 更新实体对象的流程状态

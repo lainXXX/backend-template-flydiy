@@ -11,7 +11,7 @@
 //
 // 	const string = `<?xml version="1.0" encoding="UTF-8"?>
 // <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-// <mapper namespace="<%- BASE.basePackage %>.auto.dao.<%=util.capFirst(BASE.interfaceName) %>Mapper">
+// <mapper namespace="<%- BASE.basePackage %>.auto.dao.<%-util.capFirst(BASE.interfaceName) %>Mapper">
 //
 //     <!-- 根据业务场景和索引自行优化SQL -->
 //     ${selectList.join('\n')}

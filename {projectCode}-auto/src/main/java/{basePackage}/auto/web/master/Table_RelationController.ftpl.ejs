@@ -3,7 +3,7 @@
 const classNameLower = util.uncapFirst(className)
 const masterClassName = util.uncapFirst(tableRelation.base.masterClassName) + '-master'
 -%>
-package <%= basePackage %>;
+package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.constant.Constant;
 import cn.flydiy.cloud.base.request.PageQuery;
@@ -29,14 +29,14 @@ import java.util.*;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
-@Api(tags = "<%= tableRelation.base.classDisplayName %>")
+@Api(tags = "<%- tableRelation.base.classDisplayName %>")
 @RestController
-public class <%= className %>Controller {
+public class <%- className %>Controller {
 
     @Resource
-    private <%= className %>Service <%= classNameLower %>Service;
+    private <%- className %>Service <%- classNameLower %>Service;
 
     @ApiOperation(value="单条新增", extensions = {
             @Extension(name = "apiBaseParams", properties = {
@@ -44,7 +44,7 @@ public class <%= className %>Controller {
             })
     })
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>"})
-    public ResponseInfo<<%- idType %>> save(@RequestBody <%= className %>SaveForm form) {
+    public ResponseInfo<<%- idType %>> save(@RequestBody <%- className %>SaveForm form) {
 
         // 验证入参
         ParameterSupport.validateParameter(form);
@@ -56,7 +56,7 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(form);
 
         // 调用Service
-        return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.save(form));
+        return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.save(form));
 
     }
 
@@ -68,7 +68,7 @@ public class <%= className %>Controller {
     <%_ let resouceType = 'Boolean'
         let longType = 'Long' -%>
     @PutMapping({"/api/v1/table-relation/<%- masterClassName %>"})
-    public ResponseInfo<<%= resouceType %>> update(@RequestBody <%= className %>UpdateForm form) {
+    public ResponseInfo<<%- resouceType %>> update(@RequestBody <%- className %>UpdateForm form) {
 
         // 验证入参
         ParameterSupport.validateParameter(form);
@@ -80,7 +80,7 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(form);
 
         // 调用Service
-        return ResponseInfo.<<%= resouceType %>>success().data(<%= classNameLower %>Service.update(form));
+        return ResponseInfo.<<%- resouceType %>>success().data(<%- classNameLower %>Service.update(form));
 
     }
 
@@ -90,7 +90,7 @@ public class <%= className %>Controller {
             })
     })
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/save-or-update"})
-    public ResponseInfo<<%- idType %>> saveOrUpdate(@RequestBody <%= className %>SaveOrUpdateForm form) {
+    public ResponseInfo<<%- idType %>> saveOrUpdate(@RequestBody <%- className %>SaveOrUpdateForm form) {
 
         // 验证入参
         ParameterSupport.validateParameter(form);
@@ -102,7 +102,7 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(form);
 
         // 调用Service
-        return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.saveOrUpdate(form));
+        return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.saveOrUpdate(form));
 
     }
 
@@ -112,7 +112,7 @@ public class <%= className %>Controller {
             })
     })
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/save-batch"})
-    public ResponseInfo<List<<%- idType %>>> saveBatch(@RequestBody List<<%= className+'SaveBatchForm'%>> forms){
+    public ResponseInfo<List<<%- idType %>>> saveBatch(@RequestBody List<<%- className+'SaveBatchForm'%>> forms){
 
         // 验证入参
         ParameterSupport.validateParameter(forms);
@@ -124,7 +124,7 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(forms);
 
         // 调用Service
-        return ResponseInfo.<List<<%- idType %>>>success().data(<%= classNameLower %>Service.saveBatch(forms));
+        return ResponseInfo.<List<<%- idType %>>>success().data(<%- classNameLower %>Service.saveBatch(forms));
 
     }
 
@@ -134,7 +134,7 @@ public class <%= className %>Controller {
             })
     })
     @PutMapping({"/api/v1/table-relation/<%- masterClassName %>/update-batch"})
-    public ResponseInfo<<%= resouceType %>> updateBatch(@RequestBody List<<%= className+'UpdateBatchForm'%>> forms){
+    public ResponseInfo<<%- resouceType %>> updateBatch(@RequestBody List<<%- className+'UpdateBatchForm'%>> forms){
 
         // 验证入参
         ParameterSupport.validateParameter(forms);
@@ -146,7 +146,7 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(forms);
 
         // 调用Service
-        return ResponseInfo.<<%= resouceType %>>success().data(<%= classNameLower %>Service.updateBatch(forms));
+        return ResponseInfo.<<%- resouceType %>>success().data(<%- classNameLower %>Service.updateBatch(forms));
 
     }
 
@@ -156,10 +156,10 @@ public class <%= className %>Controller {
             })
     })
     @DeleteMapping({"/api/v1/table-relation/<%- masterClassName %>/{id}"})
-    public ResponseInfo<<%= resouceType %>> deleteById(@PathVariable("id") <%- idType %> id) {
+    public ResponseInfo<<%- resouceType %>> deleteById(@PathVariable("id") <%- idType %> id) {
 
         // 调用Service
-        return ResponseInfo.<<%= resouceType %>>success().data(<%= classNameLower %>Service.deleteById(id));
+        return ResponseInfo.<<%- resouceType %>>success().data(<%- classNameLower %>Service.deleteById(id));
 
     }
 
@@ -169,10 +169,10 @@ public class <%= className %>Controller {
             })
     })
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/delete-by-ids"})
-    public ResponseInfo<<%= resouceType %>> deleteByIds(@RequestBody List<<%- idType %>> ids) {
+    public ResponseInfo<<%- resouceType %>> deleteByIds(@RequestBody List<<%- idType %>> ids) {
 
         // 调用Service
-        return ResponseInfo.<<%= resouceType %>>success().data(<%= classNameLower %>Service.deleteByIds(ids));
+        return ResponseInfo.<<%- resouceType %>>success().data(<%- classNameLower %>Service.deleteByIds(ids));
 
     }
 
@@ -182,15 +182,15 @@ public class <%= className %>Controller {
             })
     })
     @GetMapping({"/api/v1/table-relation/<%- masterClassName %>/{id}"})
-    public ResponseInfo<<%= className +'FindByIdVO' %>> findById(@PathVariable("id") <%- idType %> id) {
+    public ResponseInfo<<%- className +'FindByIdVO' %>> findById(@PathVariable("id") <%- idType %> id) {
 
         // 调用Service
-        <%= className %>FindByIdVO result = <%= classNameLower %>Service.findById(id);
+        <%- className %>FindByIdVO result = <%- classNameLower %>Service.findById(id);
 
         // 格式化出参
         ParameterSupport.formatParameter(result);
 
-        return ResponseInfo.<<%= className +'FindByIdVO' %>>success().data(result);
+        return ResponseInfo.<<%- className +'FindByIdVO' %>>success().data(result);
 
     }
 
@@ -200,15 +200,15 @@ public class <%= className %>Controller {
             })
     })
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/find-by-ids"})
-    public ResponseInfo<List<<%= className +'FindByIdsVO' %>>> findByIds(@RequestBody List<<%- idType %>> ids) {
+    public ResponseInfo<List<<%- className +'FindByIdsVO' %>>> findByIds(@RequestBody List<<%- idType %>> ids) {
 
         // 调用Service
-        List<<%= className +'FindByIdsVO' %>> results = <%= classNameLower %>Service.findByIds(ids);
+        List<<%- className +'FindByIdsVO' %>> results = <%- classNameLower %>Service.findByIds(ids);
 
         // 格式化出参
         results.stream().forEach(data -> ParameterSupport.formatParameter(data));
 
-        return ResponseInfo.<List<<%= className +'FindByIdsVO' %>>>success().data(results);
+        return ResponseInfo.<List<<%- className +'FindByIdsVO' %>>>success().data(results);
 
     }
 
@@ -218,7 +218,7 @@ public class <%= className %>Controller {
             })
     })
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/page-list"})
-    public ResponseInfo<PageData<<%= className + 'PageListVO' %>>> pageList(PageQuery pageQuery, @RequestBody <%= className %>PageListQuery query) {
+    public ResponseInfo<PageData<<%- className + 'PageListVO' %>>> pageList(PageQuery pageQuery, @RequestBody <%- className %>PageListQuery query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -227,12 +227,12 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        PageData<<%= className+'PageListVO' %>> pageResult = <%= classNameLower %>Service.pageList(query, pageQuery);
+        PageData<<%- className+'PageListVO' %>> pageResult = <%- classNameLower %>Service.pageList(query, pageQuery);
 
         // 格式化出参
         pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
 
-        return ResponseInfo.<PageData<<%= className + 'PageListVO' %>>>success().data(pageResult);
+        return ResponseInfo.<PageData<<%- className + 'PageListVO' %>>>success().data(pageResult);
 
     }
 
@@ -242,7 +242,7 @@ public class <%= className %>Controller {
             })
     })
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list-count"})
-    public ResponseInfo<<%= longType %>> listCount(@RequestBody <%= className %>ListCountQuery query) {
+    public ResponseInfo<<%- longType %>> listCount(@RequestBody <%- className %>ListCountQuery query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -251,7 +251,7 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        return ResponseInfo.<<%= longType %>>success().data(<%= classNameLower %>Service.listCount(query));
+        return ResponseInfo.<<%- longType %>>success().data(<%- classNameLower %>Service.listCount(query));
 
     }
 
@@ -261,7 +261,7 @@ public class <%= className %>Controller {
             })
     })
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/delete-by-param"})
-    public ResponseInfo<<%= longType %>> deleteByParam(@RequestBody <%= className %>DeleteByParamQuery query) {
+    public ResponseInfo<<%- longType %>> deleteByParam(@RequestBody <%- className %>DeleteByParamQuery query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -270,7 +270,7 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        return ResponseInfo.<<%= longType %>>success().data(<%= classNameLower %>Service.deleteByParam(query));
+        return ResponseInfo.<<%- longType %>>success().data(<%- classNameLower %>Service.deleteByParam(query));
 
     }
 
@@ -280,7 +280,7 @@ public class <%= className %>Controller {
             })
     })
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list-one"})
-    public ResponseInfo<<%= className +'ListOneVO' %>> listOne(@RequestBody <%= className %>ListOneQuery query) {
+    public ResponseInfo<<%- className +'ListOneVO' %>> listOne(@RequestBody <%- className %>ListOneQuery query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -289,12 +289,12 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        <%= className %>ListOneVO result = <%= classNameLower %>Service.listOne(query);
+        <%- className %>ListOneVO result = <%- classNameLower %>Service.listOne(query);
 
         // 格式化出参
         ParameterSupport.formatParameter(result);
 
-        return ResponseInfo.<<%= className +'ListOneVO' %>>success().data(result);
+        return ResponseInfo.<<%- className +'ListOneVO' %>>success().data(result);
 
     }
 
@@ -304,7 +304,7 @@ public class <%= className %>Controller {
             })
     })
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list"})
-    public ResponseInfo<List<<%= className + 'ListVO' %>>> list(@RequestBody <%= className %>ListQuery query) {
+    public ResponseInfo<List<<%- className + 'ListVO' %>>> list(@RequestBody <%- className %>ListQuery query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -313,12 +313,12 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        List<<%= className + 'ListVO'%>> results = <%= classNameLower %>Service.list(query);
+        List<<%- className + 'ListVO'%>> results = <%- classNameLower %>Service.list(query);
 
         // 格式化出参
         results.stream().forEach(data -> ParameterSupport.formatParameter(data));
 
-        return ResponseInfo.<List<<%= className + 'ListVO' %>>>success().data(results);
+        return ResponseInfo.<List<<%- className + 'ListVO' %>>>success().data(results);
 
     }
 
@@ -328,7 +328,7 @@ public class <%= className %>Controller {
             })
     })
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-page-list"})
-    public ResponseInfo<PageData<<%= className %>AdvancePageListVO>> advancePageList(PageQuery pageQuery, @RequestBody <%= className %>AdvancePageListCriteria query) {
+    public ResponseInfo<PageData<<%- className %>AdvancePageListVO>> advancePageList(PageQuery pageQuery, @RequestBody <%- className %>AdvancePageListCriteria query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -337,12 +337,12 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        PageData<<%= className %>AdvancePageListVO> pageResult = <%= classNameLower %>Service.advancePageList(query, pageQuery);
+        PageData<<%- className %>AdvancePageListVO> pageResult = <%- classNameLower %>Service.advancePageList(query, pageQuery);
 
         // 格式化出参
         pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
 
-        return ResponseInfo.<PageData<<%= className %>AdvancePageListVO>>success().data(pageResult);
+        return ResponseInfo.<PageData<<%- className %>AdvancePageListVO>>success().data(pageResult);
 
     }
 
@@ -352,7 +352,7 @@ public class <%= className %>Controller {
             })
     })
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list"})
-    public ResponseInfo<List<<%= className %>AdvanceListVO>> advanceList(@RequestBody <%= className %>AdvanceListCriteria query) {
+    public ResponseInfo<List<<%- className %>AdvanceListVO>> advanceList(@RequestBody <%- className %>AdvanceListCriteria query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -361,12 +361,12 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        List<<%= className %>AdvanceListVO> results = <%= classNameLower %>Service.advanceList(query);
+        List<<%- className %>AdvanceListVO> results = <%- classNameLower %>Service.advanceList(query);
 
         // 格式化出参
         results.stream().forEach(data -> ParameterSupport.formatParameter(data));
 
-        return ResponseInfo.<List<<%= className %>AdvanceListVO>>success().data(results);
+        return ResponseInfo.<List<<%- className %>AdvanceListVO>>success().data(results);
 
     }
 
@@ -376,7 +376,7 @@ public class <%= className %>Controller {
             })
     })
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list-one"})
-    public ResponseInfo<<%= className %>AdvanceListOneVO> advanceListOne(@RequestBody <%= className %>AdvanceListOneCriteria query) {
+    public ResponseInfo<<%- className %>AdvanceListOneVO> advanceListOne(@RequestBody <%- className %>AdvanceListOneCriteria query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -385,12 +385,12 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        <%= className %>AdvanceListOneVO result = <%= classNameLower %>Service.advanceListOne(query);
+        <%- className %>AdvanceListOneVO result = <%- classNameLower %>Service.advanceListOne(query);
 
         // 格式化出参
         ParameterSupport.formatParameter(result);
 
-        return ResponseInfo.<<%= className %>AdvanceListOneVO>success().data(result);
+        return ResponseInfo.<<%- className %>AdvanceListOneVO>success().data(result);
 
     }
 
@@ -400,7 +400,7 @@ public class <%= className %>Controller {
             })
     })
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list-count"})
-    public ResponseInfo<Long> advanceListCount(@RequestBody <%= className %>AdvanceListCountCriteria query) {
+    public ResponseInfo<Long> advanceListCount(@RequestBody <%- className %>AdvanceListCountCriteria query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -409,7 +409,7 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        return ResponseInfo.<Long>success().data(<%= classNameLower %>Service.advanceListCount(query));
+        return ResponseInfo.<Long>success().data(<%- classNameLower %>Service.advanceListCount(query));
 
     }
 
@@ -420,7 +420,7 @@ public class <%= className %>Controller {
             })
     })
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/start-flow"})
-    public ResponseInfo<<%- idType %>> startMasterFlow(@RequestBody <%= className %>StartMasterFlowForm form) {
+    public ResponseInfo<<%- idType %>> startMasterFlow(@RequestBody <%- className %>StartMasterFlowForm form) {
 
         // 验证入参
         ParameterSupport.validateParameter(form);
@@ -432,7 +432,7 @@ public class <%= className %>Controller {
         ParameterSupport.formatParameter(form);
 
         // 调用Service
-        return ResponseInfo.<<%- idType %>>success().data(<%= classNameLower %>Service.startMasterFlow(form));
+        return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.startMasterFlow(form));
     }
     <%_ } -%>
 }

@@ -44,13 +44,13 @@ mvn_build:
       mvn -s /usr/share/maven/ref/settings.xml -Dmaven.repo.local=$MAVEN_USER_HOME clean package --batch-mode -q -U -Dmaven.test.skip=true -Pjar -e -DaltDeploymentRepository=${snapshotsMavenRepositoryId}::default::${snapshotsMavenUrl}
 
       # 再发布部分jar包，比如api相关的包
-      mvn -s /usr/share/maven/ref/settings.xml -Dmaven.repo.local=$MAVEN_USER_HOME deploy -pl <%= MD.projectInfo.moduleName %>-auto-api,<%= MD.projectInfo.moduleName %>-ext-api -am --batch-mode -q -U -Dmaven.test.skip=true -Pjar -e -DaltDeploymentRepository=${snapshotsMavenRepositoryId}::default::${snapshotsMavenUrl}
+      mvn -s /usr/share/maven/ref/settings.xml -Dmaven.repo.local=$MAVEN_USER_HOME deploy -pl <%- MD.projectInfo.moduleName %>-auto-api,<%- MD.projectInfo.moduleName %>-ext-api -am --batch-mode -q -U -Dmaven.test.skip=true -Pjar -e -DaltDeploymentRepository=${snapshotsMavenRepositoryId}::default::${snapshotsMavenUrl}
 
       echo "end do maven build"
 
       mkdir target
 
-      mv <%= MD.projectInfo.moduleName %>-start/target/*.jar target/
+      mv <%- MD.projectInfo.moduleName %>-start/target/*.jar target/
 
       ls -l target
 
@@ -82,7 +82,7 @@ sonar-analyze:
   script:
     - pwd
     - ls -al
-    - sonar-scanner -Dsonar.projectKey=$CI_PROJECT_NAME -Dsonar.modules=<%= MD.projectInfo.moduleName %>-auto-api,<%= MD.projectInfo.moduleName %>-auto,<%= MD.projectInfo.moduleName %>-common,<%= MD.projectInfo.moduleName %>-ext-api,<%= MD.projectInfo.moduleName %>-ext,<%= MD.projectInfo.moduleName %>-start -Dsonar.java.binaries=. -Dsonar.java.source=11 -Dsonar.analysis.CI_COMMIT_REF_NAME=$CI_COMMIT_REF_NAME -Dsonar.analysis.GITLAB_USER_EMAIL=$GITLAB_USER_EMAIL -Dsonar.analysis.GITLAB_USER_NAME=$GITLAB_USER_NAME -Dsonar.analysis.CI_PROJECT_PATH=$CI_PROJECT_PATH
+    - sonar-scanner -Dsonar.projectKey=$CI_PROJECT_NAME -Dsonar.modules=<%- MD.projectInfo.moduleName %>-auto-api,<%- MD.projectInfo.moduleName %>-auto,<%- MD.projectInfo.moduleName %>-common,<%- MD.projectInfo.moduleName %>-ext-api,<%- MD.projectInfo.moduleName %>-ext,<%- MD.projectInfo.moduleName %>-start -Dsonar.java.binaries=. -Dsonar.java.source=11 -Dsonar.analysis.CI_COMMIT_REF_NAME=$CI_COMMIT_REF_NAME -Dsonar.analysis.GITLAB_USER_EMAIL=$GITLAB_USER_EMAIL -Dsonar.analysis.GITLAB_USER_NAME=$GITLAB_USER_NAME -Dsonar.analysis.CI_PROJECT_PATH=$CI_PROJECT_PATH
   rules:
     - if: '$CI_COMMIT_BRANCH == "develop"'
       when: always

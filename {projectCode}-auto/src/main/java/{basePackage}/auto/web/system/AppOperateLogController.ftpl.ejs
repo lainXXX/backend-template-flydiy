@@ -1,4 +1,4 @@
-package <%= basePackage %>;
+package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.constant.Constant;
 import cn.flydiy.cloud.base.request.PageQuery;
@@ -42,7 +42,7 @@ public class AppOperateLogController {
     @ApiOperation("分页列表查询")
     @PostMapping({"/api/v1/t-api-log/page-list", Constant.INNER_PATH_PREFIX + "/api/v1/t-api-log/page-list"})
     <%_ sourceType = 'AppOperateLogPageListVO' -%>
-    public ResponseInfo<PageData<<%= sourceType %>>> pageList(PageQuery pageDTO, @RequestBody AppOperateLogPageListQuery query) {
+    public ResponseInfo<PageData<<%- sourceType %>>> pageList(PageQuery pageDTO, @RequestBody AppOperateLogPageListQuery query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -51,12 +51,12 @@ public class AppOperateLogController {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        PageData<<%= sourceType %>> pageResult = appOperateLogService.pageList(query, pageDTO);
+        PageData<<%- sourceType %>> pageResult = appOperateLogService.pageList(query, pageDTO);
 
         // 格式化出参
         pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
 
-        return ResponseInfo.<PageData<<%= sourceType %>>>success().data(pageResult);
+        return ResponseInfo.<PageData<<%- sourceType %>>>success().data(pageResult);
 
     }
 

@@ -2,7 +2,7 @@
 <%_
 const classNameLower = util.uncapFirst(className)
 -%>
-package <%= basePackage %>;
+package <%- basePackage %>;
 
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.bean.BeanUtil;
@@ -22,9 +22,9 @@ import java.util.Map;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
-public class <%= className %>Convert {
+public class <%- className %>Convert {
 <%_ apiDefinitions.forEach(element => {
      if(element.base.status == 'UNFINISH') { return true }
      const methodName = util.uncapFirst(element.base.methodName)
@@ -39,9 +39,9 @@ public class <%= className %>Convert {
      * @param source
      * @return
      */
-    public static <%= className %>PO toPo(<%= pojoClassName %>Form source) {
+    public static <%- className %>PO toPo(<%- pojoClassName %>Form source) {
 
-        <%= className %>PO target = new <%= className %>PO();
+        <%- className %>PO target = new <%- className %>PO();
         if (source == null) {
             return target;
         }
@@ -54,19 +54,19 @@ public class <%= className %>Convert {
                     }
                  let primaryKey = fn.getPrimaryKey(className)
                  if (primaryKey.propertyName == field.propertyName) { -%>
-        target.set<%= util.capFirst(field.propertyName) %>(null);
+        target.set<%- util.capFirst(field.propertyName) %>(null);
                 <%_ } else {
                         if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0') {-%>
         // 序列号规则解析赋值,只在数据新增时生成序列号
-        FindSequenceQueryRule <%= util.uncapFirst(field.propertyName) %>Query = FindSequenceQueryRule.builder()
-                .workId("<%=projectInfo.workId %>")
-                .projectId("<%=projectInfo.id %>")
-                .modelId("<%= entityMetadata.table.id %>")
-                .columnId("<%= field.id %>")
+        FindSequenceQueryRule <%- util.uncapFirst(field.propertyName) %>Query = FindSequenceQueryRule.builder()
+                .workId("<%-projectInfo.workId %>")
+                .projectId("<%-projectInfo.id %>")
+                .modelId("<%- entityMetadata.table.id %>")
+                .columnId("<%- field.id %>")
                 .build();
-        target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%= util.uncapFirst(field.propertyName) %>Query,"<%=projectInfo.moduleName %>","<%= entityMetadata.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>", BeanUtil.beanToMap(source)));
+        target.set<%- util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.propertyName) %>Query,"<%-projectInfo.moduleName %>","<%- entityMetadata.table.tableName %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
                         <%_} else {-%>
-        target.set<%= util.capFirst(field.propertyName) %>(source.get<%= util.capFirst(field.propertyName) %>());
+        target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
                         <%_}
                     }
                  })
@@ -84,9 +84,9 @@ public class <%= className %>Convert {
      * @param source
      * @return
      */
-    public static <%= pojoClassName %>VO to<%= methodNameUpper %>Vo(<%= className %>PO source) {
+    public static <%- pojoClassName %>VO to<%- methodNameUpper %>Vo(<%- className %>PO source) {
 
-        <%= pojoClassName %>VO target = new <%= pojoClassName %>VO();
+        <%- pojoClassName %>VO target = new <%- pojoClassName %>VO();
         if (source == null) {
             return target;
         }
@@ -97,7 +97,7 @@ public class <%= className %>Convert {
                if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                    return;
                } -%>
-        target.set<%= util.capFirst(item.propertyName) %>(source.get<%= util.capFirst(item.propertyName) %>());
+        target.set<%- util.capFirst(item.propertyName) %>(source.get<%- util.capFirst(item.propertyName) %>());
             <%_ })
         } -%>
 
@@ -112,9 +112,9 @@ public class <%= className %>Convert {
      * @param source
      * @return
      */
-    public static <%= className %>PO toPo(<%= className %>Form source){
+    public static <%- className %>PO toPo(<%- className %>Form source){
 
-        <%= className %>PO target = new <%= className %>PO();
+        <%- className %>PO target = new <%- className %>PO();
         if (source == null) {
             return target;
         }
@@ -127,21 +127,21 @@ public class <%= className %>Convert {
                     }
                  if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
         // 序列号规则解析赋值,只在数据新增时生成序列号
-        FindSequenceQueryRule <%= util.uncapFirst(field.propertyName) %>Query = FindSequenceQueryRule.builder()
-                .workId("<%=projectInfo.workId %>")
-                .projectId("<%=projectInfo.id %>")
-                .modelId("<%= entityMetadata.table.id %>")
-                .columnId("<%= field.id %>")
+        FindSequenceQueryRule <%- util.uncapFirst(field.propertyName) %>Query = FindSequenceQueryRule.builder()
+                .workId("<%-projectInfo.workId %>")
+                .projectId("<%-projectInfo.id %>")
+                .modelId("<%- entityMetadata.table.id %>")
+                .columnId("<%- field.id %>")
                 .build();
             <%_ if (idType === 'String') { -%>
         if (StrUtil.isBlank(source.getId())) {
             <%_ } else { -%>
         if (null == source.getId()) {
             <%_ } -%>
-            target.set<%= util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%= util.uncapFirst(field.propertyName) %>Query,"<%=projectInfo.moduleName %>","<%= entityMetadata.table.tableName %>","<%= field.columnName %>","<%= field.sequenceRule %>", BeanUtil.beanToMap(source)));
+            target.set<%- util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.propertyName) %>Query,"<%-projectInfo.moduleName %>","<%- entityMetadata.table.tableName %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
         }
                  <%_}else{-%>
-        target.set<%= util.capFirst(field.propertyName) %>(source.get<%= util.capFirst(field.propertyName) %>());
+        target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
                  <%_}
                 })
              }
@@ -156,9 +156,9 @@ public class <%= className %>Convert {
      * @param source
      * @return
      */
-     public static <%= className %>VO toVo(<%= className %>PO source) {
+     public static <%- className %>VO toVo(<%- className %>PO source) {
 
-        <%= className %>VO target = new <%= className %>VO();
+        <%- className %>VO target = new <%- className %>VO();
         if (source == null) {
             return target;
         }
@@ -169,7 +169,7 @@ public class <%= className %>Convert {
                 if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                     return;
                 }-%>
-        target.set<%= util.capFirst(item.propertyName) %>(source.get<%= util.capFirst(item.propertyName) %>());
+        target.set<%- util.capFirst(item.propertyName) %>(source.get<%- util.capFirst(item.propertyName) %>());
             <%_ })
          } -%>
 
@@ -183,32 +183,32 @@ public class <%= className %>Convert {
      * @param queryRulesMap
      * @return
      */
-    public static List<<%= className %>QueryRule> toQueryRuleList(<%= className %>Query query , Map<String,String> queryRulesMap) {
+    public static List<<%- className %>QueryRule> toQueryRuleList(<%- className %>Query query , Map<String,String> queryRulesMap) {
 
-        List<<%= className %>QueryRule> queryRuleList = new ArrayList<>();
+        List<<%- className %>QueryRule> queryRuleList = new ArrayList<>();
         SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
         <%_ let num = 1
         if (table != null) {
         table.fields.forEach(item => { -%>
-        <%= className %>QueryRule queryRule<%= num %> = new <%= className %>QueryRule();
-        queryRule<%= num %>.setColumnName("<%= item.columnName %>");
-        queryRule<%= num %>.setSearchType(queryRulesMap.get("<%= item.propertyName %>"));
-        if (query.get<%= util.capFirst(item.propertyName) %>() != null) {
+        <%- className %>QueryRule queryRule<%- num %> = new <%- className %>QueryRule();
+        queryRule<%- num %>.setColumnName("<%- item.columnName %>");
+        queryRule<%- num %>.setSearchType(queryRulesMap.get("<%- item.propertyName %>"));
+        if (query.get<%- util.capFirst(item.propertyName) %>() != null) {
         <%_if ( item.propertyType === "String" ) {-%>
-            queryRule<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
+            queryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(item.propertyName) %>());
         <%_} else if ( item.propertyType === "Boolean" ){-%>
-            if (query.get<%= util.capFirst(item.propertyName) %>() != null && query.get<%= util.capFirst(item.propertyName) %>()) {
-                queryRule<%= num %>.setSearchValue("1");
-            } else if (query.get<%= util.capFirst(item.propertyName) %>() != null && !query.get<%= util.capFirst(item.propertyName) %>()) {
-                queryRule<%= num %>.setSearchValue("0");
+            if (query.get<%- util.capFirst(item.propertyName) %>() != null && query.get<%- util.capFirst(item.propertyName) %>()) {
+                queryRule<%- num %>.setSearchValue("1");
+            } else if (query.get<%- util.capFirst(item.propertyName) %>() != null && !query.get<%- util.capFirst(item.propertyName) %>()) {
+                queryRule<%- num %>.setSearchValue("0");
             }
         <%_}else if ( item.propertyType === "Date" ) {-%>
-            queryRule<%= num %>.setSearchValue(sdf.format(query.get<%= util.capFirst(item.propertyName) %>()));
+            queryRule<%- num %>.setSearchValue(sdf.format(query.get<%- util.capFirst(item.propertyName) %>()));
         <%_} else {-%>
-            queryRule<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
+            queryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(item.propertyName) %>());
         <%_} -%>
         }
-        queryRuleList.add(queryRule<%= num %>);
+        queryRuleList.add(queryRule<%- num %>);
 
         <%_ num = num + 1;
             })
@@ -224,32 +224,32 @@ public class <%= className %>Convert {
      * @param collationMap
      * @return
      */
-    public static List<<%= className %>QueryRule> toQueryRuleList(<%= className %>Query query , Map<String,String> queryRulesMap ,Map<String,String> collationMap) {
+    public static List<<%- className %>QueryRule> toQueryRuleList(<%- className %>Query query , Map<String,String> queryRulesMap ,Map<String,String> collationMap) {
 
-        List<<%= className %>QueryRule> queryRuleList = new ArrayList<>();
+        List<<%- className %>QueryRule> queryRuleList = new ArrayList<>();
         <%_ num = 1
         if (table != null) {
         table.fields.forEach(item => { %>
-        <%- className %>QueryRule queryRule<%= num %> = new <%= className %>QueryRule();
-        queryRule<%= num %>.setColumnName("<%= item.columnName %>");
-        queryRule<%= num %>.setSearchType(queryRulesMap.get("<%= item.propertyName %>"));
-        queryRule<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>());
-        queryRuleList.add(queryRule<%= num %>);
+        <%- className %>QueryRule queryRule<%- num %> = new <%- className %>QueryRule();
+        queryRule<%- num %>.setColumnName("<%- item.columnName %>");
+        queryRule<%- num %>.setSearchType(queryRulesMap.get("<%- item.propertyName %>"));
+        queryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(item.propertyName) %>());
+        queryRuleList.add(queryRule<%- num %>);
 
         <%_ num = num + 1 -%>
         <%_if ( item.propertyType === 'String' || item.propertyType === 'Long' || item.propertyType === 'Date' || item.propertyType === 'Integer' ) { -%>
-        <%- className %>QueryRule queryRule<%= num %> = new <%= className %>QueryRule();
-        queryRule<%= num %>.setColumnName("<%= item.columnName %>");
-        queryRule<%= num %>.setSearchType(queryRulesMap.get("<%= item.propertyName %>List"));
-        queryRule<%= num %>.setSearchValue(query.get<%= util.capFirst(item.propertyName) %>List());
-        queryRuleList.add(queryRule<%= num %>);
+        <%- className %>QueryRule queryRule<%- num %> = new <%- className %>QueryRule();
+        queryRule<%- num %>.setColumnName("<%- item.columnName %>");
+        queryRule<%- num %>.setSearchType(queryRulesMap.get("<%- item.propertyName %>List"));
+        queryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(item.propertyName) %>List());
+        queryRuleList.add(queryRule<%- num %>);
 
         <%_ num = num + 1 -%>
         <% } -%>
         <%_})
         } %>
         for (Map.Entry<String, String> entry : collationMap.entrySet()) {
-            <%= className %>QueryRule queryRule = new <%= className %>QueryRule();
+            <%- className %>QueryRule queryRule = new <%- className %>QueryRule();
             queryRule.setColumnName(entry.getKey());
             queryRule.setSearchType(entry.getValue());
             queryRuleList.add(queryRule);
@@ -264,11 +264,11 @@ public class <%= className %>Convert {
      * @param sourceVO
      * @param targetVO
      */
-    public static void toTreeVO(<%= className %>VO sourceVO,<%= className %>TreeListLogicVO targetVO) {
+    public static void toTreeVO(<%- className %>VO sourceVO,<%- className %>TreeListLogicVO targetVO) {
         <%_if (table != null) {
         table.fields.forEach(item => { -%>
          <%_if (item.propertyName !== 'children') {-%>
-        targetVO.set<%= util.capFirst(item.propertyName) %>(sourceVO.get<%= util.capFirst(item.propertyName) %>());
+        targetVO.set<%- util.capFirst(item.propertyName) %>(sourceVO.get<%- util.capFirst(item.propertyName) %>());
          <%_}-%>
         <%_})
         } -%>

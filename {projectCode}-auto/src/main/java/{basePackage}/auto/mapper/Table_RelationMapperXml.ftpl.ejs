@@ -10,7 +10,7 @@ let masterLogicField = null
 -%>
 <?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
-<mapper namespace="<%= namespace %>">
+<mapper namespace="<%- namespace %>">
     <sql id="Base_Column_List">
     <%_ masterTableInfo.fields.forEach((field, index)  => { -%>
         <%_ if (field.logic) { -%>
@@ -20,13 +20,13 @@ let masterLogicField = null
         <%_ if (field.columnName == 'desc') { -%>
             `<%- field.columnName %>`
         <%_ }else { -%>
-            <%= field.columnName %>
+            <%- field.columnName %>
         <%_ } -%>
             <%_ } else { -%>
         <%_ if (field.columnName == 'desc') { -%>
             `<%- field.columnName %>`,
         <%_ }else { -%>
-            <%= field.columnName %>,
+            <%- field.columnName %>,
         <%_ } -%>
         <%_ } -%>
     <%_ }) -%>

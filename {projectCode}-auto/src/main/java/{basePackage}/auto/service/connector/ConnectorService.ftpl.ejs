@@ -1,6 +1,6 @@
 <%# 定义页面模版变量 -%>
 <%_ const basePackage = projectInfo.basePackage -%>
-package <%= basePackage %>.auto.service.connector;
+package <%- basePackage %>.auto.service.connector;
 
 /**
  * 连接器Service层接口定义
@@ -14,14 +14,14 @@ public interface ConnectorService {
 
     /**
      * AI连接器
-     * <%= connector.displayName %>
+     * <%- connector.displayName %>
      *
      <%_ connector.inputParams.forEach(inputParam => { -%>
-     * @param <%= inputParam.propertyName %> <%= inputParam.propertyDisplayName %>
+     * @param <%- inputParam.propertyName %> <%- inputParam.propertyDisplayName %>
      <%_ }); -%>
      * @return 处理后的图片路径
      */
-    String <%= connector.name %>(<%= _fn.handleConnectorInputParams(connector.inputParams) %>);
+    String <%- connector.name %>(<%- _fn.handleConnectorInputParams(connector.inputParams) %>);
 
 <%_ }); -%>
 }

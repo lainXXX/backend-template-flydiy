@@ -1,4 +1,4 @@
-package <%= basePackage %>;
+package <%- basePackage %>;
 
 import cn.flydiy.cloud.core.utils.SpringContext;
 import cn.flydiy.cloud.plugin.flowcenter.annotation.FlowCenter;
@@ -19,10 +19,10 @@ import java.util.Map;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
-@FlowCenter(processCode = "<%= processCode %>", processName = "<%= workName %>", order = 0)
-public class <%= className %>FlowCenterListener extends AbstractFlowCenterTaskEventListener {
+@FlowCenter(processCode = "<%- processCode %>", processName = "<%- workName %>", order = 0)
+public class <%- className %>FlowCenterListener extends AbstractFlowCenterTaskEventListener {
 
     /**
      * 审核中方法
@@ -31,7 +31,7 @@ public class <%= className %>FlowCenterListener extends AbstractFlowCenterTaskEv
      */
     @Override
     public boolean userHandle(ProcessHandlerParamsVo params, String status) {
-        return SpringContext.getBean(<%= className %>Service.class).flowCenterChangeStateById(params, ProcessStatusEnum.APPROVALING.name());
+        return SpringContext.getBean(<%- className %>Service.class).flowCenterChangeStateById(params, ProcessStatusEnum.APPROVALING.name());
     }
 
     /**
@@ -54,6 +54,6 @@ public class <%= className %>FlowCenterListener extends AbstractFlowCenterTaskEv
             processStatus = ProcessStatusEnum.APPROVAL_AGREE.name();
             break;
         }
-        return SpringContext.getBean(<%= className %>Service.class).flowCenterChangeStateById(params, processStatus);
+        return SpringContext.getBean(<%- className %>Service.class).flowCenterChangeStateById(params, processStatus);
     }
 }

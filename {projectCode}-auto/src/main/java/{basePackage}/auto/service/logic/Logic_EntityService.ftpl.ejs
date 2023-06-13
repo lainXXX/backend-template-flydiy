@@ -11,7 +11,7 @@ const BREAK_LINE = '\r\n';
 const PARAM_INPUT_PREFIX = 'in';
 const PARAM_LIST_SUFFIX = 'es';
 -%>
-package <%= basePackage %>;
+package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.base.request.PageQuery;
@@ -32,9 +32,9 @@ import java.util.Map;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
-public interface <%= logicServiceType %> {
+public interface <%- logicServiceType %> {
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_
 let flag = false
@@ -123,38 +123,38 @@ api.apiDefinitions.forEach(apiDefinition => {
 if (apiType === 'EXPORT') {
 -%>
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param query
      * @return 数据实体集合
      */
-    List<<%= pojoClassName + 'VO' %>> <%= methodName %>(<%= pojoClassName %>Query query);
+    List<<%- pojoClassName + 'VO' %>> <%- methodName %>(<%- pojoClassName %>Query query);
 
 <%_ } else if (apiType === 'IMPORT') { -%>
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param form
      * @return 数据实体id
      */
-    Boolean <%= methodName %>(List<<%= pojoClassName + 'Form' %>> form);
+    Boolean <%- methodName %>(List<<%- pojoClassName + 'Form' %>> form);
 
 <%_  } else if (apiType === 'START_WORK_FLOW') { -%>
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param dto
      * @return 数据实体id
      */
-    ResponseInfo<Object> <%= methodName %>(<%= flowClassName %>DTO dto);
+    ResponseInfo<Object> <%- methodName %>(<%- flowClassName %>DTO dto);
 <%_  } else {-%>
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
  <%- inCallParams %>
      * @return outParamType
      */
-    <%-  outParamType %> <%= methodName %>(<%- inParamType %>);
+    <%-  outParamType %> <%- methodName %>(<%- inParamType %>);
 
 <%_ }
 });
