@@ -157,7 +157,7 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
     @LastModifiedDate
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT_UPDATE)
             <%_ } else if (field.logic) {
-                    if (field.propertyType === "Long") { -%>
+                    if (field.propertyType === "Long" && field.dataDomainId === 'TIMESTAMP') { -%>
                         <%_ if (databaseType === 'POSTGRESQL') { -%>
     @TableLogicField(value = "0", delval = "floor(extract(epoch from now())*1000)")
                         <%_ } else { -%>
