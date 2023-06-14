@@ -131,7 +131,9 @@ if (table.table.indexJson) { -%>
     const slaveName = children.slaveName -%><%# 一对多的主从关系 -%>
             <%_ if(children.relationType != 'LIST_REF' && children.relationType != 'REF_REF') { return true } -%>
         if (form.get<%- util.capFirst(children.slaveName) %>() != null) {
+
             form.get<%- util.capFirst(children.slaveName) %>().forEach(slaveForm -> {
+
                 <%_ table = fn.getTable(slaveClassName) -%><%#_ 验证字段组合唯一性是否重复 -%>
                 <%_ if (table.table.indexJson) { -%>
                 // 验证字段组合唯一性是否重复
@@ -147,10 +149,13 @@ if (table.table.indexJson) { -%>
                         pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
                     });  -%>
                 DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
+
                 <%_ }) -%>
                 <%_ }  -%>
                 <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
+
                 slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
+
                 <%- util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
             });
         }
@@ -332,11 +337,12 @@ if (childIdType == 'String') {
 }
 if (b) { -%>
         if (StringUtils.isBlank(form.getId())) {
+
 <%_ } else { -%>
         if (form.getId() == null) {
+
 <%_ }  -%>
             // 主从表新增
-            // 插入数据库
             mapper.insert(masterRecord);
 <%# 一对多的主从关系 -%>
 <%_ tableRelation.children.forEach(children => {
@@ -347,7 +353,9 @@ if (b) { -%>
         return true;
     } -%>
             if (form.get<%- util.capFirst(slaveName) %>() != null) {
+
                 form.get<%- util.capFirst(slaveName) %>().forEach(slaveForm -> {
+
     <%# 验证字段组合唯一性是否重复 -%>
     <%_ table = fn.getTable(slaveClassName);
     if (table.table.indexJson) { -%>
@@ -362,10 +370,10 @@ if (b) { -%>
                     pairStr = pairStr + ',';
                 }
                 pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-            });  -%>
-            DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
+            }); -%>
+                    DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
         <%_ });
-    }  -%>
+    } -%>
                     <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
                     slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
                     <%- util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
@@ -399,8 +407,11 @@ if (b) { -%>
     } -%>
             // 更新从表
             if (form.get<%- util.capFirst(slaveName) %>() != null) {
+
                 List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
+
                 form.get<%- util.capFirst(slaveName) %>().forEach(slaveForm -> {
+
     <%# 验证字段组合唯一性是否重复 -%>
     <%_ let isContainerId = true;
     table = fn.getTable(slaveClassName)
@@ -434,19 +445,23 @@ if (b) { -%>
                         <%- util.uncapFirst(slaveClassName) %>Mapper.updateById(slavePO);
     <%_ } -%>
                     }
+
                     currentNeedSavedIds.add(slavePO.getId());
                 });
             }
 <%_ }); -%>
             // 获取被移除的从实体
             SlaveDeleteIds slaveDeleteIds = form.getSlaveDeleteIds();
+
             if (slaveDeleteIds !=null) {
+
 <%_ tableRelation.children.forEach(children => {
     const slaveName = children.slaveName;
     const slaveClassName = children.slaveClassName;
     let field = fn.getPrimaryKey(slaveClassName);
     childIdType = field.propertyType; -%>
                 List<<%- childIdType %>> <%- util.uncapFirst(slaveName) %>Ids = slaveDeleteIds.get<%- util.capFirst(slaveName) %>Ids();
+
                 if (CollectionUtils.isNotEmpty(<%- util.uncapFirst(slaveName) %>Ids)) {
                     <%- util.uncapFirst(children.slaveClassName) %>Mapper.deleteBatchIds(<%- util.uncapFirst(slaveName) %>Ids);
                 }
@@ -477,32 +492,24 @@ if (b) { -%>
 
         List<<%- idType %>> ids = new ArrayList<>();
 
-        // PO 和 FORM 关系MAP
-        Map<<%- masterClassPOName %>, <%- className %>SaveBatchForm> refMap = new HashMap<>();
+        List<<%- masterClassPOName %>> records = new ArrayList<>();
 
-        // 表单转换PO
-        List<<%- masterClassPOName %>> records = forms.stream().map(form -> {
-            <%- masterClassPOName %> po = <%- util.capFirst(classNameLower) %>Convert.toPo(form);
-            refMap.put(po, form);
-            return po;
-        }).collect(Collectors.toList());
+        forms.forEach(form -> {
 
-        // 执行预留前置事件（全部）
-        <%- classNameLower %>Plugin.beforeOnCreate(records, "saveBatch", context);
-
-        records.forEach(masterRecord -> {
-            <%- className %>SaveBatchForm form = refMap.get(masterRecord);
+            <%- masterClassPOName %> masterRecord = <%- util.capFirst(classNameLower) %>Convert.toPo(form);
 
             mapper.insert(masterRecord);
-            ids.add(masterRecord.getId());
 <%# 一对多的主从关系 -%>
 <%_ tableRelation.children.forEach(children => {
     const slaveClassName = children.slaveClassName;
     const slaveName = children.slaveName;
     const slaveClassPOName = children.slaveClassName + 'PO';
     if (children.relationType !== 'LIST_REF' && children.relationType !== 'REF_REF') { return true } -%>
+
             if (form.get<%- util.capFirst(slaveName) %>() != null) {
+
                 form.get<%- util.capFirst(slaveName) %>().forEach(slaveForm -> {
+
     <%# 验证字段组合唯一性是否重复 -%>
     <%_ table = fn.getTable(slaveClassName) -%>
     <%_ if (table.table.indexJson) { -%>
@@ -519,15 +526,20 @@ if (b) { -%>
                 pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
             });  -%>
                     DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
+
         <%_ });
-    }  -%>
+    } -%>
                     <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
+
                     slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
 
                     <%- util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
                 });
             }
 <%_ }); -%>
+            ids.add(masterRecord.getId());
+
+            records.add(masterRecord);
         });
 
         // 执行预留后置事件（全部）
@@ -551,27 +563,19 @@ if (b) { -%>
             return false;
         }
 
-        // PO 和 FORM 关系MAP
-        Map<<%- masterClassPOName %>, <%- className %>UpdateBatchForm> refMap = new HashMap<>();
+        List<<%- masterClassPOName %>> records = new ArrayList<>();
 
-        // 表单转换PO
-        List<<%- masterClassPOName %>> records = forms.stream().map(form -> {
-            <%- masterClassPOName %> po = <%- util.capFirst(classNameLower) %>Convert.toPo(form);
-            refMap.put(po, form);
-            return po;
-        }).collect(Collectors.toList());
+        forms.forEach(form -> {
 
-        // 执行预留前置事件（全部）
-        <%- classNameLower %>Plugin.beforeOnUpdate(records, "updateBatch", context);
+            <%- masterClassPOName %> masterRecord = <%- util.capFirst(classNameLower) %>Convert.toPo(form);
 
-        records.forEach(masterRecord -> {
             <%_ if (masterTableInfo.table.logicEnable) { -%>
             mapper.logicUpdateById(masterRecord);
+
             <%_ } else { -%>
             mapper.updateById(masterRecord);
-            <%_ } -%>
 
-            <%- className %>UpdateBatchForm form = refMap.get(masterRecord);
+            <%_ } -%>
 <%# 一对多的主从关系 -%>
 <%_ tableRelation.children.forEach(children => {
     const slaveName = children.slaveName;
@@ -585,8 +589,11 @@ if (b) { -%>
     } -%>
             // 更新从表
             if (form.get<%- util.capFirst(slaveName) %>() != null) {
+
                 List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
+
                 form.get<%- util.capFirst(slaveName) %>().forEach(slaveForm -> {
+
     <%# 验证字段组合唯一性是否重复 -%>
     <%_ let isContainerId = true;
     table = fn.getTable(slaveClassName);
@@ -598,17 +605,20 @@ if (b) { -%>
                 let field = fn.getField(slaveClassName, col);
                 const uniqueName = util.capFirst(field.propertyName);
                 const uniqueValue = 'slaveForm.get' + uniqueName + '()'
-                if(pairStr) {
+                if (pairStr) {
                     pairStr = pairStr + ',';
                 }
                 pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-                });  -%>
+                }); -%>
                 DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
+
         <%_ });
-    }  -%>
+    } -%>
                         <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
+
     <%_ if (children.masterPropertyName === 'id') { -%>
                         slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
+
     <%_ } -%>
                         // 如果没有ID，则执行新增操作，否则更新
                         if (slavePO.getId() == null) {
@@ -620,11 +630,18 @@ if (b) { -%>
                             <%- util.uncapFirst(slaveClassName) %>Mapper.updateById(slavePO);
     <%_ } -%>
                         }
+
                         currentNeedSavedIds.add(slavePO.getId());
+
+                        records.add(masterRecord);
+
                 });
+
                 // 获取被移除的从实体
-                List<<%- slaveClassName + 'PO' %>> savedPOs = this.get<%- slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
+                List<<%= slaveClassName + 'PO' %>> savedPOs = this.get<%- slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
+
                 savedPOs.forEach(po -> {
+
                     if (!currentNeedSavedIds.contains(po.getId())) {
                     <%_ if (children.dataDomain === 'REF') { -%>
                         this.update<%- children.slaveClassName %>ById(po.getId());
@@ -636,6 +653,7 @@ if (b) { -%>
                         <%_ }
                         } -%>
                     }
+
                 });
             }
 <%_ }); -%>
