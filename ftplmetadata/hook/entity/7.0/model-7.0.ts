@@ -13,6 +13,9 @@ export class Model_7_0 {
     enableLogicDelete: string;//开启逻辑删除
     logicDeleteColumn: string;//逻辑删除字段
     enableOptimisticLock: string;// 开启乐观锁字段
+    inheritClass: string;// 继承类
+    implementInterface: string;// 实现接口
+    implementContent: string;// 实现内容
     extendJson: ExtendJson_7_0; // 拓展注解对象
     fuzzyMatchConfig: string[]; // 模糊匹配相关字段配置
 }

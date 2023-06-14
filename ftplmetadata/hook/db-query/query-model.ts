@@ -48,6 +48,9 @@ export async function queryModel(): Promise<void> {
         "t2.tenant_column AS tenantColumn, " +
         "t2.enable_logic_delete AS enableLogicDelete, " +
         "t2.enable_optimistic_lock AS enableOptimisticLock, " +
+        "t2.inherit_class AS inheritClass, " +
+        "t2.implement_interface AS implementInterface, " +
+        "t2.implement_content AS implementContent, " +
         "t2.logic_delete_column AS logicDeleteColumn, " +
         "t2.fuzzy_match_config AS fuzzyMatchConfig " +
         "FROM t_model t1 " +
