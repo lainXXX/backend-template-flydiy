@@ -94,7 +94,10 @@ if (table.extendJson && table.extendJson.annotation && table.extendJson.annotati
             }
         }
 } -%>
-public class <%- className %>PO extends BasePO<<%- idType %>> {
+<%_ let inheritClass = util.isNotBlank(table.inheritClass) ? table.inheritClass : 'BasePO<' + idType + '>'
+    let implementInterface = util.isNotBlank(table.implementInterface) ? ' implements ' + table.implementInterface : ''
+-%>
+public class <%- className %>PO extends <%- inheritClass %><%- implementInterface %> {
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
@@ -226,4 +229,7 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
         super(id);
     }
 
+    <%_ if (util.isNotBlank(table.implementContent)) { -%>
+    <%- table.implementContent %>
+    <%_ } -%>
 }

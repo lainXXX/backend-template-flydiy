@@ -12,6 +12,9 @@ export class Table_6_0 {
     tableDisplayName: string;
     logicEnable: boolean;
     optimisticLock: boolean;
+    inheritClass: string;// 继承类
+    implementInterface: string;// 实现接口
+    implementContent: string;// 实现内容
     tableName: string;
     indexJson: IndexJson_6_0[];
     index: Index_6_0[];
