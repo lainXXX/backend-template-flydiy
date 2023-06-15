@@ -170,7 +170,11 @@ export async function preHandle(): Promise<void> {
             // 出参处理
             const outParams: OutParam_6_0[] = [];
             const findOutputParam = logicOutputParams.filter(
-                m => m.logicId === logic.id && m.dataDomainId !== 'REF' && m.dataDomainId !== 'MASTER_SLAVE' && m.name !== 'message' && m.name !== 'statusCode'
+                m =>
+                    m.logicId === logic.id
+                    && m.dataDomainId !== 'REF'
+                    && m.dataDomainId !== 'MASTER_SLAVE'
+                    && m.entityAttrId !== null
             );
             const outAllParams = findOutputParam.map(
                 m => outParamConvertV7ToV6(m, models, modelColumns)
@@ -211,7 +215,10 @@ export async function preHandle(): Promise<void> {
                 if (startNode) {
                     const inputParams: LogicInputParamVO[] = []; // 数据-入参列表
                     const findLogicInputParam = logicInputParams.filter(
-                        m => m.logicId === logic.id && m.dataDomainId !== 'REF' && m.name !== 'message' && m.name !== 'statusCode'
+                        m =>
+                            m.logicId === logic.id
+                            && m.dataDomainId !== 'REF'
+                            && m.entityAttrId !== null
                     );
                     const logicInPutAllParams = findLogicInputParam.map(
                         m => inputParamConvertV7ToVLogic(m))
@@ -225,7 +232,10 @@ export async function preHandle(): Promise<void> {
                     });
                     const outputParams: LogicOutputParamVO[] = []; // 数据-出参列表
                     const findLogicOutputParam = logicOutputParams.filter(
-                        m => m.logicId === logic.id && m.dataDomainId !== 'REF' && m.name !== 'message' && m.name !== 'statusCode'
+                        m =>
+                            m.logicId === logic.id
+                            && m.dataDomainId !== 'REF'
+                            && m.entityAttrId != null
                     );
                     const logicOutPutAllParams = findLogicOutputParam.map(
                         m => outputParamConvertV7ToVLogic(m)
