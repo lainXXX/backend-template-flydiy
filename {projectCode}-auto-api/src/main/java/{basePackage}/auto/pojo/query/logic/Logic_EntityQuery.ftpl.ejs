@@ -85,7 +85,7 @@ inputParams.forEach(inputParam => {
     @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
 <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
-<%_ } else if (inputParam.propertyType === 'Long') { -%>
+<%_ } else if (inputParam.propertyType === 'Long' && !inputParam.array) { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
 <%_ }
     // 添加入参的子对象属性
