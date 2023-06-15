@@ -172,7 +172,8 @@ export async function preHandle(): Promise<void> {
                     m.logicId === logic.id
                     && m.dataDomainId !== 'REF'
                     && m.dataDomainId !== 'MASTER_SLAVE'
-                    && m.entityAttrId !== null
+                    && m.name !== 'message'
+                    && m.name !== 'statusCode'
             );
             const outAllParams = findOutputParam.map(
                 m => outParamConvertV7ToV6(m, models, modelColumns)
@@ -216,7 +217,8 @@ export async function preHandle(): Promise<void> {
                         m =>
                             m.logicId === logic.id
                             && m.dataDomainId !== 'REF'
-                            && m.entityAttrId !== null
+                            && m.name !== 'message'
+                            && m.name !== 'statusCode'
                     );
                     const logicInPutAllParams = findLogicInputParam.map(
                         m => inputParamConvertV7ToVLogic(m))
@@ -233,7 +235,8 @@ export async function preHandle(): Promise<void> {
                         m =>
                             m.logicId === logic.id
                             && m.dataDomainId !== 'REF'
-                            && m.entityAttrId != null
+                            && m.name !== 'message'
+                            && m.name !== 'statusCode'
                     );
                     const logicOutPutAllParams = findLogicOutputParam.map(
                         m => outputParamConvertV7ToVLogic(m)
