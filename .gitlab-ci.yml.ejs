@@ -24,7 +24,7 @@ sonar-analyze:
     - ls -al
     - sonar-scanner -Dsonar.projectKey=$CI_PROJECT_NAME -Dsonar.modules=<%- MD.projectInfo.moduleName %>-auto-api,<%- MD.projectInfo.moduleName %>-auto,<%- MD.projectInfo.moduleName %>-common,<%- MD.projectInfo.moduleName %>-ext-api,<%- MD.projectInfo.moduleName %>-ext,<%- MD.projectInfo.moduleName %>-start -Dsonar.java.binaries=. -Dsonar.java.source=11 -Dsonar.analysis.CI_COMMIT_REF_NAME=$CI_COMMIT_REF_NAME -Dsonar.analysis.GITLAB_USER_EMAIL=$GITLAB_USER_EMAIL -Dsonar.analysis.GITLAB_USER_NAME=$GITLAB_USER_NAME -Dsonar.analysis.CI_PROJECT_PATH=$CI_PROJECT_PATH
   rules:
-    - if: '$CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "develop"
+    - if: '$CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "develop"'
       when: always
 
 ########################################################### Build ###################################################################
@@ -86,7 +86,7 @@ mvn_build:
     paths:
       - .mavenrepo/
   rules:
-    - if: '$CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "develop"
+    - if: '$CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "develop"'
       when: always
 
 ###########################################################Publish##################################################################
@@ -109,7 +109,7 @@ mvn_publish:
     - cat Dockerfile
     - /kaniko/executor --insecure --insecure-pull --context . --dockerfile ./Dockerfile  --destination="$DEV_CI_REGISTRY_PUSH/$HARBOR_NAMESPACE/$PROJECT_NAME:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
   rules:
-    - if: '$CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "develop"
+    - if: '$CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "develop"'
       when: always
 
 ###########################################################Deploy##################################################################
@@ -134,5 +134,5 @@ mvn_deploy:
     - cat deployment.yaml
     - envsubst < deployment.yaml | kubectl apply -f -
   rules:
-    - if: '$CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "develop"
+    - if: '$CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "develop"'
       when: always
