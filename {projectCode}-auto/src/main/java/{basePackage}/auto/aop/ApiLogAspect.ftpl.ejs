@@ -48,10 +48,10 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @Aspect
 public class ApiLogAspect {
 
-    @Pointcut("(execution(* cn.flydiy.*..web..*(..)) || " +
-                "execution(* cn.flydiy.*..controller..*(..)) || " +
-                "execution(* com.flydiy..*.web..*(..)) || " +
-                "execution(* com.flydiy..*.controller..*(..)))&& " +
+    @Pointcut("(execution(* <%- projectInfo.basePackage %>.*..web..*(..)) || " +
+                "execution(* <%- projectInfo.basePackage %>.*..controller..*(..)) || " +
+                "execution(* <%- projectInfo.basePackage %>..*.web..*(..)) || " +
+                "execution(* <%- projectInfo.basePackage %>..*.controller..*(..)))&& " +
                 "@annotation(io.swagger.annotations.ApiOperation)")
     public void pointcut() {
     }
