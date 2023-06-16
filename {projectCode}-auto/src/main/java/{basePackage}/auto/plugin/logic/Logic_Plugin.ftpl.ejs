@@ -33,7 +33,7 @@ public interface <%- logicPluginType %> {
     <%_ apiDefinitions.forEach(apiDefinition => { -%>
         <%_
             const base = apiDefinition.base
-            if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) {
+            if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false || base.subType === "SWAGGER" || base.subType === "JOB") {
                 return true
             }
             const apiType = base.apiType
