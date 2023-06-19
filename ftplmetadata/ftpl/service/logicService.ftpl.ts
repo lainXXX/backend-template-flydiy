@@ -9,6 +9,7 @@ export async function main() {
     const tableRelations = MD.tableRelations;
     const sqlInfos: SqlInfo_7_0[] = MD.sqlInfos;
     const baseDependence = MD.projectInfo.baseDependence;
+    const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
 
     // 主键id数据类型
     let idType = null;
@@ -30,8 +31,8 @@ export async function main() {
         // 获取主键类型
         idType = '';
         className = api.className;
-        const logicServiceType = api.className + 'LogicService';
-        const logicPluginType = api.className + 'LogicPlugin';
+        const logicServiceType = util.capFirst(logicClassNamePrefix) + api.className + 'LogicService';
+        const logicPluginType = util.capFirst(logicClassNamePrefix) + api.className + 'LogicPlugin';
         const hasTableRelation: boolean = tableRelations != null && tableRelations.length > 0;
         const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW');
         const funcNodes : LogicFuncNode_7_0[] = [];

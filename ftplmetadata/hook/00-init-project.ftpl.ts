@@ -48,6 +48,10 @@ export async function preHandle(): Promise<void> {
     projectInfo.packageType = basicConfigMap.get("packaging") ? basicConfigMap.get("packaging") : 'jar';
     projectInfo.databaseType = basicConfigMap.get("databaseType") ? basicConfigMap.get("databaseType").toUpperCase() : 'MYSQL';
     projectInfo.groupName = basicConfigMap.get("groupId") ? basicConfigMap.get("groupId").toLowerCase() : 'com.flydiy';
+    projectInfo.tableClassNamePrefix = basicConfigMap.get("tableClassNamePrefix") ? basicConfigMap.get("tableClassNamePrefix") : '';
+    projectInfo.tableRelationClassNamePrefix = basicConfigMap.get("tableRelationClassNamePrefix") ? basicConfigMap.get("tableRelationClassNamePrefix") : '';
+    projectInfo.logicClassNamePrefix = basicConfigMap.get("logicClassNamePrefix") ? basicConfigMap.get("logicClassNamePrefix") : '';
+
     projectInfo.dbAccount = project.code;
     projectInfo.workId = project.workId;
     projectInfo.isSyncDict = true;
