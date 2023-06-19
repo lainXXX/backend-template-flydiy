@@ -5,11 +5,14 @@ const projectCode: string = `${MD.projectInfo.moduleName}`;
 const basePackageReplace: string = basePackage.replace(/[.]/g, '/');
 const baseDependence = MD.projectInfo.baseDependence;
 const projectInfo = MD.projectInfo
+const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
+
 
 const BASE = {"basePackage": basePackage, "pageCode": projectCode, "projectCode": projectCode.replace(/[-]/g, '/')};
 
 
 export async function main() {
+
     const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     let sql: Array<any> = MD.sqlInfos;
@@ -22,7 +25,7 @@ export async function main() {
     }
 
     for (let idx = 0; idx < sql.length; idx++) {
-        const className = sql[idx].className;
+        const className = util.capFirst(logicClassNamePrefix) + sql[idx].className;
         for (let y = 0; y < sql[idx].details.length; y++) {
             //生成多个文件
             let sqlDef = sql[idx].details[y];
@@ -92,10 +95,10 @@ async function renderMapper(obj: any) {
     let sqlBasePackage = projectInfo.basePackage + ".auto.dao";
     let sqlEntityMappeImprots: string[] = [];
     obj.details.forEach(function (defVO) {
-        sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.pojo.domain.${util.capFirst(obj.className)}${util.capFirst(defVO.sqlInfo.name)}VO;`);
-        sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${util.capFirst(obj.className)}${util.capFirst(defVO.sqlInfo.name)}SqlQuery;`);
+        sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.pojo.domain.${util.capFirst(logicClassNamePrefix) + util.capFirst(obj.className)}${util.capFirst(defVO.sqlInfo.name)}VO;`);
+        sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${util.capFirst(logicClassNamePrefix) + util.capFirst(obj.className)}${util.capFirst(defVO.sqlInfo.name)}SqlQuery;`);
     })
-    fs.writeFile(projectCode + '-auto/src/main/java/' + basePackageReplace + '/auto/dao/' + util.capFirst(obj.className) + 'SqlMapper.java',
+    fs.writeFile(projectCode + '-auto/src/main/java/' + basePackageReplace + '/auto/dao/' + util.capFirst(logicClassNamePrefix) + util.capFirst(obj.className) + 'SqlMapper.java',
         await ejs.render(
             fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/dao/Sql_EntityMapper.ftpl.ejs'),
             {
@@ -156,7 +159,7 @@ async function renderMapperXml(obj: any) {
     let sqlDetails = [];
     let namespace = projectInfo.basePackage + ".auto.dao." + util.capFirst(obj.className);
     obj.details.forEach(apiDefinition => {
-        apiDefinition.resultType = projectInfo.basePackage + ".auto.pojo.domain." + util.capFirst(obj.className) + util.capFirst(apiDefinition.sqlInfo.name)
+        apiDefinition.resultType = projectInfo.basePackage + ".auto.pojo.domain." + util.capFirst(logicClassNamePrefix) + util.capFirst(obj.className) + util.capFirst(apiDefinition.sqlInfo.name)
         sqlDetails.push(apiDefinition);
     })
     fs.writeFile(projectCode + '-auto/src/main/resources/mapper/auto/' + util.capFirst(obj.className) + 'SqlMapper.xml', await ejs.render(
