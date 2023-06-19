@@ -185,29 +185,15 @@ public class <%- className %>Convert {
      */
     public static List<<%- className %>QueryRule> toQueryRuleList(<%- className %>Query query , Map<String,String> queryRulesMap) {
 
-        List<<%- className %>QueryRule> queryRuleList = new ArrayList<>();
-        SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+        List<<%= className %>QueryRule> queryRuleList = new ArrayList<>();
+
         <%_ let num = 1
         if (table != null) {
         table.fields.forEach(item => { -%>
         <%- className %>QueryRule queryRule<%- num %> = new <%- className %>QueryRule();
         queryRule<%- num %>.setColumnName("<%- item.columnName %>");
         queryRule<%- num %>.setSearchType(queryRulesMap.get("<%- item.propertyName %>"));
-        if (query.get<%- util.capFirst(item.propertyName) %>() != null) {
-        <%_if ( item.propertyType === "String" ) {-%>
-            queryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(item.propertyName) %>());
-        <%_} else if ( item.propertyType === "Boolean" ){-%>
-            if (query.get<%- util.capFirst(item.propertyName) %>() != null && query.get<%- util.capFirst(item.propertyName) %>()) {
-                queryRule<%- num %>.setSearchValue("1");
-            } else if (query.get<%- util.capFirst(item.propertyName) %>() != null && !query.get<%- util.capFirst(item.propertyName) %>()) {
-                queryRule<%- num %>.setSearchValue("0");
-            }
-        <%_}else if ( item.propertyType === "Date" ) {-%>
-            queryRule<%- num %>.setSearchValue(sdf.format(query.get<%- util.capFirst(item.propertyName) %>()));
-        <%_} else {-%>
-            queryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(item.propertyName) %>());
-        <%_} -%>
-        }
+        queryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(item.propertyName) %>());
         queryRuleList.add(queryRule<%- num %>);
 
         <%_ num = num + 1;
@@ -229,7 +215,7 @@ public class <%- className %>Convert {
         List<<%- className %>QueryRule> queryRuleList = new ArrayList<>();
         <%_ num = 1
         if (table != null) {
-        table.fields.forEach(item => { %>
+        table.fields.forEach(item => { -%>
         <%- className %>QueryRule queryRule<%- num %> = new <%- className %>QueryRule();
         queryRule<%- num %>.setColumnName("<%- item.columnName %>");
         queryRule<%- num %>.setSearchType(queryRulesMap.get("<%- item.propertyName %>"));
