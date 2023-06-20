@@ -75,24 +75,6 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     <%_ }
     }); -%>
     <%_
-    if (moduleType === 'SQL' || moduleType === 'DTO') {
-        outParams.forEach(outParam => { -%>
-            if (outParam.propertyType === 'Object') {
-                return true
-            } -%>
-    @ApiModelProperty("<%- outParam.propertyDisplayName %>")
-            <%_ if (outParam.propertyType === 'Date') { -%>
-    @Excel(name = "<%- outParam.propertyName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
-            <%_ } else { -%>
-    @Excel(name = "<%- outParam.propertyName %>")
-            <%_ } -%>
-    <%_ if (outParam.propertyType === 'Long') { -%>
-    @JsonSerialize(using = LongJsonSerializer.class)
-    <%_ }-%>
-    private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
-
-        <%_ })
-    }
 } else {
     // 添加Form对象的返回值规则、验证规则、非空规则，添加子对象属性
     outParams.forEach(outParam => {

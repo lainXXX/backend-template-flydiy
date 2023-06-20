@@ -37,12 +37,12 @@ import java.util.*;
     name = "<%= projectInfo.moduleName %>",
     url = "#{NTSFeignUrlSupport.convert('" + "<%= projectInfo.moduleName %>" + "')}"
 )
-public interface <%= className %>Api {
+public interface <%= className %>OpenApi {
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_
 api.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
-    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) {
+    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === '0' || apiDefinition.exposeApi === '1') {
         return true
     }
 
@@ -56,13 +56,13 @@ api.apiDefinitions.forEach(apiDefinition => {
 -%>
     @ApiOperation("【feign】<%= methodDisplayName %>")
 <%_ if (httpType === 'POST') { -%>
-    @PostMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
+    @PostMapping(Constant.OPEN_PATH_PREFIX + "<%- url %>")
 <%_ } else if (httpType === 'GET') { -%>
-    @GetMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
+    @GetMapping(Constant.OPEN_PATH_PREFIX + "<%- url %>")
 <%_ } else if (httpType === 'DELETE') { -%>
-    @DeleteMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
+    @DeleteMapping(Constant.OPEN_PATH_PREFIX + "<%- url %>")
 <%_ } else if (httpType === 'PUT') { -%>
-    @PutMapping(Constant.INNER_PATH_PREFIX + "<%- url %>")
+    @PutMapping(Constant.OPEN_PATH_PREFIX + "<%- url %>")
 <%_ } -%>
 <%_
     // 生成方法签名

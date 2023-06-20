@@ -52,6 +52,10 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
     @ApiModelProperty("<%- field.columnDisplayName %>")
     private <%- masterParamType %> <%- field.propertyName %>;
 
+    <%_ if (masterParamType === 'String' || masterParamType === 'Long' || masterParamType === 'Date' || masterParamType === 'Integer') { -%>
+    private <%- masterParamType %>[] <%- field.propertyName %>_List;
+
+    <%_ }  -%>
 <%_ }); -%>
 <%_ tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
@@ -82,6 +86,10 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
         <%_ } -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
         private <%- slaveParamType %> <%- field.propertyName %>;
+
+        <%_ if (slaveParamType === 'String' || slaveParamType === 'Long' || slaveParamType === 'Date' || slaveParamType === 'Integer') { -%>
+        private <%- slaveParamType %>[] <%- field.propertyName %>_List;
+        <%_ }  -%>
 
         <%_ }); -%>
     }

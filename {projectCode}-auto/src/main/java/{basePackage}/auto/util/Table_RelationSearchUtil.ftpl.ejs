@@ -267,7 +267,11 @@ public class <%- util.capFirst(utilClassName) %> {
                     case BETWEEN:
                         List<Object> betweenList = new ArrayList<>();
                         if (ObjectUtil.isNotEmpty(queryRule.getSearchValue())) {
-                            betweenList = Arrays.asList(queryRule.getSearchValue());
+                            boolean isArray = queryRule.getSearchValue().getClass().isArray();
+                            if (isArray) {
+                                Object[] objectArray = (Object[])queryRule.getSearchValue();
+                                betweenList = Arrays.asList(objectArray);
+                            }
                         }
                         if (CollUtil.isNotEmpty(betweenList) && betweenList.size() == 2) {
                             lambdaWrapper.between(masterColumnName, betweenList.get(0), betweenList.get(1));
@@ -277,7 +281,11 @@ public class <%- util.capFirst(utilClassName) %> {
                     case NOT_BETWEEN:
                         List<Object> notBetweenList = new ArrayList<>();
                         if (ObjectUtil.isNotEmpty(queryRule.getSearchValue())) {
-                            notBetweenList = Arrays.asList(queryRule.getSearchValue());
+                            boolean isArray = queryRule.getSearchValue().getClass().isArray();
+                            if (isArray) {
+                                Object[] objectArray = (Object[])queryRule.getSearchValue();
+                                notBetweenList = Arrays.asList(objectArray);
+                            }
                         }
                         if (CollUtil.isNotEmpty(notBetweenList) && notBetweenList.size() == 2) {
                             lambdaWrapper.notBetween(masterColumnName, notBetweenList.get(0), notBetweenList.get(1));
@@ -287,7 +295,11 @@ public class <%- util.capFirst(utilClassName) %> {
                     case IN:
                         List<Object> inList = new ArrayList<>();
                         if (ObjectUtil.isNotEmpty(queryRule.getSearchValue())) {
-                            inList = Arrays.asList(queryRule.getSearchValue());
+                            boolean isArray = queryRule.getSearchValue().getClass().isArray();
+                            if (isArray) {
+                                Object[] objectArray = (Object[])queryRule.getSearchValue();
+                                inList = Arrays.asList(objectArray);
+                            }
                         }
                         lambdaWrapper.in(CollUtil.isNotEmpty(inList), masterColumnName, inList);
                         break;
@@ -295,7 +307,11 @@ public class <%- util.capFirst(utilClassName) %> {
                     case NOT_IN:
                         List<Object> notInList = new ArrayList<>();
                         if (ObjectUtil.isNotEmpty(queryRule.getSearchValue())) {
-                            notInList = Arrays.asList(queryRule.getSearchValue());
+                            boolean isArray = queryRule.getSearchValue().getClass().isArray();
+                            if (isArray) {
+                                Object[] objectArray = (Object[])queryRule.getSearchValue();
+                                notInList = Arrays.asList(objectArray);
+                            }
                         }
                         lambdaWrapper.notIn(CollUtil.isNotEmpty(notInList), masterColumnName, notInList);
                         break;
@@ -414,7 +430,11 @@ public class <%- util.capFirst(utilClassName) %> {
                 case BETWEEN:
                     List<Object> betweenList = new ArrayList<>();
                     if (ObjectUtil.isNotEmpty(<%- util.uncapFirst(child.slaveClassName) + 'QueryRule' %>.getSearchValue())) {
-                        betweenList = Arrays.asList(<%- util.uncapFirst(child.slaveClassName) + 'QueryRule' %>.getSearchValue());
+                        boolean isArray = <%- util.uncapFirst(child.slaveClassName) + 'QueryRule' %>.getSearchValue().getClass().isArray();
+                        if (isArray) {
+                            Object[] objectArray = (Object[])<%- util.uncapFirst(child.slaveClassName) + 'QueryRule' %>.getSearchValue();
+                            betweenList = Arrays.asList(objectArray);
+                        }
                     }
                     if (CollUtil.isNotEmpty(betweenList) && betweenList.size() == 2) {
                         lambdaWrapper.between(slaveColumnName, betweenList.get(0), betweenList.get(1));
@@ -424,7 +444,11 @@ public class <%- util.capFirst(utilClassName) %> {
                 case NOT_BETWEEN:
                     List<Object> notBetweenList = new ArrayList<>();
                     if (ObjectUtil.isNotEmpty(<%- util.uncapFirst(child.slaveClassName) + 'QueryRule' %>.getSearchValue())) {
-                        notBetweenList = Arrays.asList(<%- util.uncapFirst(child.slaveClassName) + 'QueryRule' %>.getSearchValue());
+                        boolean isArray = <%- util.uncapFirst(child.slaveClassName) + 'QueryRule' %>.getSearchValue().getClass().isArray();
+                        if (isArray) {
+                            Object[] objectArray = (Object[])<%- util.uncapFirst(child.slaveClassName) + 'QueryRule' %>.getSearchValue();
+                            notBetweenList = Arrays.asList(objectArray);
+                        }
                     }
                     if (CollUtil.isNotEmpty(notBetweenList) && notBetweenList.size() == 2) {
                         lambdaWrapper.notBetween(slaveColumnName, notBetweenList.get(0), notBetweenList.get(1));
@@ -434,7 +458,11 @@ public class <%- util.capFirst(utilClassName) %> {
                 case IN:
                     List<Object> inList = new ArrayList<>();
                     if (ObjectUtil.isNotEmpty(<%- util.uncapFirst(child.slaveClassName) + 'QueryRule' %>.getSearchValue())) {
-                        inList = Arrays.asList(<%- util.uncapFirst(child.slaveClassName) + 'QueryRule' %>.getSearchValue());
+                        boolean isArray = <%- util.uncapFirst(child.slaveClassName) + 'QueryRule' %>.getSearchValue().getClass().isArray();
+                        if (isArray) {
+                            Object[] objectArray = (Object[])<%- util.uncapFirst(child.slaveClassName) + 'QueryRule' %>.getSearchValue();
+                            inList = Arrays.asList(objectArray);
+                        }
                     }
                     lambdaWrapper.in(CollUtil.isNotEmpty(inList), slaveColumnName, inList);
                     break;
@@ -442,7 +470,11 @@ public class <%- util.capFirst(utilClassName) %> {
                 case NOT_IN:
                     List<Object> notInList = new ArrayList<>();
                     if (ObjectUtil.isNotEmpty(<%- util.uncapFirst(child.slaveClassName) + 'QueryRule' %>.getSearchValue())) {
-                        notInList = Arrays.asList(<%- util.uncapFirst(child.slaveClassName) + 'QueryRule' %>.getSearchValue());
+                        boolean isArray = <%- util.uncapFirst(child.slaveClassName) + 'QueryRule' %>.getSearchValue().getClass().isArray();
+                        if (isArray) {
+                            Object[] objectArray = (Object[])<%- util.uncapFirst(child.slaveClassName) + 'QueryRule' %>.getSearchValue();
+                            notInList = Arrays.asList(objectArray);
+                        }
                     }
                     lambdaWrapper.notIn(CollUtil.isNotEmpty(notInList), slaveColumnName, notInList);
                     break;

@@ -85,7 +85,7 @@ inputParams.forEach(inputParam => {
     @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
 <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
-<%_ } else if (inputParam.propertyType === 'Long') { -%>
+<%_ } else if (inputParam.propertyType === 'Long' && !inputParam.array) { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
 <%_ }
     // 添加入参的子对象属性
@@ -113,7 +113,12 @@ inputParams.forEach(inputParam => {
 
         <%_
         }
-    } else {-%>
+    } else { -%>
+        <%_ if (inputParam.array) { -%>
+    @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
+    private <%- inputParam.propertyType %>[] <%- util.toCamelCase(inputParam.propertyName, false) %>;
+
+        <% } else { -%>
         <%_
         if (inputParam.array) { -%>
     @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
@@ -123,6 +128,7 @@ inputParams.forEach(inputParam => {
     private <%- inputParam.propertyType %> <%- util.toCamelCase(inputParam.propertyName, false) %>;
         <%_ } -%>
     <%_
+        }
     }
 });-%>
 

@@ -666,7 +666,6 @@ export async function main() {
                             fn: _fn
                         }));
             }
-
         }
     }
 }

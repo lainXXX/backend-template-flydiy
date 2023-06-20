@@ -8,7 +8,6 @@ import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
-import cn.flydiy.cloud.security.annotation.Inner;
 <%_ if (basicControllerImports != null && basicControllerImports.length > 0) { -%>
     <%_ basicControllerImports.forEach(basicControllerImport => { -%>
 <%- basicControllerImport %>
@@ -47,7 +46,7 @@ public class <%= className %>Controller {
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_ table.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
-    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false) { return true }
+    if (base.status === 'UNFINISH') { return true }
     const methodName = util.uncapFirst(base.methodName)
     const methodDisplayName = util.capFirst(base.methodDisplayName)
     const methodNameUpper = util.capFirst(base.methodName)
@@ -70,19 +69,14 @@ public class <%= className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "<%= base.apiType %>")
             })
     })
-    <%_ if(base.permission === 'guest'){ -%>
-    @Inner(needLoginUser = false, injectLoginUser = true)
-    <%_ } else {-%>
-    @Inner(needLoginUser = true)
-    <%_ }
-    if (httpType === 'POST') { -%>
-    @PostMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
+<%_ if (httpType === 'POST') { -%>
+    @PostMapping({"<%- url %>"})
     <%_ } else if (httpType === 'GET') { -%>
-    @GetMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
+    @GetMapping({"<%- url %>"})
     <%_ } else if (httpType === 'DELETE') { -%>
-    @DeleteMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
+    @DeleteMapping({"<%- url %>"})
     <%_ } else if (httpType === 'PUT') { -%>
-    @PutMapping({"<%- url %>", Constant.INNER_PATH_PREFIX + "<%- url %>"})
+    @PutMapping({"<%- url %>"})
     <%_ }
     if (apiType === 'CREATE' || apiType === 'SAVE_OR_UPDATE') { -%>
     public ResponseInfo<<%- idType %>> <%= methodName %>(@RequestBody <%= className %>Form form) {
