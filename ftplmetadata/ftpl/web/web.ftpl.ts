@@ -146,7 +146,7 @@ export async function main() {
         // 主键id数据类型
         const className = api.className;
         const apiHasVo = api.apiDefinitions.some(m => m.outParams.some(item => item.propertyType == "Object"));
-        const logicServiceType = className + 'LogicService';
+        const logicServiceType = util.capFirst(logicClassNamePrefix) + className + 'LogicService';
         let logicControllerImports: string[] = [];
         logicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.logic.${logicServiceType};`);
 

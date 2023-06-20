@@ -1,9 +1,9 @@
 <%_
 // 定义页面模版全局变量
 const className = apiClassName;
-const classNameLower = util.uncapFirst(className)
+const classNameLower = util.uncapFirst(logicClassNamePrefix + className)
 const logicControllerType = className + 'LogicController';
-const logicServiceType = className + 'LogicService';
+const logicServiceType = logicClassNamePrefix + className + 'LogicService';
 const logicServiceTypeVarName = util.uncapFirst(logicServiceType);
 const controllerDisplayName = api.displayName;
 const DATA_DOMAIN_OBJECT = 'Object';
@@ -13,7 +13,6 @@ const PARAM_INPUT_PREFIX = 'in';
 const PARAM_LIST_SUFFIX = 'es';
 const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW' );
 const isDelete = api.apiDefinitions.includes(m => m.apiType === 'DELETE' || m.apiType === 'BATCH_DELETE' || m.apiType === 'DELETE_BY_PARAM' );
-
 const entityServices = [];
 const dtoServices = [];
 const logicServices = [];
@@ -102,14 +101,14 @@ api.apiDefinitions.forEach(apiDefinition => {
     actionNodes.forEach(action => {
         const upperModelCode = util.capFirst(action.modelCode);
         if (action.modelType === 'ENTITY') {
-            if (!entityServices.includes(upperModelCode + 'Service')) {
-                entityServices.push(`${upperModelCode}Service`);
-                entityServices.push(`${upperModelCode}ServiceRule`);
+            if (!entityServices.includes(tableClassNamePrefix + upperModelCode + 'Service')) {
+                entityServices.push(`${tableClassNamePrefix + upperModelCode}Service`);
+                entityServices.push(`${tableClassNamePrefix + upperModelCode}ServiceRule`);
             }
         } else if (action.modelType === 'DTO') {
-            if (!dtoServices.includes(upperModelCode + 'MasterService')) {
-                dtoServices.push(`${upperModelCode}MasterService`);
-                dtoServices.push(`${upperModelCode}MasterServiceRule`);
+            if (!dtoServices.includes(tableRelationClassNamePrefix + upperModelCode + 'MasterService')) {
+                dtoServices.push(`${tableRelationClassNamePrefix + upperModelCode}MasterService`);
+                dtoServices.push(`${tableRelationClassNamePrefix + upperModelCode}MasterServiceRule`);
             }
         }
     });
@@ -118,9 +117,9 @@ api.apiDefinitions.forEach(apiDefinition => {
     const funcNodes = apiDefinition.funcNodes;
     funcNodes.forEach(action => {
         const upperModelCode = util.capFirst(action.modelClassName);
-        if (!logicServices.includes(upperModelCode + 'LogicService')) {
+        if (!logicServices.includes(logicClassNamePrefix + upperModelCode + 'LogicService')) {
             if (action.subType !== "SWAGGER" && action.subType !== "APPLICATION" && action.subType !== "JOB"){
-                logicServices.push(`${upperModelCode}LogicService`);
+                logicServices.push(`${logicClassNamePrefix + upperModelCode}LogicService`);
             }
         }
     });
@@ -129,9 +128,9 @@ api.apiDefinitions.forEach(apiDefinition => {
     const sqlNodes = apiDefinition.sqlNodes;
     sqlNodes.forEach(sql => {
         const upperSqlCode = util.capFirst(base.className);
-        if (!sqlServices.includes(upperSqlCode + 'SqlMapper')) {
-            sqlServices.push(`${upperSqlCode}SqlMapper`);
-            sqlServices.push(`${upperSqlCode}SqlService`);
+        if (!sqlServices.includes(logicClassNamePrefix + upperSqlCode + 'SqlMapper')) {
+            sqlServices.push(`${logicClassNamePrefix + upperSqlCode}SqlMapper`);
+            sqlServices.push(`${logicClassNamePrefix + upperSqlCode}SqlService`);
         }
     });
 });
@@ -206,7 +205,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         const outParam = outParams[0];
         if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT){
             // 出参对象的命名
-            const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
+            const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `List<${outObjType}>`;
             // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
             const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH');
@@ -218,7 +217,7 @@ api.apiDefinitions.forEach(apiDefinition => {
             outParamType = `List<${outParam.propertyType}>`;
         } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT){
             // 出参对象的命名
-            const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
+            const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `${outObjType}`;
             // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
             const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH');
@@ -240,7 +239,7 @@ api.apiDefinitions.forEach(apiDefinition => {
                     inCallParamList.push(`     * @param ${lowerPropertyName} ${flowClassName}`);
                 } else if(m.array && m.propertyType === DATA_DOMAIN_OBJECT){
                     // 入参对象的命名
-                    const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                    const inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`List<${inObjType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
                     inCallParamList.push(`     * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
                 } else if(m.array){
@@ -248,7 +247,7 @@ api.apiDefinitions.forEach(apiDefinition => {
                     inCallParamList.push(`     * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
                 } else if(m.propertyType === DATA_DOMAIN_OBJECT){
                     // 入参对象的命名
-                    const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                    const inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`${inObjType} ${lowerPropertyName}`);
                     inCallParamList.push(`     * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
                 } else {
@@ -376,7 +375,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%_ if (base.enableTransaction) { -%>
     @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
     <%_ } -%>
-    public <%-  outParamType %> <%- methodName %>(<%- inParamType %>) {
+    public <%- outParamType %> <%- methodName %>(<%- inParamType %>) {
 
     <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
         throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});

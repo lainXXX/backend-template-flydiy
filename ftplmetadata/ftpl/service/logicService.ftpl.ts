@@ -9,7 +9,9 @@ export async function main() {
     const tableRelations = MD.tableRelations;
     const sqlInfos: SqlInfo_7_0[] = MD.sqlInfos;
     const baseDependence = MD.projectInfo.baseDependence;
+    const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
     const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
+    const tableRelationClassNamePrefix = projectInfo.tableRelationClassNamePrefix;
 
     // 主键id数据类型
     let idType = null;
@@ -212,7 +214,9 @@ export async function main() {
                     logicServiceImplImports: logicServiceImplImports,
                     util: util,
                     fn: _fn,
-                    logicClassNamePrefix: util.capFirst(logicClassNamePrefix)
+                    logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
+                    tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
+                    tableRelationClassNamePrefix: util.capFirst(tableRelationClassNamePrefix)
                 }));
         }
 
