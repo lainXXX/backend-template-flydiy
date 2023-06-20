@@ -6,11 +6,13 @@ export async function main() {
     const projectInfo = MD.projectInfo;
     const tables: TableInfo_6_0[] = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
+    const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
 
     // 主键id数据类型
     let idType = null;
     // 类名
     let className = null;
+    let poClassName = null;
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
@@ -38,7 +40,8 @@ export async function main() {
         // 获取主键类型
         let field = _fn.getPrimaryKey(table.table.className);
         idType = field.propertyType;
-        className = table.table.className;
+        className = util.capFirst(tableClassNamePrefix) + table.table.className;
+        poClassName = table.table.className;
         //是否有树形接口
         let enableTreeList = false;
         table.fields.forEach(field => {
@@ -82,7 +85,7 @@ export async function main() {
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
             }
         })
-        entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${className}PO;`);
+        entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}DTO;`);
@@ -97,6 +100,7 @@ export async function main() {
                 basePackage: basePackage,
                 projectInfo: projectInfo,
                 className: className,
+                poClassName: poClassName,
                 table: table,
                 idType: idType,
                 enableTreeList: enableTreeList,
@@ -106,7 +110,7 @@ export async function main() {
 
         let serviceRuleImprots: string[] = [];
         serviceRuleImprots.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
-        serviceRuleImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${className}PO;`);
+        serviceRuleImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
         serviceRuleImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${className}QueryRule;`);
         serviceRuleImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
         table.apiDefinitions.forEach(apiDefinition => {
@@ -127,6 +131,7 @@ export async function main() {
                 serviceRuleImprots: serviceRuleImprots,
                 projectInfo: projectInfo,
                 className: className,
+                poClassName: poClassName,
                 table: table,
                 idType: idType,
                 baseDependence: baseDependence,
@@ -138,7 +143,7 @@ export async function main() {
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.DataCheckUtil;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.DataCheckUtil.Pair;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
-        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${className}PO;`);
+        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.convert.basics.${className}Convert;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${className}Plugin;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
@@ -196,6 +201,7 @@ export async function main() {
                 entityServiceImplImprots: entityServiceImplImprots,
                 projectInfo: projectInfo,
                 className: className,
+                poClassName: poClassName,
                 table: table,
                 idType: idType,
                 baseDependence: baseDependence,
@@ -205,7 +211,7 @@ export async function main() {
 
         let serviceRuleImplImprots: string[] = [];
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
-        serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${className}PO;`);
+        serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.convert.basics.${className}Convert;`);
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${className}Plugin;`);
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${className}QueryRule;`);
@@ -230,6 +236,7 @@ export async function main() {
                 serviceRuleImplImprots: serviceRuleImplImprots,
                 projectInfo: projectInfo,
                 className: className,
+                poClassName: poClassName,
                 table: table,
                 idType: idType,
                 baseDependence: baseDependence,
@@ -239,7 +246,7 @@ export async function main() {
 
         basePackage = projectInfo.basePackage + ".auto.plugin.basics";
         let entityPluginImprots: string[] = [];
-        entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${className}PO;`);
+        entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}FuzzyQuery;`);
@@ -278,6 +285,7 @@ export async function main() {
                 metadata: table,
                 projectInfo: projectInfo,
                 className: className,
+                poClassName: poClassName,
                 idType: idType,
                 baseDependence: baseDependence,
                 util: util,
@@ -286,7 +294,7 @@ export async function main() {
 
         basePackage = projectInfo.basePackage + ".auto.convert.basics";
         let convertImprots: string[] = [];
-        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${className}PO;`);
+        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.util.SequenceRuleUtil;`);
@@ -325,13 +333,14 @@ export async function main() {
                 idType: idType,
                 tables: tables,
                 className: className,
+                poClassName: poClassName,
                 baseDependence: baseDependence,
                 util: util
             }));
         basePackage = projectInfo.basePackage + ".auto.util";
         let searchUtilImprots: string[] = [];
         searchUtilImprots.push(`import  ${projectInfo.basePackage}.auto.enums.SearchType;`);
-        searchUtilImprots.push(`import  ${projectInfo.basePackage}.auto.pojo.po.${className}PO;`);
+        searchUtilImprots.push(`import  ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
         searchUtilImprots.push(`import  ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${className}QueryRule;`);
         searchUtilImprots.push(`import  ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
         // util
@@ -343,6 +352,7 @@ export async function main() {
                 fn: _fn,
                 projectInfo: projectInfo,
                 className: className,
+                poClassName: poClassName,
                 table: table,
                 baseDependence: baseDependence,
                 util: util
@@ -363,7 +373,7 @@ export async function main() {
 
         basePackage = projectInfo.basePackage + ".auto.dao";
         let mapperImprots: string[] = [];
-        mapperImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${className}PO;`);
+        mapperImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
         //dao
         await fs.writeFile(`${autoSourceBasePath}/dao/${className}Mapper.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/dao/Table_Mapper.ftpl.ejs`),
@@ -374,6 +384,7 @@ export async function main() {
                 apiDefinitions: table.apiDefinitions,
                 table: table,
                 className: className,
+                poClassName: poClassName,
                 idType: idType,
                 baseDependence: baseDependence,
                 util: util,
@@ -388,6 +399,7 @@ export async function main() {
                 apiDefinitions: table.apiDefinitions,
                 table: table,
                 className: className,
+                poClassName: poClassName,
                 idType: idType,
                 baseDependence: baseDependence,
                 util: util,
@@ -397,7 +409,7 @@ export async function main() {
         //---------------------------------------------------------pojo-----------------------------------------------------------------------------
 
         const apiDefinitions: ApiDefinition_6_0[] = table.apiDefinitions;
-        const entityName = util.capFirst(table.table.className);
+        const entityName = util.capFirst(tableClassNamePrefix) + util.capFirst(table.table.className);
         const moduleType = 'ENTITY';
 
         for (let apiDefinition of apiDefinitions) {
@@ -437,6 +449,7 @@ export async function main() {
                                     basePackage: basePackage,
                                     apiDefinition: apiDefinition,
                                     entityName: entityName,
+                                    poClassName: poClassName,
                                     table: table,
                                     projectInfo: projectInfo,
                                     baseDependence: baseDependence,
@@ -450,7 +463,7 @@ export async function main() {
                     // 导出接口vo对象
                     if (base.apiType == 'EXPORT') {
                         // 出参对象的命名
-                        outParamType = _fn.getModelOutputObjectRealType(base.apiType, base.className, base.methodName);
+                        outParamType = util.capFirst(tableClassNamePrefix) + _fn.getModelOutputObjectRealType(base.apiType, base.className, base.methodName);
                         basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
                             await ejs.render(
@@ -459,6 +472,7 @@ export async function main() {
                                     basePackage: basePackage,
                                     apiDefinition: apiDefinition,
                                     entityName: entityName,
+                                    poClassName: poClassName,
                                     tables: tables,
                                     projectInfo: projectInfo,
                                     baseDependence: baseDependence,
@@ -492,6 +506,7 @@ export async function main() {
                                     apiDefinition: apiDefinition,
                                     projectInfo: projectInfo,
                                     entityName: entityName,
+                                    poClassName: poClassName,
                                     moduleType: moduleType,
                                     tables: tables,
                                     baseDependence: baseDependence,
@@ -515,6 +530,7 @@ export async function main() {
                                     apiDefinition: apiDefinition,
                                     projectInfo: projectInfo,
                                     entityName: entityName,
+                                    poClassName: poClassName,
                                     moduleType: moduleType,
                                     tables: tables,
                                     baseDependence: baseDependence,
@@ -542,6 +558,7 @@ export async function main() {
                                     apiDefinition: apiDefinition,
                                     projectInfo: projectInfo,
                                     entityName: entityName,
+                                    poClassName: poClassName,
                                     baseDependence: baseDependence,
                                     apiClassName: inParamType,
                                     tableQueryImports: commonImports,
@@ -564,6 +581,7 @@ export async function main() {
                                     apiDefinition: apiDefinition,
                                     projectInfo: projectInfo,
                                     entityName: entityName,
+                                    poClassName: poClassName,
                                     baseDependence: baseDependence,
                                     apiClassName: inParamType,
                                     tableQueryImports: commonImports,
@@ -576,7 +594,7 @@ export async function main() {
                     // 导入和工作流form对象
                     if (base.apiType == 'IMPORT') {
                         // 入参对象的命名
-                        inParamType = _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
+                        inParamType = util.capFirst(tableClassNamePrefix) + _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
                         basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
                             await ejs.render(
@@ -586,6 +604,7 @@ export async function main() {
                                     apiDefinition: apiDefinition,
                                     projectInfo: projectInfo,
                                     entityName: entityName,
+                                    poClassName: poClassName,
                                     moduleType: moduleType,
                                     tables: tables,
                                     baseDependence: baseDependence,
@@ -600,7 +619,7 @@ export async function main() {
                     // 导出接口query对象
                     if (base.apiType == 'EXPORT') {
                         // 入参对象的命名
-                        inParamType = _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
+                        inParamType = util.capFirst(tableClassNamePrefix) + _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
                         basePackage = projectInfo.basePackage + ".auto.pojo.query.basics";
                         let exportQueryImprots: string[] = [];
                         exportQueryImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${util.capFirst(entityName)}Query;`);
@@ -615,6 +634,7 @@ export async function main() {
                                     apiDefinition: apiDefinition,
                                     projectInfo: projectInfo,
                                     entityName: entityName,
+                                    poClassName: poClassName,
                                     baseDependence: baseDependence,
                                     apiClassName: inParamType,
                                     util: util,
@@ -634,7 +654,7 @@ export async function main() {
                         advanceQueryImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
 
                         // 入参对象的命名
-                        inParamType = _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
+                        inParamType = util.capFirst(tableClassNamePrefix) + _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
                         basePackage = projectInfo.basePackage + ".auto.pojo.criteria";
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
                             await ejs.render(
@@ -644,6 +664,7 @@ export async function main() {
                                     tables: tables,
                                     apiDefinition: apiDefinition,
                                     projectInfo: projectInfo,
+                                    poClassName: poClassName,
                                     baseDependence: baseDependence,
                                     advanceQueryImports:  advanceQueryImports,
                                     apiClassName: inParamType,
@@ -662,6 +683,7 @@ export async function main() {
                         {
                             basePackage: basePackage,
                             apiClassName: className,
+                            poClassName: poClassName,
                             util: util,
                             fn: _fn
                         }));

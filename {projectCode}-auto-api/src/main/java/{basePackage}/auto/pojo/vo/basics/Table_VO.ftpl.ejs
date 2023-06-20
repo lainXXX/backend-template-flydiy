@@ -4,7 +4,7 @@ const className = apiClassName;
 const outParams = apiDefinition.outParams;
 const base = apiDefinition.base
 const DATA_DOMAIN_OBJECT = 'Object';
-let field = fn.getPrimaryKey(entityName)
+let field = fn.getPrimaryKey(poClassName)
 -%>
 package <%- basePackage %>;
 
@@ -61,7 +61,7 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     private static final long serialVersionUID = 1L;
 
     <%_
-        const translateMap = fn.getTranslateFieldsVO(outParams, entityName);
+        const translateMap = fn.getTranslateFieldsVO(outParams, poClassName);
     -%>
     <%_ outParams.forEach(outParam => {
         if (outParam.returnRule !== null && outParam.returnRule !== '') { -%>
