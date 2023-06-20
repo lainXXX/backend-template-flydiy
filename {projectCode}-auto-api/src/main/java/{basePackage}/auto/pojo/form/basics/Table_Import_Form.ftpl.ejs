@@ -69,11 +69,11 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
 
     <%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
         <%_ tables.forEach(entityMetadata => { -%>
-            <%_ if (entityMetadata.table.className == entityName){ -%>
+            <%_ if (entityMetadata.table.className == poClassName){ -%>
                 <%_ entityMetadata.fields.forEach(field => { -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
                 <%_ if (field.propertyType == 'Date') { -%>
-    @Excel(name = "<%- field.columnDisplayName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "<%- field.columnDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
                 <%_ } else { -%>
     @Excel(name = "<%- field.columnDisplayName %>")
                 <%_ } -%>
@@ -81,7 +81,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ } -%>
     <%_ if (field.propertyType == 'Enum') {
-        let propType = entityName + util.capFirst(field.propertyName) + 'Enum' -%>
+        let propType = poClassName + util.capFirst(field.propertyName) + 'Enum' -%>
     private <%- propType %> <%- field.propertyName %>;
     <%_ }else { -%>
     private <%- field.propertyType %> <%- field.propertyName %>;
@@ -132,7 +132,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
                 <%_ } -%>
             <%_ } else { -%>
                 <%_ if (field.propertyType == 'Enum') {
-                    let propType = entityName + util.capFirst(field.propertyName) + 'Enum' -%>
+                    let propType = poClassName + util.capFirst(field.propertyName) + 'Enum' -%>
     private <%- propType %> <%- field.propertyName %>;
                 <%_ } else { -%>
     private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;

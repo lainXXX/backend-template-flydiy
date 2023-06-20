@@ -27,7 +27,6 @@ import java.util.Map;
 public class <%- className %>Convert {
 <%_ apiDefinitions.forEach(element => {
      if(element.base.status == 'UNFINISH') { return true }
-     const methodName = util.uncapFirst(element.base.methodName)
      const methodNameUpper = util.capFirst(element.base.methodName)
      const pojoClassName = className + methodNameUpper
      const apiType = element.base.apiType
@@ -39,28 +38,28 @@ public class <%- className %>Convert {
      * @param source
      * @return
      */
-    public static <%- className %>PO toPo(<%- pojoClassName %>Form source) {
+    public static <%- poClassName %>PO toPo(<%- pojoClassName %>Form source) {
 
-        <%- className %>PO target = new <%- className %>PO();
+        <%- poClassName %>PO target = new <%- poClassName %>PO();
         if (source == null) {
             return target;
         }
         <%_ tables.forEach(entityMetadata => {
-             if (entityMetadata.table.className == util.capFirst(className)){
+             if (entityMetadata.table.className == util.capFirst(poClassName)){
                  entityMetadata.fields.forEach(field => {
                     const columnConfig = field.columnConfig;
                     if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                         return;
                     }
-                 let primaryKey = fn.getPrimaryKey(className)
+                 let primaryKey = fn.getPrimaryKey(poClassName)
                  if (primaryKey.propertyName == field.propertyName) { -%>
         target.set<%- util.capFirst(field.propertyName) %>(null);
                 <%_ } else {
                         if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0') {-%>
         // 序列号规则解析赋值,只在数据新增时生成序列号
         FindSequenceQueryRule <%- util.uncapFirst(field.propertyName) %>Query = FindSequenceQueryRule.builder()
-                .workId("<%-projectInfo.workId %>")
-                .projectId("<%-projectInfo.id %>")
+                .workId("<%- projectInfo.workId %>")
+                .projectId("<%- projectInfo.id %>")
                 .modelId("<%- entityMetadata.table.id %>")
                 .columnId("<%- field.id %>")
                 .build();
@@ -84,13 +83,13 @@ public class <%- className %>Convert {
      * @param source
      * @return
      */
-    public static <%- pojoClassName %>VO to<%- methodNameUpper %>Vo(<%- className %>PO source) {
+    public static <%- pojoClassName %>VO to<%- methodNameUpper %>Vo(<%- poClassName %>PO source) {
 
         <%- pojoClassName %>VO target = new <%- pojoClassName %>VO();
         if (source == null) {
             return target;
         }
-       <%_let table =  fn.getTable(className);
+       <%_let table =  fn.getTable(poClassName);
         if (table != null) {
              table.fields.forEach(item => {
                const columnConfig = item.columnConfig;
@@ -112,14 +111,14 @@ public class <%- className %>Convert {
      * @param source
      * @return
      */
-    public static <%- className %>PO toPo(<%- className %>Form source){
+    public static <%- poClassName %>PO toPo(<%- className %>Form source){
 
-        <%- className %>PO target = new <%- className %>PO();
+        <%- poClassName %>PO target = new <%- poClassName %>PO();
         if (source == null) {
             return target;
         }
         <%_ tables.forEach(entityMetadata => {
-             if (entityMetadata.table.className === util.capFirst(className)){
+             if (entityMetadata.table.className === util.capFirst(poClassName)){
                  entityMetadata.fields.forEach(field => {
                     const columnConfig = field.columnConfig;
                     if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
@@ -128,8 +127,8 @@ public class <%- className %>Convert {
                  if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
         // 序列号规则解析赋值,只在数据新增时生成序列号
         FindSequenceQueryRule <%- util.uncapFirst(field.propertyName) %>Query = FindSequenceQueryRule.builder()
-                .workId("<%-projectInfo.workId %>")
-                .projectId("<%-projectInfo.id %>")
+                .workId("<%- projectInfo.workId %>")
+                .projectId("<%- projectInfo.id %>")
                 .modelId("<%- entityMetadata.table.id %>")
                 .columnId("<%- field.id %>")
                 .build();
@@ -156,13 +155,13 @@ public class <%- className %>Convert {
      * @param source
      * @return
      */
-     public static <%- className %>VO toVo(<%- className %>PO source) {
+     public static <%- className %>VO toVo(<%- poClassName %>PO source) {
 
         <%- className %>VO target = new <%- className %>VO();
         if (source == null) {
             return target;
         }
-        <%_let table =  fn.getTable(className);
+        <%_let table = fn.getTable(poClassName);
          if (table != null) {
              table.fields.forEach(item => {
                 const columnConfig = item.columnConfig;

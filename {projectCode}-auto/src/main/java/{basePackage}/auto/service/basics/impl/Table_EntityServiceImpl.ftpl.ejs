@@ -1,7 +1,7 @@
 <%# 定义页面模版变量 -%>
 <%_
 const classNameLower = util.uncapFirst(className)
-const classPOName = className + 'PO';
+const classPOName = poClassName + 'PO';
 -%>
 package <%- basePackage %>;
 
@@ -112,13 +112,13 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%- classNameLower %>Plugin.beforeOnCreate(records, "<%- methodName %>", context);
     <%_ let existSavedField = false;
     apiDefinition.inputParams.forEach(inputParam => {
-        field = fn.getField(className, inputParam.propertyName);
+        field = fn.getField(poClassName, inputParam.propertyName);
         if (field == null) {return true}
         if (!field.primaryKey) { existSavedField = true }
     }); -%>
 
         <%# 验证字段组合唯一性是否重复 -%>
-    <%_ table = fn.getTable(className);
+    <%_ table = fn.getTable(poClassName);
     if (table.table.indexJson) { -%>
 
         // 验证字段组合唯一性是否重复
@@ -180,12 +180,12 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
     <%_ let existSavedField = false;
     apiDefinition.inputParams.forEach(inputParam => {
-        field = fn.getField(className, inputParam.propertyName);
+        field = fn.getField(poClassName, inputParam.propertyName);
         if (field == null) {return true}
         if (!field.primaryKey) { existSavedField = true }
     }); -%>
         <%# 验证字段组合唯一性是否重复 -%>
-    <%_ table = fn.getTable(className);
+    <%_ table = fn.getTable(poClassName);
     if (table.table.indexJson) { -%>
 
         // 验证字段组合唯一性是否重复
@@ -248,12 +248,12 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         <%_ let existSavedField = false
          apiDefinition.inputParams.forEach(inputParam => {
-             field = fn.getField(className, inputParam.propertyName)
+             field = fn.getField(poClassName, inputParam.propertyName)
              if (field == null) {return true}
              if (!field.primaryKey) { existSavedField = true }
          })  -%>
         <%# 验证字段组合唯一性是否重复 -%>
-        <%_ table = fn.getTable(className)
+        <%_ table = fn.getTable(poClassName)
          if (table.table.indexJson) { -%>
         // 验证字段组合唯一性是否重复
         <%_ table.table.indexJson.forEach((complexIndex, cidx) => {

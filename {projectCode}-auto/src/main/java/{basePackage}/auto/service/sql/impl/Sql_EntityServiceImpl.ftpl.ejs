@@ -20,29 +20,30 @@ import java.util.List;
  * @version <%- baseDependence.displayName %>
  */
 @Service
-public class <%-util.capFirst(data.className) %>SqlServiceImpl implements <%-util.capFirst(data.className) %>SqlService {
+public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServiceImpl implements <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlService {
 
     @Resource
-    private <%-util.capFirst(data.className) %>SqlMapper <%-util.uncapFirst(data.className) %>SqlMapper;
+    private <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlMapper <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper;
 
     <%_ data.details.forEach(function(apiDefinitionVO){ -%>
     <%_ if(apiDefinitionVO.sqlInfo.apiType === 'FINDALL' || apiDefinitionVO.sqlInfo.apiType === 'EXPORT'){ -%>
 
     @Override
-    public List<<%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query) {
+    public List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query) {
 
         // 查询数据
-        List<<%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> arrayList = <%-util.uncapFirst(data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(query);
+        List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> arrayList = <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(query);
 
         if (arrayList == null || arrayList.isEmpty()) {
 
             // 返回空对象
             return new ArrayList<>();
         }
-        List<<%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> list = new ArrayList<>();
+        List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> list = new ArrayList<>();
+
         arrayList.stream().forEach(record -> {
             if (record == null) {
-                list.add(new <%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO());
+                list.add(new <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO());
             } else {
                 list.add(record);
             }
@@ -52,30 +53,31 @@ public class <%-util.capFirst(data.className) %>SqlServiceImpl implements <%-uti
 
     <%_ } -%>
     <%_ if(apiDefinitionVO.sqlInfo.apiType === 'SEARCH'){ -%>
-
     @Override
-    public PageData<<%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(PageData<<%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> pageData, <%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query) {
-        PageData<<%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> sqlPageData = new PageData<>();
-        Page<<%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> sqlPage = new Page<>();
+    public PageData<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(PageData<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> pageData, <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query) {
+
+        PageData<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> sqlPageData = new PageData<>();
+        Page<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> sqlPage = new Page<>();
 
         // 转换数据
         sqlPage.setSize(pageData.getPageSize());
         sqlPage.setCurrent(pageData.getPageIndex());
 
         // 查询数据
-        Page<<%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> sqlPageVO = <%-util.uncapFirst(data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(sqlPage, query);
+        Page<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> sqlPageVO = <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(sqlPage, query);
 
         // 转换数据
         sqlPageData.setPageSize(sqlPageVO.getSize());
         sqlPageData.setPageIndex(sqlPageVO.getCurrent());
         sqlPageData.setTotal(sqlPageVO.getTotal());
+
         if (sqlPageVO.getRecords() == null || sqlPageVO.getRecords().isEmpty()) {
             sqlPageData.setRows(new ArrayList<>());
         } else {
-            List<<%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> list = new ArrayList<>();
+            List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> list = new ArrayList<>();
             sqlPageVO.getRecords().stream().forEach(record -> {
                 if (record == null) {
-                    list.add(new <%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO());
+                    list.add(new <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO());
                 } else {
                     list.add(record);
                 }
@@ -87,16 +89,16 @@ public class <%-util.capFirst(data.className) %>SqlServiceImpl implements <%-uti
 
     <%_ } -%>
     <%_ if(apiDefinitionVO.sqlInfo.apiType === 'FINDONE_BY_PARAM'){ -%>
-
     @Override
-    public <%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query) {
+    public <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query) {
+
         // 执行查询逻辑
-        <%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO sqlFindOne = <%-util.uncapFirst(data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(query);
+        <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO sqlFindOne = <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(query);
 
         if (sqlFindOne == null) {
 
             // 返回空集合
-            return new <%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO();
+            return new <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO();
         }
         return sqlFindOne;
     }

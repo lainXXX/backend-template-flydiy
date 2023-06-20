@@ -6,6 +6,7 @@ export async function main() {
     const tables = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
     const DATA_DOMAIN_OBJECT = 'Object';
+    const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
 
     // Ejs模版文件基础路径api包
     const autoEjsApiBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
@@ -33,7 +34,7 @@ export async function main() {
                 const outParam = apiDefinition.outParams.find(m => m.propertyType === DATA_DOMAIN_OBJECT);
                 if (outParam) {
                     // 出参对象的命名
-                    outParamType = _fn.getOutputObjectRealType(base.apiType, base.className, base.methodName);
+                    outParamType = util.capFirst(logicClassNamePrefix) + _fn.getOutputObjectRealType(base.apiType, base.className, base.methodName);
 
                     let basePackage = projectInfo.basePackage + ".auto.pojo.vo.logic";
                     // vo对象
@@ -60,7 +61,7 @@ export async function main() {
                 const inParam = apiDefinition.inputParams.find(m => m.propertyType === DATA_DOMAIN_OBJECT);
                 if (inParam) {
                     // 入参对象的命名
-                    inParamType = _fn.getInputObjectRealType(base.apiType, base.className, base.methodName);
+                    inParamType = util.capFirst(logicClassNamePrefix) + _fn.getInputObjectRealType(base.apiType, base.className, base.methodName);
 
                     // form对象
                     if (_fn.isInputObjectForm(base.apiType) === 'update') {

@@ -1,9 +1,7 @@
 <%_
 // 定义页面模版全局变量
 const className = apiClassName;
-const classNameLower = util.uncapFirst(className)
-const logicControllerType = className + 'LogicController';
-const logicServiceType = className + 'LogicService';
+const logicServiceType = logicClassNamePrefix + className + 'LogicService';
 const logicServiceTypeVarName = util.uncapFirst(logicServiceType);
 const controllerDisplayName = api.displayName;
 const DATA_DOMAIN_OBJECT = 'Object';
@@ -46,13 +44,11 @@ api.apiDefinitions.forEach(apiDefinition => {
 
     const methodDisplayName = util.capFirst(base.methodDisplayName)
     const apiType = base.apiType
-    const httpType = base.httpType
-    const url = base.url
     // 生成方法签名
     const methodName = util.uncapFirst(base.methodName);
     const methodNameUpper = util.capFirst(base.methodName);
-    const pojoClassName = className + methodNameUpper + 'Logic';
-    const flowClassName = className + methodNameUpper;
+    const pojoClassName = logicClassNamePrefix + className + methodNameUpper + 'Logic';
+    const flowClassName = logicClassNamePrefix + className + methodNameUpper;
     const inParams = apiDefinition.inputParams;
     const outParams = apiDefinition.outParams;
     let inParamType = '';
@@ -68,7 +64,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         const outParam = outParams[0];
         if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT){
             // 出参对象的命名
-            const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
+            const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `List<${outObjType}>`;
             // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
             const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH');
@@ -78,7 +74,7 @@ api.apiDefinitions.forEach(apiDefinition => {
             }
         } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT){
             // 出参对象的命名
-            const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
+            const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `${outObjType}`;
             // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
             const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH');
@@ -99,7 +95,7 @@ api.apiDefinitions.forEach(apiDefinition => {
                 const lowerPropertyName = PARAM_INPUT_PREFIX + util.capFirst(m.propertyName);
                 if(m.array && m.propertyType === DATA_DOMAIN_OBJECT){
                     // 入参对象的命名
-                    const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                    const inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`List<${inObjType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
                     inCallParamList.push(`     * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
                 } else if(m.array){
@@ -107,7 +103,7 @@ api.apiDefinitions.forEach(apiDefinition => {
                     inCallParamList.push(`     * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
                 } else if(m.propertyType === DATA_DOMAIN_OBJECT){
                     // 入参对象的命名
-                    const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                    const inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`${inObjType} ${lowerPropertyName}`);
                     inCallParamList.push(`     * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
                 } else {

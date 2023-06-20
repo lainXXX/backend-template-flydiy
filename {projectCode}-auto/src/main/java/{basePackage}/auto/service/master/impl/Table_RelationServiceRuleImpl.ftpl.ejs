@@ -52,7 +52,7 @@ childrens.forEach(children => {
         return true;
     } -%>
     @Resource
-    private <%- children.slaveClassName %>Mapper <%- util.uncapFirst(children.slaveClassName) %>Mapper;
+    private <%- util.capFirst(tableClassNamePrefix) + children.slaveClassName %>Mapper <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper;
 
     <%_ resouceName = children.slaveClassName;
 }); -%>
@@ -123,7 +123,7 @@ tableRelation.children.forEach(children => {
 
         <%_ distinctAttr.push('masterIds');
         } -%>
-                Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+                Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
 <%_ } else if (children.relationType === 'REF_REF') {
 
                 let refVarName = util.uncapFirst(children.slaveClassName) + util.capFirst(children.masterPropertyName) + "s";
@@ -132,12 +132,12 @@ tableRelation.children.forEach(children => {
 
                 List<<%- masterField.propertyType %>> <%- refVarName %> = masterRecords.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(children.masterPropertyName) %>).collect(Collectors.toList());
 
-                Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(<%- refVarName %>, <%- util.uncapFirst(children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+                Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(<%- refVarName %>, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
 
             <%_ distinctAttr.push(util.uncapFirst(children.slaveClassName));
         } else { -%>
 
-                Map<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+                Map<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
 
 <%_ }
 }); -%>
@@ -282,10 +282,10 @@ tableRelation.children.forEach(children => {
     } else { -%>
         // 一对一
     <%_ if (slaveTableInfo.table.logicEnable) { -%>
-        <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(children.slaveClassName) %>Mapper.logicSelectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
+        <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
 
     <%_ } else { -%>
-        <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(children.slaveClassName) %>Mapper.selectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
+        <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
 
     <%_ }
         convertParamStr3 = convertParamStr3 + ", " + util.uncapFirst(children.slaveName) + "PO";
@@ -364,18 +364,18 @@ tableRelation.children.forEach(children => {
 
         <%_ distinctAttr1.push('masterIds');
         } -%>
-            Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+            Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
 
 <%_ } else if (children.relationType === 'REF_REF') {
                 let refVarName = util.uncapFirst(children.slaveClassName) + util.capFirst(children.masterPropertyName) + "s";
                 let masterField = fn.getField(masterClassName, children.masterPropertyName) -%>
             List<<%- masterField.propertyType %>> <%- refVarName %> = masterRecords.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(children.masterPropertyName) %>).collect(Collectors.toList());
 
-            Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(<%- refVarName %>, <%- util.uncapFirst(children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+            Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(<%- refVarName %>, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
 
                 <%_ distinctAttr1.push(util.uncapFirst(children.slaveClassName));
         } else { -%>
-            Map<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+            Map<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
 
 <%_ }
 }); -%>
@@ -426,9 +426,9 @@ tableRelation.children.forEach(children => {
                 .eq(<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, id);
 
         <%_ if (slaveTableInfo.table.logicEnable) { -%>
-        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.logicSelectList(wrapper);
+        return <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectList(wrapper);
         <%_ } else { -%>
-        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.selectList(wrapper);
+        return <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectList(wrapper);
         <%_ } -%>
     }
 

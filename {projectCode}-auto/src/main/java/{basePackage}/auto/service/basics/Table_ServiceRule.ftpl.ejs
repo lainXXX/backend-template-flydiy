@@ -1,5 +1,8 @@
 <%# 定义页面模版变量 -%>
-<%_ const classNameLower = util.uncapFirst(className) -%>
+<%_
+const classNameLower = util.uncapFirst(className);
+const classPOName = poClassName + 'PO';
+-%>
 package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.request.PageQuery;
@@ -20,7 +23,7 @@ import java.util.List;
  * @link
  * @version <%- baseDependence.displayName %>
  */
-public interface <%- className %>ServiceRule extends CrudService<<%- className %>PO, <%- idType %>, <%- className %>Mapper> {
+public interface <%- className %>ServiceRule extends CrudService<<%- classPOName %>, <%- idType %>, <%- className %>Mapper> {
 <%_ let isDelete = false -%>
 <%_ table.apiDefinitions.forEach(apiDefinition => { -%>
     <%_ const base = apiDefinition.base -%>

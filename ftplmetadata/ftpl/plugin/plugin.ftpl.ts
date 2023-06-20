@@ -1,12 +1,12 @@
 import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
-import {Table_6_0, TableInfo_6_0} from "../../hook/entity/6.0/model-6.0";
 
 export async function main() {
     const projectInfo = MD.projectInfo;
-    const tables: TableInfo_6_0[] = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
     const tableRelations = MD.tableRelations;
     const apis = MD.apis;
+    const tableRelationClassNamePrefix = projectInfo.tableRelationClassNamePrefix;
+    const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
 
     let basePackage = projectInfo.basePackage + ".auto.plugin";
 
@@ -19,27 +19,26 @@ export async function main() {
 
     let defaultPlugingImports: string[] = [];
 
-    //用于生成sql的钩子调用信息
-    let sqls: any[] = [];
+    // 用于生成sql的钩子调用信息
     for (const apiData of MD.sqlInfos) {
         for (const result of apiData.details) {
-            sqls.push(result);
-            defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.${util.capFirst(result.sqlInfo.className) + util.capFirst(result.sqlInfo.name)}Plugin;`);
+            allPlugins.push(util.capFirst(logicClassNamePrefix) + util.capFirst(result.sqlInfo.className) + util.capFirst(result.sqlInfo.name))
+            defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.${util.capFirst(logicClassNamePrefix) + util.capFirst(result.sqlInfo.className) + util.capFirst(result.sqlInfo.name)}Plugin;`);
         }
     }
 
     for (const tableRelation of tableRelations) {
         if (!allPlugins.includes(tableRelation.base.className)) {
-            allPlugins.push(tableRelation.base.className);
-            defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.${tableRelation.base.className}Plugin;`);
+            allPlugins.push(util.capFirst(tableRelationClassNamePrefix) + tableRelation.base.className);
+            defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.${util.capFirst(tableRelationClassNamePrefix) + tableRelation.base.className}Plugin;`);
         }
     }
 
     if (apis != null && apis.length > 0) {
         for (const api of apis) {
             const logicPluginType = api.className + 'Logic';
-            allPlugins.push(logicPluginType);
-            defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.logic.${logicPluginType}Plugin;`);
+            allPlugins.push(util.capFirst(logicClassNamePrefix) + logicPluginType);
+            defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.logic.${util.capFirst(logicClassNamePrefix) + logicPluginType}Plugin;`);
         }
     }
 
@@ -54,8 +53,7 @@ export async function main() {
             basePackage: basePackage,
             defaultPlugingImports: defaultPlugingImports,
             util: util,
-            fn: _fn,
-            sqls: sqls
+            fn: _fn
         }));
 
     await fs.writeFile(`${autoSourceBasePath}/plugin/package-info.java`, await ejs.render(

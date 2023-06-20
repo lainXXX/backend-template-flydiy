@@ -16,6 +16,9 @@ export class ProjectInfo_6_0 {
     isSyncDict: boolean;//是否同步字典
     baseDependence: BaseDependence_6_0;
     components: { [key in ComponentType]?: Component_6_0[] };
+    tableClassNamePrefix: string; // 数据表模型类名前缀
+    tableRelationClassNamePrefix: string; // 主从表模型类名前缀
+    logicClassNamePrefix: string; // 逻辑类名前缀
 }
 
 export type ComponentType = 'auto' | 'ext' | 'auto-api' | 'ext-api';

@@ -6,6 +6,9 @@ export async function main() {
     const projectInfo = MD.projectInfo;
     const baseDependence = MD.projectInfo.baseDependence;
     const tables: TableInfo_6_0[] = MD.tables;
+    const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
+    const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
+    const tableRelationClassNamePrefix = projectInfo.tableRelationClassNamePrefix;
 
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
@@ -38,8 +41,9 @@ export async function main() {
     for (const tableInfo of tables) {
 
         // 主键id数据类型
-        const className = tableInfo.table.className;
-        let field = _fn.getPrimaryKey(className);
+        const originalClassName = tableInfo.table.className;
+        const className = util.capFirst(tableClassNamePrefix) + tableInfo.table.className;
+        let field = _fn.getPrimaryKey(originalClassName);
         let idType = field.propertyType;
 
         // 默认controller
@@ -108,12 +112,14 @@ export async function main() {
                 enableTreeList: enableTreeList,
                 projectInfo: projectInfo,
                 className: className,
+                originalClassName: originalClassName,
                 table: tableInfo,
                 idType: idType,
                 baseDependence: baseDependence,
                 basicControllerImports: basicControllerImports,
                 basePackage: basePackage,
-                util: util
+                util: util,
+                tableClassNamePrefix: util.capFirst(tableClassNamePrefix)
             }));
 
     }
@@ -140,7 +146,7 @@ export async function main() {
         // 主键id数据类型
         const className = api.className;
         const apiHasVo = api.apiDefinitions.some(m => m.outParams.some(item => item.propertyType == "Object"));
-        const logicServiceType = className + 'LogicService';
+        const logicServiceType = util.capFirst(logicClassNamePrefix) + className + 'LogicService';
         let logicControllerImports: string[] = [];
         logicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.logic.${logicServiceType};`);
 
@@ -193,6 +199,7 @@ export async function main() {
                     basePackage: basePackage,
                     apiClassName: className,
                     logicControllerImports: logicControllerImports,
+                    logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
                     util: util,
                     fn: _fn
                 }));
@@ -209,6 +216,7 @@ export async function main() {
                     basePackage: basePackage,
                     apiClassName: className,
                     logicControllerImports: logicControllerImports,
+                    logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
                     util: util,
                     fn: _fn
                 }));
@@ -225,6 +233,7 @@ export async function main() {
                     basePackage: basePackage,
                     apiClassName: className,
                     logicControllerImports: logicControllerImports,
+                    logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
                     util: util,
                     fn: _fn
                 }));
