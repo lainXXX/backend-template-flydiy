@@ -873,11 +873,11 @@ public class <%- className %>Convert {
         if (query.get<%- util.capFirst(tableClassNamePrefix + children.slaveName) %>() != null && query.get<%- util.capFirst(tableClassNamePrefix + children.slaveName) %>().get<%- util.capFirst(item.propertyName) %>() != null) {
             <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(tableClassNamePrefix + children.slaveName) %>().get<%- util.capFirst(item.propertyName) %>());
         }
-        <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>.add(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule<%- num %>);
+        <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>QueryRuleList.add(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule<%- num %>);
 
         <%_num = num + 1
         })-%>
-        masterQueryRule.set<%- util.capFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRuleList(<%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>);
+        masterQueryRule.set<%- util.capFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRuleList(<%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>QueryRuleList);
 
         <%_})-%>
         return masterQueryRule;
