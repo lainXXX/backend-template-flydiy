@@ -188,7 +188,8 @@ export async function main() {
                     util: util,
                     fn: _fn,
                     basePackage: basePackage,
-                    logicServiceImports: logicServiceImports
+                    logicServiceImports: logicServiceImports,
+                    logicClassNamePrefix: util.capFirst(logicClassNamePrefix)
                 }));
         }
 
@@ -210,7 +211,8 @@ export async function main() {
                     basePackage: basePackage,
                     logicServiceImplImports: logicServiceImplImports,
                     util: util,
-                    fn: _fn
+                    fn: _fn,
+                    logicClassNamePrefix: util.capFirst(logicClassNamePrefix)
                 }));
         }
 
@@ -233,7 +235,8 @@ export async function main() {
                         basePackage: basePackage,
                         jobImports: jobImports,
                         util: util,
-                        fn: _fn
+                        fn: _fn,
+                        logicClassNamePrefix: util.capFirst(logicClassNamePrefix)
                     }));
             }
         }
@@ -255,7 +258,8 @@ export async function main() {
                 basePackage: basePackage,
                 logicPluginImports: logicPluginImports,
                 util: util,
-                fn: _fn
+                fn: _fn,
+                logicClassNamePrefix: util.capFirst(logicClassNamePrefix)
             }));
 
     }

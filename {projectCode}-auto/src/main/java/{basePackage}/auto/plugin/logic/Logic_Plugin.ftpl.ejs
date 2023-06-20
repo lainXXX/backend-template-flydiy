@@ -40,7 +40,7 @@ public interface <%- logicPluginType %> {
             const methodName = util.uncapFirst(base.methodName);
             const methodNameUpper = util.capFirst(base.methodName);
             const methodDisplayName = util.capFirst(base.methodDisplayName);
-            const pojoClassName = apiClassName + methodNameUpper + 'Logic';
+            const pojoClassName = logicClassNamePrefix + apiClassName + methodNameUpper + 'Logic';
             const flowClassName = apiClassName + methodNameUpper;
             const criteriaClassName = apiClassName + methodNameUpper + 'Criteria';
             const inParams = apiDefinition.inputParams;
@@ -54,7 +54,7 @@ public interface <%- logicPluginType %> {
                     const lowerPropertyName = PARAM_INPUT_PREFIX + util.capFirst(m.propertyName);
                     if(m.array && m.propertyType === DATA_DOMAIN_OBJECT){
                         // 入参对象的命名
-                        const inObjType = fn.getInputObjectRealType(apiType, apiClassName, methodName);
+                        const inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, apiClassName, methodName);
                         inParamTypeList.push(`List<${inObjType}>`);
                         diyInParams.push(`List<${inObjType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
                     } else if(m.array){
@@ -62,7 +62,7 @@ public interface <%- logicPluginType %> {
                         diyInParams.push(`List<${m.propertyType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
                     } else if(m.propertyType === DATA_DOMAIN_OBJECT){
                         // 入参对象的命名
-                        const inObjType = fn.getInputObjectRealType(apiType, apiClassName, methodName);
+                        const inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, apiClassName, methodName);
                         diyInParams.push(`${inObjType} ${lowerPropertyName}`);
                         inParamTypeList.push(`${inObjType}`);
                     } else {
@@ -85,7 +85,7 @@ public interface <%- logicPluginType %> {
             const outParam = outParams[0];
             if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT) {
                 // 出参对象的命名
-                const outObjType = fn.getOutputObjectRealType(apiType, apiClassName, methodName);
+                const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, apiClassName, methodName);
                 outParamType = `List<${outObjType}>`;
                 // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
                 const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH');
@@ -95,7 +95,7 @@ public interface <%- logicPluginType %> {
                 }
             } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT) {
                 // 出参对象的命名
-                const outObjType = fn.getOutputObjectRealType(apiType, apiClassName, methodName);
+                const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, apiClassName, methodName);
                 outParamType = `${outObjType}`;
                 // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
                 const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH');
