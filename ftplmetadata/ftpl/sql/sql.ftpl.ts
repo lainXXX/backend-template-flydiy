@@ -107,6 +107,7 @@ async function renderMapper(obj: any) {
                 data: obj,
                 BASE: BASE,
                 baseDependence: baseDependence,
+                logicClassNamePrefix: logicClassNamePrefix,
                 util: util
             }));
 }
@@ -157,7 +158,7 @@ async function renderMapperXml(obj: any) {
 
     let sqlReplaceArr = [];
     let sqlDetails = [];
-    let namespace = projectInfo.basePackage + ".auto.dao." + util.capFirst(obj.className);
+    let namespace = projectInfo.basePackage + ".auto.dao." + util.capFirst(logicClassNamePrefix + obj.className);
     obj.details.forEach(apiDefinition => {
         apiDefinition.resultType = projectInfo.basePackage + ".auto.pojo.domain." + util.capFirst(logicClassNamePrefix) + util.capFirst(obj.className) + util.capFirst(apiDefinition.sqlInfo.name)
         sqlDetails.push(apiDefinition);

@@ -199,6 +199,7 @@ export async function main() {
                     basePackage: basePackage,
                     apiClassName: className,
                     logicControllerImports: logicControllerImports,
+                    logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
                     util: util,
                     fn: _fn
                 }));
@@ -215,6 +216,7 @@ export async function main() {
                     basePackage: basePackage,
                     apiClassName: className,
                     logicControllerImports: logicControllerImports,
+                    logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
                     util: util,
                     fn: _fn
                 }));
@@ -231,6 +233,7 @@ export async function main() {
                     basePackage: basePackage,
                     apiClassName: className,
                     logicControllerImports: logicControllerImports,
+                    logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
                     util: util,
                     fn: _fn
                 }));

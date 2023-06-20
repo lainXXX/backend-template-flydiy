@@ -137,7 +137,7 @@ api.apiDefinitions.forEach(apiDefinition => {
        const outParam = outParams[0];
        if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT) {
            // 出参对象的命名
-           const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
+           const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
            outParamType = `ResponseInfo<List<${outObjType}>>`;
            returnType = `ResponseInfo.<List<${outObjType}>>`;
            // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
@@ -152,7 +152,7 @@ api.apiDefinitions.forEach(apiDefinition => {
            returnType = `ResponseInfo.<List<${outParam.propertyType}>>`;
        } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT){
            // 出参对象的命名
-           const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
+           const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
            outParamType = `ResponseInfo<${outObjType}>`;
            returnType = `ResponseInfo.<${outObjType}>`;
            // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
@@ -176,14 +176,14 @@ api.apiDefinitions.forEach(apiDefinition => {
                const lowerPropertyName = util.uncapFirst(m.propertyName);
                if (m.array && m.propertyType === DATA_DOMAIN_OBJECT) {
                    // 入参对象的命名
-                   inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                   inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
                    inParamTypeList.push(`@RequestBody List<${inObjType}> ${lowerPropertyName}`);
                    inObject = lowerPropertyName;
                } else if (m.array) {
                    inParamTypeList.push(`@RequestBody List<${m.propertyType}> ${lowerPropertyName}`);
                } else if (m.propertyType === DATA_DOMAIN_OBJECT) {
                    // 入参对象的命名
-                   inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                   inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
                    inParamTypeList.push(`@RequestBody ${inObjType} ${lowerPropertyName}`);
                    inObject = lowerPropertyName;
                    listFlag = true;
