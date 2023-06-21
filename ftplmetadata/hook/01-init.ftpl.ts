@@ -776,9 +776,10 @@ export async function preHandle(): Promise<void> {
     fs.addFn('handleConnectorInputParams', function (inputParams: InputParam_6_0[]) {
 
         for (const inputParam of inputParams) {
-            if (inputParam.propertyType === 'TEXT') {
-                inputParam.propertyType = "String";
-            }
+            inputParam.propertyType = "String";
+            // if (inputParam.propertyType === 'TEXT') {
+            //     inputParam.propertyType = "String";
+            // }
         }
         let inputParamresult = '';
         for (const inputParam of inputParams) {
