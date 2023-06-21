@@ -6,6 +6,7 @@ export async function main() {
     const tables = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
     const DATA_DOMAIN_OBJECT = 'Object';
+    // 逻辑类名前缀
     const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
 
     // Ejs模版文件基础路径api包

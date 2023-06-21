@@ -4,7 +4,9 @@ export async function main() {
     const projectInfo = MD.projectInfo;
     const tableRelations = MD.tableRelations;
     const baseDependence = MD.projectInfo.baseDependence;
+    // 数据表模型类名前缀
     const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
+    // 主从表模型类名前缀
     const tableRelationClassNamePrefix = projectInfo.tableRelationClassNamePrefix;
 
     // 主键id数据类型
@@ -32,6 +34,7 @@ export async function main() {
     }
 
     for (const tableRelation of tableRelations) {
+
         // 获取主键类型
         let masterPrimaryKeyField = _fn.getPrimaryKey(tableRelation.base.masterClassName);
         idType = masterPrimaryKeyField.propertyType;
@@ -135,7 +138,6 @@ export async function main() {
                 tableRelationServiceImports: tableRelationServiceImports,
                 util: util
             }));
-
 
         let tableRelationServiceRuleImports: string[] = [];
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
@@ -745,7 +747,6 @@ export async function main() {
                     tableRelation: tableRelation,
                     projectInfo: projectInfo,
                     className: queryRuleClassName,
-                    tableClassNamePrefix: tableClassNamePrefix,
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,

@@ -2,12 +2,16 @@ import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
 import {TableInfo_6_0} from "../../hook/entity/6.0/model-6.0";
 
 export async function main() {
+
     const apis: any[] = MD.apis;
     const projectInfo = MD.projectInfo;
     const baseDependence = MD.projectInfo.baseDependence;
     const tables: TableInfo_6_0[] = MD.tables;
+    // 数据表模型类名前缀
     const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
+    // 逻辑类名前缀
     const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
+    // 主从表模型类名前缀
     const tableRelationClassNamePrefix = projectInfo.tableRelationClassNamePrefix;
 
     // Ejs模版文件基础路径
@@ -21,8 +25,10 @@ export async function main() {
 
     //生成默认的feign接口
     let basePackage = projectInfo.basePackage + ".auto.api";
+
     let sequenceRuleImports: string[] = [];
     sequenceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.FindSequenceQueryRule;`);
+
     await fs.writeFile(`${autoSourceApiBasePath}/api/SequenceRuleApi.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/SequenceRuleApi.ftpl.ejs`),
         {
@@ -143,6 +149,7 @@ export async function main() {
 
     // entityController
     for (const api of apis) {
+
         // 主键id数据类型
         const className = api.className;
         const apiHasVo = api.apiDefinitions.some(m => m.outParams.some(item => item.propertyType == "Object"));
@@ -173,6 +180,7 @@ export async function main() {
         let isGenerateApi = false;
         let isInner = false;
         let isOpen = false;
+
         api.apiDefinitions.forEach(apiDefinition => {
             if (apiDefinition.base.subType !== "SWAGGER" && apiDefinition.base.subType !== "JOB" && apiDefinition.base.subType !== "APPLICATION") {
                 isGenerate = true;
@@ -189,6 +197,7 @@ export async function main() {
         })
 
         basePackage = projectInfo.basePackage + ".auto.web.logic.normal";
+
         if (isGenerate) {
             await fs.writeFile(`${autoSourceBasePath}/web/logic/normal/${className}LogicController.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/normal/Logic_EntityController.ftpl.ejs`),
@@ -206,6 +215,7 @@ export async function main() {
         }
 
         basePackage = projectInfo.basePackage + ".auto.web.logic.inner";
+
         if (isGenerateApi && isInner) {
             await fs.writeFile(`${autoSourceBasePath}/web/logic/inner/${className}LogicInnerController.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/inner/Logic_EntityInnerController.ftpl.ejs`),
@@ -223,6 +233,7 @@ export async function main() {
         }
 
         basePackage = projectInfo.basePackage + ".auto.web.logic.open";
+
         if (isGenerateApi && isOpen) {
             await fs.writeFile(`${autoSourceBasePath}/web/logic/open/${className}LogicOpenController.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/open/Logic_EntityOpenController.ftpl.ejs`),
@@ -240,6 +251,7 @@ export async function main() {
         }
 
         basePackage = projectInfo.basePackage + ".auto.api.inner";
+
         let clientImports: string[] = [];
         clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
         clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
@@ -261,6 +273,7 @@ export async function main() {
         }
 
         basePackage = projectInfo.basePackage + ".auto.api.open";
+
         if (isGenerateApi && isOpen) {
             await fs.writeFile(`${autoSourceApiBasePath}/api/open/${className}OpenApi.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/open/Logic_FeignOpenClient.ftpl.ejs`),
@@ -278,6 +291,7 @@ export async function main() {
     }
 
     basePackage = projectInfo.basePackage + ".auto.web.system";
+
     let appControllerImports: string[] = [];
     appControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.AppOperateLogPageListQuery;`);
     appControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.AppOperateLogPageListVO;`)
@@ -301,8 +315,10 @@ export async function main() {
         {basePackage: basePackage}));
 
     basePackage = projectInfo.basePackage + ".auto.web.common";
+
     let enumImports: string[] = [];
     enumImports.push(`import ${projectInfo.basePackage}.auto.enums.EnumMeta;`);
+
     await fs.writeFile(`${autoSourceBasePath}/web/common/EnumController.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/web/common/EnumController.ftpl.ejs`),
         {

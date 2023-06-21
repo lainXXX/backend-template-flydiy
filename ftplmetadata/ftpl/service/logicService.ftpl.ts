@@ -9,8 +9,11 @@ export async function main() {
     const tableRelations = MD.tableRelations;
     const sqlInfos: SqlInfo_7_0[] = MD.sqlInfos;
     const baseDependence = MD.projectInfo.baseDependence;
+    // 数据表模型类名前缀
     const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
+    // 逻辑类名前缀
     const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
+    // 主从表模型类名前缀
     const tableRelationClassNamePrefix = projectInfo.tableRelationClassNamePrefix;
 
     // 主键id数据类型
