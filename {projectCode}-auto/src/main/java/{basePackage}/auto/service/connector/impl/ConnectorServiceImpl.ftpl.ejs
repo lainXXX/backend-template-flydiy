@@ -25,7 +25,7 @@ public class ConnectorServiceImpl implements ConnectorService{
 
 <%_ connectors.forEach(connector => { -%>
     @Override
-    public String <%- connector.name %>(<%- _fn.handleConnectorInputParams(connector.inputParams) %>) {
+    public String <%- connector.name %>(String param) {
 
         try {
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
@@ -34,11 +34,7 @@ public class ConnectorServiceImpl implements ConnectorService{
                     .readTimeout(Duration.ofSeconds(100))
                     .writeTimeout(Duration.ofSeconds(100))
                     .build();
-            RequestBody body = new MultipartBody.Builder().setType(MultipartBody.FORM)
-            <%_ connector.inputParams.forEach(inputParam => { -%>
-                    .addFormDataPart("<%- inputParam.propertyName %>", <%- inputParam.propertyName %>)
-            <%_ }); -%>
-                    .build();
+            RequestBody body = RequestBody.create(MediaType.parse("application/json"), param);
             Request request = new Request.Builder()
                     .url("<%- connector.baseUrl %><%- connector.url %>")
                     .method("<%- connector.requestType %>", body)
