@@ -1700,12 +1700,12 @@ if (table.table.indexJson) { -%>
 <%_ fn.distinctForm(tableRelation.children).forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
     const updateMethodName = slaveTableInfo.table.logicEnable ? 'logicUpdate' : 'update';
-
+    const slaveIdType = fn.getPrimaryKey(children.slaveClassName).propertyType;
 -%>
     /*
      * 根据id级联更新关联表数据
      */
-    private int update<%- children.slaveClassName %>ById(<%- idType %> id) {
+    private int update<%- children.slaveClassName %>ById(<%- slaveIdType %> id) {
         LambdaUpdateWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaUpdate()
                 .eq(<%- util.capFirst(children.slaveClassName) %>PO::getId, id)
                 .set(<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, null);
@@ -1715,7 +1715,7 @@ if (table.table.indexJson) { -%>
     /*
      * 根据id级联更新关联表数据
      */
-    private int update<%- children.slaveClassName %>ById(List<<%- idType %>> ids) {
+    private int update<%- children.slaveClassName %>ById(List<<%- slaveIdType %>> ids) {
         LambdaUpdateWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaUpdate()
                 .in(<%- util.capFirst(children.slaveClassName) %>PO::getId, ids)
                 .set(<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, null);
