@@ -353,7 +353,6 @@ export async function preHandle(): Promise<void> {
                         })
                     }
                     const dataTypes: DataDomainListVO[] = []; // 数据-数据类型列表
-                    console.log(MD.dataDomains.length)
                     for (const dataDomain of MD.dataDomains) {
                         // 只需要codeFieldType和id    所查询出来的数据少了3条 id:  OBJECT  MASTER_SLAVE  REF
                         dataTypes.push({
