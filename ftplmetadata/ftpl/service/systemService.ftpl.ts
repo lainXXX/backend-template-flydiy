@@ -41,7 +41,7 @@ export async function main() {
     let kernelUserApiServiceImports: string[] = [];
     kernelUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
     kernelUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
-    kernelUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.pojo.vo.system.*;`);
+    kernelUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
 
     await fs.writeFile(`${autoSourceBasePath}/service/system/KernelUserApiService.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/KernelUserApiService.ftpl.ejs`),
