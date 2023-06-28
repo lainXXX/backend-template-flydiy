@@ -206,7 +206,11 @@ public class <%- className %>PO extends <%- inheritClass %><%- implementInterfac
             <%_ } -%>
         <%_ } -%>
         <%_ if (field.defaultValue != undefined && field.defaultValue != '') { -%>
+            <%_ if (field.propertyType == 'String') { -%>
+    @ColumnDefault("'<%- field.defaultValue %>'")
+            <%_ }else { -%>
     @ColumnDefault("<%- field.defaultValue %>")
+            <%_ } -%>
         <%_ } -%>
     @Comment("<%- field.columnDisplayName %>")
         <%_ if (field.dataDomainId === 'ARRAY' ) { -%>
@@ -214,7 +218,7 @@ public class <%- className %>PO extends <%- inheritClass %><%- implementInterfac
         <%_ } -%>
     <%- fn.getColumn(field) %>
     <%_ } -%>
-    <%_ if (field.dataDomainId == 'Enum') {
+    <%_ if (field.propertyType == 'Enum') {
         let propType = className + util.capFirst(field.propertyName) + 'Enum' -%>
     @Enumerated(EnumType.STRING)
     private <%- propType %> <%- field.propertyName %>;
