@@ -63,6 +63,7 @@ api.apiDefinitions.forEach(apiDefinition => {
 
     const methodDisplayName = util.capFirst(base.methodDisplayName)
     const apiType = base.apiType
+    const subType = base.subType
     const httpType = base.httpType
     const url = base.url
     const permission = base.permission;
@@ -140,11 +141,13 @@ api.apiDefinitions.forEach(apiDefinition => {
        returnType = `ResponseInfo.<Boolean>`;
     } else {
        // 生成方法签名的出参，例如：ResponseInfo<Boolean>
-        let outParam = []
+        let outParam = outParams[0];
         if (outParams && outParams.length > 1) {
-            outParam = outParams.filter(m=>m.propertyType === 'Object')[0];
-        } else {
-            outParam = outParams[0];
+            if (outParams.find(m=>m.propertyName === 'data')) {
+                outParam = outParams.find(m=>m.propertyName === 'data')
+            } else if (outParams.find(m=>m.propertyType === 'Object')) {
+                outParam = outParams.find(m=>m.propertyType === 'Object')
+            }
         }
        if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT) {
            // 出参对象的命名
@@ -152,7 +155,7 @@ api.apiDefinitions.forEach(apiDefinition => {
            outParamType = `ResponseInfo<List<${outObjType}>>`;
            returnType = `ResponseInfo.<List<${outObjType}>>`;
            // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-           const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH');
+           const isPaginatedApi = ((apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH') && subType !== 'CONNECTOR');
            if (isPaginatedApi) {
                // 如果为分页查询，为分页的包装类
                outParamType = `ResponseInfo<PageData<${outObjType}>>`;
@@ -167,7 +170,7 @@ api.apiDefinitions.forEach(apiDefinition => {
            outParamType = `ResponseInfo<${outObjType}>`;
            returnType = `ResponseInfo.<${outObjType}>`;
            // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-           const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH');
+           const isPaginatedApi = ((apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH') && subType !== 'CONNECTOR');
            if (isPaginatedApi) {
                // 如果为分页查询，为分页的包装类
                outParamType = `ResponseInfo<PageData<${outObjType}>>`;
