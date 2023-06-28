@@ -1,5 +1,9 @@
 package com.flydiy.example.auto.service.system.impl;
 
+import cn.flydiy.cloud.common.utils.RequestContext;
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
+import okhttp3.*;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
@@ -14,7 +18,8 @@ import cn.hutool.json.JSONUtil;
 <%_ }) -%>
 <%_ } -%>
 
-import javax.annotation.Resource;
+import java.io.InputStream;
+import java.time.Duration;
 import java.util.List;
 
 /**
@@ -27,124 +32,345 @@ import java.util.List;
 @Service
 public class KernelUserApiServiceImpl implements KernelUserApiService {
 
-    @Resource
-    private RestTemplate restTemplate;
-
-
     @Override
     public String createUser(KernelUserCreateUpdateForm form) {
-        String url = "https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/create";
-        HttpEntity<Object> requestEntity = new HttpEntity<Object>(form);
-        ParameterizedTypeReference<ResponseInfo<String>> responseBodyType = new ParameterizedTypeReference<ResponseInfo<String>>() {};
-        String data = restTemplate.exchange(url, HttpMethod.POST, requestEntity, responseBodyType).getBody().getData();
-        return data;
+        try {
+            String jsonStr = JSONUtil.toJsonStr(form);
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, jsonStr);
+            Request request = new Request.Builder()
+                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/create")
+                    .method("POST", body)
+                    .header("Authorization",authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), String.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("创建用户出错，请检查！"+ ex.getMessage());
+        }
     }
 
     @Override
     public Boolean deleteUser(String id) {
-        String url = "https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/delete";
-        HttpEntity<Object> requestEntity = new HttpEntity<Object>(id);
-        ParameterizedTypeReference<ResponseInfo<Boolean>> responseBodyType = new ParameterizedTypeReference<ResponseInfo<Boolean>>() {};
-        Boolean data = restTemplate.exchange(url, HttpMethod.DELETE, requestEntity, responseBodyType).getBody().getData();
-        return data;
+        try {
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, id);
+            Request request = new Request.Builder()
+                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/delete")
+                    .method("POST", body)
+                    .header("Authorization",authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("删除用户出错，请检查！"+ ex.getMessage());
+        }
     }
 
     @Override
     public Boolean updateUser(KernelUserCreateUpdateForm form) {
-        String url = "https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/update";
-        HttpEntity<Object> requestEntity = new HttpEntity<Object>(form);
-        ParameterizedTypeReference<ResponseInfo<Boolean>> responseBodyType = new ParameterizedTypeReference<ResponseInfo<Boolean>>() {};
-        Boolean data = restTemplate.exchange(url, HttpMethod.POST, requestEntity, responseBodyType).getBody().getData();
-        return data;
+        try {
+            String jsonStr = JSONUtil.toJsonStr(form);
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, jsonStr);
+            Request request = new Request.Builder()
+                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/update")
+                    .method("POST", body)
+                    .header("Authorization",authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("更新用户出错，请检查！"+ ex.getMessage());
+        }
     }
 
     @Override
     public Boolean userExist(String userId) {
-        String url = "https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/exist";
-        HttpEntity<Object> requestEntity = new HttpEntity<Object>(userId);
-        ParameterizedTypeReference<ResponseInfo<Boolean>> responseBodyType = new ParameterizedTypeReference<ResponseInfo<Boolean>>() {};
-        Boolean data = restTemplate.exchange(url, HttpMethod.GET, requestEntity, responseBodyType).getBody().getData();
-        return data;
+        try {
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, userId);
+            Request request = new Request.Builder()
+                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/exist")
+                    .method("POST", body)
+                    .header("Authorization",authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("获取该用户是否存在出错，请检查！"+ ex.getMessage());
+        }
     }
 
     @Override
     public KernelUserVO getUserById(String userId) {
-        String url = "https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/getById";
-        HttpEntity<Object> requestEntity = new HttpEntity<Object>(userId);
-        ParameterizedTypeReference<ResponseInfo<KernelUserVO>> responseBodyType = new ParameterizedTypeReference<ResponseInfo<KernelUserVO>>() {};
-        KernelUserVO data = restTemplate.exchange(url, HttpMethod.GET, requestEntity, responseBodyType).getBody().getData();
-        return data;
+        try {
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, userId);
+            Request request = new Request.Builder()
+                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/getById")
+                    .method("POST", body)
+                    .header("Authorization",authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), KernelUserVO.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("根据用户ID获取用户信息出错，请检查！"+ ex.getMessage());
+        }
     }
 
     @Override
     public String getLoginUserId() {
-        String url = "https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/getLoginUserId";
-        HttpEntity<Object> requestEntity = new HttpEntity<Object>(null);
-        ParameterizedTypeReference<ResponseInfo<String>> responseBodyType = new ParameterizedTypeReference<ResponseInfo<String>>() {};
-        String data = restTemplate.exchange(url, HttpMethod.GET, requestEntity, responseBodyType).getBody().getData();
-        return data;
+        try {
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, "");
+            Request request = new Request.Builder()
+                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/getLoginUserId")
+                    .method("POST", body)
+                    .header("Authorization",authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), String.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("获取当前登录用户的用户ID出错，请检查！"+ ex.getMessage());
+        }
     }
 
     @Override
     public Boolean disableUser(String userId) {
-        String url = "https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/disable";
-        HttpEntity<Object> requestEntity = new HttpEntity<Object>(userId);
-        ParameterizedTypeReference<ResponseInfo<Boolean>> responseBodyType = new ParameterizedTypeReference<ResponseInfo<Boolean>>() {};
-        Boolean data = restTemplate.exchange(url, HttpMethod.GET, requestEntity, responseBodyType).getBody().getData();
-        return data;
+        try {
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, userId);
+            Request request = new Request.Builder()
+                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/disable")
+                    .method("POST", body)
+                    .header("Authorization",authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("根据用户ID锁定用户出错，请检查！"+ ex.getMessage());
+        }
     }
 
     @Override
     public Boolean enableUser(String userId) {
-        String url = "https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/enable";
-        HttpEntity<Object> requestEntity = new HttpEntity<Object>(userId);
-        ParameterizedTypeReference<ResponseInfo<Boolean>> responseBodyType = new ParameterizedTypeReference<ResponseInfo<Boolean>>() {};
-        Boolean data = restTemplate.exchange(url, HttpMethod.GET, requestEntity, responseBodyType).getBody().getData();
-        return data;
+        try {
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, userId);
+            Request request = new Request.Builder()
+                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/enable")
+                    .method("POST", body)
+                    .header("Authorization",authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("解除用户的锁定状态出错，请检查！"+ ex.getMessage());
+        }
     }
 
     @Override
     public String getUserStatus(String userId) {
-        String url = "https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/status";
-        HttpEntity<Object> requestEntity = new HttpEntity<Object>(userId);
-        ParameterizedTypeReference<ResponseInfo<String>> responseBodyType = new ParameterizedTypeReference<ResponseInfo<String>>() {};
-        String data = restTemplate.exchange(url, HttpMethod.GET, requestEntity, responseBodyType).getBody().getData();
-        return data;
+        try {
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, userId);
+            Request request = new Request.Builder()
+                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/status")
+                    .method("POST", body)
+                    .header("Authorization",authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), String.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("获取用户的锁定状态出错，请检查！"+ ex.getMessage());
+        }
     }
 
     @Override
     public List<KernelUserVO> getUserList(KernelUserListQuery query) {
-        String url = "https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/list";
-        HttpEntity<Object> requestEntity = new HttpEntity<Object>(query);
-        ParameterizedTypeReference<ResponseInfo<List<KernelUserVO>>> responseBodyType = new ParameterizedTypeReference<ResponseInfo<List<KernelUserVO>>>() {};
-        List<KernelUserVO> data = restTemplate.exchange(url, HttpMethod.POST, requestEntity, responseBodyType).getBody().getData();
-        return data;
+        try {
+            String jsonStr = JSONUtil.toJsonStr(query);
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, jsonStr);
+            Request request = new Request.Builder()
+                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/list")
+                    .method("POST", body)
+                    .header("Authorization",authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), List.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("用户列表查询出错，请检查！"+ ex.getMessage());
+        }
     }
 
     @Override
     public List<KernelOrgVO> getOrgList(KernelOrgListQuery query) {
-        String url = "https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/org/list";
-        HttpEntity<Object> requestEntity = new HttpEntity<Object>(query);
-        ParameterizedTypeReference<ResponseInfo<List<KernelOrgVO>>> responseBodyType = new ParameterizedTypeReference<ResponseInfo<List<KernelOrgVO>>>() {};
-        List<KernelOrgVO> data = restTemplate.exchange(url, HttpMethod.POST, requestEntity, responseBodyType).getBody().getData();
-        return data;
+        try {
+            String jsonStr = JSONUtil.toJsonStr(query);
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, jsonStr);
+            Request request = new Request.Builder()
+                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/org/list")
+                    .method("POST", body)
+                    .header("Authorization",authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), List.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("组织列表查询出错，请检查！"+ ex.getMessage());
+        }
     }
 
     @Override
     public List<KernelOrgVO> getOrgByUserId(String userId) {
-        String url = "https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/org/getByUserId";
-        HttpEntity<Object> requestEntity = new HttpEntity<Object>(userId);
-        ParameterizedTypeReference<ResponseInfo<List<KernelOrgVO>>> responseBodyType = new ParameterizedTypeReference<ResponseInfo<List<KernelOrgVO>>>() {};
-        List<KernelOrgVO> data = restTemplate.exchange(url, HttpMethod.GET, requestEntity, responseBodyType).getBody().getData();
-        return data;
+        try {
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, userId);
+            Request request = new Request.Builder()
+                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/org/getByUserId")
+                    .method("POST", body)
+                    .header("Authorization",authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), List.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("获取用户所在组织出错，请检查！"+ ex.getMessage());
+        }
     }
 
     @Override
     public KernelUserVO getDirectLeaderByUserId(String userId) {
-        String url = "https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/getDirectLeaderByUserId";
-        HttpEntity<Object> requestEntity = new HttpEntity<Object>(userId);
-        ParameterizedTypeReference<ResponseInfo<KernelUserVO>> responseBodyType = new ParameterizedTypeReference<ResponseInfo<KernelUserVO>>() {};
-        KernelUserVO data = restTemplate.exchange(url, HttpMethod.GET, requestEntity, responseBodyType).getBody().getData();
-        return data;
+        try {
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, userId);
+            Request request = new Request.Builder()
+                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/getDirectLeaderByUserId")
+                    .method("POST", body)
+                    .header("Authorization",authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), KernelUserVO.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("获取用户直属领导出错，请检查！"+ ex.getMessage());
+        }
     }
 }
