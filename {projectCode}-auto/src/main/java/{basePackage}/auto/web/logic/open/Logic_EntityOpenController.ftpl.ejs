@@ -136,11 +136,13 @@ api.apiDefinitions.forEach(apiDefinition => {
        returnType = `ResponseInfo.<Boolean>`;
     } else {
        // 生成方法签名的出参，例如：ResponseInfo<Boolean>
-        let outParam = []
+        let outParam = outParams[0];
         if (outParams && outParams.length > 1) {
-            outParam = outParams.filter(m=>m.propertyType === 'Object')[0];
-        } else {
-            outParam = outParams[0];
+            if (outParams.find(m=>m.propertyName === 'data')) {
+                outParam = outParams.find(m=>m.propertyName === 'data')
+            } else if (outParams.find(m=>m.propertyType === 'Object')) {
+                outParam = outParams.find(m=>m.propertyType === 'Object')
+            }
         }
        if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT) {
            // 出参对象的命名

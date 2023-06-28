@@ -202,12 +202,14 @@ api.apiDefinitions.forEach(apiDefinition => {
     let inCallParams = '';
     let outParamType = 'void';
         // 生成方法签名的出参，例如：Boolean
-    let outParam = []
-        if (outParams && outParams.length > 1) {
-            outParam = outParams.filter(m=>m.propertyType === 'Object')[0];
-        } else {
-            outParam = outParams[0];
+    let outParam = outParams[0];
+    if (outParams && outParams.length > 1) {
+        if (outParams.find(m=>m.propertyName === 'data')) {
+            outParam = outParams.find(m=>m.propertyName === 'data')
+        } else if (outParams.find(m=>m.propertyType === 'Object')) {
+            outParam = outParams.find(m=>m.propertyType === 'Object')
         }
+    }
         if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT){
             // 出参对象的命名
             const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
