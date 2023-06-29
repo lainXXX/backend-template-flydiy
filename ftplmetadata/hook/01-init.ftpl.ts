@@ -811,6 +811,18 @@ export async function preHandle(): Promise<void> {
 
         return columnDefinition;
     })
+
+    /**
+     * 获取逻辑删除字段
+     * @param field
+     */
+    fs.addFn('getLogicField', function (fieldList: Field_6_0[]) {
+        for (let field of fieldList) {
+            if (field.logic) {
+                return field;
+            }
+        }
+    })
 }
 
 export async function postHandle(): Promise<void> {
