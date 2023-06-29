@@ -2,6 +2,7 @@
 const masterClassName = tableRelation.base.masterClassName;
 const masterTableInfo = fn.getTable(masterClassName);
 const children = tableRelation.children;
+const databaseType = projectInfo.databaseType;
 -%>
 package <%- basePackage %>;
 
@@ -43,6 +44,7 @@ public class <%- util.capFirst(utilClassName) %> {
         <%_ let masterFields = masterTableInfo.fields -%>
         <%_ if (masterFields != null && masterFields.length > 0) { -%>
         <%_ for (const masterField of masterFields) { -%>
+            <%_ if (masterField.logic && masterField.propertyName === 'is_deleted') { continue } -%>
             <%_ if (masterField.searchType == null || masterField.searchType == '' || masterField.searchType == undefined) { -%>
         lambdaWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>()), "<%- 't.' + masterField.columnName -%>", query.get<%- util.capFirst(masterField.propertyName) %>());
 
@@ -109,6 +111,17 @@ public class <%- util.capFirst(utilClassName) %> {
 
                 <%_ } -%>
             <%_ } -%>
+            <%_ let logicField = fn.getLogicField(masterFields) -%>
+            <%_ if (masterTableInfo.table.logicEnable && logicField != null) { -%>
+                <%_ let logicValue = '"0"' -%>
+                    <%_ if (databaseType === 'POSTGRESQL' && logicField.propertyType === 'Boolean') { -%>
+                        <%_ logicValue = 'true' -%>
+                    <%_ } else if (logicField.propertyType == 'Integer') { -%>
+                        <%_ logicValue = '0' -%>
+                    <%_ } -%>
+        lambdaWrapper.eq("<%- 't.' + logicField.columnName -%>", <%- logicValue %>);
+
+            <%_ } -%>
         <%_ } -%>
         <%_ if (children != null && children.length > 0) { -%>
             <%_ fn.distinctVO(children).forEach(child => { -%>
@@ -142,6 +155,7 @@ public class <%- util.capFirst(utilClassName) %> {
         <%_ let slaveFields = slaveTableInfo.fields -%>
         <%_ if (slaveFields != null && slaveFields.length > 0) { -%>
             <%_ for (const slaveField of slaveFields) { -%>
+                <%_ if (slaveField.logic && slaveField.propertyName === 'is_deleted') { continue } -%>
                 <%_ if (slaveField.searchType == null || slaveField.searchType == '' || slaveField.searchType == undefined) { continue } -%>
                 <%_ if (slaveField.searchType == 'equals') { -%>
         lambdaWrapper.eq(ObjectUtil.isNotEmpty(slaveQuery.get<%- util.capFirst(slaveField.propertyName) %>()), "<%- t + '.' + slaveField.columnName -%>", slaveQuery.get<%- util.capFirst(slaveField.propertyName) %>());
@@ -198,6 +212,17 @@ public class <%- util.capFirst(utilClassName) %> {
 
                 <%_ } -%>
             <%_ } -%>
+            <%_ let logicField = fn.getLogicField(slaveFields) -%>
+            <%_ if (slaveTableInfo.table.logicEnable && logicField != null) { -%>
+                <%_ let logicValue = '"0"' -%>
+                    <%_ if (databaseType === 'POSTGRESQL' && logicField.propertyType === 'Boolean') { -%>
+                        <%_ logicValue = 'true' -%>
+                    <%_ } else if (logicField.propertyType == 'Integer') { -%>
+                        <%_ logicValue = '0' -%>
+                    <%_ } -%>
+        lambdaWrapper.eq("<%- 't.' + logicField.columnName -%>", <%- logicValue %>);
+
+            <%_ } -%>
         <%_ } -%>
     }
             <%_ x = x + 1; -%>
@@ -215,7 +240,18 @@ public class <%- util.capFirst(utilClassName) %> {
         MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = new MPJLambdaQueryWrapper<>();
 
         lambdaWrapper.selectAll(<%- util.capFirst(masterClassName) %>PO.class, "t");
-        
+
+        <%_ let logicField = fn.getLogicField(masterFields) -%>
+        <%_ if (masterTableInfo.table.logicEnable && logicField != null) { -%>
+            <%_ let logicValue = '"0"' -%>
+                <%_ if (databaseType === 'POSTGRESQL' && logicField.propertyType === 'Boolean') { -%>
+                    <%_ logicValue = 'true' -%>
+                <%_ } else if (logicField.propertyType == 'Integer') { -%>
+                    <%_ logicValue = '0' -%>
+                <%_ } -%>
+        lambdaWrapper.eq("<%- 't.' + logicField.columnName -%>", <%- logicValue %>);
+
+        <%_ } -%>
         if (CollUtil.isNotEmpty(masterQueryRule.<%- 'get' + util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRuleList' %>())) {
 
             for (<%- util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRule' %> queryRule : masterQueryRule.<%- 'get' + util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRuleList' %>()) {
@@ -381,6 +417,19 @@ public class <%- util.capFirst(utilClassName) %> {
 
         lambdaWrapper.leftJoin(<%- util.capFirst(child.slaveClassName) %>PO.class, "<%- t %>", <%- util.capFirst(child.slaveClassName) %>PO::<%- 'get' + util.capFirst(child.slavePropertyName) %>, <%- util.capFirst(masterClassName) %>PO::<%- 'get' + util.capFirst(child.masterPropertyName) %>);
 
+       <%_ const slaveTableInfo = fn.getTable(child.slaveClassName); -%>
+        <%_ let slaveFields = slaveTableInfo.fields -%>
+        <%_ let logicField = fn.getLogicField(slaveFields) -%>
+        <%_ if (slaveTableInfo.table.logicEnable && logicField != null) { -%>
+            <%_ let logicValue = '"0"' -%>
+            <%_ if (databaseType === 'POSTGRESQL' && logicField.propertyType === 'Boolean') { -%>
+                <%_ logicValue = 'true' -%>
+            <%_ } else if (logicField.propertyType == 'Integer') { -%>
+                <%_ logicValue = '0' -%>
+            <%_ } -%>
+        lambdaWrapper.eq("<%- t + '.' + logicField.columnName -%>", <%- logicValue %>);
+
+        <%_ } -%>
         for (<%- util.capFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %> <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %> : queryRule) {
 
             String slaveColumnName = String.format("<%- t + '.%s' %>", <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getColumnName());

@@ -31,7 +31,17 @@ public class <%- className %>FlowCenterListener extends AbstractFlowCenterTaskEv
      */
     @Override
     public boolean userHandle(ProcessHandlerParamsVo params, String status) {
-        return SpringContext.getBean(<%- className %>Service.class).flowCenterChangeStateById(params, ProcessStatusEnum.APPROVALING.name());
+        String actionType = params.getActionType();
+        String processStatus;
+        switch (actionType) {
+            case "returnInitoator":
+                processStatus = "RETURN_TO_INITOATOR";
+                break;
+            default:
+                processStatus = ProcessStatusEnum.APPROVALING.name();
+                break;
+        }
+        return SpringContext.getBean(<%- className %>Service.class).flowCenterChangeStateById(params, processStatus);
     }
 
     /**
@@ -44,15 +54,18 @@ public class <%- className %>FlowCenterListener extends AbstractFlowCenterTaskEv
         String actionType = params.getActionType();
         String processStatus;
         switch (actionType) {
+            case "returnInitoator":
+                processStatus = "RETURN_TO_INITOATOR";
+                break;
             case "refuse":
-            processStatus = ProcessStatusEnum.APPROVAL_REFUSE.name();
-            break;
-        case "cancel":
-            processStatus = ProcessStatusEnum.APPROVAL_CANCEL.name();
-            break;
-        default:
-            processStatus = ProcessStatusEnum.APPROVAL_AGREE.name();
-            break;
+                processStatus = ProcessStatusEnum.APPROVAL_REFUSE.name();
+                break;
+            case "cancel":
+                processStatus = ProcessStatusEnum.APPROVAL_CANCEL.name();
+                break;
+            default:
+                processStatus = ProcessStatusEnum.APPROVAL_AGREE.name();
+                break;
         }
         return SpringContext.getBean(<%- className %>Service.class).flowCenterChangeStateById(params, processStatus);
     }
