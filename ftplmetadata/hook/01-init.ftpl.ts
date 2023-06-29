@@ -508,7 +508,12 @@ export async function preHandle(): Promise<void> {
         if (apiDefinition && (apiDefinition.base.apiType === 'SEARCH' || apiDefinition.base.apiType === 'ADVANCE_SEARCH' || apiDefinition.base.apiType === 'FUZZY_SEARCH')) {
             //处理出参
             const outParam = apiDefinition.outParams.filter(m => m.propertyType === 'Object')[0].children.find(m => m.propertyName === 'rows' && m.propertyType === 'Object');
-            return outParam.children
+            if (outParam) {
+                return outParam.children
+            } else {
+                let outParams = apiDefinition.outParams.filter(m => m.propertyType === 'Object')[0].children
+                return outParams;
+            }
 
         } else if (apiDefinition) {
             //处理出参
@@ -811,6 +816,18 @@ export async function preHandle(): Promise<void> {
         columnDefinition = columnDefinition + ')';
 
         return columnDefinition;
+    })
+
+    /**
+     * 获取逻辑删除字段
+     * @param field
+     */
+    fs.addFn('getLogicField', function (fieldList: Field_6_0[]) {
+        for (let field of fieldList) {
+            if (field.logic) {
+                return field;
+            }
+        }
     })
 }
 
