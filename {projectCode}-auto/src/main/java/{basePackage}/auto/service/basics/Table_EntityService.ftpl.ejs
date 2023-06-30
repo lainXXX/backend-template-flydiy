@@ -1,6 +1,9 @@
 <%# 定义页面模版变量 -%>
-<%_ const classNameLower = util.uncapFirst(className) -%>
-package <%= basePackage %>;
+<%_
+const classNameLower = util.uncapFirst(className);
+const classPOName = poClassName + 'PO';
+-%>
+package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.base.request.PageQuery;
@@ -20,9 +23,9 @@ import java.util.List;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
-public interface <%= className %>Service extends CrudService<<%= className %>PO, <%- idType %>, <%= className %>Mapper> {
+public interface <%- className %>Service extends CrudService<<%- classPOName %>, <%- idType %>, <%- className %>Mapper> {
 <%_ let isDelete = false
  table.apiDefinitions.forEach(apiDefinition => {
      const base = apiDefinition.base
@@ -38,205 +41,205 @@ public interface <%= className %>Service extends CrudService<<%= className %>PO,
      if (apiType == 'CREATE' || apiType == 'SAVE_OR_UPDATE') { -%>
 
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param form
      * @return 数据实体id
      */
-    <%- idType %> <%= methodName %>(<%= className %>Form form);
+    <%- idType %> <%- methodName %>(<%- className %>Form form);
     <%_ }
      if (apiType == 'UPDATE' || apiType == 'UPDATE_OPTIMIZE') { -%>
 
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param form
      * @return 是否成功
      */
-    boolean <%= methodName %>(<%= className %>Form form);
+    boolean <%- methodName %>(<%- className %>Form form);
     <%_ }
      if (apiType == 'BATCH_CREATE') { -%>
 
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param forms
      * @return 数据实体
      */
-    List<<%- idType %>> <%= methodName %>(List<<%= className %>Form> forms);
+    List<<%- idType %>> <%- methodName %>(List<<%- className %>Form> forms);
     <%_ }
      if (apiType == 'BATCH_UPDATE') { -%>
 
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param forms
      * @return 是否成功
      */
-    boolean <%= methodName %>(List<<%= className %>Form> forms);
+    boolean <%- methodName %>(List<<%- className %>Form> forms);
     <%_ }
      if (apiType == 'BATCH_DELETE') { -%>
 
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param ids
      * @return 是否成功
      */
-    boolean <%= methodName %>(List<<%- idType %>> ids);
+    boolean <%- methodName %>(List<<%- idType %>> ids);
     <%_ }
      if (apiType == 'FINDONE') { -%>
 
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param id
      * @return 数据实体
      */
-    <%= className %>VO <%= methodName %>(<%- idType %> id);
+    <%- className %>VO <%- methodName %>(<%- idType %> id);
     <%_ }
      if (apiType == 'BATCH_FINDONE') { -%>
 
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param ids
      * @return 数据实体集合
      */
-    List<<%= className %>VO> <%= methodName %>(List<<%- idType %>> ids);
+    List<<%- className %>VO> <%- methodName %>(List<<%- idType %>> ids);
     <%_ }
      if (apiType == 'SEARCH') { -%>
 
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param query
      * @param pageQuery
      * @return 数据实体集合
      */
-    PageData<<%= className %>VO> <%= methodName %>(<%= className %>Query query, PageQuery pageQuery);
+    PageData<<%- className %>VO> <%- methodName %>(<%- className %>Query query, PageQuery pageQuery);
     <%_ }
     if (apiType == 'FUZZY_SEARCH') { -%>
 
     /**
-    * <%= methodDisplayName %>
-    *
-    * @param query
-    * @param pageQuery
-    * @return 数据实体集合
-    */
-    PageData<<%= className %>VO> <%= methodName %>(<%= className %>FuzzyQuery query, PageQuery pageQuery);
-    <%_ }
-    if (apiType == 'FUZZY_FINDALL') { -%>
-
-    /**
-    * <%= methodDisplayName %>
-    *
-    * @param query
-    * @return 数据实体集合
-    */
-    List<<%= className %>VO> <%= methodName %>(<%= className %>FuzzyQuery query);
-    <%_ }
-     if (apiType == 'COUNT_SEARCH') { -%>
-
-    /**
-     * <%= methodDisplayName %>
-     *
-     * @param query
-     * @return 数量
-     */
-    Long <%= methodName %>(<%= className %>Query query);
-    <%_ }
-     if (apiType == 'DELETE_BY_PARAM') { -%>
-
-    /**
-     * <%= methodDisplayName %>
-     *
-     * @param query
-     * @return 删除的条数
-     */
-    Long <%= methodName %>(<%= className %>Query query);
-    <%_ }
-     if (apiType == 'FINDONE_BY_PARAM') { -%>
-
-    /**
-     * <%= methodDisplayName %>
-     *
-     * @param query
-     * @return 数据实体
-     */
-    <%= className %>VO <%= methodName %>(<%= className %>Query query);
-    <%_ }
-     if (apiType == 'FINDALL') { -%>
-
-    /**
-     * <%= methodDisplayName %>
-     *
-     * @param query
-     * @return 数据实体集合
-     */
-    List<<%= className %>VO> <%= methodName %>(<%= className %>Query query);
-    <%_ }
-     if (apiType == 'EXPORT') { -%>
-
-    /**
-     * <%= methodDisplayName %>
-     *
-     * @param query
-     * @return 数据实体集合
-     */
-    List<<%= pojoClassName %>VO> <%= methodName %>(<%= pojoClassName %>Query query);
-    <%_ }
-     if (apiType == 'ADVANCE_SEARCH') { -%>
-
-    /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param query
      * @param pageQuery
      * @return 数据实体集合
      */
-    PageData<<%= className %>VO> <%= methodName %>(<%= pojoClassName %>Criteria query, PageQuery pageQuery);
+    PageData<<%- className %>VO> <%- methodName %>(<%- className %>FuzzyQuery query, PageQuery pageQuery);
     <%_ }
-     if (apiType == 'ADVANCE_FINDONE_BY_PARAM') { -%>
+    if (apiType == 'FUZZY_FINDALL') { -%>
 
     /**
-     * <%= methodDisplayName %>
-     *
-     * @param query
-     * @return 数据实体
-     */
-    <%= className %>VO <%= methodName %>(<%= pojoClassName %>Criteria query);
-    <%_ }
-     if (apiType == 'ADVANCE_FINDALL') { -%>
-
-    /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param query
      * @return 数据实体集合
      */
-    List<<%= className %>VO> <%= methodName %>(<%= pojoClassName %>Criteria query);
+    List<<%- className %>VO> <%- methodName %>(<%- className %>FuzzyQuery query);
     <%_ }
-     if (apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+     if (apiType == 'COUNT_SEARCH') { -%>
 
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param query
      * @return 数量
      */
-    Long <%= methodName %>(<%= pojoClassName %>Criteria query);
+    Long <%- methodName %>(<%- className %>Query query);
+    <%_ }
+     if (apiType == 'DELETE_BY_PARAM') { -%>
+
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param query
+     * @return 删除的条数
+     */
+    Long <%- methodName %>(<%- className %>Query query);
+    <%_ }
+     if (apiType == 'FINDONE_BY_PARAM') { -%>
+
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param query
+     * @return 数据实体
+     */
+    <%- className %>VO <%- methodName %>(<%- className %>Query query);
+    <%_ }
+     if (apiType == 'FINDALL') { -%>
+
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param query
+     * @return 数据实体集合
+     */
+    List<<%- className %>VO> <%- methodName %>(<%- className %>Query query);
+    <%_ }
+     if (apiType == 'EXPORT') { -%>
+
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param query
+     * @return 数据实体集合
+     */
+    List<<%- pojoClassName %>VO> <%- methodName %>(<%- pojoClassName %>Query query);
+    <%_ }
+     if (apiType == 'ADVANCE_SEARCH') { -%>
+
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param query
+     * @param pageQuery
+     * @return 数据实体集合
+     */
+    PageData<<%- className %>VO> <%- methodName %>(<%- pojoClassName %>Criteria query, PageQuery pageQuery);
+    <%_ }
+     if (apiType == 'ADVANCE_FINDONE_BY_PARAM') { -%>
+
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param query
+     * @return 数据实体
+     */
+    <%- className %>VO <%- methodName %>(<%- pojoClassName %>Criteria query);
+    <%_ }
+     if (apiType == 'ADVANCE_FINDALL') { -%>
+
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param query
+     * @return 数据实体集合
+     */
+    List<<%- className %>VO> <%- methodName %>(<%- pojoClassName %>Criteria query);
+    <%_ }
+     if (apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param query
+     * @return 数量
+     */
+    Long <%- methodName %>(<%- pojoClassName %>Criteria query);
     <%_ }
      if (apiType == 'START_WORK_FLOW') { -%>
 
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param dto
      * @return 数据实体id
      */
-     ResponseInfo<Object> <%= methodName %>(<%= className %>DTO dto);
+     ResponseInfo<Object> <%- methodName %>(<%- className %>DTO dto);
     <%_ }
 
     if (apiType == 'WORK_FLOW_APPROVAL') { -%>
@@ -247,23 +250,23 @@ public interface <%= className %>Service extends CrudService<<%= className %>PO,
     boolean flowCenterChangeStateById(ProcessHandlerParamsVo processHandlerParamsVo, String state);
 
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param form
      * @return 数据实体id
      */
-    <%- idType %> <%= methodName %>(ApprovalForm form);
+    <%- idType %> <%- methodName %>(ApprovalForm form);
     <%_ } -%>
 
     <%_ if (apiType == 'IMPORT') { -%>
 
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param form
      * @return 数据实体id
      */
-    boolean <%= methodName %>(List<<%= pojoClassName %>Form> form);
+    boolean <%- methodName %>(List<<%- pojoClassName %>Form> form);
     <%_ }
 
     if (apiType === 'TREE_LIST' && enableTreeList) { -%>
@@ -273,7 +276,7 @@ public interface <%= className %>Service extends CrudService<<%= className %>PO,
      * @param query
      * @return 树形数据
      */
-    List<<%= className %>VO> treeList(<%= className %>Query query);
+    List<<%- className %>VO> treeList(<%- className %>Query query);
     <%_}
      })
      if (table.table.workKey) { -%>
@@ -297,5 +300,4 @@ public interface <%= className %>Service extends CrudService<<%= className %>PO,
      */
     boolean deleteById(<%- idType %> id);
     <%_ } -%>
-
 }

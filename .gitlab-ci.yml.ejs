@@ -1,11 +1,33 @@
 # 定义阶段
 stages:
+  - Analyze
   - Build
   - Publish
   - Deploy
 
 before_script:
   - export MAVEN_USER_HOME=`pwd`/.mavenrepo
+
+########################################################### Analyze ###################################################################
+
+# sonar 代码检测
+sonar-analyze:
+  stage: Analyze
+  image:
+    name: $CI_REGISTRY/middleware/sonar-scanner-cli:4.8
+    entrypoint: [""]
+  variables:
+    SONAR_HOST_URL: "$SONAR_HOST_URL"
+    SONAR_TOKEN: "$SONAR_TOKEN"
+  script:
+    - pwd
+    - ls -al
+    - sonar-scanner -Dsonar.projectKey=$CI_PROJECT_NAME -Dsonar.modules=<%- MD.projectInfo.moduleName %>-auto-api,<%- MD.projectInfo.moduleName %>-auto,<%- MD.projectInfo.moduleName %>-common,<%- MD.projectInfo.moduleName %>-ext-api,<%- MD.projectInfo.moduleName %>-ext,<%- MD.projectInfo.moduleName %>-start -Dsonar.java.binaries=. -Dsonar.java.source=11 -Dsonar.analysis.CI_COMMIT_REF_NAME=$CI_COMMIT_REF_NAME -Dsonar.analysis.GITLAB_USER_EMAIL=$GITLAB_USER_EMAIL -Dsonar.analysis.GITLAB_USER_NAME=$GITLAB_USER_NAME -Dsonar.analysis.CI_PROJECT_PATH=$CI_PROJECT_PATH
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "develop"'
+      when: always
+
+########################################################### Build ###################################################################
 
 # mavan 编译，目前选择仅监听master、develop、release、hotfix分支
 mvn_build:
@@ -43,13 +65,13 @@ mvn_build:
       mvn -s /usr/share/maven/ref/settings.xml -Dmaven.repo.local=$MAVEN_USER_HOME clean package --batch-mode -q -U -Dmaven.test.skip=true -Pjar -e -DaltDeploymentRepository=${snapshotsMavenRepositoryId}::default::${snapshotsMavenUrl}
 
       # 再发布部分jar包，比如api相关的包
-      mvn -s /usr/share/maven/ref/settings.xml -Dmaven.repo.local=$MAVEN_USER_HOME deploy -pl <%= MD.projectInfo.moduleName %>-auto-api,<%= MD.projectInfo.moduleName %>-ext-api -am --batch-mode -q -U -Dmaven.test.skip=true -Pjar -e -DaltDeploymentRepository=${snapshotsMavenRepositoryId}::default::${snapshotsMavenUrl}
+      mvn -s /usr/share/maven/ref/settings.xml -Dmaven.repo.local=$MAVEN_USER_HOME deploy -pl <%- MD.projectInfo.moduleName %>-auto-api,<%- MD.projectInfo.moduleName %>-ext-api -am --batch-mode -q -U -Dmaven.test.skip=true -Pjar -e -DaltDeploymentRepository=${snapshotsMavenRepositoryId}::default::${snapshotsMavenUrl}
 
       echo "end do maven build"
 
       mkdir target
 
-      mv <%= MD.projectInfo.moduleName %>-start/target/*.jar target/
+      mv <%- MD.projectInfo.moduleName %>-start/target/*.jar target/
 
       ls -l target
 
@@ -63,9 +85,9 @@ mvn_build:
     key: "$CI_JOB_NAME"
     paths:
       - .mavenrepo/
-  only:
-    - api
-    - web
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "develop"'
+      when: always
 
 ###########################################################Publish##################################################################
 
@@ -86,9 +108,9 @@ mvn_publish:
     - ls -al
     - cat Dockerfile
     - /kaniko/executor --insecure --insecure-pull --context . --dockerfile ./Dockerfile  --destination="$DEV_CI_REGISTRY_PUSH/$HARBOR_NAMESPACE/$PROJECT_NAME:$EXECUTE_TIME-$CI_COMMIT_SHORT_SHA"
-  only:
-    - api
-    - web
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "develop"'
+      when: always
 
 ###########################################################Deploy##################################################################
 
@@ -111,6 +133,6 @@ mvn_deploy:
     - ls -al
     - cat deployment.yaml
     - envsubst < deployment.yaml | kubectl apply -f -
-  only:
-    - api
-    - web
+  rules:
+    - if: '$CI_COMMIT_BRANCH == "master" || $CI_COMMIT_BRANCH == "develop"'
+      when: always

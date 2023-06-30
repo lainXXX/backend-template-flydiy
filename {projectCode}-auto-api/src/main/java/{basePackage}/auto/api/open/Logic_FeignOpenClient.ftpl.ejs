@@ -5,7 +5,7 @@ const classNameLower = util.uncapFirst(className);
 const controllerDisplayName = api.displayName;
 const DATA_DOMAIN_OBJECT = 'Object';
 -%>
-package <%= basePackage %>;
+package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.constant.Constant;
 import cn.flydiy.cloud.base.request.PageQuery;
@@ -30,19 +30,19 @@ import java.util.*;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
-@Api(tags = "<%= controllerDisplayName %>")
+@Api(tags = "<%- controllerDisplayName %>")
 @FeignClient(
-    name = "<%= projectInfo.moduleName %>",
-    url = "#{NTSFeignUrlSupport.convert('" + "<%= projectInfo.moduleName %>" + "')}"
+    name = "<%- projectInfo.moduleName %>",
+    url = "#{NTSFeignUrlSupport.convert('" + "<%- projectInfo.moduleName %>" + "')}"
 )
-public interface <%= className %>OpenApi {
+public interface <%- className %>OpenApi {
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_
 api.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
-    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === '0' || apiDefinition.exposeApi === '1') {
+    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === '0' || apiDefinition.exposeApi === '1' || base.subType === "SWAGGER" || base.subType === "JOB" || base.subType === "APPLICATION" || base.subType === "CONNECTOR") {
         return true
     }
 
@@ -54,7 +54,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         return true
     }
 -%>
-    @ApiOperation("【feign】<%= methodDisplayName %>")
+    @ApiOperation("【feign】<%- methodDisplayName %>")
 <%_ if (httpType === 'POST') { -%>
     @PostMapping(Constant.OPEN_PATH_PREFIX + "<%- url %>")
 <%_ } else if (httpType === 'GET') { -%>
@@ -142,7 +142,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         inCallParams = inCallParamList.join(', ');
     }
 -%>
-    public <%- outParamType %> <%= methodName %>(<%- inParamType %>);
+    public <%- outParamType %> <%- methodName %>(<%- inParamType %>);
 
 <%_ }); -%>
 }

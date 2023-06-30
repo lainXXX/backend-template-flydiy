@@ -1,4 +1,4 @@
-package <%= basePackage %>;
+package <%- basePackage %>;
 
 import cn.flydiy.cloud.plugin.flowcenter.hook.IFlowCenterOperationHook;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -10,15 +10,15 @@ import org.springframework.context.annotation.Bean;
  * 
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
 @Configuration
 public class DefaultAutoFlowCenterListener {
 
 <%_ metadata.forEach(element => { -%>
     @Bean
-    public IFlowCenterOperationHook <%= util.uncapFirst(element) %>FlowCenterListener() {
-        return new <%= element %>FlowCenterListener();
+    public IFlowCenterOperationHook <%- util.uncapFirst(element) %>FlowCenterListener() {
+        return new <%- element %>FlowCenterListener();
     }
 
 <%_ }) -%>

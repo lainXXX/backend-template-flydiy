@@ -29,6 +29,9 @@ export async function preHandle(): Promise<void> {
         table.tableDisplayName = model.displayName;
         table.logicEnable = (model.enableLogicDelete === '1');
         table.optimisticLock = false;
+        table.inheritClass = model.inheritClass;
+        table.implementInterface = model.implementInterface;
+        table.implementContent = model.implementContent;
         table.fuzzyMatchConfig = model.fuzzyMatchConfig;
         table.tableName = model.name;
         //工作流

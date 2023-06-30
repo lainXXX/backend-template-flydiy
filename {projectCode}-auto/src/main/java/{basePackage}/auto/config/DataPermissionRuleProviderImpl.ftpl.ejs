@@ -1,0 +1,112 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.context.UserOrg;
+import cn.flydiy.cloud.common.utils.SecurityUtils;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.io.resource.ResourceUtil;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
+import org.apache.commons.lang3.StringUtils;
+import org.springframework.stereotype.Component;
+import org.springframework.util.CollectionUtils;
+
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+import java.util.stream.Collectors;
+
+/**
+ * 数据权限规则提供者实现类
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%- baseDependence.displayName %>
+ */
+@Component
+public class DataPermissionRuleProviderImpl implements DataPermissionRuleProvider {
+
+    @Override
+    public String getWhereSQL(String ruleCode) {
+        Map byRuleCode = getByRuleCode(ruleCode);
+        if (byRuleCode != null) {
+            String conditionWhere = MapUtil.getStr(byRuleCode, "conditionWhere", null);
+            return replaceWithParam(conditionWhere, getParam());
+        }
+        return null;
+    }
+
+    @Override
+    public String getSelectSQL(String ruleCode) {
+        Map byRuleCode = getByRuleCode(ruleCode);
+        if (byRuleCode != null) {
+            String conditionSelect = MapUtil.getStr(byRuleCode, "conditionSelect", null);
+            return replaceWithParam(conditionSelect, getParam());
+        }
+        return null;
+    }
+
+    private static Map getByRuleCode(String ruleCode){
+        String str = ResourceUtil.readUtf8Str("rule/data-permission-rule.json");
+        if (StrUtil.isBlank(str)) {
+            return null;
+        }
+        JSONArray jsonArray = JSONUtil.parseArray(str);
+        Map<String, Object> objectMap = jsonArray.stream().collect(Collectors.toMap(o -> ((JSONObject) o).getStr("code"), o -> o, (x1, x2) -> x2));
+        Object o = objectMap.get(ruleCode);
+        if (o != null) {
+            return (Map) o;
+        }
+        return null;
+    }
+
+    private static Map getParam() {
+        Map<String, Object> param = new HashMap<>();
+
+        String loginUsername = SecurityUtils.getUsername();
+        if (StrUtil.isNotBlank(loginUsername)) {
+            param.put("loginUsername", "'" + loginUsername + "'");
+        }
+        if (SecurityUtils.getLoginUser().isPresent()){
+            List<UserOrg> orgList = SecurityUtils.getLoginUser().get().getOrgList();
+            if (CollUtil.isNotEmpty(orgList)) {
+                String orgIds = orgList.stream().map(userOrg -> "'" + userOrg.getOrgId() + "'").collect(Collectors.joining(","));
+                param.put("loginOrgIds", orgIds);
+            }
+        }
+        return param;
+    }
+
+    public static String replaceWithParam(String sourceString, Map<String, Object> param) {
+        if (StringUtils.isBlank(sourceString) || CollectionUtils.isEmpty(param)) {
+            return sourceString;
+        }
+        String targetString = sourceString;
+        String regex = "\\#\\{(.+?)\\}";
+        Pattern pattern = Pattern.compile(regex);
+        Matcher matcher = pattern.matcher(sourceString);
+        while (matcher.find()) {
+            String key = matcher.group();
+            String keyclone = key.substring(2, key.length() - 1).trim();
+            Object value = param.get(keyclone);
+            if (value != null) {
+                targetString = targetString.replace(key, value.toString());
+            }
+        }
+        return targetString;
+    }
+
+    public static void main(String[] args) {
+        Map byRuleCode = getByRuleCode("MyData");
+        String conditionWhere = MapUtil.getStr(byRuleCode, "conditionWhere", null);
+        Map map = new HashMap<>();
+        map.put("loginUsername", "xuhua");
+        String s = replaceWithParam(conditionWhere, map);
+        System.out.println(s);
+    }
+
+}

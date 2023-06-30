@@ -15,6 +15,8 @@ import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
+import cn.flydiy.cloud.data.hibernate.converter.StringListConverter;
+import cn.flydiy.cloud.data.mybatis.typehandler.base.StringListTypeHandler;
 import org.hibernate.annotations.Type;
 import org.hibernate.annotations.Table;
 import org.hibernate.annotations.Comment;
@@ -46,7 +48,7 @@ import java.util.*;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
 <%_ let tableAnnotationCover = false;
 if (table.extendJson && table.extendJson.annotation && table.extendJson.annotation.name) {
@@ -92,7 +94,10 @@ if (table.extendJson && table.extendJson.annotation && table.extendJson.annotati
             }
         }
 } -%>
-public class <%- className %>PO extends BasePO<<%- idType %>> {
+<%_ let inheritClass = util.isNotBlank(table.inheritClass) ? table.inheritClass : 'BasePO<' + idType + '>'
+    let implementInterface = util.isNotBlank(table.implementInterface) ? ' implements ' + table.implementInterface : ''
+-%>
+public class <%- className %>PO extends <%- inheritClass %><%- implementInterface %> {
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
@@ -181,8 +186,13 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
             && field.extendJson.fill != '') {
                 fill = ', fill = ' + field.extendJson.fill;
             }
-        } -%>
-    @TableField(value = "<%- field.columnName %>"<%- fill %>)
+        }
+        let typeHandler = '';
+        if (field.dataDomainId === 'ARRAY') {
+            typeHandler = ', typeHandler = StringListTypeHandler.class'
+        }
+        -%>
+    @TableField(value = "<%- field.columnName %>"<%- fill %><%- typeHandler %>)
         <%_ }
          }
         -%>
@@ -196,9 +206,16 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
             <%_ } -%>
         <%_ } -%>
         <%_ if (field.defaultValue != undefined && field.defaultValue != '') { -%>
+            <%_ if (field.propertyType == 'String') { -%>
+    @ColumnDefault("'<%- field.defaultValue %>'")
+            <%_ }else { -%>
     @ColumnDefault("<%- field.defaultValue %>")
+            <%_ } -%>
         <%_ } -%>
     @Comment("<%- field.columnDisplayName %>")
+        <%_ if (field.dataDomainId === 'ARRAY' ) { -%>
+    @Convert(converter = StringListConverter.class)
+        <%_ } -%>
     <%- fn.getColumn(field) %>
     <%_ } -%>
     <%_ if (field.propertyType == 'Enum') {
@@ -218,4 +235,7 @@ public class <%- className %>PO extends BasePO<<%- idType %>> {
         super(id);
     }
 
+    <%_ if (util.isNotBlank(table.implementContent)) { -%>
+    <%- table.implementContent %>
+    <%_ } -%>
 }

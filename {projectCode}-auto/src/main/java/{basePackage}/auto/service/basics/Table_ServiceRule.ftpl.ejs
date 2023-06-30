@@ -1,6 +1,9 @@
 <%# 定义页面模版变量 -%>
-<%_ const classNameLower = util.uncapFirst(className) -%>
-package <%= basePackage %>;
+<%_
+const classNameLower = util.uncapFirst(className);
+const classPOName = poClassName + 'PO';
+-%>
+package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
@@ -18,9 +21,9 @@ import java.util.List;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
-public interface <%= className %>ServiceRule extends CrudService<<%= className %>PO, <%- idType %>, <%= className %>Mapper> {
+public interface <%- className %>ServiceRule extends CrudService<<%- classPOName %>, <%- idType %>, <%- className %>Mapper> {
 <%_ let isDelete = false -%>
 <%_ table.apiDefinitions.forEach(apiDefinition => { -%>
     <%_ const base = apiDefinition.base -%>
@@ -33,63 +36,63 @@ public interface <%= className %>ServiceRule extends CrudService<<%= className %
     <%_ if (apiType == 'SEARCH') { -%>
 
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param queryRuleList
      * @param pageQuery
      * @return 数据实体集合
      */
-    PageData<<%= className %>VO> <%= methodName %>(List<<%= className %>QueryRule> queryRuleList, PageQuery pageQuery);
+    PageData<<%- className %>VO> <%- methodName %>(List<<%- className %>QueryRule> queryRuleList, PageQuery pageQuery);
     <%_ } -%>
     <%_ if (apiType == 'COUNT_SEARCH') { -%>
 
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param queryRuleList
      * @return 数量
      */
-    Long <%= methodName %>(List<<%= className %>QueryRule> queryRuleList);
+    Long <%- methodName %>(List<<%- className %>QueryRule> queryRuleList);
     <%_ } -%>
     <%_ if (apiType == 'DELETE_BY_PARAM') { -%>
 
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param queryRuleList
      * @return 删除的条数
      */
-    Long <%= methodName %>(List<<%= className %>QueryRule> queryRuleList);
+    Long <%- methodName %>(List<<%- className %>QueryRule> queryRuleList);
     <%_ } -%>
     <%_ if (apiType == 'FINDONE_BY_PARAM') { -%>
 
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param queryRuleList
      * @return 数据实体
      */
-    <%= className %>VO <%= methodName %>(List<<%= className %>QueryRule> queryRuleList);
+    <%- className %>VO <%- methodName %>(List<<%- className %>QueryRule> queryRuleList);
     <%_ } -%>
     <%_ if (apiType == 'FINDALL') { -%>
 
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param queryRuleList
      * @return 数据实体集合
      */
-    List<<%= className %>VO> <%= methodName %>(List<<%= className %>QueryRule> queryRuleList);
+    List<<%- className %>VO> <%- methodName %>(List<<%- className %>QueryRule> queryRuleList);
     <%_ } -%>
     <%_ if (apiType == 'EXPORT') { -%>
 
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
      * @param queryRuleList
      * @return 数据实体集合
      */
-    List<<%= pojoClassName %>VO> <%= methodName %>(List<<%= className %>QueryRule> queryRuleList);
+    List<<%- pojoClassName %>VO> <%- methodName %>(List<<%- className %>QueryRule> queryRuleList);
     <%_ } -%>
     <%_ }) -%> 
 }

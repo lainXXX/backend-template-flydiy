@@ -1,0 +1,39 @@
+package <%- basePackage %>;
+
+/**
+ * 数据权限上下文工具
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%- baseDependence.displayName %>
+ */
+public class DataPermissionContext {
+
+    private static final ThreadLocal<String> DATA_PERMISSION_RULE_THREAD_LOCAL = ThreadLocal.withInitial(String::new);
+
+    /**
+     * 设置数据权限规则
+     *
+     * @param ruleCode 规则编码
+     */
+    public static void setDataPermissionRule(String ruleCode) {
+        DATA_PERMISSION_RULE_THREAD_LOCAL.set(ruleCode);
+    }
+
+    /**
+     * 获取数据权限规则
+     *
+     * @return 规则编码
+     */
+    public static String getDataPermissionRule(){
+        return DATA_PERMISSION_RULE_THREAD_LOCAL.get();
+    }
+
+    /**
+     * 清除上下文
+     */
+    public static void clear(){
+        DATA_PERMISSION_RULE_THREAD_LOCAL.remove();
+    }
+
+}

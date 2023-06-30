@@ -18,7 +18,7 @@ import java.util.List;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
 public class <%- className %>SearchUtil {
 
@@ -28,9 +28,9 @@ public class <%- className %>SearchUtil {
      * @param query
      * @return QueryWrapper对象
      */
-    public static QueryWrapper<<%- className + 'PO' %>> constructWrapper(<%- className + 'Query' %> query) {
+    public static QueryWrapper<<%- poClassName + 'PO' %>> constructWrapper(<%- className + 'Query' %> query) {
 
-        QueryWrapper<<%- className + 'PO' %>> queryWrapper = new QueryWrapper<>();
+        QueryWrapper<<%- poClassName + 'PO' %>> queryWrapper = new QueryWrapper<>();
 
         <%_ let fields = table.fields -%>
         <%_ if (fields != null && fields.length > 0) { -%>
@@ -111,9 +111,9 @@ public class <%- className %>SearchUtil {
      * @param logicQueryList
      * @return QueryWrapper对象
      */
-    public static QueryWrapper<<%- className + 'PO' %>> parseWhereSql(List<<%- className + 'QueryRule' %>> logicQueryList) {
+    public static QueryWrapper<<%- poClassName + 'PO' %>> parseWhereSql(List<<%- className + 'QueryRule' %>> logicQueryList) {
 
-        QueryWrapper<<%- className + 'PO' %>> queryWrapper = new QueryWrapper<>();
+        QueryWrapper<<%- poClassName + 'PO' %>> queryWrapper = new QueryWrapper<>();
 
         if (CollUtil.isEmpty(logicQueryList)) {
             return queryWrapper;

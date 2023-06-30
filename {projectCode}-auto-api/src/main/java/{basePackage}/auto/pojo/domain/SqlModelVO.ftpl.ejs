@@ -1,4 +1,4 @@
-package <%= sqlBasePackage %>;
+package <%- sqlBasePackage %>;
 
 import cn.flydiy.cloud.base.data.pojo.vo.VO;
 import io.swagger.annotations.ApiModel;
@@ -15,7 +15,7 @@ import java.math.BigDecimal;
  * 
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
 @Data
 <%_ if (data.sqlOutputParams != null && data.sqlOutputParams.length >0) { -%>
@@ -23,7 +23,7 @@ import java.math.BigDecimal;
 <%_ } -%>
 @NoArgsConstructor
 @ApiModel
-public class <%=util.capFirst(className) %><%=util.capFirst(data.sqlInfo.name) %>VO extends VO implements Serializable {
+public class <%-util.capFirst(className) %><%-util.capFirst(data.sqlInfo.name) %>VO extends VO implements Serializable {
 
     /**
      * default serialVersionUID
@@ -32,7 +32,7 @@ public class <%=util.capFirst(className) %><%=util.capFirst(data.sqlInfo.name) %
 
 <%_ if(data.sqlOutputParams != null && data.sqlOutputParams.length >0) { -%>
     <%_ data.sqlOutputParams.forEach(function(column){ -%>
-    @ApiModelProperty("<%=column.displayName %>")
+    @ApiModelProperty("<%-column.displayName %>")
         <%_ if (column.codeFieldType == 'Object') { -%>
             <%_ if (column.isArray == '1') { -%>
     private List<Map<String, Object>> <%- column.name %>;
@@ -42,7 +42,7 @@ public class <%=util.capFirst(className) %><%=util.capFirst(data.sqlInfo.name) %
 
             <%_ } -%>
         <%_ } else { -%>
-    private <%= column.codeFieldType %> <%=util.toCamelCase(column.name, false) %>;
+    private <%- column.codeFieldType %> <%-util.toCamelCase(column.name, false) %>;
 
         <%_ } -%>
     <%_ }) -%>

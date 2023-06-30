@@ -39,7 +39,7 @@ import cn.flydiy.cloud.web.base.jackson.serializer.LongJsonSerializer;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
 @Data
 <%_ if (outParams != null && outParams.length > 0) { -%>
@@ -57,9 +57,9 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
 <%_
 if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
     tables.forEach(entityMetadata => {
-        if (entityMetadata.table.className == entityName){
+        if (entityMetadata.table.className == poClassName){
             entityMetadata.fields.forEach(field => {
-            let propType = field.propertyType == 'Enum' ? (entityName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+            let propType = field.propertyType == 'Enum' ? (poClassName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
 -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
                 <%_ if (propType == 'Date') { -%>
@@ -103,7 +103,7 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
 
         <%_ } -%>
     <%_ } else if (outParam.propertyType == 'Enum') {
-        let enumType = entityName + util.capFirst(field.propertyName) + 'Enum' -%>
+        let enumType = poClassName + util.capFirst(field.propertyName) + 'Enum' -%>
     private <%- enumType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
     <%_ } else { -%>
     private <%- propType %> <%- util.toCamelCase(outParam.propertyName, false) %>;

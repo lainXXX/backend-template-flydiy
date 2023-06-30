@@ -1,4 +1,4 @@
-package <%= sqlBasePackage %>;
+package <%- sqlBasePackage %>;
 
 import cn.flydiy.cloud.base.response.data.PageData;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
@@ -17,40 +17,40 @@ import java.util.List;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
 @Service
-public interface <%=util.capFirst(data.className) %>SqlService {
+public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlService {
 
     <%_ data.details.forEach(function(apiDefinitionVO){ -%>
     <%_ if(apiDefinitionVO.sqlInfo.apiType === 'FINDALL' || apiDefinitionVO.sqlInfo.apiType === 'EXPORT'){ -%>
     /**
-    * 全部查询
-    *
-    * @param query
-    * @return
-    */
-    List<<%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%=util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("query") <%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+     * 全部查询
+     *
+     * @param query
+     * @return
+     */
+    List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("query") <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
 
     <%_ } -%>
     <%_ if(apiDefinitionVO.sqlInfo.apiType === 'SEARCH'){ -%>
     /**
-    * 分页查询
-    *
-    * @param page
-    * @return
-    */
-    PageData<<%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%=util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("page") PageData<<%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> page, @Param("query") <%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+     * 分页查询
+     *
+     * @param page
+     * @return
+     */
+    PageData<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("page") PageData<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> page, @Param("query") <%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
 
     <%_ } -%>
     <%_ if(apiDefinitionVO.sqlInfo.apiType === 'FINDONE_BY_PARAM'){ -%>
     /**
-    * 单条记录查询
-    *
-    * @param query
-    * @return
-    */
-    <%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO <%=util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("query") <%=util.capFirst(data.className) %><%=util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+     * 单条记录查询
+     *
+     * @param query
+     * @return
+     */
+    <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("query") <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
 
     <%_ } -%>
     <%_ }) -%>

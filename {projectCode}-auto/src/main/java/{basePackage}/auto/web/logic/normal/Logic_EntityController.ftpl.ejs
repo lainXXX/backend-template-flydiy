@@ -2,12 +2,12 @@
 // 定义页面模版全局变量
 const className = apiClassName;
 const logicControllerType = className + 'LogicController';
-const logicServiceType = className + 'LogicService';
+const logicServiceType = logicClassNamePrefix + className + 'LogicService';
 const logicServiceTypeVarName = util.uncapFirst(logicServiceType);
 const controllerDisplayName = api.displayName;
 const DATA_DOMAIN_OBJECT = 'Object';
 -%>
-package <%= basePackage %>;
+package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.constant.Constant;
 import cn.flydiy.cloud.base.request.PageQuery;
@@ -43,25 +43,26 @@ import java.util.*;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
-@Api(tags = "<%= controllerDisplayName %>")
+@Api(tags = "<%- controllerDisplayName %>")
 @RestController
-public class <%= logicControllerType %> {
+public class <%- logicControllerType %> {
 
     @Resource
-    private <%= logicServiceType %> <%= logicServiceTypeVarName %>;
+    private <%- logicServiceType %> <%- logicServiceTypeVarName %>;
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_
 let flag = false
 api.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
-    if (base.status === 'UNFINISH' || base.subType === "SWAGGER" || base.subType === "JOB") {
+    if (base.status === 'UNFINISH' || base.subType === "SWAGGER" || base.subType === "JOB" || base.subType === "APPLICATION") {
         return true
     }
 
     const methodDisplayName = util.capFirst(base.methodDisplayName)
     const apiType = base.apiType
+    const subType = base.subType
     const httpType = base.httpType
     const url = base.url
     const permission = base.permission;
@@ -95,11 +96,11 @@ api.apiDefinitions.forEach(apiDefinition => {
 <%_     }
         if (base.enableLog) {
 -%>
-    @WebLog(value = "<%= base.logDescription %>", level = Level.<%= base.logLevel %>, body = Body.JSON, inPrint = <%= base.recordInputParams %>, outPrint = <%= base.recordOutputParams %>)
+    @WebLog(value = "<%- base.logDescription %>", level = Level.<%- base.logLevel %>, body = Body.JSON, inPrint = <%- base.recordInputParams %>, outPrint = <%- base.recordOutputParams %>)
     <%_ } -%>
-    @ApiOperation(value="<%= methodDisplayName %>", extensions = {
+    @ApiOperation(value="<%- methodDisplayName %>", extensions = {
             @Extension(name = "apiBaseParams", properties = {
-                    @ExtensionProperty(name = "apiType", value = "<%= base.apiType %>")
+                    @ExtensionProperty(name = "apiType", value = "<%- base.apiType %>")
             })
     })
 <%_// 请求类型：POST、GET、DELETE、PUT
@@ -134,14 +135,21 @@ api.apiDefinitions.forEach(apiDefinition => {
        returnType = `ResponseInfo.<Boolean>`;
     } else {
        // 生成方法签名的出参，例如：ResponseInfo<Boolean>
-       const outParam = outParams[0];
+        let outParam = outParams[0];
+        if (outParams && outParams.length > 1) {
+            if (outParams.find(m=>m.propertyName === 'data')) {
+                outParam = outParams.find(m=>m.propertyName === 'data')
+            } else if (outParams.find(m=>m.propertyType === 'Object')) {
+                outParam = outParams.find(m=>m.propertyType === 'Object')
+            }
+        }
        if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT) {
            // 出参对象的命名
-           const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
+           const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
            outParamType = `ResponseInfo<List<${outObjType}>>`;
            returnType = `ResponseInfo.<List<${outObjType}>>`;
            // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-           const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH');
+           const isPaginatedApi = ((apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH') && subType !== 'CONNECTOR');
            if (isPaginatedApi) {
                // 如果为分页查询，为分页的包装类
                outParamType = `ResponseInfo<PageData<${outObjType}>>`;
@@ -152,11 +160,11 @@ api.apiDefinitions.forEach(apiDefinition => {
            returnType = `ResponseInfo.<List<${outParam.propertyType}>>`;
        } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT){
            // 出参对象的命名
-           const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
+           const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
            outParamType = `ResponseInfo<${outObjType}>`;
            returnType = `ResponseInfo.<${outObjType}>`;
            // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-           const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH');
+           const isPaginatedApi = ((apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH') && subType !== 'CONNECTOR');
            if (isPaginatedApi) {
                // 如果为分页查询，为分页的包装类
                outParamType = `ResponseInfo<PageData<${outObjType}>>`;
@@ -176,14 +184,14 @@ api.apiDefinitions.forEach(apiDefinition => {
                const lowerPropertyName = util.uncapFirst(m.propertyName);
                if (m.array && m.propertyType === DATA_DOMAIN_OBJECT) {
                    // 入参对象的命名
-                   inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                   inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
                    inParamTypeList.push(`@RequestBody List<${inObjType}> ${lowerPropertyName}`);
                    inObject = lowerPropertyName;
                } else if (m.array) {
                    inParamTypeList.push(`@RequestBody List<${m.propertyType}> ${lowerPropertyName}`);
                } else if (m.propertyType === DATA_DOMAIN_OBJECT) {
                    // 入参对象的命名
-                   inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                   inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
                    inParamTypeList.push(`@RequestBody ${inObjType} ${lowerPropertyName}`);
                    inObject = lowerPropertyName;
                    listFlag = true;
@@ -202,7 +210,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     }
     if (apiType === 'EXPORT') {
 -%>
-    public void <%= methodName %>(@RequestBody <%= pojoClassName %>Query query, HttpServletRequest request, HttpServletResponse response) {
+    public void <%- methodName %>(@RequestBody <%- pojoClassName %>Query query, HttpServletRequest request, HttpServletResponse response) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -211,34 +219,34 @@ api.apiDefinitions.forEach(apiDefinition => {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        List<<%- pojoClassName + 'VO' %>> results = <%= logicServiceTypeVarName %>.<%= methodName %>(query);
+        List<<%- pojoClassName + 'VO' %>> results = <%- logicServiceTypeVarName %>.<%- methodName %>(query);
 
         // 格式化出参
         ParameterSupport.formatParameter(results);
 
         // 导出
-        excelTemplate.exportExcel(response,"<%= methodDisplayName %>",query.getTitleList(), results, <%= pojoClassName %>VO.class);
+        excelTemplate.exportExcel(response,"<%- methodDisplayName %>",query.getTitleList(), results, <%- pojoClassName %>VO.class);
     }
 
 <%_ } else if (apiType === 'DOWNLOAD_TEMPLATE') { -%>
-    public void <%= methodName %>(@RequestBody <%= pojoClassName %>Query query, HttpServletResponse response) {
+    public void <%- methodName %>(@RequestBody <%- pojoClassName %>Query query, HttpServletResponse response) {
 
         // 导出表头
-        excelTemplate.exportExcel(response,"<%= methodDisplayName %>",query.getTitleList(), new ArrayList<>(), <%= pojoClassName %>VO.class);
+        excelTemplate.exportExcel(response,"<%- methodDisplayName %>",query.getTitleList(), new ArrayList<>(), <%- pojoClassName %>VO.class);
     }
 
 <%_ } else if (apiType === 'IMPORT') { -%>
-    public <%-  outParamType %> <%= methodName %>(MultipartFile file) {
+    public <%-  outParamType %> <%- methodName %>(MultipartFile file) {
 
         // 导入
-        List<<%= pojoClassName + 'Form' %>> results = excelTemplate.importExcel(file,0,1,<%= pojoClassName %>Form.class);
+        List<<%- pojoClassName + 'Form' %>> results = excelTemplate.importExcel(file,0,1,<%- pojoClassName %>Form.class);
 
         // 调用Service
-        return <%- returnType %>success().data(<%= logicServiceTypeVarName %>.<%= methodName %>(results));
+        return <%- returnType %>success().data(<%- logicServiceTypeVarName %>.<%- methodName %>(results));
     }
 
 <%_ } else if (apiType === 'START_WORK_FLOW') { -%>
-    public ResponseInfo<Object> <%= methodName %>(@RequestBody <%- util.capFirst(className) + util.capFirst(methodName) -%>DTO <%-  inObject %>) {
+    public ResponseInfo<Object> <%- methodName %>(@RequestBody <%- util.capFirst(className) + util.capFirst(methodName) -%>DTO <%-  inObject %>) {
     <%_ if(inObject){ -%>
 
         // 验证入参
@@ -248,12 +256,12 @@ api.apiDefinitions.forEach(apiDefinition => {
         ParameterSupport.formatParameter(<%-  inObject %>);
     <%_ } -%>
         // 调用Service
-        return ResponseInfo.<Object>success().data(<%= logicServiceTypeVarName %>.<%= methodName %>(<%- inCallParams%>));
+        return ResponseInfo.<Object>success().data(<%- logicServiceTypeVarName %>.<%- methodName %>(<%- inCallParams%>));
     }
 
 
 <%_ } else { -%>
-    public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
+    public <%-  outParamType %> <%- methodName %>(<%- inParamType %>) {
     <%_  if (inObject) { -%>
 
         // 验证入参
@@ -274,9 +282,9 @@ api.apiDefinitions.forEach(apiDefinition => {
 
         // 调用Service
     <%_ if(outParamType==='void'){ -%>
-        <%= logicServiceTypeVarName %>.<%= methodName %>(<%- inCallParams%>);
+        <%- logicServiceTypeVarName %>.<%- methodName %>(<%- inCallParams%>);
     <%_  } else {-%>
-        return <%-  returnType %>success().data(<%= logicServiceTypeVarName %>.<%= methodName %>(<%- inCallParams%>));
+        return <%-  returnType %>success().data(<%- logicServiceTypeVarName %>.<%- methodName %>(<%- inCallParams%>));
     <%_ } -%>
 
     }

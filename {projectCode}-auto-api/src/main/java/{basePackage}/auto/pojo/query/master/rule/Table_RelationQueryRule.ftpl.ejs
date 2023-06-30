@@ -20,7 +20,7 @@ import java.util.List;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
 @Data
 @AllArgsConstructor
@@ -33,17 +33,17 @@ public class <%- util.capFirst(className) %> implements Serializable {
     private static final long serialVersionUID = 1L;
 
     /**
-     * <%- util.capFirst(masterClassName) + 'QueryRule' %>
+     * <%- util.capFirst(tableClassNamePrefix) + util.capFirst(masterClassName) + 'QueryRule' %>
      */
-    private List<<%- util.capFirst(masterClassName) + 'QueryRule' %>> <%- util.uncapFirst(masterClassName) + 'QueryRuleList' %>;
+    private List<<%- util.capFirst(tableClassNamePrefix) + util.capFirst(masterClassName) + 'QueryRule' %>> <%- util.uncapFirst(tableClassNamePrefix) + util.capFirst(masterClassName) + 'QueryRuleList' %>;
 
     <%_ if (children != null && children.length > 0) { -%>
         <%_ fn.distinctVO(children).forEach(child => { -%>
             <%_ if (child.isSelfRef === 0) { -%>
     /**
-     * <%- util.capFirst(child.slaveClassName) + 'QueryRule' %>
+     * <%- util.capFirst(tableClassNamePrefix) + util.capFirst(child.slaveClassName) + 'QueryRule' %>
      */
-    private List<<%- util.capFirst(child.slaveClassName) + 'QueryRule' %>> <%- util.uncapFirst(child.slaveClassName) + 'QueryRuleList' %>;
+    private List<<%- util.capFirst(tableClassNamePrefix) + util.capFirst(child.slaveClassName) + 'QueryRule' %>> <%- util.uncapFirst(tableClassNamePrefix) + util.capFirst(child.slaveClassName) + 'QueryRuleList' %>;
 
             <%_ } -%>
         <%_ }) -%>

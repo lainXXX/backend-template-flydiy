@@ -508,7 +508,12 @@ export async function preHandle(): Promise<void> {
         if (apiDefinition && (apiDefinition.base.apiType === 'SEARCH' || apiDefinition.base.apiType === 'ADVANCE_SEARCH' || apiDefinition.base.apiType === 'FUZZY_SEARCH')) {
             //处理出参
             const outParam = apiDefinition.outParams.filter(m => m.propertyType === 'Object')[0].children.find(m => m.propertyName === 'rows' && m.propertyType === 'Object');
-            return outParam.children
+            if (outParam) {
+                return outParam.children
+            } else {
+                let outParams = apiDefinition.outParams.filter(m => m.propertyType === 'Object')[0].children
+                return outParams;
+            }
 
         } else if (apiDefinition) {
             //处理出参
@@ -776,9 +781,10 @@ export async function preHandle(): Promise<void> {
     fs.addFn('handleConnectorInputParams', function (inputParams: InputParam_6_0[]) {
 
         for (const inputParam of inputParams) {
-            if (inputParam.propertyType === 'TEXT') {
-                inputParam.propertyType = "String";
-            }
+            inputParam.propertyType = "String";
+            // if (inputParam.propertyType === 'TEXT') {
+            //     inputParam.propertyType = "String";
+            // }
         }
         let inputParamresult = '';
         for (const inputParam of inputParams) {

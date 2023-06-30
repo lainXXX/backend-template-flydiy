@@ -4,7 +4,7 @@ const className = apiClassName;
 const outParams = apiDefinition.outParams;
 const base = apiDefinition.base
 const DATA_DOMAIN_OBJECT = 'Object';
-let field = fn.getPrimaryKey(entityName)
+let field = fn.getPrimaryKey(poClassName)
 -%>
 package <%- basePackage %>;
 
@@ -43,7 +43,7 @@ import cn.flydiy.cloud.web.base.jackson.serializer.LongJsonSerializer;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
 @Data
 <%_ if (outParams != null && outParams.length > 0) { -%>
@@ -61,7 +61,7 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     private static final long serialVersionUID = 1L;
 
     <%_
-        const translateMap = fn.getTranslateFieldsVO(outParams, entityName);
+        const translateMap = fn.getTranslateFieldsVO(outParams, poClassName);
     -%>
     <%_ outParams.forEach(outParam => {
         if (outParam.returnRule !== null && outParam.returnRule !== '') { -%>

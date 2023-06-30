@@ -31,7 +31,7 @@ import java.util.*;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
 @Data
 @AllArgsConstructor
@@ -49,13 +49,13 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
         <%_ table.fields.forEach(item => { -%>
     @ApiModelProperty("<%- item.columnDisplayName %>")
                 <%_ if (util.capFirst(item.propertyType) == 'Java.time.Instant') { -%>
-    private InstantFilter <%= util.uncapFirst(item.propertyName) %>;
+    private InstantFilter <%- util.uncapFirst(item.propertyName) %>;
 
-                <%_ } else if (item.propertyType == 'Enum') { -%>
-    private StringFilter <%= util.uncapFirst(item.propertyName) %>;
+                <%_ } else if (item.propertyType == 'Enum' || item.dataDomainId == 'ARRAY') { -%>
+    private StringFilter <%- util.uncapFirst(item.propertyName) %>;
 
                 <%_ } else { -%>
-    private <%= util.capFirst(item.propertyType) %>Filter <%= util.uncapFirst(item.propertyName) %>;
+    private <%- util.capFirst(item.propertyType) %>Filter <%- util.uncapFirst(item.propertyName) %>;
 
                 <%_ } -%>
         <%_ }) -%>

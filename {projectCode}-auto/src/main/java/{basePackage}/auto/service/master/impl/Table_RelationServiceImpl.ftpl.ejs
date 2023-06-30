@@ -51,7 +51,7 @@ import java.util.stream.Collectors;
  * @version <%- baseDependence.displayName %>
  */
 @Service
-public class <%- className %>ServiceImpl extends CrudServiceImpl<<%= masterClassPOName %>, <%- idType %>, <%- className %>Mapper> implements <%- className %>Service {
+public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- masterClassPOName %>, <%- idType %>, <%- className %>Mapper> implements <%- className %>Service {
 
 <%_
 let resouceName = null;
@@ -60,7 +60,7 @@ childrens.forEach(children => {
         return true;
     } -%>
     @Resource
-    private <%- children.slaveClassName %>Mapper <%- util.uncapFirst(children.slaveClassName) %>Mapper;
+    private <%- util.capFirst(tableClassNamePrefix) + children.slaveClassName %>Mapper <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper;
 
     <%_ resouceName = children.slaveClassName;
 });
@@ -80,8 +80,8 @@ masterTableInfo.fields.forEach(field => {
     private FlowCenterFeignClient flowCenterFeignClient;
 
     private static final String FLOW_STATE_START = "PAUTH";
-<%_ } -%>
 
+<%_ } -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
     public <%- idType %> save(<%- className %>SaveForm form) {
@@ -116,7 +116,7 @@ if (table.table.indexJson) { -%>
         <%- masterClassPOName %> masterRecord = <%- className %>Convert.toPo(form);
 
         // 使用集合透传给钩子
-        List<<%= masterClassPOName %>> records = new ArrayList<>();
+        List<<%- masterClassPOName %>> records = new ArrayList<>();
         records.add(masterRecord);
 
         // 执行预留前置事件
@@ -131,7 +131,9 @@ if (table.table.indexJson) { -%>
     const slaveName = children.slaveName -%><%# 一对多的主从关系 -%>
             <%_ if(children.relationType != 'LIST_REF' && children.relationType != 'REF_REF') { return true } -%>
         if (form.get<%- util.capFirst(children.slaveName) %>() != null) {
+
             form.get<%- util.capFirst(children.slaveName) %>().forEach(slaveForm -> {
+
                 <%_ table = fn.getTable(slaveClassName) -%><%#_ 验证字段组合唯一性是否重复 -%>
                 <%_ if (table.table.indexJson) { -%>
                 // 验证字段组合唯一性是否重复
@@ -147,11 +149,14 @@ if (table.table.indexJson) { -%>
                         pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
                     });  -%>
                 DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
+
                 <%_ }) -%>
-                <%_ }  -%>
+                <%_ } -%>
                 <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
+
                 slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
-                <%- util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
+
+                <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
             });
         }
 <%_ }); -%>
@@ -172,6 +177,7 @@ if (table.table.indexJson) { -%>
 
         // 执行预留前置事件
         <%- classNameLower %>Plugin.beforeOnUpdateForm(form, "update", context);
+
 <%# 验证字段组合唯一性是否重复 -%>
 <%_ table = fn.getTable(masterClassName);
 if (table.table.indexJson) { -%>
@@ -188,14 +194,14 @@ if (table.table.indexJson) { -%>
             pairStr = pairStr + 'Pair.of(' + masterClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
         });  -%>
         DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- masterClassPOName %>::getId, form.getId())));
+
     <%_ })
 }  -%>
-
         // 表单转换PO
         <%- masterClassPOName %> masterRecord = <%- className %>Convert.toPo(form);
 
         // 使用集合透传给钩子
-        List<<%= masterClassPOName %>> records = new ArrayList<>();
+        List<<%- masterClassPOName %>> records = new ArrayList<>();
         records.add(masterRecord);
 
         // 执行预留后置事件
@@ -204,12 +210,15 @@ if (table.table.indexJson) { -%>
         <%_ if (masterTableInfo.table.optimisticLock) { -%>
         // 检查乐观锁
         checkOptimisticLock(form.getId(), form.get<%- util.capFirst(optimisticLockName) %>());
+
         <%_ } -%>
         // 更新主表
 <%_ if (masterTableInfo.table.logicEnable) { -%>
         int updateFlag = mapper.logicUpdateById(masterRecord);
+
 <%_ } else { -%>
         int updateFlag = mapper.updateById(masterRecord);
+
 <%_ } -%>
 <%_ tableRelation.children.forEach(children => {
     const slaveName = children.slaveName;
@@ -225,7 +234,9 @@ if (table.table.indexJson) { -%>
     let field = fn.getPrimaryKey(slaveClassName);
     childIdType = field.propertyType; -%>
             List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
+
             form.get<%- util.capFirst(slaveName) %>().forEach(slaveForm -> {
+
 <%# 验证字段组合唯一性是否重复 -%>
 <%_ let isContainerId = true;
     table = fn.getTable(slaveClassName);
@@ -242,36 +253,42 @@ if (table.table.indexJson) { -%>
                 }
                 pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
                 });  -%>
-            DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
+                DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
+
         <%_ });
     }  -%>
                 <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
+
 <%_ if (children.masterPropertyName === 'id') { -%>
                 slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
 <%_ } -%>
                 // 如果没有ID，则执行新增操作，否则更新
                 if (slavePO.getId() == null) {
-                    <%- util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
+                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
                 } else {
 <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                    <%- util.uncapFirst(slaveClassName) %>Mapper.logicUpdateById(slavePO);
+                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicUpdateById(slavePO);
 <%_ } else { -%>
-                    <%- util.uncapFirst(slaveClassName) %>Mapper.updateById(slavePO);
+                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.updateById(slavePO);
 <%_ } -%>
                 }
+
                 currentNeedSavedIds.add(slavePO.getId());
             });
+
             // 获取被移除的从实体
-            List<<%= slaveClassName + 'PO' %>> savedPOs = this.get<%- slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
+            List<<%- slaveClassName + 'PO' %>> savedPOs = this.get<%- slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
+
             savedPOs.forEach(po -> {
+
                 if (!currentNeedSavedIds.contains(po.getId())) {
                 <%_ if (children.dataDomain === 'REF') { -%>
                      this.update<%- children.slaveClassName %>ById(po.getId());
                 <%_ } else {
                     if (slaveTableInfo.table.logicEnable) { -%>
-                    <%- util.uncapFirst(slaveClassName) %>Mapper.logicDeleteById(po.getId());
+                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicDeleteById(po.getId());
                     <%_ } else { -%>
-                    <%- util.uncapFirst(slaveClassName) %>Mapper.deleteById(po.getId());
+                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteById(po.getId());
                     <%_ }
                     } -%>
                 }
@@ -295,6 +312,7 @@ if (table.table.indexJson) { -%>
 
         // 执行预留前置事件
         <%- classNameLower %>Plugin.beforeOnSaveOrUpdateForm(form, "saveOrUpdate", context);
+
 <%# 验证字段组合唯一性是否重复 -%>
 <%_ table = fn.getTable(masterClassName);
 if (table.table.indexJson) { -%>
@@ -311,13 +329,14 @@ if (table.table.indexJson) { -%>
                 pairStr = pairStr + 'Pair.of(' + masterClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
             });  -%>
         DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- masterClassPOName %>::getId, form.getId())));
+
         <%_ });
 }  -%>
         // 表单转换PO
         <%- masterClassPOName %> masterRecord = <%- className %>Convert.toPo(form);
 
         // 使用集合透传给钩子
-        List<<%= masterClassPOName %>> records = new ArrayList<>();
+        List<<%- masterClassPOName %>> records = new ArrayList<>();
         records.add(masterRecord);
 
         // 执行预留前置事件
@@ -369,9 +388,12 @@ if (b) { -%>
                     DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
         <%_ });
     } -%>
+
                     <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
+
                     slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
-                    <%- util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
+
+                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
                 });
             }
 <%_ }); -%>
@@ -379,16 +401,20 @@ if (b) { -%>
             <%_ if (masterTableInfo.table.optimisticLock) { -%>
             // 检查乐观锁
             checkOptimisticLock(form.getId(), form.get<%- util.capFirst(optimisticLockName) %>());
+
             <%_ } -%>
             // 更新主表
 <%_ if (masterTableInfo.table.logicEnable) { -%>
             int updateFlag = mapper.logicUpdateById(masterRecord);
+
 <%_ } else { -%>
             int updateFlag = mapper.updateById(masterRecord);
+
 <%_ } -%>
             if (!(updateFlag > 0)) {
                 throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "更新出错", new Object[]{100});
             }
+
 <%# 一对多的主从关系 -%>
 <%_ tableRelation.children.forEach(children => {
     const slaveName = children.slaveName;
@@ -424,20 +450,23 @@ if (b) { -%>
                 pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
             });  -%>
                     DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
+
         <%_ });
     }  -%>
                     <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
+
     <%_ if (children.masterPropertyName === 'id') { -%>
                     slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
+
     <%_ } -%>
                     // 如果没有ID，则执行新增操作，否则更新
                     if (slavePO.getId() == null) {
-                        <%- util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
+                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
                     } else {
     <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                        <%- util.uncapFirst(slaveClassName) %>Mapper.logicUpdateById(slavePO);
+                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicUpdateById(slavePO);
     <%_ } else { -%>
-                        <%- util.uncapFirst(slaveClassName) %>Mapper.updateById(slavePO);
+                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.updateById(slavePO);
     <%_ } -%>
                     }
 
@@ -458,7 +487,7 @@ if (b) { -%>
                 List<<%- childIdType %>> <%- util.uncapFirst(slaveName) %>Ids = slaveDeleteIds.get<%- util.capFirst(slaveName) %>Ids();
 
                 if (CollectionUtils.isNotEmpty(<%- util.uncapFirst(slaveName) %>Ids)) {
-                    <%- util.uncapFirst(children.slaveClassName) %>Mapper.deleteBatchIds(<%- util.uncapFirst(slaveName) %>Ids);
+                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteBatchIds(<%- util.uncapFirst(slaveName) %>Ids);
                 }
 <%_ }); -%>
             }
@@ -472,7 +501,7 @@ if (b) { -%>
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public List<<%- idType %>> saveBatch(List<<%= className + 'SaveBatchForm' %>> forms) {
+    public List<<%- idType %>> saveBatch(List<<%- className + 'SaveBatchForm' %>> forms) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -521,14 +550,14 @@ if (b) { -%>
                 pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
             });  -%>
                     DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
-
         <%_ });
     } -%>
+
                     <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
 
                     slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
 
-                    <%- util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
+                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
                 });
             }
 <%_ }); -%>
@@ -545,7 +574,7 @@ if (b) { -%>
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean updateBatch(List<<%= className + 'UpdateBatchForm' %>> forms) {
+    public boolean updateBatch(List<<%- className + 'UpdateBatchForm' %>> forms) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -606,9 +635,9 @@ if (b) { -%>
                 pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
                 }); -%>
                 DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
-
         <%_ });
     } -%>
+
                         <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
 
     <%_ if (children.masterPropertyName === 'id') { -%>
@@ -617,12 +646,12 @@ if (b) { -%>
     <%_ } -%>
                         // 如果没有ID，则执行新增操作，否则更新
                         if (slavePO.getId() == null) {
-                            <%- util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
+                            <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
                         } else {
     <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                            <%- util.uncapFirst(slaveClassName) %>Mapper.logicUpdateById(slavePO);
+                            <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicUpdateById(slavePO);
     <%_ } else { -%>
-                            <%- util.uncapFirst(slaveClassName) %>Mapper.updateById(slavePO);
+                            <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.updateById(slavePO);
     <%_ } -%>
                         }
 
@@ -642,9 +671,9 @@ if (b) { -%>
                         this.update<%- children.slaveClassName %>ById(po.getId());
                     <%_ } else {
                         if (slaveTableInfo.table.logicEnable) { -%>
-                        <%- util.uncapFirst(slaveClassName) %>Mapper.logicDeleteById(po.getId());
+                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicDeleteById(po.getId());
                         <%_ } else { -%>
-                        <%- util.uncapFirst(slaveClassName) %>Mapper.deleteById(po.getId());
+                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteById(po.getId());
                         <%_ }
                         } -%>
                     }
@@ -676,9 +705,9 @@ if (b) { -%>
 
         // 查询数据库
 <%_ if (masterTableInfo.table.logicEnable) { -%>
-        List<<%= masterClassPOName %>> records = mapper.logicSelectBatchByIds(ids);
+        List<<%- masterClassPOName %>> records = mapper.logicSelectBatchByIds(ids);
 <%_ } else { -%>
-        List<<%= masterClassPOName %>> records = mapper.selectBatchIds(ids);
+        List<<%- masterClassPOName %>> records = mapper.selectBatchIds(ids);
 <%_ } -%>
 
         // 执行预留前置事件（即将被删除的数据）
@@ -751,9 +780,9 @@ tableRelation.children.forEach(children => {
     <%_ } else { -%>
         // 一对一，查询关联数据
     <%_ if (slaveTableInfo.table.logicEnable) { -%>
-        <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO= <%- util.uncapFirst(children.slaveClassName) %>Mapper.logicSelectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
+        <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO= <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
     <%_ } else { -%>
-        <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO= <%- util.uncapFirst(children.slaveClassName) %>Mapper.selectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
+        <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO= <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
     <%_ } -%>
                 <%_ convertParamStr = convertParamStr + ", " + util.uncapFirst(children.slaveName) + "PO" -%>
 <%_ };
@@ -769,7 +798,7 @@ tableRelation.children.forEach(children => {
     }
 
     @Override
-    public List<<%= className + 'FindByIdsVO' %>> findByIds(List<<%- idType %>> ids) {
+    public List<<%- className + 'FindByIdsVO' %>> findByIds(List<<%- idType %>> ids) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -780,13 +809,13 @@ tableRelation.children.forEach(children => {
 
         // 查询数据库
 <%_ if (masterTableInfo.table.logicEnable) { -%>
-        List<<%= masterClassPOName %>> records = mapper.logicSelectBatchByIds(ids);
+        List<<%- masterClassPOName %>> records = mapper.logicSelectBatchByIds(ids);
 <%_ } else { -%>
-        List<<%= masterClassPOName %>> records = mapper.selectBatchIds(ids);
+        List<<%- masterClassPOName %>> records = mapper.selectBatchIds(ids);
 <%_ } -%>
 
         // 循环包装
-        List<<%= className + 'FindByIdsVO' %>> results = new ArrayList<>();
+        List<<%- className + 'FindByIdsVO' %>> results = new ArrayList<>();
 
         records.forEach(record -> {
 <%_ let convertParamStr1 = "record";
@@ -797,9 +826,9 @@ tableRelation.children.forEach(children => {
                     <%_ convertParamStr1 = convertParamStr1 + ", " + util.uncapFirst(children.slaveName) + "POs" -%>
     <%_ } else {
                 if (slaveTableInfo.table.logicEnable) { -%>
-            <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(children.slaveClassName) %>Mapper.logicSelectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
+            <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
         <%_ } else { -%>
-            <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(children.slaveClassName) %>Mapper.selectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
+            <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
         <%_ } -%>
                     <%_ convertParamStr1 = convertParamStr1 + ", " + util.uncapFirst(children.slaveName) + "PO" -%>
     <%_ }
@@ -821,7 +850,7 @@ tableRelation.children.forEach(children => {
     }
 
     @Override
-    public PageData<<%= className + 'PageListVO' %>> pageList(<%- className %>PageListQuery query, PageQuery pageQuery) {
+    public PageData<<%- className + 'PageListVO' %>> pageList(<%- className %>PageListQuery query, PageQuery pageQuery) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -832,26 +861,27 @@ tableRelation.children.forEach(children => {
         <%- classNameLower %>Plugin.beforeOnQuery(query, "pageList", context);
 
         // 执行查询逻辑
-        PageData<<%= className + 'PageListVO' %>> pageResultVO = new PageData<>();
+        PageData<<%- className + 'PageListVO' %>> pageResultVO = new PageData<>();
         pageResultVO.setPageIndex(pageQuery.getPageIndex());
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
-        Page<<%= masterClassPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
+        Page<<%- masterClassPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
 
         MPJLambdaQueryWrapper<<%- masterClassPOName %>> lambdaWrapper = <%- className %>SearchUtil.constructMasterWrapper(query);
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
-        Page<<%= masterClassPOName %>> pageResult = mapper.logicSelectPage(page, lambdaWrapper);
+        Page<<%- masterClassPOName %>> pageResult = mapper.logicSelectPage(page, lambdaWrapper);
         <%_ } else { -%>
-        Page<<%= masterClassPOName %>> pageResult = mapper.selectPage(page, lambdaWrapper);
+        Page<<%- masterClassPOName %>> pageResult = mapper.selectPage(page, lambdaWrapper);
         <%_ } -%>
 
-        List<<%= masterClassPOName %>> records = pageResult.getRecords();
+        List<<%- masterClassPOName %>> records = pageResult.getRecords();
+
         if (records == null || records.isEmpty()) {
             pageResultVO.setTotal(0L);
 
             // 返回空对象
-            List<<%= className + 'PageListVO' %>> results = new ArrayList<>();
+            List<<%- className + 'PageListVO' %>> results = new ArrayList<>();
 
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.afterOnQuery<%- className %>PageListVOList(results, "pageList", context);
@@ -859,8 +889,8 @@ tableRelation.children.forEach(children => {
             pageResultVO.setRows(Collections.emptyList());
         } else {
             pageResultVO.setTotal(pageResult.getTotal());
-            List<<%= className + 'PageListVO' %>> results = new ArrayList<>();
-            List<List<<%= masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
+            List<<%- className + 'PageListVO' %>> results = new ArrayList<>();
+            List<List<<%- masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
             masterSplitList.forEach(masterRecords -> {
 <%_ let distinctAttr = [];
 tableRelation.children.forEach(children => {
@@ -871,17 +901,17 @@ tableRelation.children.forEach(children => {
                 List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
         <%_ distinctAttr.push('masterIds');
         } -%>
-                Map<<%= refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(masterIds,<%- util.uncapFirst(children.slaveClassName) %>Mapper,<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+                Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>,<%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(masterIds,<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper,<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
 <%_ } else if (children.relationType === 'REF_REF') {
 
                 let refVarName = util.uncapFirst(children.slaveClassName) + util.capFirst(children.masterPropertyName) + "s";
                 let masterField = fn.getField(masterClassName, children.masterPropertyName) -%>
                 List<<%- masterField.propertyType %>> <%- refVarName %> = masterRecords.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(children.masterPropertyName) %>).collect(Collectors.toList());
-                Map<<%= refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(<%- refVarName %>,<%- util.uncapFirst(children.slaveClassName) %>Mapper,<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+                Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>,<%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(<%- refVarName %>,<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper,<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
             <%_ distinctAttr.push(util.uncapFirst(children.slaveClassName));
         } else { -%>
 
-                Map<<%= refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+                Map<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
 <%_ }
 }); -%>
                 for (<%- masterClassPOName %> record: masterRecords){
@@ -950,12 +980,12 @@ tableRelation.children.forEach(children => {
         <%- classNameLower %>Plugin.beforeOnDelete(query, "deleteByParam", context);
 
         // 查询数据
-        MPJLambdaQueryWrapper<<%= masterClassPOName %>> lambdaWrapper = <%- className %>SearchUtil.constructMasterWrapper(query);
+        MPJLambdaQueryWrapper<<%- masterClassPOName %>> lambdaWrapper = <%- className %>SearchUtil.constructMasterWrapper(query);
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
-        List<<%= masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
+        List<<%- masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
         <%_ } else { -%>
-        List<<%= masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
+        List<<%- masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
         <%_ } -%>
 
         if (records.size() == 0) {
@@ -1008,12 +1038,12 @@ tableRelation.children.forEach(children => {
         <%- classNameLower %>Plugin.beforeOnQuery(query, "listOne", context);
 
         // 查询数据
-        MPJLambdaQueryWrapper<<%= masterClassPOName %>> lambdaWrapper = <%- className %>SearchUtil.constructMasterWrapper(query);
+        MPJLambdaQueryWrapper<<%- masterClassPOName %>> lambdaWrapper = <%- className %>SearchUtil.constructMasterWrapper(query);
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
-        List<<%= masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
+        List<<%- masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
         <%_ } else { -%>
-        List<<%= masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
+        List<<%- masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
         <%_ } -%>
 
         if (records.size() == 0) {
@@ -1036,9 +1066,9 @@ tableRelation.children.forEach(children => {
     } else { -%>
         // 一对一
     <%_ if (slaveTableInfo.table.logicEnable) { -%>
-        <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(children.slaveClassName) %>Mapper.logicSelectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
+        <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
     <%_ } else { -%>
-        <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(children.slaveClassName) %>Mapper.selectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
+        <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
     <%_ }
         convertParamStr3 = convertParamStr3 + ", " + util.uncapFirst(children.slaveName) + "PO";
         }
@@ -1054,7 +1084,7 @@ tableRelation.children.forEach(children => {
     }
 
     @Override
-    public List<<%= className + 'ListVO' %>> list(<%- className %>ListQuery query) {
+    public List<<%- className + 'ListVO' %>> list(<%- className %>ListQuery query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -1064,26 +1094,26 @@ tableRelation.children.forEach(children => {
         <%- classNameLower %>Plugin.beforeOnQuery(query, "list", context);
 
         // 执行查询逻辑
-        List<<%= className + 'ListVO' %>> results = new ArrayList<>();
+        List<<%- className + 'ListVO' %>> results = new ArrayList<>();
 
-        MPJLambdaQueryWrapper<<%= masterClassPOName %>> lambdaWrapper = <%- className %>SearchUtil.constructMasterWrapper(query);
+        MPJLambdaQueryWrapper<<%- masterClassPOName %>> lambdaWrapper = <%- className %>SearchUtil.constructMasterWrapper(query);
 
-        List<<%= masterClassPOName %>> records = new ArrayList<>();
+        List<<%- masterClassPOName %>> records = new ArrayList<>();
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(lambdaWrapper);
 
         for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
-            IPage<<%= masterClassPOName %>> page = new Page<>(i, 10000L);
-            IPage<<%= masterClassPOName %>> pageResult = mapper.logicSelectPage(page, lambdaWrapper);
+            IPage<<%- masterClassPOName %>> page = new Page<>(i, 10000L);
+            IPage<<%- masterClassPOName %>> pageResult = mapper.logicSelectPage(page, lambdaWrapper);
             records.addAll(pageResult.getRecords());
         }
         <%_ } else { -%>
         Long count = mapper.selectCount(lambdaWrapper);
 
         for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
-            IPage<<%= masterClassPOName %>> page = new Page<>(i, 10000L);
-            IPage<<%= masterClassPOName %>> pageResult = mapper.selectPage(page, lambdaWrapper);
+            IPage<<%- masterClassPOName %>> page = new Page<>(i, 10000L);
+            IPage<<%- masterClassPOName %>> pageResult = mapper.selectPage(page, lambdaWrapper);
             records.addAll(pageResult.getRecords());
         }
         <%_ } -%>
@@ -1097,7 +1127,7 @@ tableRelation.children.forEach(children => {
         }
 
         // 转换数据
-        List<List<<%= masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
+        List<List<<%- masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
         masterSplitList.forEach(masterRecords -> {
 <%_ let distinctAttr1 = [];
 tableRelation.children.forEach(children => {
@@ -1108,17 +1138,17 @@ tableRelation.children.forEach(children => {
             List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
         <%_ distinctAttr1.push('masterIds');
         } -%>
-            Map<<%= refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(masterIds,<%- util.uncapFirst(children.slaveClassName) %>Mapper,<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+            Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>,<%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(masterIds,<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper,<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
 <%_ } else if (children.relationType === 'REF_REF') {
 
                 let refVarName = util.uncapFirst(children.slaveClassName) + util.capFirst(children.masterPropertyName) + "s";
                 let masterField = fn.getField(masterClassName, children.masterPropertyName) -%>
             List<<%- masterField.propertyType %>> <%- refVarName %> = masterRecords.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(children.masterPropertyName) %>).collect(Collectors.toList());
-            Map<<%= refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(<%- refVarName %>,<%- util.uncapFirst(children.slaveClassName) %>Mapper,<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+            Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>,<%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(<%- refVarName %>,<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper,<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
                 <%_ distinctAttr1.push(util.uncapFirst(children.slaveClassName));
 
         } else { -%>
-            Map<<%= refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+            Map<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
 <%_ }
 }); -%>
             for (<%- masterClassPOName %> record: masterRecords){
@@ -1170,7 +1200,7 @@ tableRelation.children.forEach(children => {
         }
 
         // 使用集合透传给钩子
-        List<<%= masterClassPOName %>> records = new ArrayList<>();
+        List<<%- masterClassPOName %>> records = new ArrayList<>();
         records.add(masterRecord);
 
         // 执行预留前置事件
@@ -1209,7 +1239,7 @@ tableRelation.children.forEach(children => {
     }
 
     @Override
-    public PageData<<%= className + 'AdvancePageListVO' %>> advancePageList(<%- className %>AdvancePageListCriteria query, PageQuery pageQuery) {
+    public PageData<<%- className + 'AdvancePageListVO' %>> advancePageList(<%- className %>AdvancePageListCriteria query, PageQuery pageQuery) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -1220,21 +1250,21 @@ tableRelation.children.forEach(children => {
         <%- classNameLower %>Plugin.beforeOnQueryAdvancePageList(query, "advancePageList", context);
 
         // 执行查询逻辑
-        PageData<<%= className + 'AdvancePageListVO' %>> pageResultVO = new PageData<>();
+        PageData<<%- className + 'AdvancePageListVO' %>> pageResultVO = new PageData<>();
         pageResultVO.setPageIndex(pageQuery.getPageIndex());
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
 <%_ if (masterTableInfo.table.logicEnable) { -%>
-        IPage<<%= masterClassPOName %>> pageResult = logicPage(pageQuery, query);
+        IPage<<%- masterClassPOName %>> pageResult = logicPage(pageQuery, query);
 <%_ } else { -%>
-        IPage<<%= masterClassPOName %>> pageResult = page(pageQuery, query);
+        IPage<<%- masterClassPOName %>> pageResult = page(pageQuery, query);
 <%_ } -%>
-        List<<%= masterClassPOName %>> records = pageResult.getRecords();
+        List<<%- masterClassPOName %>> records = pageResult.getRecords();
         if (records == null || records.isEmpty()) {
             pageResultVO.setTotal(0L);
 
             // 返回空对象
-            List<<%= className + 'AdvancePageListVO' %>> results = new ArrayList<>();
+            List<<%- className + 'AdvancePageListVO' %>> results = new ArrayList<>();
 
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.afterOnQueryAdvancePageListBatch(results, "advancePageList", context);
@@ -1242,8 +1272,8 @@ tableRelation.children.forEach(children => {
             pageResultVO.setRows(results);
         } else {
             pageResultVO.setTotal(pageResult.getTotal());
-            List<<%= className + 'AdvancePageListVO' %>> results = new ArrayList<>();
-            List<List<<%= masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
+            List<<%- className + 'AdvancePageListVO' %>> results = new ArrayList<>();
+            List<List<<%- masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
             masterSplitList.forEach(masterRecords -> {
 <%_ let distinctAttrs = [];
 tableRelation.children.forEach(children => {
@@ -1254,16 +1284,16 @@ tableRelation.children.forEach(children => {
                 List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
         <%_ distinctAttrs.push('masterIds');
         } -%>
-                Map<<%= refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(masterIds,<%- util.uncapFirst(children.slaveClassName) %>Mapper,<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+                Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>,<%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(masterIds,<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper,<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
 <%_ } else if (children.relationType === 'REF_REF') {
                 let refVarName = util.uncapFirst(children.slaveClassName) + util.capFirst(children.masterPropertyName) + "s";
                 let masterField = fn.getField(masterClassName, children.masterPropertyName) -%>
                 List<<%- masterField.propertyType %>> <%- refVarName %> = masterRecords.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(children.masterPropertyName) %>).collect(Collectors.toList());
-                Map<<%= refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(<%- refVarName %>,<%- util.uncapFirst(children.slaveClassName) %>Mapper,<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+                Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>,<%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(<%- refVarName %>,<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper,<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
             <%_ distinctAttrs.push(util.uncapFirst(children.slaveClassName));
 
         } else { -%>
-                Map<<%= refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+                Map<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
 <%_ }
 }); -%>
                 for (<%- masterClassPOName %> record: masterRecords){
@@ -1297,7 +1327,7 @@ tableRelation.children.forEach(children => {
     }
 
     @Override
-    public List<<%= className + 'AdvanceListVO' %>> advanceList(<%- className %>AdvanceListCriteria query) {
+    public List<<%- className + 'AdvanceListVO' %>> advanceList(<%- className %>AdvanceListCriteria query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -1307,11 +1337,11 @@ tableRelation.children.forEach(children => {
         <%- classNameLower %>Plugin.beforeOnQueryAdvanceList(query, "advanceList", context);
 
         // 执行查询逻辑
-        List<<%= className + 'AdvanceListVO' %>> results = new ArrayList<>();
+        List<<%- className + 'AdvanceListVO' %>> results = new ArrayList<>();
         <%_ if (masterTableInfo.table.logicEnable) { -%>
-        List<<%= masterClassPOName %>> records = logicList(query);
+        List<<%- masterClassPOName %>> records = logicList(query);
         <%_ } else { -%>
-        List<<%= masterClassPOName %>> records = list(query);
+        List<<%- masterClassPOName %>> records = list(query);
         <%_ } -%>
         if (records == null || records.size() == 0) {
 
@@ -1322,7 +1352,7 @@ tableRelation.children.forEach(children => {
         }
 
         // 转换数据
-        List<List<<%= masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
+        List<List<<%- masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
         masterSplitList.forEach(masterRecords -> {
 <%_ let distinctAttrSet = [];
 tableRelation.children.forEach(children => {
@@ -1333,17 +1363,17 @@ tableRelation.children.forEach(children => {
             List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
         <%_ distinctAttrSet.push('masterIds');
         } -%>
-            Map<<%= refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+            Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
 <%_ } else if (children.relationType === 'REF_REF') {
 
                 let refVarName = util.uncapFirst(children.slaveClassName) + util.capFirst(children.masterPropertyName) + "s";
                 let masterField = fn.getField(masterClassName, children.masterPropertyName) -%>
             List<<%- masterField.propertyType %>> <%- refVarName %> = masterRecords.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(children.masterPropertyName) %>).collect(Collectors.toList());
-            Map<<%= refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%= refField.propertyType %>,<%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(<%- refVarName %>, <%- util.uncapFirst(children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+            Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>,<%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(<%- refVarName %>, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
                 <%_ distinctAttrSet.push(util.uncapFirst(children.slaveClassName));
 
         } else { -%>
-            Map<<%= refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+            Map<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
 <%_ }
 }); -%>
             for (<%- masterClassPOName %> record: masterRecords) {
@@ -1385,9 +1415,9 @@ tableRelation.children.forEach(children => {
 
         // 查询数据
 <%_ if (masterTableInfo.table.logicEnable) { -%>
-        List<<%= masterClassPOName %>> records = logicList(query);
+        List<<%- masterClassPOName %>> records = logicList(query);
 <%_ } else { -%>
-        List<<%= masterClassPOName %>> records = list(query);
+        List<<%- masterClassPOName %>> records = list(query);
 <%_ } -%>
 
         if (records.size() == 0) {
@@ -1410,9 +1440,9 @@ tableRelation.children.forEach(children => {
     } else { -%>
         // 一对一
     <%_ if (slaveTableInfo.table.logicEnable) { -%>
-        <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(children.slaveClassName) %>Mapper.logicSelectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
+        <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
     <%_ } else { -%>
-        <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(children.slaveClassName) %>Mapper.selectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
+        <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
     <%_ }
         convertParamStr7 = convertParamStr7 + ", " + util.uncapFirst(children.slaveName) + "PO";
         }
@@ -1465,7 +1495,7 @@ tableRelation.children.forEach(children => {
         <%- masterClassPOName %> masterRecord = <%- className %>Convert.toPo(form);
 
         // 使用集合透传给钩子
-        List<<%= masterClassPOName %>> records = new ArrayList<>();
+        List<<%- masterClassPOName %>> records = new ArrayList<>();
         records.add(masterRecord);
 
         // 执行预留前置事件
@@ -1547,12 +1577,12 @@ if (table.table.indexJson) { -%>
     <%_ } -%>
                     // 如果没有ID，则执行新增操作，否则更新
                     if (slavePO.getId() == null) {
-                        <%- util.uncapFirst(slaveClassName) %>Mapper.insert(slavePO);
+                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
                     } else {
     <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                        <%- util.uncapFirst(slaveClassName) %>Mapper.logicUpdateById(slavePO);
+                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicUpdateById(slavePO);
     <%_ } else { -%>
-                        <%- util.uncapFirst(slaveClassName) %>Mapper.updateById(slavePO);
+                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.updateById(slavePO);
     <%_ } -%>
                     }
                     currentNeedSavedIds.add(slavePO.getId());
@@ -1606,9 +1636,9 @@ if (table.table.indexJson) { -%>
                 .eq(<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, id);
 
         <%_ if (slaveTableInfo.table.logicEnable) { -%>
-        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.logicSelectList(wrapper);
+        return <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectList(wrapper);
         <%_ } else { -%>
-        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.selectList(wrapper);
+        return <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectList(wrapper);
         <%_ } -%>
     }
 
@@ -1621,7 +1651,7 @@ if (table.table.indexJson) { -%>
         LambdaUpdateWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaUpdate()
                 .eq(<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- children.slavePropertyName %>)
                 .set(<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, null);
-        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.<%- updateMethodName %>(null, wrapper);
+        return <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
 
     /*
@@ -1631,7 +1661,7 @@ if (table.table.indexJson) { -%>
         LambdaUpdateWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaUpdate()
                 .in(<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- children.slavePropertyName %>s)
                 .set(<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, null);
-        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.<%- updateMethodName %>(null, wrapper);
+        return <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
 
 <%_ } else { -%>
@@ -1643,9 +1673,9 @@ if (table.table.indexJson) { -%>
                 .eq(<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, id);
 
         <%_ if (slaveTableInfo.table.logicEnable) { -%>
-        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.logicDelete(wrapper);
+        return <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicDelete(wrapper);
         <%_ } else { -%>
-        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.delete(wrapper);
+        return <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.delete(wrapper);
         <%_ } -%>
     }
 
@@ -1657,9 +1687,9 @@ if (table.table.indexJson) { -%>
                 .in(<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, ids);
 
     <%_ if (slaveTableInfo.table.logicEnable) { -%>
-        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.logicDelete(wrapper);
+        return <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicDelete(wrapper);
     <%_ } else { -%>
-        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.delete(wrapper);
+        return <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.delete(wrapper);
     <%_ } -%>
     }
 
@@ -1670,26 +1700,26 @@ if (table.table.indexJson) { -%>
 <%_ fn.distinctForm(tableRelation.children).forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
     const updateMethodName = slaveTableInfo.table.logicEnable ? 'logicUpdate' : 'update';
-
+    const slaveIdType = fn.getPrimaryKey(children.slaveClassName).propertyType;
 -%>
     /*
      * 根据id级联更新关联表数据
      */
-    private int update<%- children.slaveClassName %>ById(<%- idType %> id) {
+    private int update<%- children.slaveClassName %>ById(<%- slaveIdType %> id) {
         LambdaUpdateWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaUpdate()
                 .eq(<%- util.capFirst(children.slaveClassName) %>PO::getId, id)
                 .set(<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, null);
-        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.<%- updateMethodName %>(null, wrapper);
+        return <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
 
     /*
      * 根据id级联更新关联表数据
      */
-    private int update<%- children.slaveClassName %>ById(List<<%- idType %>> ids) {
+    private int update<%- children.slaveClassName %>ById(List<<%- slaveIdType %>> ids) {
         LambdaUpdateWrapper<<%- util.capFirst(children.slaveClassName) + 'PO' %>> wrapper = Wrappers.<<%- util.capFirst(children.slaveClassName) + 'PO' %>>lambdaUpdate()
                 .in(<%- util.capFirst(children.slaveClassName) %>PO::getId, ids)
                 .set(<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, null);
-        return <%- util.uncapFirst(children.slaveClassName) %>Mapper.<%- updateMethodName %>(null, wrapper);
+        return <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
 
 <%_ });
