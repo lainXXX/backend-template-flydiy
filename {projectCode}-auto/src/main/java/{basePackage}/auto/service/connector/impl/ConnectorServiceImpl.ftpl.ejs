@@ -7,6 +7,7 @@ import cn.flydiy.cloud.common.utils.RequestContext;
 import org.springframework.stereotype.Service;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import cn.hutool.core.util.ObjectUtil;
 import okhttp3.*;
 
 import java.io.ByteArrayOutputStream;
@@ -44,9 +45,12 @@ public class ConnectorServiceImpl implements ConnectorService{
             InputStream inputStream = response.body().byteStream();
             String s = readInputStream(inputStream);
             JSONObject jsonObject = JSON.parseObject(s);
+            if (ObjectUtil.isEmpty(statusCode) || Integer.parseInt(statusCode.toString()) != 200) {
+                throw new RuntimeException("连接器查询权限包列表出错，请检查！"+ jsonObject.toString());
+            }
             return jsonObject.get("data").toString();
         } catch (Exception ex) {
-            throw new RuntimeException("连接器<%- connector.displayName %>出错，请检查！"+ ex.getMessage());
+            throw new RuntimeException("<%- projectInfo.name %> + <%- connector.displayName %>出错，请检查！"+ ex.getMessage());
         }
     }
 <%_ }); -%>
