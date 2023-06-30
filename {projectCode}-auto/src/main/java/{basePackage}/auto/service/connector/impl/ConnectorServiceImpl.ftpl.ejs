@@ -7,6 +7,7 @@ import cn.flydiy.cloud.common.utils.RequestContext;
 import org.springframework.stereotype.Service;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
+import cn.hutool.core.util.ObjectUtil;
 import okhttp3.*;
 
 import java.io.ByteArrayOutputStream;
@@ -30,23 +31,27 @@ public class ConnectorServiceImpl implements ConnectorService{
         try {
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
             OkHttpClient client = new OkHttpClient().newBuilder()
-                    .callTimeout(Duration.ofSeconds(100))
-                    .readTimeout(Duration.ofSeconds(100))
-                    .writeTimeout(Duration.ofSeconds(100))
-                    .build();
+                .callTimeout(Duration.ofSeconds(100))
+                .readTimeout(Duration.ofSeconds(100))
+                .writeTimeout(Duration.ofSeconds(100))
+                .build();
             RequestBody body = RequestBody.create(MediaType.parse("application/json"), param);
             Request request = new Request.Builder()
-                    .url("<%- connector.baseUrl %><%- connector.url %>")
-                    .method("<%- connector.requestType %>", body)
-                    .header("Authorization",authorization)
-                    .build();
+                .url("<%- connector.baseUrl %><%- connector.url %>")
+                .method("<%- connector.requestType %>", body)
+                .header("Authorization",authorization)
+                .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
             String s = readInputStream(inputStream);
             JSONObject jsonObject = JSON.parseObject(s);
+            Object statusCode = jsonObject.get("statusCode");
+            if (ObjectUtil.isEmpty(statusCode) || Integer.parseInt(statusCode.toString()) != 200) {
+                throw new RuntimeException("连接器<%- connector.displayName %>出错，请检查！" + jsonObject.toString());
+            }
             return jsonObject.get("data").toString();
         } catch (Exception ex) {
-            throw new RuntimeException("连接器<%- connector.displayName %>出错，请检查！"+ ex.getMessage());
+            throw new RuntimeException("<%- projectInfo.name %>出错，请检查！"+ ex.getMessage());
         }
     }
 <%_ }); -%>
