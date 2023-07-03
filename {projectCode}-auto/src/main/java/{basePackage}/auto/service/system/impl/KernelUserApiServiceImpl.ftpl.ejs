@@ -11,6 +11,8 @@ import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import org.springframework.context.annotation.PropertySource;
+import org.springframework.beans.factory.annotation.Value;
 import cn.hutool.json.JSONUtil;
 <%_ if (kernelUserApiServiceImplImports != null && kernelUserApiServiceImplImports.length > 0) { -%>
 <%_ kernelUserApiServiceImplImports.forEach(kernelUserApiServiceImplImport => { -%>
@@ -30,7 +32,10 @@ import java.util.List;
 * @link
 */
 @Service
+@PropertySource("application-common.properties")
 public class KernelUserApiServiceImpl implements KernelUserApiService {
+    @Value("${authcenterDomainName}")
+    private String authcenterDomainName;
 
     @Override
     public String createUser(KernelUserCreateUpdateForm form) {
@@ -45,7 +50,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, jsonStr);
             Request request = new Request.Builder()
-                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/create")
+                    .url(authcenterDomainName+"/api/v1/kernel/user/create")
                     .method("POST", body)
                     .header("Authorization",authorization)
                     .build();
@@ -71,8 +76,8 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, id);
             Request request = new Request.Builder()
-                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/delete")
-                    .method("POST", body)
+                    .url(authcenterDomainName+"/api/v1/kernel/user/delete?id="+id)
+                    .delete()
                     .header("Authorization",authorization)
                     .build();
             Response response = client.newCall(request).execute();
@@ -98,7 +103,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, jsonStr);
             Request request = new Request.Builder()
-                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/update")
+                    .url(authcenterDomainName+"/api/v1/kernel/user/update")
                     .method("POST", body)
                     .header("Authorization",authorization)
                     .build();
@@ -124,8 +129,8 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, userId);
             Request request = new Request.Builder()
-                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/exist")
-                    .method("POST", body)
+                    .url(authcenterDomainName+"/api/v1/kernel/user/exist?userId="+userId)
+                    .get()
                     .header("Authorization",authorization)
                     .build();
             Response response = client.newCall(request).execute();
@@ -150,8 +155,8 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, userId);
             Request request = new Request.Builder()
-                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/getById")
-                    .method("POST", body)
+                    .url(authcenterDomainName+"/api/v1/kernel/user/getById?userId="+userId)
+                    .get()
                     .header("Authorization",authorization)
                     .build();
             Response response = client.newCall(request).execute();
@@ -176,8 +181,8 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, "");
             Request request = new Request.Builder()
-                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/getLoginUserId")
-                    .method("POST", body)
+                    .url(authcenterDomainName+"/api/v1/kernel/user/getLoginUserId")
+                    .get()
                     .header("Authorization",authorization)
                     .build();
             Response response = client.newCall(request).execute();
@@ -202,8 +207,8 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, userId);
             Request request = new Request.Builder()
-                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/disable")
-                    .method("POST", body)
+                    .url(authcenterDomainName+"/api/v1/kernel/user/disable?userId"+userId)
+                    .get()
                     .header("Authorization",authorization)
                     .build();
             Response response = client.newCall(request).execute();
@@ -228,8 +233,8 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, userId);
             Request request = new Request.Builder()
-                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/enable")
-                    .method("POST", body)
+                    .url(authcenterDomainName+"/api/v1/kernel/user/enable?userId"+userId)
+                    .get()
                     .header("Authorization",authorization)
                     .build();
             Response response = client.newCall(request).execute();
@@ -254,8 +259,8 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, userId);
             Request request = new Request.Builder()
-                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/status")
-                    .method("POST", body)
+                    .url(authcenterDomainName+"/api/v1/kernel/user/status?userId"+userId)
+                    .get()
                     .header("Authorization",authorization)
                     .build();
             Response response = client.newCall(request).execute();
@@ -281,7 +286,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, jsonStr);
             Request request = new Request.Builder()
-                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/list")
+                    .url(authcenterDomainName+"/api/v1/kernel/user/list")
                     .method("POST", body)
                     .header("Authorization",authorization)
                     .build();
@@ -308,7 +313,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, jsonStr);
             Request request = new Request.Builder()
-                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/org/list")
+                    .url(authcenterDomainName+"/api/v1/kernel/org/list")
                     .method("POST", body)
                     .header("Authorization",authorization)
                     .build();
@@ -334,8 +339,8 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, userId);
             Request request = new Request.Builder()
-                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/org/getByUserId")
-                    .method("POST", body)
+                    .url(authcenterDomainName+"/api/v1/kernel/org/getByUserId?userId" +userId)
+                    .get()
                     .header("Authorization",authorization)
                     .build();
             Response response = client.newCall(request).execute();
@@ -360,8 +365,8 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, userId);
             Request request = new Request.Builder()
-                    .url("https://gateway-standard-prod.flydiysz.cn/api/sso/nts-backend-foundation-authcenter/api/v1/kernel/user/getDirectLeaderByUserId")
-                    .method("POST", body)
+                    .url(authcenterDomainName+"/api/v1/kernel/user/getDirectLeaderByUserId?userId"+userId)
+                    .get()
                     .header("Authorization",authorization)
                     .build();
             Response response = client.newCall(request).execute();
