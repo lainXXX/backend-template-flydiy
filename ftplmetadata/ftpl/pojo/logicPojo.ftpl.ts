@@ -28,7 +28,7 @@ export async function main() {
         for (let apiDefinition of apiDefinitions) {
             const base = apiDefinition.base;
 
-            if (base.status != 'UNFINISH') {
+            if (base.status != 'UNFINISH' && base.subType !== "SWAGGER") {
                 // 设置出参类型的命名
                 let outParamType = '';
                 const outParam = apiDefinition.outParams.find(m => m.propertyType === DATA_DOMAIN_OBJECT);
