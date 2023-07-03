@@ -31,4 +31,8 @@ export async function main() {
     await fs.writeFile(`${autoSourceBasePath}/config/DataPermissionRuleProviderImpl.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/config/DataPermissionRuleProviderImpl.ftpl.ejs`),
         {projectInfo: projectInfo, basePackage: basePackage, baseDependence: baseDependence}));
+
+    await fs.writeFile(`${autoSourceBasePath}/config/MasterSlaveConfig.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/config/MasterSlaveConfig.ftpl.ejs`),
+        {projectInfo: projectInfo, basePackage: basePackage, baseDependence: baseDependence}));
 }
