@@ -1,6 +1,6 @@
 package <%- basePackage %>;
 
-import cn.flydiy.cloud.base.context.UserOrg;
+import cn.flydiy.cloud.base.context.Org;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.io.resource.ResourceUtil;
@@ -72,7 +72,7 @@ public class DataPermissionRuleProviderImpl implements DataPermissionRuleProvide
             param.put("loginUsername", "'" + loginUsername + "'");
         }
         if (SecurityUtils.getLoginUser().isPresent()){
-            List<UserOrg> orgList = SecurityUtils.getLoginUser().get().getOrgList();
+            List<Org> orgList = SecurityUtils.getLoginUser().get().getOrgList();
             if (CollUtil.isNotEmpty(orgList)) {
                 String orgIds = orgList.stream().map(userOrg -> "'" + userOrg.getOrgId() + "'").collect(Collectors.joining(","));
                 param.put("loginOrgIds", orgIds);
