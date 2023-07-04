@@ -46,7 +46,7 @@ export async function main() {
 
 async function renderQuery(obj: any, className: string) {
     let sqlBasePackage = projectInfo.basePackage + ".auto.pojo.query.master";
-    fs.writeFile(projectCode + '-auto-api/src/main/java/' + basePackageReplace + '/auto/pojo/query/master/' + util.capFirst(logicClassNamePrefix + className) + util.capFirst(obj.sqlInfo.name) + 'SqlQuery.java',
+    fs.writeFile(projectCode + '-auto-api/src/main/java/' + basePackageReplace + '/auto/pojo/query/master/' + util.capFirst(className) + util.capFirst(obj.sqlInfo.name) + 'SqlQuery.java',
         await ejs.render(
             fs.getFtplEjs('/{projectCode}-auto-api/src/main/java/{basePackage}/auto/pojo/query/master/Sql_EntityQuery.ftpl.ejs'),
             {
@@ -62,7 +62,7 @@ async function renderQuery(obj: any, className: string) {
 
 async function renderDO(obj: any, className: string) {
     let sqlBasePackage = projectInfo.basePackage + ".auto.pojo.domain";
-    fs.writeFile(projectCode + '-auto-api/src/main/java/' + basePackageReplace + '/auto/pojo/domain/' + util.capFirst(logicClassNamePrefix + className) + util.capFirst(obj.sqlInfo.name) + 'VO.java',
+    fs.writeFile(projectCode + '-auto-api/src/main/java/' + basePackageReplace + '/auto/pojo/domain/' + util.capFirst(className) + util.capFirst(obj.sqlInfo.name) + 'VO.java',
         await ejs.render(
             fs.getFtplEjs('/{projectCode}-auto-api/src/main/java/{basePackage}/auto/pojo/domain/SqlModelVO.ftpl.ejs'), {
                 sqlBasePackage: sqlBasePackage,
@@ -78,9 +78,9 @@ async function renderDO(obj: any, className: string) {
 async function renderPlugin(obj: any, className: string) {
     let sqlBasePackage = projectInfo.basePackage + ".auto.plugin.master";
     let SqlModelPluginImprots: string[] = [];
-    SqlModelPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.domain.${util.capFirst(logicClassNamePrefix + className)}${util.capFirst(obj.sqlInfo.name)}VO;`);
-    SqlModelPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${util.capFirst(logicClassNamePrefix + className)}${util.capFirst(obj.sqlInfo.name)}SqlQuery;`);
-    fs.writeFile(projectCode + '-auto/src/main/java/' + basePackageReplace + '/auto/plugin/master/' + util.capFirst(logicClassNamePrefix + className) + util.capFirst(obj.sqlInfo.name) + 'Plugin.java',
+    SqlModelPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.domain.${util.capFirst(className)}${util.capFirst(obj.sqlInfo.name)}VO;`);
+    SqlModelPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${util.capFirst(className)}${util.capFirst(obj.sqlInfo.name)}SqlQuery;`);
+    fs.writeFile(projectCode + '-auto/src/main/java/' + basePackageReplace + '/auto/plugin/master/' + util.capFirst(className) + util.capFirst(obj.sqlInfo.name) + 'Plugin.java',
         await ejs.render(
             fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/plugin/master/SqlModelPlugin.ftpl.ejs'),
             {
