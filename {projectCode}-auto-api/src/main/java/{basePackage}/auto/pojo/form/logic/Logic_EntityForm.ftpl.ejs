@@ -116,7 +116,7 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     <%_
             // 添加入参的子对象属性
             if (inputParam.array) {
-                let listType = `List<${inputParam.realTypeName + SUFFIX_CLASS_NAME}>`;
+                let listType = `List<${logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME}>`;
     -%>
     private <%- listType %> <%- inputParam.propertyName %> = new ArrayList<>();
 
@@ -128,7 +128,7 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
             if (base.apiType === 'WORK_FLOW_APPROVAL') {-%>
     private Object <%- inputParam.propertyName %> = new Object();
         <% } else { -%>
-    private <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %> = new <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
+    private <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %> = new <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
             <%_}
              }
             }
@@ -179,7 +179,7 @@ inputParams.forEach(inputParam => {
     <%_ if (inputParam.children != null && inputParam.children.length > 0) { -%>
     @AllArgsConstructor
     <%_ } -%>
-    public static class <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends FORM {
+    public static class <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends FORM {
     <%_
         const childrens = inputParam.children;
         childrens.forEach(children => {

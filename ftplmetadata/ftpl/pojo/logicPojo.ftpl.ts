@@ -52,6 +52,7 @@ export async function main() {
                                 basePackage: basePackage,
                                 apiClassName: outParamType,
                                 logicImports: commonImports,
+                                logicClassNamePrefix: logicClassNamePrefix,
                                 util: util,
                                 fn: _fn
                             }));
@@ -82,6 +83,7 @@ export async function main() {
                                     basePackage: basePackage,
                                     apiClassName: inParamType,
                                     logicImports: commonImports,
+                                    logicClassNamePrefix: logicClassNamePrefix,
                                     util: util,
                                     fn: _fn
                                 }));
@@ -121,6 +123,7 @@ export async function main() {
                                     basePackage: basePackage,
                                     apiClassName: inParamType,
                                     logicImports: commonImports,
+                                    logicClassNamePrefix: logicClassNamePrefix,
                                     util: util,
                                     fn: _fn
                                 }));

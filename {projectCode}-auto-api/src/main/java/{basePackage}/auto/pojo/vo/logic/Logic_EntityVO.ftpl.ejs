@@ -90,14 +90,14 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
         // 添加入参的子对象及其非空规则
         if (outParam.propertyType === 'Object') {
             if (outParam.array) {
-                let listType = `List<${outParam.realTypeName + SUFFIX_CLASS_NAME}>`;
-                if(util.toCamelCase(outParam.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') {-%>
+                let listType = `List<${logicClassNamePrefix + outParam.realTypeName + SUFFIX_CLASS_NAME}>`;
+                if (util.toCamelCase(outParam.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') { -%>
     private List<<%- util.capFirst(className) %>> <%- util.toCamelCase(outParam.propertyName, false) %>;
                 <%_ } else { -%>
     private <%- listType %> <%- util.toCamelCase(outParam.propertyName, false) %> = new ArrayList<>();
                 <%_ }-%>
         <%_ } else {-%>
-    private <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- util.toCamelCase(outParam.propertyName, false) %>;
+    private <%- logicClassNamePrefix + outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- util.toCamelCase(outParam.propertyName, false) %>;
         <%_ } -%>
     <%_ } else { -%>
     private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
@@ -119,7 +119,7 @@ outParams.forEach(outParam => {
     <%_ if (outParam.children != null && outParam.children.length > 0) { -%>
     @AllArgsConstructor
     <%_ } -%>
-    public static class <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> extends VO {
+    public static class <%- logicClassNamePrefix + outParam.realTypeName + SUFFIX_CLASS_NAME %> extends VO {
 
     <%_
         const childrens = outParam.children;
