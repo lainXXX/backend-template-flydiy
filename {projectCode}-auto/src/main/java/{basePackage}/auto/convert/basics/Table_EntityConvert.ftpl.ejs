@@ -41,9 +41,11 @@ public class <%- className %>Convert {
     public static <%- poClassName %>PO toPo(<%- pojoClassName %>Form source) {
 
         <%- poClassName %>PO target = new <%- poClassName %>PO();
+
         if (source == null) {
             return target;
         }
+
         <%_ tables.forEach(entityMetadata => {
              if (entityMetadata.table.className == util.capFirst(poClassName)){
                  entityMetadata.fields.forEach(field => {
@@ -56,6 +58,7 @@ public class <%- className %>Convert {
         target.set<%- util.capFirst(field.propertyName) %>(null);
                 <%_ } else {
                         if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0') {-%>
+
         // 序列号规则解析赋值,只在数据新增时生成序列号
         FindSequenceQueryRule <%- util.uncapFirst(field.propertyName) %>Query = FindSequenceQueryRule.builder()
                 .workId("<%- projectInfo.workId %>")
@@ -63,6 +66,7 @@ public class <%- className %>Convert {
                 .modelId("<%- entityMetadata.table.id %>")
                 .columnId("<%- field.id %>")
                 .build();
+
         target.set<%- util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.propertyName) %>Query,"<%-projectInfo.moduleName %>","<%- entityMetadata.table.tableName %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
                         <%_} else {-%>
         target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
@@ -86,9 +90,11 @@ public class <%- className %>Convert {
     public static <%- pojoClassName %>VO to<%- methodNameUpper %>Vo(<%- poClassName %>PO source) {
 
         <%- pojoClassName %>VO target = new <%- pojoClassName %>VO();
+
         if (source == null) {
             return target;
         }
+
        <%_let table =  fn.getTable(poClassName);
         if (table != null) {
              table.fields.forEach(item => {
@@ -114,9 +120,11 @@ public class <%- className %>Convert {
     public static <%- poClassName %>PO toPo(<%- className %>Form source){
 
         <%- poClassName %>PO target = new <%- poClassName %>PO();
+
         if (source == null) {
             return target;
         }
+
         <%_ tables.forEach(entityMetadata => {
              if (entityMetadata.table.className === util.capFirst(poClassName)){
                  entityMetadata.fields.forEach(field => {
@@ -125,6 +133,7 @@ public class <%- className %>Convert {
                         return;
                     }
                  if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+
         // 序列号规则解析赋值,只在数据新增时生成序列号
         FindSequenceQueryRule <%- util.uncapFirst(field.propertyName) %>Query = FindSequenceQueryRule.builder()
                 .workId("<%- projectInfo.workId %>")
@@ -132,6 +141,7 @@ public class <%- className %>Convert {
                 .modelId("<%- entityMetadata.table.id %>")
                 .columnId("<%- field.id %>")
                 .build();
+
             <%_ if (idType === 'String') { -%>
         if (StrUtil.isBlank(source.getId())) {
             <%_ } else { -%>
@@ -158,9 +168,11 @@ public class <%- className %>Convert {
      public static <%- className %>VO toVo(<%- poClassName %>PO source) {
 
         <%- className %>VO target = new <%- className %>VO();
+
         if (source == null) {
             return target;
         }
+
         <%_let table = fn.getTable(poClassName);
          if (table != null) {
              table.fields.forEach(item => {
@@ -190,9 +202,11 @@ public class <%- className %>Convert {
         if (table != null) {
         table.fields.forEach(item => { -%>
         <%- className %>QueryRule queryRule<%- num %> = new <%- className %>QueryRule();
+
         queryRule<%- num %>.setColumnName("<%- item.columnName %>");
         queryRule<%- num %>.setSearchType(queryRulesMap.get("<%- item.propertyName %>"));
         queryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(item.propertyName) %>());
+
         queryRuleList.add(queryRule<%- num %>);
 
         <%_ num = num + 1;
@@ -215,30 +229,38 @@ public class <%- className %>Convert {
         <%_ num = 1
         if (table != null) {
         table.fields.forEach(item => { -%>
+
         <%- className %>QueryRule queryRule<%- num %> = new <%- className %>QueryRule();
+
         queryRule<%- num %>.setColumnName("<%- item.columnName %>");
         queryRule<%- num %>.setSearchType(queryRulesMap.get("<%- item.propertyName %>"));
         queryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(item.propertyName) %>());
+
         queryRuleList.add(queryRule<%- num %>);
 
         <%_ num = num + 1 -%>
         <%_if ( item.propertyType === 'String' || item.propertyType === 'Long' || item.propertyType === 'Date' || item.propertyType === 'Integer' ) { -%>
         <%- className %>QueryRule queryRule<%- num %> = new <%- className %>QueryRule();
+
         queryRule<%- num %>.setColumnName("<%- item.columnName %>");
         queryRule<%- num %>.setSearchType(queryRulesMap.get("<%- item.propertyName %>_List"));
         queryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(item.propertyName) %>_List());
+
         queryRuleList.add(queryRule<%- num %>);
 
         <%_ num = num + 1 -%>
         <% } -%>
         <%_})
-        } %>
+        } -%>
         for (Map.Entry<String, String> entry : collationMap.entrySet()) {
+
             <%- className %>QueryRule queryRule = new <%- className %>QueryRule();
             queryRule.setColumnName(entry.getKey());
             queryRule.setSearchType(entry.getValue());
             queryRuleList.add(queryRule);
+
         }
+
         return queryRuleList;
     }
 
