@@ -878,7 +878,8 @@ tableRelation.children.forEach(children => {
         List<<%- masterClassPOName %>> records = pageResult.getRecords();
 
         if (records == null || records.isEmpty()) {
-            pageResultVO.setTotal(0L);
+
+            pageResultVO.setTotal(pageResult.getTotal());
 
             // 返回空对象
             List<<%- className + 'PageListVO' %>> results = new ArrayList<>();
@@ -887,10 +888,15 @@ tableRelation.children.forEach(children => {
             <%- classNameLower %>Plugin.afterOnQuery<%- className %>PageListVOList(results, "pageList", context);
 
             pageResultVO.setRows(Collections.emptyList());
+
         } else {
+
             pageResultVO.setTotal(pageResult.getTotal());
+
             List<<%- className + 'PageListVO' %>> results = new ArrayList<>();
+
             List<List<<%- masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
+
             masterSplitList.forEach(masterRecords -> {
 <%_ let distinctAttr = [];
 tableRelation.children.forEach(children => {
@@ -1256,12 +1262,16 @@ tableRelation.children.forEach(children => {
 
 <%_ if (masterTableInfo.table.logicEnable) { -%>
         IPage<<%- masterClassPOName %>> pageResult = logicPage(pageQuery, query);
+
 <%_ } else { -%>
         IPage<<%- masterClassPOName %>> pageResult = page(pageQuery, query);
+
 <%_ } -%>
         List<<%- masterClassPOName %>> records = pageResult.getRecords();
+
         if (records == null || records.isEmpty()) {
-            pageResultVO.setTotal(0L);
+
+            pageResultVO.setTotal(pageResult.getTotal());
 
             // 返回空对象
             List<<%- className + 'AdvancePageListVO' %>> results = new ArrayList<>();
@@ -1270,10 +1280,15 @@ tableRelation.children.forEach(children => {
             <%- classNameLower %>Plugin.afterOnQueryAdvancePageListBatch(results, "advancePageList", context);
 
             pageResultVO.setRows(results);
+
         } else {
+
             pageResultVO.setTotal(pageResult.getTotal());
+
             List<<%- className + 'AdvancePageListVO' %>> results = new ArrayList<>();
+
             List<List<<%- masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
+
             masterSplitList.forEach(masterRecords -> {
 <%_ let distinctAttrs = [];
 tableRelation.children.forEach(children => {
