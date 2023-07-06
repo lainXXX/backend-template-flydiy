@@ -2,7 +2,7 @@ import {MD, dataSource, ejs} from '@flydiy/sandbox';
 import {Himalaya} from "../../utils";
 import {
     BasicConfig_7_0,
-    Component_7_0, DataPermissionRule,
+    Component_7_0,
     Dependency_7_0, Exclusion, Exclusion_7_0, LocalProjectProperties,
     LowCodeConfig_7_0,
     Project_7_0
@@ -218,25 +218,5 @@ export async function queryProject(): Promise<void> {
     );
 
     MD.setValue('localProjectProperties', localProjectProperties);
-
-    /**
-     * 获取数据权限规则
-     */
-    const dataPermissionRule: Array<DataPermissionRule> = await dataSource.query(
-        "SELECT " +
-        "code, " +
-        "condition_where as conditionWhere, " +
-        "condition_select as conditionSelect " +
-        "FROM t_data_permission_rule " +
-        "WHERE " +
-        "is_deleted = '0' " +
-        "AND status = '1' " +
-        "AND project_id = ? ",
-        [
-            projectId
-        ]
-    );
-
-    MD.setValue('dataPermissionRule', JSON.stringify(dataPermissionRule));
 
 }
