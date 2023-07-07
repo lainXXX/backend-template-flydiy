@@ -191,7 +191,7 @@ export async function main() {
 
             basePackage = projectInfo.basePackage + ".auto.web.logic.normal";
             if (isGenerate) {
-                await fs.writeFile(`${autoSourceBasePath}/web/logic/normal/${className}LogicController.java`, await ejs.render(
+                await fs.writeFile(`${autoSourceBasePath}/web/logic/normal/${util.capFirst(logicClassNamePrefix) + className}LogicController.java`, await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/normal/Logic_EntityController.ftpl.ejs`),
                     {
                         api: api,
@@ -208,7 +208,7 @@ export async function main() {
 
             basePackage = projectInfo.basePackage + ".auto.web.logic.inner";
             if (isGenerateApi && isInner) {
-                await fs.writeFile(`${autoSourceBasePath}/web/logic/inner/${className}LogicInnerController.java`, await ejs.render(
+                await fs.writeFile(`${autoSourceBasePath}/web/logic/inner/${util.capFirst(logicClassNamePrefix) + className}LogicInnerController.java`, await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/inner/Logic_EntityInnerController.ftpl.ejs`),
                     {
                         api: api,
@@ -225,7 +225,7 @@ export async function main() {
 
             basePackage = projectInfo.basePackage + ".auto.web.logic.open";
             if (isGenerateApi && isOpen) {
-                await fs.writeFile(`${autoSourceBasePath}/web/logic/open/${className}LogicOpenController.java`, await ejs.render(
+                await fs.writeFile(`${autoSourceBasePath}/web/logic/open/${util.capFirst(logicClassNamePrefix) + className}LogicOpenController.java`, await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsBasePath}/web/logic/open/Logic_EntityOpenController.ftpl.ejs`),
                     {
                         api: api,
@@ -247,7 +247,7 @@ export async function main() {
             clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
 
             if (isGenerateApi && isInner) {
-                await fs.writeFile(`${autoSourceApiBasePath}/api/inner/${className}InnerApi.java`, await ejs.render(
+                await fs.writeFile(`${autoSourceApiBasePath}/api/inner/${util.capFirst(logicClassNamePrefix) + className}InnerApi.java`, await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/inner/Logic_FeignInnerClient.ftpl.ejs`),
                     {
                         api: api,
@@ -263,7 +263,7 @@ export async function main() {
 
             basePackage = projectInfo.basePackage + ".auto.api.open";
             if (isGenerateApi && isOpen) {
-                await fs.writeFile(`${autoSourceApiBasePath}/api/open/${className}OpenApi.java`, await ejs.render(
+                await fs.writeFile(`${autoSourceApiBasePath}/api/open/${util.capFirst(logicClassNamePrefix) + className}OpenApi.java`, await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/open/Logic_FeignOpenClient.ftpl.ejs`),
                     {
                         api: api,
