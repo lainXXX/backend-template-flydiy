@@ -34,12 +34,15 @@ public class <%- className %>FlowCenterListener extends AbstractFlowCenterTaskEv
         String actionType = params.getActionType();
         String processStatus;
         switch (actionType) {
+            case "cooperationAddsign":
+                processStatus = ProcessStatusEnum.COOPERATION_ADDSIGN.name();
+                break;
             case "returnInitoator":
-                processStatus = "RETURN_TO_INITOATOR";
+                processStatus = ProcessStatusEnum.RETURN_TO_INITOATOR.name();
                 break;
             default:
                 processStatus = ProcessStatusEnum.APPROVALING.name();
-                break;
+            break;
         }
         return SpringContext.getBean(<%- className %>Service.class).flowCenterChangeStateById(params, processStatus);
     }
@@ -54,8 +57,11 @@ public class <%- className %>FlowCenterListener extends AbstractFlowCenterTaskEv
         String actionType = params.getActionType();
         String processStatus;
         switch (actionType) {
+            case "cooperationAddsign":
+                processStatus = ProcessStatusEnum.COOPERATION_ADDSIGN.name();
+                break;
             case "returnInitoator":
-                processStatus = "RETURN_TO_INITOATOR";
+                processStatus = ProcessStatusEnum.RETURN_TO_INITOATOR.name();
                 break;
             case "refuse":
                 processStatus = ProcessStatusEnum.APPROVAL_REFUSE.name();
