@@ -39,6 +39,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
     <%_})
 } -%>
 
+
+<%_ if (base.apiType === 'WORK_FLOW_APPROVAL') {-%>
+    import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
+<% } -%>
+
 /**
  * Form对象
  *
@@ -150,6 +155,16 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
 
 <%_ }
     });
+
+    <%_ if (base.apiType === 'WORK_FLOW_APPROVAL') {-%>
+    @ApiModelProperty("当前审批ID")
+    @Valid
+    private String nodeId;
+
+    @ApiModelProperty("协作加签人")
+    @Valid
+    private List<ProcessOperationVO.Countersign> countersignList;
+    <% } -%>
 }
 -%>
 
