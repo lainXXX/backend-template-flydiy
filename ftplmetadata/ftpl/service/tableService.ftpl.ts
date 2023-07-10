@@ -8,12 +8,14 @@ export async function main() {
     const baseDependence = MD.projectInfo.baseDependence;
     // 数据表模型类名前缀
     const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
+    const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
 
     // 主键id数据类型
     let idType = null;
     // 类名
     let className = null;
     let poClassName = null;
+    let treeClassName = null;
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
@@ -48,6 +50,7 @@ export async function main() {
         table.fields.forEach(field => {
             if (field.enableTreeList === '1') {
                 enableTreeList = true;
+                treeClassName = util.capFirst(logicClassNamePrefix) + table.table.className;
             }
         })
 
@@ -350,7 +353,8 @@ export async function main() {
             }
 
             if(enableTreeList && apiType == 'TREE_LIST' && hasTreeList){
-                convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.${pojoClassName}LogicVO;`);
+                treeClassName = treeClassName + methodNameUpper + 'LogicVO';
+                convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.${treeClassName};`);
             }
         })
 
@@ -370,7 +374,8 @@ export async function main() {
                 className: className,
                 poClassName: poClassName,
                 baseDependence: baseDependence,
-                util: util
+                util: util,
+                treeClassName: treeClassName
             }));
 
         basePackage = projectInfo.basePackage + ".auto.util";
