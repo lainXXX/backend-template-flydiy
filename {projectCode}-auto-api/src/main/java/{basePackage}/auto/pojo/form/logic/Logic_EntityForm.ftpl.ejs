@@ -39,11 +39,6 @@ import com.fasterxml.jackson.annotation.JsonProperty;
     <%_})
 } -%>
 
-
-<%_ if (base.apiType === 'WORK_FLOW_APPROVAL') {-%>
-import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
-<% } -%>
-
 /**
  * Form对象
  *
@@ -70,9 +65,9 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
 -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
     <%_ if (importPropType === 'Date') { -%>
-    @Excel(name = "<%- inputParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "<%- inputParam.propertyName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
     <%_ } else { -%>
-    @Excel(name = "<%- inputParam.propertyDisplayName %>")
+    @Excel(name = "<%- inputParam.propertyName %>")
     <%_ } -%>
     @JsonProperty(value = "<%- inputParam.propertyName %>")
     private <%- importPropType %> <%- inputParam.propertyName %>;
@@ -121,7 +116,7 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     <%_
             // 添加入参的子对象属性
             if (inputParam.array) {
-                let listType = `List<${logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME}>`;
+                let listType = `List<${inputParam.realTypeName + SUFFIX_CLASS_NAME}>`;
     -%>
     private <%- listType %> <%- inputParam.propertyName %> = new ArrayList<>();
 
@@ -133,7 +128,7 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
             if (base.apiType === 'WORK_FLOW_APPROVAL') {-%>
     private Object <%- inputParam.propertyName %> = new Object();
         <% } else { -%>
-    private <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %> = new <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
+    private <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %> = new <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
             <%_}
              }
             }
@@ -184,7 +179,7 @@ inputParams.forEach(inputParam => {
     <%_ if (inputParam.children != null && inputParam.children.length > 0) { -%>
     @AllArgsConstructor
     <%_ } -%>
-    public static class <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends FORM {
+    public static class <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends FORM {
     <%_
         const childrens = inputParam.children;
         childrens.forEach(children => {
@@ -197,7 +192,7 @@ inputParams.forEach(inputParam => {
         <%- children.validateRule %>
         <%_ }
             if (children.notNull && children.propertyType === 'String') { -%>
-        @NotBlank(message = "<%- children.propertyName %>不能为空")
+        @NotBlank
         <%_ } else if (children.notNull) { -%>
         @NotNull
         <%_ } else if (children.propertyType === 'Long') { -%>
