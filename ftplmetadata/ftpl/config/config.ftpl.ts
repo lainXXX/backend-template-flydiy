@@ -16,19 +16,4 @@ export async function main() {
         await fs.getFtplEjs(`/${autoEjsBasePath}/config/FeignMultipartSupportConfig.ftpl.ejs`),
         {projectInfo: projectInfo, basePackage: basePackage}));
 
-    await fs.writeFile(`${autoSourceBasePath}/config/DataPermissionContext.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/config/DataPermissionContext.ftpl.ejs`),
-        {projectInfo: projectInfo, basePackage: basePackage, baseDependence: baseDependence}));
-
-    await fs.writeFile(`${autoSourceBasePath}/config/DataPermissionHandlerImpl.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/config/DataPermissionHandlerImpl.ftpl.ejs`),
-        {projectInfo: projectInfo, basePackage: basePackage, baseDependence: baseDependence}));
-
-    await fs.writeFile(`${autoSourceBasePath}/config/DataPermissionRuleProvider.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/config/DataPermissionRuleProvider.ftpl.ejs`),
-        {projectInfo: projectInfo, basePackage: basePackage, baseDependence: baseDependence}));
-
-    await fs.writeFile(`${autoSourceBasePath}/config/DataPermissionRuleProviderImpl.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/config/DataPermissionRuleProviderImpl.ftpl.ejs`),
-        {projectInfo: projectInfo, basePackage: basePackage, baseDependence: baseDependence}));
 }
