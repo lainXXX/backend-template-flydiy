@@ -524,6 +524,7 @@ export async function main() {
                         inParamType = 'ApprovalForm';
                         basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
                         inObjType = _fn.getInputObjectRealType(base.apiType, base.className, base.methodName);
+                        inObjType = inObjType.substring(0, inputParamresult.length - 9);
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
                             await ejs.render(
                                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_Approve_Form.ftpl.ejs`),
