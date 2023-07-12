@@ -486,6 +486,7 @@ export async function main() {
 
                 // 设置入参类型的命名
                 let inParamType = '';
+                let inObjType = '';
                 if (inputParams.length > 0) {
 
                     // 默认form对象
