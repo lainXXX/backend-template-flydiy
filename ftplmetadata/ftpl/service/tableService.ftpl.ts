@@ -522,6 +522,7 @@ export async function main() {
                     if (base.apiType == 'WORK_FLOW_APPROVAL') {
                         inParamType = 'ApprovalForm';
                         basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
+                        inObjType = _fn.getInputObjectRealType(base.apiType, base.className, base.methodName);
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
                             await ejs.render(
                                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_Approve_Form.ftpl.ejs`),
@@ -535,6 +536,7 @@ export async function main() {
                                     tables: tables,
                                     baseDependence: baseDependence,
                                     apiClassName: inParamType,
+                                    inObjType: inObjType,
                                     util: util,
                                     fn: _fn
                                 }));
