@@ -41,7 +41,7 @@ public interface <%- logicPluginType %> {
             const methodNameUpper = util.capFirst(base.methodName);
             const methodDisplayName = util.capFirst(base.methodDisplayName);
             const pojoClassName = logicClassNamePrefix + apiClassName + methodNameUpper + 'Logic';
-            const flowClassName = apiClassName + methodNameUpper;
+            const flowClassName = logicClassNamePrefix + apiClassName + methodNameUpper;
             const criteriaClassName = apiClassName + methodNameUpper + 'Criteria';
             const inParams = apiDefinition.inputParams;
             const outParams = apiDefinition.outParams;
@@ -445,7 +445,7 @@ public interface <%- logicPluginType %> {
     * 共有一处调用该方法：
     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
     *
-    * @param form 表单
+    * @param outData 表单
     * @param methodName 方法名称
     */
     default void <%- 'afterOn' + methodNameUpper %>(ResponseInfo<Object> outData, String methodName) { }

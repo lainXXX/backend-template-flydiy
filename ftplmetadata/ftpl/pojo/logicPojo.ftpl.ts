@@ -89,7 +89,7 @@ export async function main() {
                                 }));
 
                         if (base.apiType === 'START_WORK_FLOW') {
-                            let apiClassName = util.capFirst(base.className)  + util.capFirst(base.methodName);
+                            let apiClassName = util.capFirst(logicClassNamePrefix) + util.capFirst(base.className)  + util.capFirst(base.methodName);
                             await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/logic/${apiClassName}DTO.java`,
                                 await ejs.render(
                                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/logic/Logic_EntityDTO.ftpl.ejs`),
@@ -103,6 +103,7 @@ export async function main() {
                                         basePackage: basePackage,
                                         apiClassName: apiClassName,
                                         logicImports: commonImports,
+                                        logicClassNamePrefix: logicClassNamePrefix,
                                         util: util,
                                         fn: _fn
                                     }));
