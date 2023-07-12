@@ -203,8 +203,7 @@ public class ApiLogAspect {
     private User getUser() {
         User user = SecurityUtils.getLoginUser().get();
         if (Objects.isNull(user)) {
-            user = new User();
-            user.setUsername("NOLOGINUSER");
+            user = User.buildSimpleUser("NOLOGINUSER", null);
         }
         return user;
     }
