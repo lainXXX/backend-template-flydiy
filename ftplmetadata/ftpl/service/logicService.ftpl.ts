@@ -20,6 +20,8 @@ export async function main() {
     let idType = null;
     // 类名
     let className = null;
+    // 逻辑引用模型类型
+    let moduleType = null;
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
@@ -36,6 +38,7 @@ export async function main() {
         // 获取主键类型
         idType = '';
         className = api.className;
+        moduleType = api.moduleType;
         const logicServiceType = util.capFirst(logicClassNamePrefix) + api.className + 'LogicService';
         const logicPluginType = util.capFirst(logicClassNamePrefix) + api.className + 'LogicPlugin';
         const hasTableRelation: boolean = tableRelations != null && tableRelations.length > 0;
@@ -254,6 +257,12 @@ export async function main() {
 
         // plugin
         basePackage = projectInfo.basePackage + ".auto.plugin.logic";
+        let criteriaClassNamePrefix = '';
+        if (moduleType === 'ENTITY') {
+            criteriaClassNamePrefix = util.capFirst(tableClassNamePrefix);
+        } else if (moduleType === 'DTO') {
+            criteriaClassNamePrefix = util.capFirst(tableRelationClassNamePrefix);
+        }
 
         await fs.writeFile(`${autoSourceBasePath}/plugin/logic/${logicPluginType}.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/logic/Logic_Plugin.ftpl.ejs`),
@@ -270,7 +279,8 @@ export async function main() {
                 logicPluginImports: logicPluginImports,
                 util: util,
                 fn: _fn,
-                logicClassNamePrefix: util.capFirst(logicClassNamePrefix)
+                logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
+                criteriaClassNamePrefix: criteriaClassNamePrefix
             }));
 
     }

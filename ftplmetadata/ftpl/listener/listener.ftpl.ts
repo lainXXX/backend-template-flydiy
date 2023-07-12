@@ -6,6 +6,9 @@ export async function main() {
     const projectInfo = MD.projectInfo;
     const baseDependence = MD.projectInfo.baseDependence;
 
+    // 数据表模型类名前缀
+    const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
+
     let basePackage = projectInfo.basePackage + ".auto.listener";
 
     // Ejs模版文件基础路径
@@ -23,7 +26,7 @@ export async function main() {
         if (api.moduleType == 'ENTITY') {
 
             // 类名
-            let className = api.className;
+            let className = util.capFirst(tableClassNamePrefix) + api.className;
 
             // 流程键
             let processCode = api.workKey;

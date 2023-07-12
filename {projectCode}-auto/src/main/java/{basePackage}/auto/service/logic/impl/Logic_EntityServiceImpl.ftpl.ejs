@@ -195,7 +195,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     const methodName = util.uncapFirst(base.methodName);
     const methodNameUpper = util.capFirst(base.methodName);
     const pojoClassName = className + methodNameUpper + 'Logic';
-    const flowClassName = className + methodNameUpper + 'DTO';
+    const flowClassName = logicClassNamePrefix + className + methodNameUpper + 'DTO';
     const inParams = apiDefinition.inputParams;
     const outParams = apiDefinition.outParams;
     let serviceCustomAnnotationList = [];
@@ -363,7 +363,7 @@ api.apiDefinitions.forEach(apiDefinition => {
             <%- serviceCustomAnnotation %>
         <%_ }) -%>
         <%_ if (base.enableTransaction) { -%>
-            @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
+        @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
         <%_ } -%>
         public ResponseInfo<Object> <%- methodName %>(<%- inParamType %>) {
 
