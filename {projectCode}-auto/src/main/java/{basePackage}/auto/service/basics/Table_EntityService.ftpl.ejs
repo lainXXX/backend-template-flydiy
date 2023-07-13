@@ -256,6 +256,15 @@ public interface <%- className %>Service extends CrudService<<%- classPOName %>,
      * @return 数据实体id
      */
     <%- idType %> <%- methodName %>(ApprovalForm form);
+
+    /**
+     *  修改流程状态（流程）
+     *
+     * @param params
+     * @param status
+     * @return 数据实体id
+     */
+    boolean workflowChangeStateById(ProcessHandlerParamsVo params, String status);
     <%_ } -%>
 
     <%_ if (apiType == 'IMPORT') { -%>
@@ -279,17 +288,6 @@ public interface <%- className %>Service extends CrudService<<%- classPOName %>,
     List<<%- className %>VO> treeList(<%- className %>Query query);
     <%_}
      })
-     if (table.table.workKey) { -%>
-
-    /**
-     *  修改流程状态（流程）
-     *
-     * @param params
-     * @param status
-     * @return 数据实体id
-     */
-    boolean workflowChangeStateById(ProcessHandlerParamsVo params, String status);
-    <%_ }
      if (isDelete) { -%>
 
     /**
