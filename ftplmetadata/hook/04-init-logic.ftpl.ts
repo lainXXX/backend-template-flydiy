@@ -137,7 +137,7 @@ export async function preHandle(): Promise<void> {
                 }
                 apiBase.serviceCustomAnnotation = serviceCustomAnnotation;
                 apiBase.controllerCustomAnnotationMethod = logic.controllerCustomAnnotationMethod;
-                if (logic.serviceCustomAnnotation != undefined && logic.serviceCustomAnnotation != null && logic.serviceCustomAnnotation != '') {
+                if (logic.controllerCustomAnnotation != undefined && logic.controllerCustomAnnotation != null && logic.controllerCustomAnnotation != '') {
                     controllerCustomAnnotation = logic.controllerCustomAnnotation.split('\n');
                 }
                 apiBase.controllerCustomAnnotation = controllerCustomAnnotation;
