@@ -1237,6 +1237,35 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         }
     }
 
+    @Override
+    public boolean workflowChangeStateById(ProcessHandlerParamsVo params, String state) {
+
+        // 从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
+        Serializable id = params.getBussinessId();
+
+        if (id == null) {
+            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"businessKey不允许为空"});
+        }
+
+        // 获取实体对象
+    <%_ if (table.table.logicEnable) { -%>
+        <%- classPOName %> record = mapper.logicSelectById(id);
+    <%_ } else { -%>
+        <%- classPOName %> record = mapper.selectById(id);
+    <%_ } -%>
+
+        record.setLastModifiedDate(new Date());
+
+        // 更新实体对象的流程状态
+        record.setFlowStatus(state);
+
+    <%_ if (table.table.logicEnable) { -%>
+        return this.logicUpdateById(record);
+    <%_ } else { -%>
+        return this.updateById(record);
+    <%_ } -%>
+    }
+
 <%_ }
     if (apiType === 'TREE_LIST' && enableTreeList) { -%>
     @Override
@@ -1366,35 +1395,6 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
     <%_}
 });
-if (table.table.workKey) { -%>
-    @Override
-    public boolean workflowChangeStateById(ProcessHandlerParamsVo params, String state) {
-
-        // 从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
-        Serializable id = params.getBussinessId();
-
-        if (id == null) {
-            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"businessKey不允许为空"});
-        }
-
-        // 获取实体对象
-    <%_ if (table.table.logicEnable) { -%>
-        <%- classPOName %> record = mapper.logicSelectById(id);
-    <%_ } else { -%>
-        <%- classPOName %> record = mapper.selectById(id);
-    <%_ } -%>
-        record.setLastModifiedDate(new Date());
-        // 更新实体对象的流程状态
-        record.setFlowStatus(state);
-
-    <%_ if (table.table.logicEnable) { -%>
-        return this.logicUpdateById(record);
-    <%_ } else { -%>
-        return this.updateById(record);
-    <%_ } -%>
-    }
-
-<%_ }
 if (isDelete) { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
