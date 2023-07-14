@@ -120,8 +120,8 @@ export async function preHandle(): Promise<void> {
                 apiBase.cron = logic.cron;
                 apiBase.relatedClassName = util.capFirst(logic.className);
                 // 7.0当前版本没有实现，设置默认值
-                apiBase.maxPageSize = 200;
-                apiBase.maxRemoveSize = 200;
+                apiBase.maxPageSize = 10000;
+                apiBase.maxRemoveSize = 10000;
                 apiBase.enableLog = logic.enableLog === '1';
                 apiBase.recordInputParams = logic.recordInputParams === '1';
                 apiBase.recordOutputParams = logic.recordOutputParams === '1';
