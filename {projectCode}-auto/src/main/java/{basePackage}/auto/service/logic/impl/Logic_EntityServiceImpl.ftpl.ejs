@@ -1,7 +1,7 @@
 <%_
 // 定义页面模版全局变量
 const className = apiClassName;
-const classNameLower = util.uncapFirst(logicClassNamePrefix + className)
+const classNameLower = util.uncapFirst(className)
 const logicControllerType = className + 'LogicController';
 const logicServiceType = logicClassNamePrefix + className + 'LogicService';
 const logicServiceTypeVarName = util.uncapFirst(logicServiceType);
@@ -104,14 +104,14 @@ api.apiDefinitions.forEach(apiDefinition => {
     actionNodes.forEach(action => {
         const upperModelCode = util.capFirst(action.modelCode);
         if (action.modelType === 'ENTITY') {
-            if (!entityServices.includes(tableClassNamePrefix + upperModelCode + 'Service')) {
-                entityServices.push(`${tableClassNamePrefix + upperModelCode}Service`);
-                entityServices.push(`${tableClassNamePrefix + upperModelCode}ServiceRule`);
+            if (!entityServices.includes(upperModelCode + 'Service')) {
+                entityServices.push(`${upperModelCode}Service`);
+                entityServices.push(`${upperModelCode}ServiceRule`);
             }
         } else if (action.modelType === 'DTO') {
-            if (!dtoServices.includes(tableRelationClassNamePrefix + upperModelCode + 'MasterService')) {
-                dtoServices.push(`${tableRelationClassNamePrefix + upperModelCode}MasterService`);
-                dtoServices.push(`${tableRelationClassNamePrefix + upperModelCode}MasterServiceRule`);
+            if (!dtoServices.includes(upperModelCode + 'MasterService')) {
+                dtoServices.push(`${upperModelCode}MasterService`);
+                dtoServices.push(`${upperModelCode}MasterServiceRule`);
             }
         }
     });
@@ -120,9 +120,9 @@ api.apiDefinitions.forEach(apiDefinition => {
     const funcNodes = apiDefinition.funcNodes;
     funcNodes.forEach(action => {
         const upperModelCode = util.capFirst(action.modelClassName);
-        if (!logicServices.includes(logicClassNamePrefix + upperModelCode + 'LogicService')) {
+        if (!logicServices.includes(upperModelCode + 'LogicService')) {
             if (action.subType !== "SWAGGER" && action.subType !== "APPLICATION" && action.subType !== "JOB"){
-                logicServices.push(`${logicClassNamePrefix + upperModelCode}LogicService`);
+                logicServices.push(`${upperModelCode}LogicService`);
             }
         }
     });
@@ -131,9 +131,9 @@ api.apiDefinitions.forEach(apiDefinition => {
     const sqlNodes = apiDefinition.sqlNodes;
     sqlNodes.forEach(sql => {
         const upperSqlCode = util.capFirst(base.className);
-        if (!sqlServices.includes(logicClassNamePrefix + upperSqlCode + 'SqlMapper')) {
-            sqlServices.push(`${logicClassNamePrefix + upperSqlCode}SqlMapper`);
-            sqlServices.push(`${logicClassNamePrefix + upperSqlCode}SqlService`);
+        if (!sqlServices.includes(upperSqlCode + 'SqlMapper')) {
+            sqlServices.push(`${upperSqlCode}SqlMapper`);
+            sqlServices.push(`${upperSqlCode}SqlService`);
         }
     });
 });
@@ -146,12 +146,15 @@ if (connectorlength >0 ) {
     @Resource
     private RestTemplate restTemplate;
 
+    @Resource
+    private KernelUserApiService kernelUserApiService;
+
 <%_
 // 数据表的服务层
 entityServices.forEach(service => {
 -%>
     @Resource
-    private <%- service %> <%- util.uncapFirst(service) %>;
+    private <%- tableClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
 
 <%_
 });
@@ -159,7 +162,7 @@ entityServices.forEach(service => {
 dtoServices.forEach(service => {
 -%>
     @Resource
-    private <%- service %> <%- util.uncapFirst(service) %>;
+    private <%- tableRelationClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
 
 <%_
 });
@@ -167,7 +170,7 @@ dtoServices.forEach(service => {
 logicServices.forEach(service => {
 -%>
     @Resource
-    private <%- service %> <%- util.uncapFirst(service) %>;
+    private <%- logicClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
 
 <%_
 });
@@ -175,7 +178,7 @@ logicServices.forEach(service => {
 sqlServices.forEach(service => {
 -%>
     @Resource
-    private <%- service %> <%- util.uncapFirst(service) %>;
+    private <%- logicClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
 
 <%_
 });
@@ -195,7 +198,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     const methodName = util.uncapFirst(base.methodName);
     const methodNameUpper = util.capFirst(base.methodName);
     const pojoClassName = className + methodNameUpper + 'Logic';
-    const flowClassName = className + methodNameUpper + 'DTO';
+    const flowClassName = logicClassNamePrefix + className + methodNameUpper + 'DTO';
     const inParams = apiDefinition.inputParams;
     const outParams = apiDefinition.outParams;
     let serviceCustomAnnotationList = [];
@@ -361,7 +364,7 @@ api.apiDefinitions.forEach(apiDefinition => {
             <%- serviceCustomAnnotation %>
         <%_ }) -%>
         <%_ if (base.enableTransaction) { -%>
-            @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
+        @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
         <%_ } -%>
         public ResponseInfo<Object> <%- methodName %>(<%- inParamType %>) {
 
@@ -400,18 +403,27 @@ api.apiDefinitions.forEach(apiDefinition => {
     /**
      * 递归解析树结构
      */
-    private List<<%- className %>TreeListLogicVO> parse<%- className %>(List<<%- className %>VO> varOutEntitys) {
-        List<<%- className %>TreeListLogicVO> outChildrenes = new ArrayList<>();
+    private List<<%- logicClassNamePrefix + className %>TreeListLogicVO> parse<%- className %>(List<<%- tableClassNamePrefix + className %>VO> varOutEntitys) {
+
+        List<<%- logicClassNamePrefix + className %>TreeListLogicVO> outChildrenes = new ArrayList<>();
+
         if (CollectionUtils.isEmpty(varOutEntitys)) {
             return outChildrenes;
         }
-        for (<%- className %>VO varOutEntity : varOutEntitys) {
-            <%- className %>TreeListLogicVO outChildren = new <%- className %>TreeListLogicVO();
-            <%- className %>Convert.toTreeVO(varOutEntity,outChildren);
-            List<<%- className %>TreeListLogicVO> outChildrenes2 = parse<%- className %>(varOutEntity.getChildren());
+
+        for (<%- tableClassNamePrefix + className %>VO varOutEntity : varOutEntitys) {
+
+            <%- logicClassNamePrefix + className %>TreeListLogicVO outChildren = new <%- logicClassNamePrefix + className %>TreeListLogicVO();
+
+            <%- tableClassNamePrefix + className %>Convert.toTreeVO(varOutEntity, outChildren);
+
+            List<<%- logicClassNamePrefix + className %>TreeListLogicVO> outChildrenes2 = parse<%- className %>(varOutEntity.getChildren());
+
             outChildren.setChildren(outChildrenes2);
+
             outChildrenes.add(outChildren);
         }
+
         return outChildrenes;
     }
     <%_}

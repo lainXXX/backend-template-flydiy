@@ -24,11 +24,6 @@ import java.util.Map;
 @FlowCenter(processCode = "<%- processCode %>", processName = "<%- workName %>", order = 0)
 public class <%- className %>FlowCenterListener extends AbstractFlowCenterTaskEventListener {
 
-    /**
-     * 审核中方法
-     * @param params
-     * @return
-     */
     @Override
     public boolean userHandle(ProcessHandlerParamsVo params, String status) {
         String actionType = params.getActionType();
@@ -44,14 +39,14 @@ public class <%- className %>FlowCenterListener extends AbstractFlowCenterTaskEv
                 processStatus = ProcessStatusEnum.APPROVALING.name();
             break;
         }
-        return SpringContext.getBean(<%- className %>Service.class).flowCenterChangeStateById(params, processStatus);
+        return SpringContext.getBean(<%= className %>Service.class).flowCenterChangeStateById(params, processStatus);
     }
 
     /**
-     * 审核通过方法
-     * @param params
-     * @return
-     */
+    * 审核通过方法
+    * @param params
+    * @return
+    */
     @Override
     public boolean lastApprove(ProcessHandlerParamsVo params) {
         String actionType = params.getActionType();
@@ -72,7 +67,7 @@ public class <%- className %>FlowCenterListener extends AbstractFlowCenterTaskEv
             default:
                 processStatus = ProcessStatusEnum.APPROVAL_AGREE.name();
                 break;
-        }
-        return SpringContext.getBean(<%- className %>Service.class).flowCenterChangeStateById(params, processStatus);
+         }
+         return SpringContext.getBean(<%= className %>Service.class).flowCenterChangeStateById(params, processStatus);
     }
 }

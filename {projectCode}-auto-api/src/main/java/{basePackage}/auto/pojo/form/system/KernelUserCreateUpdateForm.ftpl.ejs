@@ -1,0 +1,103 @@
+package <%- basePackage %>;
+
+import com.fasterxml.jackson.annotation.JsonFormat;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+import javax.validation.constraints.Email;
+import javax.validation.constraints.NotEmpty;
+import java.io.Serializable;
+import java.util.Date;
+
+/**
+* Form对象
+*
+* @author 飞速低代码平台
+* @link
+* @version 飞速后端模版
+*/
+@Data
+public class KernelUserCreateUpdateForm implements Serializable {
+
+    private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty(value = "主键id")
+    private String id;
+
+    @ApiModelProperty(value = "备注")
+    private String remark;
+
+    @ApiModelProperty(value = "有效结束时间")
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
+    private Date endValidTime;
+
+    @ApiModelProperty(value = "有效开始时间")
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
+    private Date startValidTime;
+
+    @ApiModelProperty(value = "状态（0失效，1有效，默认1）")
+    private String status = "1";
+
+    @ApiModelProperty(value = "头像")
+    private String avatar;
+
+    @ApiModelProperty(value = "地区")
+    private String locale;
+
+    @ApiModelProperty(value = "用户类型")
+    private String userType = "normal";
+
+    @ApiModelProperty(value = "手机号")
+    private String mobile;
+
+    @Email
+    @ApiModelProperty(value = "邮箱")
+    private String email;
+
+    @NotEmpty(message = "姓名必填")
+    @ApiModelProperty(value = "真实姓名")
+    private String realName;
+
+    @NotEmpty(message = "登录账号必填")
+    @ApiModelProperty(value = "登录账号（不能修改）")
+    private String userName;
+
+    @ApiModelProperty(value = "职务名称")
+    private String positionName;
+
+    @ApiModelProperty(value = "直属上级id")
+    private String supervisorUserId;
+
+    @ApiModelProperty(value = "工号")
+    private String workNumber;
+
+    @ApiModelProperty(value = "入职日期")
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
+    private Date entryDate;
+
+    @ApiModelProperty(value = "家庭住址")
+    private String address;
+
+    @ApiModelProperty(value = "身份证号")
+    private String idCard;
+
+    @ApiModelProperty(value = "员工职级")
+    private String rankName;
+
+    @ApiModelProperty(value = "别名")
+    private String anotherName;
+
+    @ApiModelProperty(value = "座机")
+    private String telephone;
+
+    @ApiModelProperty(value = "性别(1男2女)")
+    private Integer gender;
+
+    @ApiModelProperty(value = "出生日期")
+    @JsonFormat(pattern = "yyyy-MM-dd", timezone = "GMT+8")
+    private Date birthDate;
+
+    @ApiModelProperty(value = "登录密码")
+    private String passWord;
+
+}

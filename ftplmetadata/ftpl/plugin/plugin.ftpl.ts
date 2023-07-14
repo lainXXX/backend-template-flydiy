@@ -5,7 +5,9 @@ export async function main() {
     const baseDependence = MD.projectInfo.baseDependence;
     const tableRelations = MD.tableRelations;
     const apis = MD.apis;
+    // 主从表模型类名前缀
     const tableRelationClassNamePrefix = projectInfo.tableRelationClassNamePrefix;
+    // 逻辑类名前缀
     const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
 
     let basePackage = projectInfo.basePackage + ".auto.plugin";
@@ -19,7 +21,7 @@ export async function main() {
 
     let defaultPlugingImports: string[] = [];
 
-    // 用于生成sql的钩子调用信息
+    // 将SQL逻辑的钩子函数添加到默认钩子函数中
     for (const apiData of MD.sqlInfos) {
         for (const result of apiData.details) {
             allPlugins.push(util.capFirst(logicClassNamePrefix) + util.capFirst(result.sqlInfo.className) + util.capFirst(result.sqlInfo.name))
@@ -27,6 +29,7 @@ export async function main() {
         }
     }
 
+    // 将主从表模型的钩子函数添加到默认钩子函数中
     for (const tableRelation of tableRelations) {
         if (!allPlugins.includes(tableRelation.base.className)) {
             allPlugins.push(util.capFirst(tableRelationClassNamePrefix) + tableRelation.base.className);
@@ -34,6 +37,7 @@ export async function main() {
         }
     }
 
+    // 将逻辑的钩子函数添加到默认钩子函数中
     if (apis != null && apis.length > 0) {
         for (const api of apis) {
             const logicPluginType = api.className + 'Logic';

@@ -102,14 +102,14 @@ inputParams.forEach(inputParam => {
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
         <%_ }
         if (inputParam.array) {
-            let listType = `List<${inputParam.realTypeName+ SUFFIX_CLASS_NAME}>`;
+            let listType = `List<${logicClassNamePrefix + inputParam.realTypeName+ SUFFIX_CLASS_NAME}>`;
         -%>
     @Valid
     private <%- listType %> <%- util.uncapFirst(inputParam.propertyName) %> = new ArrayList<>();
 
         <%_ } else { -%>
     @Valid
-    private <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- util.toCamelCase(inputParam.propertyName, false) %> = new <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
+    private <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- util.toCamelCase(inputParam.propertyName, false) %> = new <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
 
         <%_
         }
@@ -142,7 +142,7 @@ inputParams.forEach(inputParam => {
     <%_ if (inputParam.children != null && inputParam.children.length > 0) { -%>
     @AllArgsConstructor
     <%_ } -%>
-    public static class <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends QUERY {
+    public static class <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends QUERY {
 
     <%_
         // 添加Query子对象的Get、Set方法
@@ -158,7 +158,7 @@ inputParams.forEach(inputParam => {
         <%_ children.validateRule -%>
     <%_ }
             if (children.notNull && children.propertyType === 'String') { -%>
-        @NotBlank
+        @NotBlank(message = "<%- children.propertyName %>不能为空")
     <%_ } else if (children.notNull) { -%>
         @NotNull
     <%_ } else if (children.propertyType === 'Long') { -%>

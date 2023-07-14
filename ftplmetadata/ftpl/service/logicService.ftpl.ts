@@ -9,14 +9,19 @@ export async function main() {
     const tableRelations = MD.tableRelations;
     const sqlInfos: SqlInfo_7_0[] = MD.sqlInfos;
     const baseDependence = MD.projectInfo.baseDependence;
+    // 数据表模型类名前缀
     const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
+    // 逻辑类名前缀
     const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
+    // 主从表模型类名前缀
     const tableRelationClassNamePrefix = projectInfo.tableRelationClassNamePrefix;
 
     // 主键id数据类型
     let idType = null;
     // 类名
     let className = null;
+    // 逻辑引用模型类型
+    let moduleType = null;
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
@@ -33,6 +38,7 @@ export async function main() {
         // 获取主键类型
         idType = '';
         className = api.className;
+        moduleType = api.moduleType;
         const logicServiceType = util.capFirst(logicClassNamePrefix) + api.className + 'LogicService';
         const logicPluginType = util.capFirst(logicClassNamePrefix) + api.className + 'LogicPlugin';
         const hasTableRelation: boolean = tableRelations != null && tableRelations.length > 0;
@@ -63,8 +69,12 @@ export async function main() {
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.convert.basics.*;`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.basics.*;`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.logic.*;`);
+        logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
+        logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
+        logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.connector.ConnectorService;`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.plugin.logic.${logicPluginType};`);
+        logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.KernelUserApiService;`);
 
         const apiHasVo = api.apiDefinitions
             .some(m => m.outParams
@@ -121,7 +131,9 @@ export async function main() {
 
         if (sysApiHasQuery != null && sysApiHasQuery.length > 0) {
             logicServiceImplImports = logicServiceImplImports.filter(item => item !== `import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`)
+            logicServiceImplImports = logicServiceImplImports.filter(item => item !== `import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.*;`)
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.*;`);
         }
 
         const apiHasAdvanceQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams.length);
@@ -240,13 +252,21 @@ export async function main() {
                         jobImports: jobImports,
                         util: util,
                         fn: _fn,
-                        logicClassNamePrefix: util.capFirst(logicClassNamePrefix)
+                        tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
+                        logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
+                        tableRelationClassNamePrefix: util.capFirst(tableRelationClassNamePrefix)
                     }));
             }
         }
 
         // plugin
         basePackage = projectInfo.basePackage + ".auto.plugin.logic";
+        let criteriaClassNamePrefix = '';
+        if (moduleType === 'ENTITY') {
+            criteriaClassNamePrefix = util.capFirst(tableClassNamePrefix);
+        } else if (moduleType === 'DTO') {
+            criteriaClassNamePrefix = util.capFirst(tableRelationClassNamePrefix);
+        }
 
         await fs.writeFile(`${autoSourceBasePath}/plugin/logic/${logicPluginType}.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/logic/Logic_Plugin.ftpl.ejs`),
@@ -263,7 +283,8 @@ export async function main() {
                 logicPluginImports: logicPluginImports,
                 util: util,
                 fn: _fn,
-                logicClassNamePrefix: util.capFirst(logicClassNamePrefix)
+                logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
+                criteriaClassNamePrefix: criteriaClassNamePrefix
             }));
 
     }
