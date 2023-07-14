@@ -131,7 +131,9 @@ export async function main() {
 
         if (sysApiHasQuery != null && sysApiHasQuery.length > 0) {
             logicServiceImplImports = logicServiceImplImports.filter(item => item !== `import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`)
+            logicServiceImplImports = logicServiceImplImports.filter(item => item !== `import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.*;`)
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.*;`);
         }
 
         const apiHasAdvanceQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams.length);
@@ -250,7 +252,9 @@ export async function main() {
                         jobImports: jobImports,
                         util: util,
                         fn: _fn,
-                        logicClassNamePrefix: util.capFirst(logicClassNamePrefix)
+                        tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
+                        logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
+                        tableRelationClassNamePrefix: util.capFirst(tableRelationClassNamePrefix)
                     }));
             }
         }
