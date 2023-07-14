@@ -7,8 +7,6 @@ const SPACE_CHAR = '  ';
 const PARAM_INPUT_PREFIX = 'in';
 const PARAM_LIST_SUFFIX = 'es';
 const base = apiDefinition.base
-
-
 const entityServices = [];
 const dtoServices = [];
 const logicServices = [];
@@ -64,12 +62,12 @@ import cn.hutool.core.util.*;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
 
 /**
-* Job定时任务
-*
-* @author 飞速低代码平台
-* @link
-* @version <%- baseDependence.displayName %>
-*/
+ * Job定时任务
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%- baseDependence.displayName %>
+ */
 @Component
 @JobHandler(
     value = "<%- className %>",
@@ -84,12 +82,10 @@ import cn.flydiy.cloud.common.utils.SecurityUtils;
     routeStrategy = ExecutorRouteStrategyEnum.ROUND,
     triggerMode = TriggerModeEnum.RPC
 )
-public class <%- className  %>  extends IJobHandler{
+public class <%- className  %> extends IJobHandler{
 <%_
-let connectorlength =0;
-// 遍历接口定义，导入调用Service层
-
-
+    let connectorlength =0;
+    // 遍历接口定义，导入调用Service层
     // 调用的数据表及主从表的Service层
     const actionNodes = apiDefinition.actionNodes;
     actionNodes.forEach(action => {
@@ -130,8 +126,8 @@ let connectorlength =0;
 
 if (connectorlength >0 ) {
 -%>
-@Resource
-private ConnectorService connectorService;
+    @Resource
+    private ConnectorService connectorService;
 <%_ }-%>
 
 <%_
@@ -139,7 +135,7 @@ private ConnectorService connectorService;
 entityServices.forEach(service => {
 -%>
     @Resource
-    private <%- service %> <%- util.uncapFirst(service) %>;
+    private <%- tableClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
 
 <%_
 });
@@ -147,7 +143,7 @@ entityServices.forEach(service => {
 dtoServices.forEach(service => {
 -%>
     @Resource
-    private <%- service %> <%- util.uncapFirst(service) %>;
+    private <%- tableRelationClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
 
 <%_
 });
@@ -155,7 +151,7 @@ dtoServices.forEach(service => {
 logicServices.forEach(service => {
 -%>
     @Resource
-    private <%- service %> <%- util.uncapFirst(service) %>;
+    private <%- logicClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
 
 <%_
 });
@@ -163,7 +159,7 @@ logicServices.forEach(service => {
 sqlServices.forEach(service => {
 -%>
     @Resource
-    private <%- service %> <%- util.uncapFirst(service) %>;
+    private <%- logicClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
 
 <%_
 });
