@@ -17,40 +17,46 @@ import java.util.*;
  */
 public interface <%-util.capFirst(className) %><%-util.capFirst(data.sqlInfo.name) %>Plugin {
 
-    <%_ if(data.sqlInfo.apiType == 'FINDALL' || data.sqlInfo.apiType == 'SEARCH' || data.sqlInfo.apiType == 'EXPORT'){ -%>
+    <%_ if (data.sqlInfo.apiType == 'FINDALL'
+            || data.sqlInfo.apiType == 'SEARCH'
+            || data.sqlInfo.apiType == 'EXPORT') { -%>
     /**
      * 查询数据之前的操作
      *
-     * @param query
-     * @param methodName
+     * @param query      查询Query对象
+     * @param methodName 方法名
+     * @param context    上下文
      */
-    default void beforeOnQuery(<%-util.capFirst(className) %><%-util.capFirst(data.sqlInfo.name) %>SqlQuery query, String methodName, Map<String, Object> context) {}
+    default void beforeOnQuery(<%- util.capFirst(className) %><%- util.capFirst(data.sqlInfo.name) %>SqlQuery query, String methodName, Map<String, Object> context) {}
 
     /**
      * 查询数据之后的操作
      *
-     * @param list
-     * @param methodName
+     * @param list       结果集
+     * @param methodName 方法名
+     * @param context    上下文
      */
-    default void afterOnQuery(List<<%-util.capFirst(className) %><%-util.capFirst(data.sqlInfo.name) %>VO> list, String methodName, Map<String, Object> context) {}
+    default void afterOnQuery(List<<%- util.capFirst(className) %><%- util.capFirst(data.sqlInfo.name) %>VO> list, String methodName, Map<String, Object> context) {}
     <%_ }
 
-    if(data.sqlInfo.apiType == 'FINDONE_BY_PARAM'){ -%>
+    if (data.sqlInfo.apiType == 'FINDONE_BY_PARAM') { -%>
     /**
      * 查询数据之前的操作
      *
-     * @param query
-     * @param methodName
+     * @param query      查询Query对象
+     * @param methodName 方法名
+     * @param context    上下文
      */
-    default void beforeOnQuery(<%-util.capFirst(className) %><%-util.capFirst(data.sqlInfo.name) %>SqlQuery query, String methodName, Map<String, Object> context) {}
+    default void beforeOnQuery(<%- util.capFirst(className) %><%- util.capFirst(data.sqlInfo.name) %>SqlQuery query, String methodName, Map<String, Object> context) {}
 
     /**
      * 查询数据之后的操作
      *
-     * @param list
-     * @param methodName
+     * @param list       结果集
+     * @param methodName 方法名
+     * @param context    上下文
      */
-    default void afterOnQuery(<%-util.capFirst(className) %><%-util.capFirst(data.sqlInfo.name) %>VO list, String methodName, Map<String, Object> context) {}
+    default void afterOnQuery(<%- util.capFirst(className) %><%- util.capFirst(data.sqlInfo.name) %>VO list, String methodName, Map<String, Object> context) {}
 
     <%_ } -%>
 }
