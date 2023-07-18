@@ -546,8 +546,15 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         context.put("query", query);
         context.put("pageQuery", pageQuery);
 
-        if (pageQuery.getPageSize() > <%- maxPageSize %>) {
-            throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{<%- maxPageSize %>});
+        // 单页最大数量
+        Long maxOutput = query.get_maxOutput_();
+
+        if (ObjUtil.isEmpty(maxOutput)) {
+            maxOutput = 10000L;
+        }
+
+        if (pageQuery.getPageSize() > maxOutput) {
+            throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{maxOutput});
         }
 
         // 执行预留前置事件
@@ -620,8 +627,15 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         context.put("query", query);
         context.put("pageQuery", pageQuery);
 
-        if (pageQuery.getPageSize() > <%- maxPageSize %>) {
-            throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{<%- maxPageSize %>});
+        // 单页最大数量
+        Long maxOutput = query.get_maxOutput_();
+
+        if (ObjUtil.isEmpty(maxOutput)) {
+            maxOutput = 10000L;
+        }
+
+        if (pageQuery.getPageSize() > maxOutput) {
+            throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{maxOutput});
         }
 
         // 执行预留前置事件
@@ -742,8 +756,15 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             return 0L;
         }
 
-        if (records.size() > <%- maxRemoveSize %>) {
-            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{<%- maxRemoveSize %>});
+        // 最大删除数量
+        Long maxOutput = query.get_maxOutput_();
+
+        if (ObjUtil.isEmpty(maxOutput)) {
+            maxOutput = 10000L;
+        }
+
+        if (records.size() > maxOutput) {
+            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{maxOutput});
         }
 
         // 删除数据
@@ -903,6 +924,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%_ } -%>
 
         if (records == null || records.size() == 0) {
+
             // 返回空集合
             List<<%- className + 'VO' %>> results = new ArrayList<>();
 

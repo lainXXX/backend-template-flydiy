@@ -860,6 +860,17 @@ tableRelation.children.forEach(children => {
         // 预留钩子事件
         <%- classNameLower %>Plugin.beforeOnQuery(query, "pageList", context);
 
+        // 单页最大数量
+        Long maxOutput = query.get_maxOutput_();
+
+        if (ObjUtil.isEmpty(maxOutput)) {
+            maxOutput = 10000L;
+        }
+
+        if (pageQuery.getPageSize() > maxOutput) {
+            throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{maxOutput});
+        }
+
         // 执行查询逻辑
         PageData<<%- className + 'PageListVO' %>> pageResultVO = new PageData<>();
         pageResultVO.setPageIndex(pageQuery.getPageIndex());
@@ -998,8 +1009,15 @@ tableRelation.children.forEach(children => {
             return 0L;
         }
 
-        if (records.size() > 100) {
-            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{100});
+        // 最大删除数量
+        Long maxOutput = query.get_maxOutput_();
+
+        if (ObjUtil.isEmpty(maxOutput)) {
+            maxOutput = 10000L;
+        }
+
+        if (records.size() > maxOutput) {
+            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{maxOutput});
         }
 
         // 删除主表数据
