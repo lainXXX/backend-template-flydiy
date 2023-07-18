@@ -238,15 +238,15 @@ tableRelation.children.forEach(children => {
 
             masterSplitList.forEach(masterRecords -> {
 
-<%_ let distinctAttr = [];
+<%_ let distinctMaxAttr = [];
 tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
     const refField = fn.getField(children.slaveClassName,children.slavePropertyName);
     if (children.relationType === 'LIST_REF') {
-        if (distinctAttr.indexOf('masterIds') < 0) { -%>
+        if (distinctMaxAttr.indexOf('masterIds') < 0) { -%>
                 List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
 
-        <%_ distinctAttr.push('masterIds');
+        <%_ distinctMaxAttr.push('masterIds');
         } -%>
                 Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
 <%_ } else if (children.relationType === 'REF_REF') {
@@ -259,7 +259,7 @@ tableRelation.children.forEach(children => {
 
                 Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(<%- refVarName %>, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
 
-            <%_ distinctAttr.push(util.uncapFirst(children.slaveClassName));
+            <%_ distinctMaxAttr.push(util.uncapFirst(children.slaveClassName));
         } else { -%>
 
                 Map<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
@@ -269,19 +269,19 @@ tableRelation.children.forEach(children => {
 
                 for (<%- masterClassPOName %> record: masterRecords) {
 
-<%_ let convertParamStr2 = "record"
+<%_ let convertMaxParamStr2 = "record"
 tableRelation.children.forEach(children => {
     if (children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
                     List<<%- util.capFirst(children.slaveClassName) + 'PO' %>> <%- util.uncapFirst(children.slaveName) %>POs = <%- util.uncapFirst(children.slaveName) %>POsMap.get(record.get<%- util.capFirst(children.masterPropertyName) %>());
 
-    <%_ convertParamStr2 = convertParamStr2 + ", " + util.uncapFirst(children.slaveName) + "POs"
+    <%_ convertMaxParamStr2 = convertMaxParamStr2 + ", " + util.uncapFirst(children.slaveName) + "POs"
     } else { -%>
                     <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(children.slaveName) %>POMap.get(record.get<%- util.capFirst(children.masterPropertyName) %>());
 
-    <%_ convertParamStr2 = convertParamStr2 + ", " + util.uncapFirst(children.slaveName) + "PO"
+    <%_ convertMaxParamStr2 = convertMaxParamStr2 + ", " + util.uncapFirst(children.slaveName) + "PO"
     }
 }); -%>
-                    <%- className %>PageListVO result = <%- className %>Convert.toPageListVo(<%- convertParamStr2 %>);
+                    <%- className %>PageListVO result = <%- className %>Convert.toPageListVo(<%- convertMaxParamStr2 %>);
 
                     // 执行预留后置事件
                     <%- classNameLower %>Plugin.afterOnQuery(result, "pageList", context);
