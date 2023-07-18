@@ -104,9 +104,9 @@ public class <%- className %>PO extends <%- inheritClass %><%- implementInterfac
 
 <%_
     let primaryField = null
-    let annotationCover = false
     fields.forEach(field =>{
         const columnConfig = field.columnConfig;
+        let annotationCover = false
         if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
             return;
         }
@@ -120,6 +120,8 @@ public class <%- className %>PO extends <%- inheritClass %><%- implementInterfac
             annotationCover = true;
         } else if (annotationJson.type == 'append') {
 
+        } else if (annotationJson.type == '') {
+            annotationJson.name = '';
         }
         if (annotationJson.name != undefined && annotationJson.name != '') {
         let annotations = annotationJson.name.split("\n");
