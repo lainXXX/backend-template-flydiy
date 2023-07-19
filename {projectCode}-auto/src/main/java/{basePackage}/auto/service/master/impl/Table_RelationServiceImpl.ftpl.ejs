@@ -696,9 +696,11 @@ if (b) { -%>
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
+
         if (CollectionUtils.isEmpty(ids)) {
             throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR,"入参不允许为空");
         }
+
         context.put("ids", ids);
 
         // 执行预留前置事件
@@ -764,8 +766,10 @@ if (b) { -%>
         // 查询数据库
 <%_ if (masterTableInfo.table.logicEnable) { -%>
         <%- masterClassPOName %> record = mapper.logicSelectById(id);
+
 <%_ } else { -%>
         <%- masterClassPOName %> record = mapper.selectById(id);
+
 <%_ } -%>
         if (record == null) {
             return new <%- className %>FindByIdVO();
@@ -974,6 +978,8 @@ tableRelation.children.forEach(children => {
 
         MPJLambdaQueryWrapper<<%- masterClassPOName %>> lambdaWrapper = <%- className %>SearchUtil.constructMasterWrapper(query);
 
+        lambdaWrapper.getSelectColumns().clear();
+
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(lambdaWrapper);
         <%_ } else { -%>
@@ -1123,12 +1129,15 @@ tableRelation.children.forEach(children => {
 
         MPJLambdaQueryWrapper<<%- masterClassPOName %>> lambdaWrapper = <%- className %>SearchUtil.constructMasterWrapper(query);
 
+        lambdaWrapper.getSelectColumns().clear();
+
         List<<%- masterClassPOName %>> records = new ArrayList<>();
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(lambdaWrapper);
 
-        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(), 10000); i++) {
+            lambdaWrapper.selectAll(<%- masterClassPOName %>.class, "t");
             IPage<<%- masterClassPOName %>> page = new Page<>(i, 10000L);
             IPage<<%- masterClassPOName %>> pageResult = mapper.logicSelectPage(page, lambdaWrapper);
             records.addAll(pageResult.getRecords());
@@ -1136,7 +1145,8 @@ tableRelation.children.forEach(children => {
         <%_ } else { -%>
         Long count = mapper.selectCount(lambdaWrapper);
 
-        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(), 10000); i++) {
+            lambdaWrapper.selectAll(<%- masterClassPOName %>.class, "t");
             IPage<<%- masterClassPOName %>> page = new Page<>(i, 10000L);
             IPage<<%- masterClassPOName %>> pageResult = mapper.selectPage(page, lambdaWrapper);
             records.addAll(pageResult.getRecords());
