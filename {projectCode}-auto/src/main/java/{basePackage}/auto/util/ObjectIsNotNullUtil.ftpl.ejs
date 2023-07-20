@@ -1,0 +1,109 @@
+package <%- basePackage %>;
+
+import cn.hutool.core.util.ObjectUtil;
+
+import java.lang.reflect.Field;
+
+/**
+ * 对象及其属性是否为空校验工具类
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
+public class ObjectIsNotNullUtil {
+
+    /**
+     * 判断属性值是否全部为空
+     * @param object
+     * @return
+     */
+    public static boolean isAllFieldNotNull(Object object) {
+
+        // 如果对象为空，直接返回
+        if (ObjectUtil.isEmpty(object)) {
+            return false;
+        }
+
+        boolean flag = false;
+
+        Class clazz = object.getClass();
+
+        Field[] fields = clazz.getDeclaredFields();
+
+        for (Field field : fields) {
+
+            // 忽略 serialVersionUID，类中 serialVersionUID = 1L;
+            if(field.getName().equals("serialVersionUID")) continue;
+
+            // 忽略类中类似 USER_ID大写定义的属性 public static final String USER_ID = "user_id";
+            if(isAllUpperCase(field.getName())) continue;
+
+            // 设置属性是可以访问的(私有的也可以)
+            field.setAccessible(true);
+
+            Object value = null;
+
+            try {
+
+                value = field.get(object);
+
+                // 只要有1个属性不为空，那么就不是所有的属性值都为空
+                if (value != null) {
+                    flag = true;
+                    break;
+                }
+
+            } catch (IllegalAccessException e) {
+                e.printStackTrace();
+            }
+        }
+
+        // 继承的父类中属性值也要判断
+        Field[] superFields = clazz.getSuperclass().getDeclaredFields();
+
+        for (Field superField : superFields) {
+
+            if(superField.getName().equals("serialVersionUID")) continue;
+
+            if(isAllUpperCase(superField.getName())) continue;
+
+            // 设置属性是可以访问的(私有的也可以)
+            superField.setAccessible(true);
+
+            Object value = null;
+
+            try {
+                value = superField.get(object);
+
+                // 只要有1个属性不为空，那么就不是所有的属性值都为空
+                if (value != null) {
+                    flag = true;
+                    break;
+                }
+
+            } catch (IllegalAccessException e) {
+                e.printStackTrace();
+            }
+        }
+        return flag;
+    }
+
+    public static boolean isAllUpperCase(String fieldName){
+
+        boolean isUpper = true;
+
+        fieldName = fieldName.replaceAll("[^(A-Za-z)]", "");
+
+        for (int i = 0; i < fieldName.length(); i++) {
+
+            char charAt = fieldName.substring(0, fieldName.length()).charAt(i);
+
+            if(!Character.isUpperCase(charAt)){
+                isUpper = false;
+                break;
+            }
+        }
+        return isUpper;
+    }
+}
