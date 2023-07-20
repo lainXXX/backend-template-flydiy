@@ -34,10 +34,10 @@ public class ObjectIsNotNullUtil {
         for (Field field : fields) {
 
             // 忽略 serialVersionUID，类中 serialVersionUID = 1L;
-            if(field.getName().equals("serialVersionUID")) continue;
+            if (field.getName().equals("serialVersionUID")) continue;
 
             // 忽略类中类似 USER_ID大写定义的属性 public static final String USER_ID = "user_id";
-            if(isAllUpperCase(field.getName())) continue;
+            if (isAllUpperCase(field.getName())) continue;
 
             // 设置属性是可以访问的(私有的也可以)
             field.setAccessible(true);
@@ -64,9 +64,9 @@ public class ObjectIsNotNullUtil {
 
         for (Field superField : superFields) {
 
-            if(superField.getName().equals("serialVersionUID")) continue;
+            if (superField.getName().equals("serialVersionUID")) continue;
 
-            if(isAllUpperCase(superField.getName())) continue;
+            if (isAllUpperCase(superField.getName())) continue;
 
             // 设置属性是可以访问的(私有的也可以)
             superField.setAccessible(true);
@@ -99,7 +99,7 @@ public class ObjectIsNotNullUtil {
 
             char charAt = fieldName.substring(0, fieldName.length()).charAt(i);
 
-            if(!Character.isUpperCase(charAt)){
+            if (!Character.isUpperCase(charAt)) {
                 isUpper = false;
                 break;
             }
