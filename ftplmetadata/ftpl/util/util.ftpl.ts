@@ -38,4 +38,8 @@ export async function main() {
         await fs.getFtplEjs(`/${autoEjsBasePath}/util/SequenceRuleUtil.ftpl.ejs`),
         {basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports}));
 
+    await fs.writeFile(`${autoSourceBasePath}/util/ObjectIsNotNullUtil.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/util/ObjectIsNotNullUtil.ftpl.ejs`),
+        {basePackage: basePackage}));
+
 }
