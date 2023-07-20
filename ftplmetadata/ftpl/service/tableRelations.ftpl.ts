@@ -390,6 +390,7 @@ export async function main() {
 
         let tableRelationUtilImports: string[] = [];
         tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.enums.SearchType;`);
+        tableRelationUtilImports.push(`import ${basePackage}.ObjectIsNotNullUtil;`);
 
         tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.${util.capFirst(tableRelationClassNamePrefix + masterClassName)}MasterQueryRule;`);
         tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}Query;`);
