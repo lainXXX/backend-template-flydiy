@@ -3,7 +3,22 @@ spring.profiles.include=common,common-auto,fast
 spring.profiles.active=local,local-auto
 
 # 应用名称
-spring.application.name=<%= MD.projectInfo.moduleName %>
+spring.application.name=<%- MD.projectInfo.moduleName %>
+
+# 低代码应用名称和模块名称
+lowcode.work.name=<%- MD.projectInfo.appCode %>
+lowcode.project.name=<%- MD.projectInfo.moduleName %>
 
 # liquibase
 spring.liquibase.enabled=false
+
+# 监控端点配置
+management.endpoints.web.base-path=/management
+management.endpoints.web.exposure.include=health,info,prometheus
+management.endpoint.health.show-details=never
+management.metrics.distribution.percentiles-histogram.all=true
+management.metrics.distribution.percentiles.all=0, 0.5, 0.75, 0.95, 0.99, 1.0
+management.metrics.tags.application=${spring.application.name}
+management.metrics.web.server.request.autotime.enabled=true
+management.info.git.mode=full
+info.project.version=@project.version@

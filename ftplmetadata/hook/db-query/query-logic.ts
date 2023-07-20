@@ -8,6 +8,7 @@ import {
     LogicSystemParam_7_0
 } from "../entity/7.0/logic-7.0"
 import {BasicConfig_7_0} from "../entity/7.0/project-7.0";
+import {DataDomainListVO} from "../logic-generator/interface";
 
 /**
  * 通过SQL语句获取逻辑相关信息
@@ -35,6 +36,7 @@ export async function queryLogic(): Promise<void> {
         "SELECT " +
         "t0.id, " +
         "t0.type, " +
+        "t0.url_prefix AS urlPrefix, " +
         "t0.main_type AS mainType, " +
         "t0.sub_type AS subType, " +
         "t0.api_type AS apiType, " +
@@ -50,13 +52,16 @@ export async function queryLogic(): Promise<void> {
         "t0.module_type AS moduleType, " +
         "t0.parent_id AS parentId, " +
         "t0.permission, " +
+        "t0.service_custom_annotation_method AS serviceCustomAnnotationMethod, " +
         "t0.service_custom_annotation AS serviceCustomAnnotation, " +
+        "t0.controller_custom_annotation_method AS controllerCustomAnnotationMethod, " +
         "t0.controller_custom_annotation AS controllerCustomAnnotation, " +
         "t0.enable_log AS enableLog, " +
         "t0.record_input_params AS recordInputParams, " +
         "t0.record_output_params AS recordOutputParams, " +
         "t0.log_level AS logLevel, " +
         "t0.log_description AS logDescription, " +
+        "t0.enable_transaction AS enableTransaction, " +
         "t0.cron, " +
         "t0.description, " +
         "t1.metadata, " +
@@ -98,6 +103,7 @@ export async function queryLogic(): Promise<void> {
         "t0.search_rule AS searchRule, " +
         "t0.update_rule AS updateRule, " +
         "t0.data_domain_id AS dataDomainId, " +
+        "t0.sort AS sort, " +
         "tmp.db_datatype, " +
         "tmp.code_field_type AS codeFieldType " +
         "FROM t_logic_input_param t0 " +
@@ -138,6 +144,7 @@ export async function queryLogic(): Promise<void> {
         "t0.return_rule AS returnRule, " +
         "t0.entity_attr_id AS entityAttrId, " +
         "t0.data_domain_id AS dataDomainId, " +
+        "t0.sort AS sort, " +
         "tmp.db_datatype, " +
         "tmp.code_field_type AS codeFieldType " +
         "FROM t_logic_output_param t0 " +
@@ -170,6 +177,8 @@ export async function queryLogic(): Promise<void> {
     const logicVariables: Array<LogicVariable_7_0> = await dataSource.query(
         "SELECT " +
         "t0.id, " +
+        "t0.work_id AS workId, " +
+        "t0.project_id AS projectId, " +
         "t0.logic_id AS logicId, " +
         "t0.parent_id AS parentId, " +
         "t0.name, " +
@@ -257,6 +266,21 @@ export async function queryLogic(): Promise<void> {
     );
 
     MD.setValue("sysFunctionParams", sysFunctionParams);
+
+    const dataDomains: Array<DataDomainListVO> = await dataSource.query(
+        "SELECT " +
+        "t0.id, " +
+        "t1.code_field_type AS codeFieldType " +
+        "FROM t_data_domain t0 " +
+        "LEFT JOIN t_domain_code_fieldtype_ref t1 ON t0.datatype_id = t1.datatype_id " +
+        "WHERE t0.is_deleted = '0'" +
+        "AND ( t0.project_id = ? OR t0.is_sys = 1 )",
+        [
+            projectId
+        ]
+    );
+
+    MD.setValue("dataDomains", dataDomains);
 
 }
 

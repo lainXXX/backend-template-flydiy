@@ -13,7 +13,7 @@ import {
     DataModelVO,
     LogicInputParamVO,
     LogicOutputParamVO, LogicSqlParamVO,
-    LogicSqlVO, LogicSystemVO,
+    LogicSqlVO, LogicSystemParamVO, LogicSystemVO,
     LogicVariableVO
 } from "./logic-generator/logic-vo";
 import {
@@ -99,7 +99,7 @@ export async function preHandle(): Promise<void> {
         const apiDefinitions: ApiDefinition_6_0[] = [];
         for (let logic of logicArray) {
             const apiDefinition = new ApiDefinition_6_0();
-            apiDefinition.exposeApi = logic.isPublic === "1";
+            apiDefinition.exposeApi = logic.isPublic;
             const apiBase = new ApiDefinitionBase_6_0();
             let serviceCustomAnnotation = [];
             let controllerCustomAnnotation = [];
@@ -120,8 +120,8 @@ export async function preHandle(): Promise<void> {
                 apiBase.cron = logic.cron;
                 apiBase.relatedClassName = util.capFirst(logic.className);
                 // 7.0当前版本没有实现，设置默认值
-                apiBase.maxPageSize = 200;
-                apiBase.maxRemoveSize = 200;
+                apiBase.maxPageSize = 10000;
+                apiBase.maxRemoveSize = 10000;
                 apiBase.enableLog = logic.enableLog === '1';
                 apiBase.recordInputParams = logic.recordInputParams === '1';
                 apiBase.recordOutputParams = logic.recordOutputParams === '1';
@@ -131,15 +131,17 @@ export async function preHandle(): Promise<void> {
                 apiBase.refModelCode = _fn.getModelCodeByLogicRefId(logic.referenceId);
                 apiBase.logicId = logic.id;
                 apiBase.permission = logic.permission;
-
+                apiBase.serviceCustomAnnotationMethod = logic.serviceCustomAnnotationMethod;
                 if (logic.serviceCustomAnnotation != undefined && logic.serviceCustomAnnotation != null && logic.serviceCustomAnnotation != '') {
                     serviceCustomAnnotation = logic.serviceCustomAnnotation.split('\n');
                 }
                 apiBase.serviceCustomAnnotation = serviceCustomAnnotation;
-                if (logic.serviceCustomAnnotation != undefined && logic.serviceCustomAnnotation != null && logic.serviceCustomAnnotation != '') {
+                apiBase.controllerCustomAnnotationMethod = logic.controllerCustomAnnotationMethod;
+                if (logic.controllerCustomAnnotation != undefined && logic.controllerCustomAnnotation != null && logic.controllerCustomAnnotation != '') {
                     controllerCustomAnnotation = logic.controllerCustomAnnotation.split('\n');
                 }
                 apiBase.controllerCustomAnnotation = controllerCustomAnnotation;
+                apiBase.enableTransaction = logic.enableTransaction === '1';
                 apiDefinition.base = apiBase;
             }
 
@@ -168,7 +170,12 @@ export async function preHandle(): Promise<void> {
             // 出参处理
             const outParams: OutParam_6_0[] = [];
             const findOutputParam = logicOutputParams.filter(
-                m => m.logicId === logic.id && m.dataDomainId !== 'REF' && m.dataDomainId !== 'MASTER_SLAVE' && m.name !== 'message' && m.name !== 'statusCode'
+                m =>
+                    m.logicId === logic.id
+                    && m.dataDomainId !== 'REF'
+                    && m.dataDomainId !== 'MASTER_SLAVE'
+                    && !(m.name === 'message' && m.entityAttrId === null)
+                    && !(m.name === 'statusCode' && m.entityAttrId === null)
             );
             const outAllParams = findOutputParam.map(
                 m => outParamConvertV7ToV6(m, models, modelColumns)
@@ -209,7 +216,11 @@ export async function preHandle(): Promise<void> {
                 if (startNode) {
                     const inputParams: LogicInputParamVO[] = []; // 数据-入参列表
                     const findLogicInputParam = logicInputParams.filter(
-                        m => m.logicId === logic.id && m.dataDomainId !== 'REF' && m.name !== 'message' && m.name !== 'statusCode'
+                        m =>
+                            m.logicId === logic.id
+                            && m.dataDomainId !== 'REF'
+                            && !(m.name === 'message' && m.entityAttrId === null)
+                            && !(m.name === 'statusCode' && m.entityAttrId === null)
                     );
                     const logicInPutAllParams = findLogicInputParam.map(
                         m => inputParamConvertV7ToVLogic(m))
@@ -221,9 +232,14 @@ export async function preHandle(): Promise<void> {
                             inputParams.push(m);
                         }
                     });
+
                     const outputParams: LogicOutputParamVO[] = []; // 数据-出参列表
                     const findLogicOutputParam = logicOutputParams.filter(
-                        m => m.logicId === logic.id && m.dataDomainId !== 'REF' && m.name !== 'message' && m.name !== 'statusCode'
+                        m =>
+                            m.logicId === logic.id
+                            && m.dataDomainId !== 'REF'
+                            && !(m.name === 'message' && m.entityAttrId === null)
+                            && !(m.name === 'statusCode' && m.entityAttrId === null)
                     );
                     const logicOutPutAllParams = findLogicOutputParam.map(
                         m => outputParamConvertV7ToVLogic(m)
@@ -235,19 +251,22 @@ export async function preHandle(): Promise<void> {
                             outputParams.push(m);
                         }
                     });
+
                     const variables: LogicVariableVO[] = []; // 数据-变量列表
-                    for (const logicVariable of logicVariables) {
-                        if (logicVariable.logicId === logic.id) {
-                            const variable = new LogicVariableVO();
-                            variable.logicId = logicVariable.logicId;
-                            variable.refParamType = logicVariable.refParamType;
-                            variable.refObjectType = logicVariable.refObjectType;
-                            variable.refObjectId = logicVariable.refObjectId;
-                            variable.nodeId = logicVariable.nodeId;
-                            variable.nodeScope = logicVariable.nodeScope;
-                            variables.push(variable);
+                    const findLogicVariableParam = logicVariables.filter(
+                        m => m.logicId === logic.id
+                    );
+                    const logicVariableAllParams = findLogicVariableParam.map(
+                        m => variableParamConvertV7ToVLogic(m)
+                    );
+                    // 将扁平的入参列表转换为树状的列表
+                    logicVariableAllParams.forEach(m => {
+                        if (m.parentId === root_parentId) {
+                            handlerNestParamLogic(m, logicVariableAllParams);
+                            variables.push(m);
                         }
-                    }
+                    });
+
                     const sqlModels: LogicSqlVO[] = []; // 数据-Sql模型列表
                     for (const sqlInfo of sqlInfos) {
                         if (sqlInfo.logicId === logic.id) {
@@ -285,7 +304,7 @@ export async function preHandle(): Promise<void> {
                         name: logic.name,
                         mainType: logic.mainType,
                         subType: logic.subType,
-                        apiType: convertApiType(logic.apiType),
+                        apiType: logic.apiType,
                         className: util.capFirst(logic.className),
                         url: logic.url,
                         isPublic: logic.isPublic, //是否公开
@@ -298,10 +317,60 @@ export async function preHandle(): Promise<void> {
                         inputParams: inputParams,
                         outputParams: outputParams,
                     };
-                    const dataTypes: DataDomainListVO[] = []; // 数据-数据类型列表
-                    const sysFunctions: LogicSystemVO[] = []; // 数据-系统函数列表
+                    const sysFunctions: LogicSystemVO[] = []; // 数据-系统函数列表 暂时没用到
                     const dataModels: DataModelVO[] = []; // 数据-数据模型列表
+                    for (const model of MD.models) {
+                        dataModels.push({
+                            parentId: "",
+                            id: model.id,
+                            name: model.code,
+                            displayName: model.displayName,
+                            dataDomainId: '',
+                            datatype: '',
+                            isArray: false,
+                            remark: '',
+                            sort: 0,
+                            children: []
+                        })
+                    }
+
                     const dataModelMethods: LogicSystemVO[] = []; // 数据-数据模型列表
+                    for (const sysFunction of MD.sysFunctions) {
+                        if (sysFunction.type !== 'MODEL' || sysFunction.logicType !== 'BACKEND') {
+                            continue ;
+                        }
+                        dataModelMethods.push({
+                        id: sysFunction.id,
+                        logicType: sysFunction.logicType,
+                        type:  sysFunction.type,
+                        subType:  sysFunction.subType,
+                        name:  sysFunction.name,
+                        displayName:  sysFunction.displayName,
+                        path:  sysFunction.path,
+                        description:  sysFunction.description,
+                        inputParams:  [],
+                        outputParams: [],
+                        })
+                    }
+                    const dataTypes: DataDomainListVO[] = []; // 数据-数据类型列表
+                    for (const dataDomain of MD.dataDomains) {
+                        // 只需要codeFieldType和id    所查询出来的数据少了3条 id:  OBJECT  MASTER_SLAVE  REF
+                        dataTypes.push({
+                            code: '',
+                            codeFieldType: dataDomain.codeFieldType,
+                            datatype: '',
+                            dbDatatype: '',
+                            displayName: '',
+                            id: dataDomain.id,
+                            isSys: '',
+                            length: 0,
+                            numberPrecision: 0,
+                            remarks: '',
+                            uiSuggest: '',
+                        })
+                    }
+                    // apiDefinition.base.sourceCode = await LogicManagerUtil.generateCodeByData(startNode.data.id, allNodes, allEdges,
+                    //     logicInfo, sysFunctions, dataModels, dataModelMethods, dataTypes);
                 }
 
                 // 获取逻辑中的所有执行方法节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
@@ -438,7 +507,6 @@ export async function preHandle(): Promise<void> {
 
                 apiDefinition.connectorAINodes = connectorAINodes;
             }
-
             apiDefinitions.push(apiDefinition);
         }
         api.apiDefinitions = apiDefinitions;
@@ -580,7 +648,7 @@ function inParamConvertV7ToV6(paramV7: LogicInputParam_7_0, models: Model_7_0[],
     const result = new InputParam_6_0();
     result.id = paramV7.id;
     result.parentId = paramV7.parentId;
-    result.buildIn = paramV7.isBuildIn;
+    result.buildIn = paramV7.isBuildIn === '1';
     if (paramV7.dataDomainId == 'OBJECT') {
         result.propertyType = 'Object';
     } else if (paramV7.dataDomainId == 'ENUM') {
@@ -658,12 +726,19 @@ function inputParamConvertV7ToVLogic(paramV7: LogicInputParam_7_0): LogicInputPa
     }
     result.description = paramV7.description;
     result.entityAttrId = paramV7.entityAttrId;
-    result.isBuildIn = paramV7.isBuildIn;
+    result.isBuildIn = paramV7.isBuildIn === '1'; // 模板0    前端为false
     result.logicId = paramV7.logicId;
     result.parentId = paramV7.parentId;
     result.searchRule = paramV7.searchRule;
     result.updateRule = paramV7.updateRule;
     result.validateRule = paramV7.validateRule;
+    result.id = paramV7.id;
+    result.name = paramV7.name;
+    result.displayName = paramV7.displayName;
+    result.dataDomainId = paramV7.dataDomainId;
+    result.isArray = paramV7.isArray === '1';
+    result.sort = paramV7.sort;
+    // result.datatype = paramV7.datatype; 数据域Id   暂未找到数据来源  前端生成代码暂未使用
     return result;
 }
 
@@ -675,6 +750,37 @@ function outputParamConvertV7ToVLogic(paramV7: LogicOutputParam_7_0): LogicOutpu
     result.logicId = paramV7.logicId;
     result.mockRule = paramV7.mockRule;
     result.parentId = paramV7.parentId;
+    result.id = paramV7.id;
+    result.name = paramV7.name;
+    result.displayName = paramV7.displayName;
+    result.dataDomainId = paramV7.dataDomainId;
+    result.isArray = paramV7.isArray === '1';
+    result.sort = paramV7.sort;
+    // result.datatype = paramV7.datatype; 数据域Id   暂未找到数据来源  前端生成代码暂未使用
+    return result;
+}
+
+// 将V7版本的参数转换为逻辑参数
+function variableParamConvertV7ToVLogic(paramV7: LogicVariable_7_0): LogicVariableVO {
+    const result = new LogicVariableVO();
+    result.logicId = paramV7.logicId;
+    result.refParamType = paramV7.refParamType;
+    result.refObjectType = paramV7.refObjectType;
+    result.refObjectId = paramV7.refObjectId;
+    result.nodeId = paramV7.nodeId;
+    result.nodeScope = paramV7.nodeScope;
+    result.id = paramV7.id;
+    result.parentId = paramV7.parentId;
+    result.name = paramV7.name;
+    result.displayName = paramV7.displayName;
+    result.dataDomainId = paramV7.dataDomainId;
+    result.isArray = paramV7.isArray === '1';
+    result.description = paramV7.description;
+    result.sort = paramV7.sort;
+    result.logicId = paramV7.logicId;
+    result.workId = paramV7.workId;
+    result.projectId = paramV7.projectId;
+    //result.datatype = paramV7.datatype; 数据域Id   暂未找到数据来源  前端生成代码暂未使用
     return result;
 }
 

@@ -1,9 +1,7 @@
 <%_
 // 定义页面模版全局变量
 const className = apiClassName;
-const classNameLower = util.uncapFirst(className)
-const logicControllerType = className + 'LogicController';
-const logicServiceType = className + 'LogicService';
+const logicServiceType = logicClassNamePrefix + className + 'LogicService';
 const logicServiceTypeVarName = util.uncapFirst(logicServiceType);
 const controllerDisplayName = api.displayName;
 const DATA_DOMAIN_OBJECT = 'Object';
@@ -11,8 +9,9 @@ const BREAK_LINE = '\r\n';
 const PARAM_INPUT_PREFIX = 'in';
 const PARAM_LIST_SUFFIX = 'es';
 -%>
-package <%= basePackage %>;
+package <%- basePackage %>;
 
+import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.CrudService;
@@ -31,26 +30,26 @@ import java.util.Map;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
-public interface <%= logicServiceType %> {
+public interface <%- logicServiceType %> {
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_
 let flag = false
 api.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
-    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false || base.subType === "SWAGGER" || base.subType === "JOB") {
+    if (base.status === 'UNFINISH'  || base.subType === "SWAGGER" || base.subType === "JOB" || base.apiType === "DOWNLOAD_TEMPLATE" || base.subType === "APPLICATION") {
         return true
     }
 
     const methodDisplayName = util.capFirst(base.methodDisplayName)
     const apiType = base.apiType
-    const httpType = base.httpType
-    const url = base.url
+    const subType = base.subType
     // 生成方法签名
     const methodName = util.uncapFirst(base.methodName);
     const methodNameUpper = util.capFirst(base.methodName);
-    const pojoClassName = className + methodNameUpper + 'Logic';
+    const pojoClassName = logicClassNamePrefix + className + methodNameUpper + 'Logic';
+    const flowClassName = logicClassNamePrefix + className + methodNameUpper;
     const inParams = apiDefinition.inputParams;
     const outParams = apiDefinition.outParams;
     let inParamType = '';
@@ -63,23 +62,30 @@ api.apiDefinitions.forEach(apiDefinition => {
         outParamType = `Boolean`;
     } else {
         // 生成方法签名的出参，例如：Boolean
-        const outParam = outParams[0];
+        let outParam = outParams[0];
+        if (outParams && outParams.length > 1) {
+            if (outParams.find(m=>m.propertyName === 'data')) {
+                outParam = outParams.find(m=>m.propertyName === 'data')
+            } else if (outParams.find(m=>m.propertyType === 'Object')) {
+                outParam = outParams.find(m=>m.propertyType === 'Object')
+            }
+        }
         if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT){
             // 出参对象的命名
-            const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
+            const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `List<${outObjType}>`;
             // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-            const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH');
+            const isPaginatedApi = ((apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH') && subType !== 'CONNECTOR');
             if (isPaginatedApi) {
                 // 如果为分页查询，为分页的包装类
                 outParamType = `PageData<${outObjType}>`;
             }
         } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT){
             // 出参对象的命名
-            const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
+            const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `${outObjType}`;
             // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-            const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH');
+            const isPaginatedApi = ((apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH') && subType !== 'CONNECTOR');
             if (isPaginatedApi) {
                 // 如果为分页查询，为分页的包装类
                 outParamType = `PageData<${outObjType}>`;
@@ -97,20 +103,20 @@ api.apiDefinitions.forEach(apiDefinition => {
                 const lowerPropertyName = PARAM_INPUT_PREFIX + util.capFirst(m.propertyName);
                 if(m.array && m.propertyType === DATA_DOMAIN_OBJECT){
                     // 入参对象的命名
-                    const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                    const inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`List<${inObjType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
-                    inCallParamList.push(`     * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
+                    inCallParamList.push(`    * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
                 } else if(m.array){
                     inParamTypeList.push(`List<${m.propertyType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
-                    inCallParamList.push(`     * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
+                    inCallParamList.push(`    * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
                 } else if(m.propertyType === DATA_DOMAIN_OBJECT){
                     // 入参对象的命名
-                    const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                    const inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`${inObjType} ${lowerPropertyName}`);
-                    inCallParamList.push(`     * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
+                    inCallParamList.push(`    * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
                 } else {
                     inParamTypeList.push(`${m.propertyType} ${lowerPropertyName}`);
-                    inCallParamList.push(`     * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
+                    inCallParamList.push(`    * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
                 }
             });
         }
@@ -121,39 +127,38 @@ api.apiDefinitions.forEach(apiDefinition => {
 if (apiType === 'EXPORT') {
 -%>
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
-     * @param query
+     * @param  query
      * @return 数据实体集合
      */
-    List<<%= pojoClassName + 'VO' %>> <%= methodName %>(<%= pojoClassName %>Query query);
+    List<<%- pojoClassName + 'VO' %>> <%- methodName %>(<%- pojoClassName %>Query query);
 
 <%_ } else if (apiType === 'IMPORT') { -%>
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
-     * @param form
+     * @param  form
      * @return 数据实体id
      */
-    Boolean <%= methodName %>(List<<%= pojoClassName + 'Form' %>> form);
+    Boolean <%- methodName %>(List<<%- pojoClassName + 'Form' %>> form);
 
 <%_  } else if (apiType === 'START_WORK_FLOW') { -%>
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
-     * @param form
+     * @param  dto
      * @return 数据实体id
      */
-    <%- outParamType %> <%= methodName %>(<%= pojoClassName %>Form form);
-
+    ResponseInfo<Object> <%- methodName %>(<%- flowClassName %>DTO dto);
 <%_  } else {-%>
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
  <%- inCallParams %>
      * @return outParamType
      */
-    <%-  outParamType %> <%= methodName %>(<%- inParamType %>);
+    <%-  outParamType %> <%- methodName %>(<%- inParamType %>);
 
 <%_ }
 });

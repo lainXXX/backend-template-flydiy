@@ -41,7 +41,7 @@ import cn.flydiy.cloud.web.base.jackson.deserializer.LongJsonDeserializer;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
 @Data
 <%_ if (inputParams != null && inputParams.length > 0) { -%>
@@ -66,7 +66,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
 // 添加Query对象的固定值规则、验证规则、非空规则，添加子对象属性
 inputParams.forEach(inputParam => {
     // 添加入参的固定值规则
-    if(inputParam.buildIn === '0') {
+    if(!inputParam.buildIn) {
 -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
 <%_ } else { -%>
@@ -85,7 +85,7 @@ inputParams.forEach(inputParam => {
     @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
 <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
-<%_ } else if (fn.getPrimaryKeyByEntityAttrId(inputParam.entityAttrId)) { -%>
+<%_ } else if (inputParam.propertyType === 'Long' && !inputParam.array) { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
 <%_ }
     // 添加入参的子对象属性
@@ -102,25 +102,43 @@ inputParams.forEach(inputParam => {
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
         <%_ }
         if (inputParam.array) {
-            let listType = `List<${inputParam.realTypeName+ SUFFIX_CLASS_NAME}>`;
+            let listType = `List<${logicClassNamePrefix + inputParam.realTypeName+ SUFFIX_CLASS_NAME}>`;
         -%>
     @Valid
     private <%- listType %> <%- util.uncapFirst(inputParam.propertyName) %> = new ArrayList<>();
 
         <%_ } else { -%>
     @Valid
-    private <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- util.toCamelCase(inputParam.propertyName, false) %> = new <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
+    private <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- util.toCamelCase(inputParam.propertyName, false) %> = new <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
 
         <%_
         }
-    } else {-%>
+    } else { -%>
+        <%_ if (inputParam.array) { -%>
+    @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
+    private <%- inputParam.propertyType %>[] <%- util.toCamelCase(inputParam.propertyName, false) %>;
+
+        <% } else { -%>
+        <%_
+        if (inputParam.array) { -%>
+    @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
+    private <%- inputParam.propertyType %>[] <%- util.toCamelCase(inputParam.propertyName, false) %>;
+
+        <%_ } else { -%>
     @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
     private <%- inputParam.propertyType %> <%- util.toCamelCase(inputParam.propertyName, false) %>;
 
+        <%_ } -%>
     <%_
+        }
     }
 });-%>
+<%_ if (base.apiType === 'TREE_LIST') { -%>
+    @ApiModelProperty(hidden = true)
+    @JsonProperty(value = "_isLazy_")
+    private Boolean _isLazy_;
 
+<%_ } -%>
 <%_
 // 添加Query对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
 inputParams.forEach(inputParam => {
@@ -131,13 +149,13 @@ inputParams.forEach(inputParam => {
     <%_ if (inputParam.children != null && inputParam.children.length > 0) { -%>
     @AllArgsConstructor
     <%_ } -%>
-    public static class <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends QUERY {
+    public static class <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends QUERY {
 
     <%_
         // 添加Query子对象的Get、Set方法
         const childrens = inputParam.children;
         childrens.forEach(children => {
-            if (children.buildIn === '0') {
+            if (!children.buildIn) {
     -%>
         @ApiModelProperty("<%- children.propertyDisplayName %>")
     <%_ } else { -%>
@@ -147,10 +165,10 @@ inputParams.forEach(inputParam => {
         <%_ children.validateRule -%>
     <%_ }
             if (children.notNull && children.propertyType === 'String') { -%>
-        @NotBlank
+        @NotBlank(message = "<%- children.propertyName %>不能为空")
     <%_ } else if (children.notNull) { -%>
         @NotNull
-    <%_ } else if (fn.getPrimaryKeyByEntityAttrId(children.entityAttrId)) { -%>
+    <%_ } else if (children.propertyType === 'Long') { -%>
         @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ }-%>
         @JsonProperty(value = "<%- util.toCamelCase(children.propertyName, false) %>")

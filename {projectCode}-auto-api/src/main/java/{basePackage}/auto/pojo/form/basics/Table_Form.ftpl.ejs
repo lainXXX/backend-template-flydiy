@@ -2,7 +2,6 @@
 const inputParams = apiDefinition.inputParams
 const className = apiClassName;
 const base = apiDefinition.base
-let field = fn.getPrimaryKey(entityName)
 -%>
 package <%- basePackage %>;
 
@@ -41,17 +40,15 @@ import java.math.BigDecimal;
 <%- vImport %>
     <%_})
 } -%>
-<%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import cn.flydiy.cloud.web.base.jackson.deserializer.LongJsonDeserializer;
-<%_ } -%>
 
 /**
  * Form对象
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
 @Data
 <%_ if (inputParams != null && inputParams.length > 0) { -%>
@@ -66,7 +63,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     private static final long serialVersionUID = 1L;
 
     <%_ inputParams.forEach(inputParam => {
-        let paramType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType
+        let paramType = inputParam.propertyType == 'Enum' ? (poClassName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType
         if (inputParam.buildIn == '0') { -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
         <%_ } else { -%>
@@ -82,7 +79,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
         <%_ } -%>
-        <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE' && inputParam.propertyName === 'id') { -%>
+        <%_ if (inputParam.propertyType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
     private <%- paramType %> <%- inputParam.propertyName %>;

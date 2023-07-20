@@ -6,6 +6,8 @@ export async function main() {
     const tables = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
     const DATA_DOMAIN_OBJECT = 'Object';
+    // 逻辑类名前缀
+    const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
 
     // Ejs模版文件基础路径api包
     const autoEjsApiBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
@@ -27,13 +29,13 @@ export async function main() {
         for (let apiDefinition of apiDefinitions) {
             const base = apiDefinition.base;
 
-            if (base.status != 'UNFINISH') {
+            if (base.status != 'UNFINISH' && base.subType !== "SWAGGER") {
                 // 设置出参类型的命名
                 let outParamType = '';
                 const outParam = apiDefinition.outParams.find(m => m.propertyType === DATA_DOMAIN_OBJECT);
                 if (outParam) {
                     // 出参对象的命名
-                    outParamType = _fn.getOutputObjectRealType(base.apiType, base.className, base.methodName);
+                    outParamType = util.capFirst(logicClassNamePrefix) + _fn.getOutputObjectRealType(base.apiType, base.className, base.methodName);
 
                     let basePackage = projectInfo.basePackage + ".auto.pojo.vo.logic";
                     // vo对象
@@ -50,6 +52,7 @@ export async function main() {
                                 basePackage: basePackage,
                                 apiClassName: outParamType,
                                 logicImports: commonImports,
+                                logicClassNamePrefix: logicClassNamePrefix,
                                 util: util,
                                 fn: _fn
                             }));
@@ -60,7 +63,7 @@ export async function main() {
                 const inParam = apiDefinition.inputParams.find(m => m.propertyType === DATA_DOMAIN_OBJECT);
                 if (inParam) {
                     // 入参对象的命名
-                    inParamType = _fn.getInputObjectRealType(base.apiType, base.className, base.methodName);
+                    inParamType = util.capFirst(logicClassNamePrefix) + _fn.getInputObjectRealType(base.apiType, base.className, base.methodName);
 
                     // form对象
                     if (_fn.isInputObjectForm(base.apiType) === 'update') {
@@ -80,9 +83,31 @@ export async function main() {
                                     basePackage: basePackage,
                                     apiClassName: inParamType,
                                     logicImports: commonImports,
+                                    logicClassNamePrefix: logicClassNamePrefix,
                                     util: util,
                                     fn: _fn
                                 }));
+
+                        if (base.apiType === 'START_WORK_FLOW') {
+                            let apiClassName = util.capFirst(logicClassNamePrefix) + util.capFirst(base.className)  + util.capFirst(base.methodName);
+                            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/logic/${apiClassName}DTO.java`,
+                                await ejs.render(
+                                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/logic/Logic_EntityDTO.ftpl.ejs`),
+                                    {
+                                        apiDefinition: apiDefinition,
+                                        projectInfo: projectInfo,
+                                        entityName: entityName,
+                                        moduleType: moduleType,
+                                        tables: tables,
+                                        baseDependence: baseDependence,
+                                        basePackage: basePackage,
+                                        apiClassName: apiClassName,
+                                        logicImports: commonImports,
+                                        logicClassNamePrefix: logicClassNamePrefix,
+                                        util: util,
+                                        fn: _fn
+                                    }));
+                        }
 
                     } else {
 
@@ -99,6 +124,7 @@ export async function main() {
                                     basePackage: basePackage,
                                     apiClassName: inParamType,
                                     logicImports: commonImports,
+                                    logicClassNamePrefix: logicClassNamePrefix,
                                     util: util,
                                     fn: _fn
                                 }));

@@ -4,7 +4,7 @@ const className = apiClassName;
 const outParams = apiDefinition.outParams;
 const base = apiDefinition.base
 const DATA_DOMAIN_OBJECT = 'Object';
-let field = fn.getPrimaryKey(entityName)
+let field = fn.getPrimaryKey(poClassName)
 -%>
 package <%- basePackage %>;
 
@@ -35,17 +35,15 @@ import lombok.NoArgsConstructor;
 <%- vImport %>
     <%_}) -%>
 <%_} -%>
-<%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import cn.flydiy.cloud.web.base.jackson.serializer.LongJsonSerializer;
-<%_ } -%>
 
 /**
  * VO对象
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
 @Data
 <%_ if (outParams != null && outParams.length > 0) { -%>
@@ -63,14 +61,14 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     private static final long serialVersionUID = 1L;
 
     <%_
-        const translateMap = fn.getTranslateFieldsVO(outParams, entityName);
+        const translateMap = fn.getTranslateFieldsVO(outParams, poClassName);
     -%>
     <%_ outParams.forEach(outParam => {
         if (outParam.returnRule !== null && outParam.returnRule !== '') { -%>
     <%- outParam.returnRule %>
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName %>")
-    <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE' && outParam.propertyName === 'id') { -%>
+    <%_ if (outParam.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ } -%>
     <%_ const translate = translateMap.get(outParam.propertyName);
@@ -100,7 +98,7 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
 
         <%_ } -%>
     <%_ } else if (outParam.propertyType == 'Enum') {
-        let enumName = entityName + util.capFirst(outParam.propertyName) + 'Enum' -%>
+        let enumName = poClassName + util.capFirst(outParam.propertyName) + 'Enum' -%>
     private <%- enumName %> <%- util.toCamelCase(outParam.propertyName, false) %>;
     <%_ } else { -%>
     private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;

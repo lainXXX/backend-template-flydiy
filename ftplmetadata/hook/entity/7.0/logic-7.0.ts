@@ -18,6 +18,7 @@ export class LogicInfo_7_0 {
     moduleType: string;//逻辑的模型类型 ENTITY SQL DTO
     description: string;//逻辑描述
     cron: string;//定时任务表达式
+    urlPrefix:string;//swagger导入逻辑须带请求前缀
 
     /**
      * 逻辑图形数据
@@ -25,13 +26,16 @@ export class LogicInfo_7_0 {
     metadata: string;
     sourceCode: string;
     permission: string; // 接口权限控制类型
+    serviceCustomAnnotationMethod: string; // Service自定义注解添加规则
     serviceCustomAnnotation: string; // Service自定义注解
+    controllerCustomAnnotationMethod: string; // Controller自定义注解添加规则
     controllerCustomAnnotation: string; // Controller自定义注解
     enableLog: string;
     recordInputParams: string;
     recordOutputParams: string;
     logLevel: string;
     logDescription: string;
+    enableTransaction: string; // 是否开启事务
 }
 
 /**
@@ -85,7 +89,7 @@ export class LogicInputParam_7_0 extends LogicParamBase<LogicInputParam_7_0> {
     /**
      * 是否内置（0:否 1:是）
      */
-    isBuildIn: boolean;
+    isBuildIn: string;
     /**
      * 固定值
      */
@@ -174,6 +178,18 @@ export class LogicVariable_7_0 extends LogicParamBase<LogicVariable_7_0> {
      * 备用：作用域（变量的影响范围）
      */
     nodeScope?: string;
+    /**
+     * 描述
+     */
+    description?: string;
+    /**
+     * 应用ID
+     */
+    workId?: string;
+    /**
+     * 模块ID
+     */
+    projectId?: string;
 }
 
 /**

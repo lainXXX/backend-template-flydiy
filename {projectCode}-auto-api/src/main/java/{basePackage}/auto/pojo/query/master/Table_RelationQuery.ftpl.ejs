@@ -31,7 +31,7 @@ import cn.flydiy.cloud.web.base.jackson.deserializer.LongJsonDeserializer;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
 @Data
 @AllArgsConstructor
@@ -46,12 +46,16 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
 <%# 添加Query对象的属性 -%>
 <%_ masterTableInfo.fields.forEach(field => {
     let masterParamType = field.propertyType == 'Enum' ? (masterClassName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
-    <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
+    <%_ if (field.propertyType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ } -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
     private <%- masterParamType %> <%- field.propertyName %>;
 
+    <%_ if (masterParamType === 'String' || masterParamType === 'Long' || masterParamType === 'Date' || masterParamType === 'Integer') { -%>
+    private <%- masterParamType %>[] <%- field.propertyName %>_List;
+
+    <%_ }  -%>
 <%_ }); -%>
 <%_ tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
@@ -62,6 +66,8 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
     private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %> = new <%- relationClassName %>();
 
 <%_ }); -%>
+    @ApiModelProperty(hidden = true)
+    private Long _maxOutput_;
 
 <%#添加Quer子对象的类型及其属性 -%>
 <%_ fn.distinctVO(tableRelation.children).forEach(children => {
@@ -77,11 +83,15 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
 
         <%_ slaveTableInfo.fields.forEach(field => {
             let slaveParamType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
-        <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
+        <%_ if (field.propertyType === 'Long') { -%>
         @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
         private <%- slaveParamType %> <%- field.propertyName %>;
+
+        <%_ if (slaveParamType === 'String' || slaveParamType === 'Long' || slaveParamType === 'Date' || slaveParamType === 'Integer') { -%>
+        private <%- slaveParamType %>[] <%- field.propertyName %>_List;
+        <%_ }  -%>
 
         <%_ }); -%>
     }

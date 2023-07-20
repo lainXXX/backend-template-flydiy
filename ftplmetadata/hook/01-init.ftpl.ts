@@ -508,7 +508,12 @@ export async function preHandle(): Promise<void> {
         if (apiDefinition && (apiDefinition.base.apiType === 'SEARCH' || apiDefinition.base.apiType === 'ADVANCE_SEARCH' || apiDefinition.base.apiType === 'FUZZY_SEARCH')) {
             //处理出参
             const outParam = apiDefinition.outParams.filter(m => m.propertyType === 'Object')[0].children.find(m => m.propertyName === 'rows' && m.propertyType === 'Object');
-            return outParam.children
+            if (outParam) {
+                return outParam.children
+            } else {
+                let outParams = apiDefinition.outParams.filter(m => m.propertyType === 'Object')[0].children
+                return outParams;
+            }
 
         } else if (apiDefinition) {
             //处理出参
@@ -776,9 +781,10 @@ export async function preHandle(): Promise<void> {
     fs.addFn('handleConnectorInputParams', function (inputParams: InputParam_6_0[]) {
 
         for (const inputParam of inputParams) {
-            if (inputParam.propertyType === 'TEXT') {
-                inputParam.propertyType = "String";
-            }
+            inputParam.propertyType = "String";
+            // if (inputParam.propertyType === 'TEXT') {
+            //     inputParam.propertyType = "String";
+            // }
         }
         let inputParamresult = '';
         for (const inputParam of inputParams) {
@@ -811,6 +817,40 @@ export async function preHandle(): Promise<void> {
 
         return columnDefinition;
     })
+
+    /**
+     * 获取逻辑删除字段
+     * @param field
+     */
+    fs.addFn('getLogicField', function (fieldList: Field_6_0[]) {
+        for (let field of fieldList) {
+            if (field.logic) {
+                return field;
+            }
+        }
+    })
+
+    /**
+     * 获取树结构字段
+     * @param field
+     */
+    fs.addFn('getTreeField', function (fieldList: Field_6_0[]) {
+        for (let field of fieldList) {
+            if (field.enableTreeList === '1') {
+                return field;
+            }
+        }
+    })
+
+    // 根据类名和属性名获取字段信息
+    fs.addFn('getFieldList', function (className) {
+        for (const table of MD.tables) {
+            if (table.table.className === className) {
+                return table.fields;
+            }
+        }
+        return null;
+    });
 }
 
 export async function postHandle(): Promise<void> {

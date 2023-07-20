@@ -3,7 +3,7 @@
 const className = apiClassName;
 const classNameLower = util.uncapFirst(className)
 const logicControllerType = className + 'LogicController';
-const logicServiceType = className + 'LogicService';
+const logicServiceType = logicClassNamePrefix + className + 'LogicService';
 const logicServiceTypeVarName = util.uncapFirst(logicServiceType);
 const controllerDisplayName = api.displayName;
 const DATA_DOMAIN_OBJECT = 'Object';
@@ -13,18 +13,21 @@ const PARAM_INPUT_PREFIX = 'in';
 const PARAM_LIST_SUFFIX = 'es';
 const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW' );
 const isDelete = api.apiDefinitions.includes(m => m.apiType === 'DELETE' || m.apiType === 'BATCH_DELETE' || m.apiType === 'DELETE_BY_PARAM' );
-
 const entityServices = [];
 const dtoServices = [];
 const logicServices = [];
 const sqlServices = [];
+const moduleName = projectInfo.moduleName;
 -%>
-package <%= basePackage %>;
+package <%- basePackage %>;
 
+import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
+import cn.hutool.core.collection.CollUtil;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.web.client.RestTemplate;
+import com.alibaba.fastjson.JSON;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 import cn.flydiy.cloud.base.context.User;
@@ -44,6 +47,8 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.date.DateField;
 import cn.hutool.core.util.NumberUtil;
+import cn.hutool.core.collection.CollUtil;
+import org.apache.commons.beanutils.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.apache.commons.collections4.CollectionUtils;
@@ -54,6 +59,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 <%- logicServiceImplImport %>
     <%_ }) -%>
 <%_ } -%>
+import io.seata.spring.annotation.GlobalTransactional;
 
 import javax.annotation.Resource;
 import java.io.Serializable;
@@ -67,10 +73,10 @@ import cn.flydiy.cloud.common.utils.SecurityUtils;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
 @Service
-public class <%= logicServiceType + 'Impl' %>  implements <%= logicServiceType %>{
+public class <%- logicServiceType + 'Impl' %>  implements <%- logicServiceType %>{
 
     @Resource
     private <%- logicPluginType %> <%- util.uncapFirst(classNameLower + 'Plugin') %>;
@@ -83,14 +89,14 @@ public class <%= logicServiceType + 'Impl' %>  implements <%= logicServiceType %
 
 <%_ } -%>
 <%_
-let connectorlength =0;
+let connectorlength = 0;
 // 遍历接口定义，导入调用Service层
 api.apiDefinitions.forEach(apiDefinition => {
     if (apiDefinition.connectorAINodes != undefined) {
         connectorlength = apiDefinition.connectorAINodes.length;
     }
     const base = apiDefinition.base
-    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false || base.subType === "SWAGGER" || base.subType === "JOB") {
+    if (base.status === 'UNFINISH' || base.subType === "SWAGGER" || base.subType === "JOB" || base.apiType === "DOWNLOAD_TEMPLATE") {
         return true
     }
 
@@ -116,7 +122,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     funcNodes.forEach(action => {
         const upperModelCode = util.capFirst(action.modelClassName);
         if (!logicServices.includes(upperModelCode + 'LogicService')) {
-            if (action.subType !== "SWAGGER"){
+            if (action.subType !== "SWAGGER" && action.subType !== "APPLICATION" && action.subType !== "JOB"){
                 logicServices.push(`${upperModelCode}LogicService`);
             }
         }
@@ -141,12 +147,15 @@ if (connectorlength >0 ) {
     @Resource
     private RestTemplate restTemplate;
 
+    @Resource
+    private KernelUserApiService kernelUserApiService;
+
 <%_
 // 数据表的服务层
 entityServices.forEach(service => {
 -%>
     @Resource
-    private <%- service %> <%- util.uncapFirst(service) %>;
+    private <%- tableClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
 
 <%_
 });
@@ -154,7 +163,7 @@ entityServices.forEach(service => {
 dtoServices.forEach(service => {
 -%>
     @Resource
-    private <%- service %> <%- util.uncapFirst(service) %>;
+    private <%- tableRelationClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
 
 <%_
 });
@@ -162,7 +171,7 @@ dtoServices.forEach(service => {
 logicServices.forEach(service => {
 -%>
     @Resource
-    private <%- service %> <%- util.uncapFirst(service) %>;
+    private <%- logicClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
 
 <%_
 });
@@ -170,7 +179,7 @@ logicServices.forEach(service => {
 sqlServices.forEach(service => {
 -%>
     @Resource
-    private <%- service %> <%- util.uncapFirst(service) %>;
+    private <%- logicClassNamePrefix + service %> <%- util.uncapFirst(service) %>;
 
 <%_
 });
@@ -179,16 +188,18 @@ sqlServices.forEach(service => {
 // 遍历接口定义，生成对应的Service方法
 api.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
-    if (base.status === 'UNFINISH' || apiDefinition.exposeApi === false || base.subType === "SWAGGER" || base.subType === "JOB") {
+    if (base.status === 'UNFINISH' || base.subType === "SWAGGER" || base.subType === "JOB" || base.apiType === "DOWNLOAD_TEMPLATE" || base.subType === "APPLICATION") {
         return true
     }
 
     const methodDisplayName = util.capFirst(base.methodDisplayName)
     const apiType = base.apiType
+    const subType = base.subType
     // 生成方法签名
     const methodName = util.uncapFirst(base.methodName);
     const methodNameUpper = util.capFirst(base.methodName);
     const pojoClassName = className + methodNameUpper + 'Logic';
+    const flowClassName = logicClassNamePrefix + className + methodNameUpper + 'DTO';
     const inParams = apiDefinition.inputParams;
     const outParams = apiDefinition.outParams;
     let serviceCustomAnnotationList = [];
@@ -199,13 +210,20 @@ api.apiDefinitions.forEach(apiDefinition => {
     let inCallParams = '';
     let outParamType = 'void';
         // 生成方法签名的出参，例如：Boolean
-        const outParam = outParams[0];
+    let outParam = outParams[0];
+    if (outParams && outParams.length > 1) {
+        if (outParams.find(m=>m.propertyName === 'data')) {
+            outParam = outParams.find(m=>m.propertyName === 'data')
+        } else if (outParams.find(m=>m.propertyType === 'Object')) {
+            outParam = outParams.find(m=>m.propertyType === 'Object')
+        }
+    }
         if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT){
             // 出参对象的命名
-            const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
+            const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `List<${outObjType}>`;
             // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-            const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH');
+            const isPaginatedApi = ((apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH') && subType !== 'CONNECTOR');
             if (isPaginatedApi) {
                 // 如果为分页查询，为分页的包装类
                 outParamType = `PageData<${outObjType}>`;
@@ -214,10 +232,10 @@ api.apiDefinitions.forEach(apiDefinition => {
             outParamType = `List<${outParam.propertyType}>`;
         } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT){
             // 出参对象的命名
-            const outObjType =  fn.getOutputObjectRealType(apiType, className, methodName);
+            const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `${outObjType}`;
             // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-            const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH');
+            const isPaginatedApi = ((apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH') && subType !== 'CONNECTOR');
             if (isPaginatedApi) {
                 // 如果为分页查询，为分页的包装类
                 outParamType = `PageData<${outObjType}>`;
@@ -231,9 +249,12 @@ api.apiDefinitions.forEach(apiDefinition => {
         if (inParams && inParams.length > 0) {
             inParams.forEach(m => {
                 const lowerPropertyName = PARAM_INPUT_PREFIX + util.capFirst(m.propertyName);
-                if(m.array && m.propertyType === DATA_DOMAIN_OBJECT){
+                if (apiType === 'START_WORK_FLOW') {
+                    inParamTypeList.push(`${flowClassName} ${lowerPropertyName}`);
+                    inCallParamList.push(`     * @param ${lowerPropertyName} ${flowClassName}`);
+                } else if(m.array && m.propertyType === DATA_DOMAIN_OBJECT){
                     // 入参对象的命名
-                    const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                    const inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`List<${inObjType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
                     inCallParamList.push(`     * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
                 } else if(m.array){
@@ -241,7 +262,7 @@ api.apiDefinitions.forEach(apiDefinition => {
                     inCallParamList.push(`     * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
                 } else if(m.propertyType === DATA_DOMAIN_OBJECT){
                     // 入参对象的命名
-                    const inObjType = fn.getInputObjectRealType(apiType, className, methodName);
+                    const inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`${inObjType} ${lowerPropertyName}`);
                     inCallParamList.push(`     * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
                 } else {
@@ -257,29 +278,33 @@ api.apiDefinitions.forEach(apiDefinition => {
 
     // 生成Service层的方法签名
     if (apiType === 'START_') { -%>
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
     <%- serviceCustomAnnotation %>
     <%_ }) -%>
-    public <%- outParamType %> <%= methodName %>(<%= pojoClassName %>Form form) {
+    <%_ if (base.enableTransaction) { -%>
+    @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
+    <%_ } -%>
+    public <%- outParamType %> <%- methodName %>(<%- pojoClassName %>Form form) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("form", form);
 
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.beforeOnCreateForm(form, "<%= methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnCreateForm(form, "<%- methodName %>", context);
 
         // 表单转换PO
-        <%= className %>PO record = <%= className %>Convert.toPo(form);
+        <%- className %>PO record = <%- className %>Convert.toPo(form);
 
         // 使用集合透传给钩子
-        List<<%= className + 'PO' %>> records = new ArrayList<>();
+        List<<%- className + 'PO' %>> records = new ArrayList<>();
         records.add(record);
 
         // 执行预留前置事件
-        <%= classNameLower %>Plugin.beforeOnCreate(records, "<%= methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnCreate(records, "<%- methodName %>", context);
 
         // 判断id是否为空，空就插入数据，不为空就更新
         if (record.getId() == null) {
@@ -310,8 +335,8 @@ api.apiDefinitions.forEach(apiDefinition => {
         // 获取当前登录用户信息
         User user = SecurityUtils.getLoginUser().get();
         ProcessOperationVO processOperationVO = new ProcessOperationVO();
-        processOperationVO.setProcessCode("<%= api.workKey %>");
-        processOperationVO.setTenantId("<%= api.workTenantId %>");
+        processOperationVO.setProcessCode("<%- api.workKey %>");
+        processOperationVO.setTenantId("<%- api.workTenantId %>");
         processOperationVO.setBusinessId(record.getId().toString());
 
         // 访问工作流中心开启流程
@@ -325,23 +350,49 @@ api.apiDefinitions.forEach(apiDefinition => {
         }
 
         // 执行预留后置事件
-        <%= classNameLower %>Plugin.afterOnCreate(records, "<%= methodName %>", context);
+        <%- classNameLower %>Plugin.afterOnCreate(records, "<%- methodName %>", context);
 
         return record.getId();
     }
+    <%_  } else if (apiType === 'START_WORK_FLOW') {-%>
+
+        /**
+         * <%- methodDisplayName %>
+         *
+         <%- inCallParams %>
+         * @return <%- outParamType %>
+         */
+        @Override
+        <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
+            <%- serviceCustomAnnotation %>
+        <%_ }) -%>
+        <%_ if (base.enableTransaction) { -%>
+        @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
+        <%_ } -%>
+        public ResponseInfo<Object> <%- methodName %>(<%- inParamType %>) {
+
+        <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
+        throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
+        <%_ } else {-%>
+            <%- base.sourceCode %>
+        <%_}-%>
+        }
     <%_  } else { -%>
 
     /**
-     * <%= methodDisplayName %>
+     * <%- methodDisplayName %>
      *
 <%- inCallParams %>
-     * @return outParamType
+     * @return <%- outParamType %>
      */
     @Override
     <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
     <%- serviceCustomAnnotation %>
     <%_ }) -%>
-    public <%-  outParamType %> <%= methodName %>(<%- inParamType %>) {
+    <%_ if (base.enableTransaction) { -%>
+    @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
+    <%_ } -%>
+    public <%- outParamType %> <%- methodName %>(<%- inParamType %>) {
 
     <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
         throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
@@ -351,22 +402,47 @@ api.apiDefinitions.forEach(apiDefinition => {
     }
     <%_ }
 
-    if(apiType === 'TREE_LIST') {-%>
+    if(apiType === 'TREE_LIST') {
+        let parentPropertyName  = null;
+        let fieldList = fn.getFieldList(className);
+        if (fieldList != null && fieldList.length > 0) {
+            let field = fn.getTreeField(fieldList);
+            parentPropertyName = field.propertyName;
+        }
+    -%>
+
     /**
      * 递归解析树结构
      */
-    private List<<%= className %>TreeListLogicVO> parse<%= className %>(List<<%= className %>VO> varOutEntitys) {
-        List<<%= className %>TreeListLogicVO> outChildrenes = new ArrayList<>();
+    private List<<%- logicClassNamePrefix + className %>TreeListLogicVO> parse<%- className %>(List<<%- tableClassNamePrefix + className %>VO> varOutEntitys) {
+
+        List<<%- logicClassNamePrefix + className %>TreeListLogicVO> outChildrenes = new ArrayList<>();
+
         if (CollectionUtils.isEmpty(varOutEntitys)) {
             return outChildrenes;
         }
-        for (<%= className %>VO varOutEntity : varOutEntitys) {
-            <%= className %>TreeListLogicVO outChildren = new <%= className %>TreeListLogicVO();
-            <%= className %>Convert.toTreeVO(varOutEntity,outChildren);
-            List<<%= className %>TreeListLogicVO> outChildrenes2 = parse<%= className %>(varOutEntity.getChildren());
+
+        for (<%- tableClassNamePrefix + className %>VO varOutEntity : varOutEntitys) {
+
+            <%- logicClassNamePrefix + className %>TreeListLogicVO outChildren = new <%- logicClassNamePrefix + className %>TreeListLogicVO();
+
+            <%- tableClassNamePrefix + className %>Convert.toTreeVO(varOutEntity, outChildren);
+
+            <%- tableClassNamePrefix + className %>Query query = new <%- tableClassNamePrefix + className %>Query();
+
+            query.set<%- util.capFirst(parentPropertyName) %>(varOutEntity.getId());
+
+            Long listCount = <%- util.uncapFirst(className) %>Service.listCount(query);
+
+            outChildren.setHasChild(listCount > 0 ? true : false);
+
+            List<<%- logicClassNamePrefix + className %>TreeListLogicVO> outChildrenes2 = parse<%- className %>(varOutEntity.getChildren());
+
             outChildren.setChildren(outChildrenes2);
+
             outChildrenes.add(outChildren);
         }
+
         return outChildrenes;
     }
     <%_}
@@ -375,10 +451,14 @@ api.apiDefinitions.forEach(apiDefinition => {
 
 // 生成工作流所需的方法签名  先false关闭
 if (api.workKey && api.workName && api.workTenantId && false) { -%>
+
     @Override
     <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
     <%- serviceCustomAnnotation %>
     <%_ }) -%>
+    <%_ if (base.enableTransaction) { -%>
+    @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-workflowChangeStateById")
+    <%_ } -%>
     public boolean workflowChangeStateById(ProcessHandlerParamsVo params, String state) {
 
         // 从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
@@ -389,9 +469,9 @@ if (api.workKey && api.workName && api.workTenantId && false) { -%>
 
         // 获取实体对象
     <%_ if (api.logicEnable) { -%>
-    <%= className %>PO record = mapper.logicSelectById(id);
+    <%- className %>PO record = mapper.logicSelectById(id);
     <%_ } else { -%>
-    <%= className %>PO record = mapper.selectById(id);
+    <%- className %>PO record = mapper.selectById(id);
     <%_ } -%>
         record.setLastModifiedDate(new Date());
         // 更新实体对象的流程状态

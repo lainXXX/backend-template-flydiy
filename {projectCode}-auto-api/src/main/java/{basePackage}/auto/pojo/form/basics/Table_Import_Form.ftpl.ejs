@@ -2,7 +2,6 @@
 const inputParams = apiDefinition.inputParams
 const className = apiClassName;
 const base = apiDefinition.base
-let field = fn.getPrimaryKey(entityName)
 -%>
 package <%- basePackage %>;
 
@@ -45,17 +44,15 @@ import java.math.BigDecimal;
 <%- vImport %>
     <%_})
 } -%>
-<%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import cn.flydiy.cloud.web.base.jackson.deserializer.LongJsonDeserializer;
-<%_ } -%>
 
 /**
  * Form对象
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
 @Data
 @AllArgsConstructor
@@ -72,19 +69,19 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
 
     <%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
         <%_ tables.forEach(entityMetadata => { -%>
-            <%_ if (entityMetadata.table.className == entityName){ -%>
+            <%_ if (entityMetadata.table.className == poClassName){ -%>
                 <%_ entityMetadata.fields.forEach(field => { -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
                 <%_ if (field.propertyType == 'Date') { -%>
-    @Excel(name = "<%- field.columnDisplayName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "<%- field.columnDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
                 <%_ } else { -%>
     @Excel(name = "<%- field.columnDisplayName %>")
                 <%_ } -%>
-    <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
+    <%_ if (field.propertyType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ } -%>
     <%_ if (field.propertyType == 'Enum') {
-        let propType = entityName + util.capFirst(field.propertyName) + 'Enum' -%>
+        let propType = poClassName + util.capFirst(field.propertyName) + 'Enum' -%>
     private <%- propType %> <%- field.propertyName %>;
     <%_ }else { -%>
     private <%- field.propertyType %> <%- field.propertyName %>;
@@ -110,7 +107,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
         <%_ } -%>
-        <%_ if (field.propertyType == 'Long' && field.primaryKeyGenerationType === 'SNOWFLAKE' && inputParam.propertyName === 'id') { -%>
+        <%_ if (inputParam.propertyType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
             <%_ if (inputParam.propertyType == 'Object') { -%>
@@ -135,7 +132,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
                 <%_ } -%>
             <%_ } else { -%>
                 <%_ if (field.propertyType == 'Enum') {
-                    let propType = entityName + util.capFirst(field.propertyName) + 'Enum' -%>
+                    let propType = poClassName + util.capFirst(field.propertyName) + 'Enum' -%>
     private <%- propType %> <%- field.propertyName %>;
                 <%_ } else { -%>
     private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
@@ -161,7 +158,6 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form extends FORM {
         <%_
             const childrens = inputParam.children
-            let slaveField = fn.getPrimaryKey(base.relatedClassName)
         -%>
         <%_ childrens.forEach(children => {
             const cTable = fn.getTable(children.slaveClassName);
@@ -175,11 +171,11 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         <%- children.validateRule %>
             <%_ } -%>
             <%_ if (children.notNull && children.propertyType == 'String') { -%>
-        @NotBlank
+        @NotBlank(message = "<%- children.propertyName %>不能为空")
             <%_ } else if (children.notNull) { -%>
         @NotNull
             <%_ } -%>
-            <%_ if (slaveField.propertyType == 'Long' && slaveField.primaryKeyGenerationType === 'SNOWFLAKE') { -%>
+            <%_ if (children.propertyType === 'Long') { -%>
         @JsonDeserialize(using = LongJsonDeserializer.class)
             <%_ } -%>
         private <%- cFieldType %> <%- children.propertyName %>;

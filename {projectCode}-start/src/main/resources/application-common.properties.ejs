@@ -78,21 +78,8 @@ lowcode.api-docs.use-default-response-messages=true
 # liquibase
 spring.liquibase.change-log=classpath:liquibase/db.changelog-master.xml
 
-# 监控端点配置
-management.endpoints.web.base-path=/management
-management.endpoints.web.exposure.include=health
-management.endpoint.health.show-details=never
-management.metrics.export.prometheus.enabled=true
-management.metrics.distribution.percentiles-histogram.all=true
-management.metrics.distribution.percentiles.all=0, 0.5, 0.75, 0.95, 0.99, 1.0
-management.metrics.tags.application=${spring.application.name}
-management.metrics.web.server.request.autotime.enabled=true
-management.info.git.mode=full
-info.project.version=
-info.display-ribbon-on-profiles=dev
-
-<!--# \u65E5\u5FD7\u914D\u7F6E-->
-<!--logging.file.path=<%- MD.templateConfig.logFilePath %>-->
+# \u65E5\u5FD7\u914D\u7F6E
+# logging.file.path=<%- MD.templateConfig.logFilePath %>
 # 日志的文件大小，默认为10M，达到限制后会自动归档，切换一个新文件
 logging.file.max-size=1MB
 # 归档文件的最大保留天数，默认为7天
@@ -102,7 +89,7 @@ logging.file.total-size-cap: 1MB
 # 日志打印级别
 logging.level.root=INFO
 logging.level.cn.flydiy.cloud=INFO
-logging.level.<%= MD.projectInfo.basePackage %>=INFO
+logging.level.<%- MD.projectInfo.basePackage %>=INFO
 
 # 多数据源配置
 spring.datasource.dynamic.seata-mode=at
@@ -136,3 +123,17 @@ seata.config.type=nacos
 seata.config.nacos.serverAddr=${middleware.nacos.host}
 seata.config.nacos.namespace=standard
 seata.config.nacos.group=SEATA_GROUP
+
+# 是否记录日志
+enableOperationLog=false
+
+# sentinel配置
+spring.cloud.sentinel.enabled=false
+spring.cloud.sentinel.eager=true
+spring.cloud.sentinel.filter.enabled=true
+spring.cloud.sentinel.filter.url-patterns=/**
+spring.cloud.sentinel.transport.dashboard=
+spring.cloud.sentinel.transport.port=
+
+# 权限中心域名配置
+lowcode.app.host.nts-foundation-authcenter=https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundation-authcenter

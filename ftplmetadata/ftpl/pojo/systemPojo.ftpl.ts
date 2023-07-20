@@ -66,11 +66,41 @@ export async function main() {
                 }));
     }
 
+    basePackage = projectInfo.basePackage + ".auto.pojo.form.system";
+
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/system/KernelUserCreateUpdateForm.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/system/KernelUserCreateUpdateForm.ftpl.ejs`),
+            {basePackage: basePackage}));
+
+
     basePackage = projectInfo.basePackage + ".auto.pojo.vo.system";
 
     await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/AppOperateLogPageListVO.java`,
         await ejs.render(
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/AppOperateLogPageListVO.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                tables: tables,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                util: util
+            }));
+
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/KernelOrgVO.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/KernelOrgVO.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                tables: tables,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                util: util
+            }));
+
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/KernelUserVO.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/KernelUserVO.ftpl.ejs`),
             {
                 projectInfo: projectInfo,
                 tables: tables,
@@ -119,6 +149,28 @@ export async function main() {
     await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/FindSequenceQueryRule.java`,
         await ejs.render(
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/FindSequenceQueryRule.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                util: util,
+                fn: _fn
+            }));
+
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/KernelOrgListQuery.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/KernelOrgListQuery.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                util: util,
+                fn: _fn
+            }));
+
+    await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/KernelUserListQuery.java`,
+        await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/KernelUserListQuery.ftpl.ejs`),
             {
                 projectInfo: projectInfo,
                 baseDependence: baseDependence,

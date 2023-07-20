@@ -40,7 +40,7 @@ import lombok.NoArgsConstructor;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
 @Data
 <%_ if (outParams != null && outParams.length > 0) { -%>
@@ -67,7 +67,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     @Excel(name = "<%- util.toCamelCase(outParam.propertyName, false) %>")
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName -%>")
-    <%_ if (fn.getPrimaryKeyByEntityAttrId(outParam.entityAttrId)) { -%>
+    <%_ if (outParam.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ }-%>
     private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
@@ -75,24 +75,6 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     <%_ }
     }); -%>
     <%_
-    if (moduleType === 'SQL' || moduleType === 'DTO') {
-        outParams.forEach(outParam => { -%>
-            if (outParam.propertyType === 'Object') {
-                return true
-            } -%>
-    @ApiModelProperty("<%- outParam.propertyDisplayName %>")
-            <%_ if (outParam.propertyType === 'Date') { -%>
-    @Excel(name = "<%- outParam.propertyName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
-            <%_ } else { -%>
-    @Excel(name = "<%- outParam.propertyName %>")
-            <%_ } -%>
-    <%_ if (fn.getPrimaryKeyByEntityAttrId(outParam.entityAttrId)) { -%>
-    @JsonSerialize(using = LongJsonSerializer.class)
-    <%_ }-%>
-    private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
-
-        <%_ })
-    }
 } else {
     // 添加Form对象的返回值规则、验证规则、非空规则，添加子对象属性
     outParams.forEach(outParam => {
@@ -101,21 +83,21 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     <%_ outParam.returnRule -%>
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName -%>")
-    <%_ if (fn.getPrimaryKeyByEntityAttrId(outParam.entityAttrId)) { -%>
+    <%_ if (outParam.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ }-%>
     <%_
         // 添加入参的子对象及其非空规则
         if (outParam.propertyType === 'Object') {
             if (outParam.array) {
-                let listType = `List<${outParam.realTypeName + SUFFIX_CLASS_NAME}>`;
-                if(util.toCamelCase(outParam.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') {-%>
+                let listType = `List<${logicClassNamePrefix + outParam.realTypeName + SUFFIX_CLASS_NAME}>`;
+                if (util.toCamelCase(outParam.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') { -%>
     private List<<%- util.capFirst(className) %>> <%- util.toCamelCase(outParam.propertyName, false) %>;
                 <%_ } else { -%>
     private <%- listType %> <%- util.toCamelCase(outParam.propertyName, false) %> = new ArrayList<>();
                 <%_ }-%>
         <%_ } else {-%>
-    private <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- util.toCamelCase(outParam.propertyName, false) %>;
+    private <%- logicClassNamePrefix + outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- util.toCamelCase(outParam.propertyName, false) %>;
         <%_ } -%>
     <%_ } else { -%>
     private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
@@ -123,7 +105,11 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     <%_ }
     });
 } -%>
+<%_ if (base.apiType === 'TREE_LIST') { -%>
+    @ApiModelProperty("是否存在子节点")
+    private Boolean hasChild;
 
+<%_ } -%>
 <%_
 // 添加VO对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
 outParams.forEach(outParam => {
@@ -137,7 +123,7 @@ outParams.forEach(outParam => {
     <%_ if (outParam.children != null && outParam.children.length > 0) { -%>
     @AllArgsConstructor
     <%_ } -%>
-    public static class <%- outParam.realTypeName + SUFFIX_CLASS_NAME %> extends VO {
+    public static class <%- logicClassNamePrefix + outParam.realTypeName + SUFFIX_CLASS_NAME %> extends VO {
 
     <%_
         const childrens = outParam.children;
@@ -146,7 +132,7 @@ outParams.forEach(outParam => {
         <%- children.returnRule %>
         <%_ } -%>
         @ApiModelProperty("<%- children.propertyDisplayName %>")
-        <%_ if (fn.getPrimaryKeyByEntityAttrId(children.entityAttrId)) { -%>
+        <%_ if (children.propertyType === 'Long') { -%>
         @JsonSerialize(using = LongJsonSerializer.class)
         <%_ }-%>
         <%_if(util.toCamelCase(children.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') {-%>

@@ -1,7 +1,9 @@
-package <%= sqlBasePackage %>;
+package <%- sqlBasePackage %>;
 
 import cn.flydiy.cloud.base.data.pojo.query.QUERY;
 import com.fasterxml.jackson.annotation.JsonIgnore;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import cn.flydiy.cloud.web.base.jackson.deserializer.LongJsonDeserializer;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import lombok.Data;
@@ -16,7 +18,7 @@ import java.math.BigDecimal;
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
 @Data
 <%_ if(data.sqlInputParams != null && data.sqlInputParams.length >0) { -%>
@@ -24,24 +26,35 @@ import java.math.BigDecimal;
 <% } %>
 @NoArgsConstructor
 @ApiModel
-public class <%=util.capFirst(className) %><%=util.capFirst(data.sqlInfo.name) %>SqlQuery extends QUERY implements Serializable {
+public class <%-util.capFirst(className) %><%-util.capFirst(data.sqlInfo.name) %>SqlQuery extends QUERY implements Serializable {
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 <%_ if(data.sqlInputParams != null && data.sqlInputParams.length >0) { -%>
     <%_ data.sqlInputParams.forEach(function(param){ -%>
-
-    @ApiModelProperty("<%=param.name %>")
+        <%_ if (param.codeFieldType === 'Long') { -%>
+    @JsonDeserialize(using = LongJsonDeserializer.class)
+        <%_ } -%>
+    @ApiModelProperty("<%-param.name %>")
     <%_ if(param.codeFieldType == 'ENUM'){ -%>
-    private <%=util.capFirst(util.capFirst(data.sqlInfo.name)) %><%=util.capFirst(param.name) %> <%=util.uncapFirst(param.name) %>;
+    private <%-util.capFirst(util.capFirst(data.sqlInfo.name)) %><%-util.capFirst(param.name) %> <%-util.uncapFirst(param.name) %>;
 
     @ApiModelProperty(hidden = true)
     @JsonIgnore
-    private String <%=util.uncapFirst(param.name) %>HiddenStr;
+    private String <%-util.uncapFirst(param.name) %>HiddenStr;
 
     <%_ } else { -%>
-    private <%=util.capFirst(param.codeFieldType) %> <%=util.uncapFirst(param.name) %>;
+    <%_
+    if (param.isArray == '1') { -%>
+        private <%-util.capFirst(param.codeFieldType) %>[] <%-util.uncapFirst(param.name) %>;
 
+    <%_ } else { -%>
+        private <%-util.capFirst(param.codeFieldType) %> <%-util.uncapFirst(param.name) %>;
+
+    <%_ } -%>
      <%_ }}) -%>
 <% } %>
+    @ApiModelProperty(hidden = true)
+    private Long _maxOutput_;
+
 }

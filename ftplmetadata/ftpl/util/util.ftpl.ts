@@ -1,6 +1,7 @@
 import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
 
 export async function main() {
+
     const projectInfo = MD.projectInfo;
     const baseDependence = MD.projectInfo.baseDependence;
 
@@ -36,5 +37,9 @@ export async function main() {
     await fs.writeFile(`${autoSourceBasePath}/util/SequenceRuleUtil.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/util/SequenceRuleUtil.ftpl.ejs`),
         {basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports}));
+
+    await fs.writeFile(`${autoSourceBasePath}/util/ObjectIsNotNullUtil.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/util/ObjectIsNotNullUtil.ftpl.ejs`),
+        {basePackage: basePackage}));
 
 }

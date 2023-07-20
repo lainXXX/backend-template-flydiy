@@ -39,12 +39,17 @@ import com.fasterxml.jackson.annotation.JsonProperty;
     <%_})
 } -%>
 
+
+<%_ if (base.apiType === 'WORK_FLOW_APPROVAL') {-%>
+    import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
+<% } -%>
+
 /**
  * Form对象
  *
  * @author 飞速低代码平台
  * @link
- * @version <%= baseDependence.displayName %>
+ * @version <%- baseDependence.displayName %>
  */
 @Data
 @AllArgsConstructor
@@ -65,9 +70,9 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
 -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
     <%_ if (importPropType === 'Date') { -%>
-    @Excel(name = "<%- inputParam.propertyName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "<%- inputParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
     <%_ } else { -%>
-    @Excel(name = "<%- inputParam.propertyName %>")
+    @Excel(name = "<%- inputParam.propertyDisplayName %>")
     <%_ } -%>
     @JsonProperty(value = "<%- inputParam.propertyName %>")
     private <%- importPropType %> <%- inputParam.propertyName %>;
@@ -77,7 +82,7 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     // 添加Form对象的固定值规则、验证规则、非空规则，添加子对象属性
     inputParams.forEach(inputParam => {
         // 添加入参的固定值规则
-        if(inputParam.buildIn === '0') { -%>
+        if(!inputParam.buildIn) { -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
     <%_ } else { -%>
     @ApiModelProperty(hidden = true)
@@ -95,7 +100,7 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
     <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
-    <%_ } else if (fn.getPrimaryKeyByEntityAttrId(inputParam.entityAttrId)) { -%>
+    <%_ } else if (inputParam.propertyType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ }
         // 添加入参的子对象及其非空规则
@@ -116,7 +121,7 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     <%_
             // 添加入参的子对象属性
             if (inputParam.array) {
-                let listType = `List<${inputParam.realTypeName + SUFFIX_CLASS_NAME}>`;
+                let listType = `List<${logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME}>`;
     -%>
     private <%- listType %> <%- inputParam.propertyName %> = new ArrayList<>();
 
@@ -128,7 +133,7 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
             if (base.apiType === 'WORK_FLOW_APPROVAL') {-%>
     private Object <%- inputParam.propertyName %> = new Object();
         <% } else { -%>
-    private <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %> = new <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
+    private <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %> = new <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
             <%_}
              }
             }
@@ -179,11 +184,11 @@ inputParams.forEach(inputParam => {
     <%_ if (inputParam.children != null && inputParam.children.length > 0) { -%>
     @AllArgsConstructor
     <%_ } -%>
-    public static class <%- inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends FORM {
+    public static class <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends FORM {
     <%_
         const childrens = inputParam.children;
         childrens.forEach(children => {
-        if(children.buildIn === '0') { -%>
+        if(!children.buildIn) { -%>
         @ApiModelProperty("<%- children.propertyDisplayName %>")
         <%_ } else { -%>
         @ApiModelProperty(hidden = true)
@@ -192,10 +197,10 @@ inputParams.forEach(inputParam => {
         <%- children.validateRule %>
         <%_ }
             if (children.notNull && children.propertyType === 'String') { -%>
-        @NotBlank
+        @NotBlank(message = "<%- children.propertyName %>不能为空")
         <%_ } else if (children.notNull) { -%>
         @NotNull
-        <%_ } else if (fn.getPrimaryKeyByEntityAttrId(children.entityAttrId)) { -%>
+        <%_ } else if (children.propertyType === 'Long') { -%>
         @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
         <%_ if ( children.relatedPropertyName != undefined && children.relatedPropertyName != null ) { -%>
