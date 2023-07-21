@@ -240,7 +240,7 @@ export class LogicFuncNode_7_0 {
 }
 
 /**
- * 连接器AI节点数据
+ * 连接器节点数据
  */
 export class ConnectorAINode_7_0 {
     logicId: string;
@@ -249,6 +249,26 @@ export class ConnectorAINode_7_0 {
     logicClassName: string;
     refType: string; // 'Model' | 'Logic' | 'System' | 'Sql'
     // 连接器
+    connectorId: string; // 点击解析Sql后返回的Sql组件Id
+    name: string; // Sql编码，默认为SqlModel+6位随机数
+    className: string;  // Sq类名
+    displayName: string; //方法显示名称
+    requestType: string; //请求类型
+    url: string;
+    baseUrl: string;
+    inputParams: InputParam_6_0[];
+    outParams: OutParam_6_0[];
+}
+
+/**
+ * 连接器AI节点数据
+ */
+export class AINode_7_0 {
+    logicId: string;
+    logicCode: string;
+    logicName: string;
+    logicClassName: string;
+    refType: string; // 'Model' | 'Logic' | 'System' | 'Sql'
     connectorId: string; // 点击解析Sql后返回的Sql组件Id
     name: string; // Sql编码，默认为SqlModel+6位随机数
     className: string;  // Sq类名

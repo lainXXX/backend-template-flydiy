@@ -1,0 +1,27 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+package <%- basePackage %>.auto.service.ai;
+
+/**
+ * 连接器Service层接口定义
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
+public interface AiService {
+<%_ aicompoments.forEach(aicompoment => {-%>
+
+    /**
+     * AI连接器
+     * <%- aicompoment.displayName %>
+     *
+     <%_ aicompoment.inputParams.forEach(inputParam => { -%>
+     * @param param <%- inputParam.propertyDisplayName %>
+     <%_ }); -%>
+     * @return 处理后的图片路径
+     */
+    String <%- aicompoment.name %>(String param);
+
+<%_ }); -%>
+}

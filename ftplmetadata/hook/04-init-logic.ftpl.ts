@@ -32,7 +32,7 @@ import {
     LogicSystem_7_0,
     LogicSystemParam_7_0,
     LogicActionNode_7_0,
-    LogicFuncNode_7_0, ConnectorAINode_7_0, LogicParamBase,
+    LogicFuncNode_7_0, ConnectorAINode_7_0, LogicParamBase, AINode_7_0,
 } from "./entity/7.0/logic-7.0"
 import {LogicEdge, LogicNode} from "./logic-generator/logic-node";
 import {LogicManagerUtil} from "./logic-generator";
@@ -506,6 +506,26 @@ export async function preHandle(): Promise<void> {
                 });
 
                 apiDefinition.connectorAINodes = connectorAINodes;
+
+                // 获取逻辑中的所有ai节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
+                const aINodes: AINode_7_0[] = [];
+                const aIData = getAllNodeDataByNodeType<ConnectorNodeData>('AiLogicNode', metadata.nodes);
+                aIData.map(m => {
+                    const connectorAINode = new AINode_7_0();
+                    connectorAINode.logicId = logic.id;
+                    connectorAINode.logicCode = logic.code;
+                    connectorAINode.logicName = logic.name;
+                    connectorAINode.logicClassName = logic.className;
+                    connectorAINode.name = m.methodName;
+                    connectorAINode.className = util.capFirst(logic.className) + 'ConnectorAI';
+                    connectorAINode.refType = m.refType ? m.refType : 'Sql';
+                    connectorAINode.connectorId = m.connectorId;
+                    connectorAINode.displayName = m.displayName;
+                    connectorAINode.requestType = m.requestType;
+                    aINodes.push(connectorAINode);
+                });
+
+                apiDefinition.aINodes = aINodes;
             }
             apiDefinitions.push(apiDefinition);
         }
