@@ -66,7 +66,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
 // 添加Query对象的固定值规则、验证规则、非空规则，添加子对象属性
 inputParams.forEach(inputParam => {
     // 添加入参的固定值规则
-    if(inputParam.buildIn === '0') {
+    if(!inputParam.buildIn) {
 -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
 <%_ } else { -%>
@@ -123,15 +123,22 @@ inputParams.forEach(inputParam => {
         if (inputParam.array) { -%>
     @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
     private <%- inputParam.propertyType %>[] <%- util.toCamelCase(inputParam.propertyName, false) %>;
+
         <%_ } else { -%>
     @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
     private <%- inputParam.propertyType %> <%- util.toCamelCase(inputParam.propertyName, false) %>;
+
         <%_ } -%>
     <%_
         }
     }
 });-%>
+<%_ if (base.apiType === 'TREE_LIST') { -%>
+    @ApiModelProperty(hidden = true)
+    @JsonProperty(value = "_isLazy_")
+    private Boolean _isLazy_;
 
+<%_ } -%>
 <%_
 // 添加Query对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
 inputParams.forEach(inputParam => {
@@ -148,7 +155,7 @@ inputParams.forEach(inputParam => {
         // 添加Query子对象的Get、Set方法
         const childrens = inputParam.children;
         childrens.forEach(children => {
-            if (children.buildIn === '0') {
+            if (!children.buildIn) {
     -%>
         @ApiModelProperty("<%- children.propertyDisplayName %>")
     <%_ } else { -%>

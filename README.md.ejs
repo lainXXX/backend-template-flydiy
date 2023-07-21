@@ -143,12 +143,12 @@ public interface XXXPlugin {
 
 1. 在<%- MD.projectInfo.moduleName %>-ext扩展模块中的plugin包下，创建一个处理器类
 2. 添加**Component**注解
-3. 实现对应的钩子接口
+3. 实现对应的钩子接口，只需实现XXXMasterPlugin，XXXMasterPlugin已继承XXXPlugin
 4. 编写实现的处理器逻辑
 
 ```java
 @Component
-public class XXXExtPlugin implements XXXPlugin {
+public class XXXExtPlugin implements XXXMasterPlugin {
     @Override
     public void beforeOnCreate(DemoUserCreateForm form, String methodName) {
         // TODO 保存数据之前的前置操作,比如添加自己的验证规则/设置主键ID的生成策略（当主键）

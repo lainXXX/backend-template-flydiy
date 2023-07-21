@@ -105,7 +105,11 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     <%_ }
     });
 } -%>
+<%_ if (base.apiType === 'TREE_LIST') { -%>
+    @ApiModelProperty("是否存在子节点")
+    private Boolean hasChild;
 
+<%_ } -%>
 <%_
 // 添加VO对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
 outParams.forEach(outParam => {

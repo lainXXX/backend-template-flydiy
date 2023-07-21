@@ -277,6 +277,7 @@ api.apiDefinitions.forEach(apiDefinition => {
 
     // 生成Service层的方法签名
     if (apiType === 'START_') { -%>
+
     @Override
     @Transactional(rollbackFor = Exception.class)
     <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
@@ -353,12 +354,13 @@ api.apiDefinitions.forEach(apiDefinition => {
         return record.getId();
     }
     <%_  } else if (apiType === 'START_WORK_FLOW') {-%>
+
         /**
-        * <%- methodDisplayName %>
-        *
-        <%- inCallParams %>
-        * @return outParamType
-        */
+         * <%- methodDisplayName %>
+         *
+         <%- inCallParams %>
+         * @return <%- outParamType %>
+         */
         @Override
         <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
             <%- serviceCustomAnnotation %>
@@ -380,7 +382,7 @@ api.apiDefinitions.forEach(apiDefinition => {
      * <%- methodDisplayName %>
      *
 <%- inCallParams %>
-     * @return outParamType
+     * @return <%- outParamType %>
      */
     @Override
     <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
@@ -399,7 +401,15 @@ api.apiDefinitions.forEach(apiDefinition => {
     }
     <%_ }
 
-    if(apiType === 'TREE_LIST') {-%>
+    if(apiType === 'TREE_LIST') {
+        let parentPropertyName  = null;
+        let fieldList = fn.getFieldList(className);
+        if (fieldList != null && fieldList.length > 0) {
+            let field = fn.getTreeField(fieldList);
+            parentPropertyName = field.propertyName;
+        }
+    -%>
+
     /**
      * 递归解析树结构
      */
@@ -417,6 +427,14 @@ api.apiDefinitions.forEach(apiDefinition => {
 
             <%- tableClassNamePrefix + className %>Convert.toTreeVO(varOutEntity, outChildren);
 
+            <%- tableClassNamePrefix + className %>Query query = new <%- tableClassNamePrefix + className %>Query();
+
+            query.set<%- util.capFirst(parentPropertyName) %>(varOutEntity.getId());
+
+            Long listCount = <%- util.uncapFirst(className) %>Service.listCount(query);
+
+            outChildren.setHasChild(listCount > 0 ? true : false);
+
             List<<%- logicClassNamePrefix + className %>TreeListLogicVO> outChildrenes2 = parse<%- className %>(varOutEntity.getChildren());
 
             outChildren.setChildren(outChildrenes2);
@@ -432,6 +450,7 @@ api.apiDefinitions.forEach(apiDefinition => {
 
 // 生成工作流所需的方法签名  先false关闭
 if (api.workKey && api.workName && api.workTenantId && false) { -%>
+
     @Override
     <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
     <%- serviceCustomAnnotation %>

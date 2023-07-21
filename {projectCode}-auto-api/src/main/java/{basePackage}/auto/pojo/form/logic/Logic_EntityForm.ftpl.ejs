@@ -39,6 +39,11 @@ import com.fasterxml.jackson.annotation.JsonProperty;
     <%_})
 } -%>
 
+
+<%_ if (base.apiType === 'WORK_FLOW_APPROVAL') {-%>
+    import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
+<% } -%>
+
 /**
  * Form对象
  *
@@ -65,9 +70,9 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
 -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
     <%_ if (importPropType === 'Date') { -%>
-    @Excel(name = "<%- inputParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
     <%_ } else { -%>
-    @Excel(name = "<%- inputParam.propertyDisplayName %>")
+    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>")
     <%_ } -%>
     @JsonProperty(value = "<%- inputParam.propertyName %>")
     private <%- importPropType %> <%- inputParam.propertyName %>;
@@ -77,7 +82,7 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     // 添加Form对象的固定值规则、验证规则、非空规则，添加子对象属性
     inputParams.forEach(inputParam => {
         // 添加入参的固定值规则
-        if(inputParam.buildIn === '0') { -%>
+        if(!inputParam.buildIn) { -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
     <%_ } else { -%>
     @ApiModelProperty(hidden = true)
@@ -183,7 +188,7 @@ inputParams.forEach(inputParam => {
     <%_
         const childrens = inputParam.children;
         childrens.forEach(children => {
-        if(children.buildIn === '0') { -%>
+        if(!children.buildIn) { -%>
         @ApiModelProperty("<%- children.propertyDisplayName %>")
         <%_ } else { -%>
         @ApiModelProperty(hidden = true)

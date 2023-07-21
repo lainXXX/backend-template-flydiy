@@ -1268,15 +1268,9 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
 <%_ }
     if (apiType === 'TREE_LIST' && enableTreeList) { -%>
-
-    /**
-     * 树形数据查询接口
-     *
-     * @param query
-     * @return 树形数据
-     */
     @Override
     public List<<%- className %>VO> treeList(<%- className %>Query query) {
+
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("query", query);
@@ -1289,10 +1283,11 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         // 查询数据
         List<<%- classPOName %>> records = new ArrayList<>();
+
         <%_ if (table.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
 
-        for (int i = 1; i <=NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(), 10000); i++) {
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
             IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
             records.addAll(pageResult.getRecords());
@@ -1300,7 +1295,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%_ } else { -%>
         Long count = mapper.selectCount(queryWrapper);
 
-        for (int i = 1; i <=NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(), 10000); i++) {
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
             IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
             records.addAll(pageResult.getRecords());
@@ -1335,6 +1330,67 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%- classNameLower %>Plugin.afterOnTreeList(resultTree, "treeList", context);
 
         return resultTree;
+    }
+
+    @Override
+    public List<<%- className %>VO> lazyTreeList(<%- className %>Query query) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 执行预留前置事件
+        <%- classNameLower %>Plugin.beforeOnTreeList(query,"treeList", context);
+
+        // 构造QueryWrapper
+        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+
+        // 查询数据
+        List<<%- classPOName %>> records = new ArrayList<>();
+
+        <%_ if (table.table.logicEnable) { -%>
+        Long count = mapper.logicSelectCount(queryWrapper);
+
+        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(), 10000); i++) {
+            IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
+            IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+            records.addAll(pageResult.getRecords());
+        }
+        <%_ } else { -%>
+        Long count = mapper.selectCount(queryWrapper);
+
+        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(), 10000); i++) {
+            IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
+            IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+            records.addAll(pageResult.getRecords());
+        }
+        <%_ } -%>
+
+        if (records == null || records.size() == 0) {
+            // 返回空集合
+            List<<%- className %>VO> results = new ArrayList<>();
+            // 执行预留后置事件（全部）
+            <%- classNameLower %>Plugin.afterOnTreeList(results, "treeList", context);
+
+            return results;
+        }
+
+        // 转换数据
+        List<<%- className %>VO> results = records.stream().map(record -> {
+
+            <%- className %>VO result = <%- className %>Convert.toVo(record);
+
+            // 执行预留后置事件（单条）
+            <%- classNameLower %>Plugin.afterOnTreeList(result, "treeList", context);
+
+            return result;
+
+        }).collect(Collectors.toList());
+
+        // 执行预留后置事件（全部）
+        <%- classNameLower %>Plugin.afterOnTreeList(results, "treeList", context);
+
+        return results;
     }
 
     <%_}
