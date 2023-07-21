@@ -37,6 +37,7 @@ import javax.servlet.http.HttpServletResponse;
 import javax.annotation.Resource;
 import java.lang.reflect.Field;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Controller控制器
@@ -224,6 +225,8 @@ api.apiDefinitions.forEach(apiDefinition => {
         // 格式化出参
         ParameterSupport.formatParameter(results);
 
+        // 替换下划线
+        query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
         // 导出
         excelTemplate.exportExcel(response,"<%- methodDisplayName %>",query.getTitleList(), results, <%- pojoClassName %>VO.class);
     }
@@ -231,6 +234,8 @@ api.apiDefinitions.forEach(apiDefinition => {
 <%_ } else if (apiType === 'DOWNLOAD_TEMPLATE') { -%>
     public void <%- methodName %>(@RequestBody <%- pojoClassName %>Query query, HttpServletResponse response) {
 
+        // 替换下划线
+        query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
         // 导出表头
         excelTemplate.exportExcel(response,"<%- methodDisplayName %>",query.getTitleList(), new ArrayList<>(), <%- pojoClassName %>VO.class);
     }
