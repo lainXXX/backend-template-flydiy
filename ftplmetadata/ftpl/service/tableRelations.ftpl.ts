@@ -70,13 +70,13 @@ export async function main() {
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
-        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvancePageListVO;`);
-        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListVO;`);
-        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListOneVO;`);
-        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvancePageListCriteria;`);
-        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCriteria;`);
-        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListOneCriteria;`);
-        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCountCriteria;`);
+        // tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvancePageListVO;`);
+        // tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListVO;`);
+        // tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListOneVO;`);
+        // tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvancePageListCriteria;`);
+        // tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCriteria;`);
+        // tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListOneCriteria;`);
+        // tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCountCriteria;`);
 
         await fs.writeFile(`${autoSourceBasePath}/web/master/${className}Controller.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/web/master/Table_RelationController.ftpl.ejs`),
@@ -117,13 +117,13 @@ export async function main() {
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
-        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvancePageListVO;`);
-        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListVO;`);
-        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListOneVO;`);
-        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvancePageListCriteria;`);
-        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCriteria;`);
-        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListOneCriteria;`);
-        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCountCriteria;`);
+        // tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvancePageListVO;`);
+        // tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListVO;`);
+        // tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListOneVO;`);
+        // tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvancePageListCriteria;`);
+        // tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCriteria;`);
+        // tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListOneCriteria;`);
+        // tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCountCriteria;`);
 
         await fs.writeFile(`${autoSourceBasePath}/service/master/${className}Service.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/Table_RelationService.ftpl.ejs`),
@@ -259,13 +259,13 @@ export async function main() {
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO;`);
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
-        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvancePageListVO;`);
-        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListVO;`);
-        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListOneVO;`);
-        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvancePageListCriteria;`);
-        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCriteria;`);
-        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListOneCriteria;`);
-        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCountCriteria;`);
+        // tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvancePageListVO;`);
+        // tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListVO;`);
+        // tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListOneVO;`);
+        // tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvancePageListCriteria;`);
+        // tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCriteria;`);
+        // tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListOneCriteria;`);
+        // tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCountCriteria;`);
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.${className}QueryRule;`);
 
         await fs.writeFile(`${autoSourceBasePath}/plugin/master/${className}Plugin.java`, await ejs.render(
@@ -367,20 +367,20 @@ export async function main() {
             tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO.${className}PageList${util.capFirst(children.slaveClassName)}VO;`);
         })
 
-        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvancePageListVO;`);
-        tableRelation.children.forEach(children => {
-            tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvancePageListVO.${className}AdvancePageList${util.capFirst(children.slaveClassName)}VO;`);
-        })
+        // tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvancePageListVO;`);
+        // tableRelation.children.forEach(children => {
+        //     tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvancePageListVO.${className}AdvancePageList${util.capFirst(children.slaveClassName)}VO;`);
+        // })
 
-        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListVO;`);
-        tableRelation.children.forEach(children => {
-            tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListVO.${className}AdvanceList${util.capFirst(children.slaveClassName)}VO;`);
-        })
-
-        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListOneVO;`);
-        tableRelation.children.forEach(children => {
-            tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListOneVO.${className}AdvanceListOne${util.capFirst(children.slaveClassName)}VO;`);
-        })
+        // tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListVO;`);
+        // tableRelation.children.forEach(children => {
+        //     tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListVO.${className}AdvanceList${util.capFirst(children.slaveClassName)}VO;`);
+        // })
+        //
+        // tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListOneVO;`);
+        // tableRelation.children.forEach(children => {
+        //     tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}AdvanceListOneVO.${className}AdvanceListOne${util.capFirst(children.slaveClassName)}VO;`);
+        // })
 
         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
 
@@ -774,81 +774,81 @@ export async function main() {
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
 
-        basePackage = projectInfo.basePackage + ".auto.pojo.criteria";
+        // basePackage = projectInfo.basePackage + ".auto.pojo.criteria";
+        //
+        // let advanceQueryImports: string[] = [];
+        // advanceQueryImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
+        // let advancePageListClassName = className + 'AdvancePageListCriteria';
+        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${advancePageListClassName}.java`,
+        //     await ejs.render(
+        //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_Relation_AdvanceQuery.ftpl.ejs`),
+        //         {
+        //             tableRelation: tableRelation,
+        //             projectInfo: projectInfo,
+        //             className: advancePageListClassName,
+        //             idType: idType,
+        //             baseDependence: baseDependence,
+        //             basePackage: basePackage,
+        //             advanceQueryImports:  advanceQueryImports,
+        //             util: util,
+        //             fn: _fn,
+        //             tableClassNamePrefix: tableClassNamePrefix,
+        //             tableRelationClassNamePrefix: tableRelationClassNamePrefix
+        //         }));
 
-        let advanceQueryImports: string[] = [];
-        advanceQueryImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
-        let advancePageListClassName = className + 'AdvancePageListCriteria';
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${advancePageListClassName}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_Relation_AdvanceQuery.ftpl.ejs`),
-                {
-                    tableRelation: tableRelation,
-                    projectInfo: projectInfo,
-                    className: advancePageListClassName,
-                    idType: idType,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    advanceQueryImports:  advanceQueryImports,
-                    util: util,
-                    fn: _fn,
-                    tableClassNamePrefix: tableClassNamePrefix,
-                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
-                }));
+        // let advanceListClassName = className + 'AdvanceListCriteria';
+        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${advanceListClassName}.java`,
+        //     await ejs.render(
+        //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_Relation_AdvanceQuery.ftpl.ejs`),
+        //         {
+        //             tableRelation: tableRelation,
+        //             projectInfo: projectInfo,
+        //             className: advanceListClassName,
+        //             idType: idType,
+        //             baseDependence: baseDependence,
+        //             advanceQueryImports:  advanceQueryImports,
+        //             basePackage: basePackage,
+        //             util: util,
+        //             fn: _fn,
+        //             tableClassNamePrefix: tableClassNamePrefix,
+        //             tableRelationClassNamePrefix: tableRelationClassNamePrefix
+        //         }));
 
-        let advanceListClassName = className + 'AdvanceListCriteria';
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${advanceListClassName}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_Relation_AdvanceQuery.ftpl.ejs`),
-                {
-                    tableRelation: tableRelation,
-                    projectInfo: projectInfo,
-                    className: advanceListClassName,
-                    idType: idType,
-                    baseDependence: baseDependence,
-                    advanceQueryImports:  advanceQueryImports,
-                    basePackage: basePackage,
-                    util: util,
-                    fn: _fn,
-                    tableClassNamePrefix: tableClassNamePrefix,
-                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
-                }));
+        // let advanceListOneClassName = className + 'AdvanceListOneCriteria';
+        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${advanceListOneClassName}.java`,
+        //     await ejs.render(
+        //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_Relation_AdvanceQuery.ftpl.ejs`),
+        //         {
+        //             tableRelation: tableRelation,
+        //             projectInfo: projectInfo,
+        //             className: advanceListOneClassName,
+        //             idType: idType,
+        //             baseDependence: baseDependence,
+        //             basePackage: basePackage,
+        //             advanceQueryImports:  advanceQueryImports,
+        //             util: util,
+        //             fn: _fn,
+        //             tableClassNamePrefix: tableClassNamePrefix,
+        //             tableRelationClassNamePrefix: tableRelationClassNamePrefix
+        //         }));
 
-        let advanceListOneClassName = className + 'AdvanceListOneCriteria';
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${advanceListOneClassName}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_Relation_AdvanceQuery.ftpl.ejs`),
-                {
-                    tableRelation: tableRelation,
-                    projectInfo: projectInfo,
-                    className: advanceListOneClassName,
-                    idType: idType,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    advanceQueryImports:  advanceQueryImports,
-                    util: util,
-                    fn: _fn,
-                    tableClassNamePrefix: tableClassNamePrefix,
-                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
-                }));
-
-        let advanceListCountClassName = className + 'AdvanceListCountCriteria';
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${advanceListCountClassName}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_Relation_AdvanceQuery.ftpl.ejs`),
-                {
-                    tableRelation: tableRelation,
-                    projectInfo: projectInfo,
-                    className: advanceListCountClassName,
-                    idType: idType,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    advanceQueryImports:  advanceQueryImports,
-                    util: util,
-                    fn: _fn,
-                    tableClassNamePrefix: tableClassNamePrefix,
-                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
-                }));
+        // let advanceListCountClassName = className + 'AdvanceListCountCriteria';
+        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${advanceListCountClassName}.java`,
+        //     await ejs.render(
+        //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_Relation_AdvanceQuery.ftpl.ejs`),
+        //         {
+        //             tableRelation: tableRelation,
+        //             projectInfo: projectInfo,
+        //             className: advanceListCountClassName,
+        //             idType: idType,
+        //             baseDependence: baseDependence,
+        //             basePackage: basePackage,
+        //             advanceQueryImports:  advanceQueryImports,
+        //             util: util,
+        //             fn: _fn,
+        //             tableClassNamePrefix: tableClassNamePrefix,
+        //             tableRelationClassNamePrefix: tableRelationClassNamePrefix
+        //         }));
 
 
         // vo
@@ -952,61 +952,61 @@ export async function main() {
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
 
-        let advancePageListClassNameVO = className + 'AdvancePageList';
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${advancePageListClassNameVO}VO.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
-                {
-                    tableRelation: tableRelation,
-                    projectInfo: projectInfo,
-                    className: advancePageListClassNameVO,
-                    idType: idType,
-                    masterPrimaryKeyField: masterPrimaryKeyField,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    tableRelationVOImports: tableRelationVOImports,
-                    util: util,
-                    fn: _fn,
-                    tableClassNamePrefix: tableClassNamePrefix,
-                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
-                }));
+        // let advancePageListClassNameVO = className + 'AdvancePageList';
+        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${advancePageListClassNameVO}VO.java`,
+        //     await ejs.render(
+        //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
+        //         {
+        //             tableRelation: tableRelation,
+        //             projectInfo: projectInfo,
+        //             className: advancePageListClassNameVO,
+        //             idType: idType,
+        //             masterPrimaryKeyField: masterPrimaryKeyField,
+        //             baseDependence: baseDependence,
+        //             basePackage: basePackage,
+        //             tableRelationVOImports: tableRelationVOImports,
+        //             util: util,
+        //             fn: _fn,
+        //             tableClassNamePrefix: tableClassNamePrefix,
+        //             tableRelationClassNamePrefix: tableRelationClassNamePrefix
+        //         }));
 
-        let advanceListClassNameVO = className + 'AdvanceList';
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${advanceListClassNameVO}VO.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
-                {
-                    tableRelation: tableRelation,
-                    projectInfo: projectInfo,
-                    className: advanceListClassNameVO,
-                    idType: idType,
-                    masterPrimaryKeyField: masterPrimaryKeyField,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    tableRelationVOImports: tableRelationVOImports,
-                    util: util,
-                    fn: _fn,
-                    tableClassNamePrefix: tableClassNamePrefix,
-                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
-                }));
+        // let advanceListClassNameVO = className + 'AdvanceList';
+        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${advanceListClassNameVO}VO.java`,
+        //     await ejs.render(
+        //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
+        //         {
+        //             tableRelation: tableRelation,
+        //             projectInfo: projectInfo,
+        //             className: advanceListClassNameVO,
+        //             idType: idType,
+        //             masterPrimaryKeyField: masterPrimaryKeyField,
+        //             baseDependence: baseDependence,
+        //             basePackage: basePackage,
+        //             tableRelationVOImports: tableRelationVOImports,
+        //             util: util,
+        //             fn: _fn,
+        //             tableClassNamePrefix: tableClassNamePrefix,
+        //             tableRelationClassNamePrefix: tableRelationClassNamePrefix
+        //         }));
 
-        let advanceListOneClassNameVO = className + 'AdvanceListOne';
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${advanceListOneClassNameVO}VO.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
-                {
-                    tableRelation: tableRelation,
-                    projectInfo: projectInfo,
-                    className: advanceListOneClassNameVO,
-                    idType: idType,
-                    masterPrimaryKeyField: masterPrimaryKeyField,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    tableRelationVOImports: tableRelationVOImports,
-                    util: util,
-                    fn: _fn,
-                    tableClassNamePrefix: tableClassNamePrefix,
-                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
-                }));
+        // let advanceListOneClassNameVO = className + 'AdvanceListOne';
+        // await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${advanceListOneClassNameVO}VO.java`,
+        //     await ejs.render(
+        //         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Table_RelationVO.ftpl.ejs`),
+        //         {
+        //             tableRelation: tableRelation,
+        //             projectInfo: projectInfo,
+        //             className: advanceListOneClassNameVO,
+        //             idType: idType,
+        //             masterPrimaryKeyField: masterPrimaryKeyField,
+        //             baseDependence: baseDependence,
+        //             basePackage: basePackage,
+        //             tableRelationVOImports: tableRelationVOImports,
+        //             util: util,
+        //             fn: _fn,
+        //             tableClassNamePrefix: tableClassNamePrefix,
+        //             tableRelationClassNamePrefix: tableRelationClassNamePrefix
+        //         }));
     }
 }
