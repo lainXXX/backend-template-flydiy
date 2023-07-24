@@ -166,10 +166,9 @@ public class <%- className %>SearchUtil {
                 case BETWEEN:
                     List<Object> betweenList = new ArrayList<>();
                     if (ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
-                        boolean isArray = logicQuery.getSearchValue().getClass().isArray();
-                        if (isArray) {
-                            Object[] objectArray = (Object[])logicQuery.getSearchValue();
-                            betweenList = Arrays.asList(objectArray);
+                        boolean isList = logicQuery.getSearchValue() instanceof List;
+                        if (isList) {
+                            betweenList = (List<Object>)logicQuery.getSearchValue();
                         }
                     }
                     if (CollUtil.isNotEmpty(betweenList) && betweenList.size() == 2) {
@@ -180,10 +179,9 @@ public class <%- className %>SearchUtil {
                 case NOT_BETWEEN:
                     List<Object> notBetweenList = new ArrayList<>();
                     if (ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
-                        boolean isArray = logicQuery.getSearchValue().getClass().isArray();
-                        if (isArray) {
-                            Object[] objectArray = (Object[])logicQuery.getSearchValue();
-                            notBetweenList = Arrays.asList(objectArray);
+                        boolean isList = logicQuery.getSearchValue() instanceof List;
+                        if (isList) {
+                            notBetweenList = (List<Object>)logicQuery.getSearchValue();
                         }
                     }
                     if (CollUtil.isNotEmpty(notBetweenList) && notBetweenList.size() == 2) {
@@ -194,10 +192,9 @@ public class <%- className %>SearchUtil {
                 case IN:
                     List<Object> inList = new ArrayList<>();
                     if (ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
-                        boolean isArray = logicQuery.getSearchValue().getClass().isArray();
-                        if (isArray) {
-                            Object[] objectArray = (Object[])logicQuery.getSearchValue();
-                            inList = Arrays.asList(objectArray);
+                    boolean isList = logicQuery.getSearchValue() instanceof List;
+                        if (isList) {
+                            inList = (List<Object>)logicQuery.getSearchValue();
                         }
                     }
                     queryWrapper.in(CollUtil.isNotEmpty(inList), logicQuery.getColumnName(), inList);
@@ -206,10 +203,9 @@ public class <%- className %>SearchUtil {
                 case NOT_IN:
                     List<Object> notInList = new ArrayList<>();
                     if (ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
-                        boolean isArray = logicQuery.getSearchValue().getClass().isArray();
-                        if (isArray) {
-                            Object[] objectArray = (Object[])logicQuery.getSearchValue();
-                            notInList = Arrays.asList(objectArray);
+                        boolean isList = logicQuery.getSearchValue() instanceof List;
+                        if (isList) {
+                            notInList = (List<Object>)logicQuery.getSearchValue();
                         }
                     }
                     queryWrapper.notIn(CollUtil.isNotEmpty(notInList), logicQuery.getColumnName(), notInList);
