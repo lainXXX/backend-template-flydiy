@@ -24,12 +24,12 @@ import java.time.Duration;
 import java.util.List;
 
 /**
-* Service层数据表接口实现
-*
-* @author 飞速低代码平台
-* @version 飞速后端模版
-* @link
-*/
+ * Service层数据表接口实现
+ *
+ * @author 飞速低代码平台
+ * @version 飞速后端模版
+ * @link
+ */
 @Service
 public class KernelUserApiServiceImpl implements KernelUserApiService {
     private final String authcenterDomainName = PropertiesUtils.getInstance().getProperty("lowcode.app.host.nts-foundation-authcenter");
@@ -47,9 +47,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, jsonStr);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName+"/api/v1/kernel/user/create")
+                    .url(authcenterDomainName + "/api/v1/kernel/user/create")
                     .method("POST", body)
-                    .header("Authorization",authorization)
+                    .header("Authorization", authorization)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -57,7 +57,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             JSONObject jsonObject = JSON.parseObject(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), String.class);
         } catch (Exception ex) {
-            throw new RuntimeException("创建用户出错，请检查！"+ ex.getMessage());
+            throw new RuntimeException("创建用户出错，请检查！" + ex.getMessage());
         }
     }
 
@@ -73,9 +73,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, id);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName+"/api/v1/kernel/user/delete?id="+id)
+                    .url(authcenterDomainName + "/api/v1/kernel/user/delete?id="+id)
                     .delete()
-                    .header("Authorization",authorization)
+                    .header("Authorization", authorization)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -83,7 +83,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             JSONObject jsonObject = JSON.parseObject(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
         } catch (Exception ex) {
-            throw new RuntimeException("删除用户出错，请检查！"+ ex.getMessage());
+            throw new RuntimeException("删除用户出错，请检查！" + ex.getMessage());
         }
     }
 
@@ -100,9 +100,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, jsonStr);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName+"/api/v1/kernel/user/update")
+                    .url(authcenterDomainName + "/api/v1/kernel/user/update")
                     .method("POST", body)
-                    .header("Authorization",authorization)
+                    .header("Authorization", authorization)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -110,7 +110,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             JSONObject jsonObject = JSON.parseObject(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
         } catch (Exception ex) {
-            throw new RuntimeException("更新用户出错，请检查！"+ ex.getMessage());
+            throw new RuntimeException("更新用户出错，请检查！" + ex.getMessage());
         }
     }
 
@@ -126,9 +126,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, userId);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName+"/api/v1/kernel/user/exist?userId="+userId)
+                    .url(authcenterDomainName + "/api/v1/kernel/user/exist?userId="+userId)
                     .get()
-                    .header("Authorization",authorization)
+                    .header("Authorization", authorization)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -136,7 +136,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             JSONObject jsonObject = JSON.parseObject(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
         } catch (Exception ex) {
-            throw new RuntimeException("获取该用户是否存在出错，请检查！"+ ex.getMessage());
+            throw new RuntimeException("获取该用户是否存在出错，请检查！" + ex.getMessage());
         }
     }
 
@@ -152,9 +152,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, userId);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName+"/api/v1/kernel/user/getById?userId="+userId)
+                    .url(authcenterDomainName + "/api/v1/kernel/user/getById?userId="+userId)
                     .get()
-                    .header("Authorization",authorization)
+                    .header("Authorization", authorization)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -162,7 +162,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             JSONObject jsonObject = JSON.parseObject(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), KernelUserVO.class);
         } catch (Exception ex) {
-            throw new RuntimeException("根据用户ID获取用户信息出错，请检查！"+ ex.getMessage());
+            throw new RuntimeException("根据用户ID获取用户信息出错，请检查！" + ex.getMessage());
         }
     }
 
@@ -178,9 +178,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, "");
             Request request = new Request.Builder()
-                    .url(authcenterDomainName+"/api/v1/kernel/user/getLoginUserId")
+                    .url(authcenterDomainName + "/api/v1/kernel/user/getLoginUserId")
                     .get()
-                    .header("Authorization",authorization)
+                    .header("Authorization", authorization)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -188,7 +188,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             JSONObject jsonObject = JSON.parseObject(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), String.class);
         } catch (Exception ex) {
-            throw new RuntimeException("获取当前登录用户的用户ID出错，请检查！"+ ex.getMessage());
+            throw new RuntimeException("获取当前登录用户的用户ID出错，请检查！" + ex.getMessage());
         }
     }
 
@@ -204,9 +204,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, userId);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName+"/api/v1/kernel/user/disable?userId="+userId)
+                    .url(authcenterDomainName + "/api/v1/kernel/user/disable?userId="+userId)
                     .get()
-                    .header("Authorization",authorization)
+                    .header("Authorization", authorization)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -214,7 +214,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             JSONObject jsonObject = JSON.parseObject(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
         } catch (Exception ex) {
-            throw new RuntimeException("根据用户ID锁定用户出错，请检查！"+ ex.getMessage());
+            throw new RuntimeException("根据用户ID锁定用户出错，请检查！" + ex.getMessage());
         }
     }
 
@@ -230,9 +230,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, userId);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName+"/api/v1/kernel/user/enable?userId="+userId)
+                    .url(authcenterDomainName + "/api/v1/kernel/user/enable?userId="+userId)
                     .get()
-                    .header("Authorization",authorization)
+                    .header("Authorization", authorization)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -240,7 +240,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             JSONObject jsonObject = JSON.parseObject(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
         } catch (Exception ex) {
-            throw new RuntimeException("解除用户的锁定状态出错，请检查！"+ ex.getMessage());
+            throw new RuntimeException("解除用户的锁定状态出错，请检查！" + ex.getMessage());
         }
     }
 
@@ -256,9 +256,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, userId);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName+"/api/v1/kernel/user/status?userId="+userId)
+                    .url(authcenterDomainName + "/api/v1/kernel/user/status?userId="+userId)
                     .get()
-                    .header("Authorization",authorization)
+                    .header("Authorization", authorization)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -266,7 +266,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             JSONObject jsonObject = JSON.parseObject(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), String.class);
         } catch (Exception ex) {
-            throw new RuntimeException("获取用户的锁定状态出错，请检查！"+ ex.getMessage());
+            throw new RuntimeException("获取用户的锁定状态出错，请检查！" + ex.getMessage());
         }
     }
 
@@ -283,9 +283,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, jsonStr);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName+"/api/v1/kernel/user/list")
+                    .url(authcenterDomainName + "/api/v1/kernel/user/list")
                     .method("POST", body)
-                    .header("Authorization",authorization)
+                    .header("Authorization", authorization)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -293,7 +293,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             JSONObject jsonObject = JSON.parseObject(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), List.class);
         } catch (Exception ex) {
-            throw new RuntimeException("用户列表查询出错，请检查！"+ ex.getMessage());
+            throw new RuntimeException("用户列表查询出错，请检查！" + ex.getMessage());
         }
     }
 
@@ -310,9 +310,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, jsonStr);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName+"/api/v1/kernel/org/list")
+                    .url(authcenterDomainName + "/api/v1/kernel/org/list")
                     .method("POST", body)
-                    .header("Authorization",authorization)
+                    .header("Authorization", authorization)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -320,7 +320,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             JSONObject jsonObject = JSON.parseObject(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), List.class);
         } catch (Exception ex) {
-            throw new RuntimeException("组织列表查询出错，请检查！"+ ex.getMessage());
+            throw new RuntimeException("组织列表查询出错，请检查！" + ex.getMessage());
         }
     }
 
@@ -336,9 +336,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, userId);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName+"/api/v1/kernel/org/getByUserId?userId=" +userId)
+                    .url(authcenterDomainName + "/api/v1/kernel/org/getByUserId?userId=" +userId)
                     .get()
-                    .header("Authorization",authorization)
+                    .header("Authorization", authorization)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -346,7 +346,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             JSONObject jsonObject = JSON.parseObject(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), List.class);
         } catch (Exception ex) {
-            throw new RuntimeException("获取用户所在组织出错，请检查！"+ ex.getMessage());
+            throw new RuntimeException("获取用户所在组织出错，请检查！" + ex.getMessage());
         }
     }
 
@@ -362,9 +362,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, userId);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName+"/api/v1/kernel/user/getDirectLeaderByUserId?userId="+userId)
+                    .url(authcenterDomainName + "/api/v1/kernel/user/getDirectLeaderByUserId?userId="+userId)
                     .get()
-                    .header("Authorization",authorization)
+                    .header("Authorization", authorization)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -372,7 +372,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             JSONObject jsonObject = JSON.parseObject(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), KernelUserVO.class);
         } catch (Exception ex) {
-            throw new RuntimeException("获取用户直属领导出错，请检查！"+ ex.getMessage());
+            throw new RuntimeException("获取用户直属领导出错，请检查！" + ex.getMessage());
         }
     }
 }
