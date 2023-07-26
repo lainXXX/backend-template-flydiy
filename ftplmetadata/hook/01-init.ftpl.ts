@@ -850,6 +850,17 @@ export async function preHandle(): Promise<void> {
             }
         }
         return null;
+    })
+
+    /**
+     * 根据对象集合转成json集合
+     */
+    fs.addFn('getJsonList', function (list: any[]) {
+        let jsonList = [];
+        for (let item of list) {
+            jsonList.push(JSON.stringify(item));
+        }
+        return jsonList;
     });
 }
 
