@@ -29,7 +29,7 @@ import java.util.Map;
 public class <%- className %>Convert {
 
     /**
-     * Form转PO对象,新增
+     * Form转PO对象，新增
      *
      * @param source
      * @return
@@ -744,211 +744,6 @@ public class <%- className %>Convert {
     }
 
     /**
-     * PO转VO对象
-     *
-     * @param <%- util.uncapFirst(masterClassName) %>PO
-     * @return
-     */
-    public static <%- className %>AdvancePageListVO toAdvancePageListVO(<%- util.capFirst(masterClassName) %>PO <%- util.uncapFirst(masterClassName) %>PO<%_ tableRelation.children.forEach(children => { -%><%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>, List<<%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>POs<%_ } else { -%>, <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>PO<%_ } -%><%_ }) -%>) {
-
-        if (<%- util.uncapFirst(masterClassName) %>PO == null) {
-            return new <%- className %>AdvancePageListVO();
-        }
-
-        <%- className %>AdvancePageListVO target = new <%- className %>AdvancePageListVO();
-
-        <%_ masterTableInfo.fields.forEach(field => {
-            const columnConfig = field.columnConfig;
-            if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
-                return;
-            } -%>
-        target.set<%- util.capFirst(field.propertyName) %>(<%- util.uncapFirst(masterClassName) %>PO.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
-        <%_ tableRelation.children.forEach(children => { -%>
-            <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
-            <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
-
-        List<<%- className %>AdvancePageList<%- util.capFirst(children.slaveClassName) %>VO> <%- util.uncapFirst(tableRelationClassNamePrefix + children.slaveName) %> = new ArrayList<>();
-
-        if (CollUtil.isNotEmpty(<%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>POs)) {
-
-            <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>POs.stream().forEach(source -> {
-
-                <%- className %>AdvancePageList<%- util.capFirst(children.slaveClassName) %>VO subTarget = new <%- className %>AdvancePageList<%- util.capFirst(children.slaveClassName) %>VO();
-
-                <%_ slaveTableInfo.fields.forEach(field => {
-                    const columnConfig = field.columnConfig;
-                    if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
-                        return;
-                    } -%>
-                subTarget.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
-                <%_ }) -%>
-
-                <%- util.uncapFirst(tableRelationClassNamePrefix + children.slaveName) %>.add(subTarget);
-            });
-        }
-
-        target.set<%- util.capFirst(children.slaveName) %>(<%- util.uncapFirst(tableRelationClassNamePrefix + children.slaveName) %>);
-            <%_ } else { -%>
-
-        <%- className %>AdvancePageList<%- util.capFirst(children.slaveClassName) %>VO <%- util.uncapFirst(tableRelationClassNamePrefix + children.slaveName) %> = new <%- className %>AdvancePageList<%- util.capFirst(children.slaveClassName) %>VO();
-
-        if (<%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>PO != null) {
-
-        <%_ slaveTableInfo.fields.forEach(field => {
-            const columnConfig = field.columnConfig;
-            if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
-                return;
-            } -%>
-            <%- util.uncapFirst(tableRelationClassNamePrefix + children.slaveName) %>.set<%- util.capFirst(field.propertyName) %>(<%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>PO.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
-        }
-
-        target.set<%- util.capFirst(children.slaveName) %>(<%- util.uncapFirst(tableRelationClassNamePrefix + children.slaveName) %>);
-            <%_ } -%>
-        <%_ }) -%>
-
-        return target;
-    }
-
-    /**
-     * PO转VO对象
-     *
-     * @param <%- util.uncapFirst(masterClassName) %>PO
-     * @return
-     */
-    public static <%- className %>AdvanceListVO toAdvanceListVO(<%- util.capFirst(masterClassName) %>PO <%- util.uncapFirst(masterClassName) %>PO<%_ tableRelation.children.forEach(children => { -%><%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>, List<<%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>POs<%_ } else { -%>, <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>PO<%_ } -%><%_ }) -%>) {
-
-        if (<%- util.uncapFirst(masterClassName) %>PO == null) {
-            return new <%- className %>AdvanceListVO();
-        }
-
-        <%- className %>AdvanceListVO target = new <%- className %>AdvanceListVO();
-
-        <%_ masterTableInfo.fields.forEach(field => {
-            const columnConfig = field.columnConfig;
-            if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
-                return;
-            } -%>
-        target.set<%- util.capFirst(field.propertyName) %>(<%- util.uncapFirst(masterClassName) %>PO.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
-        <%_ tableRelation.children.forEach(children => { -%>
-            <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
-            <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
-
-        List<<%- className %>AdvanceList<%- util.capFirst(children.slaveClassName) %>VO> <%- util.uncapFirst(tableRelationClassNamePrefix + children.slaveName) %> = new ArrayList<>();
-
-        if (CollUtil.isNotEmpty(<%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>POs)) {
-
-            <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>POs.stream().forEach(source -> {
-
-                <%- className %>AdvanceList<%- util.capFirst(children.slaveClassName) %>VO subTarget = new <%- className %>AdvanceList<%- util.capFirst(children.slaveClassName) %>VO();
-
-                <%_ slaveTableInfo.fields.forEach(field => {
-                    const columnConfig = field.columnConfig;
-                    if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
-                        return;
-                    } -%>
-                subTarget.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
-                <%_ }) -%>
-
-                <%- util.uncapFirst(tableRelationClassNamePrefix + children.slaveName) %>.add(subTarget);
-            });
-        }
-
-        target.set<%- util.capFirst(children.slaveName) %>(<%- util.uncapFirst(tableRelationClassNamePrefix + children.slaveName) %>);
-            <%_ } else { -%>
-
-        <%- className %>AdvanceList<%- util.capFirst(children.slaveClassName) %>VO <%- util.uncapFirst(tableRelationClassNamePrefix + children.slaveName) %> = new <%- className %>AdvanceList<%- util.capFirst(children.slaveClassName) %>VO();
-
-        if (<%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>PO != null) {
-
-        <%_ slaveTableInfo.fields.forEach(field => {
-            const columnConfig = field.columnConfig;
-            if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
-                return;
-            } -%>
-            <%- util.uncapFirst(tableRelationClassNamePrefix + children.slaveName) %>.set<%- util.capFirst(field.propertyName) %>(<%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>PO.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
-        }
-
-        target.set<%- util.capFirst(children.slaveName) %>(<%- util.uncapFirst(tableRelationClassNamePrefix + children.slaveName) %>);
-            <%_ } -%>
-        <%_ }) -%>
-
-        return target;
-    }
-
-    /**
-     * PO转VO对象
-     *
-     * @param <%- util.uncapFirst(masterClassName) %>PO
-     * @return
-     */
-    public static <%- className %>AdvanceListOneVO toAdvanceListOneVO(<%- util.capFirst(masterClassName) %>PO <%- util.uncapFirst(masterClassName) %>PO<%_ tableRelation.children.forEach(children => { -%><%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>, List<<%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>POs<%_ } else { -%>, <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>PO<%_ } -%><%_ }) -%>) {
-
-        if (<%- util.uncapFirst(masterClassName) %>PO == null) {
-            return new <%- className %>AdvanceListOneVO();
-        }
-
-        <%- className %>AdvanceListOneVO target = new <%- className %>AdvanceListOneVO();
-
-        <%_ masterTableInfo.fields.forEach(field => {
-            const columnConfig = field.columnConfig;
-            if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
-                return;
-            } -%>
-        target.set<%- util.capFirst(field.propertyName) %>(<%- util.uncapFirst(masterClassName) %>PO.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
-
-        <%_ tableRelation.children.forEach(children => { -%>
-            <%_ const slaveTableInfo = fn.getTable(children.slaveClassName) -%>
-            <%_ if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
-
-        List<<%- className %>AdvanceListOne<%- util.capFirst(children.slaveClassName) %>VO> <%- util.uncapFirst(tableRelationClassNamePrefix + children.slaveName) %> = new ArrayList<>();
-
-        if (CollUtil.isNotEmpty(<%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>POs)) {
-
-            <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>POs.stream().forEach(source -> {
-
-                <%- className %>AdvanceListOne<%- util.capFirst(children.slaveClassName) %>VO subTarget = new <%- className %>AdvanceListOne<%- util.capFirst(children.slaveClassName) %>VO();
-
-                <%_ slaveTableInfo.fields.forEach(field => {
-                    const columnConfig = field.columnConfig;
-                    if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
-                        return;
-                    } -%>
-                subTarget.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
-                <%_ }) -%>
-
-                <%- util.uncapFirst(tableRelationClassNamePrefix + children.slaveName) %>.add(subTarget);
-            });
-        }
-
-        target.set<%- util.capFirst(children.slaveName) %>(<%- util.uncapFirst(tableRelationClassNamePrefix + children.slaveName) %>);
-            <%_ } else { -%>
-
-        <%- className %>AdvanceListOne<%- util.capFirst(children.slaveClassName) %>VO <%- util.uncapFirst(tableRelationClassNamePrefix + children.slaveName) %> = new <%- className %>AdvanceListOne<%- util.capFirst(children.slaveClassName) %>VO();
-
-        if (<%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>PO != null) {
-
-        <%_ slaveTableInfo.fields.forEach(field => {
-            const columnConfig = field.columnConfig;
-            if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
-                return;
-            } -%>
-            <%- util.uncapFirst(tableRelationClassNamePrefix + children.slaveName) %>.set<%- util.capFirst(field.propertyName) %>(<%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>PO.get<%- util.capFirst(field.propertyName) %>());
-        <%_ }) -%>
-        }
-
-        target.set<%- util.capFirst(children.slaveName) %>(<%- util.uncapFirst(tableRelationClassNamePrefix + children.slaveName) %>);
-            <%_ } -%>
-        <%_ }) -%>
-
-        return target;
-    }
-
-    /**
      * Query转QueryRule对象
      *
      * @param query
@@ -958,11 +753,12 @@ public class <%- className %>Convert {
     public static <%- className %>QueryRule toMasterQueryRule(<%- className %>Query query, Map<String, Map<String,String>> queryRulesMap) {
 
         <%_ let mainTable = fn.getTable(util.capFirst(masterClassName))
-            let num  = 1-%>
+            let num  = 1 -%>
         <%- className %>QueryRule masterQueryRule = new <%- className %>QueryRule();
+
         List<<%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRule> <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRuleList = new ArrayList<>();
 
-        <%_ mainTable.fields.forEach(item=>{ -%>
+        <%_ mainTable.fields.forEach(item => { -%>
 
         <%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRule <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %> = new <%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRule();
 
@@ -978,8 +774,8 @@ public class <%- className %>Convert {
 
         <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRuleList.add(<%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>);
 
-        <%_num = num + 1
-        })-%>
+        <%_ num = num + 1
+        }) -%>
         masterQueryRule.set<%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRuleList(<%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRuleList);
 
         <%_ tableRelation.children.forEach(children => { -%>
@@ -992,7 +788,7 @@ public class <%- className %>Convert {
 
         <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule<%- num %>.setColumnName("<%- item.columnName%>");
 
-        if (queryRulesMap.get("<%- util.capFirst(children.slaveClassName) %>") != null) {
+        if (CollUtil.isNotEmpty(queryRulesMap.get("<%- util.capFirst(children.slaveClassName) %>")) && ObjectIsNotNullUtil.isAllFieldNotNull(query.get<%- util.capFirst(children.slaveName) %>())) {
             <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule<%- num %>.setSearchType(queryRulesMap.get("<%- util.capFirst(children.slaveClassName) %>").get("<%- item.propertyName %>"));
         }
 
@@ -1002,8 +798,8 @@ public class <%- className %>Convert {
 
         <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>QueryRuleList.add(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule<%- num %>);
 
-        <%_num = num + 1
-        })-%>
+        <%_ num = num + 1
+        }) -%>
         masterQueryRule.set<%- util.capFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRuleList(<%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>QueryRuleList);
 
         <%_})-%>
@@ -1025,9 +821,10 @@ public class <%- className %>Convert {
      num  = 1-%>
         <%- className %>QueryRule masterQueryRule = new <%- className %>QueryRule();
         List<<%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRule> <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRuleList = new ArrayList<>();
+
         if (queryRulesMap.get("<%- util.capFirst(masterClassName) %>") != null) {
 
-        <%_ mainTable.fields.forEach(item=>{ %>
+        <%_ mainTable.fields.forEach(item=>{ -%>
             <%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRule <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %> = new <%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRule();
 
             <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>.setColumnName("<%- item.columnName%>");
@@ -1036,7 +833,7 @@ public class <%- className %>Convert {
 
             <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRuleList.add(<%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>);
 
-        <%_num = num + 1
+        <%_ num = num + 1
             if (item.propertyType === 'String' || item.propertyType === 'Long' || item.propertyType === 'Date' || item.propertyType === 'Integer') { %>
             <%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRule <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %> = new <%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRule();
 
@@ -1045,11 +842,12 @@ public class <%- className %>Convert {
             <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(item.propertyName) %>_List());
 
             <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRuleList.add(<%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>);
-            <%_num = num + 1-%>
+            <%_ num = num + 1-%>
 
-        <%}
-         }) %>
+        <%_ }
+         }) -%>
         }
+
         for (Map.Entry<String, String> entry : collationMap.entrySet()) {
             <%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRule <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule = new <%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRule();
 
@@ -1058,19 +856,19 @@ public class <%- className %>Convert {
 
             <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRuleList.add(<%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule);
         }
+
         masterQueryRule.set<%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRuleList(<%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRuleList);
 
     <%_ tableRelation.children.forEach(children => {
         if (children.relationType === 'LIST_TREE') {
             return;
         }-%>
-        if (queryRulesMap.get("<%- util.capFirst(children.slaveClassName) %>") != null) {
+        if (CollUtil.isNotEmpty(queryRulesMap.get("<%- util.capFirst(children.slaveClassName) %>")) && ObjectIsNotNullUtil.isAllFieldNotNull(query.get<%- util.capFirst(children.slaveName) %>())) {
 
             List<<%- util.capFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule> <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %> = new ArrayList<>();
 
             <%_ const table = fn.getTable(util.capFirst(children.slaveClassName))
-            table.fields.forEach(item=>{-%>
-
+            table.fields.forEach(item => { -%>
             <%- util.capFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule<%- num %> = new <%- util.capFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule();
             <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule<%- num %>.setColumnName("<%- item.columnName%>");
             <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule<%- num %>.setSearchType(queryRulesMap.get("<%- util.capFirst(children.slaveClassName) %>").get("<%- item.propertyName %>"));
@@ -1081,7 +879,7 @@ public class <%- className %>Convert {
 
             <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>.add(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule<%- num %>);
 
-            <%_num = num + 1
+            <%_ num = num + 1
             if (item.propertyType === 'String' || item.propertyType === 'Long' || item.propertyType === 'Date' || item.propertyType === 'Integer') {-%>
             <%- util.capFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule<%- num %> = new <%- util.capFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule();
 
@@ -1095,12 +893,13 @@ public class <%- className %>Convert {
 
             <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>.add(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule<%- num %>);
 
-            <%_num = num + 1
+            <%_ num = num + 1
             }
             })-%>
+
             masterQueryRule.set<%- util.capFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRuleList(<%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>);
         }
-        <%_})-%>
+        <%_ })-%>
 
         return masterQueryRule;
     }

@@ -31,8 +31,8 @@ import java.util.*;
  * Controller控制器
  * 
  * @author 飞速低代码平台
- * @link
  * @version <%- baseDependence.displayName %>
+ * @link
  */
 @Api(tags = "<%- className %>Controller")
 @RestController
@@ -64,7 +64,7 @@ public class <%- className %>Controller {
     @WebLog(value = "<%- base.logDescription %>", level = Level.<%- base.logLevel %>, body = Body.JSON, inPrint = <%- base.recordInput %>, outPrint = <%- base.recordOutput %>)
     <%_ } -%>
 
-    @ApiOperation(value="<%- methodDisplayName %>", extensions = {
+    @ApiOperation(value = "<%- methodDisplayName %>", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "<%- base.apiType %>")
             })
@@ -111,7 +111,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } else if (apiType === 'BATCH_CREATE') { -%>
-    public ResponseInfo<List<<%- idType %>>> <%- methodName %>(@RequestBody List<<%- className %>Form> forms){
+    public ResponseInfo<List<<%- idType %>>> <%- methodName %>(@RequestBody List<<%- className %>Form> forms) {
 
         // 验证入参
         ParameterSupport.validateParameter(forms);
@@ -127,7 +127,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } else if (apiType === 'BATCH_UPDATE') { -%>
-    public ResponseInfo<Boolean> <%- methodName %>(@RequestBody List<<%- className %>Form> forms){
+    public ResponseInfo<Boolean> <%- methodName %>(@RequestBody List<<%- className %>Form> forms) {
 
         // 验证入参
         ParameterSupport.validateParameter(forms);
@@ -181,7 +181,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } else if (apiType === 'EXPORT') { -%>
-    public void <%- methodName %>(@RequestBody <%- pojoClassName %>Query query, HttpServletRequest request, HttpServletResponse response){
+    public void <%- methodName %>(@RequestBody <%- pojoClassName %>Query query, HttpServletRequest request, HttpServletResponse response) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -200,7 +200,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } else if (apiType === 'IMPORT') { -%>
-        public ResponseInfo<Boolean> <%- methodName %>(MultipartFile file){
+        public ResponseInfo<Boolean> <%- methodName %>(MultipartFile file) {
 
         //导入
         List<<%- pojoClassName %>Form> results = excelTemplate.importExcel(file,0,1,<%- pojoClassName %>Form.class);

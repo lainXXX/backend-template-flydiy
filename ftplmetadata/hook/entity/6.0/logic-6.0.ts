@@ -1,7 +1,7 @@
 import {
     LogicActionNode_7_0,
     LogicFuncNode_7_0,
-    ConnectorAINode_7_0
+    ConnectorAINode_7_0, AINode_7_0
 } from "../7.0/logic-7.0";
 import {LogicSqlNode_7_0} from "../7.0/sql-7.0";
 import {SqlDetail_6_0} from "./sql-6.0";
@@ -34,6 +34,7 @@ export class ApiDefinition_6_0 {
     apiOrders: ApiOrder_6_0[]; // v7.0舍弃
     sqlDetail: SqlDetail_6_0; // v7.0舍弃
     connectorAINodes: ConnectorAINode_7_0[];
+    aINodes: AINode_7_0[];
 }
 
 /**
