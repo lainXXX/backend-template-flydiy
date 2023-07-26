@@ -1,6 +1,7 @@
 import {MD, dataSource, ejs} from '@flydiy/sandbox';
 import {Himalaya} from "../../utils";
 import {Menu_7_0, MenuApi_7_0} from "../entity/7.0/menu-7.0";
+import {ComputeRule_7_0, DictData_7_0, DictType_7_0, SubmitRule_7_0} from "../entity/7.0/runner-7.0";
 
 /**
  * 获取运行态元数据相关信息
@@ -13,25 +14,105 @@ export async function queryRunner(): Promise<void> {
     const workId = MD.project[0].workId;
 
     /**
-     * 获取字典信息
+     * 获取字典类型信息
      */
+    const dictTypes: Array<DictType_7_0> = await dataSource.query(
+        "SELECT " +
+        "id, " +
+        "type, " +
+        "code, " +
+        "name, " +
+        "data_type AS dataType, " +
+        "parent_id AS parentId " +
+        "FROM " +
+        "t_dict_type " +
+        "WHERE " +
+        "work_id = ? " +
+        "AND is_deleted = '0'",
+        [
+            workId
+        ]
+    );
 
+    MD.setValue("dictTypes", dictTypes);
 
-    // MD.setValue('', );
+    /**
+     * 获取字典数据信息
+     */
+    const dictDatas: Array<DictData_7_0> = await dataSource.query(
+        "SELECT " +
+        "id, " +
+        "dict_type_id AS dictTypeId, " +
+        "code, " +
+        "name, " +
+        "parent_id AS parentId, " +
+        "tree_sort AS treeSort " +
+        "FROM " +
+        "t_dict_data " +
+        "WHERE " +
+        "work_id = ? " +
+        "AND is_deleted = '0'",
+        [
+            workId
+        ]
+    );
+
+    MD.setValue("dictDatas", dictDatas);
 
     /**
      * 获取模型计算规则校验信息
      */
+    const computeRules: Array<ComputeRule_7_0> = await dataSource.query(
+        "SELECT " +
+        "id, " +
+        "model_id AS modelId, " +
+        "model_column_id AS modelColumnId, " +
+        "formula, " +
+        "formula_translate AS formulaTranslate " +
+        "FROM " +
+        "t_form_rule_compute " +
+        "WHERE " +
+        "work_id = ? " +
+        "AND project_id = ? " +
+        "AND is_deleted = '0'",
+        [
+            workId,
+            projectId
+        ]
+    );
 
-
-    // MD.setValue('', );
+    MD.setValue("computeRules", computeRules);
 
     /**
      * 获取模型提交校验规则校验信息
      */
+    const submitRules: Array<SubmitRule_7_0> = await dataSource.query(
+        "SELECT " +
+        "id, " +
+        "model_id AS modelId, " +
+        "model_column_id AS modelColumnId, " +
+        "verity_type AS verityType, " +
+        "verity_error_tip AS verityErrorTip, " +
+        "script_content AS scriptContent, " +
+        "rule_type AS ruleType, " +
+        "rule_json AS ruleJson, " +
+        "max_value_type AS maxValueType, " +
+        "max_value AS 'maxValue', " +
+        "min_value_type AS minValueType, " +
+        "min_value AS minValue " +
+        "FROM " +
+        "t_form_rule_submit " +
+        "WHERE " +
+        "work_id = ? " +
+        "AND project_id = ? " +
+        "AND is_deleted = '0'",
+        [
+            workId,
+            projectId
+        ]
+    );
 
-
-    // MD.setValue('', );
+    MD.setValue("submitRules", submitRules);
 
     /**
      * 获取菜单信息
@@ -51,7 +132,7 @@ export async function queryRunner(): Promise<void> {
      * 获取菜单树详情
      */
     const menus: Array<Menu_7_0> = await dataSource.query(
-        "SELECT" +
+        "SELECT " +
         "id, " +
         "code, " +
         "name, " +
@@ -80,7 +161,7 @@ export async function queryRunner(): Promise<void> {
      * 查询api详情
      */
     const menuApis: Array<MenuApi_7_0> = await dataSource.query(
-        "SELECT" +
+        "SELECT " +
         "t1.menu_id AS menuId, " +
         "t1.page_id AS pageId, " +
         "t1.page_history_api_id AS pageHistoryApiId, " +
@@ -96,6 +177,7 @@ export async function queryRunner(): Promise<void> {
         ]
     );
     MD.setValue('menuApis', menuApis);
+
 
 
 }

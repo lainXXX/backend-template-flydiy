@@ -14,12 +14,14 @@ import {
 } from "./entity/6.0/project-6.0";
 import {BasicConfig_7_0, Component_7_0, LowCodeConfig_7_0, Project_7_0} from "./entity/7.0/project-7.0";
 import {queryProject} from "./db-query/query-project";
+import {queryRunner} from "./db-query/query-runner";
 export async function preHandle(): Promise<void> {
 
     await queryProject();
     await queryModel();
     await queryLogic();
     await querySql();
+    await queryRunner();
 
     const work: any = MD.work[0];
     const project: Project_7_0 = MD.project[0];
