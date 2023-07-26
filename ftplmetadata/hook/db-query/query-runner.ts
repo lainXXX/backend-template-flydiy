@@ -1,7 +1,7 @@
 import {MD, dataSource, ejs} from '@flydiy/sandbox';
 import {Himalaya} from "../../utils";
 import {Menu_7_0, MenuApi_7_0} from "../entity/7.0/menu-7.0";
-import {ComputeRule_7_0, DictData_7_0, DictType_7_0, SubmitRule_7_0} from "../entity/7.0/runner-7.0";
+import {ComputeRule_7_0, DictData_7_0, DictType_7_0, I18n, SubmitRule_7_0} from "../entity/7.0/runner-7.0";
 
 /**
  * 获取运行态元数据相关信息
@@ -19,11 +19,13 @@ export async function queryRunner(): Promise<void> {
     const dictTypes: Array<DictType_7_0> = await dataSource.query(
         "SELECT " +
         "id, " +
+        "work_id AS workId, "+
         "type, " +
         "code, " +
         "name, " +
         "data_type AS dataType, " +
-        "parent_id AS parentId " +
+        "parent_id AS parentId, " +
+        "is_sys AS isSys "+
         "FROM " +
         "t_dict_type " +
         "WHERE " +
@@ -42,11 +44,13 @@ export async function queryRunner(): Promise<void> {
     const dictDatas: Array<DictData_7_0> = await dataSource.query(
         "SELECT " +
         "id, " +
+        "work_id AS workId,"+
         "dict_type_id AS dictTypeId, " +
         "code, " +
         "name, " +
         "parent_id AS parentId, " +
-        "tree_sort AS treeSort " +
+        "tree_sort AS treeSort, " +
+        "is_sys AS isSys "+
         "FROM " +
         "t_dict_data " +
         "WHERE " +
@@ -65,6 +69,8 @@ export async function queryRunner(): Promise<void> {
     const computeRules: Array<ComputeRule_7_0> = await dataSource.query(
         "SELECT " +
         "id, " +
+        "work_id AS workId,"+
+        "project_id AS projectId,"+
         "model_id AS modelId, " +
         "model_column_id AS modelColumnId, " +
         "formula, " +
@@ -89,6 +95,8 @@ export async function queryRunner(): Promise<void> {
     const submitRules: Array<SubmitRule_7_0> = await dataSource.query(
         "SELECT " +
         "id, " +
+        "work_id AS workId,"+
+        "project_id AS projectId,"+
         "model_id AS modelId, " +
         "model_column_id AS modelColumnId, " +
         "verity_type AS verityType, " +
@@ -124,9 +132,26 @@ export async function queryRunner(): Promise<void> {
     /**
      * 获取国际化（多语言信息）
      */
-
-
-    // MD.setValue('', );
+    const i18n: Array<I18n> = await dataSource.query(
+        "SELECT " +
+        "id, " +
+        "type, " +
+        "lang, " +
+        "transl_key AS translkey, " +
+        "transl_value AS translvalue, "+
+        "lang_package_code AS langPackageCode, " +
+        "description, " +
+        "remarks, " +
+        "work_id AS workId, " +
+        "project_id AS projectId, " +
+        "FROM t_i18n " +
+        "WHERE work_id = ? " +
+        "AND is_deleted = '0';",
+        [
+            workId
+        ]
+    );
+    MD.setValue('i18n', i18n);
 
     /**
      * 获取菜单树详情
@@ -134,6 +159,8 @@ export async function queryRunner(): Promise<void> {
     const menus: Array<Menu_7_0> = await dataSource.query(
         "SELECT " +
         "id, " +
+        "work_id AS workId,"+
+        "project_id AS projectId,"+
         "code, " +
         "name, " +
         "icon, " +
@@ -162,6 +189,8 @@ export async function queryRunner(): Promise<void> {
      */
     const menuApis: Array<MenuApi_7_0> = await dataSource.query(
         "SELECT " +
+        "t1.work_id AS workId,"+
+        "t1.project_id AS projectId,"+
         "t1.menu_id AS menuId, " +
         "t1.page_id AS pageId, " +
         "t1.page_history_api_id AS pageHistoryApiId, " +
