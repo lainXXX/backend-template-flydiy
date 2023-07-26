@@ -4,7 +4,7 @@ import {Himalaya} from "../../utils";
 /**
  * 获取运行态元数据相关信息
  */
-export async function queryProject(): Promise<void> {
+export async function queryRunner(): Promise<void> {
 
     // 项目ID
     const projectId = MD.projectId;
