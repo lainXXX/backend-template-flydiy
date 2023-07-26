@@ -51,7 +51,7 @@ export async function queryRunner(): Promise<void> {
      * 获取菜单树详情
      */
     const menus: Array<Menu_7_0> = await dataSource.query(
-        "SELECT" +
+        "SELECT " +
         "id, " +
         "code, " +
         "name, " +
@@ -80,7 +80,7 @@ export async function queryRunner(): Promise<void> {
      * 查询api详情
      */
     const menuApis: Array<MenuApi_7_0> = await dataSource.query(
-        "SELECT" +
+        "SELECT " +
         "t1.menu_id AS menuId, " +
         "t1.page_id AS pageId, " +
         "t1.page_history_api_id AS pageHistoryApiId, " +
@@ -96,6 +96,7 @@ export async function queryRunner(): Promise<void> {
         ]
     );
     MD.setValue('menuApis', menuApis);
+
 
 
 }
