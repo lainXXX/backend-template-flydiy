@@ -803,14 +803,14 @@ export async function preHandle(): Promise<void> {
 
         let columnDefinition = '@Column(name =' + '"' + field.columnName + '"';
 
-        columnDefinition = columnDefinition + ', nullable = true, ';
+        columnDefinition = columnDefinition + ', nullable = true';
 
         if (field.dataMaxLength != undefined && field.dataMaxLength != null) {
-            columnDefinition = columnDefinition + 'length = ' + field.dataMaxLength + ', ';
+            columnDefinition = columnDefinition + ', length = ' + field.dataMaxLength;
         }
 
         if (field.dataPrecision != undefined && field.dataPrecision != null) {
-            columnDefinition = columnDefinition + 'scale = ' + field.dataPrecision;
+            columnDefinition = columnDefinition + ', scale = ' + field.dataPrecision;
         }
 
         columnDefinition = columnDefinition + ')';
