@@ -8,6 +8,8 @@ export class DictType_7_0 {
     name: string; // 字典类型名称
     dataType: string; // 字典数据类型
     parentId: string; // 父节点ID
+    workId: string;// 应用ID
+    isSys: string;//是否系统内置
 }
 
 /**
@@ -20,6 +22,8 @@ export class DictData_7_0 {
     name: string; // 字典标签
     parentId: string; // 父节点ID
     treeSort: string; // 排序号
+    workId: string;// 应用ID
+    isSys: string;//是否系统内置
 }
 
 
@@ -32,6 +36,8 @@ export class ComputeRule_7_0 {
     modelColumnId: string; // 模型字段ID
     formula: string; // 公式
     formulaTranslate: string; // 公式(翻译后)
+    workId: string;// 应用ID
+    projectId: string;// 模块ID
 }
 
 /**
@@ -50,4 +56,22 @@ export class SubmitRule_7_0 {
     maxValue: string; // 最大值
     minValueType: string; // 最小值类型
     minValue: string; // 最小值
+    workId: string;// 应用ID
+    projectId: string;// 模块ID
+}
+
+/**
+ * 国际化
+ */
+export class I18n {
+    id: string; // 主键
+    type: string; // 类型（DEFINITION:定义 TRANSL:翻译）
+    lang: string; // 语言
+    translkey: string; // 翻译键
+    translvalue: string; // 翻译值
+    langPackageCode: string; // 语言包编码
+    description: string; // 描述
+    remarks: string; // 备注信息
+    workId: string; // 应用ID
+    projectId: string; // 模块ID
 }

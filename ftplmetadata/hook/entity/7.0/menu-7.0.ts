@@ -14,6 +14,8 @@ export class Menu_7_0 {
     permiCode: string; //权限编码
     parentId: string; //父节点ID
     parentIds: string; //所有父级编号,用英文逗号隔开
+    workId: string; // 应用ID
+    projectId: string; // 模块ID
 }
 
 export class MenuApi_7_0 {
@@ -23,4 +25,6 @@ export class MenuApi_7_0 {
     api: string; //api
     apiType: string; //api类型（post，get等）
     namespace: string; //后端命名空间
+    workId: string; // 应用ID
+    projectId: string; // 模块ID
 }
