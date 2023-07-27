@@ -29,8 +29,8 @@ import java.util.Map;
  * Service层接口定义
  *
  * @author 飞速低代码平台
- * @link
  * @version <%- baseDependence.displayName %>
+ * @link
  */
 public interface <%- logicServiceType %> {
 <%# 遍历接口定义，生成对应的控制器方法 %>
@@ -105,18 +105,18 @@ api.apiDefinitions.forEach(apiDefinition => {
                     // 入参对象的命名
                     const inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`List<${inObjType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
-                    inCallParamList.push(`    * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
+                    inCallParamList.push(`     * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
                 } else if(m.array){
                     inParamTypeList.push(`List<${m.propertyType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
-                    inCallParamList.push(`    * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
+                    inCallParamList.push(`     * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
                 } else if(m.propertyType === DATA_DOMAIN_OBJECT){
                     // 入参对象的命名
                     const inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`${inObjType} ${lowerPropertyName}`);
-                    inCallParamList.push(`    * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
+                    inCallParamList.push(`     * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
                 } else {
                     inParamTypeList.push(`${m.propertyType} ${lowerPropertyName}`);
-                    inCallParamList.push(`    * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
+                    inCallParamList.push(`     * @param ${lowerPropertyName} ${m.propertyDisplayName}`);
                 }
             });
         }
@@ -128,6 +128,7 @@ if (apiType === 'EXPORT') {
 -%>
     /**
      * <%- methodDisplayName %>
+     * @param
      *
      * @param  query
      * @return 数据实体集合
