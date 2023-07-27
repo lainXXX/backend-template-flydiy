@@ -143,7 +143,7 @@ export async function queryRunner(): Promise<void> {
         "description, " +
         "remarks, " +
         "work_id AS workId, " +
-        "project_id AS projectId, " +
+        "project_id AS projectId " +
         "FROM t_i18n " +
         "WHERE work_id = ? " +
         "AND is_deleted = '0';",
