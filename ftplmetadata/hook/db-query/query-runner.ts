@@ -137,6 +137,9 @@ export async function queryRunner(): Promise<void> {
         "id, " +
         "type, " +
         "lang, " +
+        "sort, " +
+        "lang_name AS langName, " +
+        "is_default AS isDefault, " +
         "transl_key AS translkey, " +
         "transl_value AS translvalue, "+
         "lang_package_code AS langPackageCode, " +

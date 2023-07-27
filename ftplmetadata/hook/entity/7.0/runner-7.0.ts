@@ -74,4 +74,7 @@ export class I18n {
     remarks: string; // 备注信息
     workId: string; // 应用ID
     projectId: string; // 模块ID
+    sort: string; // sort
+    langName: string; // langName
+    isDefault: string; // isDefault
 }
