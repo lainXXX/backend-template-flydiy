@@ -224,11 +224,11 @@ function getDefaultApi(className: string, fields: Field_6_0[]): ApiDefinition_6_
     apiDefinition60s.push(getImportExcelApi(className, fields));
     apiDefinition60s.push(getDeleteByIdsApi(className, fields));
     apiDefinition60s.push(getDeleteByParamApi(className, fields));
-    // apiDefinition60s.push(getAdvanceListApi(className, fields));
+    apiDefinition60s.push(getAdvanceListApi(className, fields));
     apiDefinition60s.push(getFindByIdApi(className, fields));
-    // apiDefinition60s.push(getAdvanceListCountApi(className, fields));
+    apiDefinition60s.push(getAdvanceListCountApi(className, fields));
     apiDefinition60s.push(getDeleteByIdApi(className, fields));
-    // apiDefinition60s.push(getAdvancePageListApi(className, fields));
+    apiDefinition60s.push(getAdvancePageListApi(className, fields));
     apiDefinition60s.push(getFindByIdsApi(className, fields));
     apiDefinition60s.push(getSaveOrUpdateApi(className, fields));
     apiDefinition60s.push(getBatchUpdateApi(className, fields));
@@ -237,7 +237,7 @@ function getDefaultApi(className: string, fields: Field_6_0[]): ApiDefinition_6_
     apiDefinition60s.push(getUpdateApi(className, fields));
     apiDefinition60s.push(getListOneApi(className, fields));
     apiDefinition60s.push(getListCountApi(className, fields));
-    // apiDefinition60s.push(getAdvanceListOneApi(className, fields));
+    apiDefinition60s.push(getAdvanceListOneApi(className, fields));
     apiDefinition60s.push(getSaveApi(className, fields));
     apiDefinition60s.push(getFuzzyListApi(className, fields));
     apiDefinition60s.push(getFuzzyPageListApi(className, fields));

@@ -137,13 +137,13 @@ export async function main() {
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.*;`);
         }
 
-        // const apiHasAdvanceQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams.length);
-        // const logicApiHasAdvanceQuery = funcNodes.filter(m => m.apiType && _fn.isInputObjectForm(m.apiType) === 'advance_query').some(m=>_fn.isHaveInputParams(m.modelId));
-        //
-        // if (apiHasAdvanceQuery || logicApiHasAdvanceQuery) {
-        //     logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.*;`);
-        //     logicPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.*;`);
-        // }
+        const apiHasAdvanceQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams.length);
+        const logicApiHasAdvanceQuery = funcNodes.filter(m => m.apiType && _fn.isInputObjectForm(m.apiType) === 'advance_query').some(m=>_fn.isHaveInputParams(m.modelId));
+
+        if (apiHasAdvanceQuery || logicApiHasAdvanceQuery) {
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.*;`);
+            logicPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.*;`);
+        }
 
         if (hasSqlModels) {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);

@@ -82,12 +82,12 @@ export async function main() {
                 entityServiceImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;`);
                 entityServiceImprots.push(`import com.flydiy.example.auto.pojo.form.basics.ApprovalForm;`);
             }
-            // if (apiType == 'ADVANCE_SEARCH'
-            //     || apiType == 'ADVANCE_FINDONE_BY_PARAM'
-            //     || apiType == 'ADVANCE_FINDALL'
-            //     || apiType == 'ADVANCE_COUNT_SEARCH') {
-            //     entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
-            // }
+            if (apiType == 'ADVANCE_SEARCH'
+                || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+                || apiType == 'ADVANCE_FINDALL'
+                || apiType == 'ADVANCE_COUNT_SEARCH') {
+                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
+            }
         })
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
@@ -181,12 +181,12 @@ export async function main() {
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
 
-            // if (apiType === 'ADVANCE_SEARCH'
-            //     || apiType === 'ADVANCE_FINDONE_BY_PARAM'
-            //     || apiType === 'ADVANCE_FINDALL'
-            //     || apiType === 'ADVANCE_COUNT_SEARCH') {
-            //     entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
-            // }
+            if (apiType === 'ADVANCE_SEARCH'
+                || apiType === 'ADVANCE_FINDONE_BY_PARAM'
+                || apiType === 'ADVANCE_FINDALL'
+                || apiType === 'ADVANCE_COUNT_SEARCH') {
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
+            }
 
             if (apiType === 'START_WORK_FLOW' || apiType === 'WORK_FLOW_APPROVAL') {
                 hasWorkFlow = true;
@@ -298,12 +298,12 @@ export async function main() {
                 entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
 
-            // if (apiType == 'ADVANCE_SEARCH'
-            //     || apiType == 'ADVANCE_FINDONE_BY_PARAM'
-            //     || apiType == 'ADVANCE_FINDALL'
-            //     || apiType == 'ADVANCE_COUNT_SEARCH') {
-            //     entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
-            // }
+            if (apiType == 'ADVANCE_SEARCH'
+                || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+                || apiType == 'ADVANCE_FINDALL'
+                || apiType == 'ADVANCE_COUNT_SEARCH') {
+                entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
+            }
         })
 
         // Mybatis_EntityPlugin
@@ -709,36 +709,36 @@ export async function main() {
                     }
 
                     // criteria对象
-                    // if (base.apiType == 'ADVANCE_FINDALL'
-                    //     || base.apiType == 'ADVANCE_COUNT_SEARCH'
-                    //     || base.apiType == 'ADVANCE_FINDONE_BY_PARAM'
-                    //     || base.apiType == 'ADVANCE_SEARCH') {
-                    //
-                    //     // 导包
-                    //     let advanceQueryImports: string[] = [];
-                    //     advanceQueryImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
-                    //
-                    //     // 入参对象的命名
-                    //     inParamType = util.capFirst(tableClassNamePrefix) + _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
-                    //     basePackage = projectInfo.basePackage + ".auto.pojo.criteria";
-                    //
-                    //     await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
-                    //         await ejs.render(
-                    //             await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_AdvanceQuery.ftpl.ejs`),
-                    //             {
-                    //                 basePackage: basePackage,
-                    //                 tables: tables,
-                    //                 apiDefinition: apiDefinition,
-                    //                 projectInfo: projectInfo,
-                    //                 poClassName: poClassName,
-                    //                 baseDependence: baseDependence,
-                    //                 advanceQueryImports:  advanceQueryImports,
-                    //                 apiClassName: inParamType,
-                    //                 util: util,
-                    //                 fn: _fn
-                    //             }));
-                    //
-                    // }
+                    if (base.apiType == 'ADVANCE_FINDALL'
+                        || base.apiType == 'ADVANCE_COUNT_SEARCH'
+                        || base.apiType == 'ADVANCE_FINDONE_BY_PARAM'
+                        || base.apiType == 'ADVANCE_SEARCH') {
+
+                        // 导包
+                        let advanceQueryImports: string[] = [];
+                        advanceQueryImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
+
+                        // 入参对象的命名
+                        inParamType = util.capFirst(tableClassNamePrefix) + _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
+                        basePackage = projectInfo.basePackage + ".auto.pojo.criteria";
+
+                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
+                            await ejs.render(
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_AdvanceQuery.ftpl.ejs`),
+                                {
+                                    basePackage: basePackage,
+                                    tables: tables,
+                                    apiDefinition: apiDefinition,
+                                    projectInfo: projectInfo,
+                                    poClassName: poClassName,
+                                    baseDependence: baseDependence,
+                                    advanceQueryImports:  advanceQueryImports,
+                                    apiClassName: inParamType,
+                                    util: util,
+                                    fn: _fn
+                                }));
+
+                    }
                 }
                 basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
                 inParamType = util.capFirst(entityName) + 'DTO';
