@@ -22,6 +22,8 @@ import cn.flydiy.cloud.plugin.validator.annotation.StringEnumPattern;
 import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy.DesenTypeEnum;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import cn.flydiy.cloud.web.base.jackson.serializer.LongJsonSerializer;
+import cn.flydiy.cloud.web.base.jackson.serializer.IntegerEnumSerializer;
+import cn.flydiy.cloud.web.base.jackson.serializer.StringEnumSerializer;
 import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
@@ -70,6 +72,13 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     <%_ if (outParam.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ }-%>
+    <%_ if (outParam.enumField || outParam.propertyType == 'Enum') { -%>
+        <%_ if (outParam.enumType == 'Integer') { -%>
+    @JsonSerialize(using = IntegerEnumSerializer.class)
+        <%_ } else { -%>
+    @JsonSerialize(using = StringEnumSerializer.class)
+        <%_ } -%>
+    <%_ } -%>
     private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
 
     <%_ }
@@ -86,6 +95,13 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     <%_ if (outParam.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ }-%>
+    <%_ if (outParam.enumField || outParam.propertyType == 'Enum') { -%>
+        <%_ if (outParam.enumType == 'Integer') { -%>
+    @JsonSerialize(using = IntegerEnumSerializer.class)
+        <%_ } else { -%>
+    @JsonSerialize(using = StringEnumSerializer.class)
+        <%_ } -%>
+    <%_ } -%>
     <%_
         // 添加入参的子对象及其非空规则
         if (outParam.propertyType === 'Object') {
@@ -135,6 +151,13 @@ outParams.forEach(outParam => {
         <%_ if (children.propertyType === 'Long') { -%>
         @JsonSerialize(using = LongJsonSerializer.class)
         <%_ }-%>
+        <%_ if (children.enumField || children.propertyType == 'Enum') { -%>
+            <%_ if (children.enumType == 'Integer') { -%>
+        @JsonSerialize(using = IntegerEnumSerializer.class)
+            <%_ } else { -%>
+        @JsonSerialize(using = StringEnumSerializer.class)
+            <%_ } -%>
+        <%_ } -%>
         <%_if(util.toCamelCase(children.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') {-%>
         private List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> <%- util.toCamelCase(children.propertyName, false) %>;
 

@@ -30,6 +30,10 @@ import java.math.BigDecimal;
 import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import cn.flydiy.cloud.web.base.jackson.deserializer.LongJsonDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.IntegerEnumDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.IntegerEnumArrayDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumArrayDeserializer;
 <%_ if (logicImports != null && logicImports.length > 0) {
     logicImports.forEach(vImport => { -%>
 <%- vImport %>
@@ -87,8 +91,22 @@ inputParams.forEach(inputParam => {
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
 <%_ } else if (inputParam.propertyType === 'Long' && !inputParam.array) { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
-<%_ }
-    // 添加入参的子对象属性
+<%_ } -%>
+    <%_ if (inputParam.enumField) { -%>
+        <%_ if (inputParam.array && inputParam.enumType === 'String') { -%>
+    @JsonDeserialize(using = StringEnumArrayDeserializer.class)
+        <%_ } -%>
+        <%_ if (inputParam.array && inputParam.enumType === 'Integer') { -%>
+    @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
+        <%_ } -%>
+        <%_ if (!inputParam.array && inputParam.enumType === 'String') { -%>
+    @JsonDeserialize(using = StringEnumDeserializer.class)
+        <%_ } -%>
+        <%_ if (!inputParam.array && inputParam.enumType === 'Integer') { -%>
+    @JsonDeserialize(using = IntegerEnumDeserializer.class)
+        <%_ } -%>
+    <%_ } -%>
+<%_ // 添加入参的子对象属性
     if (inputParam.propertyType === 'Object') {
         if (inputParam.notNull) {
             return true
@@ -171,6 +189,20 @@ inputParams.forEach(inputParam => {
     <%_ } else if (children.propertyType === 'Long') { -%>
         @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ }-%>
+        <%_ if (children.enumField) { -%>
+            <%_ if (children.array && children.enumType == 'String') { -%>
+        @JsonDeserialize(using = StringEnumArrayDeserializer.class)
+            <%_ } -%>
+            <%_ if (children.array && children.enumType == 'Integer') { -%>
+        @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
+            <%_ } -%>
+            <%_ if (!children.array && children.enumType == 'String') { -%>
+        @JsonDeserialize(using = StringEnumDeserializer.class)
+            <%_ } -%>
+            <%_ if (!children.array && children.enumType == 'Integer') { -%>
+        @JsonDeserialize(using = IntegerEnumDeserializer.class)
+            <%_ } -%>
+        <%_ } -%>
         @JsonProperty(value = "<%- util.toCamelCase(children.propertyName, false) %>")
         <%_   if (children.array) { -%>
         private List<<%- children.propertyType %>> <%- util.toCamelCase(children.propertyName, false) %>;
