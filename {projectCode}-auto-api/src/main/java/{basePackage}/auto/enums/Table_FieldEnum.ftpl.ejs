@@ -31,9 +31,9 @@ public enum <%-className %> implements <%-interfaceType %> {
         enumConfig.values.forEach(em => {
         let enumName = field.propertyName + "_" + em.value -%>
 <%_ if (enumType == 'Integer') { -%>
-    <%-util.toUpperCase(enumName) %>(<%-em.value %>, "<%-em.desc %>"),
+    <%-util.toUpperCase(enumName) %>(<%-em.value %>, "<%-util.toUpperCase(enumName) %>", "<%-em.desc %>"),
 <%_ } else { -%>
-    <%-util.toUpperCase(enumName) %>("<%-em.value %>", "<%-em.desc %>"),
+    <%-util.toUpperCase(enumName) %>("<%-em.value %>", "<%-util.toUpperCase(enumName) %>", "<%-em.desc %>"),
 <%_ } -%>
         <%_ }) -%>
     <%_ } -%>
@@ -44,6 +44,11 @@ public enum <%-className %> implements <%-interfaceType %> {
      */
     @EnumValue
     private <%- enumType %> code;
+
+    /**
+     * name
+     */
+    private String name;
 
     /**
      * 描述
