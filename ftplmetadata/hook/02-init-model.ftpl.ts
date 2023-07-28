@@ -170,13 +170,14 @@ export async function preHandle(): Promise<void> {
                 }
 
                 // 枚举
-                if (columnConfig && columnConfig.enum) {
+                if (columnConfig && columnConfig.enum && columnConfig.enum.code) {
                     const columnConfigEnum60: ColumnConfigEnum_6_0 = new ColumnConfigEnum_6_0();
                     const enumValues: ColumnConfigEnumValue_6_0[] = [];
                     const enumConfig = columnConfig.enum;
                     columnConfigEnum60.code = enumConfig.code;
                     columnConfigEnum60.desc = enumConfig.desc;
                     columnConfigEnum60.name = enumConfig.name;
+                    columnConfigEnum60.type = enumConfig.type ? enumConfig.type : 'String'
                     for (let eConfig of enumConfig.values) {
                         let columnConfigEnumValue: ColumnConfigEnumValue_6_0 = new ColumnConfigEnumValue_6_0();
                         columnConfigEnumValue.value = eConfig.value;
@@ -184,7 +185,7 @@ export async function preHandle(): Promise<void> {
                         enumValues.push(columnConfigEnumValue);
                     }
                     columnConfigEnum60.values = enumValues;
-                    columnConfig_6_0.enum = enumConfig;
+                    columnConfig_6_0.enum = columnConfigEnum60;
                 }
                 field.columnConfig = columnConfig_6_0;
 

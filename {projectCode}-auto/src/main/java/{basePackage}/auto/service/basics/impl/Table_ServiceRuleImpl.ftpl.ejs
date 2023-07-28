@@ -31,8 +31,8 @@ import java.util.stream.Collectors;
  * ServiceRule层数据表接口实现
  *
  * @author 飞速低代码平台
- * @link
  * @version <%- baseDependence.displayName %>
+ * @link
  */
 @Service
 public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPOName %>, <%- idType %>, <%- className %>Mapper> implements <%- className %>ServiceRule {
@@ -371,7 +371,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%_ if (table.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
 
-        for (int i = 1; i <=NumberUtil.ceilDiv(count.intValue(),10000) ; i++) {
+        for (int i = 1; i <=NumberUtil.ceilDiv(count.intValue(), 10000); i++) {
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
             IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
             records.addAll(pageResult.getRecords());
