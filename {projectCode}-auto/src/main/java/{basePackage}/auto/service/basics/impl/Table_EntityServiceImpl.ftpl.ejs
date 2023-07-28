@@ -956,11 +956,13 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
     <%_ }
     if (apiType == 'EXPORT' ) { -%>
     @Override
-    public List<<%- pojoVOClassName %>> <%- methodName %>(<%- pojoClassName %>Query query) {
+    public List<<%- pojoVOClassName %>> <%- methodName %>(<%- pojoClassName %>Query query, int pageIndex, int pageSize) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("query", query);
+        context.put("pageIndex", pageIndex);
+        context.put("pageSize", pageSize);
 
         // 执行预留前置事件
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
@@ -968,41 +970,16 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 构造QueryWrapper
         QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
-        List<<%- classPOName %>> records = new ArrayList<>();
+        IPage<<%- classPOName %>> page = new Page<>(pageIndex, pageSize);
 
         // 查询数据
         <%_ if (table.table.logicEnable) { -%>
-        Long count = mapper.logicSelectCount(queryWrapper);
-
-        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(), 10000); i++) {
-
-            IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
-            IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
-            records.addAll(pageResult.getRecords());
-
-        }
+        IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
         <%_ } else { -%>
-        Long count = mapper.selectCount(queryWrapper);
-
-        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(), 10000); i++) {
-
-            IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
-            IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
-            records.addAll(pageResult.getRecords());
-
-        }
+        IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
         <%_ } -%>
 
-        if (records == null || records.size() == 0) {
-
-            // 返回空集合
-            List<<%- pojoVOClassName %>> results = new ArrayList<>();
-
-            // 执行预留后置事件（全部）
-            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
-
-            return results;
-        }
+        List<<%- classPOName %>> records = pageResult.getRecords();
 
         // 转换数据
         List<<%- pojoVOClassName %>> results = records.stream().map(record -> {

@@ -190,13 +190,21 @@ public class <%- className %>Controller {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        List<<%- pojoClassName %>VO> results = <%- classNameLower %>Service.<%- methodName %>(query);
+        Long total = <%- classNameLower %>Service.listCount(query);
 
-        // 格式化出参
-        ParameterSupport.formatParameter(results);
+        // 每页最大条数，默认为10000
+        int pageSize = 10000;
 
-        // 导出
-        excelTemplate.exportExcel(response,"<%- methodDisplayName %>",query.getTitleList(), results, <%- pojoClassName %>VO.class);
+        // 导出数据
+        excelTemplate.exportBigExcel(response, "<%- methodDisplayName %>", null, null, query.getTitleList(), BasicTestStudentInfoExportVO.class, total, pageSize, (index, size) -> {
+
+            List<<%- pojoClassName %>VO> results = <%- classNameLower %>Service.<%- methodName %>(query, index, size);
+
+            // 格式化出参
+            ParameterSupport.formatParameter(results);
+
+            return results;
+        });
     }
 
     <%_ } else if (apiType === 'IMPORT') { -%>
