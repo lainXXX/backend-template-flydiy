@@ -304,4 +304,18 @@ export async function main() {
         await fs.getFtplEjs(`/${autoEjsBasePath}/web/package-info.ftpl.ejs`),
         {basePackage: basePackage}));
 
+    basePackage = projectInfo.basePackage + ".auto.web.common";
+    let enumImports: string[] = [];
+    enumImports.push(`import ${projectInfo.basePackage}.auto.enums.EnumMeta;`);
+    await fs.writeFile(`${autoSourceBasePath}/web/common/EnumController.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/web/common/EnumController.ftpl.ejs`),
+        {
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            basePackage: basePackage,
+            enumImports: enumImports,
+            util: util,
+            fn: _fn
+        }));
+
 }
