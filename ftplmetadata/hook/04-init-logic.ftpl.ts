@@ -672,9 +672,15 @@ function inParamConvertV7ToV6(paramV7: LogicInputParam_7_0, models: Model_7_0[],
     if (paramV7.dataDomainId == 'OBJECT') {
         result.propertyType = 'Object';
     } else if (paramV7.dataDomainId == 'ENUM') {
+        result.enumType = 'String';
         const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
+        const columnConfig = modelColumn.columnConfig;
+        if (columnConfig && columnConfig.enum && columnConfig.enum.code && columnConfig.enum.type) {
+            result.enumType = columnConfig.enum.type
+        }
         const table = _fn.getTableById(modelColumn.modelId);
         result.propertyType = util.capFirst(table.table.className) + util.capFirst(paramV7.name) + 'Enum';
+        result.enumField = true
     } else {
         result.propertyType = paramV7.codeFieldType;
     }
@@ -710,9 +716,15 @@ function outParamConvertV7ToV6(paramV7: LogicOutputParam_7_0, models: Model_7_0[
     if (paramV7.dataDomainId == 'OBJECT') {
         result.propertyType = 'Object';
     } else if (paramV7.dataDomainId == 'ENUM') {
+        result.enumType = 'String';
         const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
+        const columnConfig = modelColumn.columnConfig;
+        if (columnConfig && columnConfig.enum && columnConfig.enum.code && columnConfig.enum.type) {
+            result.enumType = columnConfig.enum.type
+        }
         const table = _fn.getTableById(modelColumn.modelId);
         result.propertyType = util.capFirst(table.table.className) + util.capFirst(paramV7.name) + 'Enum';
+        result.enumField = true
     } else {
         result.propertyType = paramV7.codeFieldType;
     }

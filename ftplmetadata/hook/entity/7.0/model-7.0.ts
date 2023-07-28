@@ -72,6 +72,7 @@ export class ColumnConfigEnum_7_0 {
     code: string; // 枚举编码
     name: string; // 枚举名称
     desc: string; // 枚举描述
+    type: string; // 枚举类型
     values: ColumnConfigEnumValue_7_0[];
 }
 

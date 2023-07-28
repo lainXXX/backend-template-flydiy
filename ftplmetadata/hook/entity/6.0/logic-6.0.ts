@@ -74,6 +74,16 @@ export class ApiParamBase<T> {
      */
     array: boolean;
 
+    /**
+     * 是否枚举
+     */
+    enumField: boolean;
+
+    /**
+     * 如果是枚举字段，记录枚举类型
+     */
+    enumType: string;
+
     entityAttrId: string;
     refModelCode: string;
     children: T[] = [];
