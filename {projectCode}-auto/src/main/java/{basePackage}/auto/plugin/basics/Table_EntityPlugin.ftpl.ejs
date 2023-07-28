@@ -31,8 +31,9 @@ public interface <%- className %>Plugin {
      *
      * @param records    创建前的记录
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void beforeOnCreate(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) { }
+    default void beforeOnCreate(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) {}
 
     /**
      * 创建数据后的操作
@@ -45,8 +46,9 @@ public interface <%- className %>Plugin {
      *
      * @param records    创建后的记录（带ID）
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void afterOnCreate(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) { }
+    default void afterOnCreate(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) {}
 
     /**
      * 更新数据前的操作
@@ -58,8 +60,9 @@ public interface <%- className %>Plugin {
      *
      * @param records    更新前的记录
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void beforeOnUpdate(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) { }
+    default void beforeOnUpdate(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) {}
 
     /**
      * 更新数据后的操作
@@ -72,8 +75,9 @@ public interface <%- className %>Plugin {
      *
      * @param records    更新后的记录
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void afterOnUpdate(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) { }
+    default void afterOnUpdate(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) {}
 
     /**
      * 删除数据前的操作
@@ -87,8 +91,9 @@ public interface <%- className %>Plugin {
      *
      * @param records    删除前的记录
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void beforeOnDelete(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) { }
+    default void beforeOnDelete(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) {}
 
     /**
      * 删除数据后的操作
@@ -102,8 +107,9 @@ public interface <%- className %>Plugin {
      *
      * @param records    被删除后的记录
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void afterOnDelete(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) { }
+    default void afterOnDelete(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) {}
 
     /**
      * 查询数据之前的操作
@@ -113,8 +119,9 @@ public interface <%- className %>Plugin {
      *
      * @param id         查询ID（条件）
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void beforeOnQueryById(<%- idType %> id, String methodName, Map<String, Object> context) { }
+    default void beforeOnQueryById(<%- idType %> id, String methodName, Map<String, Object> context) {}
 
     /**
      * 查询数据之前的操作
@@ -124,8 +131,9 @@ public interface <%- className %>Plugin {
      *
      * @param ids        查询IDS（条件）
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void beforeOnQueryByIds(List<<%- idType %>> ids, String methodName, Map<String, Object> context) { }
+    default void beforeOnQueryByIds(List<<%- idType %>> ids, String methodName, Map<String, Object> context) {}
 
     /**
      * 删除数据之前的操作
@@ -135,8 +143,9 @@ public interface <%- className %>Plugin {
      *
      * @param id         查询ID（条件）
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void beforeOnDeleteById(<%- idType %> id, String methodName, Map<String, Object> context) { }
+    default void beforeOnDeleteById(<%- idType %> id, String methodName, Map<String, Object> context) {}
 
     /**
      * 删除数据前的操作
@@ -146,8 +155,9 @@ public interface <%- className %>Plugin {
      *
      * @param ids        即将删除的IDS
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void beforeOnDeleteByIds(List<<%- idType %>> ids, String methodName, Map<String, Object> context) { }
+    default void beforeOnDeleteByIds(List<<%- idType %>> ids, String methodName, Map<String, Object> context) {}
 <%_ let isQueryCount = false
     metadata.apiDefinitions.forEach(apiDefinition => {
         if(apiDefinition.base.status == 'UNFINISH') { return true }
@@ -159,10 +169,10 @@ public interface <%- className %>Plugin {
             isQueryCount = true
         }
         if (apiType == 'SEARCH'
-    || apiType == 'FINDONE_BY_PARAM'
-    || apiType == 'FINDALL'
-    || apiType == 'COUNT_SEARCH'
-    || apiType == 'DELETE_BY_PARAM') { -%>
+            || apiType == 'FINDONE_BY_PARAM'
+            || apiType == 'FINDALL'
+            || apiType == 'COUNT_SEARCH'
+            || apiType == 'DELETE_BY_PARAM') { -%>
 
     /**
      * 查询数据之前的操作
@@ -171,8 +181,9 @@ public interface <%- className %>Plugin {
      *
      * @param query      查询对象（条件）
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void <%- 'beforeOn' + methodNameUpper + 'Query' %>(<%- className %>Query query, String methodName, Map<String, Object> context) { }
+    default void <%- 'beforeOn' + methodNameUpper + 'Query' %>(<%- className %>Query query, String methodName, Map<String, Object> context) {}
 
     /**
      * 查询数据之前的操作
@@ -181,8 +192,9 @@ public interface <%- className %>Plugin {
      *
      * @param queryRuleList 查询对象（条件）
      * @param methodName    方法名称
+     * @param context       上下文
      */
-     default void <%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(List<<%- className %>QueryRule> queryRuleList, String methodName, Map<String, Object> context) { }
+     default void <%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(List<<%- className %>QueryRule> queryRuleList, String methodName, Map<String, Object> context) {}
     <%_ } -%>
     <%_ if (apiType == 'FUZZY_SEARCH' || apiType == 'FUZZY_FINDALL') { -%>
 
@@ -193,8 +205,9 @@ public interface <%- className %>Plugin {
      *
      * @param query      查询对象（条件）
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void <%- 'beforeOn' + methodNameUpper + 'Query' %>(<%- className %>FuzzyQuery query, String methodName, Map<String, Object> context) { }
+    default void <%- 'beforeOn' + methodNameUpper + 'Query' %>(<%- className %>FuzzyQuery query, String methodName, Map<String, Object> context) {}
 
     /**
      * 查询数据之前的操作
@@ -203,8 +216,9 @@ public interface <%- className %>Plugin {
      *
      * @param queryRuleList 查询对象（条件）
      * @param methodName    方法名称
+     * @param context       上下文
      */
-    default void <%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(List<<%- className %>QueryRule> queryRuleList, String methodName, Map<String, Object> context) { }
+    default void <%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(List<<%- className %>QueryRule> queryRuleList, String methodName, Map<String, Object> context) {}
         <%_ } -%>
     <%_ if (apiType == 'EXPORT') { -%>
 
@@ -215,8 +229,9 @@ public interface <%- className %>Plugin {
      *
      * @param query      查询对象（条件）
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void <%- 'beforeOn' + methodNameUpper + 'Query' %>(<%- pojoClassName %>Query query, String methodName, Map<String, Object> context) { }
+    default void <%- 'beforeOn' + methodNameUpper + 'Query' %>(<%- pojoClassName %>Query query, String methodName, Map<String, Object> context) {}
 
     /**
      * 查询数据之前的操作
@@ -225,19 +240,20 @@ public interface <%- className %>Plugin {
      *
      * @param queryRuleList 查询对象（条件）
      * @param methodName    方法名称
+     * @param context       上下文
      */
-     default void <%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(List<<%- className %>QueryRule> queryRuleList, String methodName, Map<String, Object> context) { }
+     default void <%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(List<<%- className %>QueryRule> queryRuleList, String methodName, Map<String, Object> context) {}
     <%_ } -%>
     <%_ if (apiType == 'SEARCH'
-        || apiType == 'FINDONE_BY_PARAM'
-        || apiType == 'FINDALL'
-        || apiType == 'FINDONE'
-        || apiType == 'FUZZY_SEARCH'
-        || apiType == 'FUZZY_FINDALL'
-        || apiType == 'BATCH_FINDONE'
-        || apiType == 'ADVANCE_SEARCH'
-        || apiType == 'ADVANCE_FINDONE_BY_PARAM'
-        || apiType == 'ADVANCE_FINDALL') { -%>
+            || apiType == 'FINDONE_BY_PARAM'
+            || apiType == 'FINDALL'
+            || apiType == 'FINDONE'
+            || apiType == 'FUZZY_SEARCH'
+            || apiType == 'FUZZY_FINDALL'
+            || apiType == 'BATCH_FINDONE'
+            || apiType == 'ADVANCE_SEARCH'
+            || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+            || apiType == 'ADVANCE_FINDALL') { -%>
 
     /**
      * 查询数据之后的操作（单条记录）
@@ -246,8 +262,9 @@ public interface <%- className %>Plugin {
      *
      * @param result     单个结果（VO）
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void <%- 'afterOn' + methodNameUpper + 'Query' %>(<%- className %>VO result, String methodName, Map<String, Object> context) { }
+    default void <%- 'afterOn' + methodNameUpper + 'Query' %>(<%- className %>VO result, String methodName, Map<String, Object> context) {}
     <%_ }
         if (apiType == 'EXPORT') { -%>
 
@@ -259,17 +276,18 @@ public interface <%- className %>Plugin {
      *
      * @param result     单个结果（VO）
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void <%- 'afterOn' + methodNameUpper + 'Query' %>(<%- pojoClassName %>VO result, String methodName, Map<String, Object> context) { }
+    default void <%- 'afterOn' + methodNameUpper + 'Query' %>(<%- pojoClassName %>VO result, String methodName, Map<String, Object> context) {}
     <%_ }
         if (apiType == 'FINDALL'
-        || apiType == 'BATCH_FINDONE'
-        || apiType == 'SEARCH'
-        || apiType == 'FUZZY_SEARCH'
-        || apiType == 'FUZZY_FINDALL'
-        || apiType == 'ADVANCE_SEARCH'
-        || apiType == 'ADVANCE_FINDONE_BY_PARAM'
-        || apiType == 'ADVANCE_FINDALL') { -%>
+            || apiType == 'BATCH_FINDONE'
+            || apiType == 'SEARCH'
+            || apiType == 'FUZZY_SEARCH'
+            || apiType == 'FUZZY_FINDALL'
+            || apiType == 'ADVANCE_SEARCH'
+            || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+            || apiType == 'ADVANCE_FINDALL') { -%>
 
     /**
      * 查询数据之后的操作（多条记录）
@@ -278,8 +296,9 @@ public interface <%- className %>Plugin {
      *
      * @param results    多个结果（VO）
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void <%- 'afterOn' + methodNameUpper + 'QueryList' %>(List<<%- className + 'VO' %>> results, String methodName, Map<String, Object> context) { }
+    default void <%- 'afterOn' + methodNameUpper + 'QueryList' %>(List<<%- className + 'VO' %>> results, String methodName, Map<String, Object> context) {}
     <%_ }
         if (apiType == 'EXPORT') { -%>
 
@@ -291,8 +310,9 @@ public interface <%- className %>Plugin {
      *
      * @param results    多个结果（VO）
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void <%- 'afterOn' + methodNameUpper + 'QueryList' %>(List<<%- pojoClassName + 'VO' %>> results, String methodName, Map<String, Object> context) { }
+    default void <%- 'afterOn' + methodNameUpper + 'QueryList' %>(List<<%- pojoClassName + 'VO' %>> results, String methodName, Map<String, Object> context) {}
     <%_ }
         if (apiType == 'BATCH_UPDATE') { -%>
 
@@ -301,10 +321,11 @@ public interface <%- className %>Plugin {
      * 共有一处调用该方法：
      * 1. <%- className %>ServiceImpl <%- methodDisplayName %>
      *
-     * @param forms 表单多个
+     * @param forms      表单多个
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void <%- 'beforeOn' + methodNameUpper + 'FormList' %>(List<<%- className + 'Form' %>> forms, String methodName, Map<String, Object> context) { }
+    default void <%- 'beforeOn' + methodNameUpper + 'FormList' %>(List<<%- className + 'Form' %>> forms, String methodName, Map<String, Object> context) {}
     <%_ }
         if (apiType == 'BATCH_CREATE') { -%>
 
@@ -313,10 +334,11 @@ public interface <%- className %>Plugin {
      * 共有一处调用该方法：
      * 1. <%- className %>ServiceImpl <%- methodDisplayName %>
      *
-     * @param forms 表单多个
+     * @param forms      表单多个
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void <%- 'beforeOn' + methodNameUpper + 'FormList' %>(List<<%- className + 'Form' %>> forms, String methodName, Map<String, Object> context) { }
+    default void <%- 'beforeOn' + methodNameUpper + 'FormList' %>(List<<%- className + 'Form' %>> forms, String methodName, Map<String, Object> context) {}
     <%_ }
         if (apiType == 'IMPORT') { -%>
 
@@ -325,25 +347,27 @@ public interface <%- className %>Plugin {
      * 共有一处调用该方法：
      * 1. <%- className %>ServiceImpl <%- methodDisplayName %>
      *
-     * @param forms 表单多个
+     * @param forms      表单多个
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void <%- 'beforeOn' + methodNameUpper + 'FormList' %>(List<<%- pojoClassName + 'Form' %>> forms, String methodName, Map<String, Object> context) { }
+    default void <%- 'beforeOn' + methodNameUpper + 'FormList' %>(List<<%- pojoClassName + 'Form' %>> forms, String methodName, Map<String, Object> context) {}
     <%_ }
         if (apiType == 'ADVANCE_SEARCH'
-    || apiType == 'ADVANCE_FINDONE_BY_PARAM'
-    || apiType == 'ADVANCE_FINDALL'
-    || apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+            || apiType == 'ADVANCE_FINDONE_BY_PARAM'
+            || apiType == 'ADVANCE_FINDALL'
+            || apiType == 'ADVANCE_COUNT_SEARCH') { -%>
 
     /**
      * 查询数据之前的操作
      * 共有一处调用该方法：
      * 1. <%- className %>ServiceImpl <%- methodDisplayName %>
      *
-     * @param query 高级查询对象
+     * @param query      高级查询对象
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void beforeOnQuery(<%- pojoClassName %>Criteria query, String methodName, Map<String, Object> context) { }
+    default void beforeOnQuery(<%- pojoClassName %>Criteria query, String methodName, Map<String, Object> context) {}
     <%_ } -%>
     <%_ if (apiType == 'CREATE') { -%>
 
@@ -352,10 +376,11 @@ public interface <%- className %>Plugin {
      * 共有一处调用该方法：
      * 1. <%- className %>ServiceImpl <%- methodDisplayName %>
      *
-     * @param form 表单
+     * @param form       表单
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void <%- 'beforeOn' + methodNameUpper + 'Form' %>(<%- className %>Form form, String methodName, Map<String, Object> context) { }
+    default void <%- 'beforeOn' + methodNameUpper + 'Form' %>(<%- className %>Form form, String methodName, Map<String, Object> context) {}
     <%_ }
         if (apiType == 'START_WORK_FLOW') { -%>
 
@@ -364,10 +389,11 @@ public interface <%- className %>Plugin {
      * 共有一处调用该方法：
      * 1. <%- className %>ServiceImpl <%- methodDisplayName %>
      *
-     * @param form 表单
+     * @param form       表单
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void <%- 'beforeOn' + methodNameUpper + 'Form' %>(<%- className %>Form form, String methodName, Map<String, Object> context) { }
+    default void <%- 'beforeOn' + methodNameUpper + 'Form' %>(<%- className %>Form form, String methodName, Map<String, Object> context) {}
     <%_ }
         if (apiType == 'UPDATE') { -%>
 
@@ -376,10 +402,11 @@ public interface <%- className %>Plugin {
      * 共有一处调用该方法：
      * 1. <%- className %>ServiceImpl <%- methodDisplayName %>
      *
-     * @param form 表单
+     * @param form       表单
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void <%- 'beforeOn' + methodNameUpper + 'Form' %>(<%- className %>Form form, String methodName, Map<String, Object> context) { }
+    default void <%- 'beforeOn' + methodNameUpper + 'Form' %>(<%- className %>Form form, String methodName, Map<String, Object> context) {}
     <%_ }
         if (apiType == 'SAVE_OR_UPDATE') { -%>
 
@@ -389,30 +416,33 @@ public interface <%- className %>Plugin {
      * 1. <%- className %>ServiceImpl <%- methodDisplayName %>
      * 2. <%- className %>MasterServiceImpl <%- methodDisplayName %>
      *
-     * @param records 创建前的记录
+     * @param records    创建前的记录
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void beforeOnSaveOrUpdate(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) { }
+    default void beforeOnSaveOrUpdate(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) {}
 
     /**
      * 新增或更新数据后的操作
      * 共有一处调用该方法：
      * 1. <%- className %>ServiceImpl <%- methodDisplayName %>
      *
-     * @param records 创建后的记录
+     * @param records    创建后的记录
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void afterOnSaveOrUpdate(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) { }
+    default void afterOnSaveOrUpdate(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) {}
 
     /**
      * 新增或更新数据前的操作
      * 共有一处调用该方法：
      * 1. <%- className %>ServiceImpl <%- methodDisplayName %>
      *
-     * @param form 表单
+     * @param form       表单
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void <%- 'beforeOn' + methodNameUpper + 'Form' %>(<%- className %>Form form, String methodName, Map<String, Object> context) { }
+    default void <%- 'beforeOn' + methodNameUpper + 'Form' %>(<%- className %>Form form, String methodName, Map<String, Object> context) {}
     <%_ }
      if (apiType === 'TREE_LIST' && enableTreeList) { -%>
     /**
@@ -420,30 +450,33 @@ public interface <%- className %>Plugin {
      * 共有一处调用该方法：
      * 1. <%- className %>ServiceImpl <%- methodDisplayName %>
      *
-     * @param query 表单
+     * @param query      表单
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void beforeOnTreeList(<%- className %>Query query,String methodName, Map<String, Object> context) { };
+    default void beforeOnTreeList(<%- className %>Query query,String methodName, Map<String, Object> context) {}
 
     /**
      * 查询树形数据之后的操作
      * 共有一处调用该方法：
      * 1. <%- className %>ServiceImpl <%- methodDisplayName %>
      *
-     * @param resulst 数据集合
+     * @param resulst    数据集合
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void afterOnTreeList(List<<%- className %>VO> results, String methodName, Map<String, Object> context) { };
+    default void afterOnTreeList(List<<%- className %>VO> results, String methodName, Map<String, Object> context) {}
 
     /**
      * 查询树形数据之后的操作
      * 共有一处调用该方法：
      * 1. <%- className %>ServiceImpl <%- methodDisplayName %>
      *
-     * @param result 树形对象数据
+     * @param result     树形对象数据
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void afterOnTreeList(<%- className %>VO result, String methodName, Map<String, Object> context) { };
+    default void afterOnTreeList(<%- className %>VO result, String methodName, Map<String, Object> context) {}
 <%_ }
 
     })
@@ -458,10 +491,11 @@ public interface <%- className %>Plugin {
      * 4. <%- className %>MasterServiceImpl 根据条件查询数量
      * 5. <%- className %>MasterServiceRuleImpl 根据条件查询数量
      *
-     * @param count 数量
+     * @param count      数量
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void afterOnQueryCount(Long count, String methodName, Map<String, Object> context) { }
+    default void afterOnQueryCount(Long count, String methodName, Map<String, Object> context) {}
 <%_ } -%>
 
 }

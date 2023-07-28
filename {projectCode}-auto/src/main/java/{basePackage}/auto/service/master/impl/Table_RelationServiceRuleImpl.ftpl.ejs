@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.NumberUtil;
 import org.apache.commons.lang3.StringUtils;
 import com.google.common.collect.Lists;
@@ -175,6 +176,130 @@ tableRelation.children.forEach(children => {
     }
 
     @Override
+    public PageData<<%- className + 'PageListVO' %>> pageList(<%- className %>QueryRule query, PageQuery pageQuery, Long maxOutput) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+
+        context.put("query", query);
+
+        context.put("pageQuery", pageQuery);
+
+        // 预留钩子事件
+        <%- classNameLower %>Plugin.beforeOnQueryRule(query, "pageList", context);
+
+        // 单页最大数量
+        if (ObjUtil.isEmpty(maxOutput)) {
+            maxOutput = 10000L;
+        }
+
+        if (pageQuery.getPageSize() > maxOutput) {
+            throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{maxOutput});
+        }
+
+        // 执行查询逻辑
+        PageData<<%- className + 'PageListVO' %>> pageResultVO = new PageData<>();
+
+        pageResultVO.setPageIndex(pageQuery.getPageIndex());
+
+        pageResultVO.setPageSize(pageQuery.getPageSize());
+
+        Page<<%- masterClassPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
+
+        MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        Page<<%- masterClassPOName %>> pageResult = mapper.logicSelectPage(page, lambdaWrapper);
+        <%_ } else { -%>
+        Page<<%- masterClassPOName %>> pageResult = mapper.selectPage(page, lambdaWrapper);
+        <%_ } -%>
+
+        List<<%- masterClassPOName %>> records = pageResult.getRecords();
+
+        if (records == null || records.isEmpty()) {
+
+            pageResultVO.setTotal(pageResult.getTotal());
+
+            // 返回空对象
+            List<<%- className + 'PageListVO' %>> results = new ArrayList<>();
+
+            // 执行预留后置事件（全部）
+            <%- classNameLower %>Plugin.afterOnQuery<%- className %>PageListVOList(results, "pageList", context);
+
+            pageResultVO.setRows(Collections.emptyList());
+
+        } else {
+
+            pageResultVO.setTotal(pageResult.getTotal());
+
+            List<<%- className + 'PageListVO' %>> results = new ArrayList<>();
+
+            List<List<<%- masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
+
+            masterSplitList.forEach(masterRecords -> {
+
+<%_ let distinctMaxAttr = [];
+tableRelation.children.forEach(children => {
+    const slaveTableInfo = fn.getTable(children.slaveClassName);
+    const refField = fn.getField(children.slaveClassName,children.slavePropertyName);
+    if (children.relationType === 'LIST_REF') {
+        if (distinctMaxAttr.indexOf('masterIds') < 0) { -%>
+                List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
+
+        <%_ distinctMaxAttr.push('masterIds');
+        } -%>
+                Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(masterIds, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+<%_ } else if (children.relationType === 'REF_REF') {
+
+                let refVarName = util.uncapFirst(children.slaveClassName) + util.capFirst(children.masterPropertyName) + "s";
+
+                let masterField = fn.getField(masterClassName, children.masterPropertyName) -%>
+
+                List<<%- masterField.propertyType %>> <%- refVarName %> = masterRecords.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(children.masterPropertyName) %>).collect(Collectors.toList());
+
+                Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(<%- refVarName %>, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+
+            <%_ distinctMaxAttr.push(util.uncapFirst(children.slaveClassName));
+        } else { -%>
+
+                Map<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+
+<%_ }
+}); -%>
+
+                for (<%- masterClassPOName %> record: masterRecords) {
+
+<%_ let convertMaxParamStr2 = "record"
+tableRelation.children.forEach(children => {
+    if (children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
+                    List<<%- util.capFirst(children.slaveClassName) + 'PO' %>> <%- util.uncapFirst(children.slaveName) %>POs = <%- util.uncapFirst(children.slaveName) %>POsMap.get(record.get<%- util.capFirst(children.masterPropertyName) %>());
+
+    <%_ convertMaxParamStr2 = convertMaxParamStr2 + ", " + util.uncapFirst(children.slaveName) + "POs"
+    } else { -%>
+                    <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(children.slaveName) %>POMap.get(record.get<%- util.capFirst(children.masterPropertyName) %>());
+
+    <%_ convertMaxParamStr2 = convertMaxParamStr2 + ", " + util.uncapFirst(children.slaveName) + "PO"
+    }
+}); -%>
+                    <%- className %>PageListVO result = <%- className %>Convert.toPageListVo(<%- convertMaxParamStr2 %>);
+
+                    // 执行预留后置事件
+                    <%- classNameLower %>Plugin.afterOnQuery(result, "pageList", context);
+
+                    results.add(result);
+                }
+            });
+
+            // 执行预留后置事件（全部）
+            <%- classNameLower %>Plugin.afterOnQuery<%- className %>PageListVOList(results, "pageList", context);
+
+            pageResultVO.setRows(results);
+        }
+
+        return pageResultVO;
+    }
+
+    @Override
     public Long listCount(<%- className %>QueryRule query) {
 
         // 构建上下文
@@ -236,6 +361,48 @@ tableRelation.children.forEach(children => {
         mapper.deleteBatchIds(records.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList()));
         <%_ } -%>
 
+        return Long.valueOf(records.size());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Long deleteByParam(<%- className %>QueryRule query, Long maxOutput) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 预留钩子事件
+        <%- classNameLower %>Plugin.beforeOnDelete(query, "deleteByParam", context);
+
+        // 查询数据
+        MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        List<<%- masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
+        <%_ } else { -%>
+        List<<%- masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
+        <%_ } -%>
+
+        if (records.size() == 0) {
+            return 0L;
+        }
+
+        // 最大删除数量
+        if (ObjUtil.isEmpty(maxOutput)) {
+            maxOutput = 10000L;
+        }
+
+        if (records.size() > maxOutput) {
+            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{maxOutput});
+        }
+
+        // 删除数据
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        mapper.logicDeleteBatchByIds(records.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList()));
+        <%_ } else { -%>
+        mapper.deleteBatchIds(records.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList()));
+        <%_ } -%>
 
         return Long.valueOf(records.size());
     }

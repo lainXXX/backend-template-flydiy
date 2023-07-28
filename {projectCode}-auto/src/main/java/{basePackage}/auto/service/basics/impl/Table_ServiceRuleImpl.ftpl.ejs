@@ -22,6 +22,7 @@ import cn.hutool.core.util.NumberUtil;
     <%_ }) -%>
 <%_ } -%>
 
+import cn.hutool.core.util.ObjUtil;
 import javax.annotation.Resource;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -63,6 +64,77 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
 
         if (pageQuery.getPageSize() > <%- maxPageSize %>) {
             throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{<%- maxPageSize %>});
+        }
+
+        // 执行预留前置事件
+        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%- methodName %>", context);
+
+        // 分页查询数据
+        PageData<<%- className + 'VO' %>> pageResultVO = new PageData<>();
+        pageResultVO.setPageIndex(pageQuery.getPageIndex());
+        pageResultVO.setPageSize(pageQuery.getPageSize());
+
+        IPage<<%- classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
+        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
+
+        <%_ if (table.table.logicEnable) { -%>
+        IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+        <%_ } else { -%>
+        IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+        <%_ } -%>
+
+        List<<%- classPOName %>> records = pageResult.getRecords();
+
+        if (records == null || records.isEmpty()) {
+
+            pageResultVO.setTotal(pageResult.getTotal());
+
+            // 返回空对象
+            List<<%- className + 'VO' %>> results = new ArrayList<>();
+
+            // 执行预留后置事件（全部）
+            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+
+            pageResultVO.setRows(results);
+
+        } else {
+
+            pageResultVO.setTotal(pageResult.getTotal());
+
+            List<<%- className + 'VO' %>> results = records.stream().map(record -> {
+
+                <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
+
+                // 执行预留后置事件（单条）
+                <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+
+                return result;
+
+            }).collect(Collectors.toList());
+
+            // 执行预留后置事件（全部）
+            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+
+            pageResultVO.setRows(results);
+        }
+        return pageResultVO;
+    }
+
+    @Override
+    public PageData<<%- className + 'VO' %>> <%- methodName %>(List<<%- className %>QueryRule> queryRuleList, PageQuery pageQuery, Long maxOutput) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("queryRuleList", queryRuleList);
+        context.put("pageQuery", pageQuery);
+
+        // 单页最大数量
+        if (ObjUtil.isEmpty(maxOutput)) {
+            maxOutput = 10000L;
+        }
+
+        if (pageQuery.getPageSize() > maxOutput) {
+            throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{maxOutput});
         }
 
         // 执行预留前置事件
@@ -175,6 +247,55 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         }
         if (records.size() > <%- maxRemoveSize %>) {
             throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{<%- maxRemoveSize %>});
+        }
+
+        // 删除数据
+        <%_ if (table.table.logicEnable) { -%>
+        mapper.logicDeleteBatchByIds(records.stream().map(<%- classPOName %>::getId).collect(Collectors.toList()));
+        <%_ } else { -%>
+        mapper.deleteBatchIds(records.stream().map(<%- classPOName %>::getId).collect(Collectors.toList()));
+        <%_ } -%>
+
+        // 执行预留后置事件（已被删除的数据）
+        <%- classNameLower %>Plugin.afterOnDelete(records, "<%- methodName %>", context);
+
+        return Long.valueOf(records.size());
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Long <%- methodName %>(List<<%- className %>QueryRule> queryRuleList, Long maxOutput) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("queryRuleList", queryRuleList);
+
+        // 执行预留前置事件（查询参数）
+        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%- methodName %>", context);
+
+        // 查询要删除数据
+        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
+
+        <%_ if (table.table.logicEnable) { -%>
+        List<<%- classPOName %>> records = mapper.logicSelectList(queryWrapper);
+        <%_ } else { -%>
+        List<<%- classPOName %>> records = mapper.selectList(queryWrapper);
+        <%_ } -%>
+
+        // 执行预留前置事件（将要被删除的数据）
+        <%- classNameLower %>Plugin.beforeOnDelete(records, "<%- methodName %>", context);
+
+        if (records.size() == 0) {
+            return 0L;
+        }
+
+        // 最大删除数量
+        if (ObjUtil.isEmpty(maxOutput)) {
+            maxOutput = 10000L;
+        }
+
+        if (records.size() > maxOutput) {
+            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{maxOutput});
         }
 
         // 删除数据

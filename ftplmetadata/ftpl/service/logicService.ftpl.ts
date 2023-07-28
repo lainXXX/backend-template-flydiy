@@ -73,6 +73,7 @@ export async function main() {
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.connector.ConnectorService;`);
+        logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.ai.AiService;`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.plugin.logic.${logicPluginType};`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.KernelUserApiService;`);
 

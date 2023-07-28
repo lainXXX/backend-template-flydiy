@@ -82,7 +82,14 @@ public interface <%- logicPluginType %> {
             outParamType = ``;
         } else {
             // 生成方法签名的出参，例如：Boolean
-            const outParam = outParams[0];
+            let outParam = outParams[0];
+            if (outParams && outParams.length > 1) {
+                if (outParams.find(m=>m.propertyName === 'data')) {
+                    outParam = outParams.find(m=>m.propertyName === 'data')
+                } else if (outParams.find(m=>m.propertyType === 'Object')) {
+                    outParam = outParams.find(m=>m.propertyType === 'Object')
+                }
+            }
             if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT) {
                 // 出参对象的命名
                 const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, apiClassName, methodName);
@@ -116,20 +123,42 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param form 创建前的记录
+     * @param form       创建前的记录
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName + 'Form' %> form, String methodName) { }
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName + 'Form' %> form, String methodName, Map<String, Object> context) {}
 
     /**
      * 创建数据后的操作
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param outData 创建后的记录
+     * @param outData    创建后的记录
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 创建数据前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param form       创建前的记录
      * @param methodName 方法名称
      */
-    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) { }
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName + 'Form' %> form, String methodName) {}
+
+    /**
+     * 创建数据后的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param outData    创建后的记录
+     * @param methodName 方法名称
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) {}
 
         <%_ }
         if (apiType == 'UPDATE') { -%>
@@ -138,20 +167,43 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param form 更新前的记录
+     * @param form       更新前的记录
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName + 'Form' %> form, String methodName) { }
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName + 'Form' %> form, String methodName, Map<String, Object> context) {}
 
     /**
      * 更新数据后的操作
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param outData 更新后的记录
+     * @param outData    更新后的记录
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 更新数据前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param form       更新前的记录
      * @param methodName 方法名称
      */
-    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) { }
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName + 'Form' %> form, String methodName) {}
+
+    /**
+     * 更新数据后的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param outData    更新后的记录
+     * @param methodName 方法名称
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) {}
+
 
         <%_ }
         if (apiType == 'BATCH_CREATE') { -%>
@@ -160,20 +212,42 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param forms 创建前的记录
+     * @param forms      创建前的记录
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(List<<%- pojoClassName + 'Form' %>> forms, String methodName) { }
+    default void <%- 'beforeOn' + methodNameUpper %>(List<<%- pojoClassName + 'Form' %>> forms, String methodName, Map<String, Object> context) {}
 
     /**
      * 创建数据后的操作
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param outData 创建后的记录
+     * @param outData    创建后的记录
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 创建数据前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param forms      创建前的记录
      * @param methodName 方法名称
      */
-    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) { }
+    default void <%- 'beforeOn' + methodNameUpper %>(List<<%- pojoClassName + 'Form' %>> forms, String methodName) {}
+
+    /**
+     * 创建数据后的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param outData    创建后的记录
+     * @param methodName 方法名称
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) {}
 
         <%_ }
         if (apiType == 'BATCH_UPDATE') { -%>
@@ -182,10 +256,21 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param forms 更新前的记录
+     * @param forms      更新前的记录
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'beforeOn' + methodNameUpper %>(List<<%- pojoClassName + 'Form' %>> forms, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 更新数据前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param forms      更新前的记录
      * @param methodName 方法名称
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(List<<%- pojoClassName + 'Form' %>> forms, String methodName) { }
+    default void <%- 'beforeOn' + methodNameUpper %>(List<<%- pojoClassName + 'Form' %>> forms, String methodName) {}
 
         <%_ }
         if (apiType == 'SAVE_OR_UPDATE') { -%>
@@ -194,20 +279,42 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param form 表单
+     * @param form       表单
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName + 'Form' %> form, String methodName) { }
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName + 'Form' %> form, String methodName, Map<String, Object> context) {}
 
     /**
      * 新增或更新数据后的操作
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param outData 新增或更新数据后的数据
+     * @param outData    新增或更新数据后的数据
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 新增或更新数据前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param form       表单
      * @param methodName 方法名称
      */
-    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) { }
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName + 'Form' %> form, String methodName) {}
+
+    /**
+     * 新增或更新数据后的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param outData    新增或更新数据后的数据
+     * @param methodName 方法名称
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) {}
 
         <%_ }
         if (apiType == 'FINDONE') { -%>
@@ -216,10 +323,21 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param id 查询ID（条件）
+     * @param id         查询ID（条件）
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- inParamType %> id, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param id         查询ID（条件）
      * @param methodName 方法名称
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(<%- inParamType %> id, String methodName) { }
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- inParamType %> id, String methodName) {}
 
         <%_ }
         if (apiType == 'BATCH_FINDONE') { -%>
@@ -228,10 +346,21 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param ids 查询IDS（条件）
+     * @param ids        查询IDS（条件）
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- inParamType %> ids, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param ids        查询IDS（条件）
      * @param methodName 方法名称
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(<%- inParamType %> ids, String methodName) { }
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- inParamType %> ids, String methodName) {}
 
         <%_ }
         if (apiType == 'DELETE') { -%>
@@ -240,10 +369,21 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param id 查询ID（条件）
+     * @param id         查询ID（条件）
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- inParamType %> id, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 删除数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param id         查询ID（条件）
      * @param methodName 方法名称
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(<%- inParamType %> id, String methodName) { }
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- inParamType %> id, String methodName) {}
 
         <%_ }
         if (apiType == 'BATCH_DELETE') { -%>
@@ -252,13 +392,39 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param ids 即将删除的IDS
+     * @param ids        即将删除的IDS
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- inParamType %> ids, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 删除数据前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param ids        即将删除的IDS
      * @param methodName 方法名称
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(<%- inParamType %> ids, String methodName) { }
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- inParamType %> ids, String methodName) {}
 
         <%_ }
-        if (apiType == 'SEARCH' || apiType == 'FINDONE_BY_PARAM' || apiType == 'FINDALL' || apiType == 'COUNT_SEARCH' || apiType == 'DELETE_BY_PARAM') { -%>
+        if (apiType == 'SEARCH'
+                || apiType == 'FINDONE_BY_PARAM'
+                || apiType == 'FINDALL'
+                || apiType == 'COUNT_SEARCH'
+                || apiType == 'DELETE_BY_PARAM') { -%>
+    /**
+     * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param query 查询对象（条件）
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName %>Query query, String methodName, Map<String, Object> context) {}
+
     /**
      * 查询数据之前的操作
      * 共有一处调用该方法：
@@ -267,19 +433,30 @@ public interface <%- logicPluginType %> {
      * @param query 查询对象（条件）
      * @param methodName 方法名称
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName %>Query query, String methodName) { }
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName %>Query query, String methodName) {}
 
         <%_ }
         if (apiType == 'FUZZY_SEARCH' || apiType == 'FUZZY_FINDALL') { -%>
     /**
-    * 查询数据之前的操作
-    * 共有一处调用该方法：
-    * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
-    *
-    * @param query 查询对象（条件）
-    * @param methodName 方法名称
-    */
-    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName %>Query query, String methodName) { }
+     * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param query      查询对象（条件）
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName %>Query query, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param query      查询对象（条件）
+     * @param methodName 方法名称
+     */
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName %>Query query, String methodName) {}
 
         <%_ }
         if (apiType == 'EXPORT') { -%>
@@ -288,10 +465,21 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param query 查询对象（条件）
+     * @param query      查询对象（条件）
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName %>Query query, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param query      查询对象（条件）
      * @param methodName 方法名称
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName %>Query query, String methodName) { }
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName %>Query query, String methodName) {}
 
         <%_ }
         if (apiType == 'SEARCH'
@@ -307,10 +495,21 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param result 单个结果（VO）
+     * @param result     单个结果（VO）
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(<%- pojoClassName %>VO result, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 查询数据之后的操作（单条记录）
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param result     单个结果（VO）
      * @param methodName 方法名称
      */
-    default void <%- 'afterOn' + methodNameUpper %>(<%- pojoClassName %>VO result, String methodName) { }
+    default void <%- 'afterOn' + methodNameUpper %>(<%- pojoClassName %>VO result, String methodName) {}
 
         <%_ }
         if (apiType == 'EXPORT') { -%>
@@ -319,10 +518,21 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param result 单个结果（VO）
+     * @param result     单个结果（VO）
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(<%- pojoClassName %>VO result, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 查询数据之后的操作（单条记录）
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param result     单个结果（VO）
      * @param methodName 方法名称
      */
-    default void <%- 'afterOn' + methodNameUpper %>(<%- pojoClassName %>VO result, String methodName) { }
+    default void <%- 'afterOn' + methodNameUpper %>(<%- pojoClassName %>VO result, String methodName) {}
 
         <%_ }
         if (apiType == 'DELETE_BY_PARAM') { -%>
@@ -331,10 +541,21 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param outData 删除的数据条数
+     * @param outData    删除的数据条数
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 根据条件删除数据之后的操作（单条记录）
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param outData    删除的数据条数
      * @param methodName 方法名称
      */
-    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) { }
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) {}
 
         <%_ }
         if (apiType == 'FINDALL'
@@ -349,10 +570,21 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param results 多个结果（VO）
+     * @param results    多个结果（VO）
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(List<<%- pojoClassName + 'VO' %>> results, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 查询数据之后的操作（多条记录）
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param results    多个结果（VO）
      * @param methodName 方法名称
      */
-    default void <%- 'afterOn' + methodNameUpper %>(List<<%- pojoClassName + 'VO' %>> results, String methodName) { }
+    default void <%- 'afterOn' + methodNameUpper %>(List<<%- pojoClassName + 'VO' %>> results, String methodName) {}
 
         <%_ }
         if (apiType == 'FUZZY_SEARCH' || apiType == 'FUZZY_FINDALL') { -%>
@@ -364,11 +596,10 @@ public interface <%- logicPluginType %> {
      *
      * @param results 多个结果（VO）
      * @param methodName 方法名称
-    */
-    default void <%- 'afterOn' + methodNameUpper %>(List<<%- pojoClassName + 'VO' %>> results, String methodName) { }
+     * @param context    上下文
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(List<<%- pojoClassName + 'VO' %>> results, String methodName, Map<String, Object> context) {}
 
-        <%_ }
-        if (apiType == 'EXPORT') { -%>
     /**
      * 查询数据之后的操作（多条记录）
      * 共有一处调用该方法：
@@ -377,7 +608,30 @@ public interface <%- logicPluginType %> {
      * @param results 多个结果（VO）
      * @param methodName 方法名称
      */
-    default void <%- 'afterOn' + methodNameUpper %>(List<<%- pojoClassName + 'VO' %>> results, String methodName) { }
+    default void <%- 'afterOn' + methodNameUpper %>(List<<%- pojoClassName + 'VO' %>> results, String methodName) {}
+
+        <%_ }
+        if (apiType == 'EXPORT') { -%>
+    /**
+     * 查询数据之后的操作（多条记录）
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param results    多个结果（VO）
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(List<<%- pojoClassName + 'VO' %>> results, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 查询数据之后的操作（多条记录）
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param results    多个结果（VO）
+     * @param methodName 方法名称
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(List<<%- pojoClassName + 'VO' %>> results, String methodName) {}
 
         <%_ }
         if (apiType == 'IMPORT') { -%>
@@ -386,10 +640,21 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param forms 表单多个
+     * @param forms      表单多个
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'beforeOn' + methodNameUpper %>(List<<%- pojoClassName + 'Form' %>> forms, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 保存数据之前的操作（多条记录）
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param forms      表单多个
      * @param methodName 方法名称
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(List<<%- pojoClassName + 'Form' %>> forms, String methodName) { }
+    default void <%- 'beforeOn' + methodNameUpper %>(List<<%- pojoClassName + 'Form' %>> forms, String methodName) {}
 
         <%_ }
         if (apiType == 'ADVANCE_SEARCH'
@@ -401,10 +666,21 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param query 高级查询对象
+     * @param query      高级查询对象
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- criteriaClassName %> query, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param query      高级查询对象
      * @param methodName 方法名称
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(<%- criteriaClassName %> query, String methodName) { }
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- criteriaClassName %> query, String methodName) {}
 
         <%_ }
         if (apiType == 'WORK_FLOW_APPROVAL') { -%>
@@ -413,42 +689,86 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param form 表单
+     * @param form       表单
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName %>Form form, String methodName) { }
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName %>Form form, String methodName, Map<String, Object> context) {}
 
     /**
      * 保存数据之后的操作
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param form 表单
+     * @param outData    返回结果
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 保存数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param form       表单
      * @param methodName 方法名称
      */
-    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) { }
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName %>Form form, String methodName) {}
+
+    /**
+     * 保存数据之后的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param outData    返回结果
+     * @param methodName 方法名称
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) {}
 
         <%_ }
         if (apiType == 'START_WORK_FLOW' ) { -%>
     /**
-    * 保存数据之前的操作
-    * 共有一处调用该方法：
-    * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
-    *
-    * @param dto 表单
-    * @param methodName 方法名称
-    */
-    default void <%- 'beforeOn' + methodNameUpper %>(<%- flowClassName %>DTO dto, String methodName) { }
+     * 保存数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param dto        表单
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- flowClassName %>DTO dto, String methodName, Map<String, Object> context) {}
 
     /**
-    * 保存数据之后的操作
-    * 共有一处调用该方法：
-    * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
-    *
-    * @param outData 表单
-    * @param methodName 方法名称
-    */
-    default void <%- 'afterOn' + methodNameUpper %>(ResponseInfo<Object> outData, String methodName) { }
+     * 保存数据之后的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param outData    返回结果
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(ResponseInfo<Object> outData, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 保存数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param dto        表单
+     * @param methodName 方法名称
+     */
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- flowClassName %>DTO dto, String methodName) {}
+
+    /**
+     * 保存数据之后的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param outData    返回结果
+     * @param methodName 方法名称
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(ResponseInfo<Object> outData, String methodName) {}
 
     <%_ }
         if (apiType === 'TREE_LIST') { -%>
@@ -457,20 +777,42 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param query 表单
+     * @param query      查询对象
      * @param methodName 方法名称
+     * @param context    上下文
      */
-    default void beforeOnTreeList(<%- pojoClassName %>Query query, String methodName) { };
+    default void beforeOnTreeList(<%- pojoClassName %>Query query, String methodName, Map<String, Object> context) {}
 
     /**
      * 查询树形数据之后的操作
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param results 树形集合
+     * @param results    树形集合
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void afterOnTreeList(List<<%- pojoClassName %>VO> results, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 查询树形数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param query      查询对象
      * @param methodName 方法名称
      */
-    default void afterOnTreeList(List<<%- pojoClassName %>VO> results, String methodName) { };
+    default void beforeOnTreeList(<%- pojoClassName %>Query query, String methodName) {}
+
+    /**
+     * 查询树形数据之后的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param results    树形集合
+     * @param methodName 方法名称
+     */
+    default void afterOnTreeList(List<<%- pojoClassName %>VO> results, String methodName) {}
 
         <%_ }
         if (apiType == 'COUNT_SEARCH' || apiType == 'ADVANCE_COUNT_SEARCH') { -%>
@@ -479,10 +821,21 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param count 数量
+     * @param count      数量
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(Long count, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 查询数据之后的操作
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param count      数量
      * @param methodName 方法名称
      */
-    default void <%- 'afterOn' + methodNameUpper %>(Long count, String methodName) { }
+    default void <%- 'afterOn' + methodNameUpper %>(Long count, String methodName) {}
 
         <%_ }
         if (apiType == 'NONE' && diyInParams != null && diyInParams.length > 0) { -%>
@@ -491,10 +844,21 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param
+     * @param <%- diyInParamType %> 入参
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- diyInParamType %>, String methodName, Map<String, Object> context) {}
+
+    /**
+     * <%- methodDisplayName %>
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param <%- diyInParamType %> 入参
      * @param methodName 方法名称
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(<%- diyInParamType %>, String methodName) { }
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- diyInParamType %>, String methodName) {}
 
         <%_ }
         if (apiType == 'NONE' && outParamType != null && outParamType != '') { -%>
@@ -503,10 +867,21 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param
+     * @param outData    返回结果
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName, Map<String, Object> context) {}
+
+    /**
+     * <%- methodDisplayName %>
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param outData    返回结果
      * @param methodName 方法名称
      */
-    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) { }
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) {}
 
         <%_ } -%>
     <%_ }) -%>
