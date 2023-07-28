@@ -174,8 +174,8 @@ export async function preHandle(): Promise<void> {
                     m.logicId === logic.id
                     && m.dataDomainId !== 'REF'
                     && m.dataDomainId !== 'MASTER_SLAVE'
-                    && !(m.name === 'message' && m.entityAttrId === null)
-                    && !(m.name === 'statusCode' && m.entityAttrId === null)
+                    && !((m.name === 'message' && m.entityAttrId === null) && logic.subType !== 'CONNECTOR')
+                    && !((m.name === 'statusCode' && m.entityAttrId === null) && logic.subType !== 'CONNECTOR')
             );
             const outAllParams = findOutputParam.map(
                 m => outParamConvertV7ToV6(m, models, modelColumns)
