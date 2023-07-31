@@ -382,6 +382,23 @@ api.apiDefinitions.forEach(apiDefinition => {
 <%- base.sourceCode %>
         <%_ } -%>
     }
+    <%_  } else if (apiType === 'EXPORT') {-%>
+
+   @Override
+    <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
+    <%- serviceCustomAnnotation %>
+    <%_ }) -%>
+    <%_ if (base.enableTransaction) { -%>
+    @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
+    <%_ } -%>
+    public void <%- methodName %>(<%- inParamType %>, HttpServletResponse response) {
+
+    <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
+        throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
+    <%_ } else {-%>
+<%- base.sourceCode %>
+    <%_}-%>
+    }
     <%_  } else { -%>
 
     @Override
