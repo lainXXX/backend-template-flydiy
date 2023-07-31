@@ -355,7 +355,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         variables.put("creator", user.getUsername());
         processOperationVO.setVariables(variables);
 
-        // 判断流程是否已经启动,已启动就不能重新启动了，0未启动
+        // 判断流程是否已经启动，已启动就不能重新启动了，0未启动
         if (this.workflowFeignClient.isExists(processOperationVO.getProcessCode(), processOperationVO.getBusinessId()).getData() == 0) {
             workflowFeignClient.startFlow(processOperationVO);
         }
@@ -462,9 +462,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         return outChildrenes;
     }
     <%_}
-
 });
-
 // 生成工作流所需的方法签名  先false关闭
 if (api.workKey && api.workName && api.workTenantId && false) { -%>
 
