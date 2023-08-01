@@ -74,7 +74,7 @@ inputParams.forEach(inputParam => {
         childrens.forEach(children => {
             notNullList.push(children.notNull)
         });
-        if (inputParam.array) {
+        if (inputParam.isArray) {
         -%>
     @Valid
     private List<<%- 'Connector' + methodName + util.capFirst(inputParam.name) + 'Query' %>> <%- util.uncapFirst(inputParam.name) %> = new ArrayList<>();
@@ -86,7 +86,7 @@ inputParams.forEach(inputParam => {
         <%_}
     } else { -%>
     @JsonProperty(value = "<%- util.toCamelCase(inputParam.displayName, false) %>")
-    <%_ if (inputParam.array) {-%>
+    <%_ if (inputParam.isArray) {-%>
     private List<<%- inputParam.codeFieldType %>> <%- util.toCamelCase(inputParam.name, false) %>;
 
     <%_} else {-%>
@@ -127,7 +127,7 @@ inputParams.forEach(inputParam => {
         @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ }-%>
         @JsonProperty(value = "<%- util.toCamelCase(children.displayName, false) %>")
-        <%_   if (children.array) { -%>
+        <%_   if (children.isArray) { -%>
         private List<<%- children.codeFieldType %>> <%- util.toCamelCase(children.name, false) %>;
 
     <%_ } else { -%>

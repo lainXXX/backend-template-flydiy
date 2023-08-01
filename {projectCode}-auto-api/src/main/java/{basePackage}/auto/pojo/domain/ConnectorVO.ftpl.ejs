@@ -71,11 +71,11 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     <%_
         // 添加入参的子对象及其非空规则
         if (outParam.dataDomainId === 'OBJECT') {
-            if (outParam.array) {-%>
+            if (outParam.isArray) {-%>
     private List<<%- 'Connector' + methodName + util.capFirst(outParam.name) + 'VO' %>> <%- util.uncapFirst(outParam.name) %> = new ArrayList<>();
 
         <%_ } else {-%>
-    private <%- 'Connector' + methodName + util.capFirst(outParam.name) + 'VO' %> <%- util.uncapFirst(outParam.name) %> = new <%- 'Connector' + methodName + util.capFirst(outParam.name) + 'VO' %> <%- util.uncapFirst(outParam.name) %>();
+    private <%- 'Connector' + methodName + util.capFirst(outParam.name) + 'VO' %> <%- util.uncapFirst(outParam.name) %> = new <%- 'Connector' + methodName + util.capFirst(outParam.name) + 'VO' %>();
 
         <%_ } -%>
     <%_ } else { -%>
