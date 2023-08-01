@@ -862,6 +862,20 @@ export async function preHandle(): Promise<void> {
         }
         return jsonList;
     });
+
+    /**
+     * 根据对象集合转成json集合
+     */
+    fs.addFn('getVarRawName', function (varRawName) {
+            if (!varRawName) {
+                return '';
+            }
+            const test = varRawName.substring(varRawName.length - 6, varRawName.length);
+            if (test && test.startsWith('_')) {
+                varRawName = varRawName.substring(0, varRawName.length - 6);
+            }
+            return varRawName;
+    });
 }
 
 export async function postHandle(): Promise<void> {

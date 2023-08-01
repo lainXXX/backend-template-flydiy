@@ -213,7 +213,7 @@ export async function preHandle(): Promise<void> {
 
                 // 找到开始节点
                 const startNode = metadata.nodes.find(m => m.type === 'StartLogicNode');
-                if (startNode) {
+                // if (startNode) {
                     const inputParams: LogicInputParamVO[] = []; // 数据-入参列表
                     const findLogicInputParam = logicInputParams.filter(
                         m =>
@@ -244,7 +244,7 @@ export async function preHandle(): Promise<void> {
                     const logicOutPutAllParams = findLogicOutputParam.map(
                         m => outputParamConvertV7ToVLogic(m)
                     );
-                    // 将扁平的入参列表转换为树状的列表
+                    // 将扁平的出参列表转换为树状的列表
                     logicOutPutAllParams.forEach(m => {
                         if (m.parentId === root_parentId) {
                             handlerNestParamLogic(m, logicOutPutAllParams);
@@ -259,7 +259,7 @@ export async function preHandle(): Promise<void> {
                     const logicVariableAllParams = findLogicVariableParam.map(
                         m => variableParamConvertV7ToVLogic(m)
                     );
-                    // 将扁平的入参列表转换为树状的列表
+                    // 将扁平的变量列表转换为树状的列表
                     logicVariableAllParams.forEach(m => {
                         if (m.parentId === root_parentId) {
                             handlerNestParamLogic(m, logicVariableAllParams);
@@ -371,7 +371,7 @@ export async function preHandle(): Promise<void> {
                     }
                     // apiDefinition.base.sourceCode = await LogicManagerUtil.generateCodeByData(startNode.data.id, allNodes, allEdges,
                     //     logicInfo, sysFunctions, dataModels, dataModelMethods, dataTypes);
-                }
+                // }
 
                 // 获取逻辑中的所有执行方法节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
                 const actionNodes: LogicActionNode_7_0[] = [];
@@ -493,6 +493,7 @@ export async function preHandle(): Promise<void> {
                 connectorAIData.map(m => {
                     const connectorAINode = new ConnectorAINode_7_0();
                     connectorAINode.logicId = logic.id;
+                    connectorAINode.id = m.id;
                     connectorAINode.logicCode = logic.code;
                     connectorAINode.logicName = logic.name;
                     connectorAINode.logicClassName = logic.className;
@@ -502,6 +503,22 @@ export async function preHandle(): Promise<void> {
                     connectorAINode.connectorId = m.connectorId;
                     connectorAINode.displayName = m.displayName;
                     connectorAINode.requestType = m.requestType;
+                    const nodeInPutVariable = variables.find(
+                        variable=>
+                            variable.nodeId === connectorAINode.id
+                            && variable.refParamType === 'INPUT'
+                            && variable.dataDomainId === 'OBJECT')
+                    if (nodeInPutVariable) {
+                        connectorAINode.nodeInputParams = nodeInPutVariable.children;
+                    }
+                    const nodeOutPutVariable = variables.find(
+                        variable=>
+                            variable.nodeId === connectorAINode.id
+                            && variable.refParamType === 'OUTPUT'
+                            && variable.dataDomainId === 'OBJECT')
+                    if (nodeOutPutVariable) {
+                        connectorAINode.nodeOutputParams = nodeOutPutVariable.children;
+                    }
                     connectorAINodes.push(connectorAINode);
                 });
 
@@ -812,6 +829,7 @@ function variableParamConvertV7ToVLogic(paramV7: LogicVariable_7_0): LogicVariab
     result.logicId = paramV7.logicId;
     result.workId = paramV7.workId;
     result.projectId = paramV7.projectId;
+    result.codeFieldType = paramV7.codeFieldType;
     //result.datatype = paramV7.datatype; 数据域Id   暂未找到数据来源  前端生成代码暂未使用
     return result;
 }

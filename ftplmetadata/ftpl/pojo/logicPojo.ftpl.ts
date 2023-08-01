@@ -132,6 +132,50 @@ export async function main() {
                     }
                 }
             }
+            if (apiDefinition.connectorAINodes) {
+                for (let connectorAINode of apiDefinition.connectorAINodes) {
+                    let basePackage = projectInfo.basePackage + ".auto.pojo.domain";
+                    let ParamType = "Connector" + util.capFirst(connectorAINode.name) + "Query";
+                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/domain/${ParamType}.java`,
+                        await ejs.render(
+                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/domain/ConnectorQuery.ftpl.ejs`),
+                            {
+                                connectorMethodName: connectorAINode.name,
+                                tables: tables,
+                                apiDefinition: apiDefinition,
+                                projectInfo: projectInfo,
+                                baseDependence: baseDependence,
+                                basePackage: basePackage,
+                                apiClassName: ParamType,
+                                logicImports: commonImports,
+                                logicClassNamePrefix: logicClassNamePrefix,
+                                inputParamList: connectorAINode.nodeInputParams,
+                                util: util,
+                                fn: _fn
+                            }));
+
+                    basePackage = projectInfo.basePackage + ".auto.pojo.domain";
+                    ParamType = "Connector" + util.capFirst(connectorAINode.name) + "VO";
+                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/domain/${ParamType}.java`,
+                        await ejs.render(
+                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/domain/ConnectorVO.ftpl.ejs`),
+                            {
+                                connectorMethodName: connectorAINode.name,
+                                tables: tables,
+                                apiDefinition: apiDefinition,
+                                projectInfo: projectInfo,
+                                baseDependence: baseDependence,
+                                basePackage: basePackage,
+                                apiClassName: ParamType,
+                                logicImports: commonImports,
+                                logicClassNamePrefix: logicClassNamePrefix,
+                                outParamList: connectorAINode.nodeOutputParams,
+                                util: util,
+                                fn: _fn
+                            }));
+
+                }
+            }
         }
     }
 

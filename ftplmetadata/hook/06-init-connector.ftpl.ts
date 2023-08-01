@@ -70,16 +70,18 @@ export async function preHandle(): Promise<void> {
                     connectorAINode.baseUrl = m.baseUrl;
                     const outputParams: OutParam_6_0[] = [];
                     const inputParams: InputParam_6_0[] = [];
-                    for (const connectorParam of m.rows) {
-                        var logicVariableINPUT = logicVariables.filter(m => m.id === connectorParam.varFieldId && m.refParamType === 'INPUT');
-                        if (logicVariableINPUT.length > 0) {
-                            const inputParam = new InputParam_6_0();
-                            var logicVariable70 = logicVariableINPUT[0];
-                            inputParam.propertyName = logicVariable70.name
-                            inputParam.propertyType = logicVariable70.dataDomainId
-                            inputParam.array = logicVariable70.isArray == "1" ? true : false;
-                            inputParam.propertyDisplayName = logicVariable70.displayName;
-                            inputParams.push(inputParam);
+                    if (m.rows && m.rows.length>0) {
+                        for (const connectorParam of m.rows) {
+                            var logicVariableINPUT = logicVariables.filter(m => m.id === connectorParam.varFieldId && m.refParamType === 'INPUT');
+                            if (logicVariableINPUT.length > 0) {
+                                const inputParam = new InputParam_6_0();
+                                var logicVariable70 = logicVariableINPUT[0];
+                                inputParam.propertyName = logicVariable70.name
+                                inputParam.propertyType = logicVariable70.dataDomainId
+                                inputParam.array = logicVariable70.isArray == "1" ? true : false;
+                                inputParam.propertyDisplayName = logicVariable70.displayName;
+                                inputParams.push(inputParam);
+                            }
                         }
                     }
 
