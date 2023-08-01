@@ -1,4 +1,5 @@
 import {InputParam_6_0, OutParam_6_0} from "../6.0/logic-6.0";
+import {LogicVariableVO} from "../../logic-generator/logic-vo";
 
 export class LogicInfo_7_0 {
     id: string; //逻辑ID
@@ -190,6 +191,10 @@ export class LogicVariable_7_0 extends LogicParamBase<LogicVariable_7_0> {
      * 模块ID
      */
     projectId?: string;
+    /**
+     * 代码属性类型
+     */
+    codeFieldType: string;
 }
 
 /**
@@ -243,6 +248,7 @@ export class LogicFuncNode_7_0 {
  * 连接器节点数据
  */
 export class ConnectorAINode_7_0 {
+    id: string;
     logicId: string;
     logicCode: string;
     logicName: string;
@@ -258,6 +264,8 @@ export class ConnectorAINode_7_0 {
     baseUrl: string;
     inputParams: InputParam_6_0[];
     outParams: OutParam_6_0[];
+    nodeInputParams: LogicVariableVO[] = [];
+    nodeOutputParams: LogicVariableVO[] = [];
 }
 
 /**

@@ -192,7 +192,7 @@ export async function queryLogic(): Promise<void> {
         "t0.node_id AS nodeId, " +
         "t0.data_domain_id AS dataDomainId, " +
         "tmp.db_datatype, " +
-        "tmp.code_field_type " +
+        "tmp.code_field_type AS codeFieldType " +
         "FROM t_logic_variable t0 " +
         "LEFT JOIN (" +
         "   SELECT " +
