@@ -186,6 +186,14 @@ table.apiDefinitions.forEach(apiDefinition => {
      * <%- methodDisplayName %>
      *
      * @param query
+     * @return 数据实体集合
+     */
+    List<<%- pojoClassName %>VO> <%- methodName %>(<%- pojoClassName %>Query query);
+
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param query
      * @param pageIndex
      * @param pageSize
      * @return 数据实体集合
@@ -243,8 +251,8 @@ table.apiDefinitions.forEach(apiDefinition => {
      */
      ResponseInfo<Object> <%- methodName %>(<%- className %>DTO dto);
     <%_ }
-
     if (apiType == 'WORK_FLOW_APPROVAL') { -%>
+
     /**
      *  修改流程状态（流程）
      * @return 数据实体id
@@ -268,7 +276,6 @@ table.apiDefinitions.forEach(apiDefinition => {
      */
     boolean workflowChangeStateById(ProcessHandlerParamsVo params, String status);
     <%_ } -%>
-
     <%_ if (apiType == 'IMPORT') { -%>
 
     /**
@@ -279,8 +286,8 @@ table.apiDefinitions.forEach(apiDefinition => {
      */
     boolean <%- methodName %>(List<<%- pojoClassName %>Form> form);
     <%_ }
-
     if (apiType === 'TREE_LIST' && enableTreeList) { -%>
+
     /**
      * 树形数据查询接口
      *
