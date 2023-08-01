@@ -78,3 +78,18 @@ export class I18n {
     langName: string; // langName
     isDefault: string; // isDefault
 }
+
+/**
+ * 序列号规则
+ */
+export class SequenceRule_7_0 {
+    id: string; // 主键
+    workId: string; // 应用ID
+    projectId: string; // 模块ID
+    modelId: string; // 模型ID
+    columnId: string; // 字段ID
+    sequenceRule: string; // 序列号规则
+    ruleDemo: string; // 规则示例
+    status: string; // 是否禁用(0：否；1：是)
+    description: string; // 规则描述
+}

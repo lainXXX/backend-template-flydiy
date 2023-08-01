@@ -21,12 +21,16 @@ export async function preHandle(): Promise<void> {
     await queryModel();
     await queryLogic();
     await querySql();
-    await queryRunner();
 
     const work: any = MD.work[0];
     const project: Project_7_0 = MD.project[0];
     const component70s: Component_7_0[] = MD.components;
     const lowcodeConfigs: LowCodeConfig_7_0[] = MD.lowcodeConfigs;
+
+    if (project.templateCode === 'server-runtime') {
+        await queryRunner();
+    }
+
     const properties: Map<string, string> = new Map();
     for (const lowcodeConfig of lowcodeConfigs) {
         properties.set(lowcodeConfig.k, lowcodeConfig.v);
