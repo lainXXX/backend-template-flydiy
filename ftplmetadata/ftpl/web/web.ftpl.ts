@@ -109,6 +109,12 @@ export async function main() {
                 }
             });
 
+            // 是否生成basic的controller
+            let skipControllers: string[] = [];
+            if (tableInfo.table.extendJson && tableInfo.table.extendJson.skipControllers) {
+                skipControllers = tableInfo.table.extendJson.skipControllers;
+            }
+
             await fs.writeFile(`${autoSourceBasePath}/web/basics/${className}Controller.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/web/basics/Table_EntityController.ftpl.ejs`),
                 {
@@ -121,6 +127,7 @@ export async function main() {
                     baseDependence: baseDependence,
                     basicControllerImports: basicControllerImports,
                     basePackage: basePackage,
+                    skipControllers: skipControllers,
                     util: util,
                     tableClassNamePrefix: util.capFirst(tableClassNamePrefix)
                 }));

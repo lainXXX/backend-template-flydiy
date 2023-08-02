@@ -54,6 +54,9 @@ public class <%- className %>Controller {
     const apiType = base.apiType
     const httpType = base.httpType
     const url = base.url
+    if (skipControllers.indexOf(apiType) >= 0) {
+        return
+    }
     if(base.permission === 'guest'){ -%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_GUEST_DEFAULT})
     <%_ }

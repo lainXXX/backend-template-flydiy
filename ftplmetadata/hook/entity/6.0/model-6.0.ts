@@ -70,6 +70,7 @@ export class Field_6_0 {
 export class ExtendJson_6_0 {
     fill: string; //自动填充注解
     annotation: ExtendJsonAnnotation_6_0; // 自定义注解
+    skipControllers: string[]; // 忽略不生成的controller
 }
 
 export class ColumnConfig_6_0 {
