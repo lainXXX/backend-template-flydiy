@@ -100,6 +100,15 @@ outParams.forEach(outParam => {
         const childrens = outParam.children;
         childrens.forEach(children => {
         children.name = fn.getVarRawName(children.name);
+        if (children.dataDomainId === 'OBJECT') {
+            if (children.isArray) {-%>
+        private List<<%- 'Connector' + methodName + util.capFirst(outParam.name) + util.capFirst(children.name) + 'VO' %>> <%- util.uncapFirst(children.name) %> = new ArrayList<>();
+
+        <%_ } else {-%>
+        private <%- 'Connector' + methodName + util.capFirst(outParam.name) + util.capFirst(children.name) + 'VO' %> <%- util.uncapFirst(children.name) %> = new <%- 'Connector' + methodName + util.capFirst(outParam.name) + util.capFirst(children.name) + 'VO' %>();
+
+    <%_}
+        } else {
     -%>
         @ApiModelProperty("<%- children.displayName %>")
         <%_ if (children.propertyType === 'Long') { -%>
@@ -107,7 +116,31 @@ outParams.forEach(outParam => {
         <%_ }-%>
         private <%- children.codeFieldType %> <%- util.toCamelCase(children.name, false) %>;
 
-    <%_ }); -%>
+    <%_ }
+        }); -%>
+    <%_ childrens.forEach(children => {
+        if (children.dataDomainId === 'OBJECT') {
+            children.name = fn.getVarRawName(children.name); -%>
+        @Data
+        @NoArgsConstructor
+        <%_ if (children.children != null && children.children.length > 0) { -%>
+        @AllArgsConstructor
+        <%_ } -%>
+        public static class <%- 'Connector' + methodName + util.capFirst(outParam.name) + util.capFirst(children.name) + 'VO' %> extends VO {
+
+        <%_ const sonChildrens = children.children;
+            sonChildrens.forEach(sonChildren => {
+            sonChildren.name = fn.getVarRawName(sonChildren.name);-%>
+            @ApiModelProperty("<%- sonChildren.displayName %>")
+            <%_ if (sonChildren.propertyType === 'Long') { -%>
+            @JsonSerialize(using = LongJsonSerializer.class)
+            <%_ }-%>
+            private <%- sonChildren.codeFieldType %> <%- util.toCamelCase(sonChildren.name, false) %>;
+
+            <%_ })-%>
+        }
+    <%_ }
+        }) -%>
     }
     <%_ }
     }) -%>

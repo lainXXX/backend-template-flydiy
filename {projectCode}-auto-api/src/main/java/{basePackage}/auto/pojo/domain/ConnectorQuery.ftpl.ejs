@@ -66,14 +66,6 @@ inputParams.forEach(inputParam => {
     inputParam.name = fn.getVarRawName(inputParam.name);
     // 添加入参的子对象属性
     if (inputParam.dataDomainId === 'OBJECT') {
-        if (inputParam.notNull) {
-            return true
-        }
-        let notNullList = [];
-        let childrens = inputParam.children;
-        childrens.forEach(children => {
-            notNullList.push(children.notNull)
-        });
         if (inputParam.isArray) {
         -%>
     @Valid
@@ -114,16 +106,20 @@ inputParams.forEach(inputParam => {
         const childrens = inputParam.children;
         childrens.forEach(children => {
         children.name = fn.getVarRawName(children.name);
-            if (!children.buildIn) {
+        if (children.dataDomainId === 'OBJECT') {
+            if (children.isArray) {-%>
+        @Valid
+        private List<<%- 'Connector' + methodName + util.capFirst(inputParam.name) + util.capFirst(children.name) + 'Query' %>> <%- util.uncapFirst(children.name) %> = new ArrayList<>();
+
+        <%_ } else { -%>
+        @Valid
+        private <%- 'Connector' + methodName + util.capFirst(inputParam.name) + util.capFirst(children.name) + 'Query' %> <%- util.toCamelCase(children.name, false) %> = new <%- 'Connector' + methodName + util.capFirst(inputParam.name) + util.capFirst(children.name) + 'Query' %>();
+
+        <%_ }
+        } else {
     -%>
         @ApiModelProperty("<%- children.displayName %>")
-    <%_ } else { -%>
-        @ApiModelProperty(hidden = true)
-    <%_ }
-            if (children.validateRule != null && children.validateRule !== '') { -%>
-        <%_ children.validateRule -%>
-    <%_ }
-             if (children.propertyType === 'Long') { -%>
+    <%_ if (children.codeFieldType === 'Long') { -%>
         @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ }-%>
         @JsonProperty(value = "<%- util.toCamelCase(children.displayName, false) %>")
@@ -134,9 +130,41 @@ inputParams.forEach(inputParam => {
         private <%- children.codeFieldType %> <%- util.toCamelCase(children.name, false) %>;
 
     <%_ }
-        }); -%>
+        }
+        });
+        childrens.forEach(children => {
+        children.name = fn.getVarRawName(children.name);
+            if (children.dataDomainId === 'OBJECT') { -%>
+            @Data
+            @NoArgsConstructor
+            <%_ if (children.children != null && children.children.length > 0) { -%>
+            @AllArgsConstructor
+            <%_ } -%>
+            public static class <%- 'Connector' + methodName + util.capFirst(inputParam.name) + util.capFirst(children.name) + 'Query' %> extends QUERY {
+            <%_
+                const sonChildrens = children.children;
+                sonChildrens.forEach(sonChildren => {
+                sonChildren.name = fn.getVarRawName(sonChildren.name);
+            -%>
+            @ApiModelProperty("<%- sonChildren.displayName %>")
+            <%_ if (sonChildren.codeFieldType === 'Long') { -%>
+            @JsonDeserialize(using = LongJsonDeserializer.class)
+            <%_ }-%>
+            @JsonProperty(value = "<%- util.toCamelCase(sonChildren.displayName, false) %>")
+            <%_   if (sonChildren.isArray) { -%>
+            private List<<%- sonChildren.codeFieldType %>> <%- util.toCamelCase(sonChildren.name, false) %>;
+
+            <%_ } else { -%>
+            private <%- sonChildren.codeFieldType %> <%- util.toCamelCase(sonChildren.name, false) %>;
+
+            <%_ }
+                })-%>
+            }
+            <%_}-%>
+        <%_})-%>
     }
-    <%_ }
-});
+  <%_}
+    -%>
+<%_});
 -%>
 }
