@@ -146,11 +146,11 @@ outParams.forEach(outParam => {
         childrens.forEach(children => {
             if (children.propertyType === 'Object') {
         if (children.array) {
-            let listType = `List<${logicClassNamePrefix + outParam.realTypeName + children.realTypeName + SUFFIX_CLASS_NAME}>`;-%>
+            let listType = `List<${logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME}>`;-%>
         private <%- listType %> <%- util.toCamelCase(children.propertyName, false) %> = new ArrayList<>();
 
     <%_ } else {-%>
-        private <%- logicClassNamePrefix + outParam.realTypeName + children.realTypeName + SUFFIX_CLASS_NAME %> <%- util.toCamelCase(children.propertyName, false) %>;
+        private <%- logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME %> <%- util.toCamelCase(children.propertyName, false) %>;
 
     <%_ }
             } else {
@@ -185,7 +185,7 @@ outParams.forEach(outParam => {
         <%_ if (children.children != null && children.children.length > 0) { -%>
         @AllArgsConstructor
         <%_ } -%>
-        public static class <%- logicClassNamePrefix + outParam.realTypeName + children.realTypeName + SUFFIX_CLASS_NAME %> extends VO {
+        public static class <%- logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME %> extends VO {
         <%_
         const sonChildrens = children.children;
         sonChildrens.forEach(sonChildren => {
