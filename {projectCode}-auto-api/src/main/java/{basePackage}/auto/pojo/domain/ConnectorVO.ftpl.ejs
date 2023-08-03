@@ -1,0 +1,147 @@
+<%_
+// 定义页面模版全局变量
+const className = apiClassName;
+const outParams = outParamList;
+const base = apiDefinition.base
+const methodName = util.capFirst(connectorMethodName);
+const DATA_DOMAIN_OBJECT = 'Object';
+const SUFFIX_CLASS_NAME = 'LogicVO';
+-%>
+package <%- basePackage %>;
+
+import cn.afterturn.easypoi.excel.annotation.Excel;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.hibernate.validator.constraints.Length;
+import org.hibernate.validator.constraints.Range;
+import cn.flydiy.cloud.base.data.pojo.vo.VO;
+import cn.flydiy.cloud.plugin.validator.constant.PatternConstant;
+import cn.flydiy.cloud.plugin.validator.annotation.BlankOrPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.IntegerEnumPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
+import cn.flydiy.cloud.plugin.validator.annotation.StringEnumPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy.DesenTypeEnum;
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import cn.flydiy.cloud.web.base.jackson.serializer.LongJsonSerializer;
+import cn.flydiy.cloud.web.base.jackson.serializer.IntegerEnumSerializer;
+import cn.flydiy.cloud.web.base.jackson.serializer.StringEnumSerializer;
+import javax.validation.constraints.*;
+import java.io.Serializable;
+import java.util.*;
+import java.math.BigDecimal;
+import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+<%_ if (logicImports != null && logicImports.length > 0) {
+    logicImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_})
+} -%>
+
+/**
+ * VO对象
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%- baseDependence.displayName %>
+ */
+@Data
+<%_if (outParams != null && outParams.length > 0) { -%>
+@AllArgsConstructor
+<%_ } -%>
+@NoArgsConstructor
+@ApiModel
+public class <%- util.capFirst(className) %> extends VO implements Serializable {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+<%_
+    // 添加Form对象的返回值规则、验证规则、非空规则，添加子对象属性
+    outParams.forEach(outParam => {
+    outParam.name = fn.getVarRawName(outParam.name);
+        // 添加Form对象的返回值规则
+        if (outParam.returnRule !== null && outParam.returnRule !== '') { -%>
+    <%_ outParam.returnRule -%>
+    <%_ } -%>
+    @ApiModelProperty("<%- outParam.displayName -%>")
+    <%_ if (outParam.propertyType === 'Long') { -%>
+    @JsonSerialize(using = LongJsonSerializer.class)
+    <%_ }-%>
+    <%_
+        // 添加入参的子对象及其非空规则
+        if (outParam.dataDomainId === 'OBJECT') {
+            if (outParam.isArray) {-%>
+    private List<<%- 'Connector' + methodName + util.capFirst(outParam.name) + 'VO' %>> <%- util.uncapFirst(outParam.name) %> = new ArrayList<>();
+
+        <%_ } else {-%>
+    private <%- 'Connector' + methodName + util.capFirst(outParam.name) + 'VO' %> <%- util.uncapFirst(outParam.name) %> = new <%- 'Connector' + methodName + util.capFirst(outParam.name) + 'VO' %>();
+
+        <%_ } -%>
+    <%_ } else { -%>
+    private <%- outParam.codeFieldType %> <%- util.toCamelCase(outParam.name, false) %>;
+
+    <%_ }
+    }); -%>
+<%_
+// 添加VO对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
+outParams.forEach(outParam => {
+    outParam.name = fn.getVarRawName(outParam.name);
+    if(outParam.dataDomainId=== 'OBJECT') {
+-%>
+    @Data
+    @NoArgsConstructor
+    <%_ if (outParam.children != null && outParam.children.length > 0) { -%>
+    @AllArgsConstructor
+    <%_ } -%>
+    public static class <%- 'Connector' + methodName + util.capFirst(outParam.name) + 'VO' %> extends VO {
+
+    <%_
+        const childrens = outParam.children;
+        childrens.forEach(children => {
+        children.name = fn.getVarRawName(children.name);
+        if (children.dataDomainId === 'OBJECT') {
+            if (children.isArray) {-%>
+        private List<<%- 'Connector' + methodName + util.capFirst(outParam.name) + util.capFirst(children.name) + 'VO' %>> <%- util.uncapFirst(children.name) %> = new ArrayList<>();
+
+        <%_ } else {-%>
+        private <%- 'Connector' + methodName + util.capFirst(outParam.name) + util.capFirst(children.name) + 'VO' %> <%- util.uncapFirst(children.name) %> = new <%- 'Connector' + methodName + util.capFirst(outParam.name) + util.capFirst(children.name) + 'VO' %>();
+
+    <%_}
+        } else {
+    -%>
+        @ApiModelProperty("<%- children.displayName %>")
+        <%_ if (children.propertyType === 'Long') { -%>
+        @JsonSerialize(using = LongJsonSerializer.class)
+        <%_ }-%>
+        private <%- children.codeFieldType %> <%- util.toCamelCase(children.name, false) %>;
+
+    <%_ }
+        }); -%>
+    <%_ childrens.forEach(children => {
+        if (children.dataDomainId === 'OBJECT') {
+            children.name = fn.getVarRawName(children.name); -%>
+        @Data
+        @NoArgsConstructor
+        <%_ if (children.children != null && children.children.length > 0) { -%>
+        @AllArgsConstructor
+        <%_ } -%>
+        public static class <%- 'Connector' + methodName + util.capFirst(outParam.name) + util.capFirst(children.name) + 'VO' %> extends VO {
+
+        <%_ const sonChildrens = children.children;
+            sonChildrens.forEach(sonChildren => {
+            sonChildren.name = fn.getVarRawName(sonChildren.name);-%>
+            @ApiModelProperty("<%- sonChildren.displayName %>")
+            <%_ if (sonChildren.propertyType === 'Long') { -%>
+            @JsonSerialize(using = LongJsonSerializer.class)
+            <%_ }-%>
+            private <%- sonChildren.codeFieldType %> <%- util.toCamelCase(sonChildren.name, false) %>;
+
+            <%_ })-%>
+        }
+    <%_ }
+        }) -%>
+    }
+    <%_ }
+    }) -%>
+}

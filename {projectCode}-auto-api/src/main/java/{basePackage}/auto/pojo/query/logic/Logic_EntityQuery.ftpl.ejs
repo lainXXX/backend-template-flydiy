@@ -173,6 +173,30 @@ inputParams.forEach(inputParam => {
         // 添加Query子对象的Get、Set方法
         const childrens = inputParam.children;
         childrens.forEach(children => {
+        if (children.propertyType === 'Object') {
+        if (children.notNull) {
+            return true
+        }
+        let notNullList = [];
+        children.children.forEach(sonChildren => {
+            notNullList.push(sonChildren.notNull)
+        });
+        if (notNullList.includes(true)) { -%>
+        @NotNull(message = "<%- children.propertyName %>不能为空")
+            <%_ }
+        if (children.array) {
+            let listType = `List<${logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME}>`;
+        -%>
+        @Valid
+        private <%- listType %> <%- util.uncapFirst(children.propertyName) %> = new ArrayList<>();
+
+        <%_ } else { -%>
+        @Valid
+        private <%- logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME %> <%- util.toCamelCase(children.propertyName, false) %> = new <%- logicClassNamePrefix  + children.realTypeName + SUFFIX_CLASS_NAME %>();
+
+        <%_
+        }
+        } else{
             if (!children.buildIn) {
     -%>
         @ApiModelProperty("<%- children.propertyDisplayName %>")
@@ -211,7 +235,63 @@ inputParams.forEach(inputParam => {
         private <%- children.propertyType %> <%- util.toCamelCase(children.propertyName, false) %>;
 
     <%_ }
+        }
         }); -%>
+    <%_
+        childrens.forEach(children => {
+        if (children.propertyType === 'Object') {-%>
+        @Data
+        @NoArgsConstructor
+        <%_ if (children.children != null && children.children.length > 0) { -%>
+        @AllArgsConstructor
+        <%_ } -%>
+        public static class <%- logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME %> extends QUERY {
+        <%_
+        const sonChildrens = children.children;
+        sonChildrens.forEach(sonChildren => {
+        if (!sonChildren.buildIn) {
+        -%>
+            @ApiModelProperty("<%- sonChildren.propertyDisplayName %>")
+        <%_ } else { -%>
+            @ApiModelProperty(hidden = true)
+        <%_ }
+        if (sonChildren.validateRule != null && sonChildren.validateRule !== '') { -%>
+        <%_ sonChildren.validateRule -%>
+        <%_ }
+        if (sonChildren.notNull && sonChildren.propertyType === 'String') { -%>
+            @NotBlank(message = "<%- sonChildren.propertyName %>不能为空")
+        <%_ } else if (sonChildren.notNull) { -%>
+            @NotNull
+        <%_ } else if (sonChildren.propertyType === 'Long') { -%>
+            @JsonDeserialize(using = LongJsonDeserializer.class)
+        <%_ }-%>
+        <%_ if (sonChildren.enumField) { -%>
+        <%_ if (sonChildren.array && sonChildren.enumType == 'String') { -%>
+            @JsonDeserialize(using = StringEnumArrayDeserializer.class)
+        <%_ } -%>
+        <%_ if (sonChildren.array && sonChildren.enumType == 'Integer') { -%>
+            @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
+        <%_ } -%>
+        <%_ if (!sonChildren.array && sonChildren.enumType == 'String') { -%>
+            @JsonDeserialize(using = StringEnumDeserializer.class)
+        <%_ } -%>
+        <%_ if (!sonChildren.array && sonChildren.enumType == 'Integer') { -%>
+            @JsonDeserialize(using = IntegerEnumDeserializer.class)
+        <%_ } -%>
+        <%_ } -%>
+            @JsonProperty(value = "<%- util.toCamelCase(sonChildren.propertyName, false) %>")
+        <%_   if (sonChildren.array) { -%>
+            private List<<%- sonChildren.propertyType %>> <%- util.toCamelCase(sonChildren.propertyName, false) %>;
+
+        <%_ } else { -%>
+            private <%- sonChildren.propertyType %> <%- util.toCamelCase(sonChildren.propertyName, false) %>;
+
+        <%_ }
+        }) -%>
+        }
+    <%_}
+        });
+    -%>
     }
     <%_ }
 });

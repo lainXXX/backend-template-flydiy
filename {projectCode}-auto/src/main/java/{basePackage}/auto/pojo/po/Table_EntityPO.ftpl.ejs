@@ -202,7 +202,7 @@ public class <%- className %>PO extends <%- inheritClass %><%- implementInterfac
         <%_ if (field.propertyType == 'Date') { -%>
     @Temporal(TemporalType.TIMESTAMP)
         <%_ } -%>
-        <%_ if (field.dataDomainId == 'LONGTEXT') { -%>
+        <%_ if (field.dataDomainId == 'LONGTEXT' || field.columnType == 'TEXT' || field.columnType == 'LONGTEXT') { -%>
     @Lob
             <%_ if (databaseType === 'ORACLE' || databaseType === 'POSTGRESQL') { -%>
     @Type(type = "org.hibernate.type.TextType")
