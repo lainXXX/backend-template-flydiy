@@ -69,6 +69,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     @Excel(name = "<%- util.toCamelCase(outParam.propertyName, false) %>")
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName -%>")
+    @JsonProperty(value = "<%- outParam.propertyName %>")
     <%_ if (outParam.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ }-%>
@@ -92,6 +93,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     <%_ outParam.returnRule -%>
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName -%>")
+    @JsonProperty(value = "<%- outParam.propertyName %>")
     <%_ if (outParam.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ }-%>
@@ -158,6 +160,7 @@ outParams.forEach(outParam => {
         <%- children.returnRule %>
         <%_ } -%>
         @ApiModelProperty("<%- children.propertyDisplayName %>")
+        @JsonProperty(value = "<%- children.propertyName %>")
         <%_ if (children.propertyType === 'Long') { -%>
         @JsonSerialize(using = LongJsonSerializer.class)
         <%_ }-%>
@@ -193,6 +196,7 @@ outParams.forEach(outParam => {
             <%- sonChildren.returnRule %>
             <%_ } -%>
             @ApiModelProperty("<%- sonChildren.propertyDisplayName %>")
+            @JsonProperty(value = "<%- sonChildren.propertyName %>")
             <%_ if (sonChildren.propertyType === 'Long') { -%>
             @JsonSerialize(using = LongJsonSerializer.class)
             <%_ }-%>
