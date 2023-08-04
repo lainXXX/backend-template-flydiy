@@ -46,6 +46,8 @@ import java.math.BigDecimal;
 } -%>
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import cn.flydiy.cloud.web.base.jackson.deserializer.LongJsonDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.IntegerEnumDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumDeserializer;
 
 /**
  * Form对象
@@ -82,6 +84,11 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     <%_ } -%>
     <%_ if (field.propertyType == 'Enum') {
         let propType = poClassName + util.capFirst(field.propertyName) + 'Enum' -%>
+        <%_ if (field.enumType == 'Integer') { -%>
+    @JsonDeserialize(using = IntegerEnumDeserializer.class)
+        <%_ } else { -%>
+    @JsonDeserialize(using = StringEnumDeserializer.class)
+        <%_ } -%>
     private <%- propType %> <%- field.propertyName %>;
     <%_ }else { -%>
     private <%- field.propertyType %> <%- field.propertyName %>;
@@ -133,6 +140,11 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
             <%_ } else { -%>
                 <%_ if (field.propertyType == 'Enum') {
                     let propType = poClassName + util.capFirst(field.propertyName) + 'Enum' -%>
+                    <%_ if (field.enumType == 'Integer') { -%>
+    @JsonDeserialize(using = IntegerEnumDeserializer.class)
+                    <%_ } else { -%>
+    @JsonDeserialize(using = StringEnumDeserializer.class)
+                    <%_ } -%>
     private <%- propType %> <%- field.propertyName %>;
                 <%_ } else { -%>
     private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
@@ -178,6 +190,13 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
             <%_ if (children.propertyType === 'Long') { -%>
         @JsonDeserialize(using = LongJsonDeserializer.class)
             <%_ } -%>
+        <%_ if (children.propertyType === 'Enum') { -%>
+            <%_ if (children.enumType == 'Integer') { -%>
+        @JsonDeserialize(using = IntegerEnumDeserializer.class)
+            <%_ } else { -%>
+        @JsonDeserialize(using = StringEnumDeserializer.class)
+            <%_ } -%>
+        <%_ } -%>
         private <%- cFieldType %> <%- children.propertyName %>;
 
         <%_ }) -%>

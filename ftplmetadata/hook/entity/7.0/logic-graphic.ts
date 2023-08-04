@@ -214,6 +214,7 @@ export interface ActionNodeData extends LogicNodeData {
  * 画布数据-连接器AI组件数据
  */
 export interface ConnectorNodeData extends LogicNodeData {
+    id: string; // 节点id
     refType: string; // 引用方法类型（LogicActionRefType：Logic--逻辑、Model--模型逻辑、System--系统逻辑、Connector--连接器）
     methodName: string; // 引用方法名称
     connectorId: string; // 调用方法的：ConnectorId

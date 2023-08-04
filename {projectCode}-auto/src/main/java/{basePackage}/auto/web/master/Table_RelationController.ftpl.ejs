@@ -28,8 +28,8 @@ import java.util.*;
  * Controller控制器
  *
  * @author 飞速低代码平台
- * @link
  * @version <%- baseDependence.displayName %>
+ * @link
  */
 @Api(tags = "<%- tableRelation.base.classDisplayName %>")
 @RestController
@@ -38,7 +38,7 @@ public class <%- className %>Controller {
     @Resource
     private <%- className %>Service <%- classNameLower %>Service;
 
-    @ApiOperation(value="单条新增", extensions = {
+    @ApiOperation(value = "单条新增", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "CREATE")
             })
@@ -60,7 +60,7 @@ public class <%- className %>Controller {
 
     }
 
-    @ApiOperation(value="单条更新", extensions = {
+    @ApiOperation(value = "单条更新", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "UPDATE")
             })
@@ -84,7 +84,7 @@ public class <%- className %>Controller {
 
     }
 
-    @ApiOperation(value="单条新增或更新", extensions = {
+    @ApiOperation(value = "单条新增或更新", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "SAVE_OR_UPDATE")
             })
@@ -106,7 +106,7 @@ public class <%- className %>Controller {
 
     }
 
-    @ApiOperation(value="批量新增", extensions = {
+    @ApiOperation(value = "批量新增", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "BATCH_CREATE")
             })
@@ -128,13 +128,13 @@ public class <%- className %>Controller {
 
     }
 
-    @ApiOperation(value="批量更新", extensions = {
+    @ApiOperation(value = "批量更新", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "BATCH_UPDATE")
             })
     })
     @PutMapping({"/api/v1/table-relation/<%- masterClassName %>/update-batch"})
-    public ResponseInfo<<%- resouceType %>> updateBatch(@RequestBody List<<%- className+'UpdateBatchForm'%>> forms){
+    public ResponseInfo<<%- resouceType %>> updateBatch(@RequestBody List<<%- className+'UpdateBatchForm'%>> forms) {
 
         // 验证入参
         ParameterSupport.validateParameter(forms);
@@ -150,7 +150,7 @@ public class <%- className %>Controller {
 
     }
 
-    @ApiOperation(value="根据ID删除", extensions = {
+    @ApiOperation(value = "根据ID删除", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "DELETE")
             })
@@ -163,7 +163,7 @@ public class <%- className %>Controller {
 
     }
 
-    @ApiOperation(value="根据IDS删除", extensions = {
+    @ApiOperation(value = "根据IDS删除", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "BATCH_DELETE")
             })
@@ -176,7 +176,7 @@ public class <%- className %>Controller {
 
     }
 
-    @ApiOperation(value="根据ID查询", extensions = {
+    @ApiOperation(value = "根据ID查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "FINDONE")
             })
@@ -194,7 +194,7 @@ public class <%- className %>Controller {
 
     }
 
-    @ApiOperation(value="根据IDS查询", extensions = {
+    @ApiOperation(value = "根据IDS查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "BATCH_FINDONE")
             })
@@ -212,7 +212,7 @@ public class <%- className %>Controller {
 
     }
 
-    @ApiOperation(value="分页列表查询", extensions = {
+    @ApiOperation(value = "分页列表查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "SEARCH")
             })
@@ -236,7 +236,7 @@ public class <%- className %>Controller {
 
     }
 
-    @ApiOperation(value="根据条件查询数量", extensions = {
+    @ApiOperation(value = "根据条件查询数量", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "COUNT_SEARCH")
             })
@@ -255,7 +255,7 @@ public class <%- className %>Controller {
 
     }
 
-    @ApiOperation(value="根据条件删除", extensions = {
+    @ApiOperation(value = "根据条件删除", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "DELETE_BY_PARAM")
             })
@@ -274,7 +274,7 @@ public class <%- className %>Controller {
 
     }
 
-    @ApiOperation(value="单条记录查询", extensions = {
+    @ApiOperation(value = "单条记录查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "FINDONE_BY_PARAM")
             })
@@ -298,7 +298,7 @@ public class <%- className %>Controller {
 
     }
 
-    @ApiOperation(value="不分页列表查询", extensions = {
+    @ApiOperation(value = "不分页列表查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "FINDALL")
             })
@@ -322,99 +322,8 @@ public class <%- className %>Controller {
 
     }
 
-    @ApiOperation(value="高级分页列表查询", extensions = {
-            @Extension(name = "apiBaseParams", properties = {
-                    @ExtensionProperty(name = "apiType", value = "ADVANCE_SEARCH")
-            })
-    })
-    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-page-list"})
-    public ResponseInfo<PageData<<%- className %>AdvancePageListVO>> advancePageList(PageQuery pageQuery, @RequestBody <%- className %>AdvancePageListCriteria query) {
-
-        // 验证入参
-        ParameterSupport.validateParameter(query);
-
-        // 格式化入参
-        ParameterSupport.formatParameter(query);
-
-        // 调用Service
-        PageData<<%- className %>AdvancePageListVO> pageResult = <%- classNameLower %>Service.advancePageList(query, pageQuery);
-
-        // 格式化出参
-        pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
-
-        return ResponseInfo.<PageData<<%- className %>AdvancePageListVO>>success().data(pageResult);
-
-    }
-
-    @ApiOperation(value="高级不分页查询", extensions = {
-            @Extension(name = "apiBaseParams", properties = {
-                    @ExtensionProperty(name = "apiType", value = "ADVANCE_FINDALL")
-            })
-    })
-    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list"})
-    public ResponseInfo<List<<%- className %>AdvanceListVO>> advanceList(@RequestBody <%- className %>AdvanceListCriteria query) {
-
-        // 验证入参
-        ParameterSupport.validateParameter(query);
-
-        // 格式化入参
-        ParameterSupport.formatParameter(query);
-
-        // 调用Service
-        List<<%- className %>AdvanceListVO> results = <%- classNameLower %>Service.advanceList(query);
-
-        // 格式化出参
-        results.stream().forEach(data -> ParameterSupport.formatParameter(data));
-
-        return ResponseInfo.<List<<%- className %>AdvanceListVO>>success().data(results);
-
-    }
-
-    @ApiOperation(value="高级单条记录查询", extensions = {
-            @Extension(name = "apiBaseParams", properties = {
-                    @ExtensionProperty(name = "apiType", value = "ADVANCE_FINDONE_BY_PARAM")
-            })
-    })
-    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list-one"})
-    public ResponseInfo<<%- className %>AdvanceListOneVO> advanceListOne(@RequestBody <%- className %>AdvanceListOneCriteria query) {
-
-        // 验证入参
-        ParameterSupport.validateParameter(query);
-
-        // 格式化入参
-        ParameterSupport.formatParameter(query);
-
-        // 调用Service
-        <%- className %>AdvanceListOneVO result = <%- classNameLower %>Service.advanceListOne(query);
-
-        // 格式化出参
-        ParameterSupport.formatParameter(result);
-
-        return ResponseInfo.<<%- className %>AdvanceListOneVO>success().data(result);
-
-    }
-
-    @ApiOperation(value="高级根据条件查询数量", extensions = {
-            @Extension(name = "apiBaseParams", properties = {
-                    @ExtensionProperty(name = "apiType", value = "ADVANCE_COUNT_SEARCH")
-            })
-    })
-    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/advance-list-count"})
-    public ResponseInfo<Long> advanceListCount(@RequestBody <%- className %>AdvanceListCountCriteria query) {
-
-        // 验证入参
-        ParameterSupport.validateParameter(query);
-
-        // 格式化入参
-        ParameterSupport.formatParameter(query);
-
-        // 调用Service
-        return ResponseInfo.<Long>success().data(<%- classNameLower %>Service.advanceListCount(query));
-
-    }
-
     <%_ if (workFlow) { -%>
-    @ApiOperation(value="启动流程", extensions = {
+    @ApiOperation(value = "启动流程", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "START_WORK_FLOW")
             })

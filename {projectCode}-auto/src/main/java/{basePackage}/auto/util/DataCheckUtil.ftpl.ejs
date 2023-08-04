@@ -16,18 +16,18 @@ import java.util.stream.Collectors;
  * DB数据校验工具
  *
  * @author 飞速低代码平台
- * @link
  * @version 飞速后端模版
+ * @link
  */
 public class DataCheckUtil {
 
     /**
      * 检查组合索引数据是否已存在， 存在则报错
      *
-     * @param refMapper 实体对应的mapper
+     * @param refMapper    实体对应的mapper
      * @param logicEnabled 是否开启逻辑删除
-     * @param eq 查询条件，等于
-     * @param <T> PO类
+     * @param eq           查询条件，等于
+     * @param <T>          PO类
      */
     public static <T> void checkUniIndex(BaseMapper<T> refMapper, Boolean logicEnabled, List<Pair> eq) {
 
@@ -37,11 +37,11 @@ public class DataCheckUtil {
     /**
      * 针对数据库表的组合唯一索引，检查数据是否已存在， 存在则报错
      *
-     * @param refMapper 实体对应的mapper
+     * @param refMapper    实体对应的mapper
      * @param logicEnabled 是否开启逻辑删除
-     * @param eq 查询条件，等于
-     * @param ne 查询条件，不等于
-     * @param <T> PO类
+     * @param eq           查询条件，等于
+     * @param ne           查询条件，不等于
+     * @param <T>          PO类
      */
     public static <T> void checkUniIndex(BaseMapper<T> refMapper, Boolean logicEnabled, List<Pair> eq, List<Pair> ne) {
 
@@ -64,7 +64,7 @@ public class DataCheckUtil {
         }
         if (count > 0) {
             List<Object> indexColumns = eq.stream().map(Pair::getValue).collect(Collectors.toList());
-            throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[] {CollUtil.join(indexColumns, ",")});
+            throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_IS_EXIST, "", new Object[]{CollUtil.join(indexColumns, ",")});
         }
     }
 

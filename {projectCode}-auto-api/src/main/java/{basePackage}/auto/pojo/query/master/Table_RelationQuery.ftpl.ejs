@@ -25,6 +25,10 @@ import lombok.NoArgsConstructor;
 } -%>
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import cn.flydiy.cloud.web.base.jackson.deserializer.LongJsonDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.IntegerEnumDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.IntegerEnumArrayDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumArrayDeserializer;
 
 /**
  * Query对象
@@ -49,11 +53,19 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
     <%_ if (field.propertyType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ } -%>
+    <%_ if (field.propertyType == 'Enum' && field.columnConfig.enum) { -%>
+        <%_ if (field.columnConfig.enum.type == 'String') { -%>
+    @JsonDeserialize(using = StringEnumDeserializer.class)
+        <%_ } -%>
+        <%_ if (field.columnConfig.enum.type == 'Integer') { -%>
+    @JsonDeserialize(using = IntegerEnumDeserializer.class)
+        <%_ } -%>
+    <%_ } -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
     private <%- masterParamType %> <%- field.propertyName %>;
 
     <%_ if (masterParamType === 'String' || masterParamType === 'Long' || masterParamType === 'Date' || masterParamType === 'Integer') { -%>
-    private <%- masterParamType %>[] <%- field.propertyName %>_List;
+    private List<<%- masterParamType %>> <%- field.propertyName %>_List;
 
     <%_ }  -%>
 <%_ }); -%>
@@ -86,11 +98,19 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
         <%_ if (field.propertyType === 'Long') { -%>
         @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
+        <%_ if (field.propertyType == 'Enum' && field.columnConfig.enum) { -%>
+            <%_ if (field.columnConfig.enum.type == 'String') { -%>
+        @JsonDeserialize(using = StringEnumDeserializer.class)
+            <%_ } -%>
+            <%_ if (field.columnConfig.enum.type == 'Integer') { -%>
+        @JsonDeserialize(using = IntegerEnumDeserializer.class)
+            <%_ } -%>
+        <%_ } -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
         private <%- slaveParamType %> <%- field.propertyName %>;
 
         <%_ if (slaveParamType === 'String' || slaveParamType === 'Long' || slaveParamType === 'Date' || slaveParamType === 'Integer') { -%>
-        private <%- slaveParamType %>[] <%- field.propertyName %>_List;
+        private List<<%- slaveParamType %>> <%- field.propertyName %>_List;
         <%_ }  -%>
 
         <%_ }); -%>

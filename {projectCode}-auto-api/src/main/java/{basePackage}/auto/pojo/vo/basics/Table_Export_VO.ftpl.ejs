@@ -33,6 +33,8 @@ import lombok.NoArgsConstructor;
 } -%>
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import cn.flydiy.cloud.web.base.jackson.serializer.LongJsonSerializer;
+import cn.flydiy.cloud.web.base.jackson.serializer.IntegerEnumSerializer;
+import cn.flydiy.cloud.web.base.jackson.serializer.StringEnumSerializer;
 
 /**
  * VO对象
@@ -63,12 +65,19 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
 -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
                 <%_ if (propType == 'Date') { -%>
-    @Excel(name = "<%- field.propertyName %>",exportFormat = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "<%- field.propertyName %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
                 <%_ } else { -%>
     @Excel(name = "<%- field.propertyName %>")
                 <%_ } -%>
     <%_ if (field.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
+    <%_ } -%>
+    <%_ if (field.propertyType == 'Enum') { -%>
+        <%_ if (field.enumType == 'Integer') { -%>
+    @JsonSerialize(using = IntegerEnumSerializer.class)
+        <%_ } else { -%>
+    @JsonSerialize(using = StringEnumSerializer.class)
+        <%_ } -%>
     <%_ } -%>
     private <%- propType %> <%- field.propertyName %>;
 
@@ -83,6 +92,13 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
     @ApiModelProperty("<%- outParam.propertyDisplayName %>")
     <%_ if (outParam.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
+    <%_ } -%>
+    <%_ if (outParam.propertyType == 'Enum' || outParam.enumField) { -%>
+        <%_ if (outParam.enumType == 'Integer') { -%>
+    @JsonSerialize(using = IntegerEnumSerializer.class)
+        <%_ } else { -%>
+    @JsonSerialize(using = StringEnumSerializer.class)
+        <%_ } -%>
     <%_ } -%>
     <%_
         if (outParam.propertyType === 'Object') {

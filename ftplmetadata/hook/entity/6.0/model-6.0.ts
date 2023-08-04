@@ -64,6 +64,7 @@ export class Field_6_0 {
     enableTreeList: string; // 是否有树形查询接口
     bizType: string; // 业务类型
     columnConfig: ColumnConfig_6_0; // 字段配置
+    enumType: string; // 如果是枚举字段，记录枚举类型
 }
 
 export class ExtendJson_6_0 {
@@ -92,6 +93,7 @@ export class ColumnConfigEnum_6_0 {
     code: string; // 枚举编码
     name: string; // 枚举名称
     desc: string; // 枚举描述
+    type: string; // 枚举类型
     values: ColumnConfigEnumValue_6_0[];
 }
 

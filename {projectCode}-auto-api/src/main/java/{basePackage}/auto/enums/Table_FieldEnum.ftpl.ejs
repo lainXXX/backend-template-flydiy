@@ -1,7 +1,17 @@
 package <%- basePackage %>;
+<%_ let enumType = 'String';
+    let interfaceType = 'IStringEnum';
+    if (field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+        enumType = field.columnConfig.enum.type;
+    }
+    if (enumType === 'Integer') {
+        interfaceType = 'IIntegerEnum';
+    }
+-%>
 
+import cn.flydiy.cloud.base.data.enums.IIntegerEnum;
+import cn.flydiy.cloud.base.data.enums.IStringEnum;
 import com.baomidou.mybatisplus.annotation.EnumValue;
-import com.fasterxml.jackson.annotation.JsonFormat;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -14,14 +24,17 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-@JsonFormat(shape = JsonFormat.Shape.OBJECT)
-public enum <%-className %> {
+public enum <%-className %> implements <%-interfaceType %> {
 
     <%_ if (field.columnConfig && field.columnConfig.enum) {
         let enumConfig = field.columnConfig.enum;
         enumConfig.values.forEach(em => {
         let enumName = field.propertyName + "_" + em.value -%>
+<%_ if (enumType == 'Integer') { -%>
+    <%-util.toUpperCase(enumName) %>(<%-em.value %>, "<%-util.toUpperCase(enumName) %>", "<%-em.desc %>"),
+<%_ } else { -%>
     <%-util.toUpperCase(enumName) %>("<%-em.value %>", "<%-util.toUpperCase(enumName) %>", "<%-em.desc %>"),
+<%_ } -%>
         <%_ }) -%>
     <%_ } -%>
     ;
@@ -30,7 +43,7 @@ public enum <%-className %> {
      * 值
      */
     @EnumValue
-    private String code;
+    private <%- enumType %> code;
 
     /**
      * name
@@ -42,4 +55,9 @@ public enum <%-className %> {
      */
     private String desc;
 
+    @Override
+    public <%- enumType %> getCode() {
+
+        return this.code;
+    }
 }

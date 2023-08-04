@@ -803,14 +803,14 @@ export async function preHandle(): Promise<void> {
 
         let columnDefinition = '@Column(name =' + '"' + field.columnName + '"';
 
-        columnDefinition = columnDefinition + ', nullable = true, ';
+        columnDefinition = columnDefinition + ', nullable = true';
 
         if (field.dataMaxLength != undefined && field.dataMaxLength != null) {
-            columnDefinition = columnDefinition + 'length = ' + field.dataMaxLength + ', ';
+            columnDefinition = columnDefinition + ', length = ' + field.dataMaxLength;
         }
 
         if (field.dataPrecision != undefined && field.dataPrecision != null) {
-            columnDefinition = columnDefinition + 'scale = ' + field.dataPrecision;
+            columnDefinition = columnDefinition + ', scale = ' + field.dataPrecision;
         }
 
         columnDefinition = columnDefinition + ')';
@@ -850,6 +850,31 @@ export async function preHandle(): Promise<void> {
             }
         }
         return null;
+    })
+
+    /**
+     * 根据对象集合转成json集合
+     */
+    fs.addFn('getJsonList', function (list: any[]) {
+        let jsonList = [];
+        for (let item of list) {
+            jsonList.push(JSON.stringify(item));
+        }
+        return jsonList;
+    });
+
+    /**
+     * 根据对象集合转成json集合
+     */
+    fs.addFn('getVarRawName', function (varRawName) {
+            if (!varRawName) {
+                return '';
+            }
+            const test = varRawName.substring(varRawName.length - 6, varRawName.length);
+            if (test && test.startsWith('_')) {
+                varRawName = varRawName.substring(0, varRawName.length - 6);
+            }
+            return varRawName;
     });
 }
 

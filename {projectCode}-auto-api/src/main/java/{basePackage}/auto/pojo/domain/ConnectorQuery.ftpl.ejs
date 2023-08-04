@@ -1,0 +1,170 @@
+<%_
+// 定义页面模版全局变量
+const className = apiClassName;
+const inputParams = inputParamList;
+const base = apiDefinition.base;
+const methodName = util.capFirst(connectorMethodName);
+const DATA_DOMAIN_OBJECT = 'Object';
+const SUFFIX_CLASS_NAME = 'Query';
+-%>
+package <%- basePackage %>;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.hibernate.validator.constraints.Length;
+import cn.flydiy.cloud.base.data.pojo.query.QUERY;
+import cn.flydiy.cloud.plugin.validator.constant.PatternConstant;
+import cn.flydiy.cloud.plugin.validator.annotation.BlankOrPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.IntegerEnumPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
+import cn.flydiy.cloud.plugin.validator.annotation.StringEnumPattern;
+import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
+import org.hibernate.validator.constraints.Range;
+import javax.validation.Valid;
+import javax.validation.constraints.*;
+import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import java.io.Serializable;
+import java.util.*;
+import java.math.BigDecimal;
+import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import cn.flydiy.cloud.web.base.jackson.deserializer.LongJsonDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.IntegerEnumDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.IntegerEnumArrayDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumArrayDeserializer;
+<%_ if (logicImports != null && logicImports.length > 0) {
+    logicImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_})
+} -%>
+
+/**
+ * Query对象
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%- baseDependence.displayName %>
+ */
+@Data
+<%_ if (inputParams != null && inputParams.length > 0) { -%>
+@AllArgsConstructor
+<%_ } -%>
+@NoArgsConstructor
+@ApiModel
+public class <%- util.capFirst(className) %> extends QUERY implements Serializable {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+
+<%_
+// 添加Query对象的固定值规则、验证规则、非空规则，添加子对象属性
+inputParams.forEach(inputParam => {
+    inputParam.name = fn.getVarRawName(inputParam.name);
+    // 添加入参的子对象属性
+    if (inputParam.dataDomainId === 'OBJECT') {
+        if (inputParam.isArray) {
+        -%>
+    @Valid
+    private List<<%- 'Connector' + methodName + util.capFirst(inputParam.name) + 'Query' %>> <%- util.uncapFirst(inputParam.name) %> = new ArrayList<>();
+
+        <%_ } else { -%>
+    @Valid
+    private <%- 'Connector' + methodName + util.capFirst(inputParam.name) + 'Query' %> <%- util.toCamelCase(inputParam.name, false) %> = new <%- 'Connector' + methodName + util.capFirst(inputParam.name) + 'Query' %>();
+
+        <%_}
+    } else { -%>
+    @JsonProperty(value = "<%- util.toCamelCase(inputParam.displayName, false) %>")
+    <%_ if (inputParam.isArray) {-%>
+    private List<<%- inputParam.codeFieldType %>> <%- util.toCamelCase(inputParam.name, false) %>;
+
+    <%_} else {-%>
+    private <%- inputParam.codeFieldType %> <%- util.toCamelCase(inputParam.name, false) %>;
+
+    <%_}
+    }
+});-%>
+
+<%_
+// 添加Query对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
+inputParams.forEach(inputParam => {
+    inputParam.name = fn.getVarRawName(inputParam.name);
+    if (inputParam.dataDomainId === 'OBJECT') {
+    -%>
+    @Data
+    @NoArgsConstructor
+    <%_ if (inputParam.children != null && inputParam.children.length > 0) { -%>
+    @AllArgsConstructor
+    <%_ } -%>
+    public static class <%- 'Connector' + methodName + util.capFirst(inputParam.name) + 'Query' %> extends QUERY {
+
+    <%_
+        // 添加Query子对象的Get、Set方法
+        const childrens = inputParam.children;
+        childrens.forEach(children => {
+        children.name = fn.getVarRawName(children.name);
+        if (children.dataDomainId === 'OBJECT') {
+            if (children.isArray) {-%>
+        @Valid
+        private List<<%- 'Connector' + methodName + util.capFirst(inputParam.name) + util.capFirst(children.name) + 'Query' %>> <%- util.uncapFirst(children.name) %> = new ArrayList<>();
+
+        <%_ } else { -%>
+        @Valid
+        private <%- 'Connector' + methodName + util.capFirst(inputParam.name) + util.capFirst(children.name) + 'Query' %> <%- util.toCamelCase(children.name, false) %> = new <%- 'Connector' + methodName + util.capFirst(inputParam.name) + util.capFirst(children.name) + 'Query' %>();
+
+        <%_ }
+        } else {
+    -%>
+        @ApiModelProperty("<%- children.displayName %>")
+    <%_ if (children.codeFieldType === 'Long') { -%>
+        @JsonDeserialize(using = LongJsonDeserializer.class)
+    <%_ }-%>
+        @JsonProperty(value = "<%- util.toCamelCase(children.displayName, false) %>")
+        <%_   if (children.isArray) { -%>
+        private List<<%- children.codeFieldType %>> <%- util.toCamelCase(children.name, false) %>;
+
+    <%_ } else { -%>
+        private <%- children.codeFieldType %> <%- util.toCamelCase(children.name, false) %>;
+
+    <%_ }
+        }
+        });
+        childrens.forEach(children => {
+        children.name = fn.getVarRawName(children.name);
+            if (children.dataDomainId === 'OBJECT') { -%>
+            @Data
+            @NoArgsConstructor
+            <%_ if (children.children != null && children.children.length > 0) { -%>
+            @AllArgsConstructor
+            <%_ } -%>
+            public static class <%- 'Connector' + methodName + util.capFirst(inputParam.name) + util.capFirst(children.name) + 'Query' %> extends QUERY {
+            <%_
+                const sonChildrens = children.children;
+                sonChildrens.forEach(sonChildren => {
+                sonChildren.name = fn.getVarRawName(sonChildren.name);
+            -%>
+            @ApiModelProperty("<%- sonChildren.displayName %>")
+            <%_ if (sonChildren.codeFieldType === 'Long') { -%>
+            @JsonDeserialize(using = LongJsonDeserializer.class)
+            <%_ }-%>
+            @JsonProperty(value = "<%- util.toCamelCase(sonChildren.displayName, false) %>")
+            <%_   if (sonChildren.isArray) { -%>
+            private List<<%- sonChildren.codeFieldType %>> <%- util.toCamelCase(sonChildren.name, false) %>;
+
+            <%_ } else { -%>
+            private <%- sonChildren.codeFieldType %> <%- util.toCamelCase(sonChildren.name, false) %>;
+
+            <%_ }
+                })-%>
+            }
+            <%_}-%>
+        <%_})-%>
+    }
+  <%_}
+    -%>
+<%_});
+-%>
+}
