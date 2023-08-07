@@ -213,6 +213,10 @@ export async function preHandle(): Promise<void> {
 
                 // 找到开始节点
                 const startNode = metadata.nodes.find(m => m.type === 'StartLogicNode');
+                const exportNode = metadata.nodes.filter(m => m.type === 'ExportLogicNode');
+                if (exportNode && exportNode.length>0) {
+                    apiDefinition.base.isExprot = true;
+                }
                 // if (startNode) {
                     const inputParams: LogicInputParamVO[] = []; // 数据-入参列表
                     const findLogicInputParam = logicInputParams.filter(
