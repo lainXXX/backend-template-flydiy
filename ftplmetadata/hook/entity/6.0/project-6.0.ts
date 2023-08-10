@@ -19,6 +19,7 @@ export class ProjectInfo_6_0 {
     tableClassNamePrefix: string; // 数据表模型类名前缀
     tableRelationClassNamePrefix: string; // 主从表模型类名前缀
     logicClassNamePrefix: string; // 逻辑类名前缀
+    templateCode: string; // 模板编码
 }
 
 export type ComponentType = 'auto' | 'ext' | 'auto-api' | 'ext-api';
