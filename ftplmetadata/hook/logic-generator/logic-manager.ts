@@ -8,6 +8,8 @@ import { FuncLogicNode } from './components/func-logic-node';
 import { ConditionLogicNode } from './components/condition-logic-node';
 import { EachLogicNode } from './components/each-logic-node';
 import { SqlLogicNode } from './components/sql-logic-node';
+import { UserLogicNode } from './components/user-logic-node';
+import { ExportLogicNode } from './components/export-logic-node';
 import { DataModelVO, LogicParamBase, LogicSystemParamVO, LogicSystemVO, LogicVariableVO, LogicVO } from './logic-vo';
 import { UUIDUtil } from './base/uuid';
 import { StringBuilder } from './base/string-builder';
@@ -16,6 +18,7 @@ import { NoteLogicNode } from './components/note-logic-node';
 import { ConnectorLogicNode } from './components/connector-logic-node';
 import { AiLogicNode } from './components/ai-logic-node';
 import { AssignRow } from '../logic-generator/interface';
+import { MessageLogicNode } from './components/message-logic-node';
 
 export class LogicManagerUtil {
   public static PARAM_INPUT_PREFIX = 'in';
@@ -25,6 +28,11 @@ export class LogicManagerUtil {
   public static PARAM_MODEL_PREFIX = 'mdl';
   public static PARAM_SQL_INPUT_PREFIX = 'sqlIn';
   public static PARAM_SQL_OUTPUT_PREFIX = 'sqlOut';
+
+  /**
+   * 默认的函数上下文名称
+   */
+  public static defaultFunction = 'var_context_default';
   /**
    * 换行字符串
    */
@@ -62,11 +70,43 @@ export class LogicManagerUtil {
    */
   public static DATA_DOMAIN_OBJECT = 'OBJECT';
   /**
-   * 需要排除的字段类型：引用关系-REF、选项列表(多选)、选项列表(单选)
+   * 需要排除的字段类型：
+   *  字符串主键-CHAR_ID、长整形主键-LONG_ID、用户ID-USER_ID、流程ID-FLOW、
+   *  租户ID-TENANT_ID、引用关系-REF、选项列表-MASTER_SLAVE、数组-ARRAY
    */
-  public static DATA_DOMAIN_EXCEPTS = ['CHAR_ID', 'USER_ID', 'FLOW', 'TENANT_ID', 'SEQ', 'LONG_ID', 'REF', 'MASTER_SLAVE'];
-  public static DATA_DOMAIN_SPECIAL_STRING = ['CHAR_ID', 'USER_ID', 'FLOW', 'TENANT_ID', 'SEQ', 'REF', 'MASTER_SLAVE'];
+  public static DATA_DOMAIN_EXCEPTS = ['CHAR_ID', 'USER_ID', 'FLOW', 'TENANT_ID', 'LONG_ID', 'REF', 'MASTER_SLAVE', 'ARRAY'];
+  /**
+   * 需要排除的字段类型：
+   *  字符串主键-CHAR_ID、长整形主键-LONG_ID、用户ID-USER_ID、流程ID-FLOW、
+   *  租户ID-TENANT_ID、序列-SEQ、引用关系-REF、选项列表-MASTER_SLAVE、
+   *  字典Id-DICT、DICT_NUM、序列-SEQ、枚举-ENUM、数组-ARRAY
+   */
+  public static DATA_DOMAIN_EXCEPTS_NOT_MODEL = ['CHAR_ID', 'USER_ID', 'FLOW', 'TENANT_ID', 'LONG_ID', 'REF', 'MASTER_SLAVE', 'DICT', 'DICT_NUM', 'ENUM', 'SEQ', 'ARRAY'];
+  /**
+   * 需要排除的字段类型：
+   *  字符串主键-CHAR_ID、长整形主键-LONG_ID、用户ID-USER_ID、流程ID-FLOW、
+   *  租户ID-TENANT_ID、序列-SEQ、引用关系-REF、选项列表-MASTER_SLAVE、
+   *  字典Id-DICT、DICT_NUM、序列-SEQ、枚举-ENUM、数组-ARRAY、对象-OBJECT
+   */
+  public static DATA_DOMAIN_EXCEPTS_SQL = ['CHAR_ID', 'USER_ID', 'FLOW', 'TENANT_ID', 'LONG_ID', 'REF', 'MASTER_SLAVE', 'DICT', 'DICT_NUM', 'ENUM', 'SEQ', 'ARRAY', 'OBJECT'];
+  /**
+   * 需要特殊处理的字符串类型：
+   *  字符串主键-CHAR_ID、用户ID-USER_ID、流程ID-FLOW、
+   *  租户ID-TENANT_ID、序列-SEQ、引用关系-REF、选项列表-MASTER_SLAVE
+   */
+  public static DATA_DOMAIN_SPECIAL_STRING = ['CHAR_ID', 'USER_ID', 'FLOW', 'TENANT_ID', 'REF', 'MASTER_SLAVE'];
+  /**
+   * 需要特殊处理的长整形类型：长整形主键-LONG_ID
+   */
   public static DATA_DOMAIN_SPECIAL_LONG = ['LONG_ID'];
+  /**
+   * 需要排除的比较字段类型：引用关系-REF、选项列表-MASTER_SLAVE
+   */
+  public static DATA_DOMAIN_EXCEPTS_COMPATIBILITY_TYPE = ['REF', 'MASTER_SLAVE'];
+  /**
+   * 需要排除的比较字段编码：分页大小-pageSize、分页页码-pageIndex、总记录数-total、主键ID-id、分页记录-rows
+   */
+  public static DATA_DOMAIN_EXCEPTS_COMPATIBILITY_CODE = ['pageIndex', 'pageSize', 'total', 'id', 'rows'];
   /**
    * 默认的分页页面参数：pageIndex
    */
@@ -173,6 +213,9 @@ export class LogicManagerUtil {
     case 'ConnectorLogicNode':
       control = new ConnectorLogicNode();
       break;
+    case 'MessageLogicNode':
+      control = new MessageLogicNode();
+      break;
     case 'AiLogicNode':
       control = new AiLogicNode();
       break;
@@ -181,6 +224,12 @@ export class LogicManagerUtil {
       break;
     case 'RaiseExceptionLogicNode':
       control = new RaiseExceptionLogicNode();
+      break;
+    case 'UserLogicNode':
+      control = new UserLogicNode();
+      break;
+    case 'ExportLogicNode':
+      control = new ExportLogicNode();
       break;
     default:
       control = new EndLogicNode();
@@ -736,6 +785,9 @@ export class LogicManagerUtil {
     generateData.sqlModels = logic.sqlModels;
     generateData.level = 2;
     generateData.parentPropertyName = logic.parentPropertyName;
+    generateData.basicPrefixClassName = logic.basicPrefixClassName;
+    generateData.masterPrefixClassName = logic.masterPrefixClassName;
+    generateData.logicPrefixClassName = logic.logicPrefixClassName;
     return generateData;
   }
 
@@ -841,15 +893,16 @@ export class LogicManagerUtil {
     const tempRows: AssignRow[] = [];
     if (subParam.dataDomainId === 'OBJECT' && subParam.children.length !== 0) {
       subParam.children.forEach(el => {
-        tempRows.push(this.constructRowData(el as LogicSystemParamVO));
+        tempRows.push(this.constructRowData(el));
       });
     }
+
     return {
       // 转换为变量
       varType: 'VARIABLE', // subParam.type,
       varFieldId: subParam.id,
       varIsObject: subParam.dataDomainId === 'OBJECT',
-      varIsArray: false,
+      varIsArray: subParam.isArray,
       varPath: '',
       assignType: 'Dynamic',
       staticValue: '',

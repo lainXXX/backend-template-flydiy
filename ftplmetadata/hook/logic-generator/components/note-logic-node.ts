@@ -3,9 +3,13 @@ import { NoteLogicNodeData } from '../interface';
 import { LogicGenerateData, LogicNode, LogicEdge } from '../logic-node';
 import { LogicManagerUtil } from '../logic-manager';
 
+/**
+ * 注释节点生成代码，未使用该实现方法generateCode
+ *  生成代码实际在基类（LogicNode<NoteLogicNodeData>）下的方法：getNodeComment
+ */
 export class NoteLogicNode extends LogicNode<NoteLogicNodeData> {
   /**
-   * 逻辑节点生成代码
+   * 覆写生成代码方法
    */
   async generateCode(logicData: LogicGenerateData): Promise<string> {
     // 定义方法的所有变量，以便方法体使用
@@ -17,14 +21,14 @@ export class NoteLogicNode extends LogicNode<NoteLogicNodeData> {
     // 处理属性对象
     const { type, content } = this.data;
     const flag = type === 'doc';
-    const codeStr = flag ? `/**\r\n` : '//';
-    LogicManagerUtil.appendWithSpace(flag ? 4 : 0 + logicData.level, ownCode, codeStr, false);
-
-    const codeBody = ` ${content}\r\n` || '';
-    LogicManagerUtil.appendWithSpace(flag ? 4 : 0 + logicData.level, ownCode, codeBody, false);
-
-    const codeEnd = type === 'doc' ? `*/` : '';
-    LogicManagerUtil.appendWithSpace(logicData.level, ownCode, codeEnd, true);
+    if (flag) {
+      const ctx = LogicManagerUtil.SPACE_CHAR.repeat(5) + `${content}`.replace('\n', '\n' + LogicManagerUtil.SPACE_CHAR.repeat(5));
+      LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `/** \r\n`, false);
+      LogicManagerUtil.appendWithSpace(logicData.level, ownCode, ctx, true);
+      LogicManagerUtil.appendWithSpace(logicData.level, ownCode, LogicManagerUtil.SPACE_CHAR.repeat(4) + `*/`, false);
+    } else {
+      LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `// ${content}`.replace('\n', ' '), false);
+    }
 
     // 执行下一节点
     let nextNodeCode = '';

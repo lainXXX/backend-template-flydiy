@@ -1,16 +1,22 @@
 import { StringBuilder } from '../base/string-builder';
 import { LogicGenerateUtil } from '../base/logic-generate-util';
 import { EachNodeData, LogicNodeData } from '../interface';
-import { LogicGenerateData, LogicNode, LogicEdge } from '../logic-node';
+import { LogicEdge, LogicGenerateData, LogicNode } from '../logic-node';
 import { LogicManagerUtil } from '../logic-manager';
-import { LogicVariableVO } from '../logic-vo';
+import { LogicParamBase, LogicVariableVO } from '../logic-vo';
 
+/**
+ * 循环组件生成代码
+ */
 export class EachLogicNode extends LogicNode<EachNodeData> {
   private static EachBodyLabelName = '循环体';
 
   // 条件为true时的开始节点
   eachStartLogicNode!: LogicNode;
 
+  /**
+   * 覆写逻辑流程路径的方法
+   */
   public override initLogicFlow(currentNodeId: string, allData: LogicNodeData<EachNodeData>[], allNodes: LogicNode[], allEdges: LogicEdge[], subflowEndNodeId: string | undefined): void {
     // 初始化基本数据
     console.log(this.type + '---循环---初始化逻辑流程节点：' + this.data.label);
@@ -29,6 +35,11 @@ export class EachLogicNode extends LogicNode<EachNodeData> {
         const nextNodeId = eachBodyEdge.data.target;
         const nextNode = allNodes.find(m => m.data.id === nextNodeId);
         if (nextNode) {
+          // 如果节点为和终结点相同，无需再初始化 , 循环分支节点的下一节点不能为当前循环节点
+          if (nextNode.data.id === subflowEndNodeId) {
+            this.isSubFlowEnd = true;
+            return;
+          }
           // 循环体的子流程，并传入结束节点为：each节点Id
           nextNode.initLogicFlow(nextNode.data.id, allData, allNodes, allEdges, eachBodyEdge.data.source);
           this.eachStartLogicNode = nextNode;
@@ -42,13 +53,15 @@ export class EachLogicNode extends LogicNode<EachNodeData> {
         const nextNodeId = nextEdge.data.target;
         const nextNode = allNodes.find(m => m.data.id === nextNodeId);
         if (nextNode) {
-          // 如果节点为和终结点相同，无需再初始化
+          // 如果当前节点的下一个节点为子分支所属节点(循环/条件) 则当前节点为子分支终点
           if (nextNode.data.id === subflowEndNodeId) {
+            this.nextLogicNode = undefined;
+            this.isSubFlowEnd = true;
             return;
           }
 
           // 设置开始节点的下一个节点
-          nextNode.initLogicFlow(nextNode.data.id, allData, allNodes, allEdges, undefined);
+          nextNode.initLogicFlow(nextNode.data.id, allData, allNodes, allEdges, subflowEndNodeId);
           nextNode.preLogicNode = this;
           this.nextLogicNode = nextNode;
         }
@@ -69,6 +82,7 @@ export class EachLogicNode extends LogicNode<EachNodeData> {
 
     let eachVarName = '';
     let eachVarValue = '';
+    const iVarName = this.data.count ? `i${this.data.count}` : `i`;
     switch (this.data.assignType) {
     case 'Dynamic':
       // eslint-disable-next-line no-case-declarations
@@ -78,7 +92,7 @@ export class EachLogicNode extends LogicNode<EachNodeData> {
         if (eachVarParam.isArray) {
           eachVarName += LogicGenerateUtil.PARAM_LIST_SUFFIX;
         }
-        eachVarValue = `${eachVarName}.get(i)`;
+        eachVarValue = `${eachVarName}.get(${iVarName})`;
       }
       break;
     case 'Static':
@@ -86,24 +100,20 @@ export class EachLogicNode extends LogicNode<EachNodeData> {
       break;
     case 'Expression':
       eachVarName = this.data.expression;
-      eachVarValue = `${eachVarName}.get(i)`;
+      eachVarValue = `${eachVarName}.get(${iVarName})`;
       break;
     }
 
     const itemPath = this.data.refParamPath?.split('/');
-    if (itemPath && (itemPath.length < 2 || itemPath.length > 3)) {
-      throw new Error(`循环节点：${this.data.label}不支持选中的循环对象的层级，仅支持两级内的列表对象。`);
-    }
-
     const startIndex = this.data.startIndex ? `${this.data.startIndex}` : '0';
     const endIndex = this.data.endIndex ? `${this.data.endIndex}` : `${eachVarName}.size()`;
-    strCode = `for (int i = ${startIndex}; i < ${endIndex}; i++) {`;
+    strCode = `for (int ${iVarName} = ${startIndex}; ${iVarName} < ${endIndex}; ${iVarName}++) {`;
     LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
     logicData.level = logicData.level + 1;
 
     // 使用表达式中的设置，生成循环体使用的当前变量的定义，例如：DepartmentQuery current_item = inInObject.getInObjectList().get(i);
     const variableId = this.data.refVariableId;
-    const varType = this.getVariableTypeNameByPath(itemPath, logicData);
+    const varType = this.getVarRealTypeNameByPath(itemPath, logicData);
     const varName = LogicGenerateUtil.getVarNameById('VARIABLE', variableId, logicData);
     strCode = `${varType} ${varName} = ${eachVarValue};`;
     LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
@@ -126,9 +136,9 @@ export class EachLogicNode extends LogicNode<EachNodeData> {
   }
 
   /**
-   * 根据选中循环列表对象的路径（inputRoot/xxxxxxx(主对象Id)/yyyyyy（属性Id））获取变量的类型
+   * 根据选中循环列表对象的路径（inputRoot/xxxxxxx(主对象Id)/yyyyyy（属性Id））获取变量的实际类型
    */
-  private getVariableTypeNameByPath(itemPath: string[], logicData: LogicGenerateData): string {
+  private getVarRealTypeNameByPath(itemPath: string[], logicData: LogicGenerateData): string {
     let itemParamId = '';
     let itemMainParamId = '';
     if (itemPath.length >= 3) {
@@ -140,11 +150,7 @@ export class EachLogicNode extends LogicNode<EachNodeData> {
       itemParamId = itemPath[1];
     }
 
-    const itemType = itemPath[0] === 'inputRoot'
-      ? 'INPUT'
-      : itemPath[0] === 'outputRoot'
-        ? 'OUTPUT'
-        : 'VARIABLE';
+    const itemType = this.getParamTypeNameByPath(itemPath);
     let mainAssign = '';
     if (itemMainParamId) {
       const mainParam = LogicGenerateUtil.getParamById(itemType, itemMainParamId, logicData);
@@ -153,16 +159,19 @@ export class EachLogicNode extends LogicNode<EachNodeData> {
       }
     }
     const param = LogicGenerateUtil.getParamById(itemType, itemParamId, logicData);
-    if (param) {
-      // 发版临时整改 后期调整    针对逻辑节点
-      let paramDataType = LogicGenerateUtil.getParamDataType('BACKEND', itemType, param, logicData, mainAssign);
-      const variableVo = param as LogicVariableVO;
-      if (variableVo.nodeId && variableVo.nodeId.includes('func')) {
-        paramDataType = paramDataType.replace('VO', 'LogicVO');
-      }
-      return paramDataType;
-    }
+    return param
+      ? LogicGenerateUtil.getParamDataType('BACKEND', itemType, param, logicData, mainAssign)
+      : '';
+  }
 
-    return '';
+  /**
+   * 根据选中循环列表对象的路径（inputRoot/xxxxxxx(主对象Id)/yyyyyy（属性Id））获取参数类型：INPUT、OUTPUT、VARIABLE
+   */
+  private getParamTypeNameByPath(itemPath: string[]): string {
+    return itemPath[0] === 'inputRoot'
+      ? 'INPUT'
+      : itemPath[0] === 'outputRoot'
+        ? 'OUTPUT'
+        : 'VARIABLE';
   }
 }

@@ -4,16 +4,19 @@ import { AssignLogicNodeData } from '../interface';
 import { LogicGenerateData, LogicNode } from '../logic-node';
 import { LogicManagerUtil } from '../logic-manager';
 
+/**
+ * 赋值组件生成代码
+ *    实例代码：
+ *    List<String> batchSave(SaveForm form) {
+ *      SavePO po = new SavePO();
+ *      po.setId(form.getId());
+ *      po.setName(form.getName());
+ *      result po;
+ *    }
+ */
 export class AssignLogicNode extends LogicNode<AssignLogicNodeData> {
   /**
-   * 赋值组件生成代码
-   *    实例代码：
-   *    List<String> batchSave(SaveForm form) {
-   *      SavePO po = new SavePO();
-   *      po.setId(form.getId());
-   *      po.setName(form.getName());
-   *      result po;
-   *    }
+   * 覆写生成代码方法
    */
   public override async generateCode(logicData: LogicGenerateData): Promise<string> {
     let strCode = '';

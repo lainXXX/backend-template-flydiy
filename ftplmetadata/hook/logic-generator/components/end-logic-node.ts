@@ -6,9 +6,12 @@ import { LogicManagerUtil } from '../logic-manager';
 
 export type EndNodeData = LogicNodeData
 
+/**
+ * 逻辑节点生成代码
+ */
 export class EndLogicNode extends LogicNode<EndNodeData> {
   /**
-   * 逻辑节点生成代码
+   * 覆写生成代码方法
    */
   public override async generateCode(logicData: LogicGenerateData): Promise<string> {
     // 定义方法的所有变量，以便方法体使用
@@ -20,8 +23,8 @@ export class EndLogicNode extends LogicNode<EndNodeData> {
     if (returnObj) {
       const resultVarName = LogicGenerateUtil.getVarNameById('OUTPUT', returnObj.id, logicData);
 
-      // 生成后置的钩子函数，例如：UserMasterPlugin.afterOnPageList(outData, "pageList");
-      if (returnObj.dataDomainId !== LogicManagerUtil.DATA_DOMAIN_BOOL) {
+      // 生成后置的钩子函数，例如：UserMasterPlugin.afterOnPageList(outData, "pageList");   连接器暂时无需钩子函数
+      if (returnObj.dataDomainId !== LogicManagerUtil.DATA_DOMAIN_BOOL && logicData.subType !== 'CONNECTOR') {
         const isPaginatedApi = LogicGenerateUtil.DEFAULT_PAGE_TYPE.includes(logicData.apiType);
         const lowerClassName = LogicManagerUtil.toLowerFirstCase(logicData.className);
         const lowerMethodName = LogicManagerUtil.toLowerFirstCase(logicData.code);
@@ -37,7 +40,12 @@ export class EndLogicNode extends LogicNode<EndNodeData> {
 
         strCode = `// 后置钩子函数-->`;
         LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
-        strCode = `${lowerClassName}Plugin.afterOn${upperMethodName}(${pluginVarName}, "${lowerMethodName}");`;
+        const inParams = logicData.inputParams;
+        if (inParams && inParams.length > 0) {
+          strCode = `${lowerClassName}Plugin.afterOn${upperMethodName}(${pluginVarName}, "${lowerMethodName}", ${LogicManagerUtil.defaultFunction});`;
+        } else {
+          strCode = `${lowerClassName}Plugin.afterOn${upperMethodName}(${pluginVarName}, "${lowerMethodName}");`;
+        }
         LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
       }
 
