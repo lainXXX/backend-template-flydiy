@@ -2,11 +2,12 @@ import {MD, dataSource, ejs} from '@flydiy/sandbox';
 import {Himalaya} from "../../utils";
 import {Menu_7_0, MenuApi_7_0} from "../entity/7.0/menu-7.0";
 import {
+    App_7_0,
     ComputeRule_7_0,
     DictData_7_0,
-    DictType_7_0,
-    I18n,
-    SequenceRule_7_0,
+    DictType_7_0, FrontAndServiceRef, FrontApp_7_0,
+    I18n, RunnerApp_7_0, RunnerProjectInfo_7_0,
+    SequenceRule_7_0, ServiceApp_7_0,
     SubmitRule_7_0
 } from "../entity/7.0/runner-7.0";
 
@@ -245,5 +246,71 @@ export async function queryRunner(): Promise<void> {
     MD.setValue('menuApis', menuApis);
 
 
+    const runnerProjectList: Array<RunnerProjectInfo_7_0> = await dataSource.query(
+      "select " +
+        "id, " +
+        "code, " +
+        "name, " +
+        "type " +
+        "from t_project " +
+        "where " +
+        "is_deleted = '0' " +
+        "and work_id = ?",
+        [
+            workId
+        ]
+    );
+
+    const runnerApp: RunnerApp_7_0 = new RunnerApp_7_0();
+
+    const app: App_7_0 = new App_7_0();
+
+    const apps: Array<FrontAndServiceRef> = new Array<FrontAndServiceRef>();
+
+    let services: Array<ServiceApp_7_0> = new Array<ServiceApp_7_0>();
+
+    if (runnerProjectList != null && runnerProjectList.length > 0) {
+
+        runnerProjectList.forEach(runnerProject => {
+
+            if (runnerProject.id === projectId) {
+                runnerApp.currentService = runnerProject.code;
+            }
+
+            if (runnerProject.type === 'server') {
+                const service = new ServiceApp_7_0();
+                service.code= runnerProject.code;
+                services.push(service);
+            }
+
+            app.code = MD.work.code;
+
+            app.services = services;
+
+            if (runnerProject.type === 'front') {
+
+                const app: FrontApp_7_0 = new FrontApp_7_0();
+
+                app.code = runnerProject.code;
+
+                const frontAndServiceRef: FrontAndServiceRef = new FrontAndServiceRef();
+
+                frontAndServiceRef.app = app;
+
+                frontAndServiceRef.services = services;
+
+                apps.push(frontAndServiceRef);
+
+            }
+
+
+        })
+
+        runnerApp.app = app;
+
+        runnerApp.apps = apps;
+    }
+
+    MD.setValue('runnerApp', runnerApp);
 
 }
