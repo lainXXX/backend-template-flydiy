@@ -160,6 +160,7 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
           LogicManagerUtil.appendWithSpace(logicData.level, ownCode, mapDef, true);
           const oneMap = searchRuleMap.get(`${upperModelCode}`);
           if (oneMap) {
+            // @ts-ignore
             for (const searchRule of oneMap.entries()) {
               const searchDef = `${searchRuleMapName}.put("${searchRule[0]}", "${searchRule[1]}");`;
               LogicManagerUtil.appendWithSpace(logicData.level, ownCode, searchDef, true);
@@ -175,11 +176,13 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
           // 主子查询
           const mapDef = `Map<String, Map<String, String>> ${searchRuleMapName} = new HashMap<String, Map<String, String>>();`;
           LogicManagerUtil.appendWithSpace(logicData.level, ownCode, mapDef, true);
+          // @ts-ignore
           for (const searchRule of searchRuleMap.keys()) {
             const createMap = `Map<String, String> ${searchRule} = new HashMap<String, String>();`;
             LogicManagerUtil.appendWithSpace(logicData.level, ownCode, createMap, true);
             const map = searchRuleMap.get(`${searchRule}`);
             if (map) {
+              // @ts-ignore
               for (const son of map.entries()) {
                 const searchDef = `${searchRule}.put("${son[0]}", "${son[1]}");`;
                 LogicManagerUtil.appendWithSpace(logicData.level, ownCode, searchDef, true);
