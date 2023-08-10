@@ -1,21 +1,16 @@
 import { StringBuilder } from '../base/string-builder';
 import { LogicGenerateUtil } from '../base/logic-generate-util';
 import { LogicParamBase, LogicVariableVO } from '../logic-vo';
-import { ActionNodeData, AssignRow, AssignRowDetail, ConnectorLogicNodeData } from '../interface';
+import { AssignRow, AssignRowDetail, ConnectorLogicNodeData } from '../interface';
 import { LogicGenerateData, LogicNode } from '../logic-node';
 import { LogicManagerUtil } from '../logic-manager';
 
+/**
+ * AI组件生成代码
+ */
 export class AiLogicNode extends LogicNode<ConnectorLogicNodeData> {
   /**
-   * 执行动作组件生成代码
-   *    实例代码：
-   *    List<TestVO> logicFindById(String id) {
-   *      TestVO vo = new TestVO();
-   *      TestPO varPO = model.findById(id);
-   *      vo.setId(varPO.getId());
-   *      vo.setName(varPO.getName());
-   *      result vo;
-   *    }
+   * 覆写生成代码方法
    */
   public override async generateCode(logicData: LogicGenerateData): Promise<string> {
     // 获取模型及接口方法签名、返回值数据，生成调用模型方法的代码
@@ -63,7 +58,7 @@ export class AiLogicNode extends LogicNode<ConnectorLogicNodeData> {
       LogicGenerateUtil.assignNestVarList(this.logicType, ownCode, executeParams, logicData, undefined, 2);
 
       // 调用方法
-      const modelServiceName = LogicManagerUtil.toLowerFirstCase(`connectorService`);
+      const modelServiceName = LogicManagerUtil.toLowerFirstCase(`aiService`);
 
       // 调用函数的入参变量，例如：pageIndex, pageSize, query
       const inputAssignName = actionInParams.join(', ');
@@ -75,7 +70,7 @@ export class AiLogicNode extends LogicNode<ConnectorLogicNodeData> {
         let returnVarName = LogicManagerUtil.getVarNameByParam('VARIABLE', returnVariable);
         // 解决根据不分页查询（list、findByIds）后端返回值类型不匹配问题
         const isArrayList = LogicGenerateUtil.DEFAULT_RETURN_TYPE.includes(logicData.apiType);
-        if (isArrayList) {
+        if (returnVariable.isArray) {
           // 如果为分页查询，为分页的包装类
           returnRealType = `List<${returnRealType}>`;
           returnVarName = `${returnVarName + LogicGenerateUtil.PARAM_LIST_SUFFIX}`;

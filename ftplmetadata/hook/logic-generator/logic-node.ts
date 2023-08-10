@@ -69,10 +69,11 @@ export abstract class LogicNode<T = { [index: string]: any }> {
       this.comment = this.getNodeComment(this.data.id, 0, allNodes, allEdges);
     }
 
+    this.isSubFlowEnd = false;
     // 如果节点为子流程的终结点，无需再初始化
-    if (this.isSubFlowEnd) {
-      return;
-    }
+    // if (this.isSubFlowEnd) {
+    //   return;
+    // }
 
     // 获取下一节点
     const nextNode = this.getNextNode(this.data.id, this.data.label, allNodes, allEdges);
@@ -82,8 +83,10 @@ export abstract class LogicNode<T = { [index: string]: any }> {
     }
 
     // console.log(this.type + '---初始化条件下一节点：' + nextNode.data.label);
-    // 如果节点为和终结点相同，无需再初始化
+    // 如果当前节点的下一个节点为子分支所属节点(循环/条件) 则当前节点为子分支终点
     if (nextNode.data.id === subflowEndNodeId) {
+      this.isSubFlowEnd = true;
+      this.nextLogicNode = undefined;
       return;
     }
     // 设置开始节点的下一个节点
@@ -119,14 +122,14 @@ export abstract class LogicNode<T = { [index: string]: any }> {
         // 处理属性对象
         const { type, content } = noteLogicNode.data;
         const flag = type === 'doc';
-        const codeStr = flag ? `/** \r\n` : '// ';
-        LogicManagerUtil.appendWithSpace(level, ownCode, codeStr, false);
-
-        const codeBody = flag ? ` ${content}\r\n` : `${content}`;
-        LogicManagerUtil.appendWithSpace(level, ownCode, codeBody, false);
-
-        const codeEnd = type === 'doc' ? `*/` : '';
-        LogicManagerUtil.appendWithSpace(level, ownCode, codeEnd, true);
+        if (flag) {
+          const ctx = LogicManagerUtil.SPACE_CHAR.repeat(5) + `${content}`.replace('\n', '\n' + LogicManagerUtil.SPACE_CHAR.repeat(5));
+          LogicManagerUtil.appendWithSpace(level, ownCode, `/** \r\n`, false);
+          LogicManagerUtil.appendWithSpace(level, ownCode, ctx, true);
+          LogicManagerUtil.appendWithSpace(level, ownCode, LogicManagerUtil.SPACE_CHAR.repeat(4) + `*/`, false);
+        } else {
+          LogicManagerUtil.appendWithSpace(level, ownCode, `// ${content}`.replace('\n', ' '), false);
+        }
       }
     }
 
@@ -153,25 +156,95 @@ export abstract class LogicNode<T = { [index: string]: any }> {
  * 生成代码所需的数据
  */
 export class LogicGenerateData {
+  /*
+   * 逻辑编码，即方法名
+   */
   code!: string;
+  /*
+   * 逻辑的显示名
+   */
   name!: string;
+  /*
+   * 逻辑的类名
+   */
   className!: string;
-  mainType?: string; // 数据-逻辑类型：LogicMainType：FRONTEND：前端、BACKEND：后端
-  subType?: string; // 数据-逻辑类型：LogicSubType：CUSTOM: 自定义逻辑、MODEL: 模型导入、SWAGGER: Swagger导入、Reference：引用逻辑
-  apiType: string = 'NONE'; // 数据-api类型：LogicApiType：SEARCH、FINDONE、CREATE、UPDATE
-  level: number = 2; // 代码缩进层级
+  /*
+   * 数据-逻辑类型：LogicMainType：FRONTEND：前端、BACKEND：后端
+   */
+  mainType?: string;
+  /*
+   * 数据-逻辑类型：LogicSubType：CUSTOM: 自定义逻辑、MODEL: 模型导入、SWAGGER: Swagger导入、Reference：引用逻辑
+   */
+  subType?: string;
+  /*
+   * 数据-api类型：LogicApiType：SEARCH、FINDONE、CREATE、UPDATE
+   */
+  apiType: string = 'NONE';
+  /*
+   * 代码缩进层级
+   */
+  level: number = 2;
+  /*
+   * 逻辑的基本信息
+   */
   logics!: LogicGetByIdVO[];
-  inputParams: LogicInputParamVO[] = []; // 数据-入参列表
-  outputParams: LogicOutputParamVO[] = []; // 数据-出参列表
-  variables: LogicVariableVO[] = []; // 数据-变量列表
-  sqlModels: LogicSqlVO[] = []; // 数据-Sql模型列表
-  dataTypes!: DataDomainListVO[]; // 数据-数据类型列表
-  sysFunctions!: LogicSystemVO[]; // 数据-系统函数列表
-  dataModels!: DataModelVO[]; // 数据-数据模型列表
-  dataModelMethods!: LogicSystemVO[]; // 数据-数据模型列表
-  logicDataByNodeId: Map<string, LogicGetByIdVO> = new Map<string, LogicGetByIdVO>(); // 存储逻辑节点的id对应的逻辑数据
+  /*
+   * 数据-入参列表
+   */
+  inputParams: LogicInputParamVO[] = [];
+  /*
+   * 数据-出参列表
+   */
+  outputParams: LogicOutputParamVO[] = [];
+  /*
+   * 数据-变量列表
+   */
+  variables: LogicVariableVO[] = [];
+  /*
+   * 数据-Sql模型列表
+   */
+  sqlModels: LogicSqlVO[] = [];
+  /*
+   * 数据-数据类型列表
+   */
+  dataTypes!: DataDomainListVO[];
+  /*
+   * 数据-系统函数列表
+   */
+  sysFunctions!: LogicSystemVO[];
+  /*
+   * 数据-数据模型列表
+   */
+  dataModels!: DataModelVO[];
+  /*
+   * 数据-数据模型列表
+   */
+  dataModelMethods!: LogicSystemVO[];
+  /*
+   * 存储逻辑节点的id对应的逻辑数据
+   */
+  logicDataByNodeId: Map<string, LogicGetByIdVO> = new Map<string, LogicGetByIdVO>();
   parentPropertyName!: string;
-  hasVarPageQuery: boolean = false; // 用于控制PageQuery中间参数的重复使用
+  /*
+   * 用于控制PageQuery中间参数的重复使用
+   */
+  hasVarPageQuery: boolean = false;
+  /*
+   * 项目配置中的数据模型类名的前缀
+   */
+  basicPrefixClassName?: string = '';
+  /*
+   * 项目配置中的主从模型类名的前缀
+   */
+  masterPrefixClassName?: string = '';
+  /*
+   * 项目配置中的逻辑类名的前缀
+   */
+  logicPrefixClassName?: string = '';
+  /*
+   * 连接器的方法名称透传到赋值
+   */
+  connectorNodeMethodName?: string = '';
 }
 
 export {

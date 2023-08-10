@@ -53,6 +53,8 @@ export class LogicVO {
   methodType: MethodType = 'POST'; // 请求类型（POST、GET、PUT、DELETE）
   url: string = ''; // 请求地址
   urlPrefix: string = ''; // 域名
+  serviceCustomAnnotation: string = '';
+  controllerCustomAnnotation: string = '';
   permission: string = ''; // 权限控制
   description: string = '';// 描述
   sort: number = 0;// 排序
@@ -79,7 +81,7 @@ export class LogicParamBase<T> {
   isArray: boolean = false;// 是否主键
   remark: string = '';// 描述
   sort: number = 0;// 排序
-  parentId:string;//父级id
+  parentId?: string;// 父级id
   children: LogicParamBase<T>[] = [];
 }
 
@@ -126,10 +128,11 @@ export class LogicVariableVO extends LogicParamBase<LogicVariableVO> {
   refObjectId?: string; // 引用对象Id
   nodeId?: string; // 流程节点id
   nodeScope?: string; // 备用：作用域（变量的影响范围）
+  parentId?: string;
   description?: string; // 描述
   workId?: string; // 应用ID
   projectId?: string; // 模块ID
-  codeFieldType: string;
+  codeFieldType?: string;
 }
 
 /**

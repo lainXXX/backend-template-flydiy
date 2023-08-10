@@ -2,27 +2,39 @@ import { StringBuilder } from '../base/string-builder';
 import { LogicGenerateUtil } from '../base/logic-generate-util';
 import { LogicParamBase, LogicVariableVO } from '../logic-vo';
 import {ActionNodeData, AssignRow, AssignRowDetail, ModelColumnVO, ModelDetailsGetByIdVO} from '../interface';
-
 import { LogicGenerateData, LogicNode } from '../logic-node';
 import { LogicManagerUtil } from '../logic-manager';
 import {MD} from "@flydiy/sandbox";
 
+/**
+ * 数据操作组件生成代码
+ *    实例代码：
+ *    List<TestVO> logicFindById(String id) {
+ *      TestVO vo = new TestVO();
+ *      TestPO varPO = model.findById(id);
+ *      vo.setId(varPO.getId());
+ *      vo.setName(varPO.getName());
+ *      result vo;
+ *    }
+ */
 export class ActionLogicNode extends LogicNode<ActionNodeData> {
-
   /**
-   * 执行动作组件生成代码
-   *    实例代码：
-   *    List<TestVO> logicFindById(String id) {
-   *      TestVO vo = new TestVO();
-   *      TestPO varPO = model.findById(id);
-   *      vo.setId(varPO.getId());
-   *      vo.setName(varPO.getName());
-   *      result vo;
-   *    }
+   * 覆写生成代码方法
    */
   public override async generateCode(logicData: LogicGenerateData): Promise<string> {
+    const ownCode = new StringBuilder();
     // 记录原本的逻辑类型
     const apiType = logicData.apiType;
+    // 下载模板无需调用Service的方法，需要改成代码模板进行判断
+    if (apiType === 'DOWNLOAD_TEMPLATE') {
+      // 执行下一个节点
+      let nextNodeCode = '';
+      if (this.nextLogicNode) {
+        nextNodeCode = await this.nextLogicNode.generateCode(logicData);
+        LogicManagerUtil.appendWithSpace(0, ownCode, nextNodeCode, false);
+      }
+      return ownCode.toString();
+    }
     // 获取模型及接口方法签名、返回值数据，生成调用模型方法的代码
     const modelDetail = logicData.dataModels.find(m => m.id === this.data.refObjId);
     const modelMethod = logicData.dataModelMethods.find(m => m.id === this.data.refFunId);
@@ -30,7 +42,6 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
     logicData.apiType = modelMethod!.subType;
 
     let strCode = '';
-    const ownCode = new StringBuilder();
     strCode = (this.comment ? this.comment : `// ${this.data.label}: 生成的代码`);
     // strCode = `// ${this.data.label}: 生成的代码-->`;
     LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
@@ -52,10 +63,11 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
       let actionInParams = []; // 所有的入参参数列表
       const executeParams = []; // 需要赋值的入参参数（对象或对象列表）
       for (const inputParam of this.data.rows) {
-        if (!inputParam.varIsArray && !inputParam.varIsObject) {
+        if (!inputParam.varIsObject) {
           // 不生成入参映射代码，直接赋值
           const assignParam = LogicGenerateUtil.getAssignDetail(this.logicType, inputParam, logicData, undefined, 0);
           let assignValue = `${assignParam.assignName}`;
+          assignValue = assignParam.varIsArray ? assignValue + LogicGenerateUtil.PARAM_LIST_SUFFIX : assignValue;
           if (assignParam.mainAssignParam) {
             const assignVarRawName = LogicGenerateUtil.getVarRawName(assignParam.assignRawName);
             assignValue = `${assignParam.mainAssignName}.get${assignVarRawName}()`;
@@ -136,11 +148,12 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
         let modelConvertName = `${upperModelCode}Convert`;
         const searchRuleMapName = `varSearchRuleMap`;
         const searchSortMapName = `varSortMap`;
-        let QueryRuleList = 'toQueryRuleList';
+        let queryRuleList = 'toQueryRuleList';
         let returnValue = '';
         if (this.data.refObjType === 'ENTITY') {
+          const varPrefix = LogicManagerUtil.toUpperFirstCase(logicData.basicPrefixClassName!);
           modelServiceName = `${lowerModelCode}ServiceRule`;
-          modelConvertName = `${upperModelCode}Convert`;
+          modelConvertName = `${varPrefix + upperModelCode}Convert`;
 
           // 普通查询
           const mapDef = `Map<String, String> ${searchRuleMapName} = new HashMap<String, String>();`;
@@ -152,12 +165,13 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
               LogicManagerUtil.appendWithSpace(logicData.level, ownCode, searchDef, true);
             }
           }
-          returnValue = `List<${upperModelCode}QueryRule>`;
+          returnValue = `List<${varPrefix + upperModelCode}QueryRule>`;
         } else if (this.data.refObjType === 'DTO') {
+          const varPrefix = LogicManagerUtil.toUpperFirstCase(logicData.masterPrefixClassName!);
           modelServiceName = `${lowerModelCode}MasterServiceRule`;
-          modelConvertName = `${upperModelCode}MasterConvert`;
+          modelConvertName = `${varPrefix + upperModelCode}MasterConvert`;
 
-          QueryRuleList = 'toMasterQueryRule';
+          queryRuleList = 'toMasterQueryRule';
           // 主子查询
           const mapDef = `Map<String, Map<String, String>> ${searchRuleMapName} = new HashMap<String, Map<String, String>>();`;
           LogicManagerUtil.appendWithSpace(logicData.level, ownCode, mapDef, true);
@@ -174,7 +188,7 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
               LogicManagerUtil.appendWithSpace(logicData.level, ownCode, searchDef, true);
             }
           }
-          returnValue = `${upperModelCode}MasterQueryRule`;
+          returnValue = `${varPrefix + upperModelCode}MasterQueryRule`;
         }
         actionInParams.push(searchRuleMapName);
 
@@ -224,7 +238,7 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
         }
 
         const searchRuleParams = actionInParams.join(', ');
-        const convertMethod = `${returnValue} ${searchRuleListName} = ${modelConvertName}.${QueryRuleList}(${searchRuleParams});`;
+        const convertMethod = `${returnValue} ${searchRuleListName} = ${modelConvertName}.${queryRuleList}(${searchRuleParams});`;
         LogicManagerUtil.appendWithSpace(logicData.level, ownCode, convertMethod, true);
         // 查询规则，拼凑
         actionInParams = [];
@@ -234,6 +248,26 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
       if (pageInputParams.length > 0) {
         actionInParams.push(pageQueryName);
       }
+
+      // 导出添加特殊入参 写死
+      if (apiType === LogicGenerateUtil.DEFAULT_EXPORT_TYPE) {
+        ownCode.insert(0, LogicManagerUtil.SPACE_CHAR.repeat(logicData.level * 2) + '//导出类型的节点为最终节点，后面的节点代码不会生成' + LogicManagerUtil.BREAK_LINE);
+        // 表头
+        let inputName = '';
+        logicData.inputParams.forEach(m => {
+          const lowerPropertyName = LogicManagerUtil.PARAM_INPUT_PREFIX + LogicManagerUtil.toUpperFirstCase(m.name);
+          if (m.isArray) {
+            inputName = lowerPropertyName + LogicGenerateUtil.PARAM_LIST_SUFFIX;
+          } else {
+            inputName = lowerPropertyName;
+          }
+        });
+        // 表头
+        actionInParams.push(inputName + '.getTitleList()');
+        // 相应体
+        actionInParams.push('response');
+      }
+
       // 调用函数的入参变量，例如：pageIndex, pageSize, query
       const inputAssignName = actionInParams.join(', ');
 
@@ -249,16 +283,22 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
         const lowerClassName = LogicManagerUtil.toLowerFirstCase(logicData.className);
         const lowerMethodName = LogicManagerUtil.toLowerFirstCase(logicData.code);
         const upperMethodName = LogicManagerUtil.toUpperFirstCase(logicData.code);
+        // 需要在string转换对象后执行前置钩子函数
         strCode = `// 前置钩子函数-->`;
         LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
-        strCode = `${lowerClassName}Plugin.beforeOn${upperMethodName}(${pluginVarName}, "${lowerMethodName}");`;
+        strCode = `${lowerClassName}Plugin.beforeOn${upperMethodName}(${pluginVarName}, "${lowerMethodName}", ${LogicManagerUtil.defaultFunction});`;
         LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
       }
 
       // 根据设置的返回值变量，生成相应的方法调用代码
       const returnVariable = logicData.variables.find(m => m.id === this.data.returnVarId);
-      if (returnVariable) {
-        let returnRealType = this.getReturnType('VARIABLE', returnVariable, logicData);
+      // 导出无需出参
+      if (returnVariable && apiType !== LogicGenerateUtil.DEFAULT_EXPORT_TYPE) {
+        const returnRealType1 = this.getReturnType('VARIABLE', returnVariable, logicData);
+        let returnRealType = LogicGenerateUtil.getParamDataType('BACKEND', 'VARIABLE', returnVariable, logicData, undefined);
+        if (returnRealType1 !== returnRealType) {
+          console.error(`----两种方法取值不同：${returnRealType1}-----${returnRealType}`);
+        }
         let returnVarName = LogicManagerUtil.getVarNameByParam('VARIABLE', returnVariable);
         // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>，高级查询添加Advance前缀
         const isAdvance = LogicGenerateUtil.DEFAULT_ADVANCE.includes(logicData.apiType);
@@ -269,6 +309,10 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
               returnRealType = `PageData<${returnRealType.replace('AdvancePageList', '')}>`;
             } else {
               returnRealType = `PageData<${returnRealType.replace('PageList', '')}>`;
+            }
+            if (LogicGenerateUtil.DEFAULT_FUZZY.includes(logicData.apiType)) {
+              // 不需要Fuzzy  公用默认的分页查询
+              returnRealType = returnRealType.replace('Fuzzy', '');
             }
           } else {
             returnRealType = `PageData<${returnRealType}>`;
@@ -288,14 +332,32 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
         if (isLisCount) {
           returnRealType = `Long`;
         }
+        if (apiType === 'START_WORK_FLOW') {
+          // 启动流程   特殊处理包装类
+          returnRealType = 'ResponseInfo<Object>';
+        }
 
         // 有返回值：List<DepartmentPO> departmentPO = departmentService.pageList(pageIndex, pageSize, query);
         if (logicData.apiType === 'TREE_LIST') { // 树形接口
-          strCode = (`${returnRealType} ${returnVarName} = ${modelServiceName}.${modelMethod!.name}(${inputAssignName},"${logicData.parentPropertyName}");`);
+          // 针对树的延时加载设置，使用不同的方法
+          const inParams = logicData.inputParams;
+          const inVarName = inParams.map(m => LogicManagerUtil.PARAM_INPUT_PREFIX + LogicManagerUtil.toUpperFirstCase(m.name)).join(', ');
+          strCode = (`${returnRealType} ${returnVarName} = new ArrayList<>();`);
+          LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
+          strCode = `if (ObjUtil.isNotEmpty(${inVarName}.get_isLazy_()) && ${inVarName}.get_isLazy_()) {`;
+          LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
+          strCode = (`${returnVarName} = ${modelServiceName}.lazyTreeList(${inputAssignName});`);
+          LogicManagerUtil.appendWithSpace(logicData.level + 1, ownCode, strCode, true);
+          strCode = `} else {`;
+          LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
+          strCode = (`${returnVarName} = ${modelServiceName}.treeList(${inputAssignName});`);
+          LogicManagerUtil.appendWithSpace(logicData.level + 1, ownCode, strCode, true);
+          strCode = `}`;
+          LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
         } else {
           strCode = (`${returnRealType} ${returnVarName} = ${modelServiceName}.${modelMethod!.name}(${inputAssignName});`);
+          LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
         }
-        LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
       } else {
         // 无返回值：departmentService.pageList(pageIndex, pageSize, query);
         strCode = (`${modelServiceName}.${modelMethod!.name}(${inputAssignName});`);
@@ -306,7 +368,7 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
     logicData.apiType = apiType;
     // 执行下一个节点
     let nextNodeCode = '';
-    if (this.nextLogicNode) {
+    if (this.nextLogicNode && apiType !== LogicGenerateUtil.DEFAULT_EXPORT_TYPE) {
       nextNodeCode = await this.nextLogicNode.generateCode(logicData);
       LogicManagerUtil.appendWithSpace(0, ownCode, nextNodeCode, false);
     }
@@ -347,34 +409,37 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
         const model = logicData.dataModels.find(m => m.id === paramRealType.refObjectId);
         const upperModelName = model ? LogicManagerUtil.toUpperFirstCase(model.name) : '';
         if (varObjectType === 'ENTITY') {
+          const varPrefix = LogicManagerUtil.toUpperFirstCase(logicData.basicPrefixClassName!);
           // 分页查询接口特殊处理：去除出参包装类类型时，不能将Rows的类型包含进去
           if (isPaginatedApi && varParamType === 'OUTPUT') {
-            return `${upperModelName + methodCode + varSuffix}`;
+            return `${varPrefix + upperModelName + methodCode + varSuffix}`;
           }
           // 导入导出接口特殊处理：需要添加方法名称，用来区分类型不同调用对象
           // eslint-disable-next-line no-mixed-operators
           if (((logicData.apiType === LogicGenerateUtil.DEFAULT_EXPORT_TYPE || logicData.apiType === LogicGenerateUtil.DEFAULT_IMPORT_TYPE) && varParamType === 'INPUT') ||
             // eslint-disable-next-line no-mixed-operators
             (logicData.apiType === LogicGenerateUtil.DEFAULT_EXPORT_TYPE && varParamType === 'OUTPUT')) {
-            return `${upperModelName + methodCode + varSuffix}`;
+            return `${varPrefix + upperModelName + methodCode + varSuffix}`;
           }
-          return `${upperModelName + varSuffix}`;
+          return `${varPrefix + upperModelName + varSuffix}`;
           // return mainAssign
           //   ? `${upperMainAssign + methodCode + upperModelName + varSuffix}`
           //   : `${upperModelName + methodCode + varSuffix}`;
         } else if (varObjectType === 'DTO') {
+          const varPrefix = LogicManagerUtil.toUpperFirstCase(logicData.masterPrefixClassName!);
           // 分页查询接口特殊处理：去除出参包装类类型时，不能将Rows的类型包含进去
           if (isPaginatedApi && varParamType === 'OUTPUT') {
-            return `${upperModelName + LogicGenerateUtil.DEFAULT_DTO_SUFFIX + methodCode + varSuffix}`;
+            return `${varPrefix + upperModelName + LogicGenerateUtil.DEFAULT_DTO_SUFFIX + methodCode + varSuffix}`;
           }
 
-          return `${upperModelName + LogicGenerateUtil.DEFAULT_DTO_SUFFIX + methodCode + varSuffix}`;
+          return `${varPrefix + upperModelName + LogicGenerateUtil.DEFAULT_DTO_SUFFIX + methodCode + varSuffix}`;
         }
 
         // 处理引用对象为Sql模型规则：数据模型--模型Code+后缀；
         const sql = logicData.sqlModels.find(m => m.id === paramRealType.refObjectId);
         if (sql) {
-          return sql.name + varSuffix;
+          const varPrefix = LogicManagerUtil.toUpperFirstCase(logicData.logicPrefixClassName!);
+          return varPrefix + sql.name + varSuffix;
         }
       }
 
@@ -423,7 +488,7 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
         k = this.getModelById(parentId, logicData);
       }
     }
-    if (varMap.size > 0) {
+    if (varMap.size > 0 && k !== '') {
       result.set(k, varMap);
     }
   }

@@ -44,4 +44,31 @@ export class UUIDUtil {
 
     return uuid.join('');
   }
+
+  /**
+   * 深拷贝
+   * @param obj 需要拷贝的对象
+   * @return object 返回的深拷贝对象
+   */
+  public static deepClone(obj: any): any {
+    if (obj === null || typeof obj !== 'object') {
+      return obj;
+    }
+
+    if (Array.isArray(obj)) {
+      const arrCopy = [];
+      for (const item of obj) {
+        arrCopy.push(this.deepClone(item));
+      }
+      return arrCopy;
+    }
+
+    const objCopy = {};
+    for (const key in obj) {
+      if (obj.hasOwnProperty(key)) {
+        objCopy[key] = this.deepClone(obj[key]);
+      }
+    }
+    return objCopy;
+  }
 }
