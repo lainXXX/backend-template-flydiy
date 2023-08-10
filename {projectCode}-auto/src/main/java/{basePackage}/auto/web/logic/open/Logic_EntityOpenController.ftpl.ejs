@@ -16,7 +16,11 @@ import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
 import cn.flydiy.cloud.plugin.validator.rule.RequiredRuleSupport;
+<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+import cn.flydiy.cloud.runtime.support.security.authorization.registry.IPermissionRegistry;
+<%_ } else { -%>
 import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
+<%_ } -%>
 import cn.flydiy.cloud.security.annotation.Inner;
 import cn.flydiy.cloud.log.annotation.WebLog;
 import cn.flydiy.cloud.log.enums.Body;
@@ -88,12 +92,20 @@ api.apiDefinitions.forEach(apiDefinition => {
         // 权限控制：guest、login、DELETE、PUT
         if (permission === 'guest') {
 -%>
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @cn.flydiy.cloud.runtime.support.security.authorization.annotation.MenuRef(value = {IPermissionRegistry.MENU_GUEST_DEFAULT})
+    <%_ } else { -%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_GUEST_DEFAULT})
+    <%_ } -%>
 <%_
         }
         if (permission === 'login') {
 -%>
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @cn.flydiy.cloud.runtime.support.security.authorization.annotation.MenuRef(value = {IPermissionRegistry.MENU_LOGIN_DEFAULT})
+    <%_ } else { -%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_LOGIN_DEFAULT})
+    <%_ } -%>
 <%_     }
         if (base.enableLog) {
 -%>

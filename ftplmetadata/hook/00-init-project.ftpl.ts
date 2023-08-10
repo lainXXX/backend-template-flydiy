@@ -61,6 +61,7 @@ export async function preHandle(): Promise<void> {
     projectInfo.dbAccount = project.code;
     projectInfo.workId = project.workId;
     projectInfo.isSyncDict = true;
+    projectInfo.templateCode = project.templateCode;
 
     const baseDependence = new BaseDependence_6_0();
     baseDependence.shaId = project.sha;
