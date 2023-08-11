@@ -80,6 +80,7 @@ export async function queryModel(): Promise<void> {
                 }
                 extendJson.annotation = extendJsonAnnotation70;
                 extendJson.skipControllers = model.extendJson.skipControllers;
+                extendJson.omitBasicController = model.extendJson.omitBasicController;
             }
             model.extendJson = extendJson;
         })

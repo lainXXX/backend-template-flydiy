@@ -54,7 +54,8 @@ export class ModelColumn_7_0 {
 export class ExtendJson_7_0 {
     fill: string; //自动填充注解
     annotation: ExtendJsonAnnotation_7_0; // 自定义注解
-    skipControllers: string[]; // 忽略不生成的controller
+    skipControllers: string[]; // 忽略不生成的API
+    omitBasicController: boolean; // 忽略不生成的BASIC API
 }
 
 export class ColumnConfig_7_0 {
