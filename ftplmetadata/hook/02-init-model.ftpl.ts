@@ -85,6 +85,7 @@ export async function preHandle(): Promise<void> {
                 extendJsonAnnotation_6_0.type = annotation70.type;
             }
             extendJson_6_0.annotation = extendJsonAnnotation_6_0;
+            extendJson_6_0.skipControllers = model.extendJson.skipControllers;
         }
         table.extendJson = extendJson_6_0;
 

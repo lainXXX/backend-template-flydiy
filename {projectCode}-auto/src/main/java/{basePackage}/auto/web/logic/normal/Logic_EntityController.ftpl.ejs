@@ -199,6 +199,10 @@ api.apiDefinitions.forEach(apiDefinition => {
                } else {
                    if (m.requestSubType === 'PATH') {
                        inParamTypeList.push(`@PathVariable ${m.propertyType} ${lowerPropertyName}`);
+                   } else if (m.requestSubType === 'QUERY_STRING'){
+                       inParamTypeList.push(`@RequestParam ${m.propertyType} ${lowerPropertyName}`);
+                   } else if (apiType === 'ADVANCE_SEARCH' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'ADVANCE_FINDALL' || apiType === 'ADVANCE_COUNT_SEARCH'){
+                       inParamTypeList.push(`@RequestBody ${m.propertyType} ${lowerPropertyName}`);
                    } else {
                        inParamTypeList.push(`@RequestParam ${m.propertyType} ${lowerPropertyName}`);
                    }
@@ -219,16 +223,11 @@ api.apiDefinitions.forEach(apiDefinition => {
         // 格式化入参
         ParameterSupport.formatParameter(query);
 
-        // 调用Service
-        List<<%- pojoClassName + 'VO' %>> results = <%- logicServiceTypeVarName %>.<%- methodName %>(query);
-
-        // 格式化出参
-        ParameterSupport.formatParameter(results);
-
         // 替换下划线
         query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
-        // 导出
-        excelTemplate.exportExcel(response,"<%- methodDisplayName %>",query.getTitleList(), results, <%- pojoClassName %>VO.class);
+
+        // 调用Service
+        <%- logicServiceTypeVarName %>.<%- methodName %>(query, response);
     }
 
 <%_ } else if (apiType === 'DOWNLOAD_TEMPLATE') { -%>
@@ -236,6 +235,7 @@ api.apiDefinitions.forEach(apiDefinition => {
 
         // 替换下划线
         query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
+
         // 导出表头
         excelTemplate.exportExcel(response,"<%- methodDisplayName %>",query.getTitleList(), new ArrayList<>(), <%- pojoClassName %>VO.class);
     }
@@ -255,15 +255,15 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%_ if(inObject){ -%>
 
         // 验证入参
-        ParameterSupport.validateParameter(<%-  inObject %>);
+        ParameterSupport.validateParameter(<%- inObject %>);
 
         // 格式化入参
-        ParameterSupport.formatParameter(<%-  inObject %>);
+        ParameterSupport.formatParameter(<%- inObject %>);
+
     <%_ } -%>
         // 调用Service
         return ResponseInfo.<Object>success().data(<%- logicServiceTypeVarName %>.<%- methodName %>(<%- inCallParams%>));
     }
-
 
 <%_ } else { -%>
     public <%-  outParamType %> <%- methodName %>(<%- inParamType %>) {
@@ -275,7 +275,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         <%_ let str = inObjType.substring(inObjType.length-5)
             if (str != 'Query' && apiType != 'START_WORK_FLOW' && listFlag) { -%>
         // 验证表单是否完整
-        ParameterSupport.validateForm(<%-  inObject %>);
+        ParameterSupport.validateForm(<%- inObject %>);
 
         // 验证表单必填规则
         RequiredRuleSupport.validateForm(<%- inObject %>);

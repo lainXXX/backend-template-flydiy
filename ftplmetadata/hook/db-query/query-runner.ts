@@ -1,7 +1,14 @@
 import {MD, dataSource, ejs} from '@flydiy/sandbox';
 import {Himalaya} from "../../utils";
 import {Menu_7_0, MenuApi_7_0} from "../entity/7.0/menu-7.0";
-import {ComputeRule_7_0, DictData_7_0, DictType_7_0, I18n, SubmitRule_7_0} from "../entity/7.0/runner-7.0";
+import {
+    ComputeRule_7_0,
+    DictData_7_0,
+    DictType_7_0,
+    I18n,
+    SequenceRule_7_0,
+    SubmitRule_7_0
+} from "../entity/7.0/runner-7.0";
 
 /**
  * 获取运行态元数据相关信息
@@ -121,6 +128,33 @@ export async function queryRunner(): Promise<void> {
     );
 
     MD.setValue("submitRules", submitRules);
+
+    /**
+     * 获取模型序列号规则信息
+     */
+    const sequenceRules: Array<SequenceRule_7_0> = await dataSource.query(
+        "SELECT " +
+        "id, " +
+        "work_id AS workId," +
+        "project_id AS projectId," +
+        "model_id AS modelId, " +
+        "column_id AS columnId, " +
+        "sequence_rule AS sequenceRule, " +
+        "rule_demo ruleDemo, " +
+        "status, " +
+        "description " +
+        "FROM " +
+        "t_domain_sequence_rule " +
+        "WHERE " +
+        "work_id = ? " +
+        "AND project_id = ? ",
+        [
+            workId,
+            projectId
+        ]
+    );
+
+    MD.setValue("sequenceRules", sequenceRules);
 
     /**
      * 获取菜单信息

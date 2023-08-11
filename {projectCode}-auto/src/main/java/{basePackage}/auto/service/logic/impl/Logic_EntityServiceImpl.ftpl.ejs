@@ -61,6 +61,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 <%_ } -%>
 import io.seata.spring.annotation.GlobalTransactional;
 
+import javax.servlet.http.HttpServletResponse;
 import javax.annotation.Resource;
 import java.io.Serializable;
 import java.util.*;
@@ -354,7 +355,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         variables.put("creator", user.getUsername());
         processOperationVO.setVariables(variables);
 
-        // 判断流程是否已经启动,已启动就不能重新启动了，0未启动
+        // 判断流程是否已经启动，已启动就不能重新启动了，0未启动
         if (this.workflowFeignClient.isExists(processOperationVO.getProcessCode(), processOperationVO.getBusinessId()).getData() == 0) {
             workflowFeignClient.startFlow(processOperationVO);
         }
@@ -366,35 +367,40 @@ api.apiDefinitions.forEach(apiDefinition => {
     }
     <%_  } else if (apiType === 'START_WORK_FLOW') {-%>
 
-        /**
-         * <%- methodDisplayName %>
-         *
-         <%- inCallParams %>
-         * @return <%- outParamType %>
-         */
-        @Override
-        <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
-            <%- serviceCustomAnnotation %>
-        <%_ }) -%>
-        <%_ if (base.enableTransaction) { -%>
-        @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
-        <%_ } -%>
-        public ResponseInfo<Object> <%- methodName %>(<%- inParamType %>) {
+    @Override
+    <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
+    <%- serviceCustomAnnotation %>
+    <%_ }) -%>
+    <%_ if (base.enableTransaction) { -%>
+    @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
+    <%_ } -%>
+    public ResponseInfo<Object> <%- methodName %>(<%- inParamType %>) {
 
-        <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
+        <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) { -%>
         throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
-        <%_ } else {-%>
-            <%- base.sourceCode %>
-        <%_}-%>
-        }
+        <%_ } else { -%>
+<%- base.sourceCode %>
+        <%_ } -%>
+    }
+    <%_  } else if (apiType === 'EXPORT') {-%>
+
+   @Override
+    <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
+    <%- serviceCustomAnnotation %>
+    <%_ }) -%>
+    <%_ if (base.enableTransaction) { -%>
+    @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
+    <%_ } -%>
+    public void <%- methodName %>(<%- inParamType %>, HttpServletResponse response) {
+
+    <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
+        throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
+    <%_ } else {-%>
+<%- base.sourceCode %>
+    <%_}-%>
+    }
     <%_  } else { -%>
 
-    /**
-     * <%- methodDisplayName %>
-     *
-<%- inCallParams %>
-     * @return <%- outParamType %>
-     */
     @Override
     <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
     <%- serviceCustomAnnotation %>
@@ -407,7 +413,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
         throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
     <%_ } else {-%>
-        <%- base.sourceCode %>
+<%- base.sourceCode %>
     <%_}-%>
     }
     <%_ }
@@ -456,9 +462,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         return outChildrenes;
     }
     <%_}
-
 });
-
 // 生成工作流所需的方法签名  先false关闭
 if (api.workKey && api.workName && api.workTenantId && false) { -%>
 
@@ -473,17 +477,21 @@ if (api.workKey && api.workName && api.workTenantId && false) { -%>
 
         // 从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
         Serializable id = params.getBussinessId();
+
         if (id == null) {
             throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"businessKey不允许为空"});
         }
 
         // 获取实体对象
     <%_ if (api.logicEnable) { -%>
-    <%- className %>PO record = mapper.logicSelectById(id);
+        <%- className %>PO record = mapper.logicSelectById(id);
+
     <%_ } else { -%>
-    <%- className %>PO record = mapper.selectById(id);
+        <%- className %>PO record = mapper.selectById(id);
+
     <%_ } -%>
         record.setLastModifiedDate(new Date());
+
         // 更新实体对象的流程状态
         record.setFlowStatus(state);
 

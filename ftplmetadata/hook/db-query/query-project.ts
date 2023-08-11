@@ -34,6 +34,7 @@ export async function queryProject(): Promise<void> {
         "t3.tag, " +
         "t3.sha, " +
         "t3.description, " +
+        "t3.code AS templateCode, " +
         "t3.name AS templateName " +
         "FROM t_project t1 " +
         "LEFT JOIN t_project_template_ref t2 ON t1.id = t2.project_id " +

@@ -41,6 +41,13 @@ export async function main() {
         tableRelationClassName = tableRelation.base.className;
         className = util.capFirst(tableRelationClassNamePrefix) + tableRelation.base.className;
         masterClassName = tableRelation.base.masterClassName;
+        const masterTableInfo = _fn.getTable(masterClassName)
+
+        // 是否生成basic的controller
+        let skipControllers: string[] = [];
+        if (masterTableInfo.table.extendJson && masterTableInfo.table.extendJson.skipControllers) {
+            skipControllers = masterTableInfo.table.extendJson.skipControllers;
+        }
         // 查询主从表流程字段
 
         // 屏蔽主从表流程
@@ -81,6 +88,7 @@ export async function main() {
                 workFlow: workFlow,
                 baseDependence: baseDependence,
                 basePackage: basePackage,
+                skipControllers: skipControllers,
                 tableRelationControllerImports: tableRelationControllerImports,
                 util: util
             }));

@@ -1080,6 +1080,7 @@ tableRelation.children.forEach(children => {
         if (records.size() == 0) {
             return new <%- className %>ListOneVO();
         }
+
         if (records.size() > 1) {
             throw new ValidatorException(ValidatorExceptionEnum.OUT_PARAMETER_IS_MULTIPLE_WHEN_SELECT_ONE);
         }
@@ -1409,7 +1410,6 @@ if (table.table.indexJson) { -%>
     }
 
 <%_ } -%>
-
 <%# 级联查找及级联删除关联表数据 -%>
 <%_ tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);

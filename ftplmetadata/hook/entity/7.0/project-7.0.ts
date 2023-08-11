@@ -10,6 +10,7 @@ export class Project_7_0 {
     tag: string;
     sha: string;
     description: string;
+    templateCode: string;
     templateName: string;
     workId: string;
 }
