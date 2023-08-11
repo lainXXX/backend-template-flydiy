@@ -22,7 +22,7 @@ import cn.flydiy.cloud.log.annotation.WebLog;
 import cn.flydiy.cloud.log.enums.Body;
 import cn.flydiy.cloud.log.enums.Level;
 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-import cn.flydiy.cloud.runtime.support.security.authorization.registry.IPermissionRegistry;
+import cn.flydiy.cloud.runtime.support.security.authorization.registry.PermissionRegistry;
 <%_ } else { -%>
 import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
 <%_ } -%>
@@ -63,14 +63,14 @@ public class <%- className %>Controller {
     }
     if(base.permission === 'guest'){ -%>
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-    @cn.flydiy.cloud.runtime.support.security.authorization.annotation.MenuRef(value = {IPermissionRegistry.MENU_GUEST_DEFAULT})
+    @cn.flydiy.cloud.runtime.support.security.authorization.annotation.MenuRef(value = {PermissionRegistry.MENU_GUEST_DEFAULT})
     <%_ } else { -%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_GUEST_DEFAULT})
     <%_ } -%>
     <%_ }
      if(base.permission === 'login'){ -%>
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-    @cn.flydiy.cloud.runtime.support.security.authorization.annotation.MenuRef(value = {IPermissionRegistry.MENU_LOGIN_DEFAULT})
+    @cn.flydiy.cloud.runtime.support.security.authorization.annotation.MenuRef(value = {PermissionRegistry.MENU_LOGIN_DEFAULT})
     <%_ } else { -%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_LOGIN_DEFAULT})
     <%_ } -%>
