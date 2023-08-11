@@ -129,6 +129,7 @@ export async function preHandle(): Promise<void> {
     templateConfig.localRedisPort = properties.get("localRedisPort");
     templateConfig.redisPassword = properties.get("redisPassword");
     templateConfig.redisDatabase = properties.get("redisDatabase");
+    templateConfig.noneBasicController = properties.get("noneBasicController") === 'true';
 
     const securityConfig = new SecurityConfig_6_0();
     securityConfig.securityApptoken = properties.get("securityApptoken");
