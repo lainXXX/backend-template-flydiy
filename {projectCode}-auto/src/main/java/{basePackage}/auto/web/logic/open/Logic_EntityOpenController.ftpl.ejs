@@ -17,7 +17,7 @@ import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
 import cn.flydiy.cloud.plugin.validator.rule.RequiredRuleSupport;
 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-import cn.flydiy.cloud.runtime.support.security.authorization.registry.IPermissionRegistry;
+import cn.flydiy.cloud.runtime.support.security.authorization.registry.PermissionRegistry;
 <%_ } else { -%>
 import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
 <%_ } -%>
@@ -93,7 +93,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         if (permission === 'guest') {
 -%>
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-    @cn.flydiy.cloud.runtime.support.security.authorization.annotation.MenuRef(value = {IPermissionRegistry.MENU_GUEST_DEFAULT})
+    @cn.flydiy.cloud.runtime.support.security.authorization.annotation.MenuRef(value = {PermissionRegistry.MENU_GUEST_DEFAULT})
     <%_ } else { -%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_GUEST_DEFAULT})
     <%_ } -%>
@@ -102,7 +102,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         if (permission === 'login') {
 -%>
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-    @cn.flydiy.cloud.runtime.support.security.authorization.annotation.MenuRef(value = {IPermissionRegistry.MENU_LOGIN_DEFAULT})
+    @cn.flydiy.cloud.runtime.support.security.authorization.annotation.MenuRef(value = {PermissionRegistry.MENU_LOGIN_DEFAULT})
     <%_ } else { -%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_LOGIN_DEFAULT})
     <%_ } -%>
