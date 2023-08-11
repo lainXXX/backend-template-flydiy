@@ -207,6 +207,7 @@ export async function queryRunner(): Promise<void> {
         "open_way AS openWay, " +
         "target, " +
         "url, " +
+        "tree_sort AS treeSort,"+
         "is_show AS isShow, " +
         "is_user AS isUser, " +
         "ctrl_type AS ctrlType, " +

@@ -16,6 +16,7 @@ export class Menu_7_0 {
     parentIds: string; //所有父级编号,用英文逗号隔开
     workId: string; // 应用ID
     projectId: string; // 模块ID
+    treeSort: string;//本级排序号（升序）
 }
 
 export class MenuApi_7_0 {
