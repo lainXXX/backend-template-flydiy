@@ -40,7 +40,7 @@ export async function main() {
             fn: _fn
         }));
 
-    if (tables != null && tables.length != 0) {
+    if (tables != null && tables.length != 0 && MD.templateConfig.noneBasicController != true) {
         for (const tableInfo of tables) {
 
             // 主键id数据类型

@@ -75,6 +75,7 @@ export class TemplateConfig_6_0 {
     localRedisPort: string;//本地redis服务器端口
     redisPassword: string;//redis密码
     redisDatabase: string;//redis数据库
+    noneBasicController: boolean // 是否生成basic controller
 }
 
 export class SecurityConfig_6_0 {
