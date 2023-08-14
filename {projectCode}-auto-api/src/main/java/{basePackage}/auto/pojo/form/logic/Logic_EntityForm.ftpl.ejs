@@ -73,11 +73,6 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     let importPropType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType -%>
 -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
-<%_ if (inputParam.propertyType == 'Date') { -%>
-    @Excel(name = "<%- inputParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
-<%_ } else { -%>
-    @Excel(name = "<%- inputParam.propertyDisplayName %>")
-<%_ } -%>
     <%_ if (importPropType === 'Date') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
     <%_ } else { -%>
