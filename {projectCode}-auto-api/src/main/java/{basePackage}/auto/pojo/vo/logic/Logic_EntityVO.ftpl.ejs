@@ -81,7 +81,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     @JsonSerialize(using = StringEnumSerializer.class)
         <%_ } -%>
     <%_ } -%>
-    private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
+    private <%- outParam.propertyType %> <%- outParam.propertyName %>;
 
     <%_ }
     }); -%>
@@ -111,15 +111,15 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
             if (outParam.array) {
                 let listType = `List<${logicClassNamePrefix + outParam.realTypeName + SUFFIX_CLASS_NAME}>`;
                 if (util.toCamelCase(outParam.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') { -%>
-    private List<<%- util.capFirst(className) %>> <%- util.toCamelCase(outParam.propertyName, false) %>;
+    private List<<%- util.capFirst(className) %>> <%- outParam.propertyName %>;
                 <%_ } else { -%>
-    private <%- listType %> <%- util.toCamelCase(outParam.propertyName, false) %> = new ArrayList<>();
+    private <%- listType %> <%- outParam.propertyName %> = new ArrayList<>();
                 <%_ }-%>
         <%_ } else {-%>
-    private <%- logicClassNamePrefix + outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- util.toCamelCase(outParam.propertyName, false) %>;
+    private <%- logicClassNamePrefix + outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- outParam.propertyName %>;
         <%_ } -%>
     <%_ } else { -%>
-    private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
+    private <%- outParam.propertyType %> <%- outParam.propertyName %>;
 
     <%_ }
     });
@@ -150,10 +150,10 @@ outParams.forEach(outParam => {
             if (children.propertyType === 'Object') {
         if (children.array) {
             let listType = `List<${logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME}>`;-%>
-        private <%- listType %> <%- util.toCamelCase(children.propertyName, false) %> = new ArrayList<>();
+        private <%- listType %> <%- children.propertyName %> = new ArrayList<>();
 
     <%_ } else {-%>
-        private <%- logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME %> <%- util.toCamelCase(children.propertyName, false) %>;
+        private <%- logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME %> <%- children.propertyName %>;
 
     <%_ }
             } else {
@@ -173,10 +173,10 @@ outParams.forEach(outParam => {
             <%_ } -%>
         <%_ } -%>
         <%_if(util.toCamelCase(children.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') {-%>
-        private List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> <%- util.toCamelCase(children.propertyName, false) %>;
+        private List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> <%- children.propertyName %>;
 
         <%_ } else { -%>
-        private <%- children.propertyType %> <%- util.toCamelCase(children.propertyName, false) %>;
+        private <%- children.propertyType %> <%- children.propertyName %>;
         <%_ }-%>
 
     <%_ }
@@ -208,7 +208,7 @@ outParams.forEach(outParam => {
             @JsonSerialize(using = StringEnumSerializer.class)
             <%_ } -%>
             <%_ } -%>
-            private <%- sonChildren.propertyType %> <%- util.toCamelCase(sonChildren.propertyName, false) %>;
+            private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %>;
 
         <%_}) -%>
         }
