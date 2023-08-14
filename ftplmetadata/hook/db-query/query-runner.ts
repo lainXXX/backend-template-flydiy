@@ -183,7 +183,7 @@ export async function queryRunner(): Promise<void> {
         "work_id AS workId, " +
         "project_id AS projectId " +
         "FROM t_i18n " +
-        "WHERE work_id = ? " +
+        "WHERE (work_id = ? or work_id is null) " +
         "AND is_deleted = '0';",
         [
             workId
