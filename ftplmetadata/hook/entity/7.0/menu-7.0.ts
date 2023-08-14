@@ -28,5 +28,7 @@ export class MenuApi_7_0 {
     namespace: string; //后端命名空间
     workId: string; // 应用ID
     projectId: string; // 模块ID
+    menuCode: string; //菜单编码
+    menuName: string; //菜单名称
     serviceCode: string; // 服务编码
 }
