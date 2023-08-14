@@ -123,28 +123,28 @@ inputParams.forEach(inputParam => {
             let listType = `List<${logicClassNamePrefix + inputParam.realTypeName+ SUFFIX_CLASS_NAME}>`;
         -%>
     @Valid
-    private <%- listType %> <%- util.uncapFirst(inputParam.propertyName) %> = new ArrayList<>();
+    private <%- listType %> <%- inputParam.propertyName %> = new ArrayList<>();
 
         <%_ } else { -%>
     @Valid
-    private <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- util.toCamelCase(inputParam.propertyName, false) %> = new <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
+    private <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %> = new <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
 
         <%_
         }
     } else { -%>
         <%_ if (inputParam.array) { -%>
     @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
-    private List<<%- inputParam.propertyType %>> <%- util.toCamelCase(inputParam.propertyName, false) %>;
+    private List<<%- inputParam.propertyType %>> <%- inputParam.propertyName %>;
 
         <% } else { -%>
         <%_
         if (inputParam.array) { -%>
     @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
-    private List<<%- inputParam.propertyType %>> <%- util.toCamelCase(inputParam.propertyName, false) %>;
+    private List<<%- inputParam.propertyType %>> <%- inputParam.propertyName %>;
 
         <%_ } else { -%>
     @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
-    private <%- inputParam.propertyType %> <%- util.toCamelCase(inputParam.propertyName, false) %>;
+    private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
 
         <%_ } -%>
     <%_
@@ -188,11 +188,11 @@ inputParams.forEach(inputParam => {
             let listType = `List<${logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME}>`;
         -%>
         @Valid
-        private <%- listType %> <%- util.uncapFirst(children.propertyName) %> = new ArrayList<>();
+        private <%- listType %> <%- children.propertyName %> = new ArrayList<>();
 
         <%_ } else { -%>
         @Valid
-        private <%- logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME %> <%- util.toCamelCase(children.propertyName, false) %> = new <%- logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME %>();
+        private <%- logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME %> <%- children.propertyName %> = new <%- logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME %>();
 
         <%_
         }
@@ -229,10 +229,10 @@ inputParams.forEach(inputParam => {
         <%_ } -%>
         @JsonProperty(value = "<%- util.toCamelCase(children.propertyName, false) %>")
         <%_   if (children.array) { -%>
-        private List<<%- children.propertyType %>> <%- util.toCamelCase(children.propertyName, false) %>;
+        private List<<%- children.propertyType %>> <%- children.propertyName %>;
 
     <%_ } else { -%>
-        private <%- children.propertyType %> <%- util.toCamelCase(children.propertyName, false) %>;
+        private <%- children.propertyType %> <%- children.propertyName %>;
 
     <%_ }
         }
@@ -281,10 +281,10 @@ inputParams.forEach(inputParam => {
         <%_ } -%>
             @JsonProperty(value = "<%- util.toCamelCase(sonChildren.propertyName, false) %>")
         <%_   if (sonChildren.array) { -%>
-            private List<<%- sonChildren.propertyType %>> <%- util.toCamelCase(sonChildren.propertyName, false) %>;
+            private List<<%- sonChildren.propertyType %>> <%- sonChildren.propertyName %>;
 
         <%_ } else { -%>
-            private <%- sonChildren.propertyType %> <%- util.toCamelCase(sonChildren.propertyName, false) %>;
+            private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %>;
 
         <%_ }
         }) -%>
