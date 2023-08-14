@@ -70,11 +70,11 @@ inputParams.forEach(inputParam => {
         if (inputParam.isArray) {
         -%>
     @Valid
-    private List<<%- 'Connector' + methodName + util.capFirst(inputParam.name) + 'Query' %>> <%- util.uncapFirst(inputParam.name) %> = new ArrayList<>();
+    private List<<%- 'Connector' + methodName + util.capFirst(inputParam.name) + 'Query' %>> <%- inputParam.name %> = new ArrayList<>();
 
         <%_ } else { -%>
     @Valid
-    private <%- 'Connector' + methodName + util.capFirst(inputParam.name) + 'Query' %> <%- util.toCamelCase(inputParam.name, false) %> = new <%- 'Connector' + methodName + util.capFirst(inputParam.name) + 'Query' %>();
+    private <%- 'Connector' + methodName + util.capFirst(inputParam.name) + 'Query' %> <%- inputParam.name %> = new <%- 'Connector' + methodName + util.capFirst(inputParam.name) + 'Query' %>();
 
         <%_}
     } else { -%>
@@ -85,10 +85,10 @@ inputParams.forEach(inputParam => {
     @Excel(name = "<%- inputParam.displayName %>")
 <%_ } -%>
     <%_ if (inputParam.isArray) {-%>
-    private List<<%- inputParam.codeFieldType %>> <%- util.toCamelCase(inputParam.name, false) %>;
+    private List<<%- inputParam.codeFieldType %>> <%- inputParam.name %>;
 
     <%_} else {-%>
-    private <%- inputParam.codeFieldType %> <%- util.toCamelCase(inputParam.name, false) %>;
+    private <%- inputParam.codeFieldType %> <%- inputParam.name %>;
 
     <%_}
     }
@@ -115,11 +115,11 @@ inputParams.forEach(inputParam => {
         if (children.dataDomainId === 'OBJECT') {
             if (children.isArray) {-%>
         @Valid
-        private List<<%- 'Connector' + methodName + util.capFirst(inputParam.name) + util.capFirst(children.name) + 'Query' %>> <%- util.uncapFirst(children.name) %> = new ArrayList<>();
+        private List<<%- 'Connector' + methodName + util.capFirst(inputParam.name) + util.capFirst(children.name) + 'Query' %>> <%- children.name %> = new ArrayList<>();
 
         <%_ } else { -%>
         @Valid
-        private <%- 'Connector' + methodName + util.capFirst(inputParam.name) + util.capFirst(children.name) + 'Query' %> <%- util.toCamelCase(children.name, false) %> = new <%- 'Connector' + methodName + util.capFirst(inputParam.name) + util.capFirst(children.name) + 'Query' %>();
+        private <%- 'Connector' + methodName + util.capFirst(inputParam.name) + util.capFirst(children.name) + 'Query' %> <%- children.name %> = new <%- 'Connector' + methodName + util.capFirst(inputParam.name) + util.capFirst(children.name) + 'Query' %>();
 
         <%_ }
         } else {
@@ -130,10 +130,10 @@ inputParams.forEach(inputParam => {
     <%_ }-%>
         @JsonProperty(value = "<%- util.toCamelCase(children.displayName, false) %>")
         <%_   if (children.isArray) { -%>
-        private List<<%- children.codeFieldType %>> <%- util.toCamelCase(children.name, false) %>;
+        private List<<%- children.codeFieldType %>> <%- children.name %>;
 
     <%_ } else { -%>
-        private <%- children.codeFieldType %> <%- util.toCamelCase(children.name, false) %>;
+        private <%- children.codeFieldType %> <%- children.name %>;
 
     <%_ }
         }
@@ -158,10 +158,10 @@ inputParams.forEach(inputParam => {
             <%_ }-%>
             @JsonProperty(value = "<%- util.toCamelCase(sonChildren.displayName, false) %>")
             <%_   if (sonChildren.isArray) { -%>
-            private List<<%- sonChildren.codeFieldType %>> <%- util.toCamelCase(sonChildren.name, false) %>;
+            private List<<%- sonChildren.codeFieldType %>> <%- sonChildren.name %>;
 
             <%_ } else { -%>
-            private <%- sonChildren.codeFieldType %> <%- util.toCamelCase(sonChildren.name, false) %>;
+            private <%- sonChildren.codeFieldType %> <%- sonChildren.name %>;
 
             <%_ }
                 })-%>
