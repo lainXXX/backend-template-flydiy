@@ -251,18 +251,18 @@ export async function queryRunner(): Promise<void> {
      */
     const menuApiRef: Array<MenuApi_7_0> = await dataSource.query(
         "SELECT " +
-        "t1.work_id AS workId,"+
-        "t1.project_id AS projectId,"+
+        "t1.work_id AS workId, "+
+        "t1.project_id AS projectId, "+
         "t1.code AS menuCode, " +
         "t1.name AS menuName, " +
         "t3.namespace AS serviceCode, " +
-        "t3.api, AS api" +
-        "t3.api_type AS apiType, " +
-        "from t_menu t1 " +
+        "t3.api AS api, " +
+        "t3.api_type AS apiType " +
+        "FROM t_menu t1 " +
         "LEFT JOIN t_menu_api t2 ON t1.id = t2.menu_id " +
-        "LEFT JOIN t_page_history_api t3 ON t2.page_history_api_id = t3.id AND t2.page_id = t3.page_id" +
+        "LEFT JOIN t_page_history_api t3 ON t2.page_history_api_id = t3.id AND t2.page_id = t3.page_id " +
         "WHERE t1.work_id = ? " +
-        "AND t1.is_deleted = '0'" +
+        "AND t1.is_deleted = '0' " +
         "AND t3.is_deleted = '0';",
         [
             workId
