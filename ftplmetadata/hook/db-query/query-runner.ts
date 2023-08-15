@@ -284,6 +284,7 @@ export async function queryRunner(): Promise<void> {
         "from t_project " +
         "where " +
         "is_deleted = '0' " +
+        "and is_trash = '0' " +
         "and work_id = ?",
         [
             workId
