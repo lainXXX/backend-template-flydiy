@@ -1,5 +1,4 @@
 import {MD, dataSource, ejs} from '@flydiy/sandbox';
-import {Himalaya} from "../../utils";
 import {Menu_7_0, MenuApi_7_0} from "../entity/7.0/menu-7.0";
 import {
     App_7_0,
@@ -20,6 +19,8 @@ export async function queryRunner(): Promise<void> {
     const projectId = MD.projectId;
     // 应用ID
     const workId = MD.project[0].workId;
+    // 应用信息
+    const work = MD.work[0];
 
     /**
      * 获取字典类型信息
@@ -276,7 +277,8 @@ export async function queryRunner(): Promise<void> {
         "id, " +
         "code, " +
         "name, " +
-        "type " +
+        "type, " +
+        "description " +
         "from t_project " +
         "where " +
         "is_deleted = '0' " +
@@ -304,11 +306,14 @@ export async function queryRunner(): Promise<void> {
 
             if (runnerProject.type === 'server') {
                 const service = new ServiceApp_7_0();
-                service.code= runnerProject.code;
+                service.code = runnerProject.code;
+                service.type = runnerProject.type;
+                service.name = runnerProject.name;
+                service.description = runnerProject.description;
                 services.push(service);
             }
 
-            app.code = MD.work.code;
+            app.code = work.code;
 
             app.services = services;
 
@@ -327,7 +332,6 @@ export async function queryRunner(): Promise<void> {
                 apps.push(frontAndServiceRef);
 
             }
-
 
         })
 
