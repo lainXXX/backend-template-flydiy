@@ -170,22 +170,24 @@ export async function queryRunner(): Promise<void> {
      */
     const i18n: Array<I18n> = await dataSource.query(
         "SELECT " +
-        "id, " +
-        "type, " +
-        "lang, " +
-        "sort, " +
-        "lang_name AS langName, " +
-        "is_default AS isDefault, " +
-        "transl_key AS translkey, " +
-        "transl_value AS translvalue, "+
-        "lang_package_code AS langPackageCode, " +
-        "description, " +
-        "remarks, " +
-        "work_id AS workId, " +
-        "project_id AS projectId " +
-        "FROM t_i18n " +
-        "WHERE (work_id = ? or work_id is null) " +
-        "AND is_deleted = '0';",
+        "t1.id, " +
+        "t1.type, " +
+        "t1.lang, " +
+        "t1.sort, " +
+        "t1.lang_name AS langName, " +
+        "t1.is_default AS isDefault, " +
+        "t1.transl_key AS translkey, " +
+        "t1.transl_value AS translvalue, "+
+        "t1.lang_package_code AS langPackageCode, " +
+        "t1.description, " +
+        "t1.remarks, " +
+        "t1.work_id AS workId, " +
+        "t1.project_id AS projectId, " +
+        "t2.code AS projectCode " +
+        "FROM t_i18n t1 " +
+        "LEFT JOIN t_project t2 ON t1.project_id = t2.id " +
+        "WHERE (t1.work_id = ? or t1.work_id is null) " +
+        "AND t1.is_deleted = '0';",
         [
             workId
         ]
