@@ -36,6 +36,7 @@ import lombok.NoArgsConstructor;
 <%- vImport %>
     <%_}) -%>
 <%_} -%>
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import cn.flydiy.cloud.web.base.jackson.serializer.LongJsonSerializer;
 import cn.flydiy.cloud.web.base.jackson.serializer.IntegerEnumSerializer;
@@ -116,6 +117,7 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
         let enumName = poClassName + util.capFirst(outParam.propertyName) + 'Enum' -%>
     private <%- enumName %> <%- util.toCamelCase(outParam.propertyName, false) %>;
     <%_ } else { -%>
+    @JsonProperty(value = "<%- outParam.propertyName %>")
     private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
 
     <%_ }
