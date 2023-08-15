@@ -31,6 +31,7 @@ import lombok.NoArgsConstructor;
 <%- vImport %>
     <%_})
 } -%>
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import cn.flydiy.cloud.web.base.jackson.serializer.LongJsonSerializer;
 import cn.flydiy.cloud.web.base.jackson.serializer.IntegerEnumSerializer;
@@ -79,6 +80,7 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
     @JsonSerialize(using = StringEnumSerializer.class)
         <%_ } -%>
     <%_ } -%>
+    @JsonProperty(value = "<%- field.propertyName %>")
     private <%- propType %> <%- field.propertyName %>;
 
         <%_ })
@@ -127,6 +129,7 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
         let enumType = poClassName + util.capFirst(field.propertyName) + 'Enum' -%>
     private <%- enumType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
     <%_ } else { -%>
+    @JsonProperty(value = "<%- outParam.propertyName %>")
     private <%- propType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
 
     <%_ }
