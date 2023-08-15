@@ -52,19 +52,21 @@ export async function queryRunner(): Promise<void> {
      */
     const dictDatas: Array<DictData_7_0> = await dataSource.query(
         "SELECT " +
-        "id, " +
-        "work_id AS workId,"+
-        "dict_type_id AS dictTypeId, " +
-        "code, " +
-        "name, " +
-        "parent_id AS parentId, " +
-        "tree_sort AS treeSort, " +
-        "is_sys AS isSys "+
+        "t1.id, " +
+        "t1.work_id AS workId,"+
+        "t1.dict_type_id AS dictTypeId, " +
+        "t1.code, " +
+        "t1.name, " +
+        "t1.parent_id AS parentId, " +
+        "t1.tree_sort AS treeSort, " +
+        "t1.is_sys AS isSys "+
         "FROM " +
-        "t_dict_data " +
+        "t_dict_data t1 " +
+        "INNER JOIN t_dict_type t2 ON t2.id = t1.dict_type_id " +
         "WHERE " +
-        "work_id = ? " +
-        "AND is_deleted = '0'",
+        "t1.work_id = ? " +
+        "AND t1.is_deleted = '0' " +
+        "AND t2.is_deleted = '0' ",
         [
             workId
         ]
