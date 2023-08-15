@@ -77,7 +77,7 @@ inputParams.forEach(inputParam => {
 
         <%_}
     } else { -%>
-    @JsonProperty(value = "<%- util.toCamelCase(inputParam.displayName, false) %>")
+    @JsonProperty(value = "<%- inputParam.name %>")
     <%_ if (inputParam.isArray) {-%>
     private List<<%- inputParam.codeFieldType %>> <%- inputParam.name %>;
 
@@ -122,7 +122,7 @@ inputParams.forEach(inputParam => {
     <%_ if (children.codeFieldType === 'Long') { -%>
         @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ }-%>
-        @JsonProperty(value = "<%- util.toCamelCase(children.displayName, false) %>")
+        @JsonProperty(value = "<%- children.name %>")
         <%_   if (children.isArray) { -%>
         private List<<%- children.codeFieldType %>> <%- children.name %>;
 
@@ -150,7 +150,7 @@ inputParams.forEach(inputParam => {
             <%_ if (sonChildren.codeFieldType === 'Long') { -%>
             @JsonDeserialize(using = LongJsonDeserializer.class)
             <%_ }-%>
-            @JsonProperty(value = "<%- util.toCamelCase(sonChildren.displayName, false) %>")
+            @JsonProperty(value = "<%- sonChildren.name %>")
             <%_   if (sonChildren.isArray) { -%>
             private List<<%- sonChildren.codeFieldType %>> <%- sonChildren.name %>;
 
