@@ -266,6 +266,7 @@ export class ConnectorAINode_7_0 {
     outParams: OutParam_6_0[];
     nodeInputParams: LogicVariableVO[] = [];
     nodeOutputParams: LogicVariableVO[] = [];
+    apiType: string;
 }
 
 /**

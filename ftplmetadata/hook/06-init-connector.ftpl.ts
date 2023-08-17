@@ -68,6 +68,7 @@ export async function preHandle(): Promise<void> {
                     connectorAINode.requestType = m.requestType;
                     connectorAINode.url = m.url;
                     connectorAINode.baseUrl = m.baseUrl;
+                    connectorAINode.apiType = m.apiType;
                     const outputParams: OutParam_6_0[] = [];
                     const inputParams: InputParam_6_0[] = [];
                     if (m.rows && m.rows.length>0) {
