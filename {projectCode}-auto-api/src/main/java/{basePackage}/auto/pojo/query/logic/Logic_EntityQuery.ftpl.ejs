@@ -281,13 +281,13 @@ inputParams.forEach(inputParam => {
         <%_ } -%>
             @JsonProperty(value = "<%- util.toCamelCase(sonChildren.propertyName, false) %>")
         <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
-            private <%- 'Object' %> <%- sonChildren.name %>;
+            private Object <%- sonChildren.name %>;
         <%_ } else { -%>
-               <%_   if (sonChildren.array) { -%>
-                     private List<<%- sonChildren.propertyType %>> <%- sonChildren.propertyName %>;
-               <%_ } else { -%>
-                     private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %>;
-               <%_ } _%>
+       <%_   if (sonChildren.array) { -%>
+             private List<<%- sonChildren.propertyType %>> <%- sonChildren.propertyName %>;
+       <%_ } else { -%>
+             private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %>;
+       <%_ } _%>
         <%_ }
         }) -%>
         }
