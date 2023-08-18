@@ -59,6 +59,10 @@ export class LogicGenerateUtil {
   public static DEFAULT_SQL_PAGE_QUERY_VAR_NAME = 'varSqlPageQuery';
   public static DEFAULT_PAGE_INDEX_VAR_ID = '01524d2d394849gggc040a2a3158ko62';
   public static DEFAULT_PAGE_SIZE_VAR_ID = '01524d2d394849gu85gqw6a2a31ap100';
+  /**
+   * 变量名称分隔符：__k__
+   */
+  public static VARIABLE_SEPARATOR = '__k__';
 
   /**
    根据参数类型及变量引用对象Id，获取参数的定义
@@ -522,9 +526,9 @@ export class LogicGenerateUtil {
     if (!varRawName) {
       return '';
     }
-    const test = varRawName.substring(varRawName.length - 6, varRawName.length);
+    const test = varRawName.substring(varRawName.length - 10, varRawName.length);
     if (test && test.startsWith('__k__')) {
-      varRawName = varRawName.substring(0, varRawName.length - 6);
+      varRawName = varRawName.substring(0, varRawName.length - 10);
     }
     return varRawName;
   }
