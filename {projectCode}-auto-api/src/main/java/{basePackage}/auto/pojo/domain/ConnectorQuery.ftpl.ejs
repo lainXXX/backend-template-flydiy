@@ -157,12 +157,14 @@ inputParams.forEach(inputParam => {
             @JsonDeserialize(using = LongJsonDeserializer.class)
             <%_ }-%>
             @JsonProperty(value = "<%- sonChildren.name %>")
-            <%_   if (sonChildren.isArray) { -%>
-            private List<<%- sonChildren.codeFieldType %>> <%- sonChildren.name %>;
-
+            <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
+            private Object <%- sonChildren.name %>;
             <%_ } else { -%>
+        <%_  if (sonChildren.isArray) { -%>
+            private List<<%- sonChildren.codeFieldType %>> <%- sonChildren.name %>;
+        <%_ } else { -%>
             private <%- sonChildren.codeFieldType %> <%- sonChildren.name %>;
-
+        <%_ } _%>
             <%_ }
                 })-%>
             }

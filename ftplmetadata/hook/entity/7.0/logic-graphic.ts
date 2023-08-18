@@ -224,6 +224,7 @@ export interface ConnectorNodeData extends LogicNodeData {
     url: string; //url
     baseUrl: string; //基础url
     rows: AssignRow[];
+    apiType: string;
 }
 
 /**

@@ -26,7 +26,11 @@ public class ConnectorServiceImpl implements ConnectorService {
 
 <%_ connectors.forEach(connector => { -%>
     @Override
+<%_ if (connector.apiType === 'SEARCH') { -%>
+    public String <%- connector.name %>(Long pageIndex, Long pageSize, String param) {
+<%_ } else {-%>
     public String <%- connector.name %>(String param) {
+<%_} -%>
 
         try {
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
@@ -37,7 +41,11 @@ public class ConnectorServiceImpl implements ConnectorService {
                 .build();
             RequestBody body = RequestBody.create(MediaType.parse("application/json"), param);
             Request request = new Request.Builder()
+            <%_ if (connector.apiType === 'SEARCH') { -%>
+                .url("<%- connector.baseUrl %><%- connector.url %>" + "?pageIndex=" + pageIndex + "&pageSize=" + pageSize )
+            <%_ } else {-%>
                 .url("<%- connector.baseUrl %><%- connector.url %>")
+            <%_} -%>
                 .method("<%- connector.requestType %>", body)
                 .header("Authorization",authorization)
                 .build();
