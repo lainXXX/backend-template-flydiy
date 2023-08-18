@@ -321,7 +321,6 @@ export async function preHandle(): Promise<void> {
                         inputParams: inputParams,
                         outputParams: outputParams,
                     };
-                    const sysFunctions: LogicSystemVO[] = []; // 数据-系统函数列表 暂时没用到
                     const dataModels: DataModelVO[] = []; // 数据-数据模型列表
                     for (const model of MD.models) {
                         dataModels.push({
