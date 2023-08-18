@@ -870,9 +870,9 @@ export async function preHandle(): Promise<void> {
             if (!varRawName) {
                 return '';
             }
-            const test = varRawName.substring(varRawName.length - 6, varRawName.length);
+            const test = varRawName.substring(varRawName.length - 10, varRawName.length);
             if (test && test.startsWith('__k__')) {
-                varRawName = varRawName.substring(0, varRawName.length - 6);
+                varRawName = varRawName.substring(0, varRawName.length - 10);
             }
             return varRawName;
     });
