@@ -21,7 +21,10 @@ public interface ConnectorService {
      <%_ }); -%>
      * @return 处理后的图片路径
      */
-    String <%- connector.name %>(String param);
-
-<%_ }); -%>
+    <%_ if (connector.apiType === 'SEARCH') { -%>
+     String <%- connector.name %>(Long pageIndex, Long pageSize, String param);
+    <%_ } else {-%>
+     String <%- connector.name %>(String param);
+    <%_}
+ }); -%>
 }
