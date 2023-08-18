@@ -208,8 +208,11 @@ outParams.forEach(outParam => {
             @JsonSerialize(using = StringEnumSerializer.class)
             <%_ } -%>
             <%_ } -%>
+            <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
+            private Object <%- sonChildren.name %>;
+            <%_ } else { -%>
             private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %>;
-
+            <%_ } _%>
         <%_}) -%>
         }
             <%_ }
