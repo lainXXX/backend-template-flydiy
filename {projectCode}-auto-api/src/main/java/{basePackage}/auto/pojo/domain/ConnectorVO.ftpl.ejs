@@ -141,8 +141,11 @@ outParams.forEach(outParam => {
             <%_ if (sonChildren.propertyType === 'Long') { -%>
             @JsonSerialize(using = LongJsonSerializer.class)
             <%_ }-%>
+            <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
+            private Object <%- sonChildren.name %>;
+            <%_ } else { -%>
             private <%- sonChildren.codeFieldType %> <%- sonChildren.name %>;
-
+            <%_ } _%>
             <%_ })-%>
         }
     <%_ }
