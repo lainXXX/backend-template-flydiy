@@ -21,7 +21,11 @@ import org.springframework.web.bind.annotation.*;
 import cn.flydiy.cloud.log.annotation.WebLog;
 import cn.flydiy.cloud.log.enums.Body;
 import cn.flydiy.cloud.log.enums.Level;
+<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+import cn.flydiy.cloud.runtime.support.security.authorization.registry.PermissionRegistry;
+<%_ } else { -%>
 import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
+<%_ } -%>
 
 import javax.annotation.Resource;
 import java.lang.reflect.Field;
@@ -58,10 +62,18 @@ public class <%- className %>Controller {
         return
     }
     if(base.permission === 'guest'){ -%>
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @cn.flydiy.cloud.runtime.support.security.authorization.annotation.MenuRef(value = {PermissionRegistry.MENU_GUEST_DEFAULT})
+    <%_ } else { -%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_GUEST_DEFAULT})
+    <%_ } -%>
     <%_ }
      if(base.permission === 'login'){ -%>
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @cn.flydiy.cloud.runtime.support.security.authorization.annotation.MenuRef(value = {PermissionRegistry.MENU_LOGIN_DEFAULT})
+    <%_ } else { -%>
     @cn.flydiy.cloud.plugin.authcenter.processor.annotation.Resource(value = {IPermissionRegistry.MENU_LOGIN_DEFAULT})
+    <%_ } -%>
     <%_ }
     if(base.enableLog){ -%>
     @WebLog(value = "<%- base.logDescription %>", level = Level.<%- base.logLevel %>, body = Body.JSON, inPrint = <%- base.recordInput %>, outPrint = <%- base.recordOutput %>)

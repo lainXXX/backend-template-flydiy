@@ -17,6 +17,7 @@ import cn.flydiy.cloud.base.data.pojo.vo.TreeVO;
 <%_} else{ -%>
 import cn.flydiy.cloud.base.data.pojo.vo.VO;
 <%_} -%>
+import cn.afterturn.easypoi.excel.annotation.Excel;
 import cn.flydiy.cloud.plugin.validator.constant.PatternConstant;
 import cn.flydiy.cloud.plugin.validator.annotation.BlankOrPattern;
 import cn.flydiy.cloud.plugin.validator.annotation.IntegerEnumPattern;
@@ -35,6 +36,7 @@ import lombok.NoArgsConstructor;
 <%- vImport %>
     <%_}) -%>
 <%_} -%>
+import com.fasterxml.jackson.annotation.JsonProperty;
 import com.fasterxml.jackson.databind.annotation.JsonSerialize;
 import cn.flydiy.cloud.web.base.jackson.serializer.LongJsonSerializer;
 import cn.flydiy.cloud.web.base.jackson.serializer.IntegerEnumSerializer;
@@ -70,6 +72,11 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     <%- outParam.returnRule %>
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName %>")
+    <%_ if (outParam.propertyType == 'Date') { -%>
+    @Excel(name = "<%- outParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
+    <%_ } else { -%>
+    @Excel(name = "<%- outParam.propertyDisplayName %>")
+    <%_ } -%>
     <%_ if (outParam.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ } -%>
@@ -110,6 +117,7 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
         let enumName = poClassName + util.capFirst(outParam.propertyName) + 'Enum' -%>
     private <%- enumName %> <%- util.toCamelCase(outParam.propertyName, false) %>;
     <%_ } else { -%>
+    @JsonProperty(value = "<%- outParam.propertyName %>")
     private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
 
     <%_ }

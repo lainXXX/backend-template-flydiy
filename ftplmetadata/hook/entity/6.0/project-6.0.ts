@@ -19,6 +19,7 @@ export class ProjectInfo_6_0 {
     tableClassNamePrefix: string; // 数据表模型类名前缀
     tableRelationClassNamePrefix: string; // 主从表模型类名前缀
     logicClassNamePrefix: string; // 逻辑类名前缀
+    templateCode: string; // 模板编码
 }
 
 export type ComponentType = 'auto' | 'ext' | 'auto-api' | 'ext-api';
@@ -74,6 +75,7 @@ export class TemplateConfig_6_0 {
     localRedisPort: string;//本地redis服务器端口
     redisPassword: string;//redis密码
     redisDatabase: string;//redis数据库
+    noneBasicController: boolean // 是否生成basic controller
 }
 
 export class SecurityConfig_6_0 {

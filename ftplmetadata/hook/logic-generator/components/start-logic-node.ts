@@ -1,7 +1,7 @@
 import { StringBuilder } from '../base/string-builder';
 import { LogicGenerateUtil } from '../base/logic-generate-util';
 import { LogicOutputParamVO, LogicParamBase, LogicVariableVO } from '../logic-vo';
-import { LogicNodeData } from '../interface';
+import { LogicNodeData, ConnectorLogicNodeData } from '../interface';
 import { LogicGenerateData, LogicNode, LogicEdge } from '../logic-node';
 import { LogicManagerUtil } from '../logic-manager';
 
@@ -15,6 +15,7 @@ export class StartLogicNode extends LogicNode<StartNodeData> {
     // 定义方法的所有变量，以便方法体使用
     let strCode = '';
     const ownCode = new StringBuilder();
+
     const pageParamNames = ['inPageIndex', 'inPageSize'];
     const isPaginatedApi = LogicGenerateUtil.DEFAULT_PAGE_TYPE.includes(logicData.apiType);
     // 高级查询
@@ -42,15 +43,28 @@ export class StartLogicNode extends LogicNode<StartNodeData> {
       // 高级查询需要特殊处理：将String转换为对象后，使用转换后的对象为钩子函数的入参，见：ActionLogicNode
       //    示例：ParentAdvanceListOneCriteria varInAdvance = cn.hutool.json.JSONUtil.toBean(inAdvance, ParentAdvanceListOneCriteria.class);
       //              UserMasterPlugin.beforeOnAdvancePageList(varInAdvance, "advancePageList");
-      if (!isAdvance && inParamTypeList.length > 0) {
+      if (inParamTypeList.length > 0) {
+        strCode = `// 构建上下文`;
+        LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
+        strCode = `Map<String, Object> ${LogicManagerUtil.defaultFunction} = new HashMap<>();`;
+        LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
+        inParamTypeList.forEach(m => {
+          strCode = `${LogicManagerUtil.defaultFunction}.put("${m}", ${m});`;
+          LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
+        });
+      }
+      if (!isAdvance) {
         const lowerClassName = LogicManagerUtil.toLowerFirstCase(logicData.className);
         const lowerMethodName = LogicManagerUtil.toLowerFirstCase(logicData.code);
         const upperMethodName = LogicManagerUtil.toUpperFirstCase(logicData.code);
         const inParamType = inParamTypeList.join(', ');
-        strCode = `// 前置钩子函数-->`;
-        LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
-        strCode = `${lowerClassName}Plugin.beforeOn${upperMethodName}(${inParamType}, "${lowerMethodName}");`;
-        LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
+        // 下载模板无需调用Service的方法，需要改成代码模板进行判断    连接器暂时无需钩子函数
+        if (logicData.apiType !== 'DOWNLOAD_TEMPLATE' && logicData.subType !== 'CONNECTOR') {
+          strCode = `// 前置钩子函数-->`;
+          LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
+          strCode = `${lowerClassName}Plugin.beforeOn${upperMethodName}(${inParamType}, "${lowerMethodName}", ${LogicManagerUtil.defaultFunction});`;
+          LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
+        }
       }
     }
 
@@ -103,8 +117,8 @@ export class StartLogicNode extends LogicNode<StartNodeData> {
     } else if (param.isArray) {
       varCode = `List<${varRealType}> ${varName}es = new ArrayList<>();`;
     } else if (param.dataDomainId === LogicManagerUtil.DATA_DOMAIN_OBJECT) {
-      // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-      const isPaginatedApi = LogicGenerateUtil.DEFAULT_PAGE_TYPE.includes(logicData.apiType);
+      // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>       连接器的分页有第一层及对象定义
+      const isPaginatedApi = LogicGenerateUtil.DEFAULT_PAGE_TYPE.includes(logicData.apiType) && logicData.subType !== 'CONNECTOR';
       if (isPaginatedApi && paramType === 'OUTPUT') {
         // 如果为分页查询，为分页的包装类
         varRealType = `PageData<${varRealType}>`;

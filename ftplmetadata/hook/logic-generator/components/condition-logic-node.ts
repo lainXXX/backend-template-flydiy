@@ -1,12 +1,15 @@
 import { StringBuilder } from '../base/string-builder';
 import { LogicGenerateUtil } from '../base/logic-generate-util';
 import { LogicParamBase, LogicVariableVO } from '../logic-vo';
-import { ConditionNodeData, AssignRow, AssignRowDetail, LogicNodeData, AssignLogicNodeData } from '../interface';
+import { ConditionNodeData, AssignRow, AssignRowDetail, LogicNodeData } from '../interface';
 import { LogicGenerateData, LogicNode, LogicEdge } from '../logic-node';
 import { LinkedList } from '../base/linked-list';
 import { LinkedNode } from '../base/linked-node';
 import { LogicManagerUtil } from '../logic-manager';
 
+/**
+ * 条件组件生成代码
+ */
 export class ConditionLogicNode extends LogicNode<ConditionNodeData> {
   private static TrueLabelName = 'true';
   private static FalseLabelName = 'false';
@@ -18,6 +21,9 @@ export class ConditionLogicNode extends LogicNode<ConditionNodeData> {
   // 相交交点
   intersectNode!: LogicNode;
 
+  /**
+   * 覆写初始化流程路径的方法
+   */
   public override initLogicFlow(currentNodeId: string, allData: LogicNodeData<ConditionNodeData>[], allNodes: LogicNode[], allEdges: LogicEdge[], subflowEndNodeId: string | undefined): void {
     // 初始化基本数据
     // console.log(this.type + '---开始---初始化逻辑流程节点：' + this.data.label);
@@ -59,9 +65,12 @@ export class ConditionLogicNode extends LogicNode<ConditionNodeData> {
       this.falseStartLogicNode = falseLogicNode;
     }
 
-    console.log(this.type + '---初始化条件相交节点：' + this.data.label);
-    // 设置条件节点的下一个节点，当相交为循环节点时，无需初始化下一节点
-    if (intersectNode.type !== 'EachLogicNode') {
+    // console.log(this.type + '---初始化条件相交节点：' + this.data.label);
+    // 如果相交节点为子分支所属父节点(条件/循环),则当前节点为子分支的终结点
+    if (intersectNode.data.id === subflowEndNodeId) {
+      this.isSubFlowEnd = true;
+      this.nextLogicNode = undefined;
+    } else {
       intersectNode.initLogicFlow(intersectNode.data.id, allData, allNodes, allEdges, subflowEndNodeId);
       intersectNode.preLogicNode = this;
       this.nextLogicNode = intersectNode;
@@ -164,6 +173,9 @@ export class ConditionLogicNode extends LogicNode<ConditionNodeData> {
     return falseNode;
   }
 
+  /**
+   * 覆写生成代码方法
+   */
   public override async generateCode(logicData: LogicGenerateData): Promise<string> {
     // 定义方法的所有变量，以便方法体使用
     let strCode = '';

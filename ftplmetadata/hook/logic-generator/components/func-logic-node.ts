@@ -1,88 +1,28 @@
 import { StringBuilder } from '../base/string-builder';
 import { LogicGenerateUtil } from '../base/logic-generate-util';
-import {AssignRow, AssignRowDetail, FuncNodeData, LogicGetByIdVO, LogicGraphicVO, METHOD_TYPE} from '../interface';
+import {AssignRow, AssignRowDetail, FuncNodeData, LogicGetByIdVO} from '../interface';
 import { LogicGenerateData, LogicNode, LogicEdge } from '../logic-node';
 import { LogicManagerUtil } from '../logic-manager';
 import {MD, util} from "@flydiy/sandbox";
-import {LogicInputParamVO} from "../logic-vo";
-import {LogicParamBase} from "../logic-vo";
 
+/**
+ * 调用逻辑组件生成代码
+ *    实例代码：
+ *    List<TestVO> logicFindById(String id) {
+ *      TestVO vo = new TestVO();
+ *      TestPO varPO = model.findById(id);
+ *      vo.setId(varPO.getId());
+ *      vo.setName(varPO.getName());
+ *      result vo;
+ *    }
+ */
 export class FuncLogicNode extends LogicNode<FuncNodeData> {
   /**
-   * 调用逻辑组件生成代码
-   *    实例代码：
-   *    List<TestVO> logicFindById(String id) {
-   *      TestVO vo = new TestVO();
-   *      TestPO varPO = model.findById(id);
-   *      vo.setId(varPO.getId());
-   *      vo.setName(varPO.getName());
-   *      result vo;
-   *    }
+   * 覆写生成代码方法
    */
   public override async generateCode(logicData: LogicGenerateData): Promise<string> {
-    const logic = MD.logicInfos.find(m => m.logicId == this.data.refFunId);
-    const inputParams: LogicInputParamVO[] = [];//逻辑入参
-    const root_parentId = '00000000000000000000000000000000';
-    // MD.logicInputParams   is   null
-    const findInputParam = MD.logicInputParams.filter(
-        m => m.logicId === logic.id
-    );
-
-    for (const logicInputParam of findInputParam) {
-      inputParams.push({
-        requestType: logicInputParam.requestType,
-        children: [],
-        dataDomainId: "",
-        datatype: "",
-        displayName: "",
-        id: "",
-        isArray: false,
-        isNotNull: false,
-        name: logicInputParam.name,
-        remark: "",
-        requestSubtype: logicInputParam.requestSubtype,
-        sort: 0,
-        parentId: logicInputParam.parentId
-      })
-    }
-
-    // 将扁平的入参列表转换为树状的列表
-    inputParams.forEach(m => {
-      if (m.parentId === root_parentId) {
-        handlerNestParamLogic(m, inputParams);
-        inputParams.push(m);
-      }
-    });
-
-    function handlerNestParamLogic<T extends LogicParamBase<T>>(parent: T, allNodes: T[]) {
-      const children = allNodes.filter(m => m.parentId === parent.id);
-      if (children) {
-        children.forEach(m => {
-          parent.children.push(m);
-          handlerNestParamLogic(m, allNodes);
-        });
-      }
-    }
-
-    const getRefLogic : LogicGetByIdVO =  {
-      description: "",
-      graphic: undefined,
-      id: "",
-      name: "",
-      outputParams: [],
-      parentId: "",
-      parentPropertyName: "",
-      sqlModels: [],
-      variables: [],
-      apiType: logic.apiType,
-      subType: logic.subType,
-      className: logic.className,
-      urlPrefix: logic.urlPrefix,
-      url: logic.url,
-      methodType: logic.methodType,
-      code: logic.code,
-      inputParams:inputParams,
-    }
+    // const getRefLogic = await this.logicManager.getLogic(this.data.refFunId);
+    const getRefLogic: LogicGetByIdVO = MD.logicInfos.find(m => m.logicId == this.data.refFunId);
     let isSwaggerPageDate = false;
     // 逻辑节点缓存存储数据
     logicData.logicDataByNodeId.set(this.data.id, getRefLogic);
@@ -94,7 +34,7 @@ export class FuncLogicNode extends LogicNode<FuncNodeData> {
     // strCode = `// ${this.data.label}: 生成的代码-->`;
     LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
     const isIterator = LogicManagerUtil.isIterable(this.data.rows);
-    const isSwagger = getRefLogic.subType === 'SWAGGER';
+    const isSwagger = getRefLogic.subType === 'SWAGGER' || getRefLogic.subType === 'APPLICATION';
     if (isIterator) {
       // 根据入参映射，生成调用方法所需的所有参数的定义及其赋值：VarType varName = assignValue
       const actionInParams = []; // 所有的入参参数列表
@@ -165,7 +105,7 @@ export class FuncLogicNode extends LogicNode<FuncNodeData> {
         logicData.apiType = getRefLogic.apiType;
       } */
       // 入参对象的赋值
-      LogicGenerateUtil.assignNestVarList(this.logicType, ownCode, executeParams, logicData, undefined, 2, '', true);
+      LogicGenerateUtil.assignNestVarList(this.logicType, ownCode, executeParams, logicData, undefined, 2, '', 'FUNC');
 
       // 调用方法
       let modelServiceName = LogicManagerUtil.toLowerFirstCase(`${getRefLogic.className}LogicService`);
@@ -247,11 +187,11 @@ export class FuncLogicNode extends LogicNode<FuncNodeData> {
         }
 
         // 有返回值：List<DepartmentPO> departmentPO = departmentService.pageList(pageIndex, pageSize, query);
-        strCode = (`${returnRealType} ${returnVarName} = ${modelServiceName}.${getRefLogic.code}(${inputAssignName});`);
+        strCode = (`${returnRealType} ${returnVarName} = ${modelServiceName}.${LogicManagerUtil.toLowerFirstCase(getRefLogic.code)}(${inputAssignName});`);
         LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
       } else {
         // 无返回值：departmentService.pageList(pageIndex, pageSize, query);
-        strCode = (`${modelServiceName}.${getRefLogic.code}(${inputAssignName});`);
+        strCode = (`${modelServiceName}.${LogicManagerUtil.toLowerFirstCase(getRefLogic.code)}(${inputAssignName});`);
         LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
       }
     }

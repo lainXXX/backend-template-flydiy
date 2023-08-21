@@ -61,6 +61,7 @@ export async function preHandle(): Promise<void> {
     projectInfo.dbAccount = project.code;
     projectInfo.workId = project.workId;
     projectInfo.isSyncDict = true;
+    projectInfo.templateCode = project.templateCode;
 
     const baseDependence = new BaseDependence_6_0();
     baseDependence.shaId = project.sha;
@@ -128,6 +129,7 @@ export async function preHandle(): Promise<void> {
     templateConfig.localRedisPort = properties.get("localRedisPort");
     templateConfig.redisPassword = properties.get("redisPassword");
     templateConfig.redisDatabase = properties.get("redisDatabase");
+    templateConfig.noneBasicController = properties.get("noneBasicController") === 'true';
 
     const securityConfig = new SecurityConfig_6_0();
     securityConfig.securityApptoken = properties.get("securityApptoken");

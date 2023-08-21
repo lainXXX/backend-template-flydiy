@@ -71,6 +71,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName -%>")
     @JsonProperty(value = "<%- outParam.propertyName %>")
+
     <%_ if (outParam.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ }-%>
@@ -94,6 +95,11 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     <%_ outParam.returnRule -%>
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName -%>")
+    <%_ if (outParam.propertyType == 'Date') { -%>
+    @Excel(name = "<%- outParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
+    <%_ } else { -%>
+    @Excel(name = "<%- outParam.propertyDisplayName %>")
+    <%_ } -%>
     @JsonProperty(value = "<%- outParam.propertyName %>")
     <%_ if (outParam.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)

@@ -3,9 +3,12 @@ import { RaiseExceptionLogicNodeData } from '../interface';
 import { LogicGenerateData, LogicNode, LogicEdge } from '../logic-node';
 import { LogicManagerUtil } from '../logic-manager';
 
+/**
+ * 抛出异常节点生成代码
+ */
 export class RaiseExceptionLogicNode extends LogicNode<RaiseExceptionLogicNodeData> {
   /**
-   * 逻辑节点生成代码
+   * 消息通知组件生成代码
    */
   async generateCode(logicData: LogicGenerateData): Promise<string> {
     // 定义方法的所有变量，以便方法体使用

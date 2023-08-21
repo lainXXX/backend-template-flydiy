@@ -96,9 +96,10 @@ export interface AssignRowDetail extends AssignRow {
    */
   varParam?: LogicParamBase<never>;
   /*
-  左侧变量是否为使用出入参的变量
+  参数是否已经存在定义，例如：逻辑的出入参、循环中的当前Item变量
+  用来判断在赋值组件中是否要生成变量定义
    */
-  varIsInputOrOutput: boolean;
+  varExistParamDefinition: boolean;
   /*
   左侧变量引用对象的属性名称
    */
@@ -241,20 +242,33 @@ export interface SqlNodeData extends LogicNodeData {
   sqlType: LogicSqlType; // COMMON
   sqlStatement: string; // 需要解析的sql语句
   sqlParseStatement: string; // 解析之后返回的sql语句
+  returnVarId: string; // sql节点绑定的出参变量id
   inputParams: AssignRow[];
   outputParams: AssignRow[];
 }
-
+/**
+ * 注释节点的数据
+ */
 export interface NoteLogicNodeData extends LogicNodeData {
+  /**
+   * 注释类型：doc--多行；single--单行
+   */
   type: string;
+  /**
+   * 注释内容
+   */
   content: string;
 }
-
+/**
+ * 抛出异常节点的数据
+ */
 export interface RaiseExceptionLogicNodeData extends LogicNodeData {
   type: string;
   content: string;
 }
-
+/**
+ * 连接器节点的数据
+ */
 export interface ConnectorLogicNodeData extends LogicNodeData {
   text: string;
   refType: string; // 引用方法类型（LogicActionRefType：Logic--逻辑、Model--模型逻辑、System--系统逻辑、Connector--连接器）
@@ -262,7 +276,39 @@ export interface ConnectorLogicNodeData extends LogicNodeData {
   returnVarId?: string; // 返回变量的Id
   requestType: string;
   methodName: string;
+  apiType: string; // 导入连接器的api类型
   rows: AssignRow[];
+}
+/**
+ * 用户操作节点的数据
+ */
+export interface UserNodeData extends LogicNodeData {
+  /**
+   * 引用方法类型（LogicActionRefType：Logic--逻辑、Model--模型逻辑、System--系统逻辑）
+   */
+  refType: string;
+  /**
+   * 调用逻辑的Id：LogicSystemId
+   */
+  refFunId: string;
+  /**
+   * 返回变量的Id
+   */
+  returnVarId: string;
+  rows: AssignRow[];
+}
+/**
+ * Excel导出节点的数据
+ */
+export interface ExportNodeData extends LogicNodeData {
+  /**
+   * 引用类型（INPUT--入参、OUTPUT--出参、VARIABLE--变量）
+   */
+  refParamType: string;
+  /**
+   * 参数Id
+   */
+  refParamId: string;
 }
 
 /**
@@ -288,6 +334,8 @@ export interface LogicGraphicNodeData {
  * 根据id获取逻辑数据VO
  */
 export interface LogicGetByIdVO {
+  serviceCustomAnnotation?: string;
+  controllerCustomAnnotation?: string;
   permission?: string;
   /**
    * 逻辑ID
@@ -387,6 +435,18 @@ export interface LogicGetByIdVO {
   parentPropertyName: string;
 
   urlPrefix?: string;
+  /*
+ * 项目配置中的数据模型类名的前缀
+ */
+  basicPrefixClassName?: string;
+  /*
+   * 项目配置中的主从模型类名的前缀
+   */
+  masterPrefixClassName?: string;
+  /*
+   * 项目配置中的逻辑类名的前缀
+   */
+  logicPrefixClassName?: string;
 }
 
 /**
@@ -419,6 +479,7 @@ export interface BaseLogicNodeData {
   x: number;
   y: number;
   label: string;
+  count?: number;
 }
 
 /**

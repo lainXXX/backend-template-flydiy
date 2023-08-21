@@ -40,8 +40,13 @@ export async function main() {
             fn: _fn
         }));
 
-    if (tables != null && tables.length != 0) {
+    if (tables != null && tables.length != 0 && MD.templateConfig.noneBasicController != true) {
         for (const tableInfo of tables) {
+
+            // 如果controller下没有API需要生成，则不生成controller
+            if (tableInfo.table.extendJson.omitBasicController == true) {
+                continue;
+            }
 
             // 主键id数据类型
             const originalClassName = tableInfo.table.className;

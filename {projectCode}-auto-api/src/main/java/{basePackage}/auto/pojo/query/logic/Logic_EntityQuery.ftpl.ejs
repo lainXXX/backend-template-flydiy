@@ -11,6 +11,7 @@ package <%- basePackage %>;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import org.hibernate.validator.constraints.Length;
+import cn.afterturn.easypoi.excel.annotation.Excel;
 import cn.flydiy.cloud.base.data.pojo.query.QUERY;
 import cn.flydiy.cloud.plugin.validator.constant.PatternConstant;
 import cn.flydiy.cloud.plugin.validator.annotation.BlankOrPattern;
@@ -75,6 +76,11 @@ inputParams.forEach(inputParam => {
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
 <%_ } else { -%>
     @ApiModelProperty(hidden = true)
+<%_ }
+    if (inputParam.propertyType == 'Date') { -%>
+    @Excel(name = "<%- inputParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
+<%_ } else { -%>
+    @Excel(name = "<%- inputParam.propertyDisplayName %>")
 <%_ }
     // 添加入参的验证规则
     if (inputParam.validateRule !== null && inputParam.validateRule !== '') {

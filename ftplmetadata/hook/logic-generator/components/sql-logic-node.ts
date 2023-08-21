@@ -1,13 +1,16 @@
 import { StringBuilder } from '../base/string-builder';
 import { LogicGenerateUtil } from '../base/logic-generate-util';
-import { LogicInputParamVO, LogicParamBase, LogicSqlParamVO, LogicVariableVO } from '../logic-vo';
+import { LogicVariableVO } from '../logic-vo';
 import { AssignRow, SqlNodeData } from '../interface';
 import { LogicGenerateData, LogicNode } from '../logic-node';
 import { LogicManagerUtil } from '../logic-manager';
 
+/**
+ * Sql节点生成代码
+ */
 export class SqlLogicNode extends LogicNode<SqlNodeData> {
   /**
-   * 逻辑节点生成代码
+   * 消息通知组件生成代码
    */
   public override async generateCode(logicData: LogicGenerateData): Promise<string> {
     // 定义方法的所有变量，以便方法体使用
@@ -22,12 +25,14 @@ export class SqlLogicNode extends LogicNode<SqlNodeData> {
     const isPaginatedApi = LogicGenerateUtil.DEFAULT_PAGE_TYPE.includes(sqlApiType);
     const upperClassName = LogicManagerUtil.toUpperFirstCase(logicData.className);
     const varObjTypePrefix = upperClassName + LogicManagerUtil.toUpperFirstCase(logicData.code);
-    const varObjTypeName = `${varObjTypePrefix}VO`;
+    const varPrefix = LogicManagerUtil.toUpperFirstCase(logicData.logicPrefixClassName!);
+    const varObjTypeName = `${varPrefix + varObjTypePrefix}VO`;
 
     const assignRow: AssignRow[] = [];
     const varSqlModel = logicData.sqlModels.find(m => m.id === this.data.refObjId);
     const inputModel = logicData.inputParams.find(m => m.dataDomainId === LogicManagerUtil.DATA_DOMAIN_OBJECT);
-    if (varSqlModel && inputModel) {
+    const hasInParams = varSqlModel && varSqlModel.inputParams.length > 0;
+    if (varSqlModel) {
       const topObject: AssignRow = {
         varType: 'SQL',
         varFieldId: varSqlModel?.id,
@@ -36,8 +41,8 @@ export class SqlLogicNode extends LogicNode<SqlNodeData> {
         varPath: `sqlModelRoot/${varSqlModel?.id}`,
         assignType: 'Dynamic',
         dynamicType: 'INPUT',
-        dynamicFieldId: inputModel.id,
-        dynamicPath: `inputRoot/${inputModel?.id}`,
+        dynamicFieldId: inputModel ? inputModel.id : '',
+        dynamicPath: inputModel ? `inputRoot/${inputModel?.id}` : '',
         staticValue: '',
         expression: '',
         children: this.data.inputParams,
@@ -59,32 +64,38 @@ export class SqlLogicNode extends LogicNode<SqlNodeData> {
     }
 
     // 入参对象的赋值
-    LogicGenerateUtil.assignNestVarList(this.logicType, ownCode, assignRow, logicData, undefined, 2, undefined);
+    let varInParamObjName = `var${varObjTypePrefix}`;
+    const isIterator = LogicManagerUtil.isIterable(assignRow);
+    if (isIterator && hasInParams) {
+      varInParamObjName = LogicGenerateUtil.getVarNameById(assignRow[0].varType, assignRow[0].varFieldId, logicData);
+      LogicGenerateUtil.assignNestVarList(this.logicType, ownCode, assignRow, logicData, undefined, 2, undefined);
+    } else {
+      const varInObjTypeName = `${varObjTypePrefix}SqlQuery`;
+      strCode = (`${varInObjTypeName} ${varInParamObjName}= new ${varInObjTypeName}();`);
+      LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
+    }
 
     // 根据设置的返回值变量，生成相应的方法调用代码
     const varName = LogicManagerUtil.toLowerFirstCase(logicData.code);
     const serviceName = LogicManagerUtil.toLowerFirstCase(`${upperClassName}SqlService`);
-    const varInParamObjName = LogicGenerateUtil.getVarNameById(assignRow[0].varType, assignRow[0].varFieldId, logicData);
-    const returnVariable = logicData.variables.find(m => m.id === this.data.returnVarId);
+    const returnVariable = this.getReturnType(this.data.returnVarId, logicData.variables);
     let returnRealType = varObjTypeName;
     if (returnVariable) {
       let returnVarName = LogicManagerUtil.getVarNameByParam('VARIABLE', returnVariable);
       if (logicData.apiType === 'SEARCH') {
         // 如果为分页查询，为分页的包装类
         returnRealType = LogicManagerUtil.toUpperFirstCase(`PageData<${returnRealType}>`);
-      } else if (logicData.apiType === 'FINDALL') {
+      } else if (logicData.apiType === 'FINDALL' || sqlApiType === 'EXPORT') {
         // 如果为不分页查询，为列表类型
+        returnVarName = returnVarName + LogicGenerateUtil.PARAM_LIST_SUFFIX;
         returnRealType = LogicManagerUtil.toUpperFirstCase(`List<${returnRealType}>`);
       } else {
         returnRealType = LogicManagerUtil.toUpperFirstCase(`${returnRealType}`);
       }
 
-      if (sqlApiType === 'FINDALL') {
-        returnVarName = returnVarName + LogicGenerateUtil.PARAM_LIST_SUFFIX;
-      }
-
       // 调用SqlMapper的方法：XxxSqlDO varOutXxx = logicCodeMapper.xxx(xxxSqlQuery); 其中xxx为Sql模型编码
       if (isPaginatedApi) {
+        returnVarName = `varOut` + LogicManagerUtil.toUpperFirstCase(LogicGenerateUtil.DEFAULT_PAGE_METHOD);
         strCode = (`${returnRealType} ${returnVarName} = ${serviceName}.${varName}(${pageQueryName}, ${varInParamObjName});`);
       } else {
         strCode = (`${returnRealType} ${returnVarName} = ${serviceName}.${varName}(${varInParamObjName});`);
@@ -102,5 +113,24 @@ export class SqlLogicNode extends LogicNode<SqlNodeData> {
       LogicManagerUtil.appendWithSpace(0, ownCode, nextNodeCode, false);
     }
     return ownCode.toString();
+  }
+
+  /**
+   * 获取返回值类型
+   */
+  private getReturnType(varId: string, variables: LogicVariableVO[]): LogicVariableVO | undefined {
+    let result: LogicVariableVO | undefined;
+    // eslint-disable-next-line no-unreachable-loop
+    for (const variable of variables) {
+      if (variable.id === varId) {
+        return variable;
+      }
+
+      if (variable.children && variable.children.length > 0) {
+        result = this.getReturnType(varId, variable.children);
+      }
+    }
+
+    return result;
   }
 }

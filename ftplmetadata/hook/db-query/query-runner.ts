@@ -2,11 +2,12 @@ import {MD, dataSource, ejs} from '@flydiy/sandbox';
 import {Himalaya} from "../../utils";
 import {Menu_7_0, MenuApi_7_0} from "../entity/7.0/menu-7.0";
 import {
+    App_7_0,
     ComputeRule_7_0,
     DictData_7_0,
-    DictType_7_0,
-    I18n,
-    SequenceRule_7_0,
+    DictType_7_0, FrontAndServiceRef, FrontApp_7_0,
+    I18n, RunnerApp_7_0, RunnerProjectInfo_7_0,
+    SequenceRule_7_0, ServiceApp_7_0,
     SubmitRule_7_0
 } from "../entity/7.0/runner-7.0";
 
@@ -206,6 +207,7 @@ export async function queryRunner(): Promise<void> {
         "open_way AS openWay, " +
         "target, " +
         "url, " +
+        "tree_sort AS treeSort,"+
         "is_show AS isShow, " +
         "is_user AS isUser, " +
         "ctrl_type AS ctrlType, " +
@@ -244,6 +246,96 @@ export async function queryRunner(): Promise<void> {
     );
     MD.setValue('menuApis', menuApis);
 
+    /**
+     * 查询菜单-api关联信息
+     */
+    const menuApiRef: Array<MenuApi_7_0> = await dataSource.query(
+        "SELECT " +
+        "t1.work_id AS workId,"+
+        "t1.project_id AS projectId,"+
+        "t1.code AS menuCode, " +
+        "t1.name AS menuName, " +
+        "t3.api, AS api" +
+        "t3.api_type AS apiType, " +
+        "from t_menu t1 " +
+        "LEFT JOIN t_menu_api t2 ON t1.id = t2.menu_id " +
+        "LEFT JOIN t_page_history_api t3 ON t2.page_history_api_id = t3.id AND t2.page_id = t3.page_id" +
+        "WHERE t1.work_id = ? " +
+        "AND t1.project_id = ? " +
+        "AND t1.is_deleted = '0';",
+        [
+            workId,
+            projectId
+        ]
+    );
+    MD.setValue('menuApiRef', menuApiRef);
 
+
+    const runnerProjectList: Array<RunnerProjectInfo_7_0> = await dataSource.query(
+      "select " +
+        "id, " +
+        "code, " +
+        "name, " +
+        "type " +
+        "from t_project " +
+        "where " +
+        "is_deleted = '0' " +
+        "and work_id = ?",
+        [
+            workId
+        ]
+    );
+
+    const runnerApp: RunnerApp_7_0 = new RunnerApp_7_0();
+
+    const app: App_7_0 = new App_7_0();
+
+    const apps: Array<FrontAndServiceRef> = new Array<FrontAndServiceRef>();
+
+    let services: Array<ServiceApp_7_0> = new Array<ServiceApp_7_0>();
+
+    if (runnerProjectList != null && runnerProjectList.length > 0) {
+
+        runnerProjectList.forEach(runnerProject => {
+
+            if (runnerProject.id === projectId) {
+                runnerApp.currentService = runnerProject.code;
+            }
+
+            if (runnerProject.type === 'server') {
+                const service = new ServiceApp_7_0();
+                service.code= runnerProject.code;
+                services.push(service);
+            }
+
+            app.code = MD.work.code;
+
+            app.services = services;
+
+            if (runnerProject.type === 'front') {
+
+                const app: FrontApp_7_0 = new FrontApp_7_0();
+
+                app.code = runnerProject.code;
+
+                const frontAndServiceRef: FrontAndServiceRef = new FrontAndServiceRef();
+
+                frontAndServiceRef.app = app;
+
+                frontAndServiceRef.services = services;
+
+                apps.push(frontAndServiceRef);
+
+            }
+
+
+        })
+
+        runnerApp.app = app;
+
+        runnerApp.apps = apps;
+    }
+
+    MD.setValue('runnerApp', runnerApp);
 
 }

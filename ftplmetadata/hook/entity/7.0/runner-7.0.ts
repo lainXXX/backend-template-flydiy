@@ -93,3 +93,68 @@ export class SequenceRule_7_0 {
     status: string; // 是否禁用(0：否；1：是)
     description: string; // 规则描述
 }
+
+export class RunnerProjectInfo_7_0 {
+
+    /**
+     * 主键
+     */
+    id: string;
+
+    /**
+     * 编码
+     */
+    code: string;
+
+    /**
+     * 名称
+     */
+    name: string;
+
+    /**
+     * 类型
+     */
+    type: string;
+
+}
+
+export class RunnerApp_7_0 {
+
+    currentService: string;
+
+    app: App_7_0;
+
+    apps: Array<FrontAndServiceRef>;
+}
+
+export class App_7_0 {
+    code: string;
+
+    services: Array<ServiceApp_7_0>
+}
+
+export class FrontAndServiceRef {
+
+    app: FrontApp_7_0;
+
+    services: Array<ServiceApp_7_0>
+
+}
+
+export class FrontApp_7_0 {
+
+    /**
+     * 编码
+     */
+    code: string;
+
+}
+
+export class ServiceApp_7_0 {
+
+    /**
+     * 编码
+     */
+    code: string;
+
+}
