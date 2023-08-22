@@ -31,13 +31,7 @@ export async function main() {
         return;
     }
 
-    //是否有创建树形逻辑接口
-    let hasTreeList = false;
-    for (const api of MD.logicInfos) {
-        if(api.apiType === 'TREE_LIST'){
-            hasTreeList = true;
-        }
-    }
+
 
     for (const table of tables) {
         // 获取主键类型
@@ -45,6 +39,14 @@ export async function main() {
         idType = field.propertyType;
         className = util.capFirst(tableClassNamePrefix) + table.table.className;
         poClassName = table.table.className;
+        //是否有创建树形逻辑接口
+        let hasTreeList = false;
+        for (const api of MD.logicInfos) {
+            if(api.apiType === 'TREE_LIST' && table.table.id === api.referenceId){
+                hasTreeList = true;
+            }
+        }
+
         //是否有树形接口
         let enableTreeList = false;
         table.fields.forEach(field => {
