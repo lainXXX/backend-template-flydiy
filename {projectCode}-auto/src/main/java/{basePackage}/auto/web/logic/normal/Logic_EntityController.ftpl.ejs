@@ -205,7 +205,11 @@ api.apiDefinitions.forEach(apiDefinition => {
                } else if (m.propertyType === DATA_DOMAIN_OBJECT) {
                    // 入参对象的命名
                    inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
-                   inParamTypeList.push(`@RequestBody ${inObjType} ${lowerPropertyName}`);
+                   if(m.notNull === false && className === 'Connector'){
+                       inParamTypeList.push(`@RequestBody(required = false) ${inObjType} ${lowerPropertyName}`);
+                   }else{
+                       inParamTypeList.push(`@RequestBody ${inObjType} ${lowerPropertyName}`);
+                   }
                    inObject = lowerPropertyName;
                    listFlag = true;
                } else {
