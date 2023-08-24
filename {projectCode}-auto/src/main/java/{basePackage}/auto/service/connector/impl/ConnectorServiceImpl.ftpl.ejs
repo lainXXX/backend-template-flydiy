@@ -31,7 +31,6 @@ public class ConnectorServiceImpl implements ConnectorService {
 <%_ } else {-%>
     public String <%- connector.name %>(String param) {
 <%_} -%>
-
         try {
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
             OkHttpClient client = new OkHttpClient().newBuilder()
@@ -43,6 +42,12 @@ public class ConnectorServiceImpl implements ConnectorService {
             Request request = new Request.Builder()
             <%_ if (connector.apiType === 'SEARCH') { -%>
                 .url("<%- connector.baseUrl %><%- connector.url %>" + "?pageIndex=" + pageIndex + "&pageSize=" + pageSize )
+            <%_ } else if (connector.apiType === 'FIND_BY_ID' || connector.apiType === 'DELETE_BY_ID'){-%>
+                    <%_ if (connector.url.includes("/{id}")) { -%>
+                        .url("<%- connector.baseUrl %><%- connector.url.replace("/{id}","") %>" )
+                    <%_ } else {-%>
+                        .url("<%- connector.baseUrl %><%- connector.url %>" )
+                    <%_} -%>
             <%_ } else {-%>
                 .url("<%- connector.baseUrl %><%- connector.url %>")
             <%_} -%>
