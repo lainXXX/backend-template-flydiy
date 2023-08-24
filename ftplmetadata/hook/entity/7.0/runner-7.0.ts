@@ -77,6 +77,7 @@ export class I18n {
     sort: string; // sort
     langName: string; // langName
     isDefault: string; // isDefault
+    projectCode : string; // projectCode
 }
 
 /**
@@ -116,10 +117,18 @@ export class RunnerProjectInfo_7_0 {
      */
     type: string;
 
+    /**
+     * 描述
+     */
+    description: string;
+
 }
 
 export class RunnerApp_7_0 {
 
+    /**
+     * 当前后端模块
+     */
     currentService: string;
 
     app: App_7_0;
@@ -128,6 +137,10 @@ export class RunnerApp_7_0 {
 }
 
 export class App_7_0 {
+
+    /**
+     * 模块编码
+     */
     code: string;
 
     services: Array<ServiceApp_7_0>
@@ -135,8 +148,14 @@ export class App_7_0 {
 
 export class FrontAndServiceRef {
 
+    /**
+     * 前端模块
+     */
     app: FrontApp_7_0;
 
+    /**
+     * 后端模块集合
+     */
     services: Array<ServiceApp_7_0>
 
 }
@@ -156,5 +175,20 @@ export class ServiceApp_7_0 {
      * 编码
      */
     code: string;
+
+    /**
+     * 名称
+     */
+    name: string;
+
+    /**
+     * 类型
+     */
+    type: string;
+
+    /**
+     * 描述
+     */
+    description: string;
 
 }

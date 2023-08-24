@@ -1,5 +1,4 @@
 import {MD, dataSource, ejs} from '@flydiy/sandbox';
-import {Himalaya} from "../../utils";
 import {Menu_7_0, MenuApi_7_0} from "../entity/7.0/menu-7.0";
 import {
     App_7_0,
@@ -20,6 +19,8 @@ export async function queryRunner(): Promise<void> {
     const projectId = MD.projectId;
     // 应用ID
     const workId = MD.project[0].workId;
+    // 应用信息
+    const work = MD.work[0];
 
     /**
      * 获取字典类型信息
@@ -51,19 +52,21 @@ export async function queryRunner(): Promise<void> {
      */
     const dictDatas: Array<DictData_7_0> = await dataSource.query(
         "SELECT " +
-        "id, " +
-        "work_id AS workId,"+
-        "dict_type_id AS dictTypeId, " +
-        "code, " +
-        "name, " +
-        "parent_id AS parentId, " +
-        "tree_sort AS treeSort, " +
-        "is_sys AS isSys "+
+        "t1.id, " +
+        "t1.work_id AS workId,"+
+        "t1.dict_type_id AS dictTypeId, " +
+        "t1.code, " +
+        "t1.name, " +
+        "t1.parent_id AS parentId, " +
+        "t1.tree_sort AS treeSort, " +
+        "t1.is_sys AS isSys "+
         "FROM " +
-        "t_dict_data " +
+        "t_dict_data t1 " +
+        "INNER JOIN t_dict_type t2 ON t2.id = t1.dict_type_id " +
         "WHERE " +
-        "work_id = ? " +
-        "AND is_deleted = '0'",
+        "t1.work_id = ? " +
+        "AND t1.is_deleted = '0' " +
+        "AND t2.is_deleted = '0' ",
         [
             workId
         ]
@@ -169,22 +172,24 @@ export async function queryRunner(): Promise<void> {
      */
     const i18n: Array<I18n> = await dataSource.query(
         "SELECT " +
-        "id, " +
-        "type, " +
-        "lang, " +
-        "sort, " +
-        "lang_name AS langName, " +
-        "is_default AS isDefault, " +
-        "transl_key AS translkey, " +
-        "transl_value AS translvalue, "+
-        "lang_package_code AS langPackageCode, " +
-        "description, " +
-        "remarks, " +
-        "work_id AS workId, " +
-        "project_id AS projectId " +
-        "FROM t_i18n " +
-        "WHERE work_id = ? " +
-        "AND is_deleted = '0';",
+        "t1.id, " +
+        "t1.type, " +
+        "t1.lang, " +
+        "t1.sort, " +
+        "t1.lang_name AS langName, " +
+        "t1.is_default AS isDefault, " +
+        "t1.transl_key AS translkey, " +
+        "t1.transl_value AS translvalue, "+
+        "t1.lang_package_code AS langPackageCode, " +
+        "t1.description, " +
+        "t1.remarks, " +
+        "t1.work_id AS workId, " +
+        "t1.project_id AS projectId, " +
+        "t2.code AS projectCode " +
+        "FROM t_i18n t1 " +
+        "LEFT JOIN t_project t2 ON t1.project_id = t2.id " +
+        "WHERE (t1.work_id = ? or t1.work_id is null) " +
+        "AND t1.is_deleted = '0';",
         [
             workId
         ]
@@ -251,21 +256,21 @@ export async function queryRunner(): Promise<void> {
      */
     const menuApiRef: Array<MenuApi_7_0> = await dataSource.query(
         "SELECT " +
-        "t1.work_id AS workId,"+
-        "t1.project_id AS projectId,"+
+        "t1.work_id AS workId, "+
+        "t1.project_id AS projectId, "+
         "t1.code AS menuCode, " +
         "t1.name AS menuName, " +
-        "t3.api, AS api" +
-        "t3.api_type AS apiType, " +
-        "from t_menu t1 " +
+        "t3.namespace AS serviceCode, " +
+        "t3.api AS api, " +
+        "t3.api_type AS apiType " +
+        "FROM t_menu t1 " +
         "LEFT JOIN t_menu_api t2 ON t1.id = t2.menu_id " +
-        "LEFT JOIN t_page_history_api t3 ON t2.page_history_api_id = t3.id AND t2.page_id = t3.page_id" +
+        "LEFT JOIN t_page_history_api t3 ON t2.page_history_api_id = t3.id AND t2.page_id = t3.page_id " +
         "WHERE t1.work_id = ? " +
-        "AND t1.project_id = ? " +
-        "AND t1.is_deleted = '0';",
+        "AND t1.is_deleted = '0' " +
+        "AND t3.is_deleted = '0';",
         [
-            workId,
-            projectId
+            workId
         ]
     );
     MD.setValue('menuApiRef', menuApiRef);
@@ -276,10 +281,12 @@ export async function queryRunner(): Promise<void> {
         "id, " +
         "code, " +
         "name, " +
-        "type " +
+        "type, " +
+        "description " +
         "from t_project " +
         "where " +
         "is_deleted = '0' " +
+        "and is_trash = '0' " +
         "and work_id = ?",
         [
             workId
@@ -304,11 +311,14 @@ export async function queryRunner(): Promise<void> {
 
             if (runnerProject.type === 'server') {
                 const service = new ServiceApp_7_0();
-                service.code= runnerProject.code;
+                service.code = runnerProject.code;
+                service.type = runnerProject.type;
+                service.name = runnerProject.name;
+                service.description = runnerProject.description;
                 services.push(service);
             }
 
-            app.code = MD.work.code;
+            app.code = work.code;
 
             app.services = services;
 
@@ -327,7 +337,6 @@ export async function queryRunner(): Promise<void> {
                 apps.push(frontAndServiceRef);
 
             }
-
 
         })
 
