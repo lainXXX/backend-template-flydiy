@@ -23,6 +23,7 @@ export class Table_6_0 {
     workKey: string;//工作流key
     extendJson: ExtendJson_6_0; // 拓展注解对象
     fuzzyMatchConfig: string[]; // 模糊匹配相关字段配置
+    refModelCodes : string
 }
 
 export class IndexJson_6_0 {
@@ -122,6 +123,7 @@ export class RelationBase_6_0 {
     classDisplayName: string;//主从表class显示名称
     className: string;//类名
     masterClassName: string;//主表类名
+    id: string;//模型id
 }
 
 export class RelationShip_6_0 {

@@ -24,6 +24,7 @@ export async function preHandle(): Promise<void> {
         relationBase.masterClassName = util.capFirst(model?.code);
         relationBase.classDisplayName = model.displayName + '-主从';
         relationBase.className = util.capFirst(model?.code) + 'Master';
+        relationBase.id = model.id;
         tableRelation.base = relationBase;
 
         const children: RelationShip_6_0[] = [];

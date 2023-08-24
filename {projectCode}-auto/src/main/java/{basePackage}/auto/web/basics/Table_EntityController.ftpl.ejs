@@ -22,6 +22,7 @@ import cn.flydiy.cloud.log.annotation.WebLog;
 import cn.flydiy.cloud.log.enums.Body;
 import cn.flydiy.cloud.log.enums.Level;
 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+import cn.flydiy.cloud.runtime.support.datascope.annotation.DataScope;
 import cn.flydiy.cloud.runtime.support.security.authorization.registry.PermissionRegistry;
 <%_ } else { -%>
 import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
@@ -84,7 +85,10 @@ public class <%- className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "<%- base.apiType %>")
             })
     })
-<%_ if (httpType === 'POST') { -%>
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- table.table.className %>"})
+    <%_}
+    if (httpType === 'POST') { -%>
     @PostMapping({"<%- url %>"})
     <%_ } else if (httpType === 'GET') { -%>
     @GetMapping({"<%- url %>"})
