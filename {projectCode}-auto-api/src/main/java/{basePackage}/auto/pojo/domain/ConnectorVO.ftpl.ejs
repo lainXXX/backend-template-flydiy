@@ -85,8 +85,11 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
 
         <%_ } -%>
     <%_ } else { -%>
+            <%_ if (outParam.isArray) {-%>
+    private List<<%- outParam.codeFieldType %>> <%- outParam.name %> = new ArrayList<>();
+            <%_ } else {-%>
     private <%- outParam.codeFieldType %> <%- outParam.name %>;
-
+            <%_ }-%>
     <%_ }
     }); -%>
 <%_
@@ -120,8 +123,11 @@ outParams.forEach(outParam => {
         <%_ if (children.propertyType === 'Long') { -%>
         @JsonSerialize(using = LongJsonSerializer.class)
         <%_ }-%>
+            <%_ if (children.isArray) {-%>
+        private List<<%- children.codeFieldType %>> <%- children.name %> = new ArrayList<>();
+            <%_ }  else { -%>
         private <%- children.codeFieldType %> <%- children.name %>;
-
+            <%_ } _%>
     <%_ }
         }); -%>
     <%_ childrens.forEach(children => {
@@ -144,7 +150,11 @@ outParams.forEach(outParam => {
             <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
             private Object <%- sonChildren.name %>;
             <%_ } else { -%>
-            private <%- sonChildren.codeFieldType %> <%- sonChildren.name %>;
+            <%_ if (sonChildren.isArray) {-%>
+                private List<<%- sonChildren.codeFieldType %>> <%- sonChildren.name %> = new ArrayList<>();
+            <%_ }  else { -%>
+                private <%- sonChildren.codeFieldType %> <%- sonChildren.name %>;
+            <%_ } _%>
             <%_ } _%>
             <%_ })-%>
         }

@@ -125,8 +125,11 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     private <%- logicClassNamePrefix + outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- outParam.propertyName %>;
         <%_ } -%>
     <%_ } else { -%>
+            <%_ if (outParam.array) {-%>
+    private List<<%- outParam.propertyType %>> <%- outParam.propertyName %> = new ArrayList<>();
+            <%_ } else {-%>
     private <%- outParam.propertyType %> <%- outParam.propertyName %>;
-
+            <%_ }-%>
     <%_ }
     });
 } -%>
@@ -182,7 +185,12 @@ outParams.forEach(outParam => {
         private List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> <%- children.propertyName %>;
 
         <%_ } else { -%>
+            <%_ if (children.array) {-%>
+        private List<<%- children.propertyType %>> <%- children.propertyName %> = new ArrayList<>();
+            <%_ }  else { -%>
         private <%- children.propertyType %> <%- children.propertyName %>;
+            <%_ } _%>
+
         <%_ }-%>
 
     <%_ }
@@ -217,7 +225,12 @@ outParams.forEach(outParam => {
             <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
             private Object <%- sonChildren.name %>;
             <%_ } else { -%>
+                <%_ if (sonChildren.array) {-%>
+            private List<<%- sonChildren.propertyType %>> <%- sonChildren.propertyName %> = new ArrayList<>();
+                <%_ }  else { -%>
             private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %>;
+                <%_ } _%>
+
             <%_ } _%>
         <%_}) -%>
         }
