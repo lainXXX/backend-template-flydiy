@@ -68,7 +68,7 @@ export class SqlLogicNode extends LogicNode<SqlNodeData> {
     const isIterator = LogicManagerUtil.isIterable(assignRow);
     if (isIterator && hasInParams) {
       varInParamObjName = LogicGenerateUtil.getVarNameById(assignRow[0].varType, assignRow[0].varFieldId, logicData);
-      LogicGenerateUtil.assignNestVarList(this.logicType, ownCode, assignRow, logicData, undefined, 2, undefined);
+      LogicGenerateUtil.assignNestVarList(this.logicType, ownCode, assignRow, logicData, undefined, 2, undefined, undefined, 0);
     } else {
       const varInObjTypeName = `${varObjTypePrefix}SqlQuery`;
       strCode = (`${varInObjTypeName} ${varInParamObjName}= new ${varInObjTypeName}();`);

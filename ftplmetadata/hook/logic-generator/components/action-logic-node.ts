@@ -127,7 +127,7 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
       }
 
       // 入参对象的赋值
-      LogicGenerateUtil.assignNestVarList(this.logicType, ownCode, executeParams, logicData, undefined, 2, advancePrefix);
+      LogicGenerateUtil.assignNestVarList(this.logicType, ownCode, executeParams, logicData, undefined, 2, advancePrefix, undefined, 0);
 
       // 调用方法
       let modelServiceName = LogicManagerUtil.toLowerFirstCase(`${modelDetail!.name}Service`);

@@ -662,7 +662,7 @@ export interface ModelDetailsGetByIdVO {
   /**
    * 拓展信息
    */
-  extendJson?: { [key: string]: { [key: string]: unknown } };
+  extendJson?: { [key: string]: unknown };
   /**
    * 模型ID
    */

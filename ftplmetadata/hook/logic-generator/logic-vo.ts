@@ -83,6 +83,9 @@ export class LogicParamBase<T> {
   sort: number = 0;// 排序
   parentId?: string;// 父级id
   children: LogicParamBase<T>[] = [];
+  // 以下参数用于存储Param转换为Variable时的中间值
+  refObjectType?: string;// 引用参数类型：ENTITY、DTO、SQL、EACH
+  refObjectId?: string;// 引用参数Id
 }
 
 /**
