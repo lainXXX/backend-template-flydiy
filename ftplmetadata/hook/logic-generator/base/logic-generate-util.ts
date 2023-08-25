@@ -67,10 +67,6 @@ export class LogicGenerateUtil {
   public static DEFAULT_PAGE_SIZE_VAR_ID = '01524d2d394849gu85gqw6a2a31ap100';
   public static DEFAULT_PAGE_OBJECT_ID = '01524d2d394849gggc040a2a3n5r1dq8';
   public static DEFAULT_ROOT_ID = '00000000000000000000000000000000';
-  /**
-   * 变量名称分隔符：__k__
-   */
-  public static VARIABLE_SEPARATOR = '__k__';
 
   /**
    根据参数类型及变量引用对象Id，获取参数的定义
