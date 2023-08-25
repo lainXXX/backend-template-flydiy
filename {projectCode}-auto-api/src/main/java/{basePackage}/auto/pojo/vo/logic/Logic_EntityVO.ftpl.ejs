@@ -141,6 +141,19 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
 <%_
 // 添加VO对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
 outParams.forEach(outParam => {
+    const outParamPropertyName = outParams.filter(m=>m.propertyName.toLowerCase() === outParam.propertyName.toLowerCase())
+    if (outParamPropertyName.length > 1) {-%>
+
+    public <%- outParam.propertyType %> get<%- util.toCamelCase(outParam.propertyName, true) %>() {
+        return this.<%- util.toCamelCase(outParam.propertyName, false) %>;
+    }
+
+    public void set<%- util.toCamelCase(outParam.propertyName, true) %>(<%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>) {
+        this.<%- util.toCamelCase(outParam.propertyName, false) %> = <%- util.toCamelCase(outParam.propertyName, false) %>;
+    }
+<%_}
+});
+outParams.forEach(outParam => {
     if (base.apiType === 'EXPORT') {
         return true
     }
@@ -197,6 +210,20 @@ outParams.forEach(outParam => {
         }); -%>
         <%_
         childrens.forEach(children => {
+        const childrenPropertyName = childrens.filter(m=>m.propertyName.toLowerCase() === children.propertyName.toLowerCase())
+    if (childrenPropertyName.length > 1) {-%>
+
+        public <%- children.propertyType %> get<%- util.toCamelCase(children.propertyName, true) %>() {
+        return this.<%- util.toCamelCase(children.propertyName, false) %>;
+        }
+
+        public void set<%- util.toCamelCase(children.propertyName, true) %>(<%- children.propertyType %> <%- util.toCamelCase(children.propertyName, false) %>) {
+        this.<%- util.toCamelCase(children.propertyName, false) %> = <%- util.toCamelCase(children.propertyName, false) %>;
+        }
+    <%_}
+    });
+
+        childrens.forEach(children => {
             if (children.propertyType === 'Object') { -%>
         @Data
         @NoArgsConstructor
@@ -232,7 +259,20 @@ outParams.forEach(outParam => {
                 <%_ } _%>
 
             <%_ } _%>
-        <%_}) -%>
+        <%_})
+        sonChildrens.forEach(sonChildren => {
+        const sonChildrenPropertyName = sonChildrens.filter(m=>m.propertyName.toLowerCase() === sonChildren.propertyName.toLowerCase())
+        if (sonChildrenPropertyName.length > 1) {-%>
+
+            public <%- sonChildren.propertyType %> get<%- util.toCamelCase(sonChildren.propertyName, true) %>() {
+                return this.<%- util.toCamelCase(sonChildren.propertyName, false) %>;
+            }
+
+            public void set<%- util.toCamelCase(sonChildren.propertyName, true) %>(<%- sonChildren.propertyType %> <%- util.toCamelCase(sonChildren.propertyName, false) %>) {
+                this.<%- util.toCamelCase(sonChildren.propertyName, false) %> = <%- util.toCamelCase(sonChildren.propertyName, false) %>;
+            }
+    <%_}
+    }); -%>
         }
             <%_ }
         }) -%>
