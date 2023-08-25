@@ -42,6 +42,10 @@ export class LogicManagerUtil {
    */
   public static SPACE_CHAR = '  ';
   /**
+   * 变量名称分隔符：__k__
+   */
+  public static VARIABLE_SEPARATOR = '__k__';
+  /**
    * 字段类型：String
    */
   public static DATA_DOMAIN_STRING = 'TEXT';
@@ -876,6 +880,7 @@ export class LogicManagerUtil {
    * @param root 参数
    */
   public static rebuildId<T>(root: LogicParamBase<T>) {
+    root.refObjectId = root.id;
     root.id = UUIDUtil.uuid();
     if (root.children) {
       root.children.forEach(el => {

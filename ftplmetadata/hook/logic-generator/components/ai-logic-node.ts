@@ -1,6 +1,5 @@
 import { StringBuilder } from '../base/string-builder';
 import { LogicGenerateUtil } from '../base/logic-generate-util';
-import { LogicParamBase, LogicVariableVO } from '../logic-vo';
 import { AssignRow, AssignRowDetail, ConnectorLogicNodeData } from '../interface';
 import { LogicGenerateData, LogicNode } from '../logic-node';
 import { LogicManagerUtil } from '../logic-manager';
@@ -55,7 +54,7 @@ export class AiLogicNode extends LogicNode<ConnectorLogicNodeData> {
       }
 
       // 入参对象的赋值
-      LogicGenerateUtil.assignNestVarList(this.logicType, ownCode, executeParams, logicData, undefined, 2);
+      LogicGenerateUtil.assignNestVarList(this.logicType, ownCode, executeParams, logicData, undefined, 2, undefined, undefined, 0);
 
       // 调用方法
       const modelServiceName = LogicManagerUtil.toLowerFirstCase(`aiService`);

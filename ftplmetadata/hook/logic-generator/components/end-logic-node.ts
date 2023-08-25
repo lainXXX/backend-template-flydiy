@@ -19,8 +19,9 @@ export class EndLogicNode extends LogicNode<EndNodeData> {
     const ownCode = new StringBuilder();
 
     // 获取返回值的变量名称
+    const apiType = logicData.apiType;
     const returnObj = logicData.outputParams.find(m => m.name !== 'message' && m.name !== 'statusCode');
-    if (returnObj) {
+    if (returnObj && apiType !== LogicGenerateUtil.DEFAULT_EXPORT_TYPE) {
       const resultVarName = LogicGenerateUtil.getVarNameById('OUTPUT', returnObj.id, logicData);
 
       // 生成后置的钩子函数，例如：UserMasterPlugin.afterOnPageList(outData, "pageList");   连接器暂时无需钩子函数

@@ -54,7 +54,7 @@ export class MessageLogicNode extends LogicNode<ConnectorLogicNodeData> {
       }
 
       // 入参对象的赋值
-      LogicGenerateUtil.assignNestVarList(this.logicType, ownCode, executeParams, logicData, undefined, 2);
+      LogicGenerateUtil.assignNestVarList(this.logicType, ownCode, executeParams, logicData, undefined, 2, undefined, undefined, 0);
 
       // 调用方法
       const modelServiceName = LogicManagerUtil.toLowerFirstCase(`connectorService`);
