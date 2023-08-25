@@ -1,0 +1,95 @@
+package <%- basePackage %>;
+
+import cn.afterturn.easypoi.handler.inter.IExcelDictHandler;
+import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.util.StrUtil;
+<%_ if (excelHandlerImports != null && excelHandlerImports.length > 0) { -%>
+    <%_ excelHandlerImports.forEach(excelHandlerImport => { -%>
+<%- excelHandlerImport %>
+    <%_ }) -%>
+<%_ } -%>
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.springframework.stereotype.Component;
+
+import javax.annotation.Resource;
+
+/**
+ * Excel导入导出字典类型处理类
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%- baseDependence.displayName %>
+ */
+@Component
+public class IExcelDictHandlerImpl implements IExcelDictHandler {
+
+    @Resource
+    private DictTypeMapper dictTypeMapper;
+
+    @Resource
+    private DictDataMapper dictDataMapper;
+
+    /**
+     * 从值翻译到名称
+     *
+     * @param dict  字典Key
+     * @param obj   对象
+     * @param name  属性名称
+     * @param value 属性值
+     * @return
+     */
+    @Override
+    public String toName(String dict, Object obj, String name, Object value) {
+
+        DictDataPO dictDataPO = null;
+
+        DictTypePO dictTypePO = dictTypeMapper.logicSelectOne(Wrappers.<DictTypePO>lambdaQuery()
+                .eq(StrUtil.isNotEmpty(dict), DictTypePO::getCode, dict));
+
+        if (ObjUtil.isNotEmpty(dictTypePO)) {
+
+            dictDataPO = dictDataMapper.logicSelectOne(Wrappers.<DictDataPO>lambdaQuery()
+                    .eq(DictDataPO::getDictTypeId, dictTypePO.getId())
+                    .eq(DictDataPO::getCode, value));
+
+        }
+
+        if (ObjUtil.isNotEmpty(dictDataPO)) {
+            return dictDataPO.getName();
+        }
+
+        return null;
+    }
+
+    /**
+     * 从名称翻译到值
+     *
+     * @param dict  字典Key
+     * @param obj   对象
+     * @param name  属性名称
+     * @param value 属性值
+     * @return
+     */
+    @Override
+    public String toValue(String dict, Object obj, String name, Object value) {
+
+        DictDataPO dictDataPO = null;
+
+        DictTypePO dictTypePO = dictTypeMapper.logicSelectOne(Wrappers.<DictTypePO>lambdaQuery()
+                .eq(StrUtil.isNotEmpty(dict), DictTypePO::getCode, dict));
+
+        if (ObjUtil.isNotEmpty(dictTypePO)) {
+
+            dictDataPO = dictDataMapper.logicSelectOne(Wrappers.<DictDataPO>lambdaQuery()
+                    .eq(DictDataPO::getDictTypeId, dictTypePO.getId())
+                    .eq(DictDataPO::getName, value));
+
+        }
+
+        if (ObjUtil.isNotEmpty(dictDataPO)) {
+            return dictDataPO.getCode();
+        }
+
+        return null;
+    }
+}

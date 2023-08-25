@@ -66,9 +66,11 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
 -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
                 <%_ if (propType == 'Date') { -%>
-    @Excel(name = "<%- field.propertyName %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "<%- field.columnDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
+                <%_ } else if (field.dataDomainId == 'DICT' || field.dataDomainId == 'DICT_NUM') { -%>
+    @Excel(name = "<%- field.columnDisplayName %>", dict = "<%- field.dictCode %>")
                 <%_ } else { -%>
-    @Excel(name = "<%- field.propertyName %>")
+    @Excel(name = "<%- field.columnDisplayName %>")
                 <%_ } -%>
     <%_ if (field.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
@@ -94,6 +96,8 @@ if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
     @ApiModelProperty("<%- outParam.propertyDisplayName %>")
     <%_ if (outParam.propertyType == 'Date') { -%>
     @Excel(name = "<%- outParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
+    <%_ } else if (outParam.dataDomainId == 'DICT' || outParam.dataDomainId == 'DICT_NUM') { -%>
+    @Excel(name = "<%- outParam.columnDisplayName %>", dict = "<%- outParam.dictCode %>")
     <%_ } else { -%>
     @Excel(name = "<%- outParam.propertyDisplayName %>")
     <%_ } -%>
