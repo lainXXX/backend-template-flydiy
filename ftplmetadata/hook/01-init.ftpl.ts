@@ -7,6 +7,7 @@ import {
     TableInfo_6_0
 } from "./entity/6.0/model-6.0";
 import {ApiDefinition_6_0, InputParam_6_0, OutParam_6_0} from "./entity/6.0/logic-6.0";
+import {ModelColumn_7_0} from "./entity/7.0/model-7.0";
 
 export async function preHandle(): Promise<void> {
 
