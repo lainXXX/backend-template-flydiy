@@ -70,6 +70,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
 <%_
 // 添加Query对象的固定值规则、验证规则、非空规则，添加子对象属性
 inputParams.forEach(inputParam => {
+    inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
     // 添加入参的固定值规则
     if(!inputParam.buildIn) {
 -%>
@@ -166,7 +167,8 @@ inputParams.forEach(inputParam => {
 <%_
 // 添加Query对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
 inputParams.forEach(inputParam => {
-    const inputParamPropertyName = inputParams.filter(m=>m.propertyName.toLowerCase() === inputParam.propertyName.toLowerCase())
+    inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
+    const inputParamPropertyName = inputParams.filter(m=>fn.getVarRawName(m.propertyName).toLowerCase() === inputParam.propertyName.toLowerCase())
 if (inputParamPropertyName.length > 1) {-%>
 
     public <%- inputParam.propertyType %> get<%- util.toCamelCase(inputParam.propertyName, true) %>() {
@@ -179,6 +181,7 @@ if (inputParamPropertyName.length > 1) {-%>
 <%_}
 });
 inputParams.forEach(inputParam => {
+    inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
     if (inputParam.propertyType === 'Object') {
     -%>
     @Data
@@ -192,6 +195,7 @@ inputParams.forEach(inputParam => {
         // 添加Query子对象的Get、Set方法
         const childrens = inputParam.children;
         childrens.forEach(children => {
+        children.propertyName = fn.getVarRawName(children.propertyName);
         if (children.propertyType === 'Object') {
         if (children.notNull) {
             return true
@@ -258,7 +262,8 @@ inputParams.forEach(inputParam => {
         }); -%>
     <%_
     childrens.forEach(children => {
-        const childrenPropertyName = childrens.filter(m=>m.propertyName.toLowerCase() === children.propertyName.toLowerCase())
+        children.propertyName = fn.getVarRawName(children.propertyName);
+        const childrenPropertyName = childrens.filter(m=>fn.getVarRawName(m.propertyName).toLowerCase() === children.propertyName.toLowerCase())
     if (childrenPropertyName.length > 1) {-%>
 
         public <%- children.propertyType %> get<%- util.toCamelCase(children.propertyName, true) %>() {
@@ -272,6 +277,7 @@ inputParams.forEach(inputParam => {
 });
 
         childrens.forEach(children => {
+        children.propertyName = fn.getVarRawName(children.propertyName);
         if (children.propertyType === 'Object') {-%>
         @Data
         @NoArgsConstructor
@@ -282,6 +288,7 @@ inputParams.forEach(inputParam => {
         <%_
         const sonChildrens = children.children;
         sonChildrens.forEach(sonChildren => {
+        sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
         if (!sonChildren.buildIn) {
         -%>
             @ApiModelProperty("<%- sonChildren.propertyDisplayName %>")
@@ -324,7 +331,8 @@ inputParams.forEach(inputParam => {
         <%_ }
         })
         sonChildrens.forEach(sonChildren => {
-            const sonChildrenPropertyName = sonChildrens.filter(m=>m.propertyName.toLowerCase() === sonChildren.propertyName.toLowerCase())
+            sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
+            const sonChildrenPropertyName = sonChildrens.filter(m=>fn.getVarRawName(m.propertyName).toLowerCase() === sonChildren.propertyName.toLowerCase())
         if (sonChildrenPropertyName.length > 1) {-%>
 
             public <%- sonChildren.propertyType %> get<%- util.toCamelCase(sonChildren.propertyName, true) %>() {

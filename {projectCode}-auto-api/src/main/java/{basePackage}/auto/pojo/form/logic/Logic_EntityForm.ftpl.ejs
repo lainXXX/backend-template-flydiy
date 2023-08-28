@@ -70,6 +70,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
 <%_
 if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     inputParams.forEach(inputParam => {
+    inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
     let importPropType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType -%>
 -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
@@ -96,6 +97,7 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
 } else {
     // 添加Form对象的固定值规则、验证规则、非空规则，添加子对象属性
     inputParams.forEach(inputParam => {
+    inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
         // 添加入参的固定值规则
         if(!inputParam.buildIn) { -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
@@ -192,6 +194,7 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
 <%_
 // 添加Form对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
 inputParams.forEach(inputParam => {
+    inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
     if(inputParam.propertyType === 'Object') {
         if (inputParam.propertyName === 'slaveDeleteIds') {
 -%>
@@ -202,7 +205,8 @@ inputParams.forEach(inputParam => {
     <%_ } -%>
     public static class <%- util.capFirst(inputParam.propertyName) %> extends FORM {
     <%_ const childrens = inputParam.children;
-            childrens.forEach(children => { -%>
+            childrens.forEach(children => {
+        children.propertyName = fn.getVarRawName(children.propertyName); -%>
         @ApiModelProperty("<%- children.propertyDisplayName %>")
         @JsonProperty(value = "<%- children.propertyName %>")
         private List<<%- children.propertyType %>> <%- children.propertyName %>;
@@ -219,6 +223,7 @@ inputParams.forEach(inputParam => {
     <%_
         const childrens = inputParam.children;
         childrens.forEach(children => {
+        children.propertyName = fn.getVarRawName(children.propertyName);
         if (children.propertyType === 'Object') {
             if (children.notNull) {
                 return true;
@@ -279,6 +284,7 @@ inputParams.forEach(inputParam => {
 <%_     }
         });
         childrens.forEach(children => {
+            children.propertyName = fn.getVarRawName(children.propertyName);
             if (children.propertyType === 'Object') {-%>
             @Data
             @NoArgsConstructor
@@ -289,6 +295,7 @@ inputParams.forEach(inputParam => {
             <%_
             const sonChildrens = children.children;
             sonChildrens.forEach(sonChildren => {
+            sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
             if(!sonChildren.buildIn) { -%>
                 @ApiModelProperty("<%- sonChildren.propertyDisplayName %>")
             <%_ } else { -%>
