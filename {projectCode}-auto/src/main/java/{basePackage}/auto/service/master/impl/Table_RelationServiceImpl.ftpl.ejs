@@ -722,7 +722,7 @@ if (b) { -%>
 
         // 删除主表数据
 <%_ if (masterTableInfo.table.logicEnable) { -%>
-        mapper.logicDeleteBatchByIds(ids);
+        logicRemoveByIds(ids);
 <%_ } else { -%>
         mapper.deleteBatchIds(ids);
 <%_ } -%>
@@ -1029,7 +1029,7 @@ tableRelation.children.forEach(children => {
 
         // 删除主表数据
         <%_ if (masterTableInfo.table.logicEnable) { -%>
-        mapper.logicDeleteBatchByIds(records.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList()));
+        logicRemoveByIds(records.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList()));
         <%_ } else { -%>
         mapper.deleteBatchIds(records.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList()));
         <%_ } -%>
@@ -1244,7 +1244,7 @@ tableRelation.children.forEach(children => {
 
         // 删除主表数据
 <%_ if (masterTableInfo.table.logicEnable) { -%>
-        mapper.logicDeleteById(id);
+        logicRemoveById(id);
 <%_ } else { -%>
         mapper.deleteById(id);
 
