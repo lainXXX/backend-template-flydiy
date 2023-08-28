@@ -98,6 +98,20 @@ inputParams.forEach(inputParam => {
 // 添加Query对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
 inputParams.forEach(inputParam => {
     inputParam.name = fn.getVarRawName(inputParam.name);
+    const inputParamName = inputParams.filter(m=>fn.getVarRawName(m.name).toLowerCase() === inputParam.name.toLowerCase())
+if (inputParamName.length > 1) {-%>
+
+    public <%- inputParam.codeFieldType %> get<%- util.toCamelCase(inputParam.name, true) %>() {
+    return this.<%- util.toCamelCase(inputParam.name, false) %>;
+    }
+
+    public void set<%- util.toCamelCase(inputParam.name, true) %>(<%- inputParam.codeFieldType %> <%- util.toCamelCase(inputParam.name, false) %>) {
+    this.<%- util.toCamelCase(inputParam.name, false) %> = <%- util.toCamelCase(inputParam.name, false) %>;
+    }
+<%_}
+});
+inputParams.forEach(inputParam => {
+    inputParam.name = fn.getVarRawName(inputParam.name);
     if (inputParam.dataDomainId === 'OBJECT') {
     -%>
     @Data
@@ -140,6 +154,20 @@ inputParams.forEach(inputParam => {
         });
         childrens.forEach(children => {
         children.name = fn.getVarRawName(children.name);
+        const childrenName = childrens.filter(m=>fn.getVarRawName(m.name).toLowerCase() === children.name.toLowerCase())
+        if (childrenName.length > 1) {-%>
+
+        public <%- children.codeFieldType %> get<%- util.toCamelCase(children.name, true) %>() {
+            return this.<%- util.toCamelCase(children.name, false) %>;
+        }
+
+        public void set<%- util.toCamelCase(children.name, true) %>(<%- children.codeFieldType %> <%- util.toCamelCase(children.name, false) %>) {
+            this.<%- util.toCamelCase(children.name, false) %> = <%- util.toCamelCase(children.name, false) %>;
+        }
+<%_}
+});
+        childrens.forEach(children => {
+        children.name = fn.getVarRawName(children.name);
             if (children.dataDomainId === 'OBJECT') { -%>
             @Data
             @NoArgsConstructor
@@ -166,7 +194,21 @@ inputParams.forEach(inputParam => {
             private <%- sonChildren.codeFieldType %> <%- sonChildren.name %>;
         <%_ } _%>
             <%_ }
-                })-%>
+                })
+                sonChildrens.forEach(sonChildren => {
+                sonChildren.name = fn.getVarRawName(sonChildren.name);
+                const sonChildrenName = sonChildrens.filter(m=>fn.getVarRawName(m.name).toLowerCase() === sonChildren.name.toLowerCase())
+            if (sonChildrenName.length > 1) {-%>
+
+                public <%- sonChildren.codeFieldType %> get<%- util.toCamelCase(sonChildren.name, true) %>() {
+                    return this.<%- util.toCamelCase(sonChildren.name, false) %>;
+                }
+
+                public void set<%- util.toCamelCase(sonChildren.name, true) %>(<%- sonChildren.codeFieldType %> <%- util.toCamelCase(sonChildren.name, false) %>) {
+                    this.<%- util.toCamelCase(sonChildren.name, false) %> = <%- util.toCamelCase(sonChildren.name, false) %>;
+                }
+<%_}
+}); -%>
             }
             <%_}-%>
         <%_})-%>

@@ -85,12 +85,29 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
 
         <%_ } -%>
     <%_ } else { -%>
+            <%_ if (outParam.isArray) {-%>
+    private List<<%- outParam.codeFieldType %>> <%- outParam.name %> = new ArrayList<>();
+            <%_ } else {-%>
     private <%- outParam.codeFieldType %> <%- outParam.name %>;
-
+            <%_ }-%>
     <%_ }
     }); -%>
 <%_
 // 添加VO对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
+outParams.forEach(outParam => {
+    outParam.name = fn.getVarRawName(outParam.name);
+    const outParamName = outParams.filter(m=>fn.getVarRawName(m.name).toLowerCase() === outParam.name.toLowerCase())
+if (outParamName.length > 1) {-%>
+
+    public <%- outParam.codeFieldType %> get<%- util.toCamelCase(outParam.name, true) %>() {
+    return this.<%- util.toCamelCase(outParam.name, false) %>;
+    }
+
+    public void set<%- util.toCamelCase(outParam.name, true) %>(<%- outParam.codeFieldType %> <%- util.toCamelCase(outParam.name, false) %>) {
+    this.<%- util.toCamelCase(outParam.name, false) %> = <%- util.toCamelCase(outParam.name, false) %>;
+    }
+<%_}
+});
 outParams.forEach(outParam => {
     outParam.name = fn.getVarRawName(outParam.name);
     if(outParam.dataDomainId=== 'OBJECT') {
@@ -120,10 +137,28 @@ outParams.forEach(outParam => {
         <%_ if (children.propertyType === 'Long') { -%>
         @JsonSerialize(using = LongJsonSerializer.class)
         <%_ }-%>
+            <%_ if (children.isArray) {-%>
+        private List<<%- children.codeFieldType %>> <%- children.name %> = new ArrayList<>();
+            <%_ }  else { -%>
         private <%- children.codeFieldType %> <%- children.name %>;
-
+            <%_ } _%>
     <%_ }
-        }); -%>
+        });
+        childrens.forEach(children => {
+        children.name = fn.getVarRawName(children.name);
+        const childrenName = childrens.filter(m=>fn.getVarRawName(m.name).toLowerCase() === children.name.toLowerCase())
+    if (childrenName.length > 1) {-%>
+
+        public <%- children.codeFieldType %> get<%- util.toCamelCase(children.name, true) %>() {
+            return this.<%- util.toCamelCase(children.name, false) %>;
+        }
+
+        public void set<%- util.toCamelCase(children.name, true) %>(<%- children.codeFieldType %> <%- util.toCamelCase(children.name, false) %>) {
+            this.<%- util.toCamelCase(children.name, false) %> = <%- util.toCamelCase(children.name, false) %>;
+        }
+<%_}
+});
+    -%>
     <%_ childrens.forEach(children => {
         if (children.dataDomainId === 'OBJECT') {
             children.name = fn.getVarRawName(children.name); -%>
@@ -144,9 +179,27 @@ outParams.forEach(outParam => {
             <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
             private Object <%- sonChildren.name %>;
             <%_ } else { -%>
+            <%_ if (sonChildren.isArray) {-%>
+            private List<<%- sonChildren.codeFieldType %>> <%- sonChildren.name %> = new ArrayList<>();
+            <%_ }  else { -%>
             private <%- sonChildren.codeFieldType %> <%- sonChildren.name %>;
             <%_ } _%>
-            <%_ })-%>
+            <%_ } _%>
+            <%_ })
+            sonChildrens.forEach(sonChildren => {
+                sonChildren.name = fn.getVarRawName(sonChildren.name);
+                const sonChildrenName = sonChildrens.filter(m=>fn.getVarRawName(m.name).toLowerCase() === sonChildren.name.toLowerCase())
+            if (sonChildrenName.length > 1) {-%>
+
+                public <%- sonChildren.codeFieldType %> get<%- util.toCamelCase(sonChildren.name, true) %>() {
+                    return this.<%- util.toCamelCase(sonChildren.name, false) %>;
+                }
+
+                public void set<%- util.toCamelCase(sonChildren.name, true) %>(<%- sonChildren.codeFieldType %> <%- util.toCamelCase(sonChildren.name, false) %>) {
+                    this.<%- util.toCamelCase(sonChildren.name, false) %> = <%- util.toCamelCase(sonChildren.name, false) %>;
+                }
+<%_}
+}); -%>
         }
     <%_ }
         }) -%>
