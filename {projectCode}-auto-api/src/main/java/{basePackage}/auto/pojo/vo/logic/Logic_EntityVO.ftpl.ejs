@@ -62,6 +62,7 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
 // 添加Export导出字段列表的默认属性的Get、Set方法
 if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     outParams.forEach(outParam => {
+    outParam.propertyName = fn.getVarRawName(outParam.propertyName);
     let fieldType = outParam.propertyType == 'Enum' ? (entityName + util.capFirst(outParam.propertyName) + 'Enum') : outParam.propertyType
     if (outParam.propertyType !== 'Object') { -%>
     <%_ if (fieldType === 'Date') { -%>
@@ -90,6 +91,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
 } else {
     // 添加Form对象的返回值规则、验证规则、非空规则，添加子对象属性
     outParams.forEach(outParam => {
+        outParam.propertyName = fn.getVarRawName(outParam.propertyName);
         // 添加Form对象的返回值规则
         if (outParam.returnRule !== null && outParam.returnRule !== '') { -%>
     <%_ outParam.returnRule -%>
@@ -141,6 +143,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
 <%_
 // 添加VO对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
 outParams.forEach(outParam => {
+    outParam.propertyName = fn.getVarRawName(outParam.propertyName);
     const outParamPropertyName = outParams.filter(m=>m.propertyName.toLowerCase() === outParam.propertyName.toLowerCase())
     if (outParamPropertyName.length > 1) {-%>
 
@@ -154,6 +157,7 @@ outParams.forEach(outParam => {
 <%_}
 });
 outParams.forEach(outParam => {
+    outParam.propertyName = fn.getVarRawName(outParam.propertyName);
     if (base.apiType === 'EXPORT') {
         return true
     }
@@ -169,6 +173,7 @@ outParams.forEach(outParam => {
     <%_
         const childrens = outParam.children;
         childrens.forEach(children => {
+        children.propertyName = fn.getVarRawName(children.propertyName);
             if (children.propertyType === 'Object') {
         if (children.array) {
             let listType = `List<${logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME}>`;-%>
@@ -210,6 +215,7 @@ outParams.forEach(outParam => {
         }); -%>
         <%_
         childrens.forEach(children => {
+        children.propertyName = fn.getVarRawName(children.propertyName);
         const childrenPropertyName = childrens.filter(m=>m.propertyName.toLowerCase() === children.propertyName.toLowerCase())
     if (childrenPropertyName.length > 1) {-%>
 
@@ -224,6 +230,7 @@ outParams.forEach(outParam => {
     });
 
         childrens.forEach(children => {
+        children.propertyName = fn.getVarRawName(children.propertyName);
             if (children.propertyType === 'Object') { -%>
         @Data
         @NoArgsConstructor
@@ -234,6 +241,7 @@ outParams.forEach(outParam => {
         <%_
         const sonChildrens = children.children;
         sonChildrens.forEach(sonChildren => {
+        sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
         if (sonChildren.returnRule != null && sonChildren.returnRule !== '') { -%>
             <%- sonChildren.returnRule %>
             <%_ } -%>
@@ -261,6 +269,7 @@ outParams.forEach(outParam => {
             <%_ } _%>
         <%_})
         sonChildrens.forEach(sonChildren => {
+        sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
         const sonChildrenPropertyName = sonChildrens.filter(m=>m.propertyName.toLowerCase() === sonChildren.propertyName.toLowerCase())
         if (sonChildrenPropertyName.length > 1) {-%>
 
