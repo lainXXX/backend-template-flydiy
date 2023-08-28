@@ -148,8 +148,8 @@ export async function main() {
         excelHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.DictDataPO;`);
         excelHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.DictTypePO;`);
 
-        await fs.writeFile(`${autoSourceBasePath}/handler/IExcelDictHandlerImpl.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/handler/IExcelDictHandlerImpl.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceBasePath}/handler/ExcelDictHandlerImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/handler/ExcelDictHandlerImpl.ftpl.ejs`),
             {
                 projectInfo: projectInfo,
                 baseDependence: baseDependence,

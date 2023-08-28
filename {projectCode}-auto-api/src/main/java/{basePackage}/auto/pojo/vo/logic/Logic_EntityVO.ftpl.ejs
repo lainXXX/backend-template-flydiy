@@ -67,12 +67,13 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     if (outParam.propertyType !== 'Object') { -%>
     <%_ if (fieldType === 'Date') { -%>
     @Excel(name = "<%- util.toCamelCase(outParam.propertyName, false) %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
+    <%_ } else if (outParam.dictCode != null && outParam.dictCode != '') { -%>
+    @Excel(name = "<%- outParam.propertyDisplayName.replace(/_/g, '-') %>", dict = "<%- outParam.dictCode %>")
     <%_ } else { -%>
     @Excel(name = "<%- util.toCamelCase(outParam.propertyName, false) %>")
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName -%>")
     @JsonProperty(value = "<%- outParam.propertyName %>")
-
     <%_ if (outParam.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ }-%>
@@ -99,13 +100,15 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     @ApiModelProperty("<%- outParam.propertyDisplayName -%>")
     <%_ if (outParam.propertyType == 'Date') { -%>
     @Excel(name = "<%- outParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
+    <%_ } else if (outParam.dictCode != null && outParam.dictCode != '') { -%>
+    @Excel(name = "<%- outParam.propertyDisplayName.replace(/_/g, '-') %>", dict = "<%- outParam.dictCode %>")
     <%_ } else { -%>
     @Excel(name = "<%- outParam.propertyDisplayName %>")
     <%_ } -%>
     @JsonProperty(value = "<%- outParam.propertyName %>")
     <%_ if (outParam.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
-    <%_ }-%>
+    <%_ } -%>
     <%_ if (outParam.enumField || outParam.propertyType == 'Enum') { -%>
         <%_ if (outParam.enumType == 'Integer') { -%>
     @JsonSerialize(using = IntegerEnumSerializer.class)
@@ -123,13 +126,13 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
                 <%_ } else { -%>
     private <%- listType %> <%- outParam.propertyName %> = new ArrayList<>();
                 <%_ }-%>
-        <%_ } else {-%>
+        <%_ } else { -%>
     private <%- logicClassNamePrefix + outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- outParam.propertyName %>;
         <%_ } -%>
     <%_ } else { -%>
-            <%_ if (outParam.array) {-%>
+            <%_ if (outParam.array) { -%>
     private List<<%- outParam.propertyType %>> <%- outParam.propertyName %> = new ArrayList<>();
-            <%_ } else {-%>
+            <%_ } else { -%>
     private <%- outParam.propertyType %> <%- outParam.propertyName %>;
             <%_ }-%>
     <%_ }

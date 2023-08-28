@@ -127,6 +127,11 @@ export class InputParam_6_0 extends ApiParamBase<InputParam_6_0> {
      * 引用模型字段id
      */
     entityAttrId: string;
+
+    /**
+     * 字典类型
+     */
+    dictCode: string;
 }
 
 /**
@@ -137,6 +142,11 @@ export class OutParam_6_0 extends ApiParamBase<OutParam_6_0> {
      * 返回规则
      */
     returnRule: string;
+
+    /**
+     * 字典类型
+     */
+    dictCode: string;
 }
 
 /**
