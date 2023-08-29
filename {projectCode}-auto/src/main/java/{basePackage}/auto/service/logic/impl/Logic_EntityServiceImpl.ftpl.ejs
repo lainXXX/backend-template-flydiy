@@ -285,7 +285,7 @@ api.apiDefinitions.forEach(apiDefinition => {
                 }
             });
         }
-        if (base.isExprot) {
+        if (base.isExprot || base.apiType !== 'EXPORT') {
             inParamTypeList.push(`HttpServletResponse response`);
         }
         inParamType = inParamTypeList.join(', ');
@@ -397,7 +397,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%_ if (base.enableTransaction) { -%>
     @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
     <%_ } -%>
-    public void <%- methodName %>(<%- inParamType %>, HttpServletResponse response) {
+    public void <%- methodName %>(<%- inParamType %>) {
 
     <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
         throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
