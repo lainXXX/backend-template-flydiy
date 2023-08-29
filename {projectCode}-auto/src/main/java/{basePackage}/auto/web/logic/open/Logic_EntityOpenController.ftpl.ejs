@@ -25,6 +25,7 @@ import cn.flydiy.cloud.security.annotation.Inner;
 import cn.flydiy.cloud.log.annotation.WebLog;
 import cn.flydiy.cloud.log.enums.Body;
 import cn.flydiy.cloud.log.enums.Level;
+import cn.hutool.core.collection.CollUtil;
 <%_ if (logicControllerImports != null && logicControllerImports.length > 0) { -%>
     <%_ logicControllerImports.forEach(logicControllerImport => { -%>
 <%- logicControllerImport %>
@@ -242,7 +243,9 @@ api.apiDefinitions.forEach(apiDefinition => {
         ParameterSupport.formatParameter(query);
 
         // 替换下划线
-        query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
+        if (CollUtil.isNotEmpty(query.getTitleList())) {
+            query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
+        }
 
         // 调用Service
         <%- logicServiceTypeVarName %>.<%- methodName %>(query, response);
@@ -252,7 +255,9 @@ api.apiDefinitions.forEach(apiDefinition => {
     public void <%- methodName %>(@RequestBody <%- pojoClassName %>Query query, HttpServletResponse response) {
 
         // 替换下划线
-        query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
+        if (CollUtil.isNotEmpty(query.getTitleList())) {
+            query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
+        }
 
         // 导出表头
         excelTemplate.exportExcel(response,"<%- methodDisplayName %>",query.getTitleList(), new ArrayList<>(), <%- pojoClassName %>VO.class);
