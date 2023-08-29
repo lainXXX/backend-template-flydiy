@@ -70,6 +70,8 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
 <%_
 // 添加Query对象的固定值规则、验证规则、非空规则，添加子对象属性
 inputParams.forEach(inputParam => {
+    inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
+    inputParam.realTypeName = fn.getVarRawName(inputParam.realTypeName);
     // 添加入参的固定值规则
     if(!inputParam.buildIn) {
 -%>
@@ -166,6 +168,8 @@ inputParams.forEach(inputParam => {
 <%_
 // 添加Query对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
 inputParams.forEach(inputParam => {
+    inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
+    inputParam.realTypeName = fn.getVarRawName(inputParam.realTypeName);
     if (inputParam.propertyType === 'Object') {
     -%>
     @Data
@@ -179,6 +183,8 @@ inputParams.forEach(inputParam => {
         // 添加Query子对象的Get、Set方法
         const childrens = inputParam.children;
         childrens.forEach(children => {
+        children.propertyName = fn.getVarRawName(children.propertyName);
+        children.realTypeName = fn.getVarRawName(children.realTypeName);
         if (children.propertyType === 'Object') {
         if (children.notNull) {
             return true
@@ -245,7 +251,9 @@ inputParams.forEach(inputParam => {
         }); -%>
     <%_
         childrens.forEach(children => {
-        if (children.propertyType === 'Object') {-%>
+        children.propertyName = fn.getVarRawName(children.propertyName);
+        children.realTypeName = fn.getVarRawName(children.realTypeName);
+    if (children.propertyType === 'Object') {-%>
         @Data
         @NoArgsConstructor
         <%_ if (children.children != null && children.children.length > 0) { -%>
@@ -255,6 +263,7 @@ inputParams.forEach(inputParam => {
         <%_
         const sonChildrens = children.children;
         sonChildrens.forEach(sonChildren => {
+            sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
         if (!sonChildren.buildIn) {
         -%>
             @ApiModelProperty("<%- sonChildren.propertyDisplayName %>")
