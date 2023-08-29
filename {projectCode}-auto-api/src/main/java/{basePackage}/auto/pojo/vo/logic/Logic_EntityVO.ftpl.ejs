@@ -92,6 +92,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     // 添加Form对象的返回值规则、验证规则、非空规则，添加子对象属性
     outParams.forEach(outParam => {
         outParam.propertyName = fn.getVarRawName(outParam.propertyName);
+        outParam.realTypeName = fn.getVarRawName(outParam.realTypeName);
         // 添加Form对象的返回值规则
         if (outParam.returnRule !== null && outParam.returnRule !== '') { -%>
     <%_ outParam.returnRule -%>
@@ -158,6 +159,7 @@ outParams.forEach(outParam => {
 });
 outParams.forEach(outParam => {
     outParam.propertyName = fn.getVarRawName(outParam.propertyName);
+    outParam.realTypeName = fn.getVarRawName(outParam.realTypeName);
     if (base.apiType === 'EXPORT') {
         return true
     }
@@ -174,6 +176,7 @@ outParams.forEach(outParam => {
         const childrens = outParam.children;
         childrens.forEach(children => {
         children.propertyName = fn.getVarRawName(children.propertyName);
+        children.realTypeName = fn.getVarRawName(children.realTypeName);
             if (children.propertyType === 'Object') {
         if (children.array) {
             let listType = `List<${logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME}>`;-%>
@@ -230,7 +233,8 @@ outParams.forEach(outParam => {
     });
 
         childrens.forEach(children => {
-        children.propertyName = fn.getVarRawName(children.propertyName);
+            children.propertyName = fn.getVarRawName(children.propertyName);
+            children.realTypeName = fn.getVarRawName(children.realTypeName);
             if (children.propertyType === 'Object') { -%>
         @Data
         @NoArgsConstructor
@@ -241,7 +245,7 @@ outParams.forEach(outParam => {
         <%_
         const sonChildrens = children.children;
         sonChildrens.forEach(sonChildren => {
-        sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
+            sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
         if (sonChildren.returnRule != null && sonChildren.returnRule !== '') { -%>
             <%- sonChildren.returnRule %>
             <%_ } -%>
