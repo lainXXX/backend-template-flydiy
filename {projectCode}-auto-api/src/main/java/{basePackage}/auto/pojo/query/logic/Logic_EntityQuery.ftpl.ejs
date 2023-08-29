@@ -145,19 +145,12 @@ inputParams.forEach(inputParam => {
     private List<<%- inputParam.propertyType %>> <%- inputParam.propertyName %>;
 
         <% } else { -%>
-        <%_
-        if (inputParam.array) { -%>
-    @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
-    private List<<%- inputParam.propertyType %>> <%- inputParam.propertyName %>;
-
-        <%_ } else { -%>
     @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
     private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
 
         <%_ } -%>
     <%_
         }
-    }
 });-%>
 <%_ if (base.apiType === 'TREE_LIST') { -%>
     @ApiModelProperty(hidden = true)
@@ -281,8 +274,6 @@ if (inputParam.propertyType === 'Object') {
 
         childrens.forEach(children => {
         children.propertyName = fn.getVarRawName(children.propertyName);
-        children.realTypeName = fn.getVarRawName(children.realTypeName);
-if (children.propertyType === 'Object') {-%>
         children.realTypeName = fn.getVarRawName(children.realTypeName);
     if (children.propertyType === 'Object') {-%>
         @Data
