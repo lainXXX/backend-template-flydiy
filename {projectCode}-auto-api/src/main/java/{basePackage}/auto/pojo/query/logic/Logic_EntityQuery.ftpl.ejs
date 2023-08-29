@@ -71,6 +71,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
 // 添加Query对象的固定值规则、验证规则、非空规则，添加子对象属性
 inputParams.forEach(inputParam => {
     inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
+    inputParam.realTypeName = fn.getVarRawName(inputParam.realTypeName);
     // 添加入参的固定值规则
     if(!inputParam.buildIn) {
 -%>
@@ -144,19 +145,12 @@ inputParams.forEach(inputParam => {
     private List<<%- inputParam.propertyType %>> <%- inputParam.propertyName %>;
 
         <% } else { -%>
-        <%_
-        if (inputParam.array) { -%>
-    @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
-    private List<<%- inputParam.propertyType %>> <%- inputParam.propertyName %>;
-
-        <%_ } else { -%>
     @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
     private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
 
         <%_ } -%>
     <%_
         }
-    }
 });-%>
 <%_ if (base.apiType === 'TREE_LIST') { -%>
     @ApiModelProperty(hidden = true)
@@ -182,7 +176,8 @@ if (inputParamPropertyName.length > 1) {-%>
 });
 inputParams.forEach(inputParam => {
     inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
-    if (inputParam.propertyType === 'Object') {
+    inputParam.realTypeName = fn.getVarRawName(inputParam.realTypeName);
+if (inputParam.propertyType === 'Object') {
     -%>
     @Data
     @NoArgsConstructor
@@ -196,6 +191,7 @@ inputParams.forEach(inputParam => {
         const childrens = inputParam.children;
         childrens.forEach(children => {
         children.propertyName = fn.getVarRawName(children.propertyName);
+        children.realTypeName = fn.getVarRawName(children.realTypeName);
         if (children.propertyType === 'Object') {
         if (children.notNull) {
             return true
@@ -278,7 +274,8 @@ inputParams.forEach(inputParam => {
 
         childrens.forEach(children => {
         children.propertyName = fn.getVarRawName(children.propertyName);
-        if (children.propertyType === 'Object') {-%>
+        children.realTypeName = fn.getVarRawName(children.realTypeName);
+    if (children.propertyType === 'Object') {-%>
         @Data
         @NoArgsConstructor
         <%_ if (children.children != null && children.children.length > 0) { -%>
@@ -288,7 +285,7 @@ inputParams.forEach(inputParam => {
         <%_
         const sonChildrens = children.children;
         sonChildrens.forEach(sonChildren => {
-        sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
+            sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
         if (!sonChildren.buildIn) {
         -%>
             @ApiModelProperty("<%- sonChildren.propertyDisplayName %>")

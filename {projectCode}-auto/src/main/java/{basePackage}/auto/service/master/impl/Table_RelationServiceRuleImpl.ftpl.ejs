@@ -57,7 +57,17 @@ fn.distinct(childrens).forEach(children => {
     private <%- util.capFirst(tableClassNamePrefix) + children.slaveClassName %>Mapper <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper;
 
     <%_ resouceName = children.slaveClassName;
-}); -%>
+
+});
+let optimisticLockName = null
+let optimisticLockType = null
+masterTableInfo.fields.forEach(field => {
+    if (field.optimisticLock) {
+        optimisticLockName = field.propertyName;
+        optimisticLockType = field.propertyType;
+    }
+})
+-%>
     @Resource
     private <%- className %>Plugin <%- classNameLower %>Plugin;
 
