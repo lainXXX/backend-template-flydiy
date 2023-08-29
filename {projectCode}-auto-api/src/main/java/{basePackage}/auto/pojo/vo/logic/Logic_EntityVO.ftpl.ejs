@@ -131,11 +131,11 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     private <%- logicClassNamePrefix + outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- outParam.propertyName %>;
         <%_ } -%>
     <%_ } else { -%>
-            <%_ if (outParam.array) { -%>
+            <%_ if (outParam.array) {-%>
     private List<<%- outParam.propertyType %>> <%- outParam.propertyName %> = new ArrayList<>();
-            <%_ } else { -%>
+            <%_ } else {-%>
     private <%- outParam.propertyType %> <%- outParam.propertyName %>;
-
+            <%_ }-%>
     <%_ }
     });
 } -%>
@@ -146,6 +146,20 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
 <%_ } -%>
 <%_
 // 添加VO对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
+outParams.forEach(outParam => {
+    outParam.propertyName = fn.getVarRawName(outParam.propertyName);
+    const outParamPropertyName = outParams.filter(m=>fn.getVarRawName(m.propertyName).toLowerCase() === outParam.propertyName.toLowerCase())
+    if (outParamPropertyName.length > 1) {-%>
+
+    public <%- outParam.propertyType %> get<%- util.toCamelCase(outParam.propertyName, true) %>() {
+        return this.<%- util.toCamelCase(outParam.propertyName, false) %>;
+    }
+
+    public void set<%- util.toCamelCase(outParam.propertyName, true) %>(<%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>) {
+        this.<%- util.toCamelCase(outParam.propertyName, false) %> = <%- util.toCamelCase(outParam.propertyName, false) %>;
+    }
+<%_}
+});
 outParams.forEach(outParam => {
     outParam.propertyName = fn.getVarRawName(outParam.propertyName);
     outParam.realTypeName = fn.getVarRawName(outParam.realTypeName);
