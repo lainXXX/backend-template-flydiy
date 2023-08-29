@@ -169,8 +169,22 @@ inputParams.forEach(inputParam => {
 // 添加Query对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
 inputParams.forEach(inputParam => {
     inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
+    const inputParamPropertyName = inputParams.filter(m=>fn.getVarRawName(m.propertyName).toLowerCase() === inputParam.propertyName.toLowerCase())
+if (inputParamPropertyName.length > 1) {-%>
+
+    public <%- inputParam.propertyType %> get<%- util.toCamelCase(inputParam.propertyName, true) %>() {
+    return this.<%- util.toCamelCase(inputParam.propertyName, false) %>;
+    }
+
+    public void set<%- util.toCamelCase(inputParam.propertyName, true) %>(<%- inputParam.propertyType %> <%- util.toCamelCase(inputParam.propertyName, false) %>) {
+    this.<%- util.toCamelCase(inputParam.propertyName, false) %> = <%- util.toCamelCase(inputParam.propertyName, false) %>;
+    }
+<%_}
+});
+inputParams.forEach(inputParam => {
+    inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
     inputParam.realTypeName = fn.getVarRawName(inputParam.realTypeName);
-    if (inputParam.propertyType === 'Object') {
+if (inputParam.propertyType === 'Object') {
     -%>
     @Data
     @NoArgsConstructor
@@ -250,8 +264,25 @@ inputParams.forEach(inputParam => {
         }
         }); -%>
     <%_
+    childrens.forEach(children => {
+        children.propertyName = fn.getVarRawName(children.propertyName);
+        const childrenPropertyName = childrens.filter(m=>fn.getVarRawName(m.propertyName).toLowerCase() === children.propertyName.toLowerCase())
+    if (childrenPropertyName.length > 1) {-%>
+
+        public <%- children.propertyType %> get<%- util.toCamelCase(children.propertyName, true) %>() {
+            return this.<%- util.toCamelCase(children.propertyName, false) %>;
+        }
+
+        public void set<%- util.toCamelCase(children.propertyName, true) %>(<%- children.propertyType %> <%- util.toCamelCase(children.propertyName, false) %>) {
+            this.<%- util.toCamelCase(children.propertyName, false) %> = <%- util.toCamelCase(children.propertyName, false) %>;
+        }
+<%_}
+});
+
         childrens.forEach(children => {
         children.propertyName = fn.getVarRawName(children.propertyName);
+        children.realTypeName = fn.getVarRawName(children.realTypeName);
+if (children.propertyType === 'Object') {-%>
         children.realTypeName = fn.getVarRawName(children.realTypeName);
     if (children.propertyType === 'Object') {-%>
         @Data
@@ -304,7 +335,21 @@ inputParams.forEach(inputParam => {
              private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %>;
        <%_ } _%>
         <%_ }
-        }) -%>
+        })
+        sonChildrens.forEach(sonChildren => {
+            sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
+            const sonChildrenPropertyName = sonChildrens.filter(m=>fn.getVarRawName(m.propertyName).toLowerCase() === sonChildren.propertyName.toLowerCase())
+        if (sonChildrenPropertyName.length > 1) {-%>
+
+            public <%- sonChildren.propertyType %> get<%- util.toCamelCase(sonChildren.propertyName, true) %>() {
+                return this.<%- util.toCamelCase(sonChildren.propertyName, false) %>;
+            }
+
+            public void set<%- util.toCamelCase(sonChildren.propertyName, true) %>(<%- sonChildren.propertyType %> <%- util.toCamelCase(sonChildren.propertyName, false) %>) {
+                this.<%- util.toCamelCase(sonChildren.propertyName, false) %> = <%- util.toCamelCase(sonChildren.propertyName, false) %>;
+            }
+<%_}
+}); -%>
         }
     <%_}
         });
