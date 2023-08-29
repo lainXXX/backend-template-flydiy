@@ -92,6 +92,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     // 添加Form对象的返回值规则、验证规则、非空规则，添加子对象属性
     outParams.forEach(outParam => {
         outParam.propertyName = fn.getVarRawName(outParam.propertyName);
+        outParam.realTypeName = fn.getVarRawName(outParam.realTypeName);
         // 添加Form对象的返回值规则
         if (outParam.returnRule !== null && outParam.returnRule !== '') { -%>
     <%_ outParam.returnRule -%>
@@ -127,11 +128,8 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     private <%- logicClassNamePrefix + outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- outParam.propertyName %>;
         <%_ } -%>
     <%_ } else { -%>
-            <%_ if (outParam.array) {-%>
-    private List<<%- outParam.propertyType %>> <%- outParam.propertyName %> = new ArrayList<>();
-            <%_ } else {-%>
     private <%- outParam.propertyType %> <%- outParam.propertyName %>;
-            <%_ }-%>
+
     <%_ }
     });
 } -%>
@@ -144,20 +142,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
 // 添加VO对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
 outParams.forEach(outParam => {
     outParam.propertyName = fn.getVarRawName(outParam.propertyName);
-    const outParamPropertyName = outParams.filter(m=>fn.getVarRawName(m.propertyName).toLowerCase() === outParam.propertyName.toLowerCase())
-    if (outParamPropertyName.length > 1) {-%>
-
-    public <%- outParam.propertyType %> get<%- util.toCamelCase(outParam.propertyName, true) %>() {
-        return this.<%- util.toCamelCase(outParam.propertyName, false) %>;
-    }
-
-    public void set<%- util.toCamelCase(outParam.propertyName, true) %>(<%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>) {
-        this.<%- util.toCamelCase(outParam.propertyName, false) %> = <%- util.toCamelCase(outParam.propertyName, false) %>;
-    }
-<%_}
-});
-outParams.forEach(outParam => {
-    outParam.propertyName = fn.getVarRawName(outParam.propertyName);
+    outParam.realTypeName = fn.getVarRawName(outParam.realTypeName);
     if (base.apiType === 'EXPORT') {
         return true
     }
@@ -174,6 +159,7 @@ outParams.forEach(outParam => {
         const childrens = outParam.children;
         childrens.forEach(children => {
         children.propertyName = fn.getVarRawName(children.propertyName);
+        children.realTypeName = fn.getVarRawName(children.realTypeName);
             if (children.propertyType === 'Object') {
         if (children.array) {
             let listType = `List<${logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME}>`;-%>
@@ -203,34 +189,15 @@ outParams.forEach(outParam => {
         private List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> <%- children.propertyName %>;
 
         <%_ } else { -%>
-            <%_ if (children.array) {-%>
-        private List<<%- children.propertyType %>> <%- children.propertyName %> = new ArrayList<>();
-            <%_ }  else { -%>
         private <%- children.propertyType %> <%- children.propertyName %>;
-            <%_ } _%>
-
         <%_ }-%>
 
     <%_ }
         }); -%>
         <%_
         childrens.forEach(children => {
-        children.propertyName = fn.getVarRawName(children.propertyName);
-        const childrenPropertyName = childrens.filter(m=>fn.getVarRawName(m.propertyName).toLowerCase() === children.propertyName.toLowerCase())
-    if (childrenPropertyName.length > 1) {-%>
-
-        public <%- children.propertyType %> get<%- util.toCamelCase(children.propertyName, true) %>() {
-        return this.<%- util.toCamelCase(children.propertyName, false) %>;
-        }
-
-        public void set<%- util.toCamelCase(children.propertyName, true) %>(<%- children.propertyType %> <%- util.toCamelCase(children.propertyName, false) %>) {
-        this.<%- util.toCamelCase(children.propertyName, false) %> = <%- util.toCamelCase(children.propertyName, false) %>;
-        }
-    <%_}
-    });
-
-        childrens.forEach(children => {
-        children.propertyName = fn.getVarRawName(children.propertyName);
+            children.propertyName = fn.getVarRawName(children.propertyName);
+            children.realTypeName = fn.getVarRawName(children.realTypeName);
             if (children.propertyType === 'Object') { -%>
         @Data
         @NoArgsConstructor
@@ -241,7 +208,7 @@ outParams.forEach(outParam => {
         <%_
         const sonChildrens = children.children;
         sonChildrens.forEach(sonChildren => {
-        sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
+            sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
         if (sonChildren.returnRule != null && sonChildren.returnRule !== '') { -%>
             <%- sonChildren.returnRule %>
             <%_ } -%>
@@ -260,28 +227,9 @@ outParams.forEach(outParam => {
             <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
             private Object <%- sonChildren.name %>;
             <%_ } else { -%>
-                <%_ if (sonChildren.array) {-%>
-            private List<<%- sonChildren.propertyType %>> <%- sonChildren.propertyName %> = new ArrayList<>();
-                <%_ }  else { -%>
             private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %>;
-                <%_ } _%>
-
             <%_ } _%>
-        <%_})
-        sonChildrens.forEach(sonChildren => {
-        sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
-        const sonChildrenPropertyName = sonChildrens.filter(m=>fn.getVarRawName(m.propertyName).toLowerCase() === sonChildren.propertyName.toLowerCase())
-        if (sonChildrenPropertyName.length > 1) {-%>
-
-            public <%- sonChildren.propertyType %> get<%- util.toCamelCase(sonChildren.propertyName, true) %>() {
-                return this.<%- util.toCamelCase(sonChildren.propertyName, false) %>;
-            }
-
-            public void set<%- util.toCamelCase(sonChildren.propertyName, true) %>(<%- sonChildren.propertyType %> <%- util.toCamelCase(sonChildren.propertyName, false) %>) {
-                this.<%- util.toCamelCase(sonChildren.propertyName, false) %> = <%- util.toCamelCase(sonChildren.propertyName, false) %>;
-            }
-    <%_}
-    }); -%>
+        <%_}) -%>
         }
             <%_ }
         }) -%>
