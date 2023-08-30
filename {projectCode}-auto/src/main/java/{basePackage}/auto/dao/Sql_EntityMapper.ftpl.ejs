@@ -28,7 +28,7 @@ import java.util.List;
 public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlMapper {
 
     <%_ data.details.forEach(function(apiDefinitionVO){ -%>
-    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'FINDALL' || apiDefinitionVO.sqlInfo.apiType === 'EXPORT'){ -%>
+    <%_ if (apiDefinitionVO.sqlInfo.apiType === 'FINDALL') { -%>
     /**
      * 全部查询
      *
@@ -56,6 +56,32 @@ public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlMa
      * @return
      */
     <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("query") <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+
+    <%_ } -%>
+    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'EXPORT'){ -%>
+    /**
+     * 全部查询
+     *
+     * @param query
+     * @return
+     */
+    List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("query") <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+
+    /**
+     * 查询数量
+     *
+     * @param query
+     * @return
+     */
+    Long <%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) + 'Count' %>(@Param("query") <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+
+    /**
+     * 分页查询
+     *
+     * @param page
+     * @return
+     */
+    Page<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("page") Page<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> page, @Param("query") <%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
 
     <%_ } -%>
     <%_ }) -%>
