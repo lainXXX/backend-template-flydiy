@@ -870,7 +870,7 @@ export async function preHandle(): Promise<void> {
         if (!varRawName) {
             return '';
         }
-        if (varRawName.startsWith('__k__')) {
+        if (varRawName.indexOf('__k__') !== -1) {
             const str = varRawName.indexOf('__k__');
             const newVarRawName = varRawName.substring(0, str) + varRawName.substring(str + 10, varRawName.length);
             return newVarRawName;
