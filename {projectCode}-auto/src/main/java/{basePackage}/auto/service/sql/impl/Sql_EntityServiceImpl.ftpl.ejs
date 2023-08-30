@@ -1,6 +1,7 @@
 package <%- sqlBasePackage %>;
 
 import cn.flydiy.cloud.base.response.data.PageData;
+import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.stereotype.Service;
 <%_ if (sqlEntityMappeImprots != null && sqlEntityMappeImprots.length > 0) { -%>
@@ -8,6 +9,8 @@ import org.springframework.stereotype.Service;
 <%- sqlEntityMappeImprot %>
 <%_ }) -%>
 <%_ } -%>
+
+import javax.servlet.http.HttpServletResponse;
 import javax.annotation.Resource;
 import java.util.ArrayList;
 import java.util.List;
@@ -23,11 +26,13 @@ import java.util.List;
 public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServiceImpl implements <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlService {
 
     @Resource
+    private ExcelTemplate excelTemplate;
+
+    @Resource
     private <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlMapper <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper;
 
     <%_ data.details.forEach(function(apiDefinitionVO){ -%>
-    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'FINDALL' || apiDefinitionVO.sqlInfo.apiType === 'EXPORT'){ -%>
-
+    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'FINDALL'){ -%>
     @Override
     public List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query) {
 
@@ -38,16 +43,24 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
 
             // 返回空对象
             return new ArrayList<>();
+
         }
+
         List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> list = new ArrayList<>();
 
         arrayList.stream().forEach(record -> {
+
             if (record == null) {
+
                 list.add(new <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO());
+
             } else {
+
                 list.add(record);
+
             }
         });
+
         return list;
     }
 
@@ -72,18 +85,28 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
         sqlPageData.setTotal(sqlPageVO.getTotal());
 
         if (sqlPageVO.getRecords() == null || sqlPageVO.getRecords().isEmpty()) {
+
             sqlPageData.setRows(new ArrayList<>());
+
         } else {
+
             List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> list = new ArrayList<>();
+
             sqlPageVO.getRecords().stream().forEach(record -> {
+
                 if (record == null) {
+
                     list.add(new <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO());
+
                 } else {
+
                     list.add(record);
                 }
             });
+
             sqlPageData.setRows(list);
         }
+
         return sqlPageData;
     }
 
@@ -100,7 +123,60 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
             // 返回空集合
             return new <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO();
         }
+
         return sqlFindOne;
+    }
+
+    <%_ } -%>
+    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'EXPORT'){ -%>
+    @Override
+    public List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query) {
+
+        // 查询数据
+        List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> arrayList = <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(query);
+
+        if (arrayList == null || arrayList.isEmpty()) {
+
+            // 返回空对象
+            return new ArrayList<>();
+
+        }
+
+        List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> list = new ArrayList<>();
+
+        arrayList.stream().forEach(record -> {
+
+            if (record == null) {
+
+                list.add(new <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO());
+
+            } else {
+
+                list.add(record);
+
+            }
+        });
+
+        return list;
+    }
+
+    @Override
+    public void <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query, HttpServletResponse response) {
+
+        Long total = <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>Count(query);
+
+        // 每页最大条数，默认为10000
+        int pageSize = 10000;
+
+        excelTemplate.exportBigExcel(response, "导出", null, null, <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO.class, total, pageSize, (index, size) -> {
+
+            Page<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> page = new Page<>(index, size);
+
+            Page<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> exportTestVOPage = <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(page, query);
+
+            return exportTestVOPage.getRecords();
+
+        });
     }
 
     <%_ } -%>
