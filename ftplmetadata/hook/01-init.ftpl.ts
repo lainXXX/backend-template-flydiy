@@ -867,14 +867,16 @@ export async function preHandle(): Promise<void> {
      * 根据对象集合转成json集合
      */
     fs.addFn('getVarRawName', function (varRawName) {
-            if (!varRawName) {
-                return '';
-            }
-            const test = varRawName.substring(varRawName.length - 10, varRawName.length);
-            if (test && test.startsWith('__k__')) {
-                varRawName = varRawName.substring(0, varRawName.length - 10);
-            }
-            return varRawName;
+        if (!varRawName) {
+            return '';
+        }
+        if (varRawName.startsWith('__k__')) {
+            const str = varRawName.indexOf('__k__');
+            const newVarRawName = varRawName.substring(0, str) + varRawName.substring(str + 10, varRawName.length);
+            return newVarRawName;
+        } else {
+            return varRawName
+        }
     });
 }
 

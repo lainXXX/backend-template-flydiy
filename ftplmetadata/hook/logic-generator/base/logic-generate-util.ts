@@ -626,11 +626,13 @@ export class LogicGenerateUtil {
     if (!varRawName) {
       return '';
     }
-    const test = varRawName.substring(varRawName.length - 10, varRawName.length);
-    if (test && test.startsWith('__k__')) {
-      varRawName = varRawName.substring(0, varRawName.length - 10);
+    if (varRawName.startsWith('__k__')) {
+      const str = varRawName.indexOf('__k__');
+      const newVarRawName = varRawName.substring(0, str) + varRawName.substring(str + 10, varRawName.length);
+      return newVarRawName;
+    } else {
+      return varRawName
     }
-    return varRawName;
   }
 
   /**
