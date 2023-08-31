@@ -877,6 +877,12 @@ export async function preHandle(): Promise<void> {
         }
         return varRawName;
     });
+
+    fs.addFn('getSelectCountSql', function (sqlParseStatement: string) {
+
+        return sqlParseStatement.replace(/^SELECT([\s\S]*?)FROM/, 'SELECT COUNT(*)');
+
+    })
 }
 
 export async function postHandle(): Promise<void> {
