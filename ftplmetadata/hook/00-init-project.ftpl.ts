@@ -119,6 +119,8 @@ export async function preHandle(): Promise<void> {
     templateConfig.localSqlserverDbPort = properties.get("localSqlserverDbPort");
     templateConfig.localPostGreSqlDbHost = properties.get("localPostGreSqlDbHost");
     templateConfig.localPostGreSqlDbPort = properties.get("localPostGreSqlDbPort");
+    templateConfig.localDmDbHost = properties.get("localDmDbHost");
+    templateConfig.localDmDbPort = properties.get("localDmDbPort");
     templateConfig.mavenPubliclUrl = properties.get("mavenPubliclUrl");
     templateConfig.localNacosHost = properties.get("localNacosHost");
     templateConfig.localDiscoveryEnabled = properties.get("localDiscoveryEnabled");
