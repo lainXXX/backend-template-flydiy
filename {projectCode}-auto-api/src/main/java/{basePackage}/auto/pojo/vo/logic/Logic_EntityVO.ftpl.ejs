@@ -125,10 +125,18 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
                 if (util.toCamelCase(outParam.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') { -%>
     private List<<%- util.capFirst(className) %>> <%- outParam.propertyName %>;
                 <%_ } else { -%>
+    <%_ if (outParam.children == null || outParam.children.length === 0) {-%>
+    private List<<%- 'Object' %>> <%- outParam.propertyName %> = new ArrayList<>();
+    <%_ } else { -%>
     private <%- listType %> <%- outParam.propertyName %> = new ArrayList<>();
+    <%_ } -%>
                 <%_ }-%>
         <%_ } else { -%>
+    <%_ if (outParam.children == null || outParam.children.length === 0) {-%>
+    private Object <%- outParam.propertyName %>;
+    <%_ } else { -%>
     private <%- logicClassNamePrefix + outParam.realTypeName + SUFFIX_CLASS_NAME %> <%- outParam.propertyName %>;
+    <%_ } -%>
         <%_ } -%>
     <%_ } else { -%>
             <%_ if (outParam.array) {-%>
@@ -183,10 +191,18 @@ outParams.forEach(outParam => {
             if (children.propertyType === 'Object') {
         if (children.array) {
             let listType = `List<${logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME}>`;-%>
+        <%_ if (children.children == null || children.children.length === 0) {-%>
+        private List<<%- 'Object' %>> <%- children.propertyName %> = new ArrayList<>();
+        <%_ } else { -%>
         private <%- listType %> <%- children.propertyName %> = new ArrayList<>();
+        <%_ } -%>
 
     <%_ } else {-%>
+        <%_ if (children.children == null || children.children.length === 0) {-%>
+        private Object <%- children.propertyName %>;
+        <%_ } else { -%>
         private <%- logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME %> <%- children.propertyName %>;
+        <%_ } -%>
 
     <%_ }
             } else {
@@ -239,11 +255,10 @@ outParams.forEach(outParam => {
             children.propertyName = fn.getVarRawName(children.propertyName);
             children.realTypeName = fn.getVarRawName(children.realTypeName);
             if (children.propertyType === 'Object') { -%>
+        <%_ if (children.children != null && children.children.length > 0) { -%>
         @Data
         @NoArgsConstructor
-        <%_ if (children.children != null && children.children.length > 0) { -%>
         @AllArgsConstructor
-        <%_ } -%>
         public static class <%- logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME %> extends VO {
         <%_
         const sonChildrens = children.children;
@@ -290,6 +305,7 @@ outParams.forEach(outParam => {
     <%_}
     }); -%>
         }
+        <%_ } -%>
             <%_ }
         }) -%>
     }
