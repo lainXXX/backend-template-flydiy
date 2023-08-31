@@ -141,11 +141,11 @@ inputParams.forEach(inputParam => {
         }
     } else { -%>
         <%_ if (inputParam.array) { -%>
-    @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
+    @JsonProperty(value = "<%- inputParam.propertyName %>")
     private List<<%- inputParam.propertyType %>> <%- inputParam.propertyName %>;
 
         <% } else { -%>
-    @JsonProperty(value = "<%- util.toCamelCase(inputParam.propertyName, false) %>")
+    @JsonProperty(value = "<%- inputParam.propertyName %>")
     private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
 
         <%_ } -%>
@@ -246,7 +246,7 @@ if (inputParam.propertyType === 'Object') {
         @JsonDeserialize(using = IntegerEnumDeserializer.class)
             <%_ } -%>
         <%_ } -%>
-        @JsonProperty(value = "<%- util.toCamelCase(children.propertyName, false) %>")
+        @JsonProperty(value = "<%- children.propertyName %>")
         <%_   if (children.array) { -%>
         private List<<%- children.propertyType %>> <%- children.propertyName %>;
 
@@ -316,7 +316,7 @@ if (inputParam.propertyType === 'Object') {
             @JsonDeserialize(using = IntegerEnumDeserializer.class)
         <%_ } -%>
         <%_ } -%>
-            @JsonProperty(value = "<%- util.toCamelCase(sonChildren.propertyName, false) %>")
+            @JsonProperty(value = "<%- sonChildren.name %>")
         <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
             private Object <%- sonChildren.name %>;
         <%_ } else { -%>
