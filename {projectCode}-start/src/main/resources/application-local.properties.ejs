@@ -58,6 +58,11 @@ spring.datasource.dynamic.datasource.master_1.driver-class-name=org.postgresql.D
 spring.datasource.dynamic.datasource.master_1.url=jdbc:postgresql://<%- MD.templateConfig.localPostGreSqlDbHost %>:<%- MD.templateConfig.localPostGreSqlDbPort %>/<%- moduleNameReplace %>?searchpath=<%- moduleNameReplace %>
 spring.datasource.dynamic.datasource.master_1.username=<%- moduleNameReplace %>
 spring.datasource.dynamic.datasource.master_1.password=<%- moduleNameReplace %>
+<%_ } else if (MD.projectInfo.databaseType == 'DM') { -%>
+spring.datasource.dynamic.datasource.master_1.driver-class-name=dm.jdbc.driver.DmDriver
+spring.datasource.dynamic.datasource.master_1.url=jdbc:dm://<%- MD.templateConfig.localDmDbHost %>:<%- MD.templateConfig.localDmDbPort %>
+spring.datasource.dynamic.datasource.master_1.username=<%- moduleNameReplace %>
+spring.datasource.dynamic.datasource.master_1.password=<%- moduleNameReplace %>
 <%_ } -%>
 spring.dynamic.datasource.type=com.alibaba.druid.pool.DruidDataSource
 spring.dynamic.datasource.druid.max-active=20
