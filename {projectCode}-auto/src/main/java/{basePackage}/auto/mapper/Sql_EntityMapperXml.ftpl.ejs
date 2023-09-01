@@ -7,8 +7,7 @@
         <%_ if (apiDefinition.sqlInfo.apiType === 'EXPORT') { -%>
     <select id="<%-util.uncapFirst(apiDefinition.sqlInfo.name) + 'Count'%>" resultType="java.lang.Long">
         <%_
-            let sqlParseStatement = apiDefinition.sqlInfo.sqlParseStatement.toString()
-            let countSql = sqlParseStatement.replace(/SELECT([\s\S]*?)FROM/, 'SELECT COUNT(*) FROM');
+            let countSql = fn.getSelectCountSql(apiDefinition.sqlInfo.sqlParseStatement.toString())
         -%>
         <%- countSql %>
     </select>

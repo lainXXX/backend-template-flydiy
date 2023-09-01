@@ -161,7 +161,11 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
             if (inputParam.array) {
                 let listType = `List<${logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME}>`;
     -%>
+    <%_ if (inputParam.children == null || inputParam.children.length === 0) {-%>
+    private List<<%- 'Object' %>> <%- inputParam.propertyName %> = new ArrayList<>();
+    <%_ } else { -%>
     private <%- listType %> <%- inputParam.propertyName %> = new ArrayList<>();
+    <%_ } -%>
 
     <%_ } else {
             if (inputParam.propertyName === 'slaveDeleteIds') { -%>
@@ -171,7 +175,11 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
             if (base.apiType === 'WORK_FLOW_APPROVAL') {-%>
     private Object <%- inputParam.propertyName %> = new Object();
         <% } else { -%>
+    <%_ if (inputParam.children == null || inputParam.children.length === 0) {-%>
+    private Object <%- inputParam.propertyName %> = new Object();
+    <%_ } else { -%>
     private <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %> = new <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
+    <%_ } -%>
             <%_}
              }
             }
@@ -234,11 +242,10 @@ inputParams.forEach(inputParam => {
     <%_ }); -%>
     }
 <%_ } else { -%>
+    <%_ if (inputParam.children != null && inputParam.children.length > 0) { -%>
     @Data
     @NoArgsConstructor
-    <%_ if (inputParam.children != null && inputParam.children.length > 0) { -%>
     @AllArgsConstructor
-    <%_ } -%>
     public static class <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends FORM {
     <%_
         const childrens = inputParam.children;
@@ -263,10 +270,18 @@ inputParams.forEach(inputParam => {
             if (children.array) {
             let listType = `List<${logicClassNamePrefix  + children.realTypeName + SUFFIX_CLASS_NAME}>`;
         -%>
+        <%_ if (children.children == null || children.children.length === 0) {-%>
+        private List<<%- 'Object' %>> <%- children.propertyName %> = new ArrayList<>();
+        <%_ } else { -%>
         private <%- listType %> <%- children.propertyName %> = new ArrayList<>();
+        <%_ } -%>
 
         <%_ } else { -%>
+        <%_ if (children.children == null || children.children.length === 0) {-%>
+        private Object <%- children.propertyName %> = new Object();
+        <%_ } else { -%>
         private <%- logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME %> <%- children.propertyName %> = new <%- logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME %>();
+        <%_ } -%>
 
         <%_}
         } else {
@@ -322,11 +337,10 @@ inputParams.forEach(inputParam => {
             children.propertyName = fn.getVarRawName(children.propertyName);
             children.realTypeName = fn.getVarRawName(children.realTypeName);
             if (children.propertyType === 'Object') {-%>
+            <%_ if (children.children != null && children.children.length > 0) { -%>
             @Data
             @NoArgsConstructor
-            <%_ if (children.children != null && children.children.length > 0) { -%>
             @AllArgsConstructor
-            <%_ } -%>
             public static class <%- logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME %> extends FORM {
             <%_
             const sonChildrens = children.children;
@@ -380,10 +394,12 @@ inputParams.forEach(inputParam => {
     <%_}
     }); -%>
             }
+        <%_ } -%>
         <%_}
         })
     -%>
     }
+    <%_ } -%>
     <%_ }
     }
 });

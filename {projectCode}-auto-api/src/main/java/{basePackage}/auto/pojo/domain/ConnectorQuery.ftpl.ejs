@@ -70,11 +70,19 @@ inputParams.forEach(inputParam => {
         if (inputParam.isArray) {
         -%>
     @Valid
+    <%_ if (inputParam.children == null || inputParam.children.length === 0) {-%>
+    private List<<%- 'Object' %>> <%- inputParam.name %> = new ArrayList<>();
+    <%_ } else { -%>
     private List<<%- 'Connector' + methodName + util.capFirst(inputParam.name) + 'Query' %>> <%- inputParam.name %> = new ArrayList<>();
+    <%_ } -%>
 
         <%_ } else { -%>
     @Valid
+    <%_ if (inputParam.children == null || inputParam.children.length === 0) {-%>
+    private Object <%- inputParam.name %> = new Object();
+    <%_ } else { -%>
     private <%- 'Connector' + methodName + util.capFirst(inputParam.name) + 'Query' %> <%- inputParam.name %> = new <%- 'Connector' + methodName + util.capFirst(inputParam.name) + 'Query' %>();
+    <%_ } -%>
 
         <%_}
     } else { -%>
@@ -114,11 +122,10 @@ inputParams.forEach(inputParam => {
     inputParam.name = fn.getVarRawName(inputParam.name);
     if (inputParam.dataDomainId === 'OBJECT') {
     -%>
+    <%_ if (inputParam.children != null && inputParam.children.length > 0) { -%>
     @Data
     @NoArgsConstructor
-    <%_ if (inputParam.children != null && inputParam.children.length > 0) { -%>
     @AllArgsConstructor
-    <%_ } -%>
     public static class <%- 'Connector' + methodName + util.capFirst(inputParam.name) + 'Query' %> extends QUERY {
 
     <%_
@@ -129,11 +136,19 @@ inputParams.forEach(inputParam => {
         if (children.dataDomainId === 'OBJECT') {
             if (children.isArray) {-%>
         @Valid
+        <%_ if (children.children == null || children.children.length === 0) {-%>
+        private List<<%- 'Object' %>> <%- children.name %> = new ArrayList<>();
+        <%_ } else { -%>
         private List<<%- 'Connector' + methodName + util.capFirst(inputParam.name) + util.capFirst(children.name) + 'Query' %>> <%- children.name %> = new ArrayList<>();
+        <%_ } -%>
 
         <%_ } else { -%>
         @Valid
+        <%_ if (children.children == null || children.children.length === 0) {-%>
+        private <%- 'Object' %> <%- children.name %> = new Object();
+        <%_ } else { -%>
         private <%- 'Connector' + methodName + util.capFirst(inputParam.name) + util.capFirst(children.name) + 'Query' %> <%- children.name %> = new <%- 'Connector' + methodName + util.capFirst(inputParam.name) + util.capFirst(children.name) + 'Query' %>();
+        <%_ } -%>
 
         <%_ }
         } else {
@@ -169,11 +184,10 @@ inputParams.forEach(inputParam => {
         childrens.forEach(children => {
         children.name = fn.getVarRawName(children.name);
             if (children.dataDomainId === 'OBJECT') { -%>
+            <%_ if (children.children != null && children.children.length > 0) { -%>
             @Data
             @NoArgsConstructor
-            <%_ if (children.children != null && children.children.length > 0) { -%>
             @AllArgsConstructor
-            <%_ } -%>
             public static class <%- 'Connector' + methodName + util.capFirst(inputParam.name) + util.capFirst(children.name) + 'Query' %> extends QUERY {
             <%_
                 const sonChildrens = children.children;
@@ -210,9 +224,11 @@ inputParams.forEach(inputParam => {
 <%_}
 }); -%>
             }
+        <%_ } -%>
             <%_}-%>
         <%_})-%>
     }
+    <%_ } -%>
   <%_}
     -%>
 <%_});
