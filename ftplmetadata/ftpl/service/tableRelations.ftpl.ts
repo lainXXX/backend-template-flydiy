@@ -3,6 +3,7 @@ import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
 export async function main() {
     const projectInfo = MD.projectInfo;
     const tableRelations = MD.tableRelations;
+    const tables = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
     // 数据表模型类名前缀
     const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
@@ -78,9 +79,11 @@ export async function main() {
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
 
+        const table = tables.find(table=>table.table.id == tableRelation.base.id);
         await fs.writeFile(`${autoSourceBasePath}/web/master/${className}Controller.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/web/master/Table_RelationController.ftpl.ejs`),
             {
+                table: table,
                 tableRelation: tableRelation,
                 projectInfo: projectInfo,
                 className: className,

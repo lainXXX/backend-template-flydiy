@@ -17,11 +17,11 @@ public interface AiService {
      * <%- aicompoment.displayName %>
      *
      <%_ aicompoment.inputParams.forEach(inputParam => { -%>
-     * @param param <%- inputParam.propertyDisplayName %>
+     * @param <%= inputParam.propertyName %> <%- inputParam.propertyDisplayName %>
      <%_ }); -%>
      * @return 处理后的图片路径
      */
-    String <%- aicompoment.name %>(String param);
+    String <%- aicompoment.name %>(<%= _fn.handleConnectorInputParams(aicompoment.inputParams) %>);
 
 <%_ }); -%>
 }

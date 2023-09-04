@@ -105,7 +105,7 @@ export class FuncLogicNode extends LogicNode<FuncNodeData> {
         logicData.apiType = getRefLogic.apiType;
       } */
       // 入参对象的赋值
-      LogicGenerateUtil.assignNestVarList(this.logicType, ownCode, executeParams, logicData, undefined, 2, '', 'FUNC');
+      LogicGenerateUtil.assignNestVarList(this.logicType, ownCode, executeParams, logicData, undefined, 2, '', 'FUNC', 0);
 
       // 调用方法
       let modelServiceName = LogicManagerUtil.toLowerFirstCase(`${getRefLogic.className}LogicService`);

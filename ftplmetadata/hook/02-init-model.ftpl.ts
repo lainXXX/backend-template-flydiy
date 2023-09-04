@@ -90,6 +90,30 @@ export async function preHandle(): Promise<void> {
         }
         table.extendJson = extendJson_6_0;
 
+        // 获取此模型关联的所有模型
+        const refModelIds = [];
+        for (const column of modelColumns) {
+            if (column.modelId === model.id ) {
+                if (column.refModelId !== '' && !refModelIds.includes(column.refModelId)) {
+                    refModelIds.push(column.refModelId);
+                }
+            }
+            if (column.refModelId === model.id) {
+                if (!refModelIds.includes(column.modelId)) {
+                    refModelIds.push(column.modelId)
+                }
+            }
+        }
+        let refModelCodes = []
+        refModelCodes.push(table.className)
+        if (refModelIds.length != 0) {
+            for (const model of models) {
+                if (refModelIds.includes(model.id)) {
+                    refModelCodes.push(util.capFirst(model.code))
+                }
+            }
+        }
+        table.refModelCodes = "{" + JSON.stringify(refModelCodes).slice(1, -1) + "}";
         tableInfo.table = table;
 
         const fields: Field_6_0[] = [];
@@ -108,6 +132,7 @@ export async function preHandle(): Promise<void> {
                 field.searchType = column.searchType;
                 field.orderType = column.orderType;
                 field.dataDomainId = column.dataDomainId;
+                field.dictCode = column.dictCode;
                 if (column.dataDomainId === 'REF' || column.dataDomainId === 'MASTER_SLAVE') {
                     for (const modelColumn of modelColumns) {
                         if (modelColumn.id === column.refModelColumnId) {

@@ -78,10 +78,18 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
         // 添加入参的子对象及其非空规则
         if (outParam.dataDomainId === 'OBJECT') {
             if (outParam.isArray) {-%>
+                <%_ if (outParam.children == null || outParam.children.length === 0) {-%>
+    private List<<%- 'Object' %>> <%- outParam.name %> = new ArrayList<>();
+                <%_ } else { -%>
     private List<<%- 'Connector' + methodName + util.capFirst(outParam.name) + 'VO' %>> <%- outParam.name %> = new ArrayList<>();
+                <%_ } -%>
 
         <%_ } else {-%>
+            <%_ if (outParam.children == null || outParam.children.length === 0) {-%>
+    private Object <%- outParam.name %> = new Object();
+            <%_ } else { -%>
     private <%- 'Connector' + methodName + util.capFirst(outParam.name) + 'VO' %> <%- outParam.name %> = new <%- 'Connector' + methodName + util.capFirst(outParam.name) + 'VO' %>();
+            <%_ } -%>
 
         <%_ } -%>
     <%_ } else { -%>
@@ -112,11 +120,10 @@ outParams.forEach(outParam => {
     outParam.name = fn.getVarRawName(outParam.name);
     if(outParam.dataDomainId=== 'OBJECT') {
 -%>
+    <%_ if (outParam.children != null && outParam.children.length > 0) { -%>
     @Data
     @NoArgsConstructor
-    <%_ if (outParam.children != null && outParam.children.length > 0) { -%>
     @AllArgsConstructor
-    <%_ } -%>
     public static class <%- 'Connector' + methodName + util.capFirst(outParam.name) + 'VO' %> extends VO {
 
     <%_
@@ -125,10 +132,18 @@ outParams.forEach(outParam => {
         children.name = fn.getVarRawName(children.name);
         if (children.dataDomainId === 'OBJECT') {
             if (children.isArray) {-%>
+                <%_ if (children.children == null || children.children.length === 0) {-%>
+        private List<<%- 'Object' %>> <%- children.name %> = new ArrayList<>();
+                <%_ } else { -%>
         private List<<%- 'Connector' + methodName + util.capFirst(outParam.name) + util.capFirst(children.name) + 'VO' %>> <%- children.name %> = new ArrayList<>();
+                <%_ } -%>
 
         <%_ } else {-%>
+                <%_ if (children.children == null || children.children.length === 0) {-%>
+        private Object <%- children.name %> = new Object();
+                <%_ } else { -%>
         private <%- 'Connector' + methodName + util.capFirst(outParam.name) + util.capFirst(children.name) + 'VO' %> <%- children.name %> = new <%- 'Connector' + methodName + util.capFirst(outParam.name) + util.capFirst(children.name) + 'VO' %>();
+                <%_ } -%>
 
     <%_}
     } else {
@@ -162,11 +177,10 @@ outParams.forEach(outParam => {
     <%_ childrens.forEach(children => {
         if (children.dataDomainId === 'OBJECT') {
             children.name = fn.getVarRawName(children.name); -%>
+        <%_ if (children.children != null && children.children.length > 0) { -%>
         @Data
         @NoArgsConstructor
-        <%_ if (children.children != null && children.children.length > 0) { -%>
         @AllArgsConstructor
-        <%_ } -%>
         public static class <%- 'Connector' + methodName + util.capFirst(outParam.name) + util.capFirst(children.name) + 'VO' %> extends VO {
 
         <%_ const sonChildrens = children.children;
@@ -201,9 +215,11 @@ outParams.forEach(outParam => {
 <%_}
 }); -%>
         }
+        <%_ } -%>
     <%_ }
         }) -%>
     }
+    <%_ } -%>
     <%_ }
     }) -%>
 }

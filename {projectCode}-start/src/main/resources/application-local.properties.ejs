@@ -128,7 +128,7 @@ seata.enabled=false
 # sentinel配置
 spring.cloud.sentinel.enabled=false
 
-<%_ if (MD.project.templateCode === 'server-runtime') { -%>
+<%_ if (MD.projectInfo.templateCode === 'server-runtime') { -%>
 ###############################################新授权相关#########################################################
 # 运行态配置
 lowcode.runtime.enabled=true
@@ -136,11 +136,24 @@ lowcode.runtime.enabled=true
 lowcode.runtime.admin.address=http://nts-backend-foundation-runtime-system.standard:8080
 # 运行态配置-上报相关配置
 lowcode.runtime.report.enabled=true
-# # 运行态配置-认证相关配置
+# 运行态配置-认证相关配置
 lowcode.runtime.security.authentication.filter.enabled=true
-lowcode.runtime.security.authentication.provider.mock.enabled=true
-# # 运行态配置-授权相关配置
+lowcode.runtime.security.authentication.provider.satoken.enabled=true
+# 运行态配置-授权相关配置
 lowcode.runtime.security.authorization.aspect.enabled=true
+# 运行态配置-内部访问相关配置
+lowcode.runtime.security.inner.aspect.enabled=true
+lowcode.runtime.security.inner.provider.signature.enabled=true
+lowcode.runtime.security.inner.provider.signature.token=<%- MD.securityConfig.securityInnerDefaultToken %>
+# 运行态配置-开放接口访问相关配置
+lowcode.runtime.security.open.filter.enabled=true
+lowcode.runtime.security.open.provider.signature.enabled=true
+# 运行态配置-数据权限相关配置
+lowcode.runtime.datascope.aspect.enabled=true
+lowcode.runtime.datascope.sync-table.enabled=true
+lowcode.runtime.datascope.sync-table.address=http://nts-backend-foundation-synch-data-runtime.standard:8080
+# 打开ORM的数据权限拦截器
+mybatis-plus-ext.inner-interceptor.data-permission.enabled=true
 ###############################################新授权相关#########################################################
 <%_ } -%>
 

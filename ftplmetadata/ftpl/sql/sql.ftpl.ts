@@ -1,4 +1,4 @@
-import {fs, path, MD, env, ejs, util} from '@flydiy/sandbox';
+import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
 
 const basePackage: string = `${MD.projectInfo.basePackage}`;
 const projectCode: string = `${MD.projectInfo.moduleName}`;
@@ -191,6 +191,7 @@ async function renderMapperXml(obj: any) {
             sqlReplaceArr: sqlReplaceArr,
             baseDependence: baseDependence,
             util: util,
-            logicClassNamePrefix: logicClassNamePrefix
+            logicClassNamePrefix: logicClassNamePrefix,
+            fn: _fn
         }));
 }

@@ -4,11 +4,18 @@
 
     <!-- 根据业务场景和索引自行优化SQL -->
     <%_ sqlDetails.forEach((apiDefinition, index) => { -%>
-     <select id="<%-util.uncapFirst(apiDefinition.sqlInfo.name) %>" resultType="<%- apiDefinition.resultType %>VO">
-         <%- apiDefinition.sqlInfo.sqlParseStatement.toString() %>
-     </select>
+        <%_ if (apiDefinition.sqlInfo.apiType === 'EXPORT') { -%>
+    <select id="<%-util.uncapFirst(apiDefinition.sqlInfo.name) + 'Count'%>" resultType="java.lang.Long">
+        <%_
+            let countSql = fn.getSelectCountSql(apiDefinition.sqlInfo.sqlParseStatement.toString())
+        -%>
+        <%- countSql %>
+    </select>
+
+        <%_ } -%>
+    <select id="<%-util.uncapFirst(apiDefinition.sqlInfo.name) %>" resultType="<%- apiDefinition.resultType %>VO">
+        <%- apiDefinition.sqlInfo.sqlParseStatement.toString() %>
+    </select>
 
     <%_ }) -%>
 </mapper>
-
-
