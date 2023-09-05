@@ -1,0 +1,479 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.common.utils.DataScopeContext;
+import cn.flydiy.cloud.common.utils.SecurityUtils;
+import cn.flydiy.cloud.common.utils.TenantContext;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
+import com.baomidou.mybatisplus.extension.plugins.handler.DataPermissionHandler;
+import com.google.common.collect.ImmutableMap;
+import net.sf.jsqlparser.JSQLParserException;
+import net.sf.jsqlparser.expression.Alias;
+import net.sf.jsqlparser.expression.Expression;
+import net.sf.jsqlparser.expression.LongValue;
+import net.sf.jsqlparser.expression.StringValue;
+import net.sf.jsqlparser.expression.operators.conditional.AndExpression;
+import net.sf.jsqlparser.expression.operators.relational.EqualsTo;
+import net.sf.jsqlparser.expression.operators.relational.ExistsExpression;
+import net.sf.jsqlparser.parser.CCJSqlParserUtil;
+import net.sf.jsqlparser.schema.Column;
+import net.sf.jsqlparser.schema.Table;
+import net.sf.jsqlparser.statement.select.*;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Optional;
+import java.util.stream.Collectors;
+
+/**
+ * 运行态数据权限处理 实现类
+ * 数据权限规则：
+ *
+ * @author 飞速低代码平台
+ * @version 飞速后端模版
+ * @link
+ */
+@Component
+public class RuntimeDataPermissionHandlerImpl implements DataPermissionHandler {
+    private static final Logger logger = LoggerFactory.getLogger(RuntimeDataPermissionHandlerImpl.class);
+
+    /**
+     * 表名：用户表
+     */
+    private static final String TABLE_NAME__USER = "__t_user";
+
+    /**
+     * 表名：组织表
+     */
+    private static final String TABLE_NAME__ORG = "__t_org";
+
+    /**
+     * 表名：用户组织关联表
+     */
+    private static final String TABLE_NAME__USER_ORG_REF = "__t_user_org_ref";
+
+
+    @Override
+    public Expression getWhereSqlSegment(PlainSelect plainSelect, String mappedStatementId) {
+        Expression plainSelectWhere = plainSelect.getWhere();
+        // 从上下文获取到数据权限规则
+        Object dataScope = DataScopeContext.getDataScope();
+        if (null != dataScope) {
+            // 目前上下文信息用的是JSONArray
+            /**
+             * 例子：
+             * [{
+             *  "name": "CommunicationRecord",
+             *  "tableName": "t_communication_record",
+             *  "auditCreateBy": "created_by",
+             *  "read": ["communication_date", "last_modified_by", "created_date", "created_by", "customer_id", "last_modified_date", "notes", "id", "communication_type"],
+             *  "write": ["communication_date", "last_modified_by", "created_date", "created_by", "customer_id", "last_modified_date", "notes", "id", "communication_type"],
+             *  "filterRule": {
+             *      "type": "system",
+             *      "value": "ONLY_SELF"
+             *        }
+             * }, {
+             *  "name": "Customer",
+             *  "tableName": "t_customer",
+             *  "auditCreateBy": "created_by",
+             *  "read": ["created_date", "first_name", "last_name", "address", "email", "phone", "id", "last_modified_date", "last_modified_by", "created_by"],
+             *  "write": ["created_date", "first_name", "last_name", "address", "email", "phone", "id", "last_modified_date", "last_modified_by", "created_by"],
+             *  "filterRule": {
+             *      "type": "system",
+             *      "value": "ONLY_DEPARTMENT"
+             *    }
+             * }, {
+             *  "name": "CustomerFamilyMembers",
+             *  "tableName": "t_customer_family_member",
+             *  "auditCreateBy": "created_by",
+             *  "read": ["id", "birth_date", "first_name", "customer_id", "last_name", "last_modified_date", "last_modified_by", "created_by", "relationship", "created_date", "phone", "email"],
+             *  "write": ["id", "birth_date", "first_name", "customer_id", "last_name", "last_modified_date", "last_modified_by", "created_by", "relationship", "created_date", "phone", "email"],
+             *  "filterRule": {
+             *      "type": "system",
+             *      "value": "DEPARTMENT_AND_SUBDEPARTMENT"
+             *    }
+             * }]
+             */
+            if (dataScope instanceof JSONArray) {
+                try {
+                    JSONArray dataScopeList = (JSONArray)dataScope;
+                    logger.debug("数据权限规则：{}", dataScopeList);
+                    if (CollUtil.isEmpty(dataScopeList)) {
+                        return plainSelectWhere;
+                    }
+                    // 解析获取到该查询的所有表
+                    List<Table> tables = parseTable(plainSelect);
+                    if (CollUtil.isEmpty(tables)) {
+                        return plainSelectWhere;
+                    }
+                    // 获取到此次查询的表别名，采用MAP，K：table V：alias
+                    Map<String, String> tableNameAlias = tables.stream()
+                        .collect(
+                            Collectors.toMap(
+                                Table::getName, table -> StrUtil.isBlank(Optional.ofNullable(table.getAlias()).map(Alias::getName).orElse(null)) ? StrUtil.EMPTY : table.getAlias().getName(),
+                                (k1, k2) -> k1)
+                        );
+                    for (int i = 0; i < dataScopeList.size(); i++) {
+                        // 追加到WHERE条件下
+                        plainSelectWhere = addWhereExpression(dataScopeList.getJSONObject(i), tableNameAlias, plainSelectWhere);
+                    }
+                } catch (Exception e) {
+                    logger.error("数据权限规则：{}", dataScope);
+                    logger.error(e.getMessage(), e);
+                    return plainSelect.getWhere();
+                }
+            }
+        }
+        return plainSelectWhere;
+    }
+
+    @Override
+    public List<SelectItem> getSelectSqlSegment(PlainSelect plainSelect, String mappedStatementId) {
+        List<SelectItem> selectItems = plainSelect.getSelectItems();
+        // 从上下文获取到数据权限规则
+        Object dataScope = DataScopeContext.getDataScope();
+        if (null != dataScope) {
+            // 目前上下文信息用的是JSONArray
+            if (dataScope instanceof JSONArray) {
+                try {
+                    logger.debug("进行数据权限处理，dataScope：{}", dataScope);
+                    JSONArray dataScopeList = (JSONArray) dataScope;
+                    if (CollUtil.isEmpty(dataScopeList)) {
+                        return selectItems;
+                    }
+                    // 解析获取到该查询的所有表
+                    List<Table> tables = parseTable(plainSelect);
+                    if (CollUtil.isEmpty(tables)) {
+                        return selectItems;
+                    }
+                    // 获取到此次查询的表别名，采用MAP，K：table V：alias
+                    Map<String, String> tableNameAlias = tables.stream()
+                        .collect(
+                            Collectors.toMap(
+                                Table::getName, table -> StrUtil.isBlank(Optional.ofNullable(table.getAlias()).map(Alias::getName).orElse(null)) ? StrUtil.EMPTY : table.getAlias().getName(),
+                                (k1, k2) -> k1)
+                        );
+                    for (int i = 0; i < dataScopeList.size(); i++) {
+                        // 过滤SELECT条件
+                        selectItems = filterSelectItem(dataScopeList.getJSONObject(i), tableNameAlias, selectItems);
+                    }
+                    logger.debug("selectItems:{}", selectItems);
+                } catch (Exception e) {
+                    logger.error("数据权限规则：{}", dataScope);
+                    logger.error(e.getMessage(), e);
+                    return plainSelect.getSelectItems();
+                }
+            }
+        }
+        return selectItems;
+    }
+
+    /**
+     * 过滤查询字段
+     *
+     * @param dataScope 数据权限
+     * @param tableNameAliasMap 表别名MAP
+     * @param selectItems 查询的字段
+     * @return 过滤后的查询字段
+     */
+    private List<SelectItem> filterSelectItem(JSONObject dataScope, Map<String, String> tableNameAliasMap, List<SelectItem> selectItems) {
+        List<SelectItem> newSelectItems = new ArrayList<>();
+
+        String tableName = dataScope.getStr("tableName");
+        if (StrUtil.isBlank(tableName)) {
+            return selectItems;
+        }
+        if (!tableNameAliasMap.containsKey(tableName)) {
+            return selectItems;
+        }
+        //如果存在别名，需要把别名也加入到查询字段中
+        String alias = tableNameAliasMap.get(tableName);
+        // 判断是否存在read字段
+        boolean isExistRead = dataScope.containsKey("read");
+        // 如果不存在read字段KEY，就说明运行平台没有设置该模型的数据权限，直接不需要过滤
+        if (!isExistRead) {
+            return selectItems;
+        }
+        // 存在KEY，则说明配置了数据权限，取出read
+        JSONArray read = dataScope.getJSONArray("read");
+        // 如果read为空数组，那么字段都不需要查询
+        if (CollUtil.isEmpty(read)) {
+            // 如果全部字段都被过滤掉了，就加一个1
+            if (CollUtil.isEmpty(newSelectItems)) {
+                newSelectItems.add(new SelectExpressionItem(new LongValue(1)));
+            }
+            return newSelectItems;
+        }
+        // 遍历selectItems，如果selectItems中的表名和alias相同，就把read字段加入到selectItems中,并替换掉原来的selectItems表名相同的字段
+        for (SelectItem selectItem : selectItems) {
+            if (selectItem instanceof AllColumns) {
+                newSelectItems.add(selectItem);
+                continue;
+            }
+            if (selectItem instanceof AllTableColumns) {
+                AllTableColumns allTableColumns = (AllTableColumns) selectItem;
+                if (StrUtil.equals(allTableColumns.getTable().getName(), tableName)) {
+                    newSelectItems.add(new AllColumns());
+                } else {
+                    newSelectItems.add(selectItem);
+                }
+                continue;
+            }
+            if (selectItem instanceof SelectExpressionItem) {
+                SelectExpressionItem selectExpressionItem = (SelectExpressionItem) selectItem;
+                Expression expression = selectExpressionItem.getExpression();
+                if (expression instanceof Column) {
+                    Column column = (Column) expression;
+                    if (StrUtil.isNotBlank(alias)) {
+                        if (StrUtil.equals(column.getTable().toString(), alias)) {
+                            if (read.contains(column.getColumnName())) {
+                                newSelectItems.add(new SelectExpressionItem(new Column(new Table(alias), column.getColumnName())));
+                            }
+                        }
+                    } else {
+                        if (read.contains(column.getColumnName())) {
+                            newSelectItems.add(new SelectExpressionItem(new Column(column.getColumnName())));
+                        }
+                    }
+                } else {
+                    newSelectItems.add(selectItem);
+                }
+            } else {
+                newSelectItems.add(selectItem);
+            }
+        }
+        logger.info("newSelectItems: {}", newSelectItems);
+        if (newSelectItems.isEmpty()) {
+            return selectItems;
+        }
+        return newSelectItems;
+    }
+
+    /**
+     * 追加WHERE条件
+     *
+     * @param dataScope 数据权限
+     * @param tableNameAliasMap 表别名MAP
+     * @param plainSelectWhere WHERE条件
+     * @return 追加后的WHERE表达式
+     */
+    private Expression addWhereExpression(JSONObject dataScope, Map<String, String> tableNameAliasMap , Expression plainSelectWhere) {
+        // 表名称
+        String tableName = dataScope.getStr("tableName");
+        if (StrUtil.isBlank(tableName)) {
+            return plainSelectWhere;
+        }
+        if (!tableNameAliasMap.containsKey(tableName)) {
+            return plainSelectWhere;
+        }
+        // 审计字段
+        String auditCreateBy = dataScope.getStr("auditCreateBy");
+        if (StrUtil.isBlank(auditCreateBy)) {
+            return plainSelectWhere;
+        }
+        JSONObject filterRule = dataScope.getJSONObject("filterRule");
+        if (filterRule == null) {
+            return plainSelectWhere;
+        }
+        String type = filterRule.getStr("type");
+        String value = filterRule.getStr("value");
+        String alias = MapUtil.getStr(tableNameAliasMap, tableName, null);
+        Expression joinExpression = null;
+        // 如果type=system：值为ONLY_SELF（仅自己），ONLY_DEPARTMENT（本部门），DEPARTMENT_AND_SUBDEPARTMENT（本部门及下级部门）
+        // 如果type=custom：值为自定义填写的sql
+        if (StrUtil.equalsIgnoreCase("system", type)) {
+            if (StrUtil.equalsIgnoreCase("ONLY_SELF", value)) {
+                joinExpression = getOnlySelf(auditCreateBy, alias);
+            } else if (StrUtil.equalsIgnoreCase("ONLY_DEPARTMENT", value)) {
+                joinExpression = getOnlyDepartment(auditCreateBy, alias);
+            } else if (StrUtil.equalsIgnoreCase("DEPARTMENT_AND_SUBDEPARTMENT", value)) {
+                joinExpression = getDepartmentAndSubDepartment(auditCreateBy, alias);
+            }
+        }
+        if (StrUtil.equalsIgnoreCase("custom", type) && StrUtil.isNotBlank(value)) {
+            joinExpression = getCustom(alias, value);
+        }
+        if (joinExpression != null && plainSelectWhere != null) {
+            return new AndExpression(plainSelectWhere, joinExpression);
+        } else if (joinExpression != null && plainSelectWhere == null) {
+            return joinExpression;
+        }
+        return plainSelectWhere;
+    }
+
+    /**
+     * 数据过滤规则为仅本人时，获取仅本人的表达式
+     *
+     * @param auditCreateBy 审计字段-创建人
+     * @param alias 表别名
+     * @return 表达式
+     */
+    private Expression getOnlySelf(String auditCreateBy, String alias) {
+        EqualsTo selfEqualsTo = new EqualsTo();
+        if (StrUtil.isNotBlank(alias)) {
+            selfEqualsTo.setLeftExpression(new Column(alias + StrUtil.DOT + auditCreateBy));
+        } else {
+            selfEqualsTo.setLeftExpression(new Column(auditCreateBy));
+        }
+        selfEqualsTo.setRightExpression(new StringValue(SecurityUtils.getUsername()));
+        return selfEqualsTo;
+    }
+
+    /**
+     * 数据过滤规则为本部门时，获取本部门的表达式
+     *
+     * @param auditCreateBy 审计字段-创建人
+     * @param alias 表别名
+     * @return 表达式
+     */
+    private Expression getOnlyDepartment(String auditCreateBy, String alias) {
+        ExistsExpression existsExpression = new ExistsExpression();
+        String auditCreateByFieldName;
+        if (StrUtil.isNotBlank(alias)) {
+            auditCreateByFieldName = alias + StrUtil.DOT + auditCreateBy;
+        } else {
+            auditCreateByFieldName = auditCreateBy;
+        }
+        String template = "SELECT " +
+            "            1 " +
+            "        FROM " +
+            "            {__t_user} u1 " +
+            "        JOIN {__t_userOrgRef} uo1 ON uo1.user_id = u1.id AND u1.mgr_type = '0' AND u1.user_type = 'employee' AND u1.is_deleted = '0' " + (StrUtil.isBlank(TenantContext.getTenantId()) ? StrUtil.EMPTY : "AND uo1.tenant_id = '{__p__tenantId}' ") +
+            "        WHERE " +
+            "            " + auditCreateByFieldName + " = u1.username  " +
+            "            AND EXISTS ( " +
+            "                SELECT " +
+            "                    1 " +
+            "                FROM " +
+            "                    {__t_user} u2 " +
+            "                JOIN {__t_userOrgRef} uo2 ON uo2.user_id = u2.id AND uo2.is_master = '1' AND u2.mgr_type = '0' AND u2.user_type = 'employee' AND u2.is_deleted = '0' " + (StrUtil.isBlank(TenantContext.getTenantId()) ? StrUtil.EMPTY : "AND uo2.tenant_id = '{__p__tenantId}' ") +
+            "                WHERE " +
+            "                    uo2.org_id = uo1.org_id  " +
+            "                    AND u2.username = '{__p__username}' " +
+            "            )";
+        String sql = StrUtil.format(template,
+            ImmutableMap.of(
+                "__t_user", TABLE_NAME__USER,
+                "__t_org", TABLE_NAME__ORG,
+                "__t_userOrgRef", TABLE_NAME__USER_ORG_REF,
+                "__p__username", SecurityUtils.getUsername(),
+                "__p__tenantId", TenantContext.getTenantId()
+            )
+        );
+        existsExpression.setRightExpression(getSubSelect(sql));
+        return existsExpression;
+    }
+
+    /**
+     * 数据过滤规则为本部门及下级部门时，获取本部门及下级部门的表达式
+     *
+     * @param auditCreateBy 审计字段-创建人
+     * @param alias 表别名
+     * @return 表达式
+     */
+    private Expression getDepartmentAndSubDepartment(String auditCreateBy, String alias) {
+        ExistsExpression existsExpression = new ExistsExpression();
+        String auditCreateByFieldName;
+        if (StrUtil.isNotBlank(alias)) {
+            auditCreateByFieldName = alias + StrUtil.DOT + auditCreateBy;
+        } else {
+            auditCreateByFieldName = auditCreateBy;
+        }
+        String template = "SELECT " +
+            "            1 " +
+            "        FROM " +
+            "            {__t_user} u1 " +
+            "        JOIN {__t_userOrgRef} uo1 ON uo1.user_id = u1.id AND u1.mgr_type = '0' AND u1.user_type = 'employee' AND u1.is_deleted  = '0' " + (StrUtil.isBlank(TenantContext.getTenantId()) ? StrUtil.EMPTY : "AND uo1.tenant_id = '{__p__tenantId}' ") +
+            "        WHERE " +
+            "            " + auditCreateByFieldName + " = u1.username  " +
+            "            AND EXISTS ( " +
+            "                       SELECT " +
+            "                           1 " +
+            "                       FROM " +
+            "                       {__t_org} o1 " +
+            "                       WHERE " +
+            "                       o1.is_deleted = '0' " +
+            "                       AND EXISTS ( " +
+            "                               SELECT " +
+            "                                   1 " +
+            "                               FROM " +
+            "                                   {__t_user} u2 " +
+            "                               INNER JOIN {__t_userOrgRef} uo2 ON uo2.user_id = u2.id AND uo2.is_master = '1' AND u2.mgr_type = '0' AND u2.user_type = 'employee' AND u2.is_deleted = '0' AND u2.username = '{__p__username}'" + (StrUtil.isBlank(TenantContext.getTenantId()) ? StrUtil.EMPTY : "AND uo2.tenant_id = '{__p__tenantId}' ") +
+            "                               INNER JOIN {__t_org} o2 ON o2.id = uo2.org_id " +
+            "                               WHERE o1.parent_ids LIKE CONCAT(o2.parent_ids, '%') AND o1.id = uo1.org_id AND o2.is_deleted = '0'" +
+            "                       ) " +
+            "            )";
+        String sql = StrUtil.format(template,
+            ImmutableMap.of(
+                "__t_user", TABLE_NAME__USER,
+                "__t_org", TABLE_NAME__ORG,
+                "__t_userOrgRef", TABLE_NAME__USER_ORG_REF,
+                "__p__username", SecurityUtils.getUsername(),
+                "__p__tenantId", TenantContext.getTenantId()
+            )
+        );
+        existsExpression.setRightExpression(getSubSelect(sql));
+        return existsExpression;
+    }
+
+    /**
+     * 数据过滤规则为自定义时，获取自定义的表达式
+     *
+     * @param alias 表别名
+     * @return
+     */
+    private Expression getCustom(String alias, String value) {
+        EqualsTo selfEqualsTo = new EqualsTo();
+        return selfEqualsTo;
+    }
+
+    /**
+     * 把sql转换成子查询片段
+     *
+     * @param sql SQL语句
+     * @return 子查询片段
+     */
+    private SubSelect getSubSelect(String sql) {
+        SubSelect subSelect = null;
+        try {
+            subSelect = new SubSelect();
+            Select select = (Select) CCJSqlParserUtil.parse(sql);
+            subSelect.setSelectBody(select.getSelectBody());
+        } catch (JSQLParserException e) {
+            throw new RuntimeException(e);
+        }
+        return subSelect;
+    }
+
+    /**
+     * 解析查询的表（暂且不处理子查询、函数里面的表）
+     *
+     * @param plainSelect 查询SQL片段
+     * @return 所有的表
+     */
+    private List<Table> parseTable(PlainSelect plainSelect) {
+        List<Table> tables = new ArrayList<>();
+        FromItem fromItem = plainSelect.getFromItem();
+        if (fromItem instanceof Table) {
+            tables.add((Table) fromItem);
+        }
+        List<Join> joins = plainSelect.getJoins();
+        if (CollUtil.isNotEmpty(joins)) {
+            for (Join join : joins) {
+                FromItem joinItem = join.getRightItem();
+                if (joinItem instanceof Table) {
+                    tables.add((Table) joinItem);
+                }
+            }
+        }
+        return tables;
+    }
+
+}
