@@ -13,6 +13,7 @@ import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
 <%- basicControllerImport %>
     <%_ }) -%>
 <%_ } -%>
+import cn.hutool.core.collection.CollUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.Extension;
@@ -30,6 +31,7 @@ import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
 import javax.annotation.Resource;
 import java.lang.reflect.Field;
 import java.util.*;
+import java.util.stream.Collectors;
 
 /**
  * Controller控制器
@@ -203,6 +205,11 @@ public class <%- className %>Controller {
 
         // 格式化入参
         ParameterSupport.formatParameter(query);
+
+        // 替换下划线
+        if (CollUtil.isNotEmpty(query.getTitleList())) {
+            query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
+        }
 
         // 调用Service
         Long total = <%- classNameLower %>Service.listCount(query);
