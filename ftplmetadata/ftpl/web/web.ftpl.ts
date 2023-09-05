@@ -329,5 +329,17 @@ export async function main() {
             util: util,
             fn: _fn
         }));
+    if (projectInfo.templateCode=== 'server-runtime') {
+        basePackage = projectInfo.basePackage + ".auto.extend.datascope";
+        await fs.writeFile(`${autoSourceBasePath}/extend/datascope/RuntimeDataPermissionHandlerImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/extend/datascope/RuntimeDataPermissionHandlerImpl.ftpl.ejs`),
+            {
+                basePackage: basePackage
+            }));
+    }
+    basePackage = projectInfo.basePackage + ".auto.extend";
+    await fs.writeFile(`${autoSourceBasePath}/extend/package-info.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/extend/package-info.ftpl.ejs`),
+        {basePackage: basePackage}));
 
 }
