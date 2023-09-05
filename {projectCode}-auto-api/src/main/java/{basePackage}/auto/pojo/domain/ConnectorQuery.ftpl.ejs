@@ -186,7 +186,11 @@ inputParams.forEach(inputParam => {
             <%_ }-%>
             @JsonProperty(value = "<%- sonChildren.name %>")
             <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
+        <%_  if (sonChildren.isArray) { -%>
+            private List<Object> <%- sonChildren.name %>;
+        <%_ } else { -%>
             private Object <%- sonChildren.name %>;
+        <%_ } _%>
             <%_ } else { -%>
         <%_  if (sonChildren.isArray) { -%>
             private List<<%- sonChildren.codeFieldType %>> <%- sonChildren.name %>;

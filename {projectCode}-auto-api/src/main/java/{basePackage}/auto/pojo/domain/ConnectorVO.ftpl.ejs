@@ -177,7 +177,11 @@ outParams.forEach(outParam => {
             @JsonSerialize(using = LongJsonSerializer.class)
             <%_ }-%>
             <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
+            <%_  if (sonChildren.isArray) { -%>
+            private List<Object> <%- sonChildren.name %>;
+            <%_ } else { -%>
             private Object <%- sonChildren.name %>;
+            <%_ } _%>
             <%_ } else { -%>
             <%_ if (sonChildren.isArray) {-%>
             private List<<%- sonChildren.codeFieldType %>> <%- sonChildren.name %> = new ArrayList<>();

@@ -296,7 +296,11 @@ inputParams.forEach(inputParam => {
         @Meta(rawModel = "<%- children.refModelCode %>",rawField = "<%- children.relatedPropertyName %>")
         <%_ } -%>
         @JsonProperty(value = "<%- children.propertyName %>")
+        <%_ if (children.array) {-%>
+        private List<<%- children.propertyType %>> <%- children.propertyName %> = new ArrayList<>();
+        <%_ } else { -%>
         private <%- children.propertyType %> <%- children.propertyName %>;
+        <%_ } -%>
 
 <%_     }
         });
@@ -358,7 +362,19 @@ inputParams.forEach(inputParam => {
                 @Meta(rawModel = "<%- sonChildren.refModelCode %>",rawField = "<%- sonChildren.relatedPropertyName %>")
             <%_ } -%>
                 @JsonProperty(value = "<%- sonChildren.propertyName %>")
+                <%_ if (sonChildren.dataDomainId === 'Object') { -%>
+            <%_  if (sonChildren.array) { -%>
+                private List<Object> <%- sonChildren.propertyName %>;
+             <%_ } else { -%>
+                private Object <%- sonChildren.propertyName %>;
+            <%_ } _%>
+            <%_ } else { -%>
+            <%_ if (sonChildren.array) {-%>
+                private List<<%- sonChildren.propertyType %>> <%- sonChildren.propertyName %> = new ArrayList<>();
+            <%_ }  else { -%>
                 private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %>;
+            <%_ } _%>
+            <%_ } _%>
 
         <%_})
             sonChildrens.forEach(sonChildren => {
