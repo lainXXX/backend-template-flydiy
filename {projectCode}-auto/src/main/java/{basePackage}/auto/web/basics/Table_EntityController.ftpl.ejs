@@ -204,6 +204,11 @@ public class <%- className %>Controller {
         // 格式化入参
         ParameterSupport.formatParameter(query);
 
+        // 替换下划线
+        if (CollUtil.isNotEmpty(query.getTitleList())) {
+            query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
+        }
+
         // 调用Service
         Long total = <%- classNameLower %>Service.listCount(query);
 
