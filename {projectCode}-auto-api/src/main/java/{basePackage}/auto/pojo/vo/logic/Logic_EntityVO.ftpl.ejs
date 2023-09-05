@@ -66,11 +66,11 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     let fieldType = outParam.propertyType == 'Enum' ? (entityName + util.capFirst(outParam.propertyName) + 'Enum') : outParam.propertyType
     if (outParam.propertyType !== 'Object') { -%>
     <%_ if (fieldType === 'Date') { -%>
-    @Excel(name = "<%- util.toCamelCase(outParam.propertyName, false) %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "<%- util.toCamelCase(outParam.propertyDisplayName, false) %>", exportFormat = "yyyy-MM-dd HH:mm:ss", width = 100)
     <%_ } else if (outParam.dictCode != null && outParam.dictCode != '') { -%>
-    @Excel(name = "<%- outParam.propertyDisplayName.replace(/_/g, '-') %>", dict = "<%- outParam.dictCode %>")
+    @Excel(name = "<%- outParam.propertyDisplayName.replace(/_/g, '-') %>", dict = "<%- outParam.dictCode %>", width = 100)
     <%_ } else { -%>
-    @Excel(name = "<%- util.toCamelCase(outParam.propertyName, false) %>")
+    @Excel(name = "<%- util.toCamelCase(outParam.propertyDisplayName, false) %>", width = 100)
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName -%>")
     @JsonProperty(value = "<%- outParam.propertyName %>")
@@ -100,11 +100,11 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName -%>")
     <%_ if (outParam.propertyType == 'Date') { -%>
-    @Excel(name = "<%- outParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "<%- outParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss", width = 100)
     <%_ } else if (outParam.dictCode != null && outParam.dictCode != '') { -%>
-    @Excel(name = "<%- outParam.propertyDisplayName.replace(/_/g, '-') %>", dict = "<%- outParam.dictCode %>")
+    @Excel(name = "<%- outParam.propertyDisplayName.replace(/_/g, '-') %>", dict = "<%- outParam.dictCode %>", width = 100)
     <%_ } else { -%>
-    @Excel(name = "<%- outParam.propertyDisplayName %>")
+    @Excel(name = "<%- outParam.propertyDisplayName %>", width = 100)
     <%_ } -%>
     @JsonProperty(value = "<%- outParam.propertyName %>")
     <%_ if (outParam.propertyType === 'Long') { -%>
