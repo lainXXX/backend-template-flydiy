@@ -1,6 +1,7 @@
 package <%- basePackage %>;
 
 import cn.afterturn.easypoi.handler.inter.IExcelDictHandler;
+import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.StrUtil;
 <%_ if (excelHandlerImports != null && excelHandlerImports.length > 0) { -%>
@@ -12,6 +13,11 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Optional;
+import java.util.Vector;
+import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
  * Excel导入导出字典类型处理类
@@ -29,6 +35,12 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
     @Resource
     private DictDataMapper dictDataMapper;
 
+    private AtomicBoolean loadDataFlag = new AtomicBoolean(true);
+
+    private List<DictTypePO> dictTypeList = new Vector<DictTypePO>();
+
+    private List<DictDataPO> dictDataList = new Vector<DictDataPO>();
+
     /**
      * 从值翻译到名称
      *
@@ -41,21 +53,29 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
     @Override
     public String toName(String dict, Object obj, String name, Object value) {
 
-        DictDataPO dictDataPO = null;
-
-        DictTypePO dictTypePO = dictTypeMapper.logicSelectOne(Wrappers.<DictTypePO>lambdaQuery()
-                .eq(StrUtil.isNotEmpty(dict), DictTypePO::getCode, dict));
-
-        if (ObjUtil.isNotEmpty(dictTypePO)) {
-
-            dictDataPO = dictDataMapper.logicSelectOne(Wrappers.<DictDataPO>lambdaQuery()
-                    .eq(DictDataPO::getDictTypeId, dictTypePO.getId())
-                    .eq(DictDataPO::getCode, value));
-
+        if (loadDataFlag.get()) {
+            getDictionary();
         }
 
-        if (ObjUtil.isNotEmpty(dictDataPO)) {
-            return dictDataPO.getName();
+        if (CollUtil.isNotEmpty(dictTypeList)) {
+
+            Optional<DictTypePO> optional = dictTypeList.stream()
+                    .filter(dictTypePO ->
+                            StrUtil.equals(dictTypePO.getCode(), dict))
+                    .findFirst();
+
+            if (optional.isPresent() && CollUtil.isNotEmpty(dictDataList)) {
+
+                Optional<DictDataPO> dataPO = dictDataList.stream().
+                        filter(dictdatapo ->
+                                StrUtil.equals(dictdatapo.getDictTypeId(), optional.get().getId())
+                                        && StrUtil.equals(dictdatapo.getCode(), value.toString()))
+                        .findFirst();
+
+                if (dataPO.isPresent()) {
+                    return dataPO.get().getName();
+                }
+            }
         }
 
         return null;
@@ -73,23 +93,47 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
     @Override
     public String toValue(String dict, Object obj, String name, Object value) {
 
-        DictDataPO dictDataPO = null;
-
-        DictTypePO dictTypePO = dictTypeMapper.logicSelectOne(Wrappers.<DictTypePO>lambdaQuery()
-                .eq(StrUtil.isNotEmpty(dict), DictTypePO::getCode, dict));
-
-        if (ObjUtil.isNotEmpty(dictTypePO)) {
-
-            dictDataPO = dictDataMapper.logicSelectOne(Wrappers.<DictDataPO>lambdaQuery()
-                    .eq(DictDataPO::getDictTypeId, dictTypePO.getId())
-                    .eq(DictDataPO::getName, value));
-
+        if (loadDataFlag.get()) {
+            getDictionary();
         }
 
-        if (ObjUtil.isNotEmpty(dictDataPO)) {
-            return dictDataPO.getCode();
+        if (CollUtil.isNotEmpty(dictTypeList)) {
+
+            Optional<DictTypePO> optional = dictTypeList.stream()
+                    .filter(dictTypePO ->
+                            StrUtil.equals(dictTypePO.getCode(), dict))
+                    .findFirst();
+
+            if (optional.isPresent() && CollUtil.isNotEmpty(dictDataList)) {
+
+                Optional<DictDataPO> dataPO = dictDataList.stream()
+                        .filter(dictdatapo ->
+                                StrUtil.equals(dictdatapo.getDictTypeId(), optional.get().getId())
+                                        && StrUtil.equals(dictdatapo.getName(), value.toString()))
+                        .findFirst();
+
+                if (dataPO.isPresent()) {
+                    return dataPO.get().getCode();
+                }
+            }
         }
 
         return null;
+    }
+
+    /**
+     * 查询字典数据
+     */
+    private void getDictionary() {
+
+        if (CollUtil.isEmpty(dictTypeList) && CollUtil.isEmpty(dictDataList)) {
+
+            dictTypeList = dictTypeMapper.logicSelectList(Wrappers.<DictTypePO>lambdaQuery());
+
+            dictDataList = dictDataMapper.logicSelectList(Wrappers.<DictDataPO>lambdaQuery());
+
+            loadDataFlag.set(false);
+
+        }
     }
 }
