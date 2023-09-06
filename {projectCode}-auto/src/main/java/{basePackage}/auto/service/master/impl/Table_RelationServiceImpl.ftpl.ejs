@@ -124,6 +124,9 @@ if (table.table.indexJson) { -%>
         <%- classNameLower %>Plugin.beforeOnCreate(records, "save", context);
 
         // 插入数据库
+<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+        masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
+<%_ }  -%>
         mapper.insert(masterRecord);
 
 <%_ tableRelation.children.forEach(children => {
@@ -133,7 +136,7 @@ if (table.table.indexJson) { -%>
             <%_ if(children.relationType != 'LIST_REF' && children.relationType != 'REF_REF') { return true } -%>
         if (form.get<%- util.capFirst(children.slaveName) %>() != null) {
 
-            form.get<%- util.capFirst(children.slaveName) %>().forEach(slaveForm -> {
+        for (<%- className %>SaveForm.<%- className %>Save<%- slaveClassName %>Form slaveForm :form.get<%- util.capFirst(children.slaveName) %>()) {
 
                 <%_ table = fn.getTable(slaveClassName) -%><%#_ 验证字段组合唯一性是否重复 -%>
                 <%_ if (table.table.indexJson) { -%>
@@ -157,8 +160,11 @@ if (table.table.indexJson) { -%>
 
                 slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
 
+                <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+                slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
+                <%_ }  -%>
                 <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
-            });
+            };
         }
 <%_ }); -%>
 
@@ -214,6 +220,9 @@ if (table.table.indexJson) { -%>
 
         <%_ } -%>
         // 更新主表
+<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+        masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
+<%_ }  -%>
 <%_ if (masterTableInfo.table.logicEnable) { -%>
         int updateFlag = mapper.logicUpdateById(masterRecord);
 
@@ -236,7 +245,7 @@ if (table.table.indexJson) { -%>
     childIdType = field.propertyType; -%>
             List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
 
-            form.get<%- util.capFirst(slaveName) %>().forEach(slaveForm -> {
+            for (<%- className %>UpdateForm.<%- className %>Update<%- slaveClassName %>Form slaveForm :form.get<%- util.capFirst(slaveName) %>()) {
 
 <%# 验证字段组合唯一性是否重复 -%>
 <%_ let isContainerId = true;
@@ -264,6 +273,9 @@ if (table.table.indexJson) { -%>
                 slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
 <%_ } -%>
                 // 如果没有ID，则执行新增操作，否则更新
+<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+                slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
+<%_ }  -%>
                 if (slavePO.getId() == null) {
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
                 } else {
@@ -275,7 +287,7 @@ if (table.table.indexJson) { -%>
                 }
 
                 currentNeedSavedIds.add(slavePO.getId());
-            });
+            };
 
             // 获取被移除的从实体
             List<<%- slaveClassName + 'PO' %>> savedPOs = this.get<%- slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
@@ -358,6 +370,9 @@ if (b) { -%>
 
 <%_ }  -%>
             // 主从表新增
+<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+            masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
+<%_ }  -%>
             mapper.insert(masterRecord);
 <%# 一对多的主从关系 -%>
 <%_ tableRelation.children.forEach(children => {
@@ -369,7 +384,7 @@ if (b) { -%>
     } -%>
             if (form.get<%- util.capFirst(slaveName) %>() != null) {
 
-                form.get<%- util.capFirst(slaveName) %>().forEach(slaveForm -> {
+            for (<%- className %>SaveOrUpdateForm.<%- className %>SaveOrUpdate<%- slaveClassName %>Form slaveForm :form.get<%- util.capFirst(slaveName) %>()) {
 
     <%# 验证字段组合唯一性是否重复 -%>
     <%_ table = fn.getTable(slaveClassName);
@@ -394,8 +409,11 @@ if (b) { -%>
 
                     slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
 
+                    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+                    slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
+                    <%_ }  -%>
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
-                });
+                };
             }
 <%_ }); -%>
         } else {
@@ -405,6 +423,9 @@ if (b) { -%>
 
             <%_ } -%>
             // 更新主表
+<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+            masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
+<%_ }  -%>
 <%_ if (masterTableInfo.table.logicEnable) { -%>
             int updateFlag = mapper.logicUpdateById(masterRecord);
 
@@ -432,7 +453,7 @@ if (b) { -%>
 
                 List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
 
-                form.get<%- util.capFirst(slaveName) %>().forEach(slaveForm -> {
+                for (<%- className %>SaveOrUpdateForm.<%- className %>SaveOrUpdate<%- slaveClassName %>Form slaveForm :form.get<%- util.capFirst(slaveName) %>()) {
 
     <%# 验证字段组合唯一性是否重复 -%>
     <%_ let isContainerId = true;
@@ -461,6 +482,9 @@ if (b) { -%>
 
     <%_ } -%>
                     // 如果没有ID，则执行新增操作，否则更新
+<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+                    slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
+<%_ }  -%>
                     if (slavePO.getId() == null) {
                         <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
                     } else {
@@ -472,7 +496,7 @@ if (b) { -%>
                     }
 
                     currentNeedSavedIds.add(slavePO.getId());
-                });
+                };
             }
 <%_ }); -%>
             // 获取被移除的从实体
@@ -522,7 +546,9 @@ if (b) { -%>
         forms.forEach(form -> {
 
             <%- masterClassPOName %> masterRecord = <%- util.capFirst(classNameLower) %>Convert.toPo(form);
-
+<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+            masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
+<%_ }  -%>
             mapper.insert(masterRecord);
 <%# 一对多的主从关系 -%>
 <%_ tableRelation.children.forEach(children => {
@@ -533,7 +559,7 @@ if (b) { -%>
 
             if (form.get<%- util.capFirst(slaveName) %>() != null) {
 
-                form.get<%- util.capFirst(slaveName) %>().forEach(slaveForm -> {
+            for (<%- className %>SaveBatchForm.<%- className %>SaveBatch<%- slaveClassName %>Form slaveForm :form.get<%- util.capFirst(slaveName) %>()) {
 
     <%# 验证字段组合唯一性是否重复 -%>
     <%_ table = fn.getTable(slaveClassName) -%>
@@ -558,8 +584,11 @@ if (b) { -%>
 
                     slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
 
+                    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+                    slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
+                    <%_ }  -%>
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
-                });
+                };
             }
 <%_ }); -%>
             ids.add(masterRecord.getId());
@@ -593,7 +622,9 @@ if (b) { -%>
         forms.forEach(form -> {
 
             <%- masterClassPOName %> masterRecord = <%- util.capFirst(classNameLower) %>Convert.toPo(form);
-
+            <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+            masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
+            <%_ }  -%>
             <%_ if (masterTableInfo.table.logicEnable) { -%>
             mapper.logicUpdateById(masterRecord);
 
@@ -617,7 +648,7 @@ if (b) { -%>
 
                 List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
 
-                form.get<%- util.capFirst(slaveName) %>().forEach(slaveForm -> {
+                for (<%- className %>UpdateBatchForm.<%- className %>UpdateBatch<%- slaveClassName %>Form slaveForm :form.get<%- util.capFirst(slaveName) %>()) {
 
     <%# 验证字段组合唯一性是否重复 -%>
     <%_ let isContainerId = true;
@@ -646,6 +677,9 @@ if (b) { -%>
 
     <%_ } -%>
                         // 如果没有ID，则执行新增操作，否则更新
+<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+                        slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
+<%_ }  -%>
                         if (slavePO.getId() == null) {
                             <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
                         } else {
@@ -660,7 +694,7 @@ if (b) { -%>
 
                         records.add(masterRecord);
 
-                });
+                };
 
                 // 获取被移除的从实体
                 List<<%= slaveClassName + 'PO' %>> savedPOs = this.get<%- slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
@@ -1371,6 +1405,9 @@ if (table.table.indexJson) { -%>
                     slavePO.set<%- util.capFirst(children.slavePropertyName) %>(mRecord.get<%- util.capFirst(children.masterPropertyName) %>());
     <%_ } -%>
                     // 如果没有ID，则执行新增操作，否则更新
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+                    slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
+    <%_ }  -%>
                     if (slavePO.getId() == null) {
                         <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
                     } else {
