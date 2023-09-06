@@ -876,6 +876,24 @@ export async function preHandle(): Promise<void> {
         }
         return varRawName;
     });
+
+    fs.addFn('getSelectCountSql', function (sqlParseStatement: string) {
+
+        const selectIndex = sqlParseStatement.indexOf('SELECT');
+        const whereIndex = sqlParseStatement.indexOf('WHERE 1=1');
+
+        if (selectIndex !== -1 && whereIndex !== -1) {
+            const beforeSelect = sqlParseStatement.substring(0, selectIndex);
+            const fromIndex = sqlParseStatement.lastIndexOf('FROM', whereIndex);
+            if (fromIndex !== -1) {
+                const afterFrom = sqlParseStatement.substring(fromIndex, whereIndex);
+                return `${beforeSelect}SELECT COUNT(*) ${afterFrom}${sqlParseStatement.substring(whereIndex)}`;
+            }
+        }
+
+        return sqlParseStatement;
+
+    })
 }
 
 export async function postHandle(): Promise<void> {

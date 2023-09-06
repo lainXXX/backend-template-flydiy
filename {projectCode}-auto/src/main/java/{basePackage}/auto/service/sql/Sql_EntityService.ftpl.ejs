@@ -3,13 +3,13 @@ package <%- sqlBasePackage %>;
 import cn.flydiy.cloud.base.response.data.PageData;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.stereotype.Service;
-import org.apache.ibatis.annotations.Param;
 <%_ if (sqlEntityMappeImprots != null && sqlEntityMappeImprots.length > 0) { -%>
 <%_ sqlEntityMappeImprots.forEach(sqlEntityMappeImprot => { -%>
 <%- sqlEntityMappeImprot %>
 <%_ }) -%>
 <%_ } -%>
 
+import javax.servlet.http.HttpServletResponse;
 import java.util.List;
 
 /**
@@ -23,14 +23,14 @@ import java.util.List;
 public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlService {
 
     <%_ data.details.forEach(function(apiDefinitionVO){ -%>
-    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'FINDALL' || apiDefinitionVO.sqlInfo.apiType === 'EXPORT'){ -%>
+    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'FINDALL'){ -%>
     /**
      * 全部查询
      *
      * @param query
      * @return
      */
-    List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("query") <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+    List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
 
     <%_ } -%>
     <%_ if(apiDefinitionVO.sqlInfo.apiType === 'SEARCH'){ -%>
@@ -40,7 +40,7 @@ public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlSe
      * @param page
      * @return
      */
-    PageData<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("page") PageData<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> page, @Param("query") <%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+    PageData<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(PageData<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> page, <%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
 
     <%_ } -%>
     <%_ if(apiDefinitionVO.sqlInfo.apiType === 'FINDONE_BY_PARAM'){ -%>
@@ -50,7 +50,25 @@ public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlSe
      * @param query
      * @return
      */
-    <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("query") <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+    <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+
+    <%_ } -%>
+    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'EXPORT'){ -%>
+    /**
+     * 全部查询
+     *
+     * @param query
+     * @return
+     */
+    List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+
+    /**
+     * 大数据量导出
+     *
+     * @param query
+     * @param response
+     */
+    void <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query, HttpServletResponse response);
 
     <%_ } -%>
     <%_ }) -%>
