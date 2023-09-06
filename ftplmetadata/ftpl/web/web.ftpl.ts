@@ -336,6 +336,11 @@ export async function main() {
             {
                 basePackage: basePackage
             }));
+        await fs.writeFile(`${autoSourceBasePath}/extend/datascope/RuntimeDataSocpeFieldFilterUtil.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/extend/datascope/RuntimeDataSocpeFieldFilterUtil.ftpl.ejs`),
+            {
+                basePackage: basePackage
+            }));
     }
     basePackage = projectInfo.basePackage + ".auto.extend";
     await fs.writeFile(`${autoSourceBasePath}/extend/package-info.java`, await ejs.render(

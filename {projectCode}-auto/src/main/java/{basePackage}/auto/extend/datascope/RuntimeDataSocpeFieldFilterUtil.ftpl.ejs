@@ -1,0 +1,155 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.data.pojo.po.PO;
+import cn.flydiy.cloud.common.utils.DataScopeContext;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.ReflectUtil;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
+import com.baomidou.mybatisplus.core.metadata.TableFieldInfo;
+import com.baomidou.mybatisplus.core.metadata.TableInfo;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import lombok.experimental.UtilityClass;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.commons.beanutils.BeanUtils;
+import org.apache.commons.beanutils.PropertyUtils;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * 运行态数据权限字段过滤工具
+ *
+ * @author 飞速低代码平台
+ * @version 飞速后端模版
+ * @link
+ */
+@Slf4j
+@UtilityClass
+public class RuntimeDataSocpeFieldFilterUtil {
+
+    /**
+     * 新增或更新前进行字段过滤
+     *
+     * @param rawPo 原始数据模型对象
+     * @return 过滤字段后的数据模型对象
+     */
+    public static <T extends PO> T beforeWrite(T rawPo) {
+        Map<String, JSONObject> dataScopeMap = getDataScope();
+        if (dataScopeMap != null) {
+            TableInfo tableInfo = TableInfoHelper.getTableInfo(rawPo.getClass());
+            if (tableInfo != null) {
+                List<TableFieldInfo> fieldList = tableInfo.getFieldList();
+                if (CollUtil.isNotEmpty(fieldList)) {
+                    JSONObject dataScope = dataScopeMap.get(tableInfo.getTableName());
+                    Map<String, TableFieldInfo> tableFieldInfoMap = getTableFieldInfoMap(tableInfo);
+                    if (tableFieldInfoMap != null) {
+                        JSONArray write = dataScope.getJSONArray("write");
+                        List<String> writeList = new ArrayList<>();
+                        if (write != null) {
+                            writeList = write.toList(String.class);
+                        }
+                        PO newPo = ReflectUtil.newInstance(rawPo.getClass());
+                        for (String column: writeList) {
+                            TableFieldInfo tableFieldInfo = tableFieldInfoMap.get(column);
+                            if (tableFieldInfo != null) {
+                                try {
+                                    Object value = PropertyUtils.getProperty(rawPo, tableFieldInfo.getProperty());
+                                    BeanUtils.setProperty(newPo, tableFieldInfo.getProperty(), value);
+                                } catch (Exception e) {
+                                    // 如果出现错误，就原封不动返回
+                                    log.error(e.getMessage(), e);
+                                    return rawPo;
+                                }
+                            }
+                            return (T) newPo;
+                        }
+                    }
+                }
+            }
+        }
+        return rawPo;
+    }
+
+    public static <T extends PO> List<T> beforeWrite(List<T> rawPos) {
+        if (CollUtil.isEmpty(rawPos)) {
+            return rawPos;
+        }
+        Map<String, JSONObject> dataScopeMap = getDataScope();
+        if (dataScopeMap != null) {
+            TableInfo tableInfo = TableInfoHelper.getTableInfo(rawPos.get(0).getClass());
+            if (tableInfo != null) {
+                List<TableFieldInfo> fieldList = tableInfo.getFieldList();
+                if (CollUtil.isNotEmpty(fieldList)) {
+                    JSONObject dataScope = dataScopeMap.get(tableInfo.getTableName());
+                    Map<String, TableFieldInfo> tableFieldInfoMap = getTableFieldInfoMap(tableInfo);
+                    if (tableFieldInfoMap != null) {
+                        JSONArray write = dataScope.getJSONArray("write");
+                        List<String> writeList = new ArrayList<>();
+                        if (write != null) {
+                            writeList = write.toList(String.class);
+                        }
+                        PO newPo = ReflectUtil.newInstance(rawPos.get(0).getClass());
+                        for (T rawPo: rawPos) {
+                            for (String column: writeList) {
+                                TableFieldInfo tableFieldInfo = tableFieldInfoMap.get(column);
+                                if (tableFieldInfo != null) {
+                                    try {
+                                        Object value = PropertyUtils.getProperty(rawPo, tableFieldInfo.getProperty());
+                                        BeanUtils.setProperty(newPo, tableFieldInfo.getProperty(), value);
+                                    } catch (Exception e) {
+                                        // 如果出现错误，就原封不动返回
+                                        log.error(e.getMessage(), e);
+                                        return rawPos;
+                                    }
+                                }
+                                return (List<T>) newPo;
+                            }
+                        }
+
+                    }
+                }
+            }
+        }
+        return rawPos;
+    }
+
+    /**
+     * 获取MAP形式的DataScope
+     */
+    private static Map<String, JSONObject> getDataScope() {
+        Object dataScope = DataScopeContext.getDataScope();
+        if (dataScope != null) {
+            if (dataScope instanceof JSONArray) {
+                JSONArray dataScopeList = (JSONArray)dataScope;
+                Map<String, JSONObject> dataScopeMap = MapUtil.newHashMap();
+                for (int i = 0; i < dataScopeList.size(); i++) {
+                    JSONObject jsonObject = dataScopeList.getJSONObject(i);
+                    // KEY：tableName V：dataScope
+                    dataScopeMap.put(jsonObject.getStr("tableName"), jsonObject);
+                }
+                return dataScopeMap;
+            }
+        }
+        return null;
+    }
+
+    /**
+     * 获取MAP形式的TableFieldInfo
+     */
+    private static Map<String, TableFieldInfo> getTableFieldInfoMap(TableInfo tableInfo) {
+        List<TableFieldInfo> fieldList = tableInfo.getFieldList();
+        if (CollUtil.isNotEmpty(fieldList)) {
+            Map<String, TableFieldInfo> tableFieldInfoMap = MapUtil.newHashMap();
+            for (TableFieldInfo tableFieldInfo : fieldList) {
+                // KEY：column V：tableFieldInfo
+                tableFieldInfoMap.put(tableFieldInfo.getColumn(), tableFieldInfo);
+            }
+            return tableFieldInfoMap;
+        }
+        return null;
+    }
+
+}
