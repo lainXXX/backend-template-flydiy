@@ -209,6 +209,9 @@ export async function main() {
             entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;`);
             entityServiceImplImprots.push(`import com.flydiy.example.auto.pojo.form.basics.ApprovalForm;`);
         }
+        if (projectInfo.templateCode=== 'server-runtime') {
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.extend.datascope.RuntimeDataSocpeFieldFilterUtil;`);
+        }
 
         // serviceImpl
         await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceImpl.java`, await ejs.render(
