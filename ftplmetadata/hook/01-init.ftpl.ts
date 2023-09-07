@@ -880,7 +880,19 @@ export async function preHandle(): Promise<void> {
 
     fs.addFn('getSelectCountSql', function (sqlParseStatement: string) {
 
-        return sqlParseStatement.replace(/^SELECT([\s\S]*?)FROM/, 'SELECT COUNT(*)');
+        const selectIndex = sqlParseStatement.indexOf('SELECT');
+        const whereIndex = sqlParseStatement.indexOf('WHERE 1=1');
+
+        if (selectIndex !== -1 && whereIndex !== -1) {
+            const beforeSelect = sqlParseStatement.substring(0, selectIndex);
+            const fromIndex = sqlParseStatement.lastIndexOf('FROM', whereIndex);
+            if (fromIndex !== -1) {
+                const afterFrom = sqlParseStatement.substring(fromIndex, whereIndex);
+                return `${beforeSelect}SELECT COUNT(*) ${afterFrom}${sqlParseStatement.substring(whereIndex)}`;
+            }
+        }
+
+        return sqlParseStatement;
 
     })
 }
