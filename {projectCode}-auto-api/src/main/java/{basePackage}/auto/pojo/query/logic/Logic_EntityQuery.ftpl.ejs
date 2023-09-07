@@ -332,7 +332,11 @@ if (inputParam.propertyType === 'Object') {
         <%_ } -%>
             @JsonProperty(value = "<%- sonChildren.name %>")
         <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
+            <%_  if (sonChildren.array) { -%>
+            private List<Object> <%- sonChildren.name %>;
+             <%_ } else { -%>
             private Object <%- sonChildren.name %>;
+            <%_ } _%>
         <%_ } else { -%>
        <%_   if (sonChildren.array) { -%>
              private List<<%- sonChildren.propertyType %>> <%- sonChildren.propertyName %>;
