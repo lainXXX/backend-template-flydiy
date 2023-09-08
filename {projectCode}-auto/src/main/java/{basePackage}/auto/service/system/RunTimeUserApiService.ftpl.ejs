@@ -24,15 +24,7 @@ public interface KernelUserApiService {
      * @param form 用户数据
      * @return 用户id
      */
-    String createUser(KernelUserCreateUpdateForm form);
-
-    /**
-     * 删除用户
-     *
-     * @param id 用户id
-     * @return 是否成功
-     */
-    Boolean deleteUser(String id);
+    String saveEmpUser(EmpUserSaveForm form);
 
     /**
      * 更新用户
@@ -40,15 +32,15 @@ public interface KernelUserApiService {
      * @param form 用户数据
      * @return 是否成功ture/false
      */
-    Boolean updateUser(KernelUserCreateUpdateForm form);
+    Boolean updateEmpUser(EmpUserUpdateForm form);
 
     /**
-     * 获取该用户是否存在
+     * 根据用户ID获取用户是否存在
      *
      * @param userId 用户id
      * @return 是否存在ture/false
      */
-    Boolean userExist(String userId);
+    Boolean empUserExists(String userId);
 
     /**
      * 根据用户ID获取用户信息
@@ -56,14 +48,14 @@ public interface KernelUserApiService {
      * @param userId 用户id
      * @return 用户信息
      */
-    KernelUserVO getUserById(String userId);
+    EmpUserGetByIdVO getEmpUserById(String userId);
 
     /**
      * 获取当前登录用户的用户ID
      *
      * @return 当前登录用户id
      */
-    String getLoginUserId();
+    String getLoginEmpUserId();
 
     /**
      * 根据用户ID锁定用户
@@ -71,15 +63,15 @@ public interface KernelUserApiService {
      * @param userId
      * @return 是否成功ture/false
      */
-    Boolean disableUser(String userId);
+    Boolean disableEmpUser(String userId);
 
     /**
-     * 解除用户的锁定状态
+     * 根据用户ID解除用户的锁定状态
      *
      * @param userId 用户id
      * @return 是否成功ture/false
      */
-    Boolean enableUser(String userId);
+    Boolean enableEmpUser(String userId);
 
     /**
      * 获取用户的锁定状态（0失效，1有效")
@@ -87,7 +79,7 @@ public interface KernelUserApiService {
      * @param userId 用户id
      * @return 用户锁定状态
      */
-    String getUserStatus(String userId);
+    String getEmpUserStatus(String userId);
 
     /**
      * 用户列表查询
@@ -95,7 +87,7 @@ public interface KernelUserApiService {
      * @param query 查询条件
      * @return 查询结果
      */
-    List<KernelUserVO> getUserList(KernelUserListQuery query);
+    List<EmpUserListVO> getEmpUserList(EmpUserListQuery query);
 
     /**
      * 组织列表查询
@@ -103,15 +95,7 @@ public interface KernelUserApiService {
      * @param query 查询条件
      * @return 查询结果
      */
-    List<KernelOrgVO> getOrgList(KernelOrgListQuery query);
-
-    /**
-     * 获取用户所在组织
-     *
-     * @param userId 用户id
-     * @return 用户所在组织
-     */
-    List<KernelOrgVO> getOrgByUserId(String userId);
+    List<OrgListVO> getOrgList(OrgListQuery query);
 
     /**
      * 获取用户直属领导
@@ -119,6 +103,6 @@ public interface KernelUserApiService {
      * @param userId 用户id
      * @return 用户直属领导信息
      */
-    KernelUserVO getDirectLeaderByUserId(String userId);
+    EmpUserGetByIdVO getEmpUserDirectLeaderByUserId(String userId);
 
 }

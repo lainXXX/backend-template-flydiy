@@ -12,6 +12,7 @@ import org.springframework.stereotype.Service;
 import org.springframework.web.client.RestTemplate;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import cn.flydiy.cloud.common.io.PropertiesUtils;
+import cn.flydiy.cloud.common.utils.TenantContext;
 import cn.hutool.json.JSONUtil;
 <%_ if (kernelUserApiServiceImplImports != null && kernelUserApiServiceImplImports.length > 0) { -%>
 <%_ kernelUserApiServiceImplImports.forEach(kernelUserApiServiceImplImport => { -%>
@@ -33,11 +34,14 @@ import java.util.List;
 @Service
 public class KernelUserApiServiceImpl implements KernelUserApiService {
 
-    private final String authcenterDomainName = PropertiesUtils.getInstance().getProperty("lowcode.app.host.nts-foundation-authcenter");
+    private final String authcenterDomainName = PropertiesUtils.getInstance().getProperty("lowcode.app.host.nts-foundation-runtime-system");
+
+    private final String INNER_PATH_PREFIX = "/!-inner";
 
     @Override
-    public String createUser(KernelUserCreateUpdateForm form) {
+    public String saveEmpUser(EmpUserSaveForm form) {
         try {
+            String tenantId = TenantContext.getTenantId();
             String jsonStr = JSONUtil.toJsonStr(form);
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
             OkHttpClient client = new OkHttpClient().newBuilder()
@@ -48,9 +52,10 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, jsonStr);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName + "/api/v1/kernel/user/create")
+                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/save")
                     .method("POST", body)
                     .header("Authorization", authorization)
+                    .header("tenantId", tenantId)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -63,34 +68,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     }
 
     @Override
-    public Boolean deleteUser(String id) {
+    public Boolean updateEmpUser(EmpUserUpdateForm form) {
         try {
-            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
-            OkHttpClient client = new OkHttpClient().newBuilder()
-                    .callTimeout(Duration.ofSeconds(100))
-                    .readTimeout(Duration.ofSeconds(100))
-                    .writeTimeout(Duration.ofSeconds(100))
-                    .build();
-            MediaType mediaType = MediaType.parse("application/json");
-            RequestBody body = RequestBody.create(mediaType, id);
-            Request request = new Request.Builder()
-                    .url(authcenterDomainName + "/api/v1/kernel/user/delete?id="+id)
-                    .delete()
-                    .header("Authorization", authorization)
-                    .build();
-            Response response = client.newCall(request).execute();
-            InputStream inputStream = response.body().byteStream();
-            String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSON.parseObject(s);
-            return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
-        } catch (Exception ex) {
-            throw new RuntimeException("删除用户出错，请检查！" + ex.getMessage());
-        }
-    }
-
-    @Override
-    public Boolean updateUser(KernelUserCreateUpdateForm form) {
-        try {
+            String tenantId = TenantContext.getTenantId();
             String jsonStr = JSONUtil.toJsonStr(form);
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
             OkHttpClient client = new OkHttpClient().newBuilder()
@@ -101,9 +81,10 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, jsonStr);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName + "/api/v1/kernel/user/update")
+                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/update")
                     .method("POST", body)
                     .header("Authorization", authorization)
+                    .header("tenantId", tenantId)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -116,8 +97,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     }
 
     @Override
-    public Boolean userExist(String userId) {
+    public Boolean empUserExists(String userId) {
         try {
+            String tenantId = TenantContext.getTenantId();
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
             OkHttpClient client = new OkHttpClient().newBuilder()
                     .callTimeout(Duration.ofSeconds(100))
@@ -127,9 +109,10 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, userId);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName + "/api/v1/kernel/user/exist?userId="+userId)
+                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/exists=" + userId)
                     .get()
                     .header("Authorization", authorization)
+                    .header("tenantId", tenantId)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -142,8 +125,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     }
 
     @Override
-    public KernelUserVO getUserById(String userId) {
+    public EmpUserGetByIdVO getEmpUserById(String userId) {
         try {
+            String tenantId = TenantContext.getTenantId();
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
             OkHttpClient client = new OkHttpClient().newBuilder()
                     .callTimeout(Duration.ofSeconds(100))
@@ -153,23 +137,25 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, userId);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName + "/api/v1/kernel/user/getById?userId="+userId)
+                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/getById=" + userId)
                     .get()
                     .header("Authorization", authorization)
+                    .header("tenantId", tenantId)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
             String s = readInputStream(inputStream);
             JSONObject jsonObject = JSON.parseObject(s);
-            return new ObjectMapper().convertValue(jsonObject.get("data"), KernelUserVO.class);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), EmpUserGetByIdVO.class);
         } catch (Exception ex) {
             throw new RuntimeException("根据用户ID获取用户信息出错，请检查！" + ex.getMessage());
         }
     }
 
     @Override
-    public String getLoginUserId() {
+    public String getLoginEmpUserId() {
         try {
+            String tenantId = TenantContext.getTenantId();
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
             OkHttpClient client = new OkHttpClient().newBuilder()
                     .callTimeout(Duration.ofSeconds(100))
@@ -179,9 +165,10 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, "");
             Request request = new Request.Builder()
-                    .url(authcenterDomainName + "/api/v1/kernel/user/getLoginUserId")
+                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/getLoginUserId")
                     .get()
                     .header("Authorization", authorization)
+                    .header("tenantId", tenantId)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -194,8 +181,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     }
 
     @Override
-    public Boolean disableUser(String userId) {
+    public Boolean disableEmpUser(String userId) {
         try {
+            String tenantId = TenantContext.getTenantId();
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
             OkHttpClient client = new OkHttpClient().newBuilder()
                     .callTimeout(Duration.ofSeconds(100))
@@ -205,9 +193,10 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, userId);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName + "/api/v1/kernel/user/disable?userId="+userId)
+                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/disable=" + userId)
                     .get()
                     .header("Authorization", authorization)
+                    .header("tenantId", tenantId)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -220,8 +209,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     }
 
     @Override
-    public Boolean enableUser(String userId) {
+    public Boolean enableEmpUser(String userId) {
         try {
+            String tenantId = TenantContext.getTenantId();
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
             OkHttpClient client = new OkHttpClient().newBuilder()
                     .callTimeout(Duration.ofSeconds(100))
@@ -231,9 +221,10 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, userId);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName + "/api/v1/kernel/user/enable?userId="+userId)
+                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/enable=" + userId)
                     .get()
                     .header("Authorization", authorization)
+                    .header("tenantId", tenantId)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -246,8 +237,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     }
 
     @Override
-    public String getUserStatus(String userId) {
+    public String getEmpUserStatus(String userId) {
         try {
+            String tenantId = TenantContext.getTenantId();
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
             OkHttpClient client = new OkHttpClient().newBuilder()
                     .callTimeout(Duration.ofSeconds(100))
@@ -257,9 +249,10 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, userId);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName + "/api/v1/kernel/user/status?userId="+userId)
+                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/status=" + userId)
                     .get()
                     .header("Authorization", authorization)
+                    .header("tenantId", tenantId)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -272,8 +265,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     }
 
     @Override
-    public List<KernelUserVO> getUserList(KernelUserListQuery query) {
+    public List<EmpUserListVO> getUserList(EmpUserListQuery query) {
         try {
+            String tenantId = TenantContext.getTenantId();
             String jsonStr = JSONUtil.toJsonStr(query);
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
             OkHttpClient client = new OkHttpClient().newBuilder()
@@ -284,9 +278,10 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, jsonStr);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName + "/api/v1/kernel/user/list")
+                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/list")
                     .method("POST", body)
                     .header("Authorization", authorization)
+                    .header("tenantId", tenantId)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -299,8 +294,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     }
 
     @Override
-    public List<KernelOrgVO> getOrgList(KernelOrgListQuery query) {
+    public List<OrgListVO> getOrgList(OrgListQuery query) {
         try {
+            String tenantId = TenantContext.getTenantId();
             String jsonStr = JSONUtil.toJsonStr(query);
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
             OkHttpClient client = new OkHttpClient().newBuilder()
@@ -311,9 +307,10 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, jsonStr);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName + "/api/v1/kernel/org/list")
+                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/org/api/v7/list")
                     .method("POST", body)
                     .header("Authorization", authorization)
+                    .header("tenantId", tenantId)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
@@ -326,8 +323,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     }
 
     @Override
-    public List<KernelOrgVO> getOrgByUserId(String userId) {
+    public EmpUserGetByIdVO getEmpUserDirectLeaderByUserId(String userId) {
         try {
+            String tenantId = TenantContext.getTenantId();
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
             OkHttpClient client = new OkHttpClient().newBuilder()
                     .callTimeout(Duration.ofSeconds(100))
@@ -337,35 +335,10 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             MediaType mediaType = MediaType.parse("application/json");
             RequestBody body = RequestBody.create(mediaType, userId);
             Request request = new Request.Builder()
-                    .url(authcenterDomainName + "/api/v1/kernel/org/getByUserId?userId=" +userId)
+                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/getDirectLeaderByUserId=" + userId)
                     .get()
                     .header("Authorization", authorization)
-                    .build();
-            Response response = client.newCall(request).execute();
-            InputStream inputStream = response.body().byteStream();
-            String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSON.parseObject(s);
-            return new ObjectMapper().convertValue(jsonObject.get("data"), List.class);
-        } catch (Exception ex) {
-            throw new RuntimeException("获取用户所在组织出错，请检查！" + ex.getMessage());
-        }
-    }
-
-    @Override
-    public KernelUserVO getDirectLeaderByUserId(String userId) {
-        try {
-            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
-            OkHttpClient client = new OkHttpClient().newBuilder()
-                    .callTimeout(Duration.ofSeconds(100))
-                    .readTimeout(Duration.ofSeconds(100))
-                    .writeTimeout(Duration.ofSeconds(100))
-                    .build();
-            MediaType mediaType = MediaType.parse("application/json");
-            RequestBody body = RequestBody.create(mediaType, userId);
-            Request request = new Request.Builder()
-                    .url(authcenterDomainName + "/api/v1/kernel/user/getDirectLeaderByUserId?userId="+userId)
-                    .get()
-                    .header("Authorization", authorization)
+                    .header("tenantId", tenantId)
                     .build();
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
