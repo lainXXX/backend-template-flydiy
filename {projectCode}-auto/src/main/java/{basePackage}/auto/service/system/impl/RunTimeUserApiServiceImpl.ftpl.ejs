@@ -1,0 +1,379 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.common.utils.RequestContext;
+import com.alibaba.fastjson.JSON;
+import com.alibaba.fastjson.JSONObject;
+import okhttp3.*;
+import cn.flydiy.cloud.base.response.ResponseInfo;
+import org.springframework.http.HttpEntity;
+import org.springframework.http.HttpMethod;
+import org.springframework.core.ParameterizedTypeReference;
+import org.springframework.stereotype.Service;
+import org.springframework.web.client.RestTemplate;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import cn.flydiy.cloud.common.io.PropertiesUtils;
+import cn.hutool.json.JSONUtil;
+<%_ if (kernelUserApiServiceImplImports != null && kernelUserApiServiceImplImports.length > 0) { -%>
+<%_ kernelUserApiServiceImplImports.forEach(kernelUserApiServiceImplImport => { -%>
+<%- kernelUserApiServiceImplImport %>
+<%_ }) -%>
+<%_ } -%>
+
+import java.io.InputStream;
+import java.time.Duration;
+import java.util.List;
+
+/**
+ * Service层数据表接口实现
+ *
+ * @author 飞速低代码平台
+ * @version 飞速后端模版
+ * @link
+ */
+@Service
+public class KernelUserApiServiceImpl implements KernelUserApiService {
+
+    private final String authcenterDomainName = PropertiesUtils.getInstance().getProperty("lowcode.app.host.nts-foundation-authcenter");
+
+    @Override
+    public String createUser(KernelUserCreateUpdateForm form) {
+        try {
+            String jsonStr = JSONUtil.toJsonStr(form);
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, jsonStr);
+            Request request = new Request.Builder()
+                    .url(authcenterDomainName + "/api/v1/kernel/user/create")
+                    .method("POST", body)
+                    .header("Authorization", authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), String.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("创建用户出错，请检查！" + ex.getMessage());
+        }
+    }
+
+    @Override
+    public Boolean deleteUser(String id) {
+        try {
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, id);
+            Request request = new Request.Builder()
+                    .url(authcenterDomainName + "/api/v1/kernel/user/delete?id="+id)
+                    .delete()
+                    .header("Authorization", authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("删除用户出错，请检查！" + ex.getMessage());
+        }
+    }
+
+    @Override
+    public Boolean updateUser(KernelUserCreateUpdateForm form) {
+        try {
+            String jsonStr = JSONUtil.toJsonStr(form);
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, jsonStr);
+            Request request = new Request.Builder()
+                    .url(authcenterDomainName + "/api/v1/kernel/user/update")
+                    .method("POST", body)
+                    .header("Authorization", authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("更新用户出错，请检查！" + ex.getMessage());
+        }
+    }
+
+    @Override
+    public Boolean userExist(String userId) {
+        try {
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, userId);
+            Request request = new Request.Builder()
+                    .url(authcenterDomainName + "/api/v1/kernel/user/exist?userId="+userId)
+                    .get()
+                    .header("Authorization", authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("获取该用户是否存在出错，请检查！" + ex.getMessage());
+        }
+    }
+
+    @Override
+    public KernelUserVO getUserById(String userId) {
+        try {
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, userId);
+            Request request = new Request.Builder()
+                    .url(authcenterDomainName + "/api/v1/kernel/user/getById?userId="+userId)
+                    .get()
+                    .header("Authorization", authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), KernelUserVO.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("根据用户ID获取用户信息出错，请检查！" + ex.getMessage());
+        }
+    }
+
+    @Override
+    public String getLoginUserId() {
+        try {
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, "");
+            Request request = new Request.Builder()
+                    .url(authcenterDomainName + "/api/v1/kernel/user/getLoginUserId")
+                    .get()
+                    .header("Authorization", authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), String.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("获取当前登录用户的用户ID出错，请检查！" + ex.getMessage());
+        }
+    }
+
+    @Override
+    public Boolean disableUser(String userId) {
+        try {
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, userId);
+            Request request = new Request.Builder()
+                    .url(authcenterDomainName + "/api/v1/kernel/user/disable?userId="+userId)
+                    .get()
+                    .header("Authorization", authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("根据用户ID锁定用户出错，请检查！" + ex.getMessage());
+        }
+    }
+
+    @Override
+    public Boolean enableUser(String userId) {
+        try {
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, userId);
+            Request request = new Request.Builder()
+                    .url(authcenterDomainName + "/api/v1/kernel/user/enable?userId="+userId)
+                    .get()
+                    .header("Authorization", authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("解除用户的锁定状态出错，请检查！" + ex.getMessage());
+        }
+    }
+
+    @Override
+    public String getUserStatus(String userId) {
+        try {
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, userId);
+            Request request = new Request.Builder()
+                    .url(authcenterDomainName + "/api/v1/kernel/user/status?userId="+userId)
+                    .get()
+                    .header("Authorization", authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), String.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("获取用户的锁定状态出错，请检查！" + ex.getMessage());
+        }
+    }
+
+    @Override
+    public List<KernelUserVO> getUserList(KernelUserListQuery query) {
+        try {
+            String jsonStr = JSONUtil.toJsonStr(query);
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, jsonStr);
+            Request request = new Request.Builder()
+                    .url(authcenterDomainName + "/api/v1/kernel/user/list")
+                    .method("POST", body)
+                    .header("Authorization", authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), List.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("用户列表查询出错，请检查！" + ex.getMessage());
+        }
+    }
+
+    @Override
+    public List<KernelOrgVO> getOrgList(KernelOrgListQuery query) {
+        try {
+            String jsonStr = JSONUtil.toJsonStr(query);
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, jsonStr);
+            Request request = new Request.Builder()
+                    .url(authcenterDomainName + "/api/v1/kernel/org/list")
+                    .method("POST", body)
+                    .header("Authorization", authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), List.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("组织列表查询出错，请检查！" + ex.getMessage());
+        }
+    }
+
+    @Override
+    public List<KernelOrgVO> getOrgByUserId(String userId) {
+        try {
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, userId);
+            Request request = new Request.Builder()
+                    .url(authcenterDomainName + "/api/v1/kernel/org/getByUserId?userId=" +userId)
+                    .get()
+                    .header("Authorization", authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), List.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("获取用户所在组织出错，请检查！" + ex.getMessage());
+        }
+    }
+
+    @Override
+    public KernelUserVO getDirectLeaderByUserId(String userId) {
+        try {
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, userId);
+            Request request = new Request.Builder()
+                    .url(authcenterDomainName + "/api/v1/kernel/user/getDirectLeaderByUserId?userId="+userId)
+                    .get()
+                    .header("Authorization", authorization)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSON.parseObject(s);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), KernelUserVO.class);
+        } catch (Exception ex) {
+            throw new RuntimeException("获取用户直属领导出错，请检查！" + ex.getMessage());
+        }
+    }
+}
