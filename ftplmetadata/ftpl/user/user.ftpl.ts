@@ -1,0 +1,137 @@
+import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+
+export async function main() {
+    const projectInfo = MD.projectInfo;
+    const tables = MD.tables;
+    const tableRelations = MD.tableRelations;
+    const baseDependence = MD.projectInfo.baseDependence;
+    const templateCode = projectInfo.templateCode;
+
+    // 主键id数据类型
+    let idType = null;
+
+    // 类名
+    let className = null;
+
+    let basePackage = null;
+
+    // Ejs模版文件基础路径
+    const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
+
+    // 代码源文件的基础路径
+    const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
+
+    // Ejs模版文件基础路径api包
+    const autoEjsApiBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
+
+    // 代码源文件的基础路径api包
+    const autoSourceApiBasePath = `${fs.getAlias("projectCode")}-auto-api/src/main/java/${fs.getAlias("basePackage")}/auto`;
+
+    // 根据模板类型判断用户操作接口生成
+    if (templateCode === 'server-runtime') {
+
+    } else {
+
+        // KernelUserApiService
+        basePackage = projectInfo.basePackage + ".auto.service.system";
+
+        let kernelUserApiServiceImports: string[] = [];
+        kernelUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
+        kernelUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
+        kernelUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
+
+        await fs.writeFile(`${autoSourceBasePath}/service/system/KernelUserApiService.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/KernelUserApiService.ftpl.ejs`),
+            {
+                tableRelations: tableRelations,
+                projectInfo: projectInfo,
+                className: className,
+                idType: idType,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                kernelUserApiServiceImports: kernelUserApiServiceImports,
+                util: util,
+                fn: _fn
+            }));
+
+        // KernelUserApiServiceImpl
+        basePackage = projectInfo.basePackage + ".auto.service.system.impl";
+
+        let kernelUserApiServiceImplImports: string[] = [];
+        kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
+        kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
+        kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
+        kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.*;`);
+        kernelUserApiServiceImplImports.push(`import static ${projectInfo.basePackage}.auto.service.connector.impl.ConnectorServiceImpl.readInputStream;`);
+
+        await fs.writeFile(`${autoSourceBasePath}/service/system/impl/KernelUserApiServiceImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/KernelUserApiServiceImpl.ftpl.ejs`),
+            {
+                tableRelations: tableRelations,
+                projectInfo: projectInfo,
+                className: className,
+                idType: idType,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                kernelUserApiServiceImplImports: kernelUserApiServiceImplImports,
+                util: util,
+                fn: _fn
+            }));
+
+        basePackage = projectInfo.basePackage + ".auto.pojo.form.system";
+
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/system/KernelUserCreateUpdateForm.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/system/KernelUserCreateUpdateForm.ftpl.ejs`),
+                {basePackage: basePackage}));
+
+        basePackage = projectInfo.basePackage + ".auto.pojo.vo.system";
+
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/KernelOrgVO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/KernelOrgVO.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    tables: tables,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util
+                }));
+
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/KernelUserVO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/KernelUserVO.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    tables: tables,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util
+                }));
+
+        basePackage = projectInfo.basePackage + ".auto.pojo.query.system";
+
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/KernelOrgListQuery.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/KernelOrgListQuery.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util,
+                    fn: _fn
+                }));
+
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/KernelUserListQuery.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/KernelUserListQuery.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util,
+                    fn: _fn
+                }));
+
+    }
+}
