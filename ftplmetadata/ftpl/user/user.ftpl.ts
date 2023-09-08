@@ -78,15 +78,17 @@ export async function main() {
 
         basePackage = projectInfo.basePackage + ".auto.pojo.form.system";
 
+        let enumsBasePackage = projectInfo.basePackage + ".auto.enums.*";
+
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/system/EmpUserSaveForm.java`,
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/system/EmpUserSaveForm.ftpl.ejs`),
-                {basePackage: basePackage}));
+                {basePackage: basePackage, enumsBasePackage:enumsBasePackage}));
 
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/system/EmpUserUpdateForm.java`,
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/system/EmpUserUpdateForm.ftpl.ejs`),
-                {basePackage: basePackage}));
+                {basePackage: basePackage, enumsBasePackage:enumsBasePackage}));
 
         basePackage = projectInfo.basePackage + ".auto.pojo.vo.system";
 
@@ -146,6 +148,18 @@ export async function main() {
                     util: util,
                     fn: _fn
                 }));
+
+        basePackage = projectInfo.basePackage + ".auto.enums";
+
+        await fs.writeFile(`${autoSourceApiBasePath}/enums/StatusEnum.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/enums/StatusEnum.ftpl.ejs`),
+                {basePackage: basePackage}));
+
+        await fs.writeFile(`${autoSourceApiBasePath}/enums/YesOrNoEnum.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/enums/YesOrNoEnum.ftpl.ejs`),
+                {basePackage: basePackage}));
 
     } else {
 

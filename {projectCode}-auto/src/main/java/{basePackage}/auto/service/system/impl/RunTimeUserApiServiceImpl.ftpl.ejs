@@ -265,7 +265,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     }
 
     @Override
-    public List<EmpUserListVO> getUserList(EmpUserListQuery query) {
+    public List<EmpUserListVO> getEmpUserList(EmpUserListQuery query) {
         try {
             String tenantId = TenantContext.getTenantId();
             String jsonStr = JSONUtil.toJsonStr(query);
@@ -344,7 +344,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             InputStream inputStream = response.body().byteStream();
             String s = readInputStream(inputStream);
             JSONObject jsonObject = JSON.parseObject(s);
-            return new ObjectMapper().convertValue(jsonObject.get("data"), KernelUserVO.class);
+            return new ObjectMapper().convertValue(jsonObject.get("data"), EmpUserGetByIdVO.class);
         } catch (Exception ex) {
             throw new RuntimeException("获取用户直属领导出错，请检查！" + ex.getMessage());
         }
