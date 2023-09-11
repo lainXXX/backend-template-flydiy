@@ -137,7 +137,6 @@ outParams.forEach(outParam => {
                 <%_ } else { -%>
         private List<<%- 'Connector' + methodName + util.capFirst(outParam.name) + util.capFirst(children.name) + 'VO' %>> <%- children.name %> = new ArrayList<>();
                 <%_ } -%>
-
         <%_ } else {-%>
                 <%_ if (children.children == null || children.children.length === 0) {-%>
         private Object <%- children.name %> = new Object();
@@ -191,7 +190,11 @@ outParams.forEach(outParam => {
             @JsonSerialize(using = LongJsonSerializer.class)
             <%_ }-%>
             <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
+            <%_  if (sonChildren.isArray) { -%>
+            private List<Object> <%- sonChildren.name %>;
+            <%_ } else { -%>
             private Object <%- sonChildren.name %>;
+            <%_ } _%>
             <%_ } else { -%>
             <%_ if (sonChildren.isArray) {-%>
             private List<<%- sonChildren.codeFieldType %>> <%- sonChildren.name %> = new ArrayList<>();

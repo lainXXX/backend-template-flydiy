@@ -1,0 +1,81 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.annotation.specification.ddd.ValueObject;
+import cn.hutool.core.util.StrUtil;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
+
+/**
+ * 是或否枚举 值对象
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
+@Getter
+@AllArgsConstructor
+@ValueObject(name = "是或否")
+public enum YesOrNoEnum implements cn.flydiy.cloud.base.data.pojo.domain.ValueObject<YesOrNoEnum> {
+
+    /**
+     * 是
+     */
+    YES("1", "是"),
+
+    /**
+     * 否
+     */
+    NO("0", "否");
+
+    /**
+     * 值
+     */
+    private final String value;
+
+    /**
+     * 标签
+     */
+    private final String label;
+
+    /**
+     * 根据匹配值的值获取标签
+     *
+     * @param value 值
+     * @return 标签
+     */
+    public static String getLabelByValue(String value) {
+        if (StrUtil.isBlank(value)) {
+            return StrUtil.EMPTY;
+        }
+        for (YesOrNoEnum s : YesOrNoEnum.values()) {
+            if (value.equals(s.getValue())) {
+                return s.getLabel();
+            }
+        }
+        return StrUtil.EMPTY;
+    }
+
+    /**
+     * 获取枚举
+     *
+     * @param value 值
+     * @return 枚举
+     */
+    public static YesOrNoEnum getYesOrNoEnum(String value) {
+        if (StrUtil.isBlank(value)) {
+            return null;
+        }
+        for (YesOrNoEnum s : YesOrNoEnum.values()) {
+            if (value.equals(s.getValue())) {
+                return s;
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public boolean sameValueAs(YesOrNoEnum other) {
+        return this.equals(other);
+    }
+
+}

@@ -22,7 +22,6 @@ export async function main() {
     appOperateLogServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.AppOperateLogPageListVO;`);
     appOperateLogServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AppOperateLogPO;`);
 
-
     // operate log
     await fs.writeFile(`${autoSourceBasePath}/service/system/AppOperateLogService.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/AppOperateLogService.ftpl.ejs`),
@@ -34,25 +33,6 @@ export async function main() {
             baseDependence: baseDependence,
             basePackage: basePackage,
             appOperateLogServiceImports: appOperateLogServiceImports,
-            util: util,
-            fn: _fn
-        }));
-
-    let kernelUserApiServiceImports: string[] = [];
-    kernelUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
-    kernelUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
-    kernelUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
-
-    await fs.writeFile(`${autoSourceBasePath}/service/system/KernelUserApiService.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/KernelUserApiService.ftpl.ejs`),
-        {
-            tableRelations: tableRelations,
-            projectInfo: projectInfo,
-            className: className,
-            idType: idType,
-            baseDependence: baseDependence,
-            basePackage: basePackage,
-            kernelUserApiServiceImports: kernelUserApiServiceImports,
             util: util,
             fn: _fn
         }));
@@ -96,28 +76,6 @@ export async function main() {
             util: util,
             fn: _fn
         }));
-
-    let kernelUserApiServiceImplImports: string[] = [];
-    kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
-    kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
-    kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
-    kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.*;`);
-    kernelUserApiServiceImplImports.push(`import static ${projectInfo.basePackage}.auto.service.connector.impl.ConnectorServiceImpl.readInputStream;`);
-
-    await fs.writeFile(`${autoSourceBasePath}/service/system/impl/KernelUserApiServiceImpl.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/KernelUserApiServiceImpl.ftpl.ejs`),
-        {
-            tableRelations: tableRelations,
-            projectInfo: projectInfo,
-            className: className,
-            idType: idType,
-            baseDependence: baseDependence,
-            basePackage: basePackage,
-            kernelUserApiServiceImplImports: kernelUserApiServiceImplImports,
-            util: util,
-            fn: _fn
-        }));
-
 
     await fs.writeFile(`${autoSourceBasePath}/service/system/impl/package-info.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/package-info.ftpl.ejs`),
