@@ -97,7 +97,7 @@ export async function preHandle(): Promise<void> {
 
         // 设置API接口方法的基本信息、出入参、逻辑图形化中的节点数据
         const apiDefinitions: ApiDefinition_6_0[] = [];
-        for (let logic of logicArray) {
+        for (const logic of logicArray) {
             const apiDefinition = new ApiDefinition_6_0();
             apiDefinition.exposeApi = logic.isPublic;
             const apiBase = new ApiDefinitionBase_6_0();
@@ -147,15 +147,12 @@ export async function preHandle(): Promise<void> {
 
             // 入参处理
             const inputParams: InputParam_6_0[] = [];
-            const findInputParam = logicInputParams.filter(
+            const inputAllParams = logicInputParams.filter(
                 m => m.logicId === logic.id && (m.dataDomainId !== 'REF' && m.dataDomainId !== 'MASTER_SLAVE')
-            );
-            const inputAllParams = findInputParam.map(
-                m => inParamConvertV7ToV6(m, models, modelColumns)
-            );
+            ).map(m => inParamConvertV7ToV6(m, models, modelColumns));
             // 将扁平的入参列表转换为树状的列表
-            inputAllParams.forEach(m => {
-                if (m.parentId === root_parentId) {
+            inputAllParams.filter(m => m.parentId === root_parentId)
+                .forEach(m => {
                     // 设置入参属性的ClassType
                     m.refModelCode = apiBase.refModelCode;
                     m.realTypeName = m.propertyType === 'Object'
@@ -163,26 +160,21 @@ export async function preHandle(): Promise<void> {
                         : m.propertyType;
                     handlerNestParamV6(m, inputAllParams, apiBase.refModelCode);
                     inputParams.push(m);
-                }
-            });
+                });
             apiDefinition.inputParams = inputParams;
 
             // 出参处理
             const outParams: OutParam_6_0[] = [];
-            const findOutputParam = logicOutputParams.filter(
-                m =>
-                    m.logicId === logic.id
+            const outAllParams = logicOutputParams.filter(
+                m => m.logicId === logic.id
                     && m.dataDomainId !== 'REF'
                     && m.dataDomainId !== 'MASTER_SLAVE'
                     && !((m.name === 'message' && m.entityAttrId === null) && logic.subType !== 'CONNECTOR')
                     && !((m.name === 'statusCode' && m.entityAttrId === null) && logic.subType !== 'CONNECTOR')
-            );
-            const outAllParams = findOutputParam.map(
-                m => outParamConvertV7ToV6(m, models, modelColumns)
-            );
+            ).map(m => outParamConvertV7ToV6(m, models, modelColumns));
             // 将扁平的出参列表转换为树状的列表
-            outAllParams.forEach(m => {
-                if (m.parentId === root_parentId) {
+            outAllParams.filter(m => m.parentId === root_parentId)
+                .forEach(m => {
                     // 设置出参属性的ClassType
                     //设置空串，出参不处理
                     let temp = '';
@@ -191,8 +183,7 @@ export async function preHandle(): Promise<void> {
                         : m.propertyType;
                     handlerNestParamV6(m, outAllParams, temp);
                     outParams.push(m);
-                }
-            });
+                });
             apiDefinition.outParams = outParams;
 
             // 逻辑图形化中的节点数据：actionNodes、sqlNodes
@@ -218,62 +209,51 @@ export async function preHandle(): Promise<void> {
                     apiDefinition.base.isExprot = true;
                 }
                 // if (startNode) {
+                    // --------------数据-逻辑出入参数据 --------------
                     const inputParams: LogicInputParamVO[] = []; // 数据-入参列表
-                    const findLogicInputParam = logicInputParams.filter(
-                        m =>
-                            m.logicId === logic.id
+                    const logicInPutAllParams = logicInputParams.filter(
+                        m => m.logicId === logic.id
                             && m.dataDomainId !== 'REF'
                             && !(m.name === 'message' && m.entityAttrId === null)
                             && !(m.name === 'statusCode' && m.entityAttrId === null)
-                    );
-                    const logicInPutAllParams = findLogicInputParam.map(
-                        m => inputParamConvertV7ToVLogic(m))
-                    ;
+                        ).map(m => inputParamConvertV7ToVLogic(m));
                     // 将扁平的入参列表转换为树状的列表
-                    logicInPutAllParams.forEach(m => {
-                        if (m.parentId === root_parentId) {
+                    logicInPutAllParams.filter(m =>m.parentId === root_parentId)
+                        .forEach(m => {
                             handlerNestParamLogic(m, logicInPutAllParams);
                             inputParams.push(m);
-                        }
-                    });
+                        });
 
                     const outputParams: LogicOutputParamVO[] = []; // 数据-出参列表
-                    const findLogicOutputParam = logicOutputParams.filter(
-                        m =>
-                            m.logicId === logic.id
+                    const logicOutPutAllParams = logicOutputParams.filter(
+                        m => m.logicId === logic.id
                             && m.dataDomainId !== 'REF'
                             && !(m.name === 'message' && m.entityAttrId === null)
                             && !(m.name === 'statusCode' && m.entityAttrId === null)
-                    );
-                    const logicOutPutAllParams = findLogicOutputParam.map(
-                        m => outputParamConvertV7ToVLogic(m)
-                    );
+                    ).map(m => outputParamConvertV7ToVLogic(m));
                     // 将扁平的出参列表转换为树状的列表
-                    logicOutPutAllParams.forEach(m => {
-                        if (m.parentId === root_parentId) {
+                    logicOutPutAllParams.filter(m =>m.parentId === root_parentId)
+                        .forEach(m => {
                             handlerNestParamLogic(m, logicOutPutAllParams);
                             outputParams.push(m);
-                        }
-                    });
+                        });
 
-                    const variables: LogicVariableVO[] = []; // 数据-变量列表
-                    const findLogicVariableParam = logicVariables.filter(
+                    // --------------数据-变量列表 --------------
+                    const variables: LogicVariableVO[] = [];
+                    const logicVariableAllParams = logicVariables.filter(
                         m => m.logicId === logic.id
-                    );
-                    const logicVariableAllParams = findLogicVariableParam.map(
-                        m => variableParamConvertV7ToVLogic(m)
-                    );
+                    ).map(m => variableParamConvertV7ToVLogic(m));
                     // 将扁平的变量列表转换为树状的列表
-                    logicVariableAllParams.forEach(m => {
-                        if (m.parentId === root_parentId) {
+                    logicVariableAllParams.filter(m => m.parentId === root_parentId)
+                        .forEach(m => {
                             handlerNestParamLogic(m, logicVariableAllParams);
                             variables.push(m);
-                        }
-                    });
+                        });
 
-                    const sqlModels: LogicSqlVO[] = []; // 数据-Sql模型列表
-                    for (const sqlInfo of sqlInfos) {
-                        if (sqlInfo.logicId === logic.id) {
+                    //  --------------数据-Sql模型列表 --------------
+                    const sqlModels: LogicSqlVO[] = [];
+                    sqlInfos.filter(m => m.logicId === logic.id)
+                        .forEach(sqlInfo => {
                             const sqlModel = new LogicSqlVO();
                             const inputParams: LogicSqlParamVO[] = [];
                             const outputParams: LogicSqlParamVO[] = [];
@@ -286,8 +266,9 @@ export async function preHandle(): Promise<void> {
                             sqlModel.sqlParseStatement = sqlInfo.sqlParseStatement;
                             sqlModel.inputParams = inputParams;
                             sqlModel.outputParams = outputParams;
-                            for (const sqlParam of sqlParams) {
-                                if (sqlParam.sqlId === sqlModel.id!) {
+                            // Sql模型出入参
+                            sqlParams.filter(m => m.sqlId === sqlModel.id!)
+                                .forEach(sqlParam => {
                                     const Param = new LogicSqlParamVO();
                                     Param.sqlId! = sqlParam.sqlId;
                                     Param.type = sqlParam.type;
@@ -296,11 +277,9 @@ export async function preHandle(): Promise<void> {
                                     } else if (sqlParam.type === 'OUTPUT') {
                                         outputParams.push(Param);
                                     }
-                                }
-                            }
+                                });
                             sqlModels.push(sqlModel)
-                        }
-                    }
+                        });
                     const logicInfo: LogicGetByIdVO = {
                         parentId: "",
                         id: logic.id,
