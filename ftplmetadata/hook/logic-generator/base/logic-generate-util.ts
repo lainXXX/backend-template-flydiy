@@ -1,8 +1,16 @@
-import { DataModelVO, LogicInputParamVO, LogicOutputParamVO, LogicParamBase, LogicSqlParamVO, LogicVariableVO, LogicVO } from '../logic-vo';
-import { LogicGenerateData } from '../logic-node';
-import { AssignRow, AssignRowDetail, LogicGetByIdVO } from '../interface';
-import { StringBuilder } from './string-builder';
-import { LogicManagerUtil } from '../logic-manager';
+import {
+  DataModelVO,
+  LogicInputParamVO,
+  LogicOutputParamVO,
+  LogicParamBase,
+  LogicSqlParamVO,
+  LogicVariableVO,
+  LogicVO
+} from '../logic-vo';
+import {LogicGenerateData} from '../logic-node';
+import {AssignRow, AssignRowDetail} from '../interface';
+import {StringBuilder} from './string-builder';
+import {LogicManagerUtil} from '../logic-manager';
 import {UUIDUtil} from "./uuid";
 
 export class LogicGenerateUtil {

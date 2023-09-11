@@ -1,16 +1,36 @@
-import {_fn, MD, util} from '@flydiy/sandbox';
-import {
-    ConnectorNodeData,
-    LogicGraphicNodeData,
-    LogicNodeData
-} from "./entity/7.0/logic-graphic";
+import {util} from '@flydiy/sandbox';
+import {ConnectorNodeData, LogicGraphicNodeData, LogicNodeData} from "./entity/7.0/logic-graphic";
 import {Api_6_0, ApiDefinition_6_0, InputParam_6_0, OutParam_6_0} from "./entity/6.0/logic-6.0";
 import {ConnectorAINode_7_0, LogicInfo_7_0, LogicVariable_7_0} from "./entity/7.0/logic-7.0";
+import {MainHandler} from "./core";
 
-export async function preHandle(): Promise<void> {
+export function register() {
+    return new InitAiComponent();
+}
 
-    const logicInfos: LogicInfo_7_0[] = MD.logicInfos;
-    const logicVariables: LogicVariable_7_0[] = MD.logicVariables;
+export class InitAiComponent extends MainHandler {
+
+
+    in : {
+        logicInfos: LogicInfo_7_0[] ,
+        logicVariables: LogicVariable_7_0[] ,
+    }
+
+    out = {
+        aicompoments: undefined
+    };
+
+    init(MD: any) {
+        this.in = {
+            logicInfos:  MD.logicInfos as LogicInfo_7_0[] ,
+            logicVariables:  MD.logicVariables as LogicVariable_7_0[] ,
+        }
+    }
+
+    async  action(){
+
+    const logicInfos: LogicInfo_7_0[] = this.in.logicInfos;
+    const logicVariables: LogicVariable_7_0[] = this.in.logicVariables;
 
     let aINodesAll: ConnectorAINode_7_0[] = [];
 
@@ -53,7 +73,7 @@ export async function preHandle(): Promise<void> {
 
                 // 获取逻辑中的所有连接器节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
                 const aINodes: ConnectorAINode_7_0[] = [];
-                const aIData = getAllNodeDataByNodeType<ConnectorNodeData>('AiLogicNode', metadata.nodes);
+                const aIData = this.getAllNodeDataByNodeType<ConnectorNodeData>('AiLogicNode', metadata.nodes);
                 aIData.map(m => {
                     const aiNode = new ConnectorAINode_7_0();
                     aiNode.logicId = logic.id;
@@ -120,7 +140,7 @@ export async function preHandle(): Promise<void> {
         }
     }
 
-    MD.setValue('aicompoments', aiFinal);
+    this.out.aicompoments = aiFinal;
 }
 
 
@@ -128,7 +148,7 @@ export async function preHandle(): Promise<void> {
  * 获取执行方法的所有节点数据
  *
  */
-function getAllNodeDataByNodeType<T>(nodeType: string, graphicNodes: LogicGraphicNodeData[]): LogicNodeData<T>[] {
+private getAllNodeDataByNodeType<T>(nodeType: string, graphicNodes: LogicGraphicNodeData[]): LogicNodeData<T>[] {
     return graphicNodes
         .filter(m => m.type === nodeType)
         .map(m => {
@@ -136,7 +156,4 @@ function getAllNodeDataByNodeType<T>(nodeType: string, graphicNodes: LogicGraphi
         });
 }
 
-
-export async function postHandle(): Promise<void> {
-    // console.info('postHandle.metadata--->', alias);
 }

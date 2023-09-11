@@ -1,14 +1,68 @@
-import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {ejs, fs, util} from '@flydiy/sandbox';
 import {SqlInfo_7_0} from "../../hook/entity/7.0/sql-7.0";
 import {LogicActionNode_7_0, LogicFuncNode_7_0} from "../../hook/entity/7.0/logic-7.0";
+import {MainHandler} from "../../hook/core";
+import {FN} from "../../function/util/fn.util";
 
-export async function main() {
+export function register() {
+    return new LogicServiceFtpl();
+}
 
-    const apis = MD.apis;
-    const projectInfo = MD.projectInfo;
-    const tableRelations = MD.tableRelations;
-    const sqlInfos: SqlInfo_7_0[] = MD.sqlInfos;
-    const baseDependence = MD.projectInfo.baseDependence;
+export class LogicServiceFtpl extends MainHandler {
+
+
+    in : {
+        projectInfo : any,
+        apis : any,
+        tableRelations : any,
+        sqlInfos : any,
+        baseDependence : any,
+        projectCode : string,
+        basePackage : string,
+        tables : any[],
+    }
+    private fn: {
+        isInputObjectForm:any,
+        isHaveOutputParams:any,
+        isHaveInputParams:any,
+        getOutputObjectRealType:any,
+        getInputObjectRealType:any,
+        getFieldList:any,
+        getTreeField:any,
+    };
+
+    init(MD: any) {
+        this.in = {
+            projectInfo : MD.projectInfo,
+            apis : MD.apis,
+            tableRelations : MD.tableRelations,
+            sqlInfos : MD.sqlInfos,
+            baseDependence : MD.projectInfo.baseDependence,
+            projectCode : MD.projectCode,
+            basePackage : MD.basePackage,
+            tables : MD.tables as any[],
+
+        }
+
+        this.fn = {
+            isHaveOutputParams: (logicId: string) => FN.isHaveOutputParams(this.in.apis, logicId),
+            isHaveInputParams:(logicId: string) => FN.isHaveInputParams(this.in.apis, logicId),
+            getFieldList:(className:string)=>FN.getFieldList(this.in.tables,className),
+            isInputObjectForm:FN.isInputObjectForm,
+            getInputObjectRealType:FN.getInputObjectRealType,
+            getOutputObjectRealType:FN.getOutputObjectRealType,
+            getTreeField:FN.getTreeField,
+        }
+
+    }
+
+    async  action(){
+
+    const apis = this.in.apis;
+    const projectInfo = this.in.projectInfo;
+    const tableRelations = this.in.tableRelations;
+    const sqlInfos: SqlInfo_7_0[] = this.in.sqlInfos;
+    const baseDependence = this.in.baseDependence;
     // 数据表模型类名前缀
     const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
     // 逻辑类名前缀
@@ -26,7 +80,7 @@ export async function main() {
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
-    const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
+    const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
 
     if (apis === null || apis.length === 0) {
         return;
@@ -88,8 +142,8 @@ export async function main() {
             .some(m => m.outParams
                 .some(item => item.propertyType == "Object")
         );
-        const logicApiHasVo = funcNodes.filter(m => m.apiType && (_fn.isInputObjectForm(m.apiType) === 'query' || _fn.isInputObjectForm(m.apiType) === 'advance_query')).some(m=>_fn.isHaveOutputParams(m.modelId));
-        const sysApiHasVo = actionNodes.filter(m => m.methodApiType && (_fn.isInputObjectForm(m.methodApiType) === 'query' || _fn.isInputObjectForm(m.methodApiType) === 'advance_query'));
+        const logicApiHasVo = funcNodes.filter(m => m.apiType && (this.fn.isInputObjectForm(m.apiType) === 'query' || this.fn.isInputObjectForm(m.apiType) === 'advance_query')).some(m=>this.fn.isHaveOutputParams(m.modelId));
+        const sysApiHasVo = actionNodes.filter(m => m.methodApiType && (this.fn.isInputObjectForm(m.methodApiType) === 'query' || this.fn.isInputObjectForm(m.methodApiType) === 'advance_query'));
 
         if (apiHasVo || logicApiHasVo) {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
@@ -105,9 +159,9 @@ export async function main() {
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`);
         }
 
-        const apiHasForm = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams.length);
-        const logicApiHasForm = funcNodes.filter(m => m.apiType && _fn.isInputObjectForm(m.apiType) === 'update').some(m=>_fn.isHaveInputParams(m.modelId));
-        const sysApiHasForm = actionNodes.filter(m => m.methodApiType && _fn.isInputObjectForm(m.methodApiType) === 'update');
+        const apiHasForm = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams.length);
+        const logicApiHasForm = funcNodes.filter(m => m.apiType && this.fn.isInputObjectForm(m.apiType) === 'update').some(m=>this.fn.isHaveInputParams(m.modelId));
+        const sysApiHasForm = actionNodes.filter(m => m.methodApiType && this.fn.isInputObjectForm(m.methodApiType) === 'update');
 
         if (apiHasForm || logicApiHasForm) {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
@@ -121,11 +175,11 @@ export async function main() {
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.*;`);
         }
 
-        const apiHasQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams.length);
+        const apiHasQuery = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams.length);
         // 判断是否只有SQL逻辑
-        const isOnlySql = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'query' && m.base.subType === 'SQL').length === api.apiDefinitions.length;
-        const logicApiHasQuery = funcNodes.filter(m => m.apiType && _fn.isInputObjectForm(m.apiType) === 'query').some(m=>_fn.isHaveInputParams(m.modelId));
-        const sysApiHasQuery = actionNodes.filter(m => m.methodApiType && _fn.isInputObjectForm(m.methodApiType) === 'query');
+        const isOnlySql = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'query' && m.base.subType === 'SQL').length === api.apiDefinitions.length;
+        const logicApiHasQuery = funcNodes.filter(m => m.apiType && this.fn.isInputObjectForm(m.apiType) === 'query').some(m=>this.fn.isHaveInputParams(m.modelId));
+        const sysApiHasQuery = actionNodes.filter(m => m.methodApiType && this.fn.isInputObjectForm(m.methodApiType) === 'query');
 
         if (apiHasQuery || logicApiHasQuery) {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
@@ -144,8 +198,8 @@ export async function main() {
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.*;`);
         }
 
-        const apiHasAdvanceQuery = api.apiDefinitions.filter(m => _fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams.length);
-        const logicApiHasAdvanceQuery = funcNodes.filter(m => m.apiType && _fn.isInputObjectForm(m.apiType) === 'advance_query').some(m=>_fn.isHaveInputParams(m.modelId));
+        const apiHasAdvanceQuery = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams.length);
+        const logicApiHasAdvanceQuery = funcNodes.filter(m => m.apiType && this.fn.isInputObjectForm(m.apiType) === 'advance_query').some(m=>this.fn.isHaveInputParams(m.modelId));
 
         if (apiHasAdvanceQuery || logicApiHasAdvanceQuery) {
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.*;`);
@@ -211,7 +265,7 @@ export async function main() {
                     idType: idType,
                     baseDependence: baseDependence,
                     util: util,
-                    fn: _fn,
+                    fn: this.fn,
                     basePackage: basePackage,
                     logicServiceImports: logicServiceImports,
                     logicClassNamePrefix: util.capFirst(logicClassNamePrefix)
@@ -236,7 +290,7 @@ export async function main() {
                     basePackage: basePackage,
                     logicServiceImplImports: logicServiceImplImports,
                     util: util,
-                    fn: _fn,
+                    fn: this.fn,
                     logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
                     tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
                     tableRelationClassNamePrefix: util.capFirst(tableRelationClassNamePrefix)
@@ -262,7 +316,6 @@ export async function main() {
                         basePackage: basePackage,
                         jobImports: jobImports,
                         util: util,
-                        fn: _fn,
                         tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
                         logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
                         tableRelationClassNamePrefix: util.capFirst(tableRelationClassNamePrefix)
@@ -293,7 +346,7 @@ export async function main() {
                 basePackage: basePackage,
                 logicPluginImports: logicPluginImports,
                 util: util,
-                fn: _fn,
+                fn: this.fn,
                 logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
                 criteriaClassNamePrefix: criteriaClassNamePrefix
             }));
@@ -306,4 +359,5 @@ export async function main() {
         {
             basePackage: basePackage
         }));
+}
 }

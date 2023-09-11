@@ -4,7 +4,7 @@ const className = apiClassName;
 const outParams = apiDefinition.outParams;
 const base = apiDefinition.base
 const DATA_DOMAIN_OBJECT = 'Object';
-let field = fn.getPrimaryKey(poClassName)
+let field = fn.getCurrentTablePrimaryKey()
 -%>
 package <%- basePackage %>;
 
@@ -91,7 +91,7 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     <%_ } -%>
     <%_ const translate = translateMap.get(outParam.propertyName);
         if (translate) {
-            const bindField = fn.getFieldById(table.table.id, translate.modelColumn)
+            const bindField = fn.getCurrentTableFieldById(translate.modelColumn)
             const refTable = fn.getTableById(translate.refModel)
             const refField = fn.getFieldById(translate.refModel, translate.refColumn)
             const showField = fn.getFieldById(translate.refModel, translate.refColumnShow) -%>

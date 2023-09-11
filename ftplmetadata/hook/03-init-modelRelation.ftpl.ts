@@ -1,20 +1,36 @@
-import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
-import {
-    TableRelation_6_0,
-    RelationBase_6_0,
-    RelationShip_6_0
-}from "./entity/6.0/model-6.0";
-import {
-    Model_7_0,
-    ModelColumn_7_0,
-    ModelIndex_7_0,
-}from "./entity/7.0/model-7.0";
+import {util} from '@flydiy/sandbox';
+import {RelationBase_6_0, RelationShip_6_0, TableRelation_6_0} from "./entity/6.0/model-6.0";
+import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0,} from "./entity/7.0/model-7.0";
+import {MainHandler} from "./core";
 
-export async function preHandle(): Promise<void> {
+export function register() {
+    return new InitModelRelation();
+}
 
-    const models = MD.models;
-    const modelColumns = MD.modelColumns;
-    const modelIndexs = MD.modelIndexs ? MD.modelIndexs : [];
+export class InitModelRelation extends MainHandler {
+
+
+    in : {
+        models: Model_7_0[] ,
+        modelColumns: ModelColumn_7_0[],
+    }
+
+    out = {
+        tableRelations: undefined
+    };
+
+    init(MD: any) {
+        this.in = {
+            models: MD.models as Model_7_0[] ,
+            modelColumns: MD.modelColumns as ModelColumn_7_0[],
+        }
+    }
+
+
+    async  action(){
+
+    const models = this.in.models;
+    const modelColumns = this.in.modelColumns;
 
     const tableRelations: TableRelation_6_0[] = [];
     for (const model of models) {
@@ -33,7 +49,7 @@ export async function preHandle(): Promise<void> {
                 //引用别人的
                 if (modelColumn.modelId === model.id) {
                     const relationShip = new RelationShip_6_0();
-                    const refModelColumn = findOneModelColumn(modelColumns, modelColumn.refModelColumnId);
+                    const refModelColumn = this.findOneModelColumn(modelColumns, modelColumn.refModelColumnId);
                     if (modelColumn.refModelId === modelColumn.modelId) {//模型自己引用自己
                         const relationShip = new RelationShip_6_0();
                         relationShip.dataDomain = modelColumn.dataDomainId
@@ -65,7 +81,7 @@ export async function preHandle(): Promise<void> {
                         relationShip.relationName = modelColumn.fieldName;
                         relationShip.masterPropertyName = modelColumn.fieldName;
                         relationShip.slavePropertyName = refModelColumn.fieldName;
-                        const relatedModel = findOneModel(models, modelColumn.refModelId);
+                        const relatedModel = this.findOneModel(models, modelColumn.refModelId);
                         relationShip.slaveClassName = util.capFirst(relatedModel?.code);
                         relationShip.slaveName = util.uncapFirst(relationShip.masterPropertyName) + util.capFirst(relationShip.slaveClassName) + util.capFirst(relationShip.slavePropertyName);
                         children.push(relationShip);
@@ -73,7 +89,7 @@ export async function preHandle(): Promise<void> {
                 }
                 //被别人引用的(又不是自己引用自己的)
                 else if (modelColumn.refModelId === model.id && modelColumn.refModelId !== modelColumn.modelId) {
-                    const refModelColumn = findOneModelColumn(modelColumns, modelColumn.refModelColumnId);
+                    const refModelColumn = this.findOneModelColumn(modelColumns, modelColumn.refModelColumnId);
                     const relationShip = new RelationShip_6_0();
                     relationShip.dataDomain = modelColumn.dataDomainId
                     relationShip.isSelfRef = 0;
@@ -83,7 +99,7 @@ export async function preHandle(): Promise<void> {
                         relationShip.relationType = 'REF_REF';
                     }
 
-                    const relatedModel = findOneModel(models, modelColumn.modelId);
+                    const relatedModel = this.findOneModel(models, modelColumn.modelId);
                     relationShip.relationName = util.uncapFirst(relatedModel?.code) + util.capFirst(modelColumn.fieldName);
                     relationShip.masterPropertyName = refModelColumn.fieldName;
                     relationShip.slavePropertyName = modelColumn.fieldName;
@@ -99,7 +115,8 @@ export async function preHandle(): Promise<void> {
             }
         }
     }
-    MD.setValue('tableRelations', tableRelations);
+
+    this.out.tableRelations = tableRelations;
 }
 
 /**
@@ -107,7 +124,7 @@ export async function preHandle(): Promise<void> {
  * @param models
  * @param modelId
  */
-function findOneModel(models: Model_7_0[], modelId: string): Model_7_0 {
+private findOneModel(models: Model_7_0[], modelId: string): Model_7_0 {
     for (const model of models) {
         if (model.id === modelId) {
             return model;
@@ -121,7 +138,7 @@ function findOneModel(models: Model_7_0[], modelId: string): Model_7_0 {
  * @param modelColumns
  * @param modelColumnId
  */
-function findOneModelColumn(modelColumns: ModelColumn_7_0[], modelColumnId: string): ModelColumn_7_0 {
+private findOneModelColumn(modelColumns: ModelColumn_7_0[], modelColumnId: string): ModelColumn_7_0 {
     for (const modelColumn of modelColumns) {
         if (modelColumn.id === modelColumnId) {
             return modelColumn;
@@ -135,7 +152,7 @@ function findOneModelColumn(modelColumns: ModelColumn_7_0[], modelColumnId: stri
  * @param modelColumn
  * @param modelIndexs
  */
-function isUniqueKey(modelColumn: ModelColumn_7_0, modelIndexs: ModelIndex_7_0[]): boolean {
+private isUniqueKey(modelColumn: ModelColumn_7_0, modelIndexs: ModelIndex_7_0[]): boolean {
     if (modelColumn.fieldName === 'id') {
         return true;
     }
@@ -147,6 +164,4 @@ function isUniqueKey(modelColumn: ModelColumn_7_0, modelIndexs: ModelIndex_7_0[]
     return false;
 }
 
-export async function postHandle(): Promise<void> {
-    // console.info('postHandle.metadata--->', alias);
 }

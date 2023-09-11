@@ -1,31 +1,79 @@
-import {MD, dataSource, ejs} from '@flydiy/sandbox';
 import {Menu_7_0, MenuApi_7_0} from "../entity/7.0/menu-7.0";
 import {
     App_7_0,
     ComputeRule_7_0,
     DictData_7_0,
-    DictType_7_0, FrontAndServiceRef, FrontApp_7_0,
-    I18n, RunnerApp_7_0, RunnerProjectInfo_7_0,
-    SequenceRule_7_0, ServiceApp_7_0,
+    DictType_7_0,
+    FrontAndServiceRef,
+    FrontApp_7_0,
+    I18n,
+    RunnerApp_7_0,
+    RunnerProjectInfo_7_0,
+    SequenceRule_7_0,
+    ServiceApp_7_0,
     SubmitRule_7_0
 } from "../entity/7.0/runner-7.0";
+import {DatabaseMetadataHandler} from "../core";
 
+export function register() {
+    return new QueryRunnerFtpl();
+}
+
+export class QueryRunnerFtpl extends DatabaseMetadataHandler {
+
+
+    in : {
+        projectId: string,
+        // 应用ID
+        workId : string,
+        // 应用信息
+        work ,
+    }
+
+    out = {
+        dictTypes: undefined,
+        dictDatas: undefined,
+        computeRules: undefined,
+        submitRules: undefined,
+        sequenceRules: undefined,
+        i18n: undefined,
+        menus: undefined,
+        menuApis: undefined,
+        menuApiRef: undefined,
+        runnerApp: undefined
+
+    };
+
+    init(MD: any){
+        this.in = {
+            projectId: MD.projectId as string,
+            // 应用ID
+            workId : MD.project[0].workId as string,
+            // 应用信息
+            work : MD.work[0],
+        }
+    }
+
+
+    async action() {
+        await this.queryRunner()
+    }
 /**
  * 获取运行态元数据相关信息
  */
-export async function queryRunner(): Promise<void> {
+ async  queryRunner(): Promise<void> {
 
     // 项目ID
-    const projectId = MD.projectId;
+    const projectId = this.in.projectId;
     // 应用ID
-    const workId = MD.project[0].workId;
+    const workId = this.in.workId;
     // 应用信息
-    const work = MD.work[0];
+    const work = this.in.work;
 
     /**
      * 获取字典类型信息
      */
-    const dictTypes: Array<DictType_7_0> = await dataSource.query(
+    const dictTypes: Array<DictType_7_0> = await this.ds.query(
         "SELECT " +
         "id, " +
         "work_id AS workId, "+
@@ -45,12 +93,12 @@ export async function queryRunner(): Promise<void> {
         ]
     );
 
-    MD.setValue("dictTypes", dictTypes);
+    this.out.dictTypes = dictTypes;
 
     /**
      * 获取字典数据信息
      */
-    const dictDatas: Array<DictData_7_0> = await dataSource.query(
+    const dictDatas: Array<DictData_7_0> = await this.ds.query(
         "SELECT " +
         "t1.id, " +
         "t1.work_id AS workId,"+
@@ -72,12 +120,13 @@ export async function queryRunner(): Promise<void> {
         ]
     );
 
-    MD.setValue("dictDatas", dictDatas);
+    this.out.dictDatas = dictDatas;
+
 
     /**
      * 获取模型计算规则校验信息
      */
-    const computeRules: Array<ComputeRule_7_0> = await dataSource.query(
+    const computeRules: Array<ComputeRule_7_0> = await this.ds.query(
         "SELECT " +
         "id, " +
         "work_id AS workId,"+
@@ -98,12 +147,13 @@ export async function queryRunner(): Promise<void> {
         ]
     );
 
-    MD.setValue("computeRules", computeRules);
+    this.out.computeRules = computeRules;
+
 
     /**
      * 获取模型提交校验规则校验信息
      */
-    const submitRules: Array<SubmitRule_7_0> = await dataSource.query(
+    const submitRules: Array<SubmitRule_7_0> = await this.ds.query(
         "SELECT " +
         "id, " +
         "work_id AS workId,"+
@@ -131,12 +181,13 @@ export async function queryRunner(): Promise<void> {
         ]
     );
 
-    MD.setValue("submitRules", submitRules);
+    this.out.submitRules = submitRules;
+
 
     /**
      * 获取模型序列号规则信息
      */
-    const sequenceRules: Array<SequenceRule_7_0> = await dataSource.query(
+    const sequenceRules: Array<SequenceRule_7_0> = await this.ds.query(
         "SELECT " +
         "id, " +
         "work_id AS workId," +
@@ -158,7 +209,8 @@ export async function queryRunner(): Promise<void> {
         ]
     );
 
-    MD.setValue("sequenceRules", sequenceRules);
+    this.out.sequenceRules = sequenceRules;
+
 
     /**
      * 获取菜单信息
@@ -170,7 +222,7 @@ export async function queryRunner(): Promise<void> {
     /**
      * 获取国际化（多语言信息）
      */
-    const i18n: Array<I18n> = await dataSource.query(
+    const i18n: Array<I18n> = await this.ds.query(
         "SELECT " +
         "t1.id, " +
         "t1.type, " +
@@ -194,12 +246,14 @@ export async function queryRunner(): Promise<void> {
             workId
         ]
     );
-    MD.setValue('i18n', i18n);
+
+    this.out.i18n = i18n;
+
 
     /**
      * 获取菜单树详情
      */
-    const menus: Array<Menu_7_0> = await dataSource.query(
+    const menus: Array<Menu_7_0> = await this.ds.query(
         "SELECT " +
         "id, " +
         "work_id AS workId,"+
@@ -226,12 +280,14 @@ export async function queryRunner(): Promise<void> {
             workId
         ]
     );
-    MD.setValue('menus', menus);
+
+    this.out.menus = menus;
+
 
     /**
      * 查询api详情
      */
-    const menuApis: Array<MenuApi_7_0> = await dataSource.query(
+    const menuApis: Array<MenuApi_7_0> = await this.ds.query(
         "SELECT " +
         "t1.work_id AS workId,"+
         "t1.project_id AS projectId,"+
@@ -249,12 +305,13 @@ export async function queryRunner(): Promise<void> {
             workId
         ]
     );
-    MD.setValue('menuApis', menuApis);
+    this.out.menuApis = menuApis;
+
 
     /**
      * 查询菜单-api关联信息
      */
-    const menuApiRef: Array<MenuApi_7_0> = await dataSource.query(
+    const menuApiRef: Array<MenuApi_7_0> = await this.ds.query(
         "SELECT " +
         "t1.work_id AS workId, "+
         "t1.project_id AS projectId, "+
@@ -273,10 +330,10 @@ export async function queryRunner(): Promise<void> {
             workId
         ]
     );
-    MD.setValue('menuApiRef', menuApiRef);
+    this.out.menuApiRef = menuApiRef;
 
 
-    const runnerProjectList: Array<RunnerProjectInfo_7_0> = await dataSource.query(
+    const runnerProjectList: Array<RunnerProjectInfo_7_0> = await this.ds.query(
       "select " +
         "id, " +
         "code, " +
@@ -303,9 +360,11 @@ export async function queryRunner(): Promise<void> {
 
     if (runnerProjectList != null && runnerProjectList.length > 0) {
 
+
         runnerProjectList.forEach(runnerProject => {
 
             if (runnerProject.id === projectId) {
+
                 runnerApp.currentService = runnerProject.code;
             }
 
@@ -345,6 +404,8 @@ export async function queryRunner(): Promise<void> {
         runnerApp.apps = apps;
     }
 
-    MD.setValue('runnerApp', runnerApp);
+    this.out.runnerApp = runnerApp;
 
+
+}
 }

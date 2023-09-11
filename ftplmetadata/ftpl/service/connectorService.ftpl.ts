@@ -1,14 +1,37 @@
-import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {ejs, fs} from '@flydiy/sandbox';
 import {ConnectorAINode_7_0} from "../../hook/entity/7.0/logic-7.0";
+import {MainHandler} from "../../hook/core";
+
+export function register() {
+    return new ConnectorServiceFtpl();
+}
+
+export class ConnectorServiceFtpl extends MainHandler {
 
 
-export async function main() {
+    in : {
+        projectInfo : any,
+        connectors : any,
+        projectCode : any,
+        basePackage : any,
+    }
+    init(MD: any) {
+        this.in = {
+            projectInfo : MD.projectInfo,
+            connectors : MD.connectors,
+            projectCode : MD.projectCode,
+            basePackage : MD.basePackage,
+        }
 
-    const projectInfo = MD.projectInfo;
-    const connectors: ConnectorAINode_7_0[] = MD.connectors;
+    }
+
+    async  action(){
+
+    const projectInfo = this.in.projectInfo;
+    const connectors: ConnectorAINode_7_0[] = this.in.connectors;
 
     // 代码源文件的基础路径
-    const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
+    const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
 
@@ -18,7 +41,6 @@ export async function main() {
         {
             projectInfo: projectInfo,
             connectors: connectors,
-            _fn: _fn
         }));
 
     // serviceImpl
@@ -27,8 +49,8 @@ export async function main() {
         {
             projectInfo: projectInfo,
             connectors: connectors,
-            _fn: _fn
         }));
 
 
+}
 }

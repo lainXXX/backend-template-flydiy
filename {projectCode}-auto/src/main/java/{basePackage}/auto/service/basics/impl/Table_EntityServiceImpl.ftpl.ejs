@@ -113,20 +113,20 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%- classNameLower %>Plugin.beforeOnCreate(records, "<%- methodName %>", context);
     <%_ let existSavedField = false;
     apiDefinition.inputParams.forEach(inputParam => {
-        field = fn.getField(poClassName, inputParam.propertyName);
+        field = fn.getCurrentTableField(inputParam.propertyName);
         if (field == null) {return true}
         if (!field.primaryKey) { existSavedField = true }
     }); -%>
 
         <%# 验证字段组合唯一性是否重复 -%>
-    <%_ table = fn.getTable(poClassName);
+    <%_ table = fn.getCurrentTable();
     if (table.table.indexJson) { -%>
 
         // 验证字段组合唯一性是否重复
     <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
         let pairStr = "";
         complexIndex.columns.forEach((col, idx) => {
-            field = fn.getField(table.table.className, col);
+            field = fn.getCurrentTableField(col);
             const uniqueName = util.capFirst(field.propertyName);
             const uniqueValue = 'record.get' + uniqueName + '()'
             if(pairStr) {
@@ -184,19 +184,19 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
     <%_ let existSavedField = false;
     apiDefinition.inputParams.forEach(inputParam => {
-        field = fn.getField(poClassName, inputParam.propertyName);
+        field = fn.getCurrentTableField( inputParam.propertyName);
         if (field == null) {return true}
         if (!field.primaryKey) { existSavedField = true }
     }); -%>
         <%# 验证字段组合唯一性是否重复 -%>
-    <%_ table = fn.getTable(poClassName);
+    <%_ table = fn.getCurrentTable();
     if (table.table.indexJson) { -%>
 
         // 验证字段组合唯一性是否重复
     <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
         let pairStr = "";
         complexIndex.columns.forEach((col, idx) => {
-            field = fn.getField(table.table.className, col);
+            field = fn.getCurrentTableField( col);
             const uniqueName = util.capFirst(field.propertyName);
             const uniqueValue = 'record.get' + uniqueName + '()'
             if(pairStr) {
@@ -255,18 +255,18 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         <%_ let existSavedField = false
          apiDefinition.inputParams.forEach(inputParam => {
-             field = fn.getField(poClassName, inputParam.propertyName)
+             field = fn.getCurrentTableField(inputParam.propertyName)
              if (field == null) {return true}
              if (!field.primaryKey) { existSavedField = true }
          })  -%>
         <%# 验证字段组合唯一性是否重复 -%>
-        <%_ table = fn.getTable(poClassName)
+        <%_ table = fn.getCurrentTable()
          if (table.table.indexJson) { -%>
         // 验证字段组合唯一性是否重复
         <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
         let pairStr = "";
         complexIndex.columns.forEach((col, idx) => {
-            field = fn.getField(table.table.className, col)
+            field = fn.getCurrentTableField( col)
             const uniqueName = util.capFirst(field.propertyName)
             const uniqueValue = 'record.get' + uniqueName + '()'
             if(pairStr) {
@@ -667,7 +667,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 构造QueryWrapper
         LambdaQueryWrapper<<%- classPOName %>> queryWrapper = Wrappers.<<%-classPOName%>>lambdaQuery().and(t -> {
             <%_ for (let columnId of fuzzyConfig) {
-                let tableField = fn.getFieldById(table.table.id, columnId); -%>
+                let tableField = fn.getCurrentTableFieldById( columnId); -%>
             t.or().like(<%-classPOName%>::get<%-util.toCamelCase(tableField.columnName, true) %>, query.getKeyword());
             <%_ } -%>
         });
@@ -860,7 +860,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 构造QueryWrapper
         LambdaQueryWrapper<<%- classPOName %>> queryWrapper = Wrappers.<<%-classPOName%>>lambdaQuery().and(t -> {
             <%_ for (let columnId of fuzzyConfig) {
-                let tableField = fn.getFieldById(table.table.id, columnId); -%>
+                let tableField = fn.getCurrentTableFieldById( columnId); -%>
             t.or().like(<%-classPOName%>::get<%-util.toCamelCase(tableField.columnName, true) %>, query.getKeyword());
             <%_ } -%>
         });

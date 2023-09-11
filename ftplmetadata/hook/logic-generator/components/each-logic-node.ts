@@ -1,9 +1,8 @@
-import { StringBuilder } from '../base/string-builder';
-import { LogicGenerateUtil } from '../base/logic-generate-util';
-import { EachNodeData, LogicNodeData } from '../interface';
-import { LogicEdge, LogicGenerateData, LogicNode } from '../logic-node';
-import { LogicManagerUtil } from '../logic-manager';
-import { LogicParamBase, LogicVariableVO } from '../logic-vo';
+import {StringBuilder} from '../base/string-builder';
+import {LogicGenerateUtil} from '../base/logic-generate-util';
+import {EachNodeData, LogicNodeData} from '../interface';
+import {LogicEdge, LogicGenerateData, LogicNode} from '../logic-node';
+import {LogicManagerUtil} from '../logic-manager';
 
 /**
  * 循环组件生成代码
@@ -19,7 +18,7 @@ export class EachLogicNode extends LogicNode<EachNodeData> {
    */
   public override initLogicFlow(currentNodeId: string, allData: LogicNodeData<EachNodeData>[], allNodes: LogicNode[], allEdges: LogicEdge[], subflowEndNodeId: string | undefined): void {
     // 初始化基本数据
-    console.log(this.type + '---循环---初始化逻辑流程节点：' + this.data.label);
+    // console.log(this.type + '---循环---初始化逻辑流程节点：' + this.data.label);
     const currentData = allData.find(m => m.id === currentNodeId);
     if (currentData) {
       this.data = currentData;

@@ -1,15 +1,40 @@
-import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {ejs, fs, util} from '@flydiy/sandbox';
+import {MainHandler} from "../../hook/core";
 
-export async function main() {
-    const projectInfo = MD.projectInfo;
-    const baseDependence = MD.projectInfo.baseDependence;
+export function register() {
+    return new DaoFtpl();
+}
+
+export class DaoFtpl extends MainHandler {
+
+
+    in : {
+        projectInfo : any,
+        baseDependence : any,
+        projectCode : any,
+        basePackage : any,
+    }
+
+    init(MD: any){
+        this.in = {
+            projectInfo : MD.projectInfo,
+            baseDependence : MD.projectInfo.baseDependence,
+            projectCode : MD.projectCode,
+            basePackage : MD.basePackage,
+        }
+
+    }
+
+    async  action(){
+    const projectInfo = this.in.projectInfo;
+    const baseDependence = this.in.baseDependence;
 
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
-    const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
+    const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
     // XML模版文件基础路径
-    const autoXmlBasePath = `${fs.getAlias("projectCode")}-auto/src/main/resources/mapper/auto`;
+    const autoXmlBasePath = `${this.in.projectCode}-auto/src/main/resources/mapper/auto`;
 
     let basePackage = projectInfo.basePackage + ".auto.dao";
     let appOperateLogMapperImports: string[] = [];
@@ -23,7 +48,6 @@ export async function main() {
             projectInfo: projectInfo,
             baseDependence: baseDependence,
             util: util,
-            fn: _fn
         }));
 
     let namespace = projectInfo.basePackage + ".auto.dao.AppOperateLogMapper";
@@ -36,7 +60,6 @@ export async function main() {
             projectInfo: projectInfo,
             baseDependence: baseDependence,
             util: util,
-            fn: _fn
         }));
 
     let appSequenceInfoMapperImports: string[] = [];
@@ -50,7 +73,6 @@ export async function main() {
             projectInfo: projectInfo,
             baseDependence: baseDependence,
             util: util,
-            fn: _fn
         }));
 
     namespace = projectInfo.basePackage + ".auto.dao.AppSequenceInfoMapper";
@@ -63,7 +85,6 @@ export async function main() {
             projectInfo: projectInfo,
             baseDependence: baseDependence,
             util: util,
-            fn: _fn
         }));
 
     if (projectInfo.isSyncDict) {
@@ -74,7 +95,6 @@ export async function main() {
                 projectInfo: projectInfo,
                 baseDependence: baseDependence,
                 util: util,
-                fn: _fn
             }));
 
         await fs.writeFile(`${autoSourceBasePath}/dao/DictTypeMapper.java`, await ejs.render(
@@ -84,7 +104,7 @@ export async function main() {
                 projectInfo: projectInfo,
                 baseDependence: baseDependence,
                 util: util,
-                fn: _fn
             }));
     }
+}
 }
