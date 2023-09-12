@@ -703,7 +703,9 @@ function inParamConvertV7ToV6(paramV7: LogicInputParam_7_0, models: Model_7_0[],
         result.enumField = true
     } else if (paramV7.dataDomainId == 'DICT' || paramV7.dataDomainId == 'DICT_NUM') {
         const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
-        result.dictCode = modelColumn.dictCode;
+        if (modelColumn != null && modelColumn != undefined) {
+            result.dictCode = modelColumn.dictCode;
+        }
         result.propertyType = paramV7.codeFieldType;
     } else {
         result.propertyType = paramV7.codeFieldType;
@@ -751,7 +753,9 @@ function outParamConvertV7ToV6(paramV7: LogicOutputParam_7_0, models: Model_7_0[
         result.enumField = true
     } else if (paramV7.dataDomainId == 'DICT' || paramV7.dataDomainId == 'DICT_NUM') {
         const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
-        result.dictCode = modelColumn.dictCode;
+        if (modelColumn != null && modelColumn != undefined) {
+            result.dictCode = modelColumn.dictCode;
+        }
         result.propertyType = paramV7.codeFieldType;
     } else {
         result.propertyType = paramV7.codeFieldType;
