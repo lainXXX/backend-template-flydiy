@@ -705,8 +705,8 @@ function inParamConvertV7ToV6(paramV7: LogicInputParam_7_0, models: Model_7_0[],
         const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
         if (modelColumn != null && modelColumn != undefined) {
             result.dictCode = modelColumn.dictCode;
-            result.propertyType = paramV7.codeFieldType;
         }
+        result.propertyType = paramV7.codeFieldType;
     } else {
         result.propertyType = paramV7.codeFieldType;
     }
@@ -755,8 +755,8 @@ function outParamConvertV7ToV6(paramV7: LogicOutputParam_7_0, models: Model_7_0[
         const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
         if (modelColumn != null && modelColumn != undefined) {
             result.dictCode = modelColumn.dictCode;
-            result.propertyType = paramV7.codeFieldType;
         }
+        result.propertyType = paramV7.codeFieldType;
     } else {
         result.propertyType = paramV7.codeFieldType;
     }
