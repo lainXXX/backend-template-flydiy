@@ -2,10 +2,10 @@ package <%- basePackage %>;
 
 import cn.flydiy.cloud.common.utils.DataScopeContext;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
-import cn.flydiy.cloud.common.utils.TenantContext;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.extension.plugins.handler.DataPermissionHandler;
@@ -22,8 +22,10 @@ import net.sf.jsqlparser.parser.CCJSqlParserUtil;
 import net.sf.jsqlparser.schema.Column;
 import net.sf.jsqlparser.schema.Table;
 import net.sf.jsqlparser.statement.select.*;
+import org.checkerframework.checker.units.qual.A;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Component;
 
 import java.util.ArrayList;
@@ -59,6 +61,9 @@ public class RuntimeDataPermissionHandlerImpl implements DataPermissionHandler {
      */
     private static final String TABLE_NAME__USER_ORG_REF = "__t_user_org_ref";
 
+    @Autowired(required = false)
+    private Map<String, RuntimeDataPermissionCustomProvider> customProviderMap;
+
 
     @Override
     public Expression getWhereSqlSegment(PlainSelect plainSelect, String mappedStatementId) {
@@ -72,7 +77,8 @@ public class RuntimeDataPermissionHandlerImpl implements DataPermissionHandler {
              * [{
              *  "name": "CommunicationRecord",
              *  "tableName": "t_communication_record",
-             *  "auditCreateBy": "created_by",
+             *  "auditOwnedBy": "owned_by",
+             *  "auditOrgBy": "org_by",
              *  "read": ["communication_date", "last_modified_by", "created_date", "created_by", "customer_id", "last_modified_date", "notes", "id", "communication_type"],
              *  "write": ["communication_date", "last_modified_by", "created_date", "created_by", "customer_id", "last_modified_date", "notes", "id", "communication_type"],
              *  "filterRule": {
@@ -82,7 +88,8 @@ public class RuntimeDataPermissionHandlerImpl implements DataPermissionHandler {
              * }, {
              *  "name": "Customer",
              *  "tableName": "t_customer",
-             *  "auditCreateBy": "created_by",
+             *  "auditOwnedBy": "owned_by",
+             *  "auditOrgBy": "org_by",
              *  "read": ["created_date", "first_name", "last_name", "address", "email", "phone", "id", "last_modified_date", "last_modified_by", "created_by"],
              *  "write": ["created_date", "first_name", "last_name", "address", "email", "phone", "id", "last_modified_date", "last_modified_by", "created_by"],
              *  "filterRule": {
@@ -90,9 +97,21 @@ public class RuntimeDataPermissionHandlerImpl implements DataPermissionHandler {
              *      "value": "ONLY_DEPARTMENT"
              *    }
              * }, {
+             *  "name": "Customer2",
+             *  "tableName": "t_customer2",
+             *  "auditOwnedBy": "owned_by",
+             *  "auditOrgBy": "org_by",
+             *  "read": ["created_date", "first_name", "last_name", "address", "email", "phone", "id", "last_modified_date", "last_modified_by", "created_by"],
+             *  "write": ["created_date", "first_name", "last_name", "address", "email", "phone", "id", "last_modified_date", "last_modified_by", "created_by"],
+             *  "filterRule": {
+             *      "type": "custom",
+             *      "value": { "type": "bean", "beanName": "xxxx"} || { "type": "sql", "sql": "xxxx"}
+             *    }
+             * }, {
              *  "name": "CustomerFamilyMembers",
              *  "tableName": "t_customer_family_member",
-             *  "auditCreateBy": "created_by",
+             *  "auditOwnedBy": "owned_by",
+             *  "auditOrgBy": "org_by",
              *  "read": ["id", "birth_date", "first_name", "customer_id", "last_name", "last_modified_date", "last_modified_by", "created_by", "relationship", "created_date", "phone", "email"],
              *  "write": ["id", "birth_date", "first_name", "customer_id", "last_name", "last_modified_date", "last_modified_by", "created_by", "relationship", "created_date", "phone", "email"],
              *  "filterRule": {
@@ -274,31 +293,43 @@ public class RuntimeDataPermissionHandlerImpl implements DataPermissionHandler {
             return plainSelectWhere;
         }
         // 审计字段
-        String auditCreateBy = dataScope.getStr("auditCreateBy");
-        if (StrUtil.isBlank(auditCreateBy)) {
+        String auditOwnedBy = dataScope.getStr("auditOwnedBy");
+        if (StrUtil.isBlank(auditOwnedBy)) {
             return plainSelectWhere;
         }
+        String auditOrgBy = dataScope.getStr("auditOrgBy");
+        if (StrUtil.isBlank(auditOrgBy)) {
+            return plainSelectWhere;
+        }
+
         JSONObject filterRule = dataScope.getJSONObject("filterRule");
         if (filterRule == null) {
             return plainSelectWhere;
         }
         String type = filterRule.getStr("type");
-        String value = filterRule.getStr("value");
         String alias = MapUtil.getStr(tableNameAliasMap, tableName, null);
         Expression joinExpression = null;
         // 如果type=system：值为ONLY_SELF（仅自己），ONLY_DEPARTMENT（本部门），DEPARTMENT_AND_SUBDEPARTMENT（本部门及下级部门）
         // 如果type=custom：值为自定义填写的sql
         if (StrUtil.equalsIgnoreCase("system", type)) {
+            String value = filterRule.getStr("value");
             if (StrUtil.equalsIgnoreCase("ONLY_SELF", value)) {
-                joinExpression = getOnlySelf(auditCreateBy, alias);
+                joinExpression = getOnlySelf(auditOwnedBy, alias);
             } else if (StrUtil.equalsIgnoreCase("ONLY_DEPARTMENT", value)) {
-                joinExpression = getOnlyDepartment(auditCreateBy, alias);
+                joinExpression = getOnlyDepartment(auditOrgBy, alias);
             } else if (StrUtil.equalsIgnoreCase("DEPARTMENT_AND_SUBDEPARTMENT", value)) {
-                joinExpression = getDepartmentAndSubDepartment(auditCreateBy, alias);
+                joinExpression = getDepartmentAndSubDepartment(auditOrgBy, alias);
             }
         }
-        if (StrUtil.equalsIgnoreCase("custom", type) && StrUtil.isNotBlank(value)) {
-            joinExpression = getCustom(alias, value);
+        if (StrUtil.equalsIgnoreCase("custom", type)) {
+            // 自定义的时候，value为对象
+            JSONObject valueObject = filterRule.getJSONObject("value");
+            String valueObjectType = valueObject.getStr("type");
+            if (StrUtil.isNotBlank(valueObjectType)) {
+                if (valueObjectType.equalsIgnoreCase("bean")) {
+                    joinExpression = getCustomByProvider(alias, valueObject.getStr("beanName"));
+                }
+            }
         }
         if (joinExpression != null && plainSelectWhere != null) {
             return new AndExpression(plainSelectWhere, joinExpression);
@@ -311,16 +342,16 @@ public class RuntimeDataPermissionHandlerImpl implements DataPermissionHandler {
     /**
      * 数据过滤规则为仅本人时，获取仅本人的表达式
      *
-     * @param auditCreateBy 审计字段-创建人
+     * @param auditOwnedBy 审计字段-拥有人
      * @param alias 表别名
      * @return 表达式
      */
-    private Expression getOnlySelf(String auditCreateBy, String alias) {
+    private Expression getOnlySelf(String auditOwnedBy, String alias) {
         EqualsTo selfEqualsTo = new EqualsTo();
         if (StrUtil.isNotBlank(alias)) {
-            selfEqualsTo.setLeftExpression(new Column(alias + StrUtil.DOT + auditCreateBy));
+            selfEqualsTo.setLeftExpression(new Column(alias + StrUtil.DOT + auditOwnedBy));
         } else {
-            selfEqualsTo.setLeftExpression(new Column(auditCreateBy));
+            selfEqualsTo.setLeftExpression(new Column(auditOwnedBy));
         }
         selfEqualsTo.setRightExpression(new StringValue(SecurityUtils.getUsername()));
         return selfEqualsTo;
@@ -329,94 +360,66 @@ public class RuntimeDataPermissionHandlerImpl implements DataPermissionHandler {
     /**
      * 数据过滤规则为本部门时，获取本部门的表达式
      *
-     * @param auditCreateBy 审计字段-创建人
+     * @param auditOrgBy 审计字段-当前组织
      * @param alias 表别名
      * @return 表达式
      */
-    private Expression getOnlyDepartment(String auditCreateBy, String alias) {
-        ExistsExpression existsExpression = new ExistsExpression();
-        String auditCreateByFieldName;
+    private Expression getOnlyDepartment(String auditOrgBy, String alias) {
+        EqualsTo selfEqualsTo = new EqualsTo();
         if (StrUtil.isNotBlank(alias)) {
-            auditCreateByFieldName = alias + StrUtil.DOT + auditCreateBy;
+            selfEqualsTo.setLeftExpression(new Column(alias + StrUtil.DOT + auditOrgBy));
         } else {
-            auditCreateByFieldName = auditCreateBy;
+            selfEqualsTo.setLeftExpression(new Column(auditOrgBy));
         }
-        String template = "SELECT " +
-            "            1 " +
-            "        FROM " +
-            "            {__t_user} u1 " +
-            "        JOIN {__t_userOrgRef} uo1 ON uo1.user_id = u1.id AND u1.mgr_type = '0' AND u1.user_type = 'employee' AND u1.is_deleted = '0' " + (StrUtil.isBlank(TenantContext.getTenantId()) ? StrUtil.EMPTY : "AND uo1.tenant_id = '{__p__tenantId}' ") +
-            "        WHERE " +
-            "            " + auditCreateByFieldName + " = u1.username  " +
-            "            AND EXISTS ( " +
-            "                SELECT " +
-            "                    1 " +
-            "                FROM " +
-            "                    {__t_user} u2 " +
-            "                JOIN {__t_userOrgRef} uo2 ON uo2.user_id = u2.id AND uo2.is_master = '1' AND u2.mgr_type = '0' AND u2.user_type = 'employee' AND u2.is_deleted = '0' " + (StrUtil.isBlank(TenantContext.getTenantId()) ? StrUtil.EMPTY : "AND uo2.tenant_id = '{__p__tenantId}' ") +
-            "                WHERE " +
-            "                    uo2.org_id = uo1.org_id  " +
-            "                    AND u2.username = '{__p__username}' " +
-            "            )";
-        String sql = StrUtil.format(template,
-            ImmutableMap.of(
-                "__t_user", TABLE_NAME__USER,
-                "__t_org", TABLE_NAME__ORG,
-                "__t_userOrgRef", TABLE_NAME__USER_ORG_REF,
-                "__p__username", SecurityUtils.getUsername(),
-                "__p__tenantId", TenantContext.getTenantId()
-            )
-        );
-        existsExpression.setRightExpression(getSubSelect(sql));
-        return existsExpression;
+        // 如果当前组织为空就不过滤了
+        String orgId = SecurityUtils.getAssignedOrgId();
+        if (StrUtil.isBlank(orgId)) {
+            return null;
+        }
+        selfEqualsTo.setRightExpression(new StringValue(orgId));
+        return selfEqualsTo;
     }
 
     /**
      * 数据过滤规则为本部门及下级部门时，获取本部门及下级部门的表达式
      *
-     * @param auditCreateBy 审计字段-创建人
+     * @param auditOrgBy 审计字段-当前组织
      * @param alias 表别名
      * @return 表达式
      */
-    private Expression getDepartmentAndSubDepartment(String auditCreateBy, String alias) {
+    private Expression getDepartmentAndSubDepartment(String auditOrgBy, String alias) {
         ExistsExpression existsExpression = new ExistsExpression();
-        String auditCreateByFieldName;
+        String auditOrgByFieldName;
         if (StrUtil.isNotBlank(alias)) {
-            auditCreateByFieldName = alias + StrUtil.DOT + auditCreateBy;
+            auditOrgByFieldName = alias + StrUtil.DOT + auditOrgBy;
         } else {
-            auditCreateByFieldName = auditCreateBy;
+            auditOrgByFieldName = auditOrgBy;
+        }
+
+        // 如果当前组织为空就不过滤了
+        String orgId = SecurityUtils.getAssignedOrgId();
+        if (StrUtil.isBlank(orgId)) {
+            return null;
+        }
+        String orgParentIds = SecurityUtils.getAssignedOrgParentIds();
+        if (StrUtil.isBlank(orgParentIds)) {
+            return null;
         }
         String template = "SELECT " +
-            "            1 " +
-            "        FROM " +
-            "            {__t_user} u1 " +
-            "        JOIN {__t_userOrgRef} uo1 ON uo1.user_id = u1.id AND u1.mgr_type = '0' AND u1.user_type = 'employee' AND u1.is_deleted  = '0' " + (StrUtil.isBlank(TenantContext.getTenantId()) ? StrUtil.EMPTY : "AND uo1.tenant_id = '{__p__tenantId}' ") +
-            "        WHERE " +
-            "            " + auditCreateByFieldName + " = u1.username  " +
-            "            AND EXISTS ( " +
-            "                       SELECT " +
-            "                           1 " +
-            "                       FROM " +
-            "                       {__t_org} o1 " +
-            "                       WHERE " +
-            "                       o1.is_deleted = '0' " +
-            "                       AND EXISTS ( " +
-            "                               SELECT " +
-            "                                   1 " +
-            "                               FROM " +
-            "                                   {__t_user} u2 " +
-            "                               INNER JOIN {__t_userOrgRef} uo2 ON uo2.user_id = u2.id AND uo2.is_master = '1' AND u2.mgr_type = '0' AND u2.user_type = 'employee' AND u2.is_deleted = '0' AND u2.username = '{__p__username}'" + (StrUtil.isBlank(TenantContext.getTenantId()) ? StrUtil.EMPTY : "AND uo2.tenant_id = '{__p__tenantId}' ") +
-            "                               INNER JOIN {__t_org} o2 ON o2.id = uo2.org_id " +
-            "                               WHERE o1.parent_ids LIKE CONCAT(o2.parent_ids, '%') AND o1.id = uo1.org_id AND o2.is_deleted = '0'" +
-            "                       ) " +
-            "            )";
+                "  1 " +
+                " FROM " +
+                "  {__t_org} o " +
+                " WHERE " +
+                "  (o.parent_ids LIKE '{__p__orgParentIds}%' " +
+                "  OR o.id = '{__p__orgId}') " +
+                "  AND " + auditOrgByFieldName + " = o.id";
         String sql = StrUtil.format(template,
             ImmutableMap.of(
                 "__t_user", TABLE_NAME__USER,
                 "__t_org", TABLE_NAME__ORG,
                 "__t_userOrgRef", TABLE_NAME__USER_ORG_REF,
-                "__p__username", SecurityUtils.getUsername(),
-                "__p__tenantId", TenantContext.getTenantId()
+                "__p__orgParentIds", orgParentIds + orgId + StrUtil.COMMA,
+                "__p__orgId", orgId
             )
         );
         existsExpression.setRightExpression(getSubSelect(sql));
@@ -427,11 +430,17 @@ public class RuntimeDataPermissionHandlerImpl implements DataPermissionHandler {
      * 数据过滤规则为自定义时，获取自定义的表达式
      *
      * @param alias 表别名
-     * @return
+     * @return 标识
      */
-    private Expression getCustom(String alias, String value) {
-        EqualsTo selfEqualsTo = new EqualsTo();
-        return selfEqualsTo;
+    private Expression getCustomByProvider(String alias, String beanName) {
+        if (customProviderMap == null) {
+            throw new RuntimeException("未找到自定义权限提供者 ==> " + beanName);
+        }
+        RuntimeDataPermissionCustomProvider customProvider = customProviderMap.get(beanName);
+        if (customProvider == null) {
+            throw new RuntimeException("未找到自定义权限提供者 ==> "+ beanName);
+        }
+        return customProvider.getCustomCondition(alias);
     }
 
     /**
@@ -441,7 +450,7 @@ public class RuntimeDataPermissionHandlerImpl implements DataPermissionHandler {
      * @return 子查询片段
      */
     private SubSelect getSubSelect(String sql) {
-        SubSelect subSelect = null;
+        SubSelect subSelect;
         try {
             subSelect = new SubSelect();
             Select select = (Select) CCJSqlParserUtil.parse(sql);
