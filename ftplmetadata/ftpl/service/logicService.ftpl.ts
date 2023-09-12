@@ -15,6 +15,7 @@ export async function main() {
     const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
     // 主从表模型类名前缀
     const tableRelationClassNamePrefix = projectInfo.tableRelationClassNamePrefix;
+    const templateCode = projectInfo.templateCode;
 
     // 主键id数据类型
     let idType = null;
@@ -61,8 +62,14 @@ export async function main() {
         let logicServiceImplImports: string[] = [];
         let logicPluginImports: string[] = [];
 
+
+
         logicServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.*;`);
         logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.*;`);
+
+        if (templateCode === 'server-runtime') {
+            logicServiceImplImports.push('import cn.flydiy.cloud.common.utils.TenantContext;');
+        }
 
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.dao.*;`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.*;`);
