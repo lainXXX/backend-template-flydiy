@@ -27,11 +27,11 @@ export async function preHandle(): Promise<void> {
             map.set(capClassName, logicArray);
         }
     }
-    const keyList: string[] = [];
-    map.forEach((value: LogicInfo_7_0[], key: string) => {
-        keyList.push(key + '==' + value.map(m => m.code).join(', '));
-    });
-    console.log(`=====logic map: ${keyList.join(', ')}`);
+    // const keyList: string[] = [];
+    // map.forEach((value: LogicInfo_7_0[], key: string) => {
+    //     keyList.push(key + '==' + value.map(m => m.code).join(', '));
+    // });
+    // console.log(`=====logic map: ${keyList.join(', ')}`);
 
     // 处理元数据，生成：逻辑基本信息、出入参信息、逻辑执行服务、逻辑Sql模型数据
     let value: string[] = Array.from(map.keys());
