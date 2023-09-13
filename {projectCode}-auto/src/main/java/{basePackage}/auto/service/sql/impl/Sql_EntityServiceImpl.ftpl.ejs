@@ -13,8 +13,9 @@ import org.springframework.stereotype.Service;
 import javax.servlet.http.HttpServletResponse;
 import javax.annotation.Resource;
 import java.util.ArrayList;
+import java.util.HashMap;
 import java.util.List;
-
+import java.util.Map;
 /**
  * SqlService层接口实现
  *
@@ -31,10 +32,20 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
     @Resource
     private <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlMapper <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper;
 
+    @Resource
+    private <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlPlugin <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin;
+
     <%_ data.details.forEach(function(apiDefinitionVO){ -%>
     <%_ if(apiDefinitionVO.sqlInfo.apiType === 'FINDALL'){ -%>
     @Override
     public List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 前置钩子
+        <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin.beforeOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(query, "<%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>", context);
 
         // 查询数据
         List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> arrayList = <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(query);
@@ -61,6 +72,9 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
             }
         });
 
+        // 后置钩子
+        <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin.afterOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(list, "<%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>", context);
+
         return list;
     }
 
@@ -69,12 +83,20 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
     @Override
     public PageData<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(PageData<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> pageData, <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query) {
 
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+        context.put("pageData", pageData);
+
         PageData<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> sqlPageData = new PageData<>();
         Page<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> sqlPage = new Page<>();
 
         // 转换数据
         sqlPage.setSize(pageData.getPageSize());
         sqlPage.setCurrent(pageData.getPageIndex());
+
+        // 前置钩子
+        <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin.beforeOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(query, "<%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>", context);
 
         // 查询数据
         Page<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> sqlPageVO = <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(sqlPage, query);
@@ -104,6 +126,9 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
                 }
             });
 
+            // 后置钩子
+            <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin.afterOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(list, "<%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>", context);
+
             sqlPageData.setRows(list);
         }
 
@@ -115,6 +140,13 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
     @Override
     public <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query) {
 
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 前置钩子
+        <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin.beforeOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(query, "<%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>", context);
+
         // 执行查询逻辑
         <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO sqlFindOne = <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(query);
 
@@ -124,6 +156,9 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
             return new <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO();
         }
 
+        // 后置钩子
+        <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin.afterOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(sqlFindOne, "<%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>", context);
+
         return sqlFindOne;
     }
 
@@ -131,6 +166,13 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
     <%_ if(apiDefinitionVO.sqlInfo.apiType === 'EXPORT'){ -%>
     @Override
     public List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 前置钩子
+        <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin.beforeOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(query, "<%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>", context);
 
         // 查询数据
         List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> arrayList = <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(query);
@@ -157,11 +199,21 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
             }
         });
 
+        // 后置钩子
+        <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin.afterOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(list, "<%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>", context);
+
         return list;
     }
 
     @Override
     public void <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query, HttpServletResponse response) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 前置钩子
+        <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin.beforeOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(query, "<%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>", context);
 
         Long total = <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>Count(query);
 
@@ -174,7 +226,12 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
 
             Page<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> exportTestVOPage = <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(page, query);
 
-            return exportTestVOPage.getRecords();
+            List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> list = exportTestVOPage.getRecords();
+
+            // 后置钩子
+            <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin.afterOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(list, "<%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>", context);
+
+            return list;
 
         });
     }

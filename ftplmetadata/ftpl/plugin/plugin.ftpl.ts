@@ -23,9 +23,9 @@ export async function main() {
 
     // 将SQL逻辑的钩子函数添加到默认钩子函数中
     for (const apiData of MD.sqlInfos) {
-        for (const result of apiData.details) {
-            allPlugins.push(util.capFirst(logicClassNamePrefix) + util.capFirst(result.sqlInfo.className) + util.capFirst(result.sqlInfo.name))
-            defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.${util.capFirst(logicClassNamePrefix) + util.capFirst(result.sqlInfo.className) + util.capFirst(result.sqlInfo.name)}Plugin;`);
+        if (!allPlugins.includes(util.capFirst(logicClassNamePrefix) + util.capFirst(apiData.className)) + 'Sql') {
+            allPlugins.push(util.capFirst(logicClassNamePrefix) + util.capFirst(apiData.className) + 'Sql')
+            defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.${util.capFirst(logicClassNamePrefix) + util.capFirst(apiData.className)}SqlPlugin;`);
         }
     }
 

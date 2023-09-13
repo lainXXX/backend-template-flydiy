@@ -22,6 +22,7 @@ export async function main() {
         await renderMapperXml(sql[idx]);
         await renderService(sql[idx]);
         await renderServiceImpl(sql[idx]);
+        await renderPlugin(sql[idx]);
     }
 
     for (let idx = 0; idx < sql.length; idx++) {
@@ -31,7 +32,6 @@ export async function main() {
             let sqlDef = sql[idx].details[y];
             await renderDO(sqlDef, className);
             await renderQuery(sqlDef, className);
-            await renderPlugin(sqlDef, className);
         }
 
     }
@@ -75,12 +75,17 @@ async function renderDO(obj: any, className: string) {
             }));
 }
 
-async function renderPlugin(obj: any, className: string) {
+async function renderPlugin(obj: any) {
+
     let sqlBasePackage = projectInfo.basePackage + ".auto.plugin.master";
     let SqlModelPluginImprots: string[] = [];
-    SqlModelPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.domain.${util.capFirst(className)}${util.capFirst(obj.sqlInfo.name)}VO;`);
-    SqlModelPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${util.capFirst(className)}${util.capFirst(obj.sqlInfo.name)}SqlQuery;`);
-    fs.writeFile(projectCode + '-auto/src/main/java/' + basePackageReplace + '/auto/plugin/master/' + util.capFirst(className) + util.capFirst(obj.sqlInfo.name) + 'Plugin.java',
+
+    obj.details.forEach(function (defVO) {
+        SqlModelPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.domain.${util.capFirst(logicClassNamePrefix) + util.capFirst(obj.className)}${util.capFirst(defVO.sqlInfo.name)}VO;`);
+        SqlModelPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${util.capFirst(logicClassNamePrefix) + util.capFirst(obj.className)}${util.capFirst(defVO.sqlInfo.name)}SqlQuery;`);
+    })
+
+    fs.writeFile(projectCode + '-auto/src/main/java/' + basePackageReplace + '/auto/plugin/master/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlPlugin.java',
         await ejs.render(
             fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/plugin/master/SqlModelPlugin.ftpl.ejs'),
             {
@@ -90,7 +95,6 @@ async function renderPlugin(obj: any, className: string) {
                 BASE: BASE,
                 baseDependence: baseDependence,
                 util: util,
-                className: className,
                 logicClassNamePrefix: logicClassNamePrefix
             }));
 }
@@ -155,6 +159,7 @@ async function renderServiceImpl(obj: any) {
 
     sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(logicClassNamePrefix + obj.className)}SqlMapper;`);
     sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.service.sql.${util.capFirst(logicClassNamePrefix + obj.className)}SqlService;`)
+    sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.plugin.master.${util.capFirst(logicClassNamePrefix + obj.className)}SqlPlugin;`)
 
     fs.writeFile(projectCode + '-auto/src/main/java/' + basePackageReplace + '/auto/service/sql/impl/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlServiceImpl.java',
         await ejs.render(

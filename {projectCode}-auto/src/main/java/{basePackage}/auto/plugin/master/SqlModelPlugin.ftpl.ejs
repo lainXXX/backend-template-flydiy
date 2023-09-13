@@ -15,11 +15,12 @@ import java.util.*;
  * @link
  * @version <%- baseDependence.displayName %>
  */
-public interface <%-util.capFirst(className) %><%-util.capFirst(data.sqlInfo.name) %>Plugin {
+public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlPlugin {
+<%_ data.details.forEach(function(apiDefinitionVO){ -%>
+    <%_ if (apiDefinitionVO.sqlInfo.apiType == 'FINDALL'
+            || apiDefinitionVO.sqlInfo.apiType == 'SEARCH'
+            || apiDefinitionVO.sqlInfo.apiType == 'EXPORT') { -%>
 
-    <%_ if (data.sqlInfo.apiType == 'FINDALL'
-            || data.sqlInfo.apiType == 'SEARCH'
-            || data.sqlInfo.apiType == 'EXPORT') { -%>
     /**
      * 查询数据之前的操作
      *
@@ -27,7 +28,7 @@ public interface <%-util.capFirst(className) %><%-util.capFirst(data.sqlInfo.nam
      * @param methodName 方法名
      * @param context    上下文
      */
-    default void beforeOnQuery(<%- util.capFirst(className) %><%- util.capFirst(data.sqlInfo.name) %>SqlQuery query, String methodName, Map<String, Object> context) {}
+    default void beforeOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query, String methodName, Map<String, Object> context) {}
 
     /**
      * 查询数据之后的操作
@@ -36,10 +37,10 @@ public interface <%-util.capFirst(className) %><%-util.capFirst(data.sqlInfo.nam
      * @param methodName 方法名
      * @param context    上下文
      */
-    default void afterOnQuery(List<<%- util.capFirst(className) %><%- util.capFirst(data.sqlInfo.name) %>VO> list, String methodName, Map<String, Object> context) {}
+    default void afterOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> list, String methodName, Map<String, Object> context) {}
     <%_ }
 
-    if (data.sqlInfo.apiType == 'FINDONE_BY_PARAM') { -%>
+    if (apiDefinitionVO.sqlInfo.apiType == 'FINDONE_BY_PARAM') { -%>
     /**
      * 查询数据之前的操作
      *
@@ -47,7 +48,7 @@ public interface <%-util.capFirst(className) %><%-util.capFirst(data.sqlInfo.nam
      * @param methodName 方法名
      * @param context    上下文
      */
-    default void beforeOnQuery(<%- util.capFirst(className) %><%- util.capFirst(data.sqlInfo.name) %>SqlQuery query, String methodName, Map<String, Object> context) {}
+    default void beforeOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query, String methodName, Map<String, Object> context) {}
 
     /**
      * 查询数据之后的操作
@@ -56,7 +57,8 @@ public interface <%-util.capFirst(className) %><%-util.capFirst(data.sqlInfo.nam
      * @param methodName 方法名
      * @param context    上下文
      */
-    default void afterOnQuery(<%- util.capFirst(className) %><%- util.capFirst(data.sqlInfo.name) %>VO list, String methodName, Map<String, Object> context) {}
+    default void afterOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO list, String methodName, Map<String, Object> context) {}
 
     <%_ } -%>
+<%_ }) -%>
 }
