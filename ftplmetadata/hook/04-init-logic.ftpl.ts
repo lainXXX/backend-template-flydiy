@@ -55,7 +55,6 @@ export async function preHandle(): Promise<void> {
     const root_parentId = '00000000000000000000000000000000';
 
     // 根据类名分类
-    const keyList: string[] = [];
     const map: Map<string, LogicInfo_7_0[]> = new Map();
     logicInfos.filter(m => m.mainType  === 'BACKEND')
         .forEach(logic => {
@@ -65,15 +64,20 @@ export async function preHandle(): Promise<void> {
                 logicArray = [];
                 logicArray.push(logic);
                 map.set(capClassName, logicArray);
-                keyList.push(capClassName + '==' + logicArray.map(m => m.code).join(', '));
             } else {
                 logicArray.push(logic);
             }
         });
-    console.log(`=====logic map: ${keyList.join(', ')}`);
 
-    const currentTimeMillis = Date.now();
-    printExecuteTime('开始时间', currentTimeMillis);
+    // // 打印所有生成的类及其下的方法
+    // const keyList: string[] = [];
+    // map.forEach((value: LogicInfo_7_0[], key: string) => {
+    //     keyList.push(key + '==' + value.map(m => m.code).join(', '));
+    // });
+    // console.log(`=====logic map: ${keyList.join(', ')}`);
+
+    // const currentTimeMillis = Date.now();
+    // printExecuteTime('开始时间', currentTimeMillis);
 
     // 处理元数据，生成：逻辑基本信息、出入参信息、逻辑执行服务、逻辑Sql模型数据
     const apis: Api_6_0[] = [];
@@ -537,9 +541,9 @@ export async function preHandle(): Promise<void> {
         apis.push(api);
     });
 
-    const currentTimeMillis1 = Date.now();
-    printExecuteTime('结束时间', currentTimeMillis1);
-    console.log('---------------逻辑执行时间', currentTimeMillis1 - currentTimeMillis);
+    // const currentTimeMillis1 = Date.now();
+    // printExecuteTime('结束时间', currentTimeMillis1);
+    // console.log('---------------逻辑执行时间', currentTimeMillis1 - currentTimeMillis);
 
     MD.setValue('apis', apis);
 }
