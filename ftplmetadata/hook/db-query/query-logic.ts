@@ -72,7 +72,8 @@ export async function queryLogic(): Promise<void> {
         "t0.work_id = ? " +
         "AND t0.project_id = ? " +
         "AND t0.is_deleted = '0' " +
-        "AND type='LOGIC' " +
+        "AND t0.main_type='BACKEND' " +
+        "AND t0.type='LOGIC' " +
         "AND t0.status='1'",
         [
             workId,
