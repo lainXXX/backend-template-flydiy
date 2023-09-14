@@ -3,6 +3,7 @@ package <%- sqlBasePackage %>;
 import cn.flydiy.cloud.base.response.data.PageData;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.stereotype.Service;
+import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
 <%_ if (sqlEntityMappeImprots != null && sqlEntityMappeImprots.length > 0) { -%>
 <%_ sqlEntityMappeImprots.forEach(sqlEntityMappeImprot => { -%>
 <%- sqlEntityMappeImprot %>
@@ -68,7 +69,7 @@ public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlSe
      * @param query
      * @param response
      */
-    void <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query, HttpServletResponse response);
+    void <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query, List<ColHeader> headList, HttpServletResponse response);
 
     <%_ } -%>
     <%_ }) -%>
