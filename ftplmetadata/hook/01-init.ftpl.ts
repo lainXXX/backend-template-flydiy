@@ -880,15 +880,21 @@ export async function preHandle(): Promise<void> {
 
     fs.addFn('getSelectCountSql', function (sqlParseStatement: string) {
 
-        const selectIndex = sqlParseStatement.indexOf('SELECT');
-        const whereIndex = sqlParseStatement.indexOf('WHERE 1=1');
+        // 将输入字符串和目标字符串都转换为大写进行匹配
+        const upCaseStatement = sqlParseStatement.toUpperCase();
+        const selectIndex = upCaseStatement.indexOf('SELECT');
+        const whereIndex = upCaseStatement.indexOf('WHERE 1=1');
 
         if (selectIndex !== -1 && whereIndex !== -1) {
+
             const beforeSelect = sqlParseStatement.substring(0, selectIndex);
             const fromIndex = sqlParseStatement.lastIndexOf('FROM', whereIndex);
+
             if (fromIndex !== -1) {
+
                 const afterFrom = sqlParseStatement.substring(fromIndex, whereIndex);
                 return `${beforeSelect}SELECT COUNT(*) ${afterFrom}${sqlParseStatement.substring(whereIndex)}`;
+
             }
         }
 
