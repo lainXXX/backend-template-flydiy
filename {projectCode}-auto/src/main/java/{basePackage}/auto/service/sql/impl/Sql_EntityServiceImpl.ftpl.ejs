@@ -4,6 +4,7 @@ import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.stereotype.Service;
+import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
 <%_ if (sqlEntityMappeImprots != null && sqlEntityMappeImprots.length > 0) { -%>
 <%_ sqlEntityMappeImprots.forEach(sqlEntityMappeImprot => { -%>
 <%- sqlEntityMappeImprot %>
@@ -206,7 +207,7 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
     }
 
     @Override
-    public void <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query, HttpServletResponse response) {
+    public void <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query, List<ColHeader> headList, HttpServletResponse response) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -220,7 +221,7 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
         // 每页最大条数，默认为10000
         int pageSize = 10000;
 
-        excelTemplate.exportBigExcel(response, "导出", null, null, <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO.class, total, pageSize, (index, size) -> {
+        excelTemplate.exportBigExcel(response, "导出", null, null, headList, <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO.class, total, pageSize, (index, size) -> {
 
             Page<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> page = new Page<>(index, size);
 
