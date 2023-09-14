@@ -76,15 +76,18 @@ export async function preHandle(): Promise<void> {
     // });
     // console.log(`=====logic map: ${keyList.join(', ')}`);
 
-    // const currentTimeMillis = Date.now();
-    // printExecuteTime('开始时间', currentTimeMillis);
+    const currentTimeMillis = Date.now();
+    printExecuteTime('开始时间', currentTimeMillis);
 
     // 处理元数据，生成：逻辑基本信息、出入参信息、逻辑执行服务、逻辑Sql模型数据
     const apis: Api_6_0[] = [];
-    map.forEach((logicArray, logicClassName) => {
+    const iterator = map.values();
+    let result: IteratorResult<LogicInfo_7_0[]>;
+    while (result = iterator.next(), !result.done) {
+        const logicArray = result.value;
         const api: Api_6_0 = new Api_6_0();
         api.workTenantId = 'default';
-        api.className = logicClassName;
+        api.className = util.capFirst(logicArray[0].className);;
         api.moduleType = logicArray[0].moduleType; // 类型 ENTITY DTO SQL
 
         //工作流信息
@@ -361,8 +364,7 @@ export async function preHandle(): Promise<void> {
                 }
                 apiDefinition.base.sourceCode = await LogicManagerUtil.generateCodeByData(startNode.data.id, allNodes, allEdges,
                     logicInfo, sysFunctions, dataModels, dataModelMethods, dataTypes);
-                }
-                 */
+                */
 
                 // 获取逻辑中的所有执行方法节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
                 const actionNodes: LogicActionNode_7_0[] = [];
@@ -539,11 +541,11 @@ export async function preHandle(): Promise<void> {
         }
         api.apiDefinitions = apiDefinitions;
         apis.push(api);
-    });
+    }
 
-    // const currentTimeMillis1 = Date.now();
-    // printExecuteTime('结束时间', currentTimeMillis1);
-    // console.log('---------------逻辑执行时间', currentTimeMillis1 - currentTimeMillis);
+    const currentTimeMillis1 = Date.now();
+    printExecuteTime('结束时间', currentTimeMillis1);
+    console.log('---------------逻辑执行时间', currentTimeMillis1 - currentTimeMillis);
 
     MD.setValue('apis', apis);
 }

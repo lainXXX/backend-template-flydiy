@@ -98,7 +98,7 @@ export async function preHandle(): Promise<void> {
             components60.push(component60);
         }
     }
-    console.info(components);
+    // console.info(components);
     projectInfo.components = components;
     projectInfo.baseDependence = baseDependence;
 
