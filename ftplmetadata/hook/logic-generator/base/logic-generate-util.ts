@@ -569,8 +569,6 @@ export class LogicGenerateUtil {
    * @param callType 调用类型：FUNC、USER
    */
   public static assignNestVarList(logicType: string, ownCode: StringBuilder, rows: AssignRow[], logicData: LogicGenerateData, mainAssign: AssignRow | undefined, nTimesSpace: number, advancePrefix?: string, callType?: 'FUNC' | 'USER' | 'CONNECTOR', level?: number): void {
-    console.info(level);
-    console.info(rows);
     for (const row of rows) {
       const varIsObject = row.varIsObject;
       const varIsArray = row.varIsArray;
