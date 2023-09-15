@@ -22,4 +22,8 @@ export async function main() {
         await fs.getFtplEjs(`/${autoEjsBasePath}/config/MasterSlaveConfig.ftpl.ejs`),
         {projectInfo: projectInfo, basePackage: basePackage, baseDependence: baseDependence}));
 
+    await fs.writeFile(`/.mvn/maven.config`, await ejs.render(
+        await fs.getFtplEjs(`/.mvn/maven.config.ftpl.ejs`),
+        {projectInfo: projectInfo, basePackage: basePackage, baseDependence: baseDependence}));
+
 }
