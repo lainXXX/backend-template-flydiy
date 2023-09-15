@@ -37,6 +37,7 @@ public interface <%- logicPluginType %> {
                 return true
             }
             const apiType = base.apiType
+            const subType = base.subType;
             const methodName = util.uncapFirst(base.methodName);
             const methodNameUpper = util.capFirst(base.methodName);
             const methodDisplayName = util.capFirst(base.methodDisplayName);
@@ -512,7 +513,7 @@ public interface <%- logicPluginType %> {
     default void <%- 'afterOn' + methodNameUpper %>(<%- pojoClassName %>VO result, String methodName) {}
 
         <%_ }
-        if (apiType == 'EXPORT') { -%>
+        if (apiType == 'EXPORT' && subType !== 'CUSTOM') { -%>
     /**
      * 查询数据之后的操作（单条记录）
      * 共有一处调用该方法：
@@ -611,7 +612,7 @@ public interface <%- logicPluginType %> {
     default void <%- 'afterOn' + methodNameUpper %>(List<<%- pojoClassName + 'VO' %>> results, String methodName) {}
 
         <%_ }
-        if (apiType == 'EXPORT') { -%>
+        if (apiType == 'EXPORT' && subType !== 'CUSTOM') { -%>
     /**
      * 查询数据之后的操作（多条记录）
      * 共有一处调用该方法：
