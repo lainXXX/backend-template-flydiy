@@ -417,6 +417,7 @@ export async function main() {
                 projectInfo: projectInfo,
                 className: className,
                 baseDependence: baseDependence,
+                idType: idType,
                 util: util
             }));
 
@@ -684,7 +685,7 @@ export async function main() {
                     }
 
                     // 导出接口query对象
-                    if (base.apiType == 'EXPORT') {
+                    if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') {
 
                         // 入参对象的命名
                         inParamType = util.capFirst(tableClassNamePrefix) + _fn.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
@@ -707,6 +708,7 @@ export async function main() {
                                     poClassName: poClassName,
                                     baseDependence: baseDependence,
                                     apiClassName: inParamType,
+                                    idType: idType,
                                     util: util,
                                     fn: _fn
                                 }));

@@ -1081,6 +1081,46 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         return results;
     }
 
+    @Override
+    public List<<%- pojoClassName %>VO> getExportDataByIds(List<<%- idType %>> ids) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("ids", ids);
+
+        // 执行预留后置事件（全部）
+        <%- classNameLower %>Plugin.beforeOnQueryByIds(ids, "getExportDataByIds", context);
+
+        // 查询数据库
+        <%_ if (table.table.logicEnable) { -%>
+        List<<%- classPOName %>> records = mapper.logicSelectBatchByIds(ids);
+        <%_ } else { -%>
+        List<<%- classPOName %>> records = mapper.selectBatchIds(ids);
+        <%_ } -%>
+
+        // 循环包装
+        List<<%- pojoClassName + 'VO' %>> results = new ArrayList<>();
+
+        records.forEach(record -> {
+
+            if (record != null) {
+
+                // 转换为VO对象
+                <%- pojoClassName + 'VO' %> result = <%- className %>Convert.to<%- methodNameUpper %>Vo(record);
+
+                // 执行预留后置事件（单条）
+                <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "getExportDataByIds", context);
+
+                results.add(result);
+            }
+        });
+
+        // 执行预留后置事件（全部）
+        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "getExportDataByIds", context);
+
+        return results;
+    }
+
     <%_ }
     if (apiType == 'ADVANCE_SEARCH') { -%>
     @Override
