@@ -2,7 +2,7 @@ import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
 
 export async function main() {
 
-    const apis = MD.apis;
+    const tables = MD.tables;
     const projectInfo = MD.projectInfo;
     const baseDependence = MD.projectInfo.baseDependence;
 
@@ -16,23 +16,24 @@ export async function main() {
     // 代码源文件的基础路径
     const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
 
-    if (apis == null || apis.length == 0) {
+    if (tables == null || tables.length == 0) {
         return;
     }
 
     let allListeners: any[] = [];
 
-    for (const api of apis) {
-        if (api.moduleType == 'ENTITY') {
+    for (const tableInfo of tables) {
+        let table = tableInfo.table;
+        if (table.workKey != '') {
 
             // 类名
-            let className = util.capFirst(tableClassNamePrefix) + api.className;
+            let className = util.capFirst(tableClassNamePrefix) + table.className;
 
             // 流程键
-            let processCode = api.workKey;
+            let processCode = table.workKey;
 
             // 流程名称
-            let processName = api.workName;
+            let processName = table.workName;
 
             let workTenantId = 'default';
 
