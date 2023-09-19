@@ -152,7 +152,7 @@ export async function main() {
             logicPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);
 
         }
-        const hasConnector = api.apiDefinitions.filter(m => m.connectorAINodes && m.connectorAINodes.length>0);
+        const hasConnector = api.apiDefinitions.filter(m => m.connectorAINodes && m.connectorAINodes.length>0).length > 0;
         if (hasSqlModels || hasConnector) {
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);
         }
