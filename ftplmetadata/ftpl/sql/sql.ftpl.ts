@@ -157,6 +157,7 @@ async function renderServiceImpl(obj: any) {
         sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${util.capFirst(logicClassNamePrefix + obj.className)}${util.capFirst(defVO.sqlInfo.name)}SqlQuery;`);
     })
 
+    sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
     sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(logicClassNamePrefix + obj.className)}SqlMapper;`);
     sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.service.sql.${util.capFirst(logicClassNamePrefix + obj.className)}SqlService;`)
     sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.plugin.master.${util.capFirst(logicClassNamePrefix + obj.className)}SqlPlugin;`)
