@@ -73,9 +73,11 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName %>")
     <%_ if (outParam.propertyType == 'Date') { -%>
-    @Excel(name = "<%- outParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "<%- outParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss", width = 15)
+    <%_ } else if (outParam.dictCode != null && outParam.dictCode != '') { -%>
+    @Excel(name = "<%- outParam.propertyDisplayName %>", dict = "<%- outParam.dictCode %>", width = 15)
     <%_ } else { -%>
-    @Excel(name = "<%- outParam.propertyDisplayName %>")
+    @Excel(name = "<%- outParam.propertyDisplayName %>", width = 15)
     <%_ } -%>
     <%_ if (outParam.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)

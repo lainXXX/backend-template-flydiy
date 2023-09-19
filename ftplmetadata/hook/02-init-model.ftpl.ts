@@ -324,6 +324,7 @@ function getAdvanceListOneApi(className: string, fields: Field_6_0[]): ApiDefini
         outParam60.propertyName = field.propertyName;
         outParam60.propertyType = field.propertyType;
         outParam60.returnRule = '';
+        outParam60.dictCode = field.dictCode;
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
@@ -431,6 +432,7 @@ function getListOneApi(className: string, fields: Field_6_0[]): ApiDefinition_6_
         outParam60.propertyName = field.propertyName;
         outParam60.propertyType = field.propertyType;
         outParam60.returnRule = '';
+        outParam60.dictCode = field.dictCode;
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
@@ -491,6 +493,7 @@ function getPageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6
         outParam60.propertyName = field.propertyName;
         outParam60.propertyType = field.propertyType;
         outParam60.returnRule = '';
+        outParam60.dictCode = field.dictCode;
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
@@ -549,6 +552,7 @@ function getFuzzyPageListApi(className: string, fields: Field_6_0[]): ApiDefinit
         outParam60.propertyName = field.propertyName;
         outParam60.propertyType = field.propertyType;
         outParam60.returnRule = '';
+        outParam60.dictCode = field.dictCode;
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
@@ -686,6 +690,7 @@ function getFindByIdsApi(className: string, fields: Field_6_0[]): ApiDefinition_
         outParam60.propertyName = field.propertyName;
         outParam60.propertyType = field.propertyType;
         outParam60.returnRule = '';
+        outParam60.dictCode = field.dictCode;
         downloadTemplate.outParams.push(outParam60);
     }
     return downloadTemplate;
@@ -769,6 +774,7 @@ function getTreeListApi(className: string, fields: Field_6_0[]): ApiDefinition_6
         outParam60.propertyName = field.propertyName;
         outParam60.propertyType = field.propertyType;
         outParam60.returnRule = '';
+        outParam60.dictCode = field.dictCode;
         downloadTemplate.outParams.push(outParam60);
     }
     return downloadTemplate;
@@ -826,6 +832,7 @@ function getListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
         outParam60.propertyName = field.propertyName;
         outParam60.propertyType = field.propertyType;
         outParam60.returnRule = '';
+        outParam60.dictCode = field.dictCode;
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
@@ -884,6 +891,7 @@ function getFuzzyListApi(className: string, fields: Field_6_0[]): ApiDefinition_
         outParam60.propertyName = field.propertyName;
         outParam60.propertyType = field.propertyType;
         outParam60.returnRule = '';
+        outParam60.dictCode = field.dictCode;
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
@@ -978,6 +986,7 @@ function getImportExcelApi(className: string, fields: Field_6_0[]): ApiDefinitio
         inputParam60.notNull = false;
         inputParam60.propertyName = field.propertyName;
         inputParam60.propertyType = field.propertyType;
+        inputParam60.dictCode = field.dictCode;
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             inputParam60.enumType = field.columnConfig.enum.type
         }
@@ -1038,6 +1047,7 @@ function getExportApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0
         outParam60.propertyName = field.propertyName;
         outParam60.propertyType = field.propertyType;
         outParam60.returnRule = '';
+        outParam60.dictCode = field.dictCode;
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
@@ -1261,6 +1271,7 @@ function getAdvanceListApi(className: string, fields: Field_6_0[]): ApiDefinitio
         outParam60.propertyName = field.propertyName;
         outParam60.propertyType = field.propertyType;
         outParam60.returnRule = '';
+        outParam60.dictCode = field.dictCode;
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
@@ -1304,6 +1315,7 @@ function getFindByIdApi(className: string, fields: Field_6_0[]): ApiDefinition_6
         outParam60.propertyName = field.propertyName;
         outParam60.propertyType = field.propertyType;
         outParam60.returnRule = '';
+        outParam60.dictCode = field.dictCode;
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
@@ -1445,6 +1457,7 @@ function getAdvancePageListApi(className: string, fields: Field_6_0[]): ApiDefin
         outParam60.propertyName = field.propertyName;
         outParam60.propertyType = field.propertyType;
         outParam60.returnRule = '';
+        outParam60.dictCode = field.dictCode;
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
