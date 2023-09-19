@@ -58,6 +58,11 @@ spring.datasource.dynamic.datasource.master_1.driver-class-name=org.postgresql.D
 spring.datasource.dynamic.datasource.master_1.url=jdbc:postgresql://<%- MD.templateConfig.localPostGreSqlDbHost %>:<%- MD.templateConfig.localPostGreSqlDbPort %>/<%- moduleNameReplace %>?searchpath=<%- moduleNameReplace %>
 spring.datasource.dynamic.datasource.master_1.username=<%- moduleNameReplace %>
 spring.datasource.dynamic.datasource.master_1.password=<%- moduleNameReplace %>
+<%_ } else if (MD.projectInfo.databaseType == 'DM') { -%>
+spring.datasource.dynamic.datasource.master_1.driver-class-name=dm.jdbc.driver.DmDriver
+spring.datasource.dynamic.datasource.master_1.url=jdbc:dm://<%- MD.templateConfig.localDmDbHost %>:<%- MD.templateConfig.localDmDbPort %>
+spring.datasource.dynamic.datasource.master_1.username=<%- moduleNameReplace %>
+spring.datasource.dynamic.datasource.master_1.password=<%- moduleNameReplace %>
 <%_ } -%>
 spring.dynamic.datasource.type=com.alibaba.druid.pool.DruidDataSource
 spring.dynamic.datasource.druid.max-active=20
@@ -156,5 +161,11 @@ lowcode.runtime.datascope.sync-table.address=http://nts-backend-foundation-synch
 mybatis-plus-ext.inner-interceptor.data-permission.enabled=true
 ###############################################新授权相关#########################################################
 <%_ } -%>
-
+<%_ if (MD.projectInfo.templateCode === 'server-runtime') { -%>
+# 运行态域名配置
+lowcode.app.host.nts-foundation-runtime=https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundation-runtime-system
+<%_ } else { -%>
+# 权限中心域名配置
+lowcode.app.host.nts-foundation-authcenter=https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundation-authcenter
+<%_ } -%>
 # logging.file.path=<%- MD.templateConfig.localLogFilePath %>

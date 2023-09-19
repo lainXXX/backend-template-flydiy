@@ -32,10 +32,12 @@ import java.util.List;
  */
 @Service
 public class KernelUserApiServiceImpl implements KernelUserApiService {
+
     private final String authcenterDomainName = PropertiesUtils.getInstance().getProperty("lowcode.app.host.nts-foundation-authcenter");
 
     @Override
     public String createUser(KernelUserCreateUpdateForm form) {
+
         try {
             String jsonStr = JSONUtil.toJsonStr(form);
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
@@ -63,6 +65,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
 
     @Override
     public Boolean deleteUser(String id) {
+
         try {
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
             OkHttpClient client = new OkHttpClient().newBuilder()

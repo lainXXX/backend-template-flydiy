@@ -1,0 +1,78 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.data.pojo.domain.Command;
+import cn.flydiy.cloud.base.data.pojo.query.QUERY;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+/**
+ * Query对象
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@ApiModel(value = "OrgListQuery", description = "根据条件查询组织列表请求参数")
+public class OrgListQuery extends QUERY implements Command<OrgListQuery> {
+
+    private static final long serialVersionUID = 2907719736309873258L;
+
+    /**
+     * 租户ID
+     */
+    @ApiModelProperty(value = "租户ID", hidden = true)
+    private String tenantId;
+
+    /**
+     * 主键
+     */
+    @ApiModelProperty(value = "主键", required = false)
+    private String id;
+
+    /**
+     * 父组织ID
+     */
+    @ApiModelProperty(value = "父组织ID", required = false)
+    private String parentId;
+
+    /**
+     * 组织源
+     */
+    @ApiModelProperty(value = "组织源", required = false)
+    private String origin;
+
+    /**
+     * 组织源-唯一标识
+     */
+    @ApiModelProperty(value = "组织源-唯一标识", required = false)
+    private String originUuid;
+
+    /**
+     * 组织编码
+     */
+    @ApiModelProperty(value = "组织编码", required = false)
+    private String code;
+
+    /**
+     * 组织名称(模糊查询)
+     */
+    @ApiModelProperty(value = "组织名称(模糊查询)", required = false)
+    private String nameLike;
+
+    /**
+     * 组织描述(模糊查询)
+     */
+    @ApiModelProperty(value = "组织描述(模糊查询)", required = false)
+    private String descriptionLike;
+
+    /**
+     * 组织类型
+     */
+    @ApiModelProperty(value = "组织类型", required = false)
+    private String type;
+
+}

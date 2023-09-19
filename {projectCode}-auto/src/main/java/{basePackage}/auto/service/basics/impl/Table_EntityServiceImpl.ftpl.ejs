@@ -141,6 +141,9 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
     <%_ if(existSavedField) { -%>
 
         // 写入数据库
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+        record = RuntimeDataSocpeFieldFilterUtil.beforeWrite(record);
+    <%_ }  -%>
         mapper.insert(record);
 
         // 执行预留后置事件
@@ -211,6 +214,9 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         checkOptimisticLock(form.getId(), form.get<%- util.capFirst(optimisticLockName) %>());
         <%_ } -%>
         // 更新数据库
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+        record = RuntimeDataSocpeFieldFilterUtil.beforeWrite(record);
+    <%_ }  -%>
         <%_ if (table.table.logicEnable) { -%>
         updateFlag = mapper.logicUpdateById(record);
         <%_ } else { -%>
@@ -279,6 +285,9 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             <%_ if(idType == 'String'){ -%>
         if (StrUtil.isBlank(form.getId())) {
             <%_ }else { -%>
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+        record = RuntimeDataSocpeFieldFilterUtil.beforeWrite(record);
+    <%_ }  -%>
         if (null == form.getId()) {
             <%_ } -%>
             // 写入数据库
@@ -329,6 +338,9 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%- classNameLower %>Plugin.beforeOnCreate(records, "<%- methodName %>", context);
 
         // 保存数据库
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+        records = RuntimeDataSocpeFieldFilterUtil.beforeWrite(records);
+    <%_ }  -%>
         mapper.insertBatchSomeColumn(records);
 
         records.forEach(record -> {
@@ -409,6 +421,9 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%- classNameLower %>Plugin.beforeOnUpdate(records, "<%- methodName %>", context);
 
         // 批量更新数据库
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+        records = RuntimeDataSocpeFieldFilterUtil.beforeWrite(records);
+    <%_ }  -%>
         <%_ if (table.table.logicEnable) { -%>
         logicUpdateBatchById(records);
         <%_ } else { -%>
@@ -1060,10 +1075,13 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         }).collect(Collectors.toList());
 
-        // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+        // 过滤空数据
+        List<<%- pojoVOClassName %>> exportDataList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
 
-        return results;
+        // 执行预留后置事件（全部）
+        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "<%- methodName %>", context);
+
+        return exportDataList;
     }
 
     <%_ }
@@ -1255,6 +1273,9 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%- classNameLower %>Plugin.beforeOnCreate(records, "<%- methodName %>", context);
 
         // 判断id是否为null，null就新增，否则更新
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+        record = RuntimeDataSocpeFieldFilterUtil.beforeWrite(record);
+    <%_ }  -%>
         if (record.getId() == null) {
 
             record.setFlowStatus(ProcessStatusEnum.APPROVALING.name());

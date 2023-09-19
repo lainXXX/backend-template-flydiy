@@ -65,6 +65,8 @@ export class TemplateConfig_6_0 {
     localSqlserverDbPort: string;
     localPostGreSqlDbHost: string;
     localPostGreSqlDbPort: string;
+    localDmDbHost: string;
+    localDmDbPort: string;
     mavenPubliclUrl: string;  //nexus私服公共仓库地址
     localNacosHost: string;  //本地nacos配置文件外网地址
     localDiscoveryEnabled: string;//本地nacos配置文件是否注册到注册中心

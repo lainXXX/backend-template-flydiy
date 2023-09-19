@@ -489,10 +489,13 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
 
         }).collect(Collectors.toList());
 
-        // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+        // 过滤空数据
+        List<<%- pojoVOClassName %>> exportDataList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
 
-        return results;
+        // 执行预留后置事件（全部）
+        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "<%- methodName %>", context);
+
+        return exportDataList;
     }
     <%_ } 
 });-%>
