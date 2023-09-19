@@ -6,10 +6,8 @@
     <%_ sqlDetails.forEach((apiDefinition, index) => { -%>
         <%_ if (apiDefinition.sqlInfo.apiType === 'EXPORT') { -%>
     <select id="<%-util.uncapFirst(apiDefinition.sqlInfo.name) + 'Count'%>" resultType="java.lang.Long">
-        <%_
-            let countSql = fn.getSelectCountSql(apiDefinition.sqlInfo.sqlParseStatement.toString())
-        -%>
-        <%- countSql %>
+        SELECT COUNT(1)
+        FROM (<%- apiDefinition.sqlInfo.sqlParseStatement.toString() %>) as t
     </select>
 
         <%_ } -%>
