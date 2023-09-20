@@ -36,8 +36,11 @@ public interface <%- logicPluginType %> {
             if (base.status === 'UNFINISH' || base.subType === "SWAGGER" || base.subType === "JOB" || base.subType === "APPLICATION") {
                 return true
             }
-            const apiType = base.apiType
+            let apiType = base.apiType
             const subType = base.subType;
+            if (subType === 'CONNECTOR' && (apiType === 'DELETE' || apiType === 'FINDONE') ) {
+                apiType = 'NONE'
+            }
             const methodName = util.uncapFirst(base.methodName);
             const methodNameUpper = util.capFirst(base.methodName);
             const methodDisplayName = util.capFirst(base.methodDisplayName);
