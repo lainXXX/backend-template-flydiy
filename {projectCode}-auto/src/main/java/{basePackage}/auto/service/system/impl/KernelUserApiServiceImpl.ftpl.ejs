@@ -1,8 +1,8 @@
 package <%- basePackage %>;
 
 import cn.flydiy.cloud.common.utils.RequestContext;
-import com.alibaba.fastjson.JSON;
-import com.alibaba.fastjson.JSONObject;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
 import okhttp3.*;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import org.springframework.http.HttpEntity;
@@ -21,6 +21,7 @@ import cn.hutool.json.JSONUtil;
 
 import java.io.InputStream;
 import java.time.Duration;
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -56,7 +57,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
             String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSON.parseObject(s);
+            JSONObject jsonObject = JSONUtil.parseObj(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), String.class);
         } catch (Exception ex) {
             throw new RuntimeException("创建用户出错，请检查！" + ex.getMessage());
@@ -83,7 +84,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
             String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSON.parseObject(s);
+            JSONObject jsonObject = JSONUtil.parseObj(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
         } catch (Exception ex) {
             throw new RuntimeException("删除用户出错，请检查！" + ex.getMessage());
@@ -110,7 +111,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
             String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSON.parseObject(s);
+            JSONObject jsonObject = JSONUtil.parseObj(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
         } catch (Exception ex) {
             throw new RuntimeException("更新用户出错，请检查！" + ex.getMessage());
@@ -136,7 +137,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
             String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSON.parseObject(s);
+            JSONObject jsonObject = JSONUtil.parseObj(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
         } catch (Exception ex) {
             throw new RuntimeException("获取该用户是否存在出错，请检查！" + ex.getMessage());
@@ -162,7 +163,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
             String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSON.parseObject(s);
+            JSONObject jsonObject = JSONUtil.parseObj(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), KernelUserVO.class);
         } catch (Exception ex) {
             throw new RuntimeException("根据用户ID获取用户信息出错，请检查！" + ex.getMessage());
@@ -188,7 +189,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
             String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSON.parseObject(s);
+            JSONObject jsonObject = JSONUtil.parseObj(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), String.class);
         } catch (Exception ex) {
             throw new RuntimeException("获取当前登录用户的用户ID出错，请检查！" + ex.getMessage());
@@ -214,7 +215,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
             String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSON.parseObject(s);
+            JSONObject jsonObject = JSONUtil.parseObj(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
         } catch (Exception ex) {
             throw new RuntimeException("根据用户ID锁定用户出错，请检查！" + ex.getMessage());
@@ -240,7 +241,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
             String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSON.parseObject(s);
+            JSONObject jsonObject = JSONUtil.parseObj(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
         } catch (Exception ex) {
             throw new RuntimeException("解除用户的锁定状态出错，请检查！" + ex.getMessage());
@@ -266,7 +267,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
             String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSON.parseObject(s);
+            JSONObject jsonObject = JSONUtil.parseObj(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), String.class);
         } catch (Exception ex) {
             throw new RuntimeException("获取用户的锁定状态出错，请检查！" + ex.getMessage());
@@ -276,6 +277,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     @Override
     public List<KernelUserVO> getUserList(KernelUserListQuery query) {
         try {
+            List<KernelUserVO> list = new ArrayList<KernelUserVO>();
             String jsonStr = JSONUtil.toJsonStr(query);
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
             OkHttpClient client = new OkHttpClient().newBuilder()
@@ -293,8 +295,23 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
             String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSON.parseObject(s);
-            return new ObjectMapper().convertValue(jsonObject.get("data"), List.class);
+            JSONObject jsonObject = JSONUtil.parseObj(s);
+            JSONArray jsonArray = jsonObject.getJSONArray("data");
+
+            if (jsonArray == null) {
+                return list;
+            }
+
+            for (Object o : jsonArray) {
+
+                JSONObject object = JSONUtil.parseObj(o);
+
+                KernelUserVO bean = JSONUtil.toBean(object, KernelUserVO.class);
+
+                list.add(bean);
+            }
+
+            return list;
         } catch (Exception ex) {
             throw new RuntimeException("用户列表查询出错，请检查！" + ex.getMessage());
         }
@@ -303,6 +320,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     @Override
     public List<KernelOrgVO> getOrgList(KernelOrgListQuery query) {
         try {
+            List<KernelOrgVO> list = new ArrayList<KernelOrgVO>();
             String jsonStr = JSONUtil.toJsonStr(query);
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
             OkHttpClient client = new OkHttpClient().newBuilder()
@@ -320,8 +338,23 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
             String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSON.parseObject(s);
-            return new ObjectMapper().convertValue(jsonObject.get("data"), List.class);
+            JSONObject jsonObject = JSONUtil.parseObj(s);
+            JSONArray jsonArray = jsonObject.getJSONArray("data");
+
+            if (jsonArray == null) {
+                return list;
+            }
+
+            for (Object o : jsonArray) {
+
+                JSONObject object = JSONUtil.parseObj(o);
+
+                KernelOrgVO bean = JSONUtil.toBean(object, KernelOrgVO.class);
+
+                list.add(bean);
+            }
+
+            return list;
         } catch (Exception ex) {
             throw new RuntimeException("组织列表查询出错，请检查！" + ex.getMessage());
         }
@@ -330,6 +363,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     @Override
     public List<KernelOrgVO> getOrgByUserId(String userId) {
         try {
+            List<KernelOrgVO> list = new ArrayList<KernelOrgVO>();
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
             OkHttpClient client = new OkHttpClient().newBuilder()
                     .callTimeout(Duration.ofSeconds(100))
@@ -346,8 +380,23 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
             String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSON.parseObject(s);
-            return new ObjectMapper().convertValue(jsonObject.get("data"), List.class);
+            JSONObject jsonObject = JSONUtil.parseObj(s);
+            JSONArray jsonArray = jsonObject.getJSONArray("data");
+
+            if (jsonArray == null) {
+                return list;
+            }
+
+            for (Object o : jsonArray) {
+
+                JSONObject object = JSONUtil.parseObj(o);
+
+                KernelOrgVO bean = JSONUtil.toBean(object, KernelOrgVO.class);
+
+                list.add(bean);
+            }
+
+            return list;
         } catch (Exception ex) {
             throw new RuntimeException("获取用户所在组织出错，请检查！" + ex.getMessage());
         }
@@ -372,7 +421,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             Response response = client.newCall(request).execute();
             InputStream inputStream = response.body().byteStream();
             String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSON.parseObject(s);
+            JSONObject jsonObject = JSONUtil.parseObj(s);
             return new ObjectMapper().convertValue(jsonObject.get("data"), KernelUserVO.class);
         } catch (Exception ex) {
             throw new RuntimeException("获取用户直属领导出错，请检查！" + ex.getMessage());
