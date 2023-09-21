@@ -1,0 +1,208 @@
+package <%- basePackage %>;
+
+import cn.afterturn.easypoi.handler.inter.IExcelDataHandler;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import org.apache.poi.ss.usermodel.CreationHelper;
+import org.apache.poi.ss.usermodel.Hyperlink;
+import org.springframework.stereotype.Component;
+<%_ if (excelDataHandlerImports != null && excelDataHandlerImports.length > 0) { -%>
+    <%_ excelDataHandlerImports.forEach(excelDataHandlerImport => { -%>
+<%- excelDataHandlerImport %>
+    <%_ }) -%>
+<%_ } -%>
+
+import javax.annotation.Resource;
+import java.util.*;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/**
+ * Excel导入导出数据处理类
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%- baseDependence.displayName %>
+ */
+@Component
+public class ExcelDataHandlerImpl implements IExcelDataHandler {
+
+    @Resource
+    private KernelUserApiService kernelUserApiService;
+
+    private AtomicBoolean getUserFlag = new AtomicBoolean(true);
+
+    /**
+     * 用户列表
+     */
+    <%_ if (templateCode === 'server-runtime') { -%>
+    private List<EmpUserListVO> userList = new Vector<>();
+    <%_ } else { -%>
+    private List<KernelUserVO> userList = new Vector<>();
+    <%_ } -%>
+
+    /**
+     * 需要处理的属性
+     */
+    private String[] fields;
+
+    /**
+     * 导出处理方法
+     *
+     * @param obj   当前对象
+     * @param name  当前字段名称
+     * @param value 当前值
+     * @return
+     */
+    @Override
+    public Object exportHandler(Object obj, String name, Object value) {
+
+
+        if (getUserFlag.get()) {
+            getUserList();
+        }
+
+        List<String> needHandleFields = new ArrayList<>(Arrays.asList(getNeedHandlerFields()));
+
+        if (needHandleFields.contains(name) && CollUtil.isNotEmpty(userList)) {
+
+            <%_ if (templateCode === 'server-runtime') { -%>
+            Optional<EmpUserListVO> optional = userList.stream()
+                    .filter(empUserListVO ->
+                            StrUtil.equals(empUserListVO.getUsername(), value.toString()))
+                    .findFirst();
+
+            if (optional.isPresent()) {
+                return optional.get().getRealName();
+            }
+
+            <%_ } else { -%>
+            Optional<KernelUserVO> optional = userList.stream()
+                    .filter(kernelUserVO ->
+                            StrUtil.equals(kernelUserVO.getUserName(), value.toString()))
+                    .findFirst();
+
+            if (optional.isPresent()) {
+                return optional.get().getRealName();
+            }
+
+            <%_ } -%>
+        }
+
+        return value;
+    }
+
+    /**
+     * 导入处理方法
+     *
+     * @param obj   当前对象
+     * @param name  当前字段名称
+     * @param value 当前值
+     * @return
+     */
+    @Override
+    public Object importHandler(Object obj, String name, Object value) {
+
+        if (getUserFlag.get()) {
+            getUserList();
+        }
+
+        List<String> needHandleFields = new ArrayList<>(Arrays.asList(getNeedHandlerFields()));
+
+        if (needHandleFields.contains(name) && CollUtil.isNotEmpty(userList)) {
+
+            <%_ if (templateCode === 'server-runtime') { -%>
+            Optional<EmpUserListVO> optional = userList.stream()
+                    .filter(empUserListVO ->
+                            StrUtil.equals(empUserListVO.getRealName(), value.toString()))
+                    .findFirst();
+
+            if (optional.isPresent()) {
+                return optional.get().getUsername();
+            }
+
+            <%_ } else { -%>
+            Optional<KernelUserVO> optional = userList.stream()
+                    .filter(kernelUserVO ->
+                            StrUtil.equals(kernelUserVO.getRealName(), value.toString()))
+                    .findFirst();
+
+            if (optional.isPresent()) {
+                return optional.get().getUserName();
+            }
+
+            <%_ } -%>
+        }
+
+        return value;
+    }
+
+    /**
+     * 获取需要处理的字段,导入和导出统一处理了, 减少书写的字段
+     *
+     * @return
+     */
+    @Override
+    public String[] getNeedHandlerFields() {
+        return fields;
+    }
+
+    /**
+     * 设置需要处理的属性列表
+     *
+     * @param fields
+     */
+    @Override
+    public void setNeedHandlerFields(String[] fields) {
+        this.fields = fields;
+    }
+
+    /**
+     * 设置Map导入
+     *
+     * @param map
+     * @param originKey
+     * @param value
+     */
+    @Override
+    public void setMapValue(Map map, String originKey, Object value) {
+
+    }
+
+    /**
+     * 获取这个字段的 Hyperlink ,07版本需要,03版本不需要
+     *
+     * @param creationHelper
+     * @param obj
+     * @param name
+     * @param value
+     * @return
+     */
+    @Override
+    public Hyperlink getHyperlink(CreationHelper creationHelper, Object obj, String name, Object value) {
+        return null;
+    }
+
+    /**
+     * 获取用户列表
+     */
+    private void getUserList() {
+
+        if (CollUtil.isEmpty(userList)) {
+
+            <%_ if (templateCode === 'server-runtime') { -%>
+            EmpUserListQuery empUserListQuery = new EmpUserListQuery();
+
+            userList = kernelUserApiService.getEmpUserList(empUserListQuery);
+
+            <%_ } else { -%>
+            KernelUserListQuery kernelUserListQuery = new KernelUserListQuery();
+
+            userList = kernelUserApiService.getUserList(kernelUserListQuery);
+
+            <%_ } -%>
+            getUserFlag.set(false);
+
+        }
+    }
+
+}
