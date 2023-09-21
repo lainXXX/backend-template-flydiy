@@ -52,20 +52,24 @@ public class RuntimeDataSocpeFieldFilterUtil {
                             writeList = write.toList(String.class);
                         }
                         PO newPo = ReflectUtil.newInstance(rawPo.getClass());
-                        for (String column: writeList) {
-                            TableFieldInfo tableFieldInfo = tableFieldInfoMap.get(column);
-                            if (tableFieldInfo != null) {
-                                try {
-                                    Object value = PropertyUtils.getProperty(rawPo, tableFieldInfo.getProperty());
-                                    BeanUtils.setProperty(newPo, tableFieldInfo.getProperty(), value);
-                                } catch (Exception e) {
-                                    // 如果出现错误，就原封不动返回
-                                    log.error(e.getMessage(), e);
-                                    return rawPo;
+                        if (CollUtil.isNotEmpty(writeList)) {
+                            for (String column: writeList) {
+                                TableFieldInfo tableFieldInfo = tableFieldInfoMap.get(column);
+                                if (tableFieldInfo != null) {
+                                    try {
+                                        Object value = PropertyUtils.getProperty(rawPo, tableFieldInfo.getProperty());
+                                        BeanUtils.setProperty(newPo, tableFieldInfo.getProperty(), value);
+                                    } catch (Exception e) {
+                                        // 如果出现错误，就原封不动返回
+                                        log.error(e.getMessage(), e);
+                                        return rawPo;
+                                    }
                                 }
                             }
-                            return (T) newPo;
+                        } else {
+                            newPo = rawPo;
                         }
+                        return (T) newPo;
                     }
                 }
             }
@@ -77,6 +81,8 @@ public class RuntimeDataSocpeFieldFilterUtil {
         if (CollUtil.isEmpty(rawPos)) {
             return rawPos;
         }
+
+        List<T> newPos = new ArrayList<>();
         Map<String, JSONObject> dataScopeMap = getDataScope();
         if (dataScopeMap != null) {
             TableInfo tableInfo = TableInfoHelper.getTableInfo(rawPos.get(0).getClass());
@@ -91,24 +97,28 @@ public class RuntimeDataSocpeFieldFilterUtil {
                         if (write != null) {
                             writeList = write.toList(String.class);
                         }
-                        PO newPo = ReflectUtil.newInstance(rawPos.get(0).getClass());
                         for (T rawPo: rawPos) {
-                            for (String column: writeList) {
-                                TableFieldInfo tableFieldInfo = tableFieldInfoMap.get(column);
-                                if (tableFieldInfo != null) {
-                                    try {
-                                        Object value = PropertyUtils.getProperty(rawPo, tableFieldInfo.getProperty());
-                                        BeanUtils.setProperty(newPo, tableFieldInfo.getProperty(), value);
-                                    } catch (Exception e) {
-                                        // 如果出现错误，就原封不动返回
-                                        log.error(e.getMessage(), e);
-                                        return rawPos;
+                            PO newPo = ReflectUtil.newInstance(rawPo.getClass());
+                            if (CollUtil.isNotEmpty(writeList)) {
+                                for (String column: writeList) {
+                                    TableFieldInfo tableFieldInfo = tableFieldInfoMap.get(column);
+                                    if (tableFieldInfo != null) {
+                                        try {
+                                            Object value = PropertyUtils.getProperty(rawPo, tableFieldInfo.getProperty());
+                                            BeanUtils.setProperty(newPo, tableFieldInfo.getProperty(), value);
+                                        } catch (Exception e) {
+                                            // 如果出现错误，就原封不动返回
+                                            log.error(e.getMessage(), e);
+                                            return rawPos;
+                                        }
                                     }
                                 }
-                                return (List<T>) newPo;
+                            } else {
+                                newPo = rawPo;
                             }
+                            newPos.add((T)newPo);
                         }
-
+                        return newPos;
                     }
                 }
             }
