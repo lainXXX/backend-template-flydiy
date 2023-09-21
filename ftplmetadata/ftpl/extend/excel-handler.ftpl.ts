@@ -5,17 +5,20 @@ export async function main() {
     const baseDependence = MD.projectInfo.baseDependence;
     const templateCode = projectInfo.templateCode;
 
-    let basePackage = projectInfo.basePackage + ".auto.handler";
+    let basePackage = projectInfo.basePackage + ".auto.extend.poi";
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
     const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
 
-    await fs.writeFile(`${autoSourceBasePath}/handler/package-info.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/handler/package-info.ftpl.ejs`),
+    await fs.writeFile(`${autoSourceBasePath}/extend/poi/package-info.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/extend/poi/package-info.ftpl.ejs`),
         {
             basePackage: basePackage
         }));
+
+
+    basePackage = projectInfo.basePackage + ".auto.extend.poi.excel";
 
     if (projectInfo.isSyncDict) {
         let excelHandlerImports: string[] = [];
@@ -25,8 +28,8 @@ export async function main() {
         excelHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.DictDataPO;`);
         excelHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.DictTypePO;`);
 
-        await fs.writeFile(`${autoSourceBasePath}/handler/ExcelDictHandlerImpl.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/handler/ExcelDictHandlerImpl.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceBasePath}/extend/poi/excel/ExcelDictHandlerImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/extend/poi/excel/ExcelDictHandlerImpl.ftpl.ejs`),
             {
                 projectInfo: projectInfo,
                 baseDependence: baseDependence,
@@ -53,8 +56,8 @@ export async function main() {
 
     }
 
-    await fs.writeFile(`${autoSourceBasePath}/handler/ExcelDataHandlerImpl.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/handler/ExcelDataHandlerImpl.ftpl.ejs`),
+    await fs.writeFile(`${autoSourceBasePath}/extend/poi/excel/ExcelAuditFieldsHandlerImpl.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/extend/poi/excel/ExcelAuditFieldsHandlerImpl.ftpl.ejs`),
         {
             templateCode: templateCode,
             baseDependence: baseDependence,

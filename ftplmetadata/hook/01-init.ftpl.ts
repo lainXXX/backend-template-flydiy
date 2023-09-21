@@ -229,6 +229,21 @@ export async function preHandle(): Promise<void> {
         return null;
     });
 
+    // 根据类名获取审计字段
+    fs.addFn('getAuditFields', function (className) {
+        let auditFields: string[] = [];
+        for (const item of MD.tables) {
+            if (item.table.className === className) {
+                for (const field of item.fields) {
+                    if (field.dataDomainId === 'USER_ID') {
+                        auditFields.push('"' + field.columnDisplayName + '"')
+                    }
+                }
+            }
+        }
+        return auditFields;
+    });
+
     // 判断属性是否主键Key
     fs.addFn('isPrimaryKey', function (className, propertyName) {
         for (const item of MD.tables) {

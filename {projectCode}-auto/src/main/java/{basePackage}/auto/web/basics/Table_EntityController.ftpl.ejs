@@ -7,6 +7,7 @@ import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
+import cn.afterturn.easypoi.handler.inter.IExcelDataHandler;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
 <%_ if (basicControllerImports != null && basicControllerImports.length > 0) { -%>
     <%_ basicControllerImports.forEach(basicControllerImport => { -%>
@@ -50,6 +51,9 @@ public class <%- className %>Controller {
 
     @Resource
     private ExcelTemplate excelTemplate;
+
+    @Resource
+    private IExcelDataHandler excelDataHandler;
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_ table.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
@@ -61,6 +65,10 @@ public class <%- className %>Controller {
     const apiType = base.apiType
     const httpType = base.httpType
     const url = base.url
+    let auditFieldList = ''
+    if (auditFields !== null && auditFields.length > 0) {
+        auditFieldList = auditFields.join(', ');
+    }
     if (skipControllers.indexOf(apiType) >= 0) {
         return
     }
@@ -214,6 +222,10 @@ public class <%- className %>Controller {
             query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
         }
 
+        String[] fields = {<%- auditFieldList %>};
+
+        excelDataHandler.setNeedHandlerFields(fields);
+
         if (CollUtil.isNotEmpty(query.getIds())) {
 
             // idList不为空，直接根据ids查询数据
@@ -239,15 +251,19 @@ public class <%- className %>Controller {
                 ParameterSupport.formatParameter(results);
 
                 return results;
-            });
+            }, excelDataHandler);
         }
     }
 
     <%_ } else if (apiType === 'IMPORT') { -%>
     public ResponseInfo<Boolean> <%- methodName %>(MultipartFile file) {
 
+        String[] fields = {<%- auditFieldList %>};
+
+        excelDataHandler.setNeedHandlerFields(fields);
+
         // 导入
-        List<<%- pojoClassName %>Form> results = excelTemplate.importExcel(file,0,1,<%- pojoClassName %>Form.class);
+        List<<%- pojoClassName %>Form> results = excelTemplate.importExcel(file,0,1,<%- pojoClassName %>Form.class, excelDataHandler);
 
         // 调用Service
         return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(results));

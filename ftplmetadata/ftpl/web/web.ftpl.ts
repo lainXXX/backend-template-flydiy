@@ -53,6 +53,7 @@ export async function main() {
             const className = util.capFirst(tableClassNamePrefix) + tableInfo.table.className;
             let field = _fn.getPrimaryKey(originalClassName);
             let idType = field.propertyType;
+            let auditFields = _fn.getAuditFields(originalClassName);
 
             // 默认controller
             let basePackage = projectInfo.basePackage + ".auto.web.basics";
@@ -134,7 +135,8 @@ export async function main() {
                     basePackage: basePackage,
                     skipControllers: skipControllers,
                     util: util,
-                    tableClassNamePrefix: util.capFirst(tableClassNamePrefix)
+                    tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
+                    auditFields: auditFields
                 }));
 
         }
