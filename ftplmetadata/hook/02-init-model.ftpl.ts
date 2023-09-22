@@ -14,7 +14,7 @@ import {
     Index_6_0,
     FieldSys_6_0
 } from "./entity/6.0/model-6.0";
-import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0, ModelSysColumn_7_0, RequiredRule_7_0} from "./entity/7.0/model-7.0";
+import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0, ModelSysColumn_7_0, RequiredRule_7_0,ExtendJsonEncryptionConf_7_0} from "./entity/7.0/model-7.0";
 import {ApiDefinition_6_0, ApiDefinitionBase_6_0, InputParam_6_0, OutParam_6_0} from "./entity/6.0/logic-6.0";
 
 export async function preHandle(): Promise<void> {
@@ -194,6 +194,7 @@ export async function preHandle(): Promise<void> {
                 field.enableTreeList = column.enableTreeList;
                 const extendJson_6_0: ExtendJson_6_0 = new ExtendJson_6_0();
                 const extendJsonAnnotation_6_0: ExtendJsonAnnotation_6_0 = new ExtendJsonAnnotation_6_0();
+                const extendJsonEncryptionConf_7_0: ExtendJsonEncryptionConf_7_0 = new ExtendJsonEncryptionConf_7_0();
                 if (column.extendJson != undefined && column.extendJson != null) {
                     extendJson_6_0.fill = column.extendJson.fill;
                     const annotation70 = column.extendJson.annotation;
@@ -202,6 +203,14 @@ export async function preHandle(): Promise<void> {
                         extendJsonAnnotation_6_0.type = annotation70.type;
                     }
                     extendJson_6_0.annotation = extendJsonAnnotation_6_0;
+                    // 加密信息赋值
+                    const extendJsonEncryptionConf70 = column.extendJson.encryptionConf;
+                    if (extendJsonEncryptionConf70 != null && extendJsonEncryptionConf70 != undefined) {
+                        extendJsonEncryptionConf_7_0.value = extendJsonEncryptionConf70.value;
+                        extendJsonEncryptionConf_7_0.type = extendJsonEncryptionConf70.type;
+                        extendJsonEncryptionConf_7_0.showType = extendJsonEncryptionConf70.showType;
+                    }
+                    extendJson_6_0.encryptionConf = extendJsonEncryptionConf_7_0;
                 }
                 field.extendJson = extendJson_6_0;
 

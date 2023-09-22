@@ -1,4 +1,5 @@
 import {ApiDefinition_6_0} from "./logic-6.0";
+import {ExtendJsonEncryptionConf_7_0} from "../7.0/model-7.0";
 
 export class TableInfo_6_0 {
     table: Table_6_0;
@@ -87,6 +88,7 @@ export class ExtendJson_6_0 {
     annotation: ExtendJsonAnnotation_6_0; // 自定义注解
     skipControllers: string[]; // 忽略不生成的API
     omitBasicController: boolean // 忽略不生成的BASIC API
+    encryptionConf: ExtendJsonEncryptionConf_7_0; //加密信息
 }
 
 export class ColumnConfig_6_0 {

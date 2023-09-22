@@ -69,6 +69,7 @@ export class ExtendJson_7_0 {
     annotation: ExtendJsonAnnotation_7_0; // 自定义注解
     skipControllers: string[]; // 忽略不生成的API
     omitBasicController: boolean; // 忽略不生成的BASIC API
+    encryptionConf: ExtendJsonEncryptionConf_7_0; //加密信息
 }
 
 export class ColumnConfig_7_0 {
@@ -100,6 +101,13 @@ export class ExtendJsonAnnotation_7_0 {
     type: string; // 方式 cover覆盖 append追加
     name: String; // 注解名称，多个逗号分隔
 }
+
+export class ExtendJsonEncryptionConf_7_0 {
+    showType: string; // 加密类型，例如RSA
+    type: String; // 类型，例如 nomal
+    value: String; //值，例如rsa
+}
+
 
 export class ModelIndex_7_0 {
     indexName: string;//索引名称

@@ -1,0 +1,80 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+package com.flydiy.example.auto.common.mybatis.type.encrypt;
+
+import cn.flydiy.cloud.data.mybatis.typehandler.base.encrypt.AbstractEncryptTypeHandler;
+import cn.flydiy.cloud.data.mybatis.typehandler.base.encrypt.securer.Securer;
+import cn.hutool.extra.spring.SpringUtil;
+import com.flydiy.example.auto.common.mybatis.type.encrypt.securer.RsaSecurer;
+import org.apache.ibatis.type.JdbcType;
+import org.springframework.security.crypto.bcrypt.BCryptPasswordEncoder;
+import org.springframework.security.crypto.password.DelegatingPasswordEncoder;
+import org.springframework.security.crypto.password.PasswordEncoder;
+import org.springframework.security.crypto.password.Pbkdf2PasswordEncoder;
+
+import java.sql.CallableStatement;
+import java.sql.PreparedStatement;
+import java.sql.ResultSet;
+import java.sql.SQLException;
+import java.util.HashMap;
+import java.util.Map;
+
+/**
+ * <p>描述: Rsa加密类型处理器 </p>
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
+public class RsaEncryptTypeHandler extends AbstractEncryptTypeHandler {
+
+    private Securer securer;
+
+    @Override
+    public void setNonNullParameter(PreparedStatement ps, int i, String parameter, JdbcType jdbcType) throws SQLException {
+
+        // 进行加密
+        String ciphertext = getSecurer().encrypt(parameter);
+
+        ps.setObject(i, ciphertext);
+    }
+
+    @Override
+    public String getNullableResult(ResultSet rs, String columnName) throws SQLException {
+        String sqlValue = rs.getString(columnName);
+        if (null != sqlValue) {
+            // 进行解密
+            return getSecurer().decrypt(sqlValue);
+        }
+        return null;
+    }
+
+    @Override
+    public String getNullableResult(ResultSet rs, int columnIndex) throws SQLException {
+        String sqlValue = rs.getString(columnIndex);
+        if (null != sqlValue) {
+            // 进行解密
+            return getSecurer().decrypt(sqlValue);
+        }
+        return null;
+    }
+
+    @Override
+    public String getNullableResult(CallableStatement cs, int columnIndex) throws SQLException {
+        String sqlValue = cs.getString(columnIndex);
+        if (null != sqlValue) {
+            // 进行解密
+            return getSecurer().decrypt(sqlValue);
+        }
+        return null;
+    }
+
+    @Override
+    protected Securer getSecurer() {
+        if (this.securer == null) {
+            this.securer = SpringUtil.getBean(RsaSecurer.class);
+        }
+        return this.securer;
+    }
+
+}

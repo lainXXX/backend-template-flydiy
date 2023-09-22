@@ -2,7 +2,7 @@ import {MD, dataSource} from '@flydiy/sandbox';
 import {
     Conditions_7_0,
     ExtendJson_7_0,
-    ExtendJsonAnnotation_7_0,
+    ExtendJsonAnnotation_7_0, ExtendJsonEncryptionConf_7_0,
     Model_7_0,
     ModelColumn_7_0,
     ModelIndex_7_0, ModelSysColumn_7_0, RequiredContents_7_0, RequiredRule_7_0, RequiredRuleStr_7_0
@@ -187,6 +187,14 @@ export async function queryModel(): Promise<void> {
                     extendJsonAnnotation70.name = column.extendJson.annotation.name;
                     extendJsonAnnotation70.type = column.extendJson.annotation.type;
                 }
+                // 加密信息赋值
+                const extendJsonEncryptionConf70 = new ExtendJsonEncryptionConf_7_0();
+                if (column.extendJson.encryptionConf != null && column.extendJson.encryptionConf != undefined) {
+                    extendJsonEncryptionConf70.value = column.extendJson.encryptionConf.value;
+                    extendJsonEncryptionConf70.type = column.extendJson.encryptionConf.type;
+                    extendJsonEncryptionConf70.showType = column.extendJson.encryptionConf.showType;
+                }
+                extendJson.encryptionConf = extendJsonEncryptionConf70;
                 extendJson.annotation = extendJsonAnnotation70;
             }
             column.extendJson = extendJson;
@@ -291,4 +299,16 @@ export async function queryModel(): Promise<void> {
     }
 
     MD.setValue("requiredRules", requiredRules);
+
+    /**
+     * 数据加密信息
+     */
+    const count: number = await dataSource.query(
+        "select count(*) total from t_key_configuration where project_id = ?",
+        [
+            projectId
+        ]
+    );
+
+    MD.setValue("numberOfEncry", count);
 }
