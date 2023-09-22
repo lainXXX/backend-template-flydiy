@@ -6,18 +6,42 @@ import {
     IndexJson_6_0,
     Field_6_0,
     ExtendJson_6_0,
-    ExtendJsonAnnotation_6_0,ColumnConfig_6_0, ColumnConfigTranslate_6_0, ColumnConfigEnum_6_0, ColumnConfigEnumValue_6_0, Index_6_0
+    ExtendJsonAnnotation_6_0,
+    ColumnConfig_6_0,
+    ColumnConfigTranslate_6_0,
+    ColumnConfigEnum_6_0,
+    ColumnConfigEnumValue_6_0,
+    Index_6_0,
+    FieldSys_6_0
 } from "./entity/6.0/model-6.0";
-import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0, RequiredRule_7_0} from "./entity/7.0/model-7.0";
+import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0, ModelSysColumn_7_0, RequiredRule_7_0} from "./entity/7.0/model-7.0";
 import {ApiDefinition_6_0, ApiDefinitionBase_6_0, InputParam_6_0, OutParam_6_0} from "./entity/6.0/logic-6.0";
 
 export async function preHandle(): Promise<void> {
 
     const models: Model_7_0[] = MD.models;
     const modelColumns: ModelColumn_7_0[] = MD.modelColumns;
+    const modelSysColumns: ModelSysColumn_7_0[] = MD.modelSysColumns;
     const modelIndexs: ModelIndex_7_0[] = MD.modelIndexs ? MD.modelIndexs : [];
 
     const requiredRules: RequiredRule_7_0[] = MD.requiredRules;
+
+    const fieldSysList: FieldSys_6_0[] = [];
+
+    if (modelSysColumns != null && modelSysColumns.length > 0) {
+
+        for (let modelSysColumn of modelSysColumns) {
+            const fieldSys: FieldSys_6_0 = new FieldSys_6_0();
+            fieldSys.id = modelSysColumn.id;
+            fieldSys.bizType = modelSysColumn.bizType;
+            fieldSys.columnDisplayName = modelSysColumn.displayName;
+            fieldSys.propertyName = modelSysColumn.fieldName;
+            fieldSys.dataDomainId = modelSysColumn.dataDomainId;
+            fieldSysList.push(fieldSys);
+        }
+    }
+
+    MD.setValue('fieldSysList', fieldSysList);
 
     const tables: TableInfo_6_0[] = [];
     for (const model of models) {

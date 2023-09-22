@@ -43,7 +43,7 @@ public class ExcelAuditFieldsHandlerImpl implements IExcelDataHandler {
     /**
      * 需要处理的属性
      */
-    private String[] fields;
+    private String[] fields = {<%- auditFieldList %>};
 
     /**
      * 导出处理方法
@@ -68,7 +68,7 @@ public class ExcelAuditFieldsHandlerImpl implements IExcelDataHandler {
             <%_ if (templateCode === 'server-runtime') { -%>
             Optional<EmpUserListVO> optional = userList.stream()
                     .filter(empUserListVO ->
-                            StrUtil.equals(empUserListVO.getUsername(), value.toString()))
+                            StrUtil.equals(empUserListVO.getUsername(), StrUtil.toString(value)))
                     .findFirst();
 
             if (optional.isPresent()) {
@@ -78,7 +78,7 @@ public class ExcelAuditFieldsHandlerImpl implements IExcelDataHandler {
             <%_ } else { -%>
             Optional<KernelUserVO> optional = userList.stream()
                     .filter(kernelUserVO ->
-                            StrUtil.equals(kernelUserVO.getUserName(), value.toString()))
+                            StrUtil.equals(kernelUserVO.getUserName(), StrUtil.toString(value)))
                     .findFirst();
 
             if (optional.isPresent()) {
@@ -88,7 +88,7 @@ public class ExcelAuditFieldsHandlerImpl implements IExcelDataHandler {
             <%_ } -%>
         }
 
-        return value;
+        return StrUtil.toString(value);
     }
 
     /**
@@ -113,7 +113,7 @@ public class ExcelAuditFieldsHandlerImpl implements IExcelDataHandler {
             <%_ if (templateCode === 'server-runtime') { -%>
             Optional<EmpUserListVO> optional = userList.stream()
                     .filter(empUserListVO ->
-                            StrUtil.equals(empUserListVO.getRealName(), value.toString()))
+                            StrUtil.equals(empUserListVO.getRealName(), StrUtil.toString(value)))
                     .findFirst();
 
             if (optional.isPresent()) {
@@ -123,7 +123,7 @@ public class ExcelAuditFieldsHandlerImpl implements IExcelDataHandler {
             <%_ } else { -%>
             Optional<KernelUserVO> optional = userList.stream()
                     .filter(kernelUserVO ->
-                            StrUtil.equals(kernelUserVO.getRealName(), value.toString()))
+                            StrUtil.equals(kernelUserVO.getRealName(), StrUtil.toString(value)))
                     .findFirst();
 
             if (optional.isPresent()) {
@@ -133,7 +133,7 @@ public class ExcelAuditFieldsHandlerImpl implements IExcelDataHandler {
             <%_ } -%>
         }
 
-        return value;
+        return StrUtil.toString(value);
     }
 
     /**

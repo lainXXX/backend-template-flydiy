@@ -20,6 +20,19 @@ export class Model_7_0 {
     fuzzyMatchConfig: string[]; // 模糊匹配相关字段配置
 }
 
+export class ModelSysColumn_7_0 {
+    id: string;//模型字段ID
+    name: string;//字段名称
+    displayName: string;//字段展示名称
+    fieldName: string;//属性名称
+    dataDomainId: string;//数据域ID
+    length: number;//长度
+    numberPrecision: number;//精度
+    dictCode: string;//字典编码
+    bizType: string; // 业务类型
+    dataType: string; // 数据库数据类型
+}
+
 export class ModelColumn_7_0 {
     id: string;//模型字段ID
     name: string;//字段名称

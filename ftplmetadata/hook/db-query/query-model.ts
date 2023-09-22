@@ -5,7 +5,7 @@ import {
     ExtendJsonAnnotation_7_0,
     Model_7_0,
     ModelColumn_7_0,
-    ModelIndex_7_0, RequiredContents_7_0, RequiredRule_7_0, RequiredRuleStr_7_0
+    ModelIndex_7_0, ModelSysColumn_7_0, RequiredContents_7_0, RequiredRule_7_0, RequiredRuleStr_7_0
 } from "../entity/7.0/model-7.0";
 import {BasicConfig_7_0} from "../entity/7.0/project-7.0";
 
@@ -87,6 +87,30 @@ export async function queryModel(): Promise<void> {
     }
 
     MD.setValue('models', models);
+
+    const modelSysColumns: Array<ModelSysColumn_7_0> = await dataSource.query(
+        "SELECT id,\n" +
+        "       data_domain_id   AS dataDomainId,\n" +
+        "       name,\n" +
+        "       display_name     AS displayName,\n" +
+        "       field_name       AS fieldName,\n" +
+        "       biz_type         AS bizType,\n" +
+        "       is_primary_key   AS isPrimaryKey,\n" +
+        "       datatype,\n" +
+        "       length,\n" +
+        "       number_precision AS numberPrecision,\n" +
+        "       dict_code        AS dictCode\n" +
+        "FROM t_model_sys_column\n" +
+        "WHERE work_id = ?\n" +
+        "  AND project_id = ?\n" +
+        "  AND is_deleted = '0'\n" +
+        "ORDER BY sort;",[
+            workId,
+            projectId
+        ]
+    );
+
+    MD.setValue('modelSysColumns', modelSysColumns);
 
     /**
      * 获取数据表模型表字段信息

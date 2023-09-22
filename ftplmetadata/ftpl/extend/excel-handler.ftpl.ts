@@ -4,6 +4,21 @@ export async function main() {
     const projectInfo = MD.projectInfo;
     const baseDependence = MD.projectInfo.baseDependence;
     const templateCode = projectInfo.templateCode;
+    const fieldSysList = MD.fieldSysList;
+    let auditFields: string[] = [];
+    let auditFieldList = ''
+
+    if (fieldSysList != null && fieldSysList.length > 0) {
+        for (const item of fieldSysList) {
+            if (item.dataDomainId === 'USER_ID') {
+                auditFields.push('"' + item.columnDisplayName + '"')
+            }
+        }
+    }
+
+    if (auditFields != null && auditFields.length > 0) {
+        auditFieldList = auditFields.join(', ');
+    }
 
     let basePackage = projectInfo.basePackage + ".auto.extend.poi";
     // Ejs模版文件基础路径
@@ -64,6 +79,7 @@ export async function main() {
             basePackage: basePackage,
             excelDataHandlerImports: excelDataHandlerImports,
             util: util,
-            fn: _fn
+            fn: _fn,
+            auditFieldList: auditFieldList
         }));
 }

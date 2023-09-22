@@ -38,6 +38,18 @@ export class Index_6_0 {
 
 }
 
+export class FieldSys_6_0 {
+    id: string;//模型字段ID
+    dataDomainId: string;//数据域ID
+    columnDisplayName: string; //属性名称
+    columnType: string; // 数据类型
+    propertyName: string; //数据类型
+    propertyType: string; //字段名称
+    columnName: string; //数据字段名
+    bizType: string; // 业务类型
+    dictCode: string; // 字典类型
+}
+
 export class Field_6_0 {
     id: string;//模型字段ID
     dataDomainId: string;//数据域ID

@@ -65,10 +65,6 @@ public class <%- className %>Controller {
     const apiType = base.apiType
     const httpType = base.httpType
     const url = base.url
-    let auditFieldList = ''
-    if (auditFields !== null && auditFields.length > 0) {
-        auditFieldList = auditFields.join(', ');
-    }
     if (skipControllers.indexOf(apiType) >= 0) {
         return
     }
@@ -222,10 +218,6 @@ public class <%- className %>Controller {
             query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
         }
 
-        String[] fields = {<%- auditFieldList %>};
-
-        excelDataHandler.setNeedHandlerFields(fields);
-
         if (CollUtil.isNotEmpty(query.getIds())) {
 
             // idList不为空，直接根据ids查询数据
@@ -257,10 +249,6 @@ public class <%- className %>Controller {
 
     <%_ } else if (apiType === 'IMPORT') { -%>
     public ResponseInfo<Boolean> <%- methodName %>(MultipartFile file) {
-
-        String[] fields = {<%- auditFieldList %>};
-
-        excelDataHandler.setNeedHandlerFields(fields);
 
         // 导入
         List<<%- pojoClassName %>Form> results = excelTemplate.importExcel(file,0,1,<%- pojoClassName %>Form.class, excelDataHandler);

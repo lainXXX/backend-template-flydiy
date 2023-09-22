@@ -271,7 +271,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     public <%-  outParamType %> <%- methodName %>(MultipartFile file) {
 
         // 导入
-        List<<%- pojoClassName + 'Form' %>> results = excelTemplate.importExcel(file,0,1,<%- pojoClassName %>Form.class);
+        List<<%- pojoClassName + 'Form' %>> results = excelTemplate.importExcel(file,0,1,<%- pojoClassName %>Form.class, excelDataHandler);
 
         // 调用Service
         return <%- returnType %>success().data(<%- logicServiceTypeVarName %>.<%- methodName %>(results));
