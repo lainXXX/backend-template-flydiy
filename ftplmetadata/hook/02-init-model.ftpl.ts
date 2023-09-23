@@ -6,9 +6,21 @@ import {
     IndexJson_6_0,
     Field_6_0,
     ExtendJson_6_0,
-    ExtendJsonAnnotation_6_0,ColumnConfig_6_0, ColumnConfigTranslate_6_0, ColumnConfigEnum_6_0, ColumnConfigEnumValue_6_0, Index_6_0
+    ExtendJsonAnnotation_6_0,
+    ColumnConfig_6_0,
+    ColumnConfigTranslate_6_0,
+    ColumnConfigEnum_6_0,
+    ColumnConfigEnumValue_6_0,
+    Index_6_0,
+    ExtendJsonMapperAnnotation_6_0
 } from "./entity/6.0/model-6.0";
-import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0, RequiredRule_7_0} from "./entity/7.0/model-7.0";
+import {
+    ExtendJsonMapperAnnotation_7_0,
+    Model_7_0,
+    ModelColumn_7_0,
+    ModelIndex_7_0,
+    RequiredRule_7_0
+} from "./entity/7.0/model-7.0";
 import {ApiDefinition_6_0, ApiDefinitionBase_6_0, InputParam_6_0, OutParam_6_0} from "./entity/6.0/logic-6.0";
 
 export async function preHandle(): Promise<void> {
@@ -84,6 +96,14 @@ export async function preHandle(): Promise<void> {
                 extendJsonAnnotation_6_0.name = annotation70.name;
                 extendJsonAnnotation_6_0.type = annotation70.type;
             }
+            //Mapper注解添加
+            const extendJsonMapperAnnotation60 = new ExtendJsonMapperAnnotation_6_0();
+            const mapperAnnotation70 = model.extendJson.mapperAnnotation;
+            if (mapperAnnotation70 != null && mapperAnnotation70 != undefined) {
+                extendJsonMapperAnnotation60.name = mapperAnnotation70.name;
+                extendJsonMapperAnnotation60.type = mapperAnnotation70.type;
+            }
+            extendJson_6_0.mapperAnnotation = extendJsonMapperAnnotation60;
             extendJson_6_0.annotation = extendJsonAnnotation_6_0;
             extendJson_6_0.skipControllers = model.extendJson.skipControllers;
             extendJson_6_0.omitBasicController = model.extendJson.omitBasicController;

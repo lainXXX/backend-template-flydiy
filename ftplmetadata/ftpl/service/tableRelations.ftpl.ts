@@ -439,7 +439,8 @@ export async function main() {
                 util: util,
                 fn: _fn,
                 tableClassNamePrefix: tableClassNamePrefix,
-                tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                table: table
             }));
 
         // xml
