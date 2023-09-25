@@ -74,6 +74,8 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     @ApiModelProperty("<%- outParam.propertyDisplayName %>")
     <%_ if (outParam.propertyType == 'Date') { -%>
     @Excel(name = "<%- outParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
+    <%_ } else if (outParam.dataDomainId == 'DICT' || outParam.dataDomainId == 'DICT_NUM') { -%>
+    @Excel(name = "<%- outParam.propertyDisplayName %>", dict = "<%- outParam.dictCode %>", width = 15)
     <%_ } else { -%>
     @Excel(name = "<%- outParam.propertyDisplayName %>")
     <%_ } -%>
