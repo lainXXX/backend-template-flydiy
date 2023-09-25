@@ -239,4 +239,143 @@ public class <%- className %>SearchUtil {
         }
         return queryWrapper;
     }
+
+    /**
+    * 逻辑节点接口查询条件构造
+    *
+    * @param logicQueryList
+    * @return QueryWrapper对象
+    */
+    public static QueryWrapper<<%- poClassName + 'PO' %>> parseWhereSql(List<<%- className + 'QueryRule' %>> logicQueryList, Boolean isSort) {
+
+        QueryWrapper<<%- poClassName + 'PO' %>> queryWrapper = new QueryWrapper<>();
+
+        if (CollUtil.isEmpty(logicQueryList)) {
+        return queryWrapper;
+        }
+
+        for (<%- className + 'QueryRule' %> logicQuery : logicQueryList) {
+
+        if (SearchType.getByCode(logicQuery.getSearchType()) == SearchType.ORDER_BY_ASC || SearchType.getByCode(logicQuery.getSearchType()) == SearchType.ORDER_BY_DESC) {
+            continue;
+        }
+
+        switch (SearchType.getByCode(logicQuery.getSearchType())) {
+
+        case EQ:
+        queryWrapper.eq(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+        break;
+
+        case NE:
+        queryWrapper.ne(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+        break;
+
+        case LIKE:
+        queryWrapper.like(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+        break;
+
+        case LIKE_LEFT:
+        queryWrapper.likeLeft(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+        break;
+
+        case LIKE_RIGHT:
+        queryWrapper.likeRight(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+        break;
+
+        case NOT_LIKE:
+        queryWrapper.notLike(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+        break;
+
+        case GT:
+        queryWrapper.gt(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+        break;
+
+        case LT:
+        queryWrapper.lt(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+        break;
+
+        case GE:
+        queryWrapper.ge(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+        break;
+
+        case LE:
+        queryWrapper.le(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+        break;
+
+        case BETWEEN:
+        List<Object> betweenList = new ArrayList<>();
+        if (ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
+        boolean isList = logicQuery.getSearchValue() instanceof List;
+        if (isList) {
+        betweenList = (List<Object>) logicQuery.getSearchValue();
+        }
+        }
+        if (CollUtil.isNotEmpty(betweenList) && betweenList.size() == 2) {
+        queryWrapper.between(logicQuery.getColumnName(), betweenList.get(0), betweenList.get(1));
+        }
+        break;
+
+        case NOT_BETWEEN:
+        List<Object> notBetweenList = new ArrayList<>();
+        if (ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
+        boolean isList = logicQuery.getSearchValue() instanceof List;
+        if (isList) {
+        notBetweenList = (List<Object>) logicQuery.getSearchValue();
+        }
+        }
+        if (CollUtil.isNotEmpty(notBetweenList) && notBetweenList.size() == 2) {
+        queryWrapper.notBetween(logicQuery.getColumnName(), notBetweenList.get(0), notBetweenList.get(1));
+        }
+        break;
+
+        case IN:
+        List<Object> inList = new ArrayList<>();
+        if (ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
+        boolean isList = logicQuery.getSearchValue() instanceof List;
+        if (isList) {
+        inList = (List<Object>) logicQuery.getSearchValue();
+        }
+        }
+        queryWrapper.in(CollUtil.isNotEmpty(inList), logicQuery.getColumnName(), inList);
+        break;
+
+        case NOT_IN:
+        List<Object> notInList = new ArrayList<>();
+        if (ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
+        boolean isList = logicQuery.getSearchValue() instanceof List;
+        if (isList) {
+        notInList = (List<Object>) logicQuery.getSearchValue();
+        }
+        }
+        queryWrapper.notIn(CollUtil.isNotEmpty(notInList), logicQuery.getColumnName(), notInList);
+        break;
+
+        case IS_NULL:
+        queryWrapper.isNull(logicQuery.getColumnName());
+        break;
+
+        case IS_NOT_NULL:
+        queryWrapper.isNotNull(logicQuery.getColumnName());
+        break;
+
+        case IS_NULL_OR_EQ:
+        queryWrapper.isNull(logicQuery.getColumnName())
+        .or()
+        .eq(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+        break;
+
+        case ORDER_BY_ASC:
+        queryWrapper.orderByAsc(logicQuery.getColumnName());
+        break;
+
+        case ORDER_BY_DESC:
+        queryWrapper.orderByDesc(logicQuery.getColumnName());
+        break;
+
+        default:
+        break;
+        }
+        }
+        return queryWrapper;
+    }
 }

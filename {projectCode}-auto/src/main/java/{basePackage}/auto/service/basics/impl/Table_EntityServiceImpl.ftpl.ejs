@@ -919,8 +919,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 查询数据
         <%_ if (table.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
-
-        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(), 10000); i++) {
+        int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
+        for (int i = 1; i <= pageIndexMax; i++) {
 
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
             IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
@@ -929,8 +929,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         }
         <%_ } else { -%>
         Long count = mapper.selectCount(queryWrapper);
-
-        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(), 10000); i++) {
+        int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
+        for (int i = 1; i <= pageIndexMax; i++) {
 
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
             IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
@@ -988,8 +988,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 查询数据
         <%_ if (table.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
-
-        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(), 10000); i++) {
+        int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
+        for (int i = 1; i <= pageIndexMax; i++) {
 
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
             IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
@@ -998,8 +998,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         }
         <%_ } else { -%>
         Long count = mapper.selectCount(queryWrapper);
-
-        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(), 10000); i++) {
+        int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
+        for (int i = 1; i <= pageIndexMax; i++) {
 
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
             IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
@@ -1428,16 +1428,16 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         <%_ if (table.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
-
-        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(), 10000); i++) {
+        int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
+        for (int i = 1; i <= pageIndexMax; i++) {
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
             IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
             records.addAll(pageResult.getRecords());
         }
         <%_ } else { -%>
         Long count = mapper.selectCount(queryWrapper);
-
-        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(), 10000); i++) {
+        int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
+        for (int i = 1; i <= pageIndexMax; i++) {
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
             IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
             records.addAll(pageResult.getRecords());
@@ -1492,16 +1492,16 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         <%_ if (table.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
-
-        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(), 10000); i++) {
+        int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
+        for (int i = 1; i <= pageIndexMax; i++) {
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
             IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
             records.addAll(pageResult.getRecords());
         }
         <%_ } else { -%>
         Long count = mapper.selectCount(queryWrapper);
-
-        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(), 10000); i++) {
+        int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
+        for (int i = 1; i <= pageIndexMax; i++) {
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
             IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
             records.addAll(pageResult.getRecords());

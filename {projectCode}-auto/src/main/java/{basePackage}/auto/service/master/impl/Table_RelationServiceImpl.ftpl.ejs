@@ -52,7 +52,7 @@ import java.util.stream.Collectors;
  * @version <%- baseDependence.displayName %>
  */
 @Service
-public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- masterClassPOName %>, <%- idType %>, <%- className %>Mapper> implements <%- className %>Service {
+public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- masterClassPOName %>, <%- idType %>, <%- className.substring(0, className.length - 6) %>Mapper> implements <%- className %>Service {
 
 <%_
 let resouceName = null;
@@ -1170,8 +1170,8 @@ tableRelation.children.forEach(children => {
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(lambdaWrapper);
-
-        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(), 10000); i++) {
+        int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
+        for (int i = 1; i <= pageIndexMax; i++) {
             lambdaWrapper.selectAll(<%- masterClassPOName %>.class, "t");
             IPage<<%- masterClassPOName %>> page = new Page<>(i, 10000L);
             IPage<<%- masterClassPOName %>> pageResult = mapper.logicSelectPage(page, lambdaWrapper);
@@ -1179,8 +1179,8 @@ tableRelation.children.forEach(children => {
         }
         <%_ } else { -%>
         Long count = mapper.selectCount(lambdaWrapper);
-
-        for (int i = 1; i <= NumberUtil.ceilDiv(count.intValue(), 10000); i++) {
+        int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
+        for (int i = 1; i <= pageIndexMax; i++) {
             lambdaWrapper.selectAll(<%- masterClassPOName %>.class, "t");
             IPage<<%- masterClassPOName %>> page = new Page<>(i, 10000L);
             IPage<<%- masterClassPOName %>> pageResult = mapper.selectPage(page, lambdaWrapper);
