@@ -88,6 +88,7 @@ export class ExtendJson_6_0 {
     annotation: ExtendJsonAnnotation_6_0; // 自定义注解
     skipControllers: string[]; // 忽略不生成的API
     omitBasicController: boolean // 忽略不生成的BASIC API
+    mapperAnnotation : ExtendJsonMapperAnnotation_6_0; // Mapper自定义注解
     encryptionConf: ExtendJsonEncryptionConf_7_0; //加密信息
 }
 
@@ -97,6 +98,11 @@ export class ColumnConfig_6_0 {
 }
 
 export class ExtendJsonAnnotation_6_0 {
+    type: string; // 方式 cover覆盖 append追加
+    name: String; // 注解名称，多个逗号分隔
+}
+
+export class ExtendJsonMapperAnnotation_6_0 {
     type: string; // 方式 cover覆盖 append追加
     name: String; // 注解名称，多个逗号分隔
 }

@@ -3,6 +3,7 @@
 const classNameLower = util.uncapFirst(className);
 const masterClassName = tableRelation.base.masterClassName;
 const masterTableInfo = fn.getTable(masterClassName);
+const extendJson = table.table.extendJson;
 -%>
 package <%- basePackage %>;
 
@@ -15,6 +16,7 @@ import cn.flydiy.cloud.data.dynamicsource.anno.DS;
 <%_} -%>
 
 import org.apache.ibatis.annotations.Mapper;
+import org.apache.ibatis.annotations.CacheNamespace;
 import org.apache.ibatis.annotations.Param;
 
 import java.util.List;
@@ -27,8 +29,37 @@ import java.util.Date;
  * @link
  * @version <%- baseDependence.displayName %>
  */
+<%_ let mapperAnnotationCover = false -%>
+<%_ if (!extendJson || !extendJson.mapperAnnotation || !extendJson.mapperAnnotation.name) { -%>
 @DS("master")
 @Mapper
+<%_ } else { -%>
+<%_ let mapperAnnotation = extendJson.mapperAnnotation -%>
+<%_ if (mapperAnnotation.type == 'cover') {
+    mapperAnnotationCover = true; -%>
+<%_ } else if (mapperAnnotation.type == 'append') {
+
+} else if (mapperAnnotation.type == '') {
+    mapperAnnotation.name = '';
+} -%>
+<%_ if (mapperAnnotationCover){
+if (mapperAnnotation.name != undefined && mapperAnnotation.name != ''){
+    let mapperAnnotations = mapperAnnotation.name.split("\n");
+mapperAnnotations.forEach(function (annotation){  -%>
+<%- annotation %>
+<%_ }) -%>
+<%_ } -%>
+<%_ } else { -%>
+@DS("master")
+@Mapper
+<%_ if (mapperAnnotation.name != undefined && mapperAnnotation.name != '') {
+    let mapperAnnotations = mapperAnnotation.name.split("\n");
+mapperAnnotations.forEach(function (annotation){  -%>
+<%- annotation %>
+<%_ }) -%>
+<%_ } -%>
+<%_ } -%>
+<%_ } -%>
 public interface <%- className %>Mapper extends BaseMapper<<%- masterClassName %>PO> {
 
 }
