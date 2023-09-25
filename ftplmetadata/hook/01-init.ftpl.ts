@@ -829,7 +829,7 @@ export async function preHandle(): Promise<void> {
             columnDefinition = columnDefinition + ', scale = ' + field.dataPrecision;
         }
 
-        if (field.columnType == 'DATETIME') {
+        if (field.columnType == 'DATETIME' && MD.projectInfo.databaseType == 'MYSQL') {
             columnDefinition = columnDefinition + ', columnDefinition = "datetime"';
         }
 
