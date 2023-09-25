@@ -829,6 +829,10 @@ export async function preHandle(): Promise<void> {
             columnDefinition = columnDefinition + ', scale = ' + field.dataPrecision;
         }
 
+        if (field.columnType == 'DATETIME') {
+            columnDefinition = columnDefinition + ', columnDefinition = "datetime"';
+        }
+
         columnDefinition = columnDefinition + ')';
 
         return columnDefinition;
