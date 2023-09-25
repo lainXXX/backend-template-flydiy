@@ -347,6 +347,8 @@ function getAdvanceListOneApi(className: string, fields: Field_6_0[]): ApiDefini
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
+        outParam60.dataDomainId = field.dataDomainId;
+        outParam60.dictCode = field.dictCode;
         downloadTemplate.outParams.push(outParam60);
     }
     return downloadTemplate;
@@ -454,6 +456,8 @@ function getListOneApi(className: string, fields: Field_6_0[]): ApiDefinition_6_
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
+        outParam60.dataDomainId = field.dataDomainId;
+        outParam60.dictCode = field.dictCode;
         downloadTemplate.outParams.push(outParam60);
     }
     return downloadTemplate;
@@ -514,6 +518,8 @@ function getPageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
+        outParam60.dataDomainId = field.dataDomainId;
+        outParam60.dictCode = field.dictCode;
         downloadTemplate.outParams.push(outParam60);
     }
     return downloadTemplate;
@@ -572,6 +578,8 @@ function getFuzzyPageListApi(className: string, fields: Field_6_0[]): ApiDefinit
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
+        outParam60.dataDomainId = field.dataDomainId;
+        outParam60.dictCode = field.dictCode;
         downloadTemplate.outParams.push(outParam60);
     }
     return downloadTemplate;
@@ -706,6 +714,8 @@ function getFindByIdsApi(className: string, fields: Field_6_0[]): ApiDefinition_
         outParam60.propertyName = field.propertyName;
         outParam60.propertyType = field.propertyType;
         outParam60.returnRule = '';
+        outParam60.dataDomainId = field.dataDomainId;
+        outParam60.dictCode = field.dictCode;
         downloadTemplate.outParams.push(outParam60);
     }
     return downloadTemplate;
@@ -789,6 +799,8 @@ function getTreeListApi(className: string, fields: Field_6_0[]): ApiDefinition_6
         outParam60.propertyName = field.propertyName;
         outParam60.propertyType = field.propertyType;
         outParam60.returnRule = '';
+        outParam60.dataDomainId = field.dataDomainId;
+        outParam60.dictCode = field.dictCode;
         downloadTemplate.outParams.push(outParam60);
     }
     return downloadTemplate;
@@ -849,6 +861,8 @@ function getListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
+        outParam60.dataDomainId = field.dataDomainId;
+        outParam60.dictCode = field.dictCode;
         downloadTemplate.outParams.push(outParam60);
     }
     return downloadTemplate;
@@ -907,6 +921,8 @@ function getFuzzyListApi(className: string, fields: Field_6_0[]): ApiDefinition_
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
+        outParam60.dataDomainId = field.dataDomainId;
+        outParam60.dictCode = field.dictCode;
         downloadTemplate.outParams.push(outParam60);
     }
     return downloadTemplate;
@@ -1061,6 +1077,8 @@ function getExportApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
+        outParam60.dataDomainId = field.dataDomainId;
+        outParam60.dictCode = field.dictCode;
         downloadTemplate.outParams.push(outParam60);
     }
     return downloadTemplate;
@@ -1284,6 +1302,8 @@ function getAdvanceListApi(className: string, fields: Field_6_0[]): ApiDefinitio
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
+        outParam60.dataDomainId = field.dataDomainId;
+        outParam60.dictCode = field.dictCode;
         downloadTemplate.outParams.push(outParam60);
     }
     return downloadTemplate;
@@ -1327,6 +1347,8 @@ function getFindByIdApi(className: string, fields: Field_6_0[]): ApiDefinition_6
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
+        outParam60.dataDomainId = field.dataDomainId;
+        outParam60.dictCode = field.dictCode;
         downloadTemplate.outParams.push(outParam60);
     }
     return downloadTemplate;
@@ -1381,6 +1403,8 @@ function getAdvanceListCountApi(className: string, fields: Field_6_0[]): ApiDefi
         outParam60.propertyName = field.propertyName;
         outParam60.propertyType = field.propertyType;
         outParam60.returnRule = '';
+        outParam60.dataDomainId = field.dataDomainId;
+        outParam60.dictCode = field.dictCode;
         downloadTemplate.outParams.push(outParam60);
     }
     return downloadTemplate;
@@ -1468,6 +1492,8 @@ function getAdvancePageListApi(className: string, fields: Field_6_0[]): ApiDefin
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
+        outParam60.dataDomainId = field.dataDomainId;
+        outParam60.dictCode = field.dictCode;
         downloadTemplate.outParams.push(outParam60);
     }
     return downloadTemplate;
@@ -1577,6 +1603,8 @@ function getSaveApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             outParam60.enumType = field.columnConfig.enum.type
         }
+        outParam60.dataDomainId = field.dataDomainId;
+        outParam60.dictCode = field.dictCode;
         downloadTemplate.outParams.push(outParam60);
     }
     return downloadTemplate;

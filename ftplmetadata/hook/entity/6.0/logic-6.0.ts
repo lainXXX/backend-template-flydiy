@@ -147,6 +147,11 @@ export class OutParam_6_0 extends ApiParamBase<OutParam_6_0> {
      * 字典类型
      */
     dictCode: string;
+
+    /**
+     * 数据域id
+     */
+    dataDomainId: string;
 }
 
 /**
