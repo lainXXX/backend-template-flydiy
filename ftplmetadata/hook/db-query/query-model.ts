@@ -2,7 +2,7 @@ import {MD, dataSource} from '@flydiy/sandbox';
 import {
     Conditions_7_0,
     ExtendJson_7_0,
-    ExtendJsonAnnotation_7_0,
+    ExtendJsonAnnotation_7_0, ExtendJsonMapperAnnotation_7_0,
     Model_7_0,
     ModelColumn_7_0,
     ModelIndex_7_0, RequiredContents_7_0, RequiredRule_7_0, RequiredRuleStr_7_0
@@ -78,6 +78,13 @@ export async function queryModel(): Promise<void> {
                     extendJsonAnnotation70.name = model.extendJson.annotation.name;
                     extendJsonAnnotation70.type = model.extendJson.annotation.type;
                 }
+                //Mapper注解添加
+                const extendJsonMapperAnnotation70 = new ExtendJsonMapperAnnotation_7_0();
+                if (model.extendJson.mapperAnnotation != null && model.extendJson.mapperAnnotation != undefined) {
+                    extendJsonMapperAnnotation70.name = model.extendJson.mapperAnnotation.name;
+                    extendJsonMapperAnnotation70.type = model.extendJson.mapperAnnotation.type;
+                }
+                extendJson.mapperAnnotation = extendJsonMapperAnnotation70;
                 extendJson.annotation = extendJsonAnnotation70;
                 extendJson.skipControllers = model.extendJson.skipControllers;
                 extendJson.omitBasicController = model.extendJson.omitBasicController;
