@@ -2,6 +2,7 @@ package <%- sqlBasePackage %>;
 
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
+cn.afterturn.easypoi.handler.inter.IExcelDataHandler;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.stereotype.Service;
 import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
@@ -30,6 +31,9 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
 
     @Resource
     private ExcelTemplate excelTemplate;
+
+    @Resource
+    private IExcelDataHandler excelDataHandler;
 
     @Resource
     private <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlMapper <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper;
@@ -238,7 +242,7 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
 
             return result;
 
-        });
+        }, excelDataHandler);
     }
 
     <%_ } -%>
