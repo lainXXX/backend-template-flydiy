@@ -1,5 +1,5 @@
 import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
-import {TableInfo_6_0} from "../../hook/entity/6.0/model-6.0";
+import {FieldSys_6_0, TableInfo_6_0} from "../../hook/entity/6.0/model-6.0";
 
 export async function main() {
 
@@ -7,6 +7,8 @@ export async function main() {
     const projectInfo = MD.projectInfo;
     const baseDependence = MD.projectInfo.baseDependence;
     const tables: TableInfo_6_0[] = MD.tables;
+    const fieldSysList: FieldSys_6_0[] = MD.fieldSysList;
+
     // 数据表模型类名前缀
     const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
     // 逻辑类名前缀
