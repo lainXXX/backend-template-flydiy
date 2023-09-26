@@ -192,7 +192,7 @@ export async function main() {
 
         let isGenerate = false;
         api.apiDefinitions.forEach(apiDefinition => {
-            if (apiDefinition.base.subType !== "SWAGGER" && apiDefinition.base.subType !== "JOB" && apiDefinition.base.subType !== "APPLICATION" && apiDefinition.base.apiType !== "DOWNLOAD_TEMPLATE") {
+            if (apiDefinition.base.subType !== "SWAGGER" && apiDefinition.base.subType !== "JOB" && apiDefinition.base.subType !== "APPLICATION") {
                 isGenerate = true;
             }
         })

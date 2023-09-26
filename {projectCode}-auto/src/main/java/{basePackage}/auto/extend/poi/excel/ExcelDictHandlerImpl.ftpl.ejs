@@ -13,10 +13,7 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Vector;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 /**
@@ -40,6 +37,33 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
     private List<DictTypePO> dictTypeList = new Vector<DictTypePO>();
 
     private List<DictDataPO> dictDataList = new Vector<DictDataPO>();
+
+    /**
+     * 返回字典所有值 key: dictKey value: dictValue
+     * @param dict  字典Key
+     * @return
+     */
+    @Override
+    public List<Map> getList(String dict) {
+
+        List<Map> mapList = new ArrayList<>();
+
+        if (loadDataFlag.get()) {
+            getDictionary();
+        }
+
+        if (CollUtil.isEmpty(dictDataList)) {
+            return mapList;
+        }
+
+        for (DictDataPO dictDataPO : dictDataList) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("dictKey",dictDataPO.getCode());
+            map.put("dictValue", dictDataPO.getName());
+            mapList.add(map);
+        }
+        return mapList;
+    }
 
     /**
      * 从值翻译到名称
