@@ -100,5 +100,11 @@ export class ExcelHandlerFtpl extends MainHandler {
             util: util,
             auditFieldList: auditFieldList
         }));
-}
+
+    if (projectInfo.templateCode === 'server-runtime') {
+        basePackage = projectInfo.basePackage + ".auto.extend.tenant";
+        await fs.writeFile(`${autoSourceBasePath}/extend/tenant/TenantLineHandlerImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/extend/tenant/TenantLineHandlerImpl.ftpl.ejs`),
+            {basePackage: basePackage}));
+    }
 }
