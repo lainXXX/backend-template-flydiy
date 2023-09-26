@@ -8,6 +8,8 @@ export async function main() {
     const baseDependence = MD.projectInfo.baseDependence;
     const tables: TableInfo_6_0[] = MD.tables;
     const fieldSysList: FieldSys_6_0[] = MD.fieldSysList;
+    let auditorFields: string[] = [];
+
 
     // 数据表模型类名前缀
     const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
@@ -41,6 +43,14 @@ export async function main() {
             util: util,
             fn: _fn
         }));
+
+    if (fieldSysList != null && fieldSysList.length > 0) {
+        for (const item of fieldSysList) {
+            if (item.dataDomainId === 'USER_ID') {
+                auditorFields.push(item.propertyName)
+            }
+        }
+    }
 
     if (tables != null && tables.length != 0 && MD.templateConfig.noneBasicController != true) {
         for (const tableInfo of tables) {
@@ -136,7 +146,8 @@ export async function main() {
                     basePackage: basePackage,
                     skipControllers: skipControllers,
                     util: util,
-                    tableClassNamePrefix: util.capFirst(tableClassNamePrefix)
+                    tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
+                    auditorFields: auditorFields
                 }));
 
         }
@@ -216,7 +227,8 @@ export async function main() {
                         logicControllerImports: logicControllerImports,
                         logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
                         util: util,
-                        fn: _fn
+                        fn: _fn,
+                        auditorFields: auditorFields
                     }));
             }
 
@@ -233,7 +245,8 @@ export async function main() {
                         logicControllerImports: logicControllerImports,
                         logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
                         util: util,
-                        fn: _fn
+                        fn: _fn,
+                        auditorFields: auditorFields
                     }));
             }
 
@@ -250,7 +263,8 @@ export async function main() {
                         logicControllerImports: logicControllerImports,
                         logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
                         util: util,
-                        fn: _fn
+                        fn: _fn,
+                        auditorFields: auditorFields
                     }));
             }
 

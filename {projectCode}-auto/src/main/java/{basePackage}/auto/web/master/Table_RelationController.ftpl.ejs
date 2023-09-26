@@ -23,6 +23,8 @@ import cn.flydiy.cloud.runtime.support.datascope.annotation.DataScope;
 <%- tableRelationControllerImport %>
     <%_}) -%>
 <%_} -%>
+import cn.flydiy.cloud.web.jackson.annotation.RenderToRef;
+import cn.flydiy.cloud.web.jackson.annotation.RenderToRefs;
 
 import javax.annotation.Resource;
 import java.util.*;
@@ -40,6 +42,31 @@ public class <%- className %>Controller {
 
     @Resource
     private <%- className %>Service <%- classNameLower %>Service;
+
+    <%_
+    let auditFields = [];
+    let expression = ''
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            if (skipControllers.indexOf('FINDONE') == -1 || skipControllers.indexOf('ADVANCE_FINDONE_BY_PARAM') == -1 || skipControllers.indexOf('FINDONE_BY_PARAM') == -1) {
+                auditFields.push('"$.data.' + item + '"')
+                auditFields.push('"$.data.*.' + item + '"')
+                auditFields.push('"$.data.*[*].' + item + '"')
+            } else if (skipControllers.indexOf('BATCH_FINDONE') == -1 || skipControllers.indexOf('TREE_LIST') == -1 || skipControllers.indexOf('ADVANCE_FINDALL') == -1 || skipControllers.indexOf('FUZZY_FINDALL') == -1 || skipControllers.indexOf('FINDALL') == -1) {
+                auditFields.push('"$.data[*].' + item + '"')
+                auditFields.push('"$.data[*].*.' + item + '"')
+                auditFields.push('"$.data[*].*[*].' + item + '"')
+            } else if (skipControllers.indexOf('SEARCH') == -1 || skipControllers.indexOf('FUZZY_SEARCH') == -1 || skipControllers.indexOf('ADVANCE_SEARCH') == -1) {
+                auditFields.push('"$.data.rows[*].' + item + '"')
+                auditFields.push('"$.data.rows[*].*.' + item + '"')
+                auditFields.push('"$.data.rows[*].*[*].' + item + '"')
+            }
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    -%>
 
     <%_ if (skipControllers.indexOf("CREATE") == -1) { -%>
     @ApiOperation(value = "单条新增", extensions = {
@@ -224,6 +251,11 @@ public class <%- className %>Controller {
     @DataScope(value = <%- table.table.refModelCodes %>)
     <%_ } -%>
     @GetMapping({"/api/v1/table-relation/<%- masterClassName %>/{id}"})
+    @RenderToRefs(
+            value = {
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+            }
+    )
     public ResponseInfo<<%- className +'FindByIdVO' %>> findById(@PathVariable("id") <%- idType %> id) {
 
         // 调用Service
@@ -247,6 +279,11 @@ public class <%- className %>Controller {
     @DataScope(value = <%- table.table.refModelCodes %>)
     <%_ } -%>
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/find-by-ids"})
+    @RenderToRefs(
+            value = {
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+            }
+    )
     public ResponseInfo<List<<%- className +'FindByIdsVO' %>>> findByIds(@RequestBody List<<%- idType %>> ids) {
 
         // 调用Service
@@ -270,6 +307,11 @@ public class <%- className %>Controller {
     @DataScope(value = <%- table.table.refModelCodes %>)
     <%_ } -%>
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/page-list"})
+    @RenderToRefs(
+            value = {
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+            }
+    )
     public ResponseInfo<PageData<<%- className + 'PageListVO' %>>> pageList(PageQuery pageQuery, @RequestBody <%- className %>PageListQuery query) {
 
         // 验证入参
@@ -347,6 +389,11 @@ public class <%- className %>Controller {
     @DataScope(value = <%- table.table.refModelCodes %>)
     <%_ } -%>
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list-one"})
+    @RenderToRefs(
+            value = {
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+            }
+    )
     public ResponseInfo<<%- className +'ListOneVO' %>> listOne(@RequestBody <%- className %>ListOneQuery query) {
 
         // 验证入参
@@ -376,6 +423,11 @@ public class <%- className %>Controller {
     @DataScope(value = <%- table.table.refModelCodes %>)
     <%_ } -%>
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list"})
+    @RenderToRefs(
+            value = {
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+            }
+    )
     public ResponseInfo<List<<%- className + 'ListVO' %>>> list(@RequestBody <%- className %>ListQuery query) {
 
         // 验证入参

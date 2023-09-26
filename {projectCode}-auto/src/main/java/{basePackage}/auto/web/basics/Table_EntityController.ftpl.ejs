@@ -67,6 +67,22 @@ public class <%- className %>Controller {
     const apiType = base.apiType
     const httpType = base.httpType
     const url = base.url
+    let auditFields = [];
+    let expression = ''
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                auditFields.push('"$.data.' + item + '"')
+            } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                auditFields.push('"$.data[*].' + item + '"')
+            } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                auditFields.push('"$.data.rows[*].' + item + '"')
+            }
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
     if (skipControllers.indexOf(apiType) >= 0) {
         return
     }
@@ -185,7 +201,7 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'FINDONE') { -%>
     @RenderToRefs(
             value = {
-                    @RenderToRef(type = "auditor", expression = {"$.data.createdBy", "$.data.lastModifiedBy"})
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
     public ResponseInfo<<%- className %>VO> <%- methodName %>(@PathVariable("id") <%- idType %> id) {
@@ -202,7 +218,7 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'BATCH_FINDONE') { -%>
     @RenderToRefs(
             value = {
-                    @RenderToRef(type = "auditor", expression = {"$.data[*].createdBy", "$.data[*].lastModifiedBy"})
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
     public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody List<<%- idType %>> ids) {
@@ -272,7 +288,7 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'SEARCH') { -%>
     @RenderToRefs(
             value = {
-                    @RenderToRef(type = "auditor", expression = {"$.data.rows[*].createdBy", "$.data.rows[*].lastModifiedBy"})
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
     public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- className %>Query query) {
@@ -295,7 +311,7 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'FUZZY_SEARCH') { -%>
     @RenderToRefs(
             value = {
-                    @RenderToRef(type = "auditor", expression = {"$.data.rows[*].createdBy", "$.data.rows[*].lastModifiedBy"})
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
     public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- className %>FuzzyQuery query) {
@@ -344,7 +360,7 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'FINDONE_BY_PARAM') { -%>
     @RenderToRefs(
             value = {
-                    @RenderToRef(type = "auditor", expression = {"$.data.createdBy", "$.data.lastModifiedBy"})
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
     public ResponseInfo<<%- className %>VO> <%- methodName %>(@RequestBody <%- className %>Query query) {
@@ -367,7 +383,7 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'FINDALL') { -%>
     @RenderToRefs(
             value = {
-                    @RenderToRef(type = "auditor", expression = {"$.data[*].createdBy", "$.data[*].lastModifiedBy"})
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
     public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody <%- className %>Query query) {
@@ -390,7 +406,7 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'FUZZY_FINDALL') { -%>
     @RenderToRefs(
             value = {
-                    @RenderToRef(type = "auditor", expression = {"$.data[*].createdBy", "$.data[*].lastModifiedBy"})
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
     public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody <%- className %>FuzzyQuery query) {
@@ -439,7 +455,7 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'ADVANCE_SEARCH') { -%>
     @RenderToRefs(
             value = {
-                    @RenderToRef(type = "auditor", expression = {"$.data.rows[*].createdBy", "$.data.rows[*].lastModifiedBy"})
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
     public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- pojoClassName %>Criteria query) {
@@ -462,7 +478,7 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'ADVANCE_FINDONE_BY_PARAM') { -%>
     @RenderToRefs(
             value = {
-                    @RenderToRef(type = "auditor", expression = {"$.data.createdBy", "$.data.lastModifiedBy"})
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
     public ResponseInfo<<%- className %>VO> <%- methodName %>(@RequestBody <%- pojoClassName %>Criteria query) {
@@ -485,7 +501,7 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'ADVANCE_FINDALL') { -%>
     @RenderToRefs(
             value = {
-                    @RenderToRef(type = "auditor", expression = {"$.data[*].createdBy", "$.data[*].lastModifiedBy"})
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
     public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody <%- pojoClassName %>Criteria query) {
@@ -534,10 +550,10 @@ public class <%- className %>Controller {
         return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
     }
 
-    <%_ } else if (base.apiType === 'TREE_LIST') {//暂只考虑一个模型只会有一个字段作自我引用，接口路径统一为：/api/v1/table/xxxxx/tree-list-%>
+    <%_ } else if (apiType === 'TREE_LIST') {//暂只考虑一个模型只会有一个字段作自我引用，接口路径统一为：/api/v1/table/xxxxx/tree-list-%>
     @RenderToRefs(
             value = {
-                    @RenderToRef(type = "auditor", expression = {"$.data[*].createdBy", "$.data[*].lastModifiedBy"})
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
     public ResponseInfo<List<<%- className %>VO>> treeList(@RequestBody <%- className %>Query query) {

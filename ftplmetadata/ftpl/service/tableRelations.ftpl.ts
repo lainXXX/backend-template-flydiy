@@ -1,10 +1,13 @@
 import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {FieldSys_6_0} from "../../hook/entity/6.0/model-6.0";
 
 export async function main() {
     const projectInfo = MD.projectInfo;
     const tableRelations = MD.tableRelations;
     const tables = MD.tables;
     const baseDependence = MD.projectInfo.baseDependence;
+    const fieldSysList: FieldSys_6_0[] = MD.fieldSysList;
+    let auditorFields: string[] = [];
     // 数据表模型类名前缀
     const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
     // 主从表模型类名前缀
@@ -32,6 +35,14 @@ export async function main() {
 
     if (tableRelations == null || tableRelations.length == 0) {
         return;
+    }
+
+    if (fieldSysList != null && fieldSysList.length > 0) {
+        for (const item of fieldSysList) {
+            if (item.dataDomainId === 'USER_ID') {
+                auditorFields.push(item.propertyName)
+            }
+        }
     }
 
     for (const tableRelation of tableRelations) {
@@ -93,7 +104,8 @@ export async function main() {
                 basePackage: basePackage,
                 skipControllers: skipControllers,
                 tableRelationControllerImports: tableRelationControllerImports,
-                util: util
+                util: util,
+                auditorFields: auditorFields
             }));
 
         // service
