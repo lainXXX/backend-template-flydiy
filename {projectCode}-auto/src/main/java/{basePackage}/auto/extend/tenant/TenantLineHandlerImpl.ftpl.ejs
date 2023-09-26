@@ -1,0 +1,32 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.common.utils.TenantContext;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.extension.plugins.handler.TenantLineHandler;
+import cn.flydiy.cloud.base.exception.plugin.ValidatorException;
+import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
+import net.sf.jsqlparser.expression.Expression;
+import net.sf.jsqlparser.expression.StringValue;
+import org.springframework.stereotype.Component;
+
+/**
+ * 租户拦截器
+ *
+ * @author 飞速低代码平台
+ * @version 飞速后端模版
+ * @link
+ */
+@Component
+public class TenantLineHandlerImpl implements TenantLineHandler {
+
+    @Override
+    public Expression getTenantId() {
+        // 从上下文取
+        String tenantId = TenantContext.getTenantId();
+        if (StrUtil.isBlank(tenantId)) {
+            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"租户ID为空"}) ;
+        }
+        return new StringValue(tenantId);
+    }
+
+}
