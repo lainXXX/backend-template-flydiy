@@ -26,4 +26,8 @@ export async function main() {
         await fs.getFtplEjs(`/.mvn/maven.config.ftpl.ejs`),
         {projectInfo: projectInfo, basePackage: basePackage, baseDependence: baseDependence}));
 
+    await fs.writeFile(`${autoSourceBasePath}/config/RestTemplateConfig.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/config/RestTemplateConfig.ftpl.ejs`),
+        {projectInfo: projectInfo, basePackage: basePackage, baseDependence: baseDependence}));
+
 }
