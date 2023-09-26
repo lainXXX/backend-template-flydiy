@@ -1,0 +1,39 @@
+package <%- basePackage %>;
+
+import org.springframework.cloud.client.loadbalancer.LoadBalanced;
+import org.springframework.context.annotation.Bean;
+import org.springframework.web.client.RestTemplate;
+import org.springframework.context.annotation.Configuration;
+
+/**
+* 定义restTemplate初始化
+*
+* @author 飞速低代码平台
+* @version 飞速后端模版
+* @link
+*/
+@Configuration
+public class RestTemplateConfig {
+
+    /**
+    * url调用使用
+    *
+    * @return
+    */
+    @Bean
+    public RestTemplate restTemplate(){
+        return new RestTemplate();
+    }
+
+    /**
+    * 服务名调用
+    *
+    * @return
+    */
+    @Bean
+    @LoadBalanced
+    public RestTemplate loadBalanced(){
+        return new RestTemplate();
+    }
+
+}

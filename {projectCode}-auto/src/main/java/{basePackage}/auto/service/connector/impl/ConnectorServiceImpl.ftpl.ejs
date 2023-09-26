@@ -4,16 +4,18 @@ package <%- basePackage %>.auto.service.connector.impl;
 
 import <%- basePackage %>.auto.service.connector.ConnectorService;
 import cn.flydiy.cloud.common.utils.RequestContext;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import lombok.extern.slf4j.Slf4j;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import cn.hutool.core.util.ObjectUtil;
-import okhttp3.*;
+
+import org.springframework.http.*;
+import org.springframework.web.client.RestTemplate;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.time.Duration;
 
 /**
  * 连接器Service层接口定义
@@ -26,6 +28,9 @@ import java.time.Duration;
 @Service
 public class ConnectorServiceImpl implements ConnectorService {
 
+    @Autowired
+    RestTemplate loadBalanced;
+
 <%_ connectors.forEach(connector => { -%>
     @Override
 <%_ if (connector.apiType === 'SEARCH') { -%>
@@ -35,41 +40,33 @@ public class ConnectorServiceImpl implements ConnectorService {
 <%_} -%>
         try {
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
-            OkHttpClient client = new OkHttpClient().newBuilder()
-                .callTimeout(Duration.ofSeconds(100))
-                .readTimeout(Duration.ofSeconds(100))
-                .writeTimeout(Duration.ofSeconds(100))
-                .build();
-            RequestBody body = RequestBody.create(MediaType.parse("application/json"), param);
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("Authorization", authorization);
+            headers.setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
 
             // 定义一个url变量并分配URL给它
-            String url = "";
             <%_ if (connector.apiType === 'SEARCH') { -%>
-                url = "<%- connector.baseUrl %><%- connector.url %>" + "?pageIndex=" + pageIndex + "&pageSize=" + pageSize;
+                String url = "<%- connector.baseUrl %><%- connector.url %>" + "?pageIndex=" + pageIndex + "&pageSize=" + pageSize;
             <%_ } else if (connector.apiType === 'FIND_BY_ID' || connector.apiType === 'DELETE_BY_ID'){-%>
             <%_ if (connector.url.includes("/{id}")) { -%>
-                url = "<%- connector.baseUrl %><%- connector.url.replace("/{id}","") %>";
+                String url = "<%- connector.baseUrl %><%- connector.url.replace("/{id}","") %>";
             <%_ } else {-%>
-                url = "<%- connector.baseUrl %><%- connector.url %>";
+                String url = "<%- connector.baseUrl %><%- connector.url %>";
             <%_} -%>
             <%_ } else {-%>
-                url = "<%- connector.baseUrl %><%- connector.url %>";
+                String url = "<%- connector.baseUrl %><%- connector.url %>";
             <%_} -%>
 
-            Request request = new Request.Builder()
-                .url(url)
-                .method("POST", body)
-                .header("Authorization",authorization)
-                .build();
-            Response response = client.newCall(request).execute();
-            InputStream inputStream = response.body().byteStream();
-            String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSON.parseObject(s);
+            HttpEntity<String> entity = new HttpEntity<>(param, headers);
+
+            ResponseEntity<String> response = loadBalanced.exchange(url, HttpMethod.POST, entity, String.class);
+            JSONObject jsonObject = JSON.parseObject(response.getBody());
             Object statusCode = jsonObject.get("statusCode");
             if (ObjectUtil.isEmpty(statusCode) || Integer.parseInt(statusCode.toString()) != 200) {
                 log.error("连接器<%- connector.displayName %>入参 -- " + param);
                 log.error("连接器<%- connector.displayName %>url -- " + url);
-                throw new RuntimeException("连接器<%- connector.displayName %>出错，请检查！" + jsonObject.toString());
+                log.error("连接器品牌修改API出错，请检查！" + jsonObject.toString());
+                throw new RuntimeException(jsonObject.get("message").toString());
             }
             return jsonObject.get("data").toString();
         } catch (Exception ex) {
@@ -78,23 +75,4 @@ public class ConnectorServiceImpl implements ConnectorService {
     }
 <%_ }); -%>
 
-    public static String readInputStream(InputStream is) {
-        try {
-            ByteArrayOutputStream baos = new ByteArrayOutputStream();
-            int length = 0;
-            byte[] buffer = new byte[1024];
-            while ((length = is.read(buffer)) != -1) {
-                baos.write(buffer, 0, length);
-            }
-            is.close();
-            baos.close();
-            // 或者用这种方法
-            // byte[] result=baos.toByteArray();
-            // return new String(result);
-            return baos.toString();
-        } catch (Exception e) {
-            e.printStackTrace();
-            return "获取失败";
-        }
-    }
 }
