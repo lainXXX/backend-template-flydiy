@@ -108,3 +108,4 @@ export class ExcelHandlerFtpl extends MainHandler {
             {basePackage: basePackage}));
     }
 }
+}
