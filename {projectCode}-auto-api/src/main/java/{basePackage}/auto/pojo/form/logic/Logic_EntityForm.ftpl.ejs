@@ -78,6 +78,8 @@ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss")
     <%_ } else if (inputParam.dictCode != null && inputParam.dictCode != '') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", dict = "<%- inputParam.dictCode %>")
+    <%_ } else if (inputParam.enumField || inputParam.propertyType == 'Enum') { -%>
+    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", enumImportMethod = "getCodeByDesc")
     <%_ } else { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>")
     <%_ } -%>
