@@ -103,8 +103,9 @@ export async function main() {
         if (workFlow) {
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm;`);
         }
+        let newClassName = className.substring(0, className.length - 6)
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
-        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.${newClassName}Mapper;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveForm;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateForm;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveBatchForm;`);
@@ -137,7 +138,7 @@ export async function main() {
             }));
 
         let tableRelationServiceRuleImports: string[] = [];
-        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
+        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.${newClassName}Mapper;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.${className}QueryRule;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO;`);
