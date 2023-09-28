@@ -77,7 +77,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
                 <%_ if (field.propertyType == 'Date') { -%>
     @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss")
                 <%_ } else if (field.dataDomainId == 'DICT' || field.dataDomainId == 'DICT_NUM') { -%>
-    @Excel(name = "<%- field.columnDisplayName %>", dict = "<%- field.dictCode %>")
+    @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>", dict = "<%- field.dictCode %>")
+                <%_ } else if (field.propertyType == 'Enum') { -%>
+    @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>", enumImportMethod = "getCodeByDesc")
                 <%_ } else { -%>
     @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>")
                 <%_ } -%>
