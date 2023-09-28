@@ -2,7 +2,7 @@ import {TableInfo_6_0} from "../../hook/entity/6.0/model-6.0";
 import {Iterator, IteratorItem, MainIteratorHandler} from "../../hook/core";
 import {LogicInfo_7_0} from "../../hook/entity/7.0/logic-7.0";
 import {FN} from "../../function/util/fn.util";
-import {OutParam_6_0} from "../../hook/entity/6.0/logic-6.0";
+import {ModelColumn_7_0} from "../../hook/entity/7.0/model-7.0";
 
 export function register() {
     return new TableServiceIteratorFtpl();
@@ -18,15 +18,11 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<TableInfo_6_0,
         logicInfos:  Array<LogicInfo_7_0>,
         projectCode : string,
         basePackage : string,
+        modelColumns: ModelColumn_7_0[],
     }
 
     fn:{
         getPrimaryKey:any,
-
-        getTable:any,
-        getTranslateFieldsVO:any,
-        getTableById:any,
-        getFieldById:any,
     }
 
     init(MD: any) {
@@ -37,14 +33,11 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<TableInfo_6_0,
             logicInfos: MD.logicInfos as Array<LogicInfo_7_0>,
             projectCode : MD.projectCode,
             basePackage : MD.basePackage,
+            modelColumns : MD.modelColumns as ModelColumn_7_0[],
         }
 
         this.fn = {
             getPrimaryKey:(className: any) => FN.getPrimaryKey(this.in.tables,className),
-            getTable:(className: any)=>FN.getTable(this.in.tables, className),
-            getTranslateFieldsVO:(outParams: OutParam_6_0[], className: String)=>FN.getTranslateFieldsVO(this.in.tables,outParams, className),
-            getTableById:(id: any)=>FN.getTableById(this.in.tables,id),
-            getFieldById:(tableId: any, fieldId: any)=>FN.getFieldById(this.in.tables,tableId, fieldId),
         }
 
     }
@@ -85,12 +78,6 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<TableInfo_6_0,
             autoXmlBasePath: autoXmlBasePath,
             autoSourceApiBasePath: autoSourceApiBasePath,
             autoEjsApiBasePath: autoEjsApiBasePath,
-            fn:{
-                getTable:this.fn.getTable,
-                getTranslateFieldsVO:this.fn.getTranslateFieldsVO,
-                getTableById:this.fn.getTableById,
-                getFieldById:this.fn.getFieldById,
-            }
         }
 
 
@@ -104,11 +91,22 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<TableInfo_6_0,
 
 
         const itemList = tables.map((table) => {
+            let associationModelIds : string[] =[]
+            associationModelIds.push(table.table.id);
+            for (const modelColumn of this.in.modelColumns) {
+                if (modelColumn.refModelId === table.table.id) {
+                    associationModelIds.push(modelColumn.modelId)
+                } else if (modelColumn.modelId === table.table.id && modelColumn.refModelId) {
+                    associationModelIds.push(modelColumn.refModelId)
+                }
+            }
+            const associationModels = tables.filter(table => associationModelIds.includes(table.table.id))
 
             const ext:TableServiceExt = {
                 hasTreeList: !!hasTreeListMapping[table.table.id],
                 primaryKey : this.fn.getPrimaryKey(table.table.className),
                 checkTableExistsEnum: FN.checkTableExistsEnum(table),
+                associationModels: associationModels,
             }
 
             return new IteratorItem(table, ext);
@@ -124,6 +122,7 @@ export class TableServiceExt {
     hasTreeList: boolean //是否有创建树形逻辑接口
     primaryKey: any
     checkTableExistsEnum: boolean
+    associationModels: any
 }
 
 
@@ -137,10 +136,4 @@ export class TableServiceOption {
     autoXmlBasePath: string;
     autoSourceApiBasePath: string;
     autoEjsApiBasePath: string;
-    fn:{
-        getTable:any,
-        getTranslateFieldsVO:any,
-        getTableById:any,
-        getFieldById:any,
-    }
 }
