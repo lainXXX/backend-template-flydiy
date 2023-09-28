@@ -1,39 +1,21 @@
 import {util} from '@flydiy/sandbox';
+
 import {RelationBase_6_0, RelationShip_6_0, TableRelation_6_0} from "./entity/6.0/model-6.0";
-import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0,} from "./entity/7.0/model-7.0";
-import {MainHandler} from "./core";
+import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0} from "./entity/7.0/model-7.0";
+import {MainIteratorItemHandler} from "./core";
+import {ModelRelationOption} from "./03-init-modelRelation-iterator.ftpl";
 
 export function register() {
-    return new InitModelRelation();
+    return new InitModelRelationIteratorItem();
 }
 
-export class InitModelRelation extends MainHandler {
+export class InitModelRelationIteratorItem extends MainIteratorItemHandler<Model_7_0, any, ModelRelationOption> {
 
+    async action(model: Model_7_0, ext: any, options: ModelRelationOption) {
 
-    in : {
-        models: Model_7_0[] ,
-        modelColumns: ModelColumn_7_0[],
-    }
+        const models: Model_7_0[] = options.models;
+        const modelColumns: ModelColumn_7_0[] = options.modelColumns;
 
-    out = {
-        tableRelations: undefined
-    };
-
-    init(MD: any) {
-        this.in = {
-            models: MD.models as Model_7_0[] ,
-            modelColumns: MD.modelColumns as ModelColumn_7_0[],
-        }
-    }
-
-
-    async  action(){
-
-    const models = this.in.models;
-    const modelColumns = this.in.modelColumns;
-
-    const tableRelations: TableRelation_6_0[] = [];
-    for (const model of models) {
         const tableRelation = new TableRelation_6_0();
 
         const relationBase = new RelationBase_6_0();
@@ -43,8 +25,14 @@ export class InitModelRelation extends MainHandler {
         relationBase.id = model.id;
         tableRelation.base = relationBase;
 
+        // 数据预先筛选---相关模型及字段
+        const allModelColumns = modelColumns.filter(m => m.dataDomainId === 'REF' || m.dataDomainId === 'MASTER_SLAVE');
+        const relatedModelIds: string[] = allModelColumns.map(m => m.modelId);
+        relatedModelIds.push(...allModelColumns.map(m => m.refModelId));
+        const allRelatedModels = models.filter(m => relatedModelIds.includes(m.id));
+
         const children: RelationShip_6_0[] = [];
-        for (const modelColumn of modelColumns) {
+        for (const modelColumn of allModelColumns) {
             if (modelColumn.dataDomainId === 'REF' || modelColumn.dataDomainId === 'MASTER_SLAVE') {
                 //引用别人的
                 if (modelColumn.modelId === model.id) {
@@ -81,7 +69,7 @@ export class InitModelRelation extends MainHandler {
                         relationShip.relationName = modelColumn.fieldName;
                         relationShip.masterPropertyName = modelColumn.fieldName;
                         relationShip.slavePropertyName = refModelColumn.fieldName;
-                        const relatedModel = this.findOneModel(models, modelColumn.refModelId);
+                        const relatedModel = this.findOneModel(allRelatedModels, modelColumn.refModelId);
                         relationShip.slaveClassName = util.capFirst(relatedModel?.code);
                         relationShip.slaveName = util.uncapFirst(relationShip.masterPropertyName) + util.capFirst(relationShip.slaveClassName) + util.capFirst(relationShip.slavePropertyName);
                         children.push(relationShip);
@@ -99,7 +87,7 @@ export class InitModelRelation extends MainHandler {
                         relationShip.relationType = 'REF_REF';
                     }
 
-                    const relatedModel = this.findOneModel(models, modelColumn.modelId);
+                    const relatedModel = this.findOneModel(allRelatedModels, modelColumn.modelId);
                     relationShip.relationName = util.uncapFirst(relatedModel?.code) + util.capFirst(modelColumn.fieldName);
                     relationShip.masterPropertyName = refModelColumn.fieldName;
                     relationShip.slavePropertyName = modelColumn.fieldName;
@@ -110,58 +98,56 @@ export class InitModelRelation extends MainHandler {
                 }
             }
             tableRelation.children = children;
-            if (!tableRelations.includes(tableRelation)) {
-                tableRelations.push(tableRelation);
+        }
+
+        return {
+            "tableRelations": tableRelation
+        }
+    }
+
+    /**
+     * 从数组里面遍历检索模型
+     * @param models
+     * @param modelId
+     */
+    private findOneModel(models: Model_7_0[], modelId: string): Model_7_0 {
+        for (const model of models) {
+            if (model.id === modelId) {
+                return model;
             }
         }
+        return null;
     }
 
-    this.out.tableRelations = tableRelations;
-}
-
-/**
- * 从数组里面遍历检索模型
- * @param models
- * @param modelId
- */
-private findOneModel(models: Model_7_0[], modelId: string): Model_7_0 {
-    for (const model of models) {
-        if (model.id === modelId) {
-            return model;
+    /**
+     * 从数组里面遍历检索模型字段
+     * @param modelColumns
+     * @param modelColumnId
+     */
+    private findOneModelColumn(modelColumns: ModelColumn_7_0[], modelColumnId: string): ModelColumn_7_0 {
+        for (const modelColumn of modelColumns) {
+            if (modelColumn.id === modelColumnId) {
+                return modelColumn;
+            }
         }
+        return null;
     }
-    return null;
-}
 
-/**
- * 从数组里面遍历检索模型字段
- * @param modelColumns
- * @param modelColumnId
- */
-private findOneModelColumn(modelColumns: ModelColumn_7_0[], modelColumnId: string): ModelColumn_7_0 {
-    for (const modelColumn of modelColumns) {
-        if (modelColumn.id === modelColumnId) {
-            return modelColumn;
-        }
-    }
-    return null;
-}
-
-/**
- * 判断是否唯一索引
- * @param modelColumn
- * @param modelIndexs
- */
-private isUniqueKey(modelColumn: ModelColumn_7_0, modelIndexs: ModelIndex_7_0[]): boolean {
-    if (modelColumn.fieldName === 'id') {
-        return true;
-    }
-    for (const modelIndex of modelIndexs) {
-        if (modelColumn.modelId === modelIndex.modelId && modelIndex.indexType === 'unique' && modelIndex.columnName === modelColumn.name) {
+    /**
+     * 判断是否唯一索引
+     * @param modelColumn
+     * @param modelIndexs
+     */
+    private isUniqueKey(modelColumn: ModelColumn_7_0, modelIndexs: ModelIndex_7_0[]): boolean {
+        if (modelColumn.fieldName === 'id') {
             return true;
         }
+        for (const modelIndex of modelIndexs) {
+            if (modelColumn.modelId === modelIndex.modelId && modelIndex.indexType === 'unique' && modelIndex.columnName === modelColumn.name) {
+                return true;
+            }
+        }
+        return false;
     }
-    return false;
-}
 
 }
