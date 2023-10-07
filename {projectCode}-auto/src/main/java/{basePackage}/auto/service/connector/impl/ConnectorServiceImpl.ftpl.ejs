@@ -66,7 +66,12 @@ public class ConnectorServiceImpl implements ConnectorService {
                 log.error("连接器<%- connector.displayName %>入参 -- " + param);
                 log.error("连接器<%- connector.displayName %>url -- " + url);
                 log.error("连接器<%- connector.displayName %>出错，请检查！" + jsonObject.toString());
-                throw new RuntimeException(jsonObject.get("message").toString());
+                Object message = jsonObject.get("message");
+                if (message == null) {
+                    throw new RuntimeException(jsonObject.toString());
+                } else {
+                    throw new RuntimeException(message.toString());
+                }
             }
             return jsonObject.get("data").toString();
         } catch (Exception ex) {
