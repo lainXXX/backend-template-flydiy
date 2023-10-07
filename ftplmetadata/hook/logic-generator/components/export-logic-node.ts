@@ -23,16 +23,35 @@ export class ExportLogicNode extends LogicNode<ExportNodeData> {
     if (exportParam) {
       const returnRealType = LogicGenerateUtil.getParamDataType(this.logicType, this.data.refParamType, exportParam, logicData, undefined);
       const returnVarName = LogicGenerateUtil.getVarNameById(this.data.refParamType, exportParam.id, logicData);
-      strCode = `excelTemplate.exportExcel(response, "导出Excel文件", ${returnVarName + LogicGenerateUtil.PARAM_LIST_SUFFIX}, ${returnRealType}.class);`;
-      LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
+      if (logicData.apiType === LogicGenerateUtil.DEFAULT_EXPORT_TYPE) {
+        // 表头
+        let inputName = '';
+        logicData.inputParams.forEach(m => {
+          const lowerPropertyName = LogicManagerUtil.PARAM_INPUT_PREFIX + LogicManagerUtil.toUpperFirstCase(m.name);
+          if (m.isArray) {
+            inputName = lowerPropertyName + LogicGenerateUtil.PARAM_LIST_SUFFIX;
+          } else {
+            inputName = lowerPropertyName;
+          }
+        });
+        // 表头  api类型为导出走特殊的导出，如果入参没有，将不配置表头
+        if (inputName) {
+          inputName = inputName + '.getTitleList(), ';
+        }
+        strCode = `excelTemplate.exportExcel(response, "导出Excel文件", ${inputName}${returnVarName + LogicGenerateUtil.PARAM_LIST_SUFFIX}, ${returnRealType}.class, excelDataHandler);`;
+        LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
+      } else {
+        strCode = `excelTemplate.exportExcel(response, "导出Excel文件", ${returnVarName + LogicGenerateUtil.PARAM_LIST_SUFFIX}, ${returnRealType}.class);`;
+        LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
+      }
     }
 
     // 执行下一个节点
-    let nextNodeCode = '';
+    /* let nextNodeCode = '';
     if (this.nextLogicNode) {
       nextNodeCode = await this.nextLogicNode.generateCode(logicData);
       LogicManagerUtil.appendWithSpace(0, ownCode, nextNodeCode, false);
-    }
+    } */
     return ownCode.toString();
   }
 }

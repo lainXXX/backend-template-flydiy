@@ -1,9 +1,36 @@
-import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {ejs, fs, util} from '@flydiy/sandbox';
+import {MainHandler} from "../../hook/core";
 
-export async function main() {
-    const projectInfo = MD.projectInfo;
-    const tableRelations = MD.tableRelations;
-    const baseDependence = MD.projectInfo.baseDependence;
+export function register() {
+    return new SystemServiceFtpl();
+}
+
+export class SystemServiceFtpl extends MainHandler {
+
+
+    in : {
+        projectInfo : any,
+        tableRelations : any,
+        baseDependence : any,
+        projectCode : any,
+        basePackage : any,
+    }
+
+    init(MD: any) {
+        this.in = {
+            projectInfo : MD.projectInfo,
+            tableRelations : MD.tableRelations,
+            baseDependence : MD.projectInfo.baseDependence,
+            projectCode : MD.projectCode,
+            basePackage : MD.basePackage,
+        }
+
+    }
+
+    async  action(){
+    const projectInfo = this.in.projectInfo;
+    const tableRelations = this.in.tableRelations;
+    const baseDependence = this.in.baseDependence;
 
     // 主键id数据类型
     let idType = null;
@@ -14,7 +41,7 @@ export async function main() {
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
-    const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
+    const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
 
     let appOperateLogServiceImports: string[] = [];
     appOperateLogServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.AppOperateLogMapper;`);
@@ -34,7 +61,6 @@ export async function main() {
             basePackage: basePackage,
             appOperateLogServiceImports: appOperateLogServiceImports,
             util: util,
-            fn: _fn
         }));
 
     if (projectInfo.isSyncDict) {
@@ -48,7 +74,6 @@ export async function main() {
                 baseDependence: baseDependence,
                 basePackage: basePackage,
                 util: util,
-                fn: _fn
             }));
     }
 
@@ -74,7 +99,6 @@ export async function main() {
             basePackage: basePackage,
             appOperateLogServiceImplImports: appOperateLogServiceImplImports,
             util: util,
-            fn: _fn
         }));
 
     await fs.writeFile(`${autoSourceBasePath}/service/system/impl/package-info.java`, await ejs.render(
@@ -94,7 +118,8 @@ export async function main() {
                 baseDependence: baseDependence,
                 basePackage: basePackage,
                 util: util,
-                fn: _fn
             }));
     }
+}
+
 }

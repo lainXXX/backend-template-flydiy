@@ -23,10 +23,10 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
    */
   public override async generateCode(logicData: LogicGenerateData): Promise<string> {
     const ownCode = new StringBuilder();
-    // 记录原本的逻辑类型
-    const apiType = logicData.apiType;
+
+    const logicApiType = logicData.apiType;
     // 下载模板无需调用Service的方法，需要改成代码模板进行判断
-    if (apiType === 'DOWNLOAD_TEMPLATE') {
+    if (logicApiType === 'DOWNLOAD_TEMPLATE') {
       // 执行下一个节点
       let nextNodeCode = '';
       if (this.nextLogicNode) {
@@ -35,11 +35,13 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
       }
       return ownCode.toString();
     }
+
     // 获取模型及接口方法签名、返回值数据，生成调用模型方法的代码
     const modelDetail = logicData.dataModels.find(m => m.id === this.data.refObjId);
     const modelMethod = logicData.dataModelMethods.find(m => m.id === this.data.refFunId);
     // 设置服务节点调用的模型接口类型
-    logicData.apiType = modelMethod!.subType;
+    const nodeApiType = modelMethod!.subType;
+    logicData.apiType = nodeApiType;
 
     let strCode = '';
     strCode = (this.comment ? this.comment : `// ${this.data.label}: 生成的代码`);
@@ -47,7 +49,7 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
     LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
 
     // 高级查询
-    const isAdvance = LogicGenerateUtil.DEFAULT_ADVANCE.includes(logicData.apiType);
+    const isAdvance = LogicGenerateUtil.DEFAULT_ADVANCE.includes(nodeApiType);
     let masterVar = '';
     if (this.data.refObjType === 'DTO') {
       masterVar = `Master`;
@@ -56,7 +58,7 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
 
     const pageInputParams = [];
     const pageParamNames = ['inPageIndex', 'inPageSize'];
-    const isPaginatedApi = LogicGenerateUtil.DEFAULT_PAGE_TYPE.includes(logicData.apiType);
+    const isPaginatedApi = LogicGenerateUtil.DEFAULT_PAGE_TYPE.includes(nodeApiType);
     const isIterator = LogicManagerUtil.isIterable(this.data.rows);
     if (isIterator) {
       // 根据入参映射，生成调用方法所需的所有参数的定义及其赋值：VarType varName = assignValue
@@ -142,7 +144,7 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
       // 设置查询规则，并使用查询规则特有的Service：ModelNameServiceRule.list();
       const searchRuleMap = this.getSearchRule(logicData);
       const searchRuleListName = `varQueryRuleList`;
-      const hasSearchRule = LogicGenerateUtil.DEFAULT_SEARCH_RULE.includes(logicData.apiType);
+      const hasSearchRule = LogicGenerateUtil.DEFAULT_SEARCH_RULE.includes(nodeApiType);
       // 配置了条件筛选
       if (hasSearchRule && (searchRuleMap.size > 0 || this.data.sorts)) {
         let modelConvertName = `${upperModelCode}Convert`;
@@ -160,7 +162,6 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
           LogicManagerUtil.appendWithSpace(logicData.level, ownCode, mapDef, true);
           const oneMap = searchRuleMap.get(`${upperModelCode}`);
           if (oneMap) {
-            // @ts-ignore
             for (const searchRule of oneMap.entries()) {
               const searchDef = `${searchRuleMapName}.put("${searchRule[0]}", "${searchRule[1]}");`;
               LogicManagerUtil.appendWithSpace(logicData.level, ownCode, searchDef, true);
@@ -176,13 +177,11 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
           // 主子查询
           const mapDef = `Map<String, Map<String, String>> ${searchRuleMapName} = new HashMap<String, Map<String, String>>();`;
           LogicManagerUtil.appendWithSpace(logicData.level, ownCode, mapDef, true);
-          // @ts-ignore
           for (const searchRule of searchRuleMap.keys()) {
             const createMap = `Map<String, String> ${searchRule} = new HashMap<String, String>();`;
             LogicManagerUtil.appendWithSpace(logicData.level, ownCode, createMap, true);
             const map = searchRuleMap.get(`${searchRule}`);
             if (map) {
-              // @ts-ignore
               for (const son of map.entries()) {
                 const searchDef = `${searchRule}.put("${son[0]}", "${son[1]}");`;
                 LogicManagerUtil.appendWithSpace(logicData.level, ownCode, searchDef, true);
@@ -252,8 +251,8 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
         actionInParams.push(pageQueryName);
       }
 
-      // 导出添加特殊入参 写死
-      if (apiType === LogicGenerateUtil.DEFAULT_EXPORT_TYPE) {
+      // 导出添加特殊入参：inParent.getTitleList(), response   写死
+      if (nodeApiType === LogicGenerateUtil.DEFAULT_EXPORT_TYPE) {
         ownCode.insert(0, LogicManagerUtil.SPACE_CHAR.repeat(logicData.level * 2) + '//导出类型的节点为最终节点，后面的节点代码不会生成' + LogicManagerUtil.BREAK_LINE);
         // 表头
         let inputName = '';
@@ -295,16 +294,15 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
 
       // 根据设置的返回值变量，生成相应的方法调用代码
       const returnVariable = logicData.variables.find(m => m.id === this.data.returnVarId);
-      // 导出无需出参
-      if (returnVariable && apiType !== LogicGenerateUtil.DEFAULT_EXPORT_TYPE) {
-        const returnRealType1 = this.getReturnType('VARIABLE', returnVariable, logicData);
+      if (returnVariable && nodeApiType !== LogicGenerateUtil.DEFAULT_EXPORT_TYPE) {
         let returnRealType = LogicGenerateUtil.getParamDataType('BACKEND', 'VARIABLE', returnVariable, logicData, undefined);
-        if (returnRealType1 !== returnRealType) {
-          console.error(`----两种方法取值不同：${returnRealType1}-----${returnRealType}`);
-        }
+        // const returnRealType1 = this.getReturnType('VARIABLE', returnVariable, logicData);
+        // if (returnRealType1 !== returnRealType) {
+        //   console.error(`----两种方法取值不同：${returnRealType1}-----${returnRealType}`);
+        // }
         let returnVarName = LogicManagerUtil.getVarNameByParam('VARIABLE', returnVariable);
         // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>，高级查询添加Advance前缀
-        const isAdvance = LogicGenerateUtil.DEFAULT_ADVANCE.includes(logicData.apiType);
+        const isAdvance = LogicGenerateUtil.DEFAULT_ADVANCE.includes(nodeApiType);
         if (isPaginatedApi) {
           // 如果为分页查询，为分页的包装类
           if (this.data.refObjType === 'ENTITY') {
@@ -313,7 +311,7 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
             } else {
               returnRealType = `PageData<${returnRealType.replace('PageList', '')}>`;
             }
-            if (LogicGenerateUtil.DEFAULT_FUZZY.includes(logicData.apiType)) {
+            if (LogicGenerateUtil.DEFAULT_FUZZY.includes(nodeApiType)) {
               // 不需要Fuzzy  公用默认的分页查询
               returnRealType = returnRealType.replace('Fuzzy', '');
             }
@@ -322,26 +320,26 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
           }
         }
         // 解决根据不分页查询（list、findByIds）后端返回值类型不匹配问题
-        const isArrayList = LogicGenerateUtil.DEFAULT_RETURN_TYPE.includes(logicData.apiType);
+        const isArrayList = LogicGenerateUtil.DEFAULT_RETURN_TYPE.includes(nodeApiType);
         if (isArrayList) {
           // 如果为分页查询，为分页的包装类
           returnRealType = `List<${returnRealType}>`;
           returnVarName = `${returnVarName + LogicGenerateUtil.PARAM_LIST_SUFFIX}`;
         }
         // 解决根据条件查询数量（listCount、deleteByParam）后端返回值类型不匹配问题（无用代码？？？）
-        const isLisCount = logicData.apiType === 'COUNT_SEARCH' ||
-          logicData.apiType === 'DELETE_BY_PARAM' ||
-          logicData.apiType === 'ADVANCE_COUNT_SEARCH';
+        const isLisCount = nodeApiType === 'COUNT_SEARCH' ||
+          nodeApiType === 'DELETE_BY_PARAM' ||
+          nodeApiType === 'ADVANCE_COUNT_SEARCH';
         if (isLisCount) {
           returnRealType = `Long`;
         }
-        if (apiType === 'START_WORK_FLOW') {
+        if (logicData.apiType === 'START_WORK_FLOW') {
           // 启动流程   特殊处理包装类
           returnRealType = 'ResponseInfo<Object>';
         }
 
         // 有返回值：List<DepartmentPO> departmentPO = departmentService.pageList(pageIndex, pageSize, query);
-        if (logicData.apiType === 'TREE_LIST') { // 树形接口
+        if (nodeApiType === 'TREE_LIST') { // 树形接口
           // 针对树的延时加载设置，使用不同的方法
           const inParams = logicData.inputParams;
           const inVarName = inParams.map(m => LogicManagerUtil.PARAM_INPUT_PREFIX + LogicManagerUtil.toUpperFirstCase(m.name)).join(', ');
@@ -367,11 +365,10 @@ export class ActionLogicNode extends LogicNode<ActionNodeData> {
         LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
       }
     }
-    // 回归原本的逻辑类型
-    logicData.apiType = apiType;
+    logicData.apiType = logicApiType;
     // 执行下一个节点
     let nextNodeCode = '';
-    if (this.nextLogicNode && apiType !== LogicGenerateUtil.DEFAULT_EXPORT_TYPE) {
+    if (this.nextLogicNode && nodeApiType !== LogicGenerateUtil.DEFAULT_EXPORT_TYPE) {
       nextNodeCode = await this.nextLogicNode.generateCode(logicData);
       LogicManagerUtil.appendWithSpace(0, ownCode, nextNodeCode, false);
     }

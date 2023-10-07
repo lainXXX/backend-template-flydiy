@@ -1,26 +1,65 @@
-import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {ejs, fs, util} from '@flydiy/sandbox';
+import {MainHandler} from "../../hook/core";
+import {FN} from "../../function/util/fn.util";
+import {Field_6_0} from "../../hook/entity/6.0/model-6.0";
 
-export async function main() {
-    const projectInfo = MD.projectInfo;
-    const tables = MD.tables;
-    const baseDependence = MD.projectInfo.baseDependence;
+export function register() {
+    return new TablePojoFtpl();
+}
+
+export class TablePojoFtpl extends MainHandler {
+
+
+    in : {
+        projectInfo : any,
+        baseDependence : any,
+        tables : any,
+        projectCode : any,
+        basePackage : any,
+    }
+
+    fn:{
+        getPrimaryKey:any,
+        getColumn:any,
+    }
+
+    init(MD: any){
+        this.in = {
+            projectInfo : MD.projectInfo,
+            baseDependence : MD.projectInfo.baseDependence,
+            tables : MD.tables,
+            projectCode : MD.projectCode,
+            basePackage : MD.basePackage,
+        }
+
+        this.fn = {
+            getPrimaryKey: (className: any) => FN.getPrimaryKey(this.in.tables,className),
+            getColumn: (field: Field_6_0)=> FN.getColumn(MD.projectInfo,field),
+        }
+
+    }
+
+    async  action(){
+    const projectInfo = this.in.projectInfo;
+    const tables = this.in.tables;
+    const baseDependence = this.in.baseDependence;
 
     let basePackage = projectInfo.basePackage + ".auto.pojo.po";
 
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
-    const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
+    const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
 
     // 枚举类基础路径
     const enumPackage = projectInfo.basePackage + ".auto.enums";
     const autoApiEjsBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
-    const autoApiSourceBasePath = `${fs.getAlias("projectCode")}-auto-api/src/main/java/${fs.getAlias("basePackage")}/auto`;
+    const autoApiSourceBasePath = `${this.in.projectCode}-auto-api/src/main/java/${this.in.basePackage}/auto`;
 
     for (let entityMetadata of tables) {
         let className = entityMetadata.table.className;
         // 获取主键类型
-        let field = _fn.getPrimaryKey(className);
+        let field = this.fn.getPrimaryKey(className);
         let idType = field.propertyType;
         let pojoImports: string[] = [];
         pojoImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
@@ -38,7 +77,7 @@ export async function main() {
                     pojoImports: pojoImports,
                     idType: idType,
                     util: util,
-                    fn: _fn
+                    fn: this.fn
                 }));
 
         // Enum
@@ -55,7 +94,6 @@ export async function main() {
                             className: enumClassName,
                             field: field,
                             util: util,
-                            fn: _fn
                         }));
             }
         }
@@ -73,4 +111,5 @@ export async function main() {
             await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/package-info.ftpl.ejs`),
             {basePackage: basePackage}));
 
+}
 }

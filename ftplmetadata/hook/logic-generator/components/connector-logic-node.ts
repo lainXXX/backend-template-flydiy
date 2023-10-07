@@ -45,6 +45,7 @@ export class ConnectorLogicNode extends LogicNode<ConnectorLogicNodeData> {
         executeParams.push(inputParam);
       }
 
+      logicData.connectorApiType = this.data.apiType;
       logicData.connectorNodeMethodName = this.data.methodName;
 
       // 入参对象的赋值
@@ -72,9 +73,9 @@ export class ConnectorLogicNode extends LogicNode<ConnectorLogicNodeData> {
       const methodInput = actionInParams[0];
 
       if (actionInParams.length > 0) {
-        LogicManagerUtil.appendWithSpace(2, ownCode, `String ${connectorInputName} = cn.hutool.json.JSONUtil.toJsonStr(${methodInput});`, true);
+        LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `String ${connectorInputName} = cn.hutool.json.JSONUtil.toJsonStr(${methodInput});`, true);
       } else {
-        LogicManagerUtil.appendWithSpace(2, ownCode, `String ${connectorInputName} = "{}";`, true);
+        LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `String ${connectorInputName} = "{}";`, true);
       }
 
       if (isPaginatedApi) {
@@ -83,7 +84,19 @@ export class ConnectorLogicNode extends LogicNode<ConnectorLogicNodeData> {
 
       if (returnVariable) {
         // 有返回值时：生成调用连接器的方法
-        LogicManagerUtil.appendWithSpace(2, ownCode, `String ${connectorOutputName} = ${modelServiceName}.${this.data.methodName}(${connectorInputName});`, true);
+        LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `String ${connectorOutputName} = ${modelServiceName}.${this.data.methodName}(${connectorInputName});`, true);
+
+        // 防止出参为空
+        if (returnVariable.isArray || returnVariable.dataDomainId === LogicManagerUtil.DATA_DOMAIN_OBJECT) {
+          LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `if (StrUtil.isBlank(${connectorOutputName}) || StrUtil.equals(${connectorOutputName}, "null")) {`, true);
+          if (returnVariable.isArray) {
+            LogicManagerUtil.appendWithSpace(logicData.level + 1, ownCode, `${connectorOutputName} = "[]";`, true);
+          } else if (returnVariable.dataDomainId === LogicManagerUtil.DATA_DOMAIN_OBJECT) {
+            LogicManagerUtil.appendWithSpace(logicData.level + 1, ownCode, `${connectorOutputName} = "{}";`, true);
+          }
+          LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `}`, true);
+        }
+
         // let returnRealType = LogicGenerateUtil.getParamDataType(this.logicType, 'OUTPUT', returnVariable, logicData, undefined);
         let returnRealType = LogicManagerUtil.toUpperFirstCase('connector') + this.data.methodName + 'VO';
         if (returnVariable.dataDomainId !== LogicManagerUtil.DATA_DOMAIN_OBJECT) {
@@ -93,17 +106,10 @@ export class ConnectorLogicNode extends LogicNode<ConnectorLogicNodeData> {
           }
         }
         const realType = returnRealType;
-        // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-        // if (isPaginatedApi) {
-        //  returnRealType = `PageData<${returnRealType}>`;
-        // }
-        // if (logicData.logicPrefixClassName) {
-        //   returnRealType = logicData.logicPrefixClassName + returnRealType;
-        // }
         // 校验数据是否为空 否则转换报错
-        LogicManagerUtil.appendWithSpace(2, ownCode, `if (StrUtil.equals(${connectorOutputName}, "{}")) {`, true);
-        LogicManagerUtil.appendWithSpace(3, ownCode, `return null;`, true);
-        LogicManagerUtil.appendWithSpace(2, ownCode, `}`, true);
+        /* LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `if (StrUtil.equals(${connectorOutputName}, "{}")) {`, true);
+        LogicManagerUtil.appendWithSpace(logicData.level + 1, ownCode, `return null;`, true);
+        LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `}`, true); */
 
         // 获取方法出参属性名称
         let returnVarName = LogicManagerUtil.getVarNameByParam('VARIABLE', returnVariable);
@@ -112,26 +118,23 @@ export class ConnectorLogicNode extends LogicNode<ConnectorLogicNodeData> {
           returnVarName = `${returnVarName + LogicGenerateUtil.PARAM_LIST_SUFFIX}`;
         }
 
-        // 出参处理
-        // if (isPaginatedApi) {
-        //           LogicManagerUtil.appendWithSpace(2, ownCode, `${returnRealType} ${returnVarName} = cn.hutool.json.JSONUtil.toBean(${connectorOutputName}, new TypeReference< ${returnRealType} >() {}, true);`, true);
-        //         } else
         if (returnVariable.isArray) {
-          LogicManagerUtil.appendWithSpace(2, ownCode, `cn.hutool.json.JSONArray jsonArray = cn.hutool.json.JSONUtil.parseArray(${connectorOutputName});`, true);
-          LogicManagerUtil.appendWithSpace(2, ownCode, `${returnRealType} ${returnVarName} = jsonArray.toList(${realType}.class);`, true);
+          const jsonArrayName = 'jsonArray' + this.data.methodName;
+          LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `cn.hutool.json.JSONArray ${jsonArrayName} = cn.hutool.json.JSONUtil.parseArray(${connectorOutputName});`, true);
+          LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `${returnRealType} ${returnVarName} = ${jsonArrayName}.toList(${realType}.class);`, true);
         } else if (returnVariable.dataDomainId === LogicManagerUtil.DATA_DOMAIN_BOOL) {
-          LogicManagerUtil.appendWithSpace(2, ownCode, `${returnRealType} ${returnVarName} = cn.hutool.core.util.StrUtil.equals(${connectorOutputName}, "true");`, true);
+          LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `${returnRealType} ${returnVarName} = cn.hutool.core.util.StrUtil.equals(${connectorOutputName}, "true");`, true);
         } else if (returnVariable.dataDomainId === LogicManagerUtil.DATA_DOMAIN_STRING) {
-          LogicManagerUtil.appendWithSpace(2, ownCode, `${returnRealType} ${returnVarName} = ${connectorOutputName};`, true);
+          LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `${returnRealType} ${returnVarName} = ${connectorOutputName};`, true);
         } else if (returnVariable.dataDomainId === LogicManagerUtil.DATA_DOMAIN_INT) {
-          LogicManagerUtil.appendWithSpace(2, ownCode, `${returnRealType} ${returnVarName} = cn.hutool.core.util.NumberUtil.parseInt(${connectorOutputName});`, true);
+          LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `${returnRealType} ${returnVarName} = cn.hutool.core.util.NumberUtil.parseInt(${connectorOutputName});`, true);
         } else if (returnVariable.dataDomainId === LogicManagerUtil.DATA_DOMAIN_LONG) {
-          LogicManagerUtil.appendWithSpace(2, ownCode, `${returnRealType} ${returnVarName} = cn.hutool.core.util.NumberUtil.parseLong(${connectorOutputName});`, true);
+          LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `${returnRealType} ${returnVarName} = cn.hutool.core.util.NumberUtil.parseLong(${connectorOutputName});`, true);
         } else {
-          LogicManagerUtil.appendWithSpace(2, ownCode, `${returnRealType} ${returnVarName} = cn.hutool.json.JSONUtil.toBean(${connectorOutputName}, ${returnRealType}.class);`, true);
+          LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `${returnRealType} ${returnVarName} = cn.hutool.json.JSONUtil.toBean(${connectorOutputName}, ${returnRealType}.class);`, true);
         }
       } else {
-        LogicManagerUtil.appendWithSpace(2, ownCode, `connectorService.${this.data.methodName}(${connectorInputName});`, true);
+        LogicManagerUtil.appendWithSpace(logicData.level, ownCode, `connectorService.${this.data.methodName}(${connectorInputName});`, true);
       }
     }
 
@@ -139,87 +142,8 @@ export class ConnectorLogicNode extends LogicNode<ConnectorLogicNodeData> {
     let nextNodeCode = '';
     if (this.nextLogicNode) {
       nextNodeCode = await this.nextLogicNode.generateCode(logicData);
-      LogicManagerUtil.appendWithSpace(0, ownCode, nextNodeCode, false);
+      LogicManagerUtil.appendWithSpace(logicData.level, ownCode, nextNodeCode, false);
     }
-    return ownCode.toString();
-  }
-
-  public async generateCode12(logicData: LogicGenerateData): Promise<string> {
-    // 定义方法的所有变量，以便方法体使用
-    const ownCode = new StringBuilder();
-    const pageParamNames = ['inPageIndex', 'inPageSize'];
-    const isPaginatedApi = LogicGenerateUtil.DEFAULT_PAGE_TYPE.includes(logicData.apiType);
-
-    // 获取所有入参
-    const inParams = logicData.inputParams;
-    const inParamTypeList: string[] = [];
-    if (inParams && inParams.length > 0) {
-      // 遍历入参获取所有属性名
-      inParams.forEach(m => {
-        const lowerPropertyName = LogicManagerUtil.PARAM_INPUT_PREFIX + LogicManagerUtil.toUpperFirstCase(m.name);
-        // 分页查询需要去除pageIndex、pageSize参数
-        if (isPaginatedApi && pageParamNames.includes(lowerPropertyName)) {
-          return;
-        }
-        if (lowerPropertyName) {
-          if (m.isArray) {
-            inParamTypeList.push(`${lowerPropertyName + LogicGenerateUtil.PARAM_LIST_SUFFIX}`);
-          } else {
-            inParamTypeList.push(`${lowerPropertyName}`);
-          }
-        }
-      });
-    }
-    // 源代码存储
-    if (inParams.length > 1 || (inParams.length === 1 && inParams[0].dataDomainId !== LogicManagerUtil.DATA_DOMAIN_OBJECT)) {
-      // 入参有多个或者只有一个并且不是Object类型    有多个等于是包了一层JSONObject
-      LogicManagerUtil.appendWithSpace(2, ownCode, `cn.hutool.json.JSONObject object = new cn.hutool.json.JSONObject();`, true);
-      inParams.forEach((m, index) => {
-        LogicManagerUtil.appendWithSpace(2, ownCode, `object.set("${m.name}", ${inParamTypeList[index]});`, true);
-      });
-      LogicManagerUtil.appendWithSpace(2, ownCode, `String parse = object.toString();`, true);
-    } else {
-      if (inParams.length === 1) {
-        LogicManagerUtil.appendWithSpace(2, ownCode, `String parse = cn.hutool.json.JSONUtil.toJsonStr(${inParamTypeList[0]});`, true);
-      } else {
-        LogicManagerUtil.appendWithSpace(2, ownCode, `String parse = "{}";`, true);
-      }
-    }
-
-    const inParamType = inParamTypeList.join(', ');
-    const connectDate = this.data;
-    const returnVariable = logicData.variables.find(m => m.id === connectDate.returnVarId);
-    if (returnVariable) {
-      // 有返回值时：生成调用连接器的方法
-      LogicManagerUtil.appendWithSpace(2, ownCode, `String varOutData = connectorService.${connectDate.methodName}(parse);`, true);
-      let returnRealType = LogicGenerateUtil.getParamDataType(this.logicType, 'VARIABLE', returnVariable, logicData, undefined);
-      if (logicData.logicPrefixClassName) {
-        returnRealType = logicData.logicPrefixClassName + returnRealType;
-      }
-      // 校验数据是否为空 否则转换报错
-      LogicManagerUtil.appendWithSpace(2, ownCode, `if (StrUtil.equals(varOutData, "{}")) {`, true);
-      LogicManagerUtil.appendWithSpace(3, ownCode, `return null;`, true);
-      LogicManagerUtil.appendWithSpace(2, ownCode, `}`, true);
-
-      // 出参处理
-      if (returnVariable.isArray) {
-        LogicManagerUtil.appendWithSpace(2, ownCode, `cn.hutool.json.JSONArray jsonArray = cn.hutool.json.JSONUtil.parseArray(varOutData);`, true);
-        LogicManagerUtil.appendWithSpace(2, ownCode, `return jsonArray.toList(${returnRealType}.class);`, true);
-      } else if (returnVariable.dataDomainId === LogicManagerUtil.DATA_DOMAIN_BOOL) {
-        LogicManagerUtil.appendWithSpace(2, ownCode, `return cn.hutool.core.util.StrUtil.equals(varOutData, "true");`, true);
-      } else if (returnVariable.dataDomainId === LogicManagerUtil.DATA_DOMAIN_STRING) {
-        LogicManagerUtil.appendWithSpace(2, ownCode, `return varOutData;`, true);
-      } else if (returnVariable.dataDomainId === LogicManagerUtil.DATA_DOMAIN_INT) {
-        LogicManagerUtil.appendWithSpace(2, ownCode, `return cn.hutool.core.util.NumberUtil.parseInt(varOutData);`, true);
-      } else if (returnVariable.dataDomainId === LogicManagerUtil.DATA_DOMAIN_LONG) {
-        LogicManagerUtil.appendWithSpace(2, ownCode, `return cn.hutool.core.util.NumberUtil.parseLong(varOutData);`, true);
-      } else {
-        LogicManagerUtil.appendWithSpace(2, ownCode, `return cn.hutool.json.JSONUtil.toBean(varOutData, ${returnRealType}.class);`, true);
-      }
-    } else {
-      LogicManagerUtil.appendWithSpace(2, ownCode, `connectorService.${connectDate.methodName}(parse);`, true);
-    }
-
     return ownCode.toString();
   }
 }

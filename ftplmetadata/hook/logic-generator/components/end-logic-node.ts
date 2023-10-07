@@ -23,9 +23,8 @@ export class EndLogicNode extends LogicNode<EndNodeData> {
     const returnObj = logicData.outputParams.find(m => m.name !== 'message' && m.name !== 'statusCode');
     if (returnObj && apiType !== LogicGenerateUtil.DEFAULT_EXPORT_TYPE) {
       const resultVarName = LogicGenerateUtil.getVarNameById('OUTPUT', returnObj.id, logicData);
-
-      // 生成后置的钩子函数，例如：UserMasterPlugin.afterOnPageList(outData, "pageList");   连接器暂时无需钩子函数
-      if (returnObj.dataDomainId !== LogicManagerUtil.DATA_DOMAIN_BOOL && logicData.subType !== 'CONNECTOR') {
+      // 生成后置的钩子函数，例如：UserMasterPlugin.afterOnPageList(outData, "pageList");
+      if (returnObj.dataDomainId !== LogicManagerUtil.DATA_DOMAIN_BOOL) {
         const isPaginatedApi = LogicGenerateUtil.DEFAULT_PAGE_TYPE.includes(logicData.apiType);
         const lowerClassName = LogicManagerUtil.toLowerFirstCase(logicData.className);
         const lowerMethodName = LogicManagerUtil.toLowerFirstCase(logicData.code);
@@ -35,7 +34,8 @@ export class EndLogicNode extends LogicNode<EndNodeData> {
         if (returnObj.isArray) {
           pluginVarName = resultVarName + LogicGenerateUtil.PARAM_LIST_SUFFIX;
         }
-        if (isPaginatedApi) {
+        // 连接器分页直接传入总对象并非.getRows();
+        if (isPaginatedApi && logicData.subType !== 'CONNECTOR') {
           pluginVarName = `${resultVarName}.getRows()`;
         }
 

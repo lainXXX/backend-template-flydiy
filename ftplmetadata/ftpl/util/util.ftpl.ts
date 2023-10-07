@@ -1,14 +1,35 @@
-import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {ejs, fs} from '@flydiy/sandbox';
+import {MainHandler} from "../../hook/core";
 
-export async function main() {
+export function register() {
+    return new UtilFtpl();
+}
 
-    const projectInfo = MD.projectInfo;
-    const baseDependence = MD.projectInfo.baseDependence;
+export class UtilFtpl extends MainHandler {
+
+
+    in : {
+        projectInfo : any,
+        projectCode : any,
+        basePackage : any,
+    }
+
+    init(MD: any){
+        this.in = {
+            projectInfo: MD.projectInfo,
+            projectCode : MD.projectCode,
+            basePackage : MD.basePackage,
+        }
+    }
+
+    async  action(){
+
+    const projectInfo = this.in.projectInfo;
 
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
-    const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
+    const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
 
     let basePackage = projectInfo.basePackage + ".auto.util";
 
@@ -42,4 +63,5 @@ export async function main() {
         await fs.getFtplEjs(`/${autoEjsBasePath}/util/ObjectIsNotNullUtil.ftpl.ejs`),
         {basePackage: basePackage}));
 
+}
 }

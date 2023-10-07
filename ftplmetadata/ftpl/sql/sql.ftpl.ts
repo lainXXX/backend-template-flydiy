@@ -1,28 +1,59 @@
-import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {ejs, fs, util} from '@flydiy/sandbox';
+import {MainHandler} from "../../hook/core";
+import {FN} from "../../function/util/fn.util";
 
-const basePackage: string = `${MD.projectInfo.basePackage}`;
-const projectCode: string = `${MD.projectInfo.moduleName}`;
-const basePackageReplace: string = basePackage.replace(/[.]/g, '/');
-const baseDependence = MD.projectInfo.baseDependence;
-const projectInfo = MD.projectInfo
-// 逻辑类名前缀
-const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
+export function register() {
+    return new SqlFtpl();
+}
 
-const BASE = {"basePackage": basePackage, "pageCode": projectCode, "projectCode": projectCode.replace(/[-]/g, '/')};
+export class SqlFtpl extends MainHandler {
 
-export async function main() {
 
-    const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
+    in : {
+        projectInfo : any,
+        projectCode : any,
+        baseDependence : any,
+        basePackage : any,
+        basePackageDot : string,
+        sqlInfos : any,
+        logicClassNamePrefix : any,// 逻辑类名前缀
+        BASE : any,
+    }
+    private fn: {
+        getSelectCountSql:any
+    }
+
+    init(MD:any){
+        this.in = {
+            projectInfo : MD.projectInfo,
+            projectCode : MD.projectCode,
+            baseDependence : MD.projectInfo.baseDependence,
+            basePackage : MD.basePackage,
+            basePackageDot : MD.projectInfo.basePackage,
+            sqlInfos: MD.sqlInfos,
+            logicClassNamePrefix : MD.projectInfo.logicClassNamePrefix,// 逻辑类名前缀
+            BASE : {"basePackage": MD.projectInfo.basePackage, "pageCode": MD.projectInfo.moduleName, "projectCode": MD.projectInfo.moduleName.replace(/[-]/g, '/')},
+        }
+        this.fn = {
+            getSelectCountSql : FN.getSelectCountSql
+        }
+    }
+
+    async  action(){
+
+        const logicClassNamePrefix = this.in.logicClassNamePrefix;
+
+    const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
 
-    let sql: Array<any> = MD.sqlInfos;
+    let sql: Array<any> = this.in.sqlInfos;
     for (let idx = 0; idx < sql.length; idx++) {
         //生成一个文件，里面循环生成多个方法
-        await renderMapper(sql[idx]);
-        await renderMapperXml(sql[idx]);
-        await renderService(sql[idx]);
-        await renderServiceImpl(sql[idx]);
-        await renderPlugin(sql[idx]);
+        await this.renderMapper(sql[idx]);
+        await this.renderMapperXml(sql[idx]);
+        await this.renderService(sql[idx]);
+        await this.renderServiceImpl(sql[idx]);
+        await this.renderPlugin(sql[idx]);
     }
 
     for (let idx = 0; idx < sql.length; idx++) {
@@ -30,13 +61,13 @@ export async function main() {
         for (let y = 0; y < sql[idx].details.length; y++) {
             //生成多个文件
             let sqlDef = sql[idx].details[y];
-            await renderDO(sqlDef, className);
-            await renderQuery(sqlDef, className);
+            await this.renderDO(sqlDef, className);
+            await this.renderQuery(sqlDef, className);
         }
 
     }
 
-    let sqlPackage = basePackage + ".auto.service.sql.impl"
+    let sqlPackage = this.in.basePackageDot + ".auto.service.sql.impl"
     await fs.writeFile(`${autoSourceBasePath}/service/sql/impl/package-info.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/service/sql/impl/package-info.ftpl.ejs`),
         {
@@ -44,9 +75,15 @@ export async function main() {
         }));
 }
 
-async function renderQuery(obj: any, className: string) {
+private async renderQuery(obj: any, className: string) {
+    const projectCode: string = this.in.projectCode;
+    const baseDependence = this.in.baseDependence;
+    const projectInfo = this.in.projectInfo
+    const logicClassNamePrefix = this.in.logicClassNamePrefix;
+    const BASE = this.in.BASE;
+
     let sqlBasePackage = projectInfo.basePackage + ".auto.pojo.query.master";
-    fs.writeFile(projectCode + '-auto-api/src/main/java/' + basePackageReplace + '/auto/pojo/query/master/' + util.capFirst(className) + util.capFirst(obj.sqlInfo.name) + 'SqlQuery.java',
+    fs.writeFile(projectCode + '-auto-api/src/main/java/' + this.in.basePackage + '/auto/pojo/query/master/' + util.capFirst(className) + util.capFirst(obj.sqlInfo.name) + 'SqlQuery.java',
         await ejs.render(
             fs.getFtplEjs('/{projectCode}-auto-api/src/main/java/{basePackage}/auto/pojo/query/master/Sql_EntityQuery.ftpl.ejs'),
             {
@@ -60,9 +97,15 @@ async function renderQuery(obj: any, className: string) {
             }));
 }
 
-async function renderDO(obj: any, className: string) {
+private async renderDO(obj: any, className: string) {
+    const projectCode: string = this.in.projectCode;
+    const baseDependence = this.in.baseDependence;
+    const projectInfo = this.in.projectInfo
+    const logicClassNamePrefix = this.in.logicClassNamePrefix;
+    const BASE = this.in.BASE;
+
     let sqlBasePackage = projectInfo.basePackage + ".auto.pojo.domain";
-    fs.writeFile(projectCode + '-auto-api/src/main/java/' + basePackageReplace + '/auto/pojo/domain/' + util.capFirst(className) + util.capFirst(obj.sqlInfo.name) + 'VO.java',
+    fs.writeFile(projectCode + '-auto-api/src/main/java/' + this.in.basePackage + '/auto/pojo/domain/' + util.capFirst(className) + util.capFirst(obj.sqlInfo.name) + 'VO.java',
         await ejs.render(
             fs.getFtplEjs('/{projectCode}-auto-api/src/main/java/{basePackage}/auto/pojo/domain/SqlModelVO.ftpl.ejs'), {
                 sqlBasePackage: sqlBasePackage,
@@ -75,7 +118,12 @@ async function renderDO(obj: any, className: string) {
             }));
 }
 
-async function renderPlugin(obj: any) {
+private async renderPlugin(obj: any) {
+    const projectCode: string = this.in.projectCode;
+    const baseDependence = this.in.baseDependence;
+    const projectInfo = this.in.projectInfo
+    const logicClassNamePrefix = this.in.logicClassNamePrefix;
+    const BASE = this.in.BASE;
 
     let sqlBasePackage = projectInfo.basePackage + ".auto.plugin.master";
     let SqlModelPluginImprots: string[] = [];
@@ -85,7 +133,7 @@ async function renderPlugin(obj: any) {
         SqlModelPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${util.capFirst(logicClassNamePrefix) + util.capFirst(obj.className)}${util.capFirst(defVO.sqlInfo.name)}SqlQuery;`);
     })
 
-    fs.writeFile(projectCode + '-auto/src/main/java/' + basePackageReplace + '/auto/plugin/master/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlPlugin.java',
+    fs.writeFile(projectCode + '-auto/src/main/java/' + this.in.basePackage + '/auto/plugin/master/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlPlugin.java',
         await ejs.render(
             fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/plugin/master/SqlModelPlugin.ftpl.ejs'),
             {
@@ -99,7 +147,13 @@ async function renderPlugin(obj: any) {
             }));
 }
 
-async function renderMapper(obj: any) {
+private async renderMapper(obj: any) {
+
+    const projectCode: string = this.in.projectCode;
+    const baseDependence = this.in.baseDependence;
+    const projectInfo = this.in.projectInfo
+    const logicClassNamePrefix = this.in.logicClassNamePrefix;
+    const BASE = this.in.BASE;
 
     let sqlBasePackage = projectInfo.basePackage + ".auto.dao";
     let sqlEntityMappeImprots: string[] = [];
@@ -109,7 +163,7 @@ async function renderMapper(obj: any) {
         sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${util.capFirst(logicClassNamePrefix) + util.capFirst(obj.className)}${util.capFirst(defVO.sqlInfo.name)}SqlQuery;`);
     })
 
-    fs.writeFile(projectCode + '-auto/src/main/java/' + basePackageReplace + '/auto/dao/' + util.capFirst(logicClassNamePrefix) + util.capFirst(obj.className) + 'SqlMapper.java',
+    fs.writeFile(projectCode + '-auto/src/main/java/' + this.in.basePackage + '/auto/dao/' + util.capFirst(logicClassNamePrefix) + util.capFirst(obj.className) + 'SqlMapper.java',
         await ejs.render(
             fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/dao/Sql_EntityMapper.ftpl.ejs'),
             {
@@ -123,7 +177,13 @@ async function renderMapper(obj: any) {
             }));
 }
 
-async function renderService(obj: any) {
+private async renderService(obj: any) {
+
+    const projectCode: string = this.in.projectCode;
+    const baseDependence = this.in.baseDependence;
+    const projectInfo = this.in.projectInfo
+    const logicClassNamePrefix = this.in.logicClassNamePrefix;
+    const BASE = this.in.BASE;
 
     let sqlBasePackage = projectInfo.basePackage + ".auto.service.sql";
     let sqlEntityMappeImprots: string[] = [];
@@ -133,7 +193,7 @@ async function renderService(obj: any) {
         sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${util.capFirst(logicClassNamePrefix + obj.className)}${util.capFirst(defVO.sqlInfo.name)}SqlQuery;`);
     })
 
-    fs.writeFile(projectCode + '-auto/src/main/java/' + basePackageReplace + '/auto/service/sql/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlService.java',
+    fs.writeFile(projectCode + '-auto/src/main/java/' + this.in.basePackage + '/auto/service/sql/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlService.java',
         await ejs.render(
             fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/service/sql/Sql_EntityService.ftpl.ejs'),
             {
@@ -147,7 +207,13 @@ async function renderService(obj: any) {
             }));
 }
 
-async function renderServiceImpl(obj: any) {
+private async renderServiceImpl(obj: any) {
+
+    const projectCode: string = this.in.projectCode;
+    const baseDependence = this.in.baseDependence;
+    const projectInfo = this.in.projectInfo
+    const logicClassNamePrefix = this.in.logicClassNamePrefix;
+    const BASE = this.in.BASE;
 
     let sqlBasePackage = projectInfo.basePackage + ".auto.service.sql.impl";
     let sqlEntityMappeImprots: string[] = [];
@@ -162,7 +228,7 @@ async function renderServiceImpl(obj: any) {
     sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.service.sql.${util.capFirst(logicClassNamePrefix + obj.className)}SqlService;`)
     sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.plugin.master.${util.capFirst(logicClassNamePrefix + obj.className)}SqlPlugin;`)
 
-    fs.writeFile(projectCode + '-auto/src/main/java/' + basePackageReplace + '/auto/service/sql/impl/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlServiceImpl.java',
+    fs.writeFile(projectCode + '-auto/src/main/java/' + this.in.basePackage + '/auto/service/sql/impl/' + util.capFirst(logicClassNamePrefix + obj.className) + 'SqlServiceImpl.java',
         await ejs.render(
             fs.getFtplEjs('/{projectCode}-auto/src/main/java/{basePackage}/auto/service/sql/impl/Sql_EntityServiceImpl.ftpl.ejs'),
             {
@@ -176,7 +242,13 @@ async function renderServiceImpl(obj: any) {
             }));
 }
 
-async function renderMapperXml(obj: any) {
+private async renderMapperXml(obj: any) {
+
+    const projectCode: string = this.in.projectCode;
+    const baseDependence = this.in.baseDependence;
+    const projectInfo = this.in.projectInfo
+    const logicClassNamePrefix = this.in.logicClassNamePrefix;
+    const BASE = this.in.BASE;
 
     let sqlReplaceArr = [];
     let sqlDetails = [];
@@ -198,6 +270,9 @@ async function renderMapperXml(obj: any) {
             baseDependence: baseDependence,
             util: util,
             logicClassNamePrefix: logicClassNamePrefix,
-            fn: _fn
+            fn: this.fn
         }));
+}
+
+
 }

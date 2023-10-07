@@ -8,7 +8,7 @@ export class TableInfo_6_0 {
 }
 
 export class Table_6_0 {
-    id: String;
+    id: string;
     className: string;
     tableDisplayName: string;
     logicEnable: boolean;

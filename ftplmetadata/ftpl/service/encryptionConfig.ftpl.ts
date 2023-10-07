@@ -1,15 +1,31 @@
-import {fs, MD, ejs, _fn} from '@flydiy/sandbox';
+import {ejs, fs} from '@flydiy/sandbox';
+import {MainHandler} from "../../hook/core";
 
 
-export async function main() {
+export function register() {
+    return new EncryptionConfigFtpl();
+}
 
-    const projectInfo = MD.projectInfo;
-    const count = MD.numberOfEncry;
+export class EncryptionConfigFtpl extends MainHandler {
+    private projectInfo: any;
+    private numberOfEncry: any;
+    private projectCode: any;
+    private basePackage: any;
+    init(MD: any): void {
+        this.projectInfo = MD.projectInfo;
+        this.numberOfEncry = MD.numberOfEncry;
+        this.projectCode = MD.projectCode;
+        this.basePackage = MD.basePackage;
+    }
+    async action(): Promise<void> {
+
+    const projectInfo = this.projectInfo;
+    const count = this.numberOfEncry;
 
     if (count[0].total > 0){
 
     // 代码源文件的基础路径
-    const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
+    const autoSourceBasePath = `${this.projectCode}-auto/src/main/java/${this.basePackage}/auto`;
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
 
@@ -18,7 +34,6 @@ export async function main() {
         await fs.getFtplEjs(`/${autoEjsBasePath}/common/mybatis/type/encrypt/securer/AesSecurer.ftpl.ejs`),
         {
             projectInfo: projectInfo,
-            _fn: _fn
         }));
 
     // RsaSecurer
@@ -26,7 +41,6 @@ export async function main() {
         await fs.getFtplEjs(`/${autoEjsBasePath}/common/mybatis/type/encrypt/securer/RsaSecurer.ftpl.ejs`),
         {
             projectInfo: projectInfo,
-            _fn: _fn
         }));
 
     // AesEncryptTypeHandler
@@ -34,7 +48,6 @@ export async function main() {
         await fs.getFtplEjs(`/${autoEjsBasePath}/common/mybatis/type/encrypt/AesEncryptTypeHandler.ftpl.ejs`),
         {
             projectInfo: projectInfo,
-            _fn: _fn
         }));
 
     // RsaEncryptTypeHandler
@@ -42,7 +55,6 @@ export async function main() {
         await fs.getFtplEjs(`/${autoEjsBasePath}/common/mybatis/type/encrypt/RsaEncryptTypeHandler.ftpl.ejs`),
         {
             projectInfo: projectInfo,
-            _fn: _fn
         }));
 
     // DataEncryptionProperties
@@ -50,7 +62,7 @@ export async function main() {
         await fs.getFtplEjs(`/${autoEjsBasePath}/common/properties/DataEncryptionProperties.ftpl.ejs`),
         {
             projectInfo: projectInfo,
-            _fn: _fn
         }));
     }
+}
 }

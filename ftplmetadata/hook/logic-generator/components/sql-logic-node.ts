@@ -23,6 +23,7 @@ export class SqlLogicNode extends LogicNode<SqlNodeData> {
     // Sql模型变量的定义规则：类名+方法名+后缀--SqlTestFindAllSqlQuery、SqlTestFindAllSqlDO
     const sqlApiType = this.data.apiType;
     const isPaginatedApi = LogicGenerateUtil.DEFAULT_PAGE_TYPE.includes(sqlApiType);
+    const isExportApi = LogicGenerateUtil.DEFAULT_EXPORT_TYPE.includes(sqlApiType);
     const upperClassName = LogicManagerUtil.toUpperFirstCase(logicData.className);
     const varObjTypePrefix = upperClassName + LogicManagerUtil.toUpperFirstCase(logicData.code);
     const varPrefix = LogicManagerUtil.toUpperFirstCase(logicData.logicPrefixClassName!);
@@ -97,6 +98,18 @@ export class SqlLogicNode extends LogicNode<SqlNodeData> {
       if (isPaginatedApi) {
         returnVarName = `varOut` + LogicManagerUtil.toUpperFirstCase(LogicGenerateUtil.DEFAULT_PAGE_METHOD);
         strCode = (`${returnRealType} ${returnVarName} = ${serviceName}.${varName}(${pageQueryName}, ${varInParamObjName});`);
+      } else if (isExportApi) {
+        let titleList = '';
+        logicData.inputParams.forEach(input => {
+          if (input.dataDomainId === LogicManagerUtil.DATA_DOMAIN_OBJECT) {
+            const lowerPropertyName = LogicManagerUtil.PARAM_INPUT_PREFIX + LogicManagerUtil.toUpperFirstCase(input.name);
+            titleList = ', ' + lowerPropertyName + '.getTitleList()';
+          }
+        });
+        strCode = `${serviceName}.${varName}(${varInParamObjName}${titleList}, response);`;
+        // 不使用查询后调用excelTemplate的方法，使用大数据量导出的接口
+        // returnRealType = returnRealType.substring(5, returnRealType.length - 1);
+        // strCode = `excelTemplate.exportExcel(response, "导出", ${returnVarName}, ${returnRealType}.class);`;
       } else {
         strCode = (`${returnRealType} ${returnVarName} = ${serviceName}.${varName}(${varInParamObjName});`);
       }
@@ -108,7 +121,7 @@ export class SqlLogicNode extends LogicNode<SqlNodeData> {
     }
 
     let nextNodeCode = '';
-    if (this.nextLogicNode) {
+    if (this.nextLogicNode && !isExportApi) {
       nextNodeCode = await this.nextLogicNode.generateCode(logicData);
       LogicManagerUtil.appendWithSpace(0, ownCode, nextNodeCode, false);
     }

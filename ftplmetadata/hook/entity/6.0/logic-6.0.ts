@@ -42,6 +42,7 @@ export class ApiDefinition_6_0 {
  */
 export class ApiParamBase<T> {
     id!: string;// Id
+    logicId: string;
     parentId: string;
     name!: string;// 名称
 

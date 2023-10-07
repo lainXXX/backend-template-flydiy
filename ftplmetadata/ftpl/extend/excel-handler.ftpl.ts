@@ -1,10 +1,30 @@
-import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {ejs, fs, util} from '@flydiy/sandbox';
+import {MainHandler} from "../../hook/core";
 
-export async function main() {
-    const projectInfo = MD.projectInfo;
-    const baseDependence = MD.projectInfo.baseDependence;
-    const templateCode = projectInfo.templateCode;
-    const fieldSysList = MD.fieldSysList;
+export function register() {
+    return new ExcelHandlerFtpl();
+}
+
+export class ExcelHandlerFtpl extends MainHandler {
+    private projectInfo: any;
+    private baseDependence: string;
+    private fieldSysList: any;
+    private projectCode: any;
+    private basePackage: any;
+
+    init(MD: any): void {
+        this.projectInfo = MD.projectInfo;
+        this.baseDependence = MD.projectInfo.baseDependence;
+        this.fieldSysList = MD.fieldSysList;
+        this.projectCode = MD.projectCode;
+        this.basePackage = MD.basePackage;
+    }
+    async action() {
+
+    const projectInfo = this.projectInfo;
+    const baseDependence = this.baseDependence;
+        const fieldSysList = this.fieldSysList;
+        const templateCode = projectInfo.templateCode;
     let auditFields: string[] = [];
     let auditFieldList = ''
 
@@ -24,7 +44,7 @@ export async function main() {
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
-    const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
+    const autoSourceBasePath = `${this.projectCode}-auto/src/main/java/${this.basePackage}/auto`;
 
     await fs.writeFile(`${autoSourceBasePath}/extend/poi/package-info.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/extend/poi/package-info.ftpl.ejs`),
@@ -51,7 +71,6 @@ export async function main() {
                 basePackage: basePackage,
                 excelHandlerImports: excelHandlerImports,
                 util: util,
-                fn: _fn
             }));
     }
 
@@ -79,7 +98,6 @@ export async function main() {
             basePackage: basePackage,
             excelDataHandlerImports: excelDataHandlerImports,
             util: util,
-            fn: _fn,
             auditFieldList: auditFieldList
         }));
 
@@ -89,4 +107,5 @@ export async function main() {
             await fs.getFtplEjs(`/${autoEjsBasePath}/extend/tenant/TenantLineHandlerImpl.ftpl.ejs`),
             {basePackage: basePackage}));
     }
+}
 }

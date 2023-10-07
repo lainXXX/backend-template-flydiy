@@ -1,6 +1,7 @@
 <%# 定义页面模版变量 -%>
 <%_
 const classNameLower = util.uncapFirst(className)
+const tables = [table]
 -%>
 package <%- basePackage %>;
 
@@ -53,7 +54,7 @@ public class <%- className %>Convert {
                     if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                         return;
                     }
-                 let primaryKey = fn.getPrimaryKey(poClassName)
+                 let primaryKey = fn.getCurrentTablePrimaryKey()
                  if (primaryKey.propertyName == field.propertyName) { -%>
         target.set<%- util.capFirst(field.propertyName) %>(null);
                 <%_ } else {
@@ -95,9 +96,9 @@ public class <%- className %>Convert {
             return target;
         }
 
-       <%_let table =  fn.getTable(poClassName);
-        if (table != null) {
-             table.fields.forEach(item => {
+       <%_let table2 =  fn.getCurrentTable();
+        if (table2 != null) {
+             table2.fields.forEach(item => {
                const columnConfig = item.columnConfig;
                if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                    return;
@@ -173,9 +174,9 @@ public class <%- className %>Convert {
             return target;
         }
 
-        <%_let table = fn.getTable(poClassName);
-         if (table != null) {
-             table.fields.forEach(item => {
+        <%_let table2 = fn.getCurrentTable();
+         if (table2 != null) {
+             table2.fields.forEach(item => {
                 const columnConfig = item.columnConfig;
                 if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                     return;

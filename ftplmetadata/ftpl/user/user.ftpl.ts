@@ -1,10 +1,30 @@
-import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {ejs, fs, util} from '@flydiy/sandbox';
+import {MainHandler} from "../../hook/core";
 
-export async function main() {
-    const projectInfo = MD.projectInfo;
-    const tables = MD.tables;
-    const tableRelations = MD.tableRelations;
-    const baseDependence = MD.projectInfo.baseDependence;
+export function register() {
+    return new UserFtpl();
+}
+
+export class UserFtpl extends MainHandler {
+    private projectInfo: any;
+    private tables: any;
+    private tableRelations: any;
+    private baseDependence: any;
+    private projectCode: any;
+    private basePackage: any;
+    init(MD: any): void {
+        this.projectInfo = MD.projectInfo;
+        this.tables = MD.tables;
+        this.tableRelations = MD.tableRelations;
+        this.baseDependence = MD.projectInfo.baseDependence;
+        this.projectCode = MD.projectCode;
+        this.basePackage = MD.basePackage;
+    }
+    async action(): Promise<void> {
+    const projectInfo = this.projectInfo;
+    const tables = this.tables;
+    const tableRelations = this.tableRelations;
+    const baseDependence = this.baseDependence;
     const templateCode = projectInfo.templateCode;
 
     // 主键id数据类型
@@ -19,13 +39,13 @@ export async function main() {
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
 
     // 代码源文件的基础路径
-    const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
+    const autoSourceBasePath = `${this.projectCode}-auto/src/main/java/${this.basePackage}/auto`;
 
     // Ejs模版文件基础路径api包
     const autoEjsApiBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
 
     // 代码源文件的基础路径api包
-    const autoSourceApiBasePath = `${fs.getAlias("projectCode")}-auto-api/src/main/java/${fs.getAlias("basePackage")}/auto`;
+    const autoSourceApiBasePath = `${this.projectCode}-auto-api/src/main/java/${this.basePackage}/auto`;
 
     // 根据模板类型判断用户操作接口生成
     if (templateCode === 'server-runtime') {
@@ -49,7 +69,6 @@ export async function main() {
                 basePackage: basePackage,
                 kernelUserApiServiceImports: kernelUserApiServiceImports,
                 util: util,
-                fn: _fn
             }));
 
         // KernelUserApiServiceImpl
@@ -73,7 +92,6 @@ export async function main() {
                 basePackage: basePackage,
                 kernelUserApiServiceImplImports: kernelUserApiServiceImplImports,
                 util: util,
-                fn: _fn
             }));
 
         basePackage = projectInfo.basePackage + ".auto.pojo.form.system";
@@ -135,7 +153,6 @@ export async function main() {
                     baseDependence: baseDependence,
                     basePackage: basePackage,
                     util: util,
-                    fn: _fn
                 }));
 
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/OrgListQuery.java`,
@@ -146,7 +163,6 @@ export async function main() {
                     baseDependence: baseDependence,
                     basePackage: basePackage,
                     util: util,
-                    fn: _fn
                 }));
 
         basePackage = projectInfo.basePackage + ".auto.enums";
@@ -182,7 +198,6 @@ export async function main() {
                 basePackage: basePackage,
                 kernelUserApiServiceImports: kernelUserApiServiceImports,
                 util: util,
-                fn: _fn
             }));
 
         // KernelUserApiServiceImpl
@@ -206,7 +221,6 @@ export async function main() {
                 basePackage: basePackage,
                 kernelUserApiServiceImplImports: kernelUserApiServiceImplImports,
                 util: util,
-                fn: _fn
             }));
 
         basePackage = projectInfo.basePackage + ".auto.pojo.form.system";
@@ -250,7 +264,6 @@ export async function main() {
                     baseDependence: baseDependence,
                     basePackage: basePackage,
                     util: util,
-                    fn: _fn
                 }));
 
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/KernelUserListQuery.java`,
@@ -261,8 +274,8 @@ export async function main() {
                     baseDependence: baseDependence,
                     basePackage: basePackage,
                     util: util,
-                    fn: _fn
                 }));
 
     }
+}
 }

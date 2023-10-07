@@ -1,27 +1,62 @@
-import {MD, dataSource} from "@flydiy/sandbox";
 import {
     LogicInfo_7_0,
     LogicInputParam_7_0,
     LogicOutputParam_7_0,
-    LogicVariable_7_0,
     LogicSystem_7_0,
-    LogicSystemParam_7_0
+    LogicSystemParam_7_0,
+    LogicVariable_7_0
 } from "../entity/7.0/logic-7.0"
 import {BasicConfig_7_0} from "../entity/7.0/project-7.0";
 import {DataDomainListVO} from "../logic-generator/interface";
+import {DatabaseMetadataHandler} from "../core";
 
+export function register() {
+    return new QueryLogicFtpl();
+}
+
+export class QueryLogicFtpl extends DatabaseMetadataHandler {
+
+
+    in : {
+        projectId:  string,
+        workId:  string,
+        basicConfigs: BasicConfig_7_0[],
+    }
+
+    out = {
+        logicInfos: undefined as Array<LogicInfo_7_0>,
+        logicInputParams: undefined,
+        logicOutputParams: undefined,
+        logicVariables: undefined,
+        sysFunctions: undefined,
+        sysFunctionParams: undefined,
+        dataDomains: undefined
+    };
+
+    init(MD: any) {
+        this.in = {
+            projectId: MD.projectId as string,
+            workId: MD.project[0].workId as string,
+            basicConfigs: MD.basicConfigs as BasicConfig_7_0[],
+        }
+    }
+
+
+    async action() {
+        await this.queryLogic()
+    }
 /**
  * 通过SQL语句获取逻辑相关信息
  */
-export async function queryLogic(): Promise<void> {
+ async  queryLogic(): Promise<void> {
 
     // 项目ID
-    const projectId = MD.projectId;
+    const projectId = this.in.projectId;
 
     // 应用ID
-    const workId = MD.project[0].workId;
+    const workId = this.in.workId;
 
-    const basicConfigs: BasicConfig_7_0[] = MD.basicConfigs;
+    const basicConfigs: BasicConfig_7_0[] = this.in.basicConfigs;
     const basicConfigMap: Map<string, string> = new Map();
     for (const basicConfig of basicConfigs) {
         basicConfigMap.set(basicConfig.k, basicConfig.v);
@@ -32,7 +67,7 @@ export async function queryLogic(): Promise<void> {
     /**
      * 获取逻辑信息
      */
-    const logicInfos: Array<LogicInfo_7_0> = await dataSource.query(
+    const logicInfos: Array<LogicInfo_7_0> = await this.ds.query(
         "SELECT " +
         "t0.id, " +
         "t0.type, " +
@@ -81,12 +116,12 @@ export async function queryLogic(): Promise<void> {
         ]
     );
 
-    MD.setValue("logicInfos", logicInfos);
+    this.out.logicInfos = logicInfos;
 
     /**
      * 获取逻辑入参信息
      */
-    const logicInputParams: Array<LogicInputParam_7_0> = await dataSource.query(
+    const logicInputParams: Array<LogicInputParam_7_0> = await this.ds.query(
         "SELECT " +
         "t0.id, " +
         "t0.logic_id AS logicId, " +
@@ -129,12 +164,13 @@ export async function queryLogic(): Promise<void> {
         ]
     );
 
-    MD.setValue("logicInputParams", logicInputParams);
+    this.out.logicInputParams = logicInputParams;
+
 
     /**
      * 逻辑出参信息
      */
-    const logicOutputParams: Array<LogicOutputParam_7_0> = await dataSource.query(
+    const logicOutputParams: Array<LogicOutputParam_7_0> = await this.ds.query(
         "SELECT " +
         "t0.id, " +
         "t0.logic_id AS logicId, " +
@@ -170,12 +206,12 @@ export async function queryLogic(): Promise<void> {
         ]
     );
 
-    MD.setValue("logicOutputParams", logicOutputParams);
+    this.out.logicOutputParams = logicOutputParams;
 
     /**
      * 逻辑变量信息
      */
-    const logicVariables: Array<LogicVariable_7_0> = await dataSource.query(
+    const logicVariables: Array<LogicVariable_7_0> = await this.ds.query(
         "SELECT " +
         "t0.id, " +
         "t0.work_id AS workId, " +
@@ -215,12 +251,13 @@ export async function queryLogic(): Promise<void> {
         ]
     );
 
-    MD.setValue("logicVariables", logicVariables);
+    this.out.logicVariables = logicVariables;
+
 
     /**
      * 系统逻辑信息
      */
-    const sysFunctions: Array<LogicSystem_7_0> = await dataSource.query(
+    const sysFunctions: Array<LogicSystem_7_0> = await this.ds.query(
         "SELECT " +
         "id, " +
         "logic_type AS logicType, " +
@@ -235,12 +272,13 @@ export async function queryLogic(): Promise<void> {
         []
     );
 
-    MD.setValue("sysFunctions", sysFunctions);
+    this.out.sysFunctions = sysFunctions;
+
 
     /**
      * 系统逻辑出入参信息
      */
-    const sysFunctionParams: Array<LogicSystemParam_7_0> = await dataSource.query(
+    const sysFunctionParams: Array<LogicSystemParam_7_0> = await this.ds.query(
         "SELECT " +
         "t0.id, " +
         "t0.system_id AS systemId, " +
@@ -266,9 +304,10 @@ export async function queryLogic(): Promise<void> {
         "ON t0.data_domain_id = tmp.data_domain_id "
     );
 
-    MD.setValue("sysFunctionParams", sysFunctionParams);
+    this.out.sysFunctionParams = sysFunctionParams;
 
-    const dataDomains: Array<DataDomainListVO> = await dataSource.query(
+
+    const dataDomains: Array<DataDomainListVO> = await this.ds.query(
         "SELECT " +
         "t0.id, " +
         "t1.code_field_type AS codeFieldType " +
@@ -281,7 +320,9 @@ export async function queryLogic(): Promise<void> {
         ]
     );
 
-    MD.setValue("dataDomains", dataDomains);
+    this.out.dataDomains = dataDomains;
+
 
 }
 
+}

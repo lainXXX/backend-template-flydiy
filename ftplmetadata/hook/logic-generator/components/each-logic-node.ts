@@ -3,7 +3,6 @@ import { LogicGenerateUtil } from '../base/logic-generate-util';
 import { EachNodeData, LogicNodeData } from '../interface';
 import { LogicEdge, LogicGenerateData, LogicNode } from '../logic-node';
 import { LogicManagerUtil } from '../logic-manager';
-import { LogicParamBase, LogicVariableVO } from '../logic-vo';
 
 /**
  * 循环组件生成代码
@@ -19,7 +18,7 @@ export class EachLogicNode extends LogicNode<EachNodeData> {
    */
   public override initLogicFlow(currentNodeId: string, allData: LogicNodeData<EachNodeData>[], allNodes: LogicNode[], allEdges: LogicEdge[], subflowEndNodeId: string | undefined): void {
     // 初始化基本数据
-    console.log(this.type + '---循环---初始化逻辑流程节点：' + this.data.label);
+    // console.log(this.type + '---循环---初始化逻辑流程节点：' + this.data.label);
     const currentData = allData.find(m => m.id === currentNodeId);
     if (currentData) {
       this.data = currentData;
@@ -121,7 +120,7 @@ export class EachLogicNode extends LogicNode<EachNodeData> {
     // 获取Each方法体
     if (this.eachStartLogicNode) {
       strCode = await this.eachStartLogicNode.generateCode(logicData);
-      LogicManagerUtil.appendWithSpace(0, ownCode, strCode, true);
+      LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
     }
     logicData.level = logicData.level - 1;
     LogicManagerUtil.appendWithSpace(logicData.level, ownCode, '}', true);
@@ -137,31 +136,68 @@ export class EachLogicNode extends LogicNode<EachNodeData> {
 
   /**
    * 根据选中循环列表对象的路径（inputRoot/xxxxxxx(主对象Id)/yyyyyy（属性Id））获取变量的实际类型
+   *    入参路径格式：
+   *    出参路径格式：
    */
   private getVarRealTypeNameByPath(itemPath: string[], logicData: LogicGenerateData): string {
     let itemParamId = '';
     let itemMainParamId = '';
-    if (itemPath.length >= 3) {
-      // 选中为二级列表对象，例如： inInObject.getInObjectList()，路径：inputRoot/xxxxxxx(主对象Id)/yyyyyy（属性Id）
-      itemMainParamId = itemPath[1];
-      itemParamId = itemPath[2];
-    } else if (itemPath.length === 2) {
-      // 选中为一级列表对象，例如：inInObjectList，路径： inputRoot/xxxxxxx(对象Id)
-      itemParamId = itemPath[1];
+    const itemType = this.getParamTypeNameByPath(itemPath);
+    switch (itemType) {
+    case 'INPUT':
+    case 'OUTPUT': {
+      if (itemPath.length >= 3) {
+        // 选中为二级列表对象，例如： inInObject.getInObjectList()，路径：inputRoot/xxxxxxx(主对象Id)/yyyyyy（属性Id）
+        itemMainParamId = itemPath[1];
+        itemParamId = itemPath[2];
+      } else if (itemPath.length === 2) {
+        // 选中为一级列表对象，例如：inInObjectList，路径： inputRoot/xxxxxxx(对象Id)
+        itemParamId = itemPath[1];
+      }
+      break;
+    }
+    case 'VARIABLE': {
+      if (itemPath.length >= 4) {
+        // 连接器选中为三级列表对象的特殊处理，例如：路径：variableRoot/connectorLogicNode/xxxxxxx(主对象Id)/yyyyyy（属性Id）
+        // 1. 逻辑调用连接器逻辑的场景：logicData.isConnectorLogic
+        // 2. 直接使用连接器节点的场景：itemMainParamId.startsWith('connectorLogicNode')
+        itemMainParamId = itemPath[2];
+        itemParamId = itemPath[3];
+        if (logicData.isConnectorLogic || itemMainParamId.startsWith('connectorLogicNode')) {
+          //
+        }
+      } else if (itemPath.length === 3) {
+        // 选中为二级列表对象，例如： inInObject.getInObjectList()，路径：variableRoot/xxxxxxx(主对象Id)/yyyyyy（属性Id）
+        itemMainParamId = itemPath[1];
+        itemParamId = itemPath[2];
+      } else if (itemPath.length === 2) {
+        // 选中为一级列表对象，例如：inInObjectList，路径： variableRoot/xxxxxxx(对象Id)
+        itemParamId = itemPath[1];
+      }
+      break;
+    }
     }
 
-    const itemType = this.getParamTypeNameByPath(itemPath);
     let mainAssign = '';
+    let isMainDataField = false;
     if (itemMainParamId) {
       const mainParam = LogicGenerateUtil.getParamById(itemType, itemMainParamId, logicData);
       if (mainParam) {
+        // 分页列表对象类型的特殊处理，通过data.rows进行判断
+        isMainDataField = mainParam.name.startsWith('data');
         mainAssign = LogicGenerateUtil.getParamDataType('BACKEND', itemType, mainParam, logicData, undefined);
       }
     }
     const param = LogicGenerateUtil.getParamById(itemType, itemParamId, logicData);
-    return param
-      ? LogicGenerateUtil.getParamDataType('BACKEND', itemType, param, logicData, mainAssign)
-      : '';
+    if (param) {
+      // 分页列表对象类型的特殊处理，通过data.rows进行判断
+      const isSubRowsField = param.name.startsWith('rows');
+      if (isMainDataField && isSubRowsField) {
+        return mainAssign;
+      }
+      return LogicGenerateUtil.getParamDataType('BACKEND', itemType, param, logicData, mainAssign);
+    }
+    return '';
   }
 
   /**

@@ -880,7 +880,7 @@ export class LogicManagerUtil {
    * @param root 参数
    */
   public static rebuildId<T>(root: LogicParamBase<T>) {
-    root.refObjectId = root.id;
+    // root.refObjectId = root.id;
     root.id = UUIDUtil.uuid();
     if (root.children) {
       root.children.forEach(el => {
@@ -915,6 +915,7 @@ export class LogicManagerUtil {
       dynamicFieldId: '',
       dynamicPath: '',
       expression: '',
+      modelId: subParam.refObjectId,
       children: tempRows,
     };
   }
