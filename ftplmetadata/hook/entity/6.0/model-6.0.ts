@@ -138,7 +138,7 @@ export type DataDomain = 'REF' | 'MASTER_SLAVE';
 
 export class TableRelation_6_0 {
     base: RelationBase_6_0;
-    children: RelationShip_6_0[];
+    children: RelationShip_6_0[] = [];
 }
 
 export class RelationBase_6_0 {
