@@ -34,7 +34,7 @@ export class InitLogicIterator extends MainIteratorHandler<string, LogicInfo_7_0
     }
 
     out = {
-        apis: undefined,
+        apis: [],
     };
 
     init(MD: any){
