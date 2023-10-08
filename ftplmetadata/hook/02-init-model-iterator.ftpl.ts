@@ -18,8 +18,8 @@ export class InitModelIterator extends MainIteratorHandler<Model_7_0, any, Model
     }
 
     out = {
-        tables: undefined,
-        fieldSysList: undefined,
+        tables: [],
+        fieldSysList: [],
     };
 
     init(MD: any){

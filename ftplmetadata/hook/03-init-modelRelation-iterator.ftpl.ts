@@ -15,7 +15,7 @@ export class InitModelRelationIterator extends MainIteratorHandler<Model_7_0, an
     }
 
     out = {
-        tableRelations: undefined,
+        tableRelations: [],
     };
 
     init(MD: any){
