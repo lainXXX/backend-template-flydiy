@@ -87,14 +87,14 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
         ).map(m => this.inputParamConvertV7ToVLogic(m));
 
         // 数据预先筛选---出参
-        logicIds = logicArray.filter(m => m.subType !== 'CONNECTOR')
+        logicIds = logicArray
             .map(m => m.id);
         const outAllParams = logicOutputParams.filter(
             m => logicIds.includes(m.logicId)
                 && m.dataDomainId !== 'REF'
                 && m.dataDomainId !== 'MASTER_SLAVE'
-                && !((m.name === 'message' && m.entityAttrId === null))
-                && !((m.name === 'statusCode' && m.entityAttrId === null))
+                // && !((m.name === 'message' && m.entityAttrId === null))
+                // && !((m.name === 'statusCode' && m.entityAttrId === null))
         ).map(m => this.outParamConvertV7ToV6(m, modelMap, modelColumnMap));
         // 数据-出参列表
         const logicOutPutAllParams = logicOutputParams.filter(
@@ -197,7 +197,10 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
             //         && !((m.name === 'statusCode' && m.entityAttrId === null) && logic.subType !== 'CONNECTOR')
             // ).map(m => this.outParamConvertV7ToV6(m, models, modelColumns));
             // 将扁平的出参列表转换为树状的列表
-            outAllParams.filter(m => m.logicId === logic.id && m.parentId === root_parentId)
+            outAllParams.filter(m => m.logicId === logic.id
+                && m.parentId === root_parentId
+                && !((m.name === 'message' && m.entityAttrId === null) && logic.subType !== 'CONNECTOR')
+                && !((m.name === 'statusCode' && m.entityAttrId === null) && logic.subType !== 'CONNECTOR'))
                 .forEach(m => {
                     // 设置出参属性的ClassType
                     m.realTypeName = m.propertyType === 'Object'
