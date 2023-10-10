@@ -90,6 +90,7 @@ export class ExtendJson_6_0 {
     omitBasicController: boolean // 忽略不生成的BASIC API
     mapperAnnotation : ExtendJsonMapperAnnotation_6_0; // Mapper自定义注解
     encryptionConf: ExtendJsonEncryptionConf_7_0; //加密信息
+    enableAuditLog: boolean; // 开启审计日志
 }
 
 export class ColumnConfig_6_0 {
