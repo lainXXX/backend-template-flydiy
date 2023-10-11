@@ -82,7 +82,7 @@ export async function main() {
             }
             if (apiType == 'WORK_FLOW_APPROVAL') {
                 entityServiceImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;`);
-                entityServiceImprots.push(`import com.flydiy.example.auto.pojo.form.basics.ApprovalForm;`);
+                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
             }
             if (apiType == 'ADVANCE_SEARCH'
                 || apiType == 'ADVANCE_FINDONE_BY_PARAM'
@@ -208,7 +208,7 @@ export async function main() {
             entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.service.FlowCenterService;`);
             entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;`);
             entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;`);
-            entityServiceImplImprots.push(`import com.flydiy.example.auto.pojo.form.basics.ApprovalForm;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
         }
         if (projectInfo.templateCode=== 'server-runtime') {
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.extend.datascope.RuntimeDataSocpeFieldFilterUtil;`);
