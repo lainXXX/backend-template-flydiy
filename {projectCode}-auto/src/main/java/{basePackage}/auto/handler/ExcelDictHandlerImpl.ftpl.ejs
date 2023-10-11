@@ -53,6 +53,10 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
     @Override
     public String toName(String dict, Object obj, String name, Object value) {
 
+        if (ObjUtil.isEmpty(value)) {
+            return null;
+        }
+
         if (loadDataFlag.get()) {
             getDictionary();
         }
@@ -92,6 +96,10 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
      */
     @Override
     public String toValue(String dict, Object obj, String name, Object value) {
+
+        if (ObjUtil.isEmpty(value)) {
+            return null;
+        }
 
         if (loadDataFlag.get()) {
             getDictionary();
