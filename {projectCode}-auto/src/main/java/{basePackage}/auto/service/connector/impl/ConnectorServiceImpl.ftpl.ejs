@@ -3,6 +3,7 @@
 package <%- basePackage %>.auto.service.connector.impl;
 
 import <%- basePackage %>.auto.service.connector.ConnectorService;
+import cn.hutool.core.util.StrUtil;
 import cn.flydiy.cloud.common.utils.RequestContext;
 import org.springframework.stereotype.Service;
 import lombok.extern.slf4j.Slf4j;
@@ -44,6 +45,10 @@ public class ConnectorServiceImpl implements ConnectorService {
                 .writeTimeout(Duration.ofSeconds(100))
                 .build();
             RequestBody body = RequestBody.create(MediaType.parse("application/json"), param);
+
+            if (StrUtil.isBlank(authorization)) {
+                authorization = "notAuthorization";
+            }
 
             <%_ if (connector.apiType === 'SEARCH') { -%>
             url = "<%- connector.baseUrl %><%- connector.url %>" + "?pageIndex=" + pageIndex + "&pageSize=" + pageSize;
