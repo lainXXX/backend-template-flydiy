@@ -16,6 +16,7 @@ export type METHOD_TYPE = 'POST' | 'GET' | 'PUT' | 'DELETE';
 
 export type LogicAssignType = 'Static' | 'Dynamic' | 'Expression';
 export type LogicActionRefType = 'Model' | 'Logic' | 'System' | 'Sql';
+export type LogicNodeCallType = 'FUNC' | 'USER' | 'CONNECTOR' | 'ASSIGN' | 'OTHER';
 
 export interface AssignRow {
   /*
@@ -309,6 +310,10 @@ export interface ExportNodeData extends LogicNodeData {
    * 参数Id
    */
   refParamId: string;
+  /**
+   * 是否大数据导出：超出一万条记录后
+   */
+  isBigExport: boolean;
 }
 
 /**

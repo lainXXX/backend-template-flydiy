@@ -245,6 +245,8 @@ export class LogicGenerateData {
    * 连接器的方法名称透传到赋值
    */
   connectorNodeMethodName?: string = '';
+  connectorApiType?: string = '';
+  isConnectorLogic: boolean = false;
 }
 
 export {

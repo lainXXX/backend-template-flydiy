@@ -59,7 +59,7 @@ export class StartLogicNode extends LogicNode<StartNodeData> {
         const upperMethodName = LogicManagerUtil.toUpperFirstCase(logicData.code);
         const inParamType = inParamTypeList.join(', ');
         // 下载模板无需调用Service的方法，需要改成代码模板进行判断    连接器暂时无需钩子函数
-        if (logicData.apiType !== 'DOWNLOAD_TEMPLATE' && logicData.subType !== 'CONNECTOR') {
+        if (logicData.apiType !== 'DOWNLOAD_TEMPLATE') {
           strCode = `// 前置钩子函数-->`;
           LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
           strCode = `${lowerClassName}Plugin.beforeOn${upperMethodName}(${inParamType}, "${lowerMethodName}", ${LogicManagerUtil.defaultFunction});`;
@@ -124,6 +124,8 @@ export class StartLogicNode extends LogicNode<StartNodeData> {
         varRealType = `PageData<${varRealType}>`;
       }
       varCode = `${varRealType} ${varName} = new ${varRealType}();`;
+    } else if (logicData.apiType === 'START_WORK_FLOW') {
+      varCode = `ResponseInfo<Object> ${varName} = null;`;
     } else {
       varCode = `${varRealType} ${varName} = null;`;
     }

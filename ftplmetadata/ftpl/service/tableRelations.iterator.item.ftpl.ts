@@ -1,48 +1,65 @@
-import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {ejs, fs, util} from '@flydiy/sandbox';
+import {MainIteratorItemHandler} from "../../hook/core";
+import {ColumnConfig_6_0, TableRelation_6_0} from "../../hook/entity/6.0/model-6.0";
+import {TableRelationExt, TableRelationOption} from "./tableRelations.iterator.ftpl";
+import {FN} from "../../function/util/fn.util";
 
-export async function main() {
-    const projectInfo = MD.projectInfo;
-    const tableRelations = MD.tableRelations;
-    const tables = MD.tables;
-    const baseDependence = MD.projectInfo.baseDependence;
-    // 数据表模型类名前缀
-    const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
-    // 主从表模型类名前缀
-    const tableRelationClassNamePrefix = projectInfo.tableRelationClassNamePrefix;
 
-    // 主键id数据类型
-    let idType = null;
-    // 添加前缀后的类名
-    let className = null;
-    // 主表对应类名
-    let masterClassName = null;
-    // 未添加前缀的类名
-    let tableRelationClassName = null;
-    // Ejs模版文件基础路径
-    const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
-    // Ejs模版文件基础路径api包
-    const autoEjsApiBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
-    // 代码源文件的基础路径
-    const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
-    // 代码源文件的基础路径api包
-    const autoSourceApiBasePath = `${fs.getAlias("projectCode")}-auto-api/src/main/java/${fs.getAlias("basePackage")}/auto`;
+export function register() {
+    return new TableRelationIteratorItemFtpl();
+}
 
-    // XML模版文件基础路径
-    const autoXmlBasePath = `${fs.getAlias("projectCode")}-auto/src/main/resources/mapper/auto`;
+export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<TableRelation_6_0, TableRelationExt, TableRelationOption> {
 
-    if (tableRelations == null || tableRelations.length == 0) {
-        return;
+    async  action(current: TableRelation_6_0, ext: TableRelationExt, options: TableRelationOption) {
+        await this.runEach(current, ext, options);
+        return {};
     }
 
-    for (const tableRelation of tableRelations) {
+    private async runEach(tableRelation:TableRelation_6_0, ext:TableRelationExt, options: TableRelationOption){
+        const fieldSysList = options.fieldSysList;
+        const projectInfo = options.projectInfo;
+        const tableClassNamePrefix = options.tableClassNamePrefix;
+        const tableRelationClassNamePrefix = options.tableRelationClassNamePrefix;
+        const autoSourceBasePath = options.autoSourceBasePath;
+        const autoEjsBasePath = options.autoEjsBasePath;
+        const baseDependence = options.baseDependence;
+        const autoXmlBasePath = options.autoXmlBasePath;
+        const autoSourceApiBasePath = options.autoSourceApiBasePath;
+        const autoEjsApiBasePath = options.autoEjsApiBasePath;
+        const associationModels = ext.associationModels;
+        const fn = {
+            getPrimaryKey:(className: any) => FN.getPrimaryKey(associationModels,className),
+            getTable:(className: any)=>FN.getTable(associationModels, className),
+            getField:(className: any, propertyName: any)=>FN.getField(associationModels,className, propertyName),
+            checkTranslateField:(columnConfig: ColumnConfig_6_0)=>FN.checkTranslateField(associationModels,columnConfig),
+            getFieldById:(tableId: any, fieldId: any)=>FN.getFieldById(associationModels, tableId, fieldId),
+            getTableById:(id: any)=>FN.getTableById(associationModels,id),
+            distinct: FN.distinct,
+            distinctVO: FN.distinctVO,
+            distinctForm: FN.distinctForm,
+            getLogicField: FN.getLogicField,
+        }
+        const table = ext.table;
+
+        let auditorFields: string[] = [];
+        if (fieldSysList != null && fieldSysList.length > 0) {
+            for (const item of fieldSysList) {
+                if (item.dataDomainId === 'USER_ID') {
+                    auditorFields.push(item.propertyName)
+                }
+            }
+        }
+
+
 
         // 获取主键类型
-        let masterPrimaryKeyField = _fn.getPrimaryKey(tableRelation.base.masterClassName);
-        idType = masterPrimaryKeyField.propertyType;
-        tableRelationClassName = tableRelation.base.className;
-        className = util.capFirst(tableRelationClassNamePrefix) + tableRelation.base.className;
-        masterClassName = tableRelation.base.masterClassName;
-        const masterTableInfo = _fn.getTable(masterClassName)
+        let masterPrimaryKeyField = ext.masterPrimaryKeyField;
+        let idType = masterPrimaryKeyField.propertyType;
+        let tableRelationClassName = tableRelation.base.className;
+        let className = util.capFirst(tableRelationClassNamePrefix) + tableRelation.base.className;
+        let masterClassName = tableRelation.base.masterClassName;
+        const masterTableInfo = fn.getTable(masterClassName)
 
         // 是否生成basic的controller
         let skipControllers: string[] = [];
@@ -52,7 +69,7 @@ export async function main() {
         // 查询主从表流程字段
 
         // 屏蔽主从表流程
-        // let workFlow = _fn.getBizField(masterClassName, "FLOW_STATUS");
+        // let workFlow = this.fn.getBizField(masterClassName, "FLOW_STATUS");
         let workFlow = false;
 
         let basePackage = projectInfo.basePackage + ".auto.web.master";
@@ -79,7 +96,7 @@ export async function main() {
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
 
-        const table = tables.find(table=>table.table.id == tableRelation.base.id);
+
         await fs.writeFile(`${autoSourceBasePath}/web/master/${className}Controller.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/web/master/Table_RelationController.ftpl.ejs`),
             {
@@ -93,7 +110,8 @@ export async function main() {
                 basePackage: basePackage,
                 skipControllers: skipControllers,
                 tableRelationControllerImports: tableRelationControllerImports,
-                util: util
+                util: util,
+                auditorFields: auditorFields
             }));
 
         // service
@@ -200,7 +218,7 @@ export async function main() {
                 basePackage: basePackage,
                 tableRelationServiceImports: tableRelationServiceImports,
                 util: util,
-                fn: _fn,
+                fn: fn,
                 tableClassNamePrefix: tableClassNamePrefix,
                 tableRelationClassNamePrefix: tableRelationClassNamePrefix
             }));
@@ -233,7 +251,7 @@ export async function main() {
                 basePackage: basePackage,
                 tableRelationServiceRuleImports: tableRelationServiceRuleImports,
                 util: util,
-                fn: _fn,
+                fn: fn,
                 tableClassNamePrefix: tableClassNamePrefix,
                 tableRelationClassNamePrefix: tableRelationClassNamePrefix
             }));
@@ -276,7 +294,6 @@ export async function main() {
                 tableRelationPluginImports: tableRelationPluginImports,
                 masterClassName: masterClassName,
                 util: util,
-                fn: _fn,
                 tableClassNamePrefix: tableClassNamePrefix,
                 tableRelationClassNamePrefix: tableRelationClassNamePrefix
             }));
@@ -376,7 +393,7 @@ export async function main() {
                 basePackage: basePackage,
                 tableRelationConvertImports: tableRelationConvertImports,
                 util: util,
-                fn: _fn,
+                fn: fn,
                 tableClassNamePrefix: tableClassNamePrefix,
                 tableRelationClassNamePrefix: tableRelationClassNamePrefix
             }));
@@ -415,7 +432,7 @@ export async function main() {
                 basePackage: basePackage,
                 tableRelationUtilImports: tableRelationUtilImports,
                 util: util,
-                fn: _fn,
+                fn: fn,
                 tableClassNamePrefix: tableClassNamePrefix,
                 tableRelationClassNamePrefix: tableRelationClassNamePrefix
             }));
@@ -438,7 +455,7 @@ export async function main() {
                 basePackage: basePackage,
                 tableRelationDaoImports: tableRelationDaoImports,
                 util: util,
-                fn: _fn,
+                fn: fn,
                 tableClassNamePrefix: tableClassNamePrefix,
                 tableRelationClassNamePrefix: tableRelationClassNamePrefix,
                 table: table
@@ -458,7 +475,7 @@ export async function main() {
                 namespace: namespace,
                 resultType: resultType,
                 util: util,
-                fn: _fn,
+                fn: fn,
                 tableClassNamePrefix: tableClassNamePrefix,
                 tableRelationClassNamePrefix: tableRelationClassNamePrefix
             }));
@@ -485,7 +502,7 @@ export async function main() {
                     basePackage: basePackage,
                     pojoCommonImports: pojoCommonImports,
                     util: util,
-                    fn: _fn,
+                    fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix,
                     tableRelationClassName: saveTableRelationClassName
@@ -506,7 +523,7 @@ export async function main() {
                     basePackage: basePackage,
                     pojoCommonImports: pojoCommonImports,
                     util: util,
-                    fn: _fn,
+                    fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix,
                     tableRelationClassName: updateTableRelationClassName
@@ -527,7 +544,7 @@ export async function main() {
                     basePackage: basePackage,
                     pojoCommonImports: pojoCommonImports,
                     util: util,
-                    fn: _fn,
+                    fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix,
                     tableRelationClassName: saveBatchTableRelationClassName
@@ -548,7 +565,7 @@ export async function main() {
                     basePackage: basePackage,
                     pojoCommonImports: pojoCommonImports,
                     util: util,
-                    fn: _fn,
+                    fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix,
                     tableRelationClassName: updateBatchTableRelationClassName
@@ -569,7 +586,7 @@ export async function main() {
                     basePackage: basePackage,
                     pojoCommonImports: pojoCommonImports,
                     util: util,
-                    fn: _fn,
+                    fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix,
                     tableRelationClassName: saveOrUpdateTableRelationClassName
@@ -591,7 +608,7 @@ export async function main() {
                         baseDependence: baseDependence,
                         basePackage: basePackage,
                         util: util,
-                        fn: _fn,
+                        fn: fn,
                         tableClassNamePrefix: tableClassNamePrefix,
                         tableRelationClassNamePrefix: tableRelationClassNamePrefix,
                         tableRelationClassName: startFlowTableRelationClassName
@@ -617,7 +634,7 @@ export async function main() {
                     basePackage: basePackage,
                     relationQueryImports: relationQueryImports,
                     util: util,
-                    fn: _fn,
+                    fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
@@ -640,7 +657,7 @@ export async function main() {
                     basePackage: basePackage,
                     apiQueryImports: apiQueryImports,
                     util: util,
-                    fn: _fn,
+                    fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
@@ -660,7 +677,7 @@ export async function main() {
                     basePackage: basePackage,
                     apiQueryImports: apiQueryImports,
                     util: util,
-                    fn: _fn,
+                    fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
@@ -680,7 +697,7 @@ export async function main() {
                     basePackage: basePackage,
                     apiQueryImports: apiQueryImports,
                     util: util,
-                    fn: _fn,
+                    fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
@@ -700,7 +717,7 @@ export async function main() {
                     basePackage: basePackage,
                     apiQueryImports: apiQueryImports,
                     util: util,
-                    fn: _fn,
+                    fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
@@ -720,7 +737,7 @@ export async function main() {
                     basePackage: basePackage,
                     apiQueryImports: apiQueryImports,
                     util: util,
-                    fn: _fn,
+                    fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
@@ -750,7 +767,7 @@ export async function main() {
                     basePackage: basePackage,
                     queryRuleImports: queryRuleImports,
                     util: util,
-                    fn: _fn,
+                    fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
@@ -775,7 +792,7 @@ export async function main() {
                     basePackage: basePackage,
                     tableRelationVOImports: tableRelationVOImports,
                     util: util,
-                    fn: _fn,
+                    fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
@@ -794,7 +811,7 @@ export async function main() {
                     basePackage: basePackage,
                     tableRelationVOImports: tableRelationVOImports,
                     util: util,
-                    fn: _fn,
+                    fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
@@ -813,7 +830,7 @@ export async function main() {
                     basePackage: basePackage,
                     tableRelationVOImports: tableRelationVOImports,
                     util: util,
-                    fn: _fn,
+                    fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
@@ -832,7 +849,7 @@ export async function main() {
                     basePackage: basePackage,
                     tableRelationVOImports: tableRelationVOImports,
                     util: util,
-                    fn: _fn,
+                    fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
@@ -851,10 +868,12 @@ export async function main() {
                     basePackage: basePackage,
                     tableRelationVOImports: tableRelationVOImports,
                     util: util,
-                    fn: _fn,
+                    fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
+
+
 
     }
 }

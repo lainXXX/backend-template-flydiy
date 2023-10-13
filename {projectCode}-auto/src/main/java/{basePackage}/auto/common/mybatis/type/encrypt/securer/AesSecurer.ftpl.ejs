@@ -1,0 +1,103 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+package <%- basePackage %>.auto.common.mybatis.type.encrypt.securer;
+
+import cn.flydiy.cloud.common.codec.EncodeUtils;
+import cn.flydiy.cloud.common.lang.ExceptionUtils;
+import cn.flydiy.cloud.data.mybatis.typehandler.base.encrypt.securer.Securer;
+import cn.hutool.crypto.SecureUtil;
+import cn.hutool.crypto.symmetric.AES;
+import <%- basePackage %>.auto.common.properties.DataEncryptionProperties;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.stereotype.Component;
+
+import javax.crypto.Cipher;
+import javax.crypto.SecretKey;
+import javax.crypto.spec.SecretKeySpec;
+import java.io.UnsupportedEncodingException;
+import java.nio.charset.StandardCharsets;
+import java.security.GeneralSecurityException;
+import java.util.Map;
+import java.util.TreeMap;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * <p>描述: aes数据加密器 </p>
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
+@Slf4j
+@Component
+@EnableConfigurationProperties(DataEncryptionProperties.class)
+public class AesSecurer implements Securer {
+
+    /**
+     * 数据加密配置
+     */
+    @Autowired
+    private DataEncryptionProperties properties;
+
+    /**
+     * 加密版本匹配正则
+     */
+    private final Pattern pattern = Pattern.compile("\\{aes:(v\\d+)\\}(.+)");
+
+    /**
+     * 缓存下AES加密对象
+     */
+    private final Map<String, AES> aesMap = new ConcurrentHashMap<>();
+
+    @Override
+    public String name() {
+        return "aes";
+    }
+
+    @Override
+    public String encrypt(String rawText) {
+        if (properties.getAes().getKeyMap() == null || properties.getAes().getKeyMap().isEmpty()) {
+            log.warn("请配置数据AES加密方式的秘钥, 配置键为lowcode.data-encryption.aes.key-map");
+            throw new RuntimeException("请配置数据AES加密方式的秘钥！");
+        }
+
+        // 最新的秘钥
+        Map.Entry<String, String> entry = properties.getAes().getKeyMap().lastEntry();
+        String version = entry.getKey();
+        String key = entry.getValue();
+
+        // 加密后的原密文
+        AES aes = aesMap.computeIfAbsent(key, k -> SecureUtil.aes(key.getBytes(StandardCharsets.UTF_8)));
+        String cipherText = aes.encryptHex(rawText, StandardCharsets.UTF_8);
+        // 最终存储格式为 {加密方式:版本}密文，例如：{aes:v1}U2FsdGVkX1+vE+DmL69tN7UyOFvSiD+6KKaOiA1QEaw=
+        return String.format("{%s:%s}%s", name(), version, cipherText);
+    }
+
+
+    @Override
+    public String decrypt(String cipherText) {
+        if (properties.getAes().getKeyMap() == null || properties.getAes().getKeyMap().isEmpty()) {
+            log.warn("请配置数据AES加密方式的秘钥, 配置键为lowcode.data-encryption.aes.key-map");
+            throw new RuntimeException("请配置数据AES加密方式的秘钥！");
+        }
+
+        // 使用正则匹配
+        Matcher m = pattern.matcher(cipherText);
+        if (m.find()) {
+            String version = m.group(1);
+            String extractedText = m.group(2);
+            String key = properties.getAes().getKeyMap().get(version);
+            AES aes = aesMap.computeIfAbsent(key, k -> SecureUtil.aes(key.getBytes(StandardCharsets.UTF_8)));
+            return aes.decryptStr(extractedText, StandardCharsets.UTF_8);
+        } else {
+            log.warn("未找到与之匹配的秘钥 ==> cipherText: {}", cipherText);
+            // 不解密
+            return cipherText;
+        }
+    }
+
+}

@@ -1,38 +1,36 @@
-import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
+import {util} from '@flydiy/sandbox';
 
 import {
-    TableInfo_6_0,
-    Table_6_0,
-    IndexJson_6_0,
-    Field_6_0,
-    ExtendJson_6_0,
-    ExtendJsonAnnotation_6_0,
     ColumnConfig_6_0,
-    ColumnConfigTranslate_6_0,
     ColumnConfigEnum_6_0,
     ColumnConfigEnumValue_6_0,
+    ColumnConfigTranslate_6_0,
+    ExtendJson_6_0,
+    ExtendJsonAnnotation_6_0,
+    ExtendJsonMapperAnnotation_6_0,
+    Field_6_0,
     Index_6_0,
-    ExtendJsonMapperAnnotation_6_0
+    IndexJson_6_0,
+    Table_6_0,
+    TableInfo_6_0
 } from "./entity/6.0/model-6.0";
-import {
-    ExtendJsonMapperAnnotation_7_0,
-    Model_7_0,
-    ModelColumn_7_0,
-    ModelIndex_7_0,
-    RequiredRule_7_0
-} from "./entity/7.0/model-7.0";
+import {ExtendJsonEncryptionConf_7_0, Model_7_0, ModelColumn_7_0, ModelIndex_7_0} from "./entity/7.0/model-7.0";
 import {ApiDefinition_6_0, ApiDefinitionBase_6_0, InputParam_6_0, OutParam_6_0} from "./entity/6.0/logic-6.0";
+import {ModelOption} from "./02-init-model-iterator.ftpl";
+import {MainIteratorItemHandler} from "./core";
 
-export async function preHandle(): Promise<void> {
+export function register() {
+    return new InitModelIteratorItem();
+}
 
-    const models: Model_7_0[] = MD.models;
-    const modelColumns: ModelColumn_7_0[] = MD.modelColumns;
-    const modelIndexs: ModelIndex_7_0[] = MD.modelIndexs ? MD.modelIndexs : [];
+export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, any, ModelOption> {
 
-    const requiredRules: RequiredRule_7_0[] = MD.requiredRules;
+    async action(model: Model_7_0, ext: any, options: ModelOption) {
 
-    const tables: TableInfo_6_0[] = [];
-    for (const model of models) {
+    const models: Model_7_0[] = options.models;
+    const modelColumns: ModelColumn_7_0[] = options.modelColumns;
+    const modelIndexs: ModelIndex_7_0[] = options.modelIndexs;
+
         const tableInfo = new TableInfo_6_0();
         const table = new Table_6_0();
         const indexJson: IndexJson_6_0[] = [];
@@ -107,6 +105,7 @@ export async function preHandle(): Promise<void> {
             extendJson_6_0.annotation = extendJsonAnnotation_6_0;
             extendJson_6_0.skipControllers = model.extendJson.skipControllers;
             extendJson_6_0.omitBasicController = model.extendJson.omitBasicController;
+            extendJson_6_0.enableAuditLog = model.extendJson.enableAuditLog;
         }
         table.extendJson = extendJson_6_0;
 
@@ -190,6 +189,7 @@ export async function preHandle(): Promise<void> {
                 field.enableTreeList = column.enableTreeList;
                 const extendJson_6_0: ExtendJson_6_0 = new ExtendJson_6_0();
                 const extendJsonAnnotation_6_0: ExtendJsonAnnotation_6_0 = new ExtendJsonAnnotation_6_0();
+                const extendJsonEncryptionConf_7_0: ExtendJsonEncryptionConf_7_0 = new ExtendJsonEncryptionConf_7_0();
                 if (column.extendJson != undefined && column.extendJson != null) {
                     extendJson_6_0.fill = column.extendJson.fill;
                     const annotation70 = column.extendJson.annotation;
@@ -198,6 +198,14 @@ export async function preHandle(): Promise<void> {
                         extendJsonAnnotation_6_0.type = annotation70.type;
                     }
                     extendJson_6_0.annotation = extendJsonAnnotation_6_0;
+                    // 加密信息赋值
+                    const extendJsonEncryptionConf70 = column.extendJson.encryptionConf;
+                    if (extendJsonEncryptionConf70 != null && extendJsonEncryptionConf70 != undefined) {
+                        extendJsonEncryptionConf_7_0.value = extendJsonEncryptionConf70.value;
+                        extendJsonEncryptionConf_7_0.type = extendJsonEncryptionConf70.type;
+                        extendJsonEncryptionConf_7_0.showType = extendJsonEncryptionConf70.showType;
+                    }
+                    extendJson_6_0.encryptionConf = extendJsonEncryptionConf_7_0;
                 }
                 field.extendJson = extendJson_6_0;
 
@@ -246,52 +254,53 @@ export async function preHandle(): Promise<void> {
             }
         }
         tableInfo.fields = fields;
-        tableInfo.apiDefinitions = getDefaultApi(table.className, fields);
+        tableInfo.apiDefinitions = this.getDefaultApi(table.className, fields);
         if (model.enableWorkflow === '1') {
-            const api1 = getStartFlowApi(table.className, fields);
-            const api2 = getApprovalFlowApi(table.className, fields);
+            const api1 = this.getStartFlowApi(table.className, fields);
+            const api2 = this.getApprovalFlowApi(table.className, fields);
             tableInfo.apiDefinitions.push(api1);
             tableInfo.apiDefinitions.push(api2);
         }
-        tables.push(tableInfo)
-    }
-    MD.setValue('tables', tables);
-    MD.setValue('requiredRules', requiredRules);
+
+
+        return {
+            "tables":tableInfo
+        }
 }
 
-function getDefaultApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0[] {
+private getDefaultApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0[] {
     const apiDefinition60s: ApiDefinition_6_0[] = [];
 
     // apiDefinition60s.push(getDownloadTemplateApi(className,fields));
     fields.forEach(field => {
         //模型有父子关系才生成树形接口
         if (field.enableTreeList === '1') {
-            apiDefinition60s.push(getTreeListApi(className, fields));
+            apiDefinition60s.push(this.getTreeListApi(className, fields));
             return;
         }
     })
-    apiDefinition60s.push(getListApi(className, fields));
-    apiDefinition60s.push(getSaveBatchApi(className, fields));
-    apiDefinition60s.push(getImportExcelApi(className, fields));
-    apiDefinition60s.push(getDeleteByIdsApi(className, fields));
-    apiDefinition60s.push(getDeleteByParamApi(className, fields));
-    apiDefinition60s.push(getAdvanceListApi(className, fields));
-    apiDefinition60s.push(getFindByIdApi(className, fields));
-    apiDefinition60s.push(getAdvanceListCountApi(className, fields));
-    apiDefinition60s.push(getDeleteByIdApi(className, fields));
-    apiDefinition60s.push(getAdvancePageListApi(className, fields));
-    apiDefinition60s.push(getFindByIdsApi(className, fields));
-    apiDefinition60s.push(getSaveOrUpdateApi(className, fields));
-    apiDefinition60s.push(getBatchUpdateApi(className, fields));
-    apiDefinition60s.push(getPageListApi(className, fields));
-    apiDefinition60s.push(getExportApi(className, fields));
-    apiDefinition60s.push(getUpdateApi(className, fields));
-    apiDefinition60s.push(getListOneApi(className, fields));
-    apiDefinition60s.push(getListCountApi(className, fields));
-    apiDefinition60s.push(getAdvanceListOneApi(className, fields));
-    apiDefinition60s.push(getSaveApi(className, fields));
-    apiDefinition60s.push(getFuzzyListApi(className, fields));
-    apiDefinition60s.push(getFuzzyPageListApi(className, fields));
+    apiDefinition60s.push(this.getListApi(className, fields));
+    apiDefinition60s.push(this.getSaveBatchApi(className, fields));
+    apiDefinition60s.push(this.getImportExcelApi(className, fields));
+    apiDefinition60s.push(this.getDeleteByIdsApi(className, fields));
+    apiDefinition60s.push(this.getDeleteByParamApi(className, fields));
+    apiDefinition60s.push(this.getAdvanceListApi(className, fields));
+    apiDefinition60s.push(this.getFindByIdApi(className, fields));
+    apiDefinition60s.push(this.getAdvanceListCountApi(className, fields));
+    apiDefinition60s.push(this.getDeleteByIdApi(className, fields));
+    apiDefinition60s.push(this.getAdvancePageListApi(className, fields));
+    apiDefinition60s.push(this.getFindByIdsApi(className, fields));
+    apiDefinition60s.push(this.getSaveOrUpdateApi(className, fields));
+    apiDefinition60s.push(this.getBatchUpdateApi(className, fields));
+    apiDefinition60s.push(this.getPageListApi(className, fields));
+    apiDefinition60s.push(this.getExportApi(className, fields));
+    apiDefinition60s.push(this.getUpdateApi(className, fields));
+    apiDefinition60s.push(this.getListOneApi(className, fields));
+    apiDefinition60s.push(this.getListCountApi(className, fields));
+    apiDefinition60s.push(this.getAdvanceListOneApi(className, fields));
+    apiDefinition60s.push(this.getSaveApi(className, fields));
+    apiDefinition60s.push(this.getFuzzyListApi(className, fields));
+    apiDefinition60s.push(this.getFuzzyPageListApi(className, fields));
     return apiDefinition60s;
 }
 
@@ -299,7 +308,7 @@ function getDefaultApi(className: string, fields: Field_6_0[]): ApiDefinition_6_
  * 根据条件查询数量
  * @param className
  */
-function getAdvanceListOneApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getAdvanceListOneApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -358,7 +367,7 @@ function getAdvanceListOneApi(className: string, fields: Field_6_0[]): ApiDefini
  * 根据条件查询数量
  * @param className
  */
-function getListCountApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getListCountApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -405,7 +414,7 @@ function getListCountApi(className: string, fields: Field_6_0[]): ApiDefinition_
  * 单条记录查询
  * @param className
  */
-function getListOneApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getListOneApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -467,7 +476,7 @@ function getListOneApi(className: string, fields: Field_6_0[]): ApiDefinition_6_
  * 不分页列表查询API
  * @param className
  */
-function getPageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getPageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -529,7 +538,7 @@ function getPageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6
  * 分页列表模糊查询API
  * @param className
  */
-function getFuzzyPageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getFuzzyPageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -589,7 +598,7 @@ function getFuzzyPageListApi(className: string, fields: Field_6_0[]): ApiDefinit
  * 批量更新
  * @param className
  */
-function getBatchUpdateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getBatchUpdateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -636,7 +645,7 @@ function getBatchUpdateApi(className: string, fields: Field_6_0[]): ApiDefinitio
  * 单条新增或更新
  * @param className
  */
-function getSaveOrUpdateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getSaveOrUpdateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -683,7 +692,7 @@ function getSaveOrUpdateApi(className: string, fields: Field_6_0[]): ApiDefiniti
  * 根据IDS查询
  * @param className
  */
-function getFindByIdsApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getFindByIdsApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -725,7 +734,7 @@ function getFindByIdsApi(className: string, fields: Field_6_0[]): ApiDefinition_
  * 下载模板API
  * @param className
  */
-function getDownloadTemplateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getDownloadTemplateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -754,7 +763,7 @@ function getDownloadTemplateApi(className: string, fields: Field_6_0[]): ApiDefi
  * 树形列表数据查询API
  * @param className
  */
-function getTreeListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getTreeListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -810,7 +819,7 @@ function getTreeListApi(className: string, fields: Field_6_0[]): ApiDefinition_6
  * 不分页列表查询API
  * @param className
  */
-function getListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -872,7 +881,7 @@ function getListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
  * 不分页列表模糊查询API
  * @param className
  */
-function getFuzzyListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getFuzzyListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -932,7 +941,7 @@ function getFuzzyListApi(className: string, fields: Field_6_0[]): ApiDefinition_
  * 批量新增API
  * @param className
  */
-function getSaveBatchApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getSaveBatchApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -979,7 +988,7 @@ function getSaveBatchApi(className: string, fields: Field_6_0[]): ApiDefinition_
  * 导入API
  * @param className
  */
-function getImportExcelApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getImportExcelApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -1014,6 +1023,7 @@ function getImportExcelApi(className: string, fields: Field_6_0[]): ApiDefinitio
         inputParam60.notNull = false;
         inputParam60.propertyName = field.propertyName;
         inputParam60.propertyType = field.propertyType;
+        inputParam60.dictCode = field.dictCode;
         if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
             inputParam60.enumType = field.columnConfig.enum.type
         }
@@ -1026,7 +1036,7 @@ function getImportExcelApi(className: string, fields: Field_6_0[]): ApiDefinitio
  * 导出API
  * @param className
  */
-function getExportApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getExportApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -1088,7 +1098,7 @@ function getExportApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0
  * 流程审批
  * @param className
  */
-function getApprovalFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getApprovalFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -1133,7 +1143,7 @@ function getApprovalFlowApi(className: string, fields: Field_6_0[]): ApiDefiniti
  * 启动流程
  * @param className
  */
-function getStartFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getStartFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -1178,7 +1188,7 @@ function getStartFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_
  * 根据IDS删除API
  * @param className
  */
-function getDeleteByIdsApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getDeleteByIdsApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -1207,7 +1217,7 @@ function getDeleteByIdsApi(className: string, fields: Field_6_0[]): ApiDefinitio
  * 根据条件删除API
  * @param className
  */
-function getDeleteByParamApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getDeleteByParamApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -1254,7 +1264,7 @@ function getDeleteByParamApi(className: string, fields: Field_6_0[]): ApiDefinit
  * 高级不分页查询API
  * @param className
  */
-function getAdvanceListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getAdvanceListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -1313,7 +1323,7 @@ function getAdvanceListApi(className: string, fields: Field_6_0[]): ApiDefinitio
  * 根据ID查询API
  * @param className
  */
-function getFindByIdApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getFindByIdApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -1358,7 +1368,7 @@ function getFindByIdApi(className: string, fields: Field_6_0[]): ApiDefinition_6
  * 高级根据条件查询数量API
  * @param className
  */
-function getAdvanceListCountApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getAdvanceListCountApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -1414,7 +1424,7 @@ function getAdvanceListCountApi(className: string, fields: Field_6_0[]): ApiDefi
  * 根据ID删除API
  * @param className
  */
-function getDeleteByIdApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getDeleteByIdApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -1443,7 +1453,7 @@ function getDeleteByIdApi(className: string, fields: Field_6_0[]): ApiDefinition
  * 高级分页列表查询API
  * @param className
  */
-function getAdvancePageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getAdvancePageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -1503,7 +1513,7 @@ function getAdvancePageListApi(className: string, fields: Field_6_0[]): ApiDefin
  * 单条更新API
  * @param className
  */
-function getUpdateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getUpdateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -1551,7 +1561,7 @@ function getUpdateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0
  * 单条新增
  * @param className
  */
-function getSaveApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getSaveApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
@@ -1610,6 +1620,4 @@ function getSaveApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     return downloadTemplate;
 }
 
-export async function postHandle(): Promise<void> {
-    // console.info('postHandle.metadata--->', alias);
 }

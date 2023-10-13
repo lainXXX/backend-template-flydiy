@@ -220,11 +220,6 @@ declare module "@flydiy/sandbox" {
         };
         ftplEjs: Map<string, string>;
 
-        addAlias(path: string, data: string): void;
-
-        getAlias(path: string): any;
-
-        addFn(name: string, fn: any): void;
 
         addFtplEjs(path: string, data: string): void;
 
@@ -238,11 +233,7 @@ declare module "@flydiy/sandbox" {
 
         constructor(_storage: StorageSandbox);
 
-        addFn(name: string, fn: any): void;
-
         addAlias(path: string, data: any): void;
-
-        getAlias(path: string): any;
 
         existsFtplEjs(path: string): boolean;
 
@@ -328,8 +319,5 @@ declare module "@flydiy/sandbox" {
     export let ejs: EJSSandbox;
     export let util: StringUtils;
     export let dataSource: DataSourceSandbox;
-    export let MD: any;
-    export let _alias: StorageSandbox['alias'];
-    export let _fn: StorageSandbox['functions'];
     export {ResourceBean, ProjectBean};
 }

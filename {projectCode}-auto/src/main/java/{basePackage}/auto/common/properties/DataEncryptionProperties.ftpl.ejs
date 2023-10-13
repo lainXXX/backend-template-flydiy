@@ -1,0 +1,72 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+package <%- basePackage %>.auto.common.properties;
+
+import lombok.Data;
+import org.springframework.boot.context.properties.ConfigurationProperties;
+import org.springframework.boot.context.properties.NestedConfigurationProperty;
+
+import java.util.Comparator;
+import java.util.TreeMap;
+
+/**
+ * <p>描述: 低代码数据加密配置 </p>
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
+@Data
+@ConfigurationProperties(prefix = "lowcode.data-encryption")
+public class DataEncryptionProperties {
+
+    /**
+     * AES加密配置
+     */
+    @NestedConfigurationProperty
+    private Aes aes = new Aes();
+
+    /**
+     * RSA加密配置
+     */
+    @NestedConfigurationProperty
+    private Rsa rsa = new Rsa();
+
+    @Data
+    public static class Aes {
+
+        /**
+         * 多个版本的秘钥（K：版本 V：秘钥）
+         */
+        private TreeMap<String, String> keyMap = new TreeMap<>();
+
+    }
+
+    @Data
+    public static class Rsa {
+
+        /**
+         * 多个版本的秘钥（K：版本 V：秘钥）
+         */
+        private TreeMap<String, Key> keyMap = new TreeMap<>();
+
+
+        @Data
+        public static class Key {
+
+            /**
+             * RSA加密公钥
+             */
+            private String pub;
+
+            /**
+             * RSA加密私钥
+             */
+            private String pri;
+
+
+        }
+
+    }
+
+}

@@ -13,11 +13,9 @@ import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
-import java.util.ArrayList;
-import java.util.List;
-import java.util.Optional;
-import java.util.Vector;
+import java.util.*;
 import java.util.concurrent.atomic.AtomicBoolean;
+import java.util.stream.Collectors;
 
 /**
  * Excel导入导出字典类型处理类
@@ -35,11 +33,71 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
     @Resource
     private DictDataMapper dictDataMapper;
 
+    /**
+     * 根节点编码
+     */
+    private final String ROOT_CODE = "root";
+
+    /**
+     * 根节点parentId
+     */
+    private final String ROOT_PARENT_ID = "00000000000000000000000000000000";
+
     private AtomicBoolean loadDataFlag = new AtomicBoolean(true);
 
     private List<DictTypePO> dictTypeList = new Vector<DictTypePO>();
 
     private List<DictDataPO> dictDataList = new Vector<DictDataPO>();
+
+    /**
+     * 返回字典所有值 key: dictKey value: dictValue
+     * @param dict  字典Key
+     * @return
+     */
+    @Override
+    public List<Map> getList(String dict) {
+
+        List<Map> mapList = new ArrayList<>();
+
+        if (loadDataFlag.get()) {
+            getDictionary();
+        }
+
+        if (CollUtil.isEmpty(dictTypeList) || CollUtil.isEmpty(dictDataList)) {
+            return mapList;
+        }
+
+        Optional<DictTypePO> optional = dictTypeList.stream()
+                .filter(dictTypePO ->
+                        StrUtil.equals(dictTypePO.getCode(), dict))
+                .findFirst();
+
+        List<DictDataPO> dictDataPOList = new ArrayList<>();
+
+        if (optional.isPresent()) {
+
+            dictDataPOList = dictDataList.stream()
+                    .filter(dictDataPO ->
+                            StrUtil.equals(dictDataPO.getDictTypeId(), optional.get().getId()))
+                    .collect(Collectors.toList());
+
+        }
+
+        if (CollUtil.isNotEmpty(dictDataPOList)) {
+
+            for (DictDataPO dictDataPO : dictDataPOList) {
+
+                Map<String, Object> map = new HashMap<>();
+
+                map.put("dictKey",dictDataPO.getCode());
+                map.put("dictValue", dictDataPO.getName());
+
+                mapList.add(map);
+            }
+        }
+
+        return mapList;
+    }
 
     /**
      * 从值翻译到名称
@@ -136,9 +194,13 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
 
         if (CollUtil.isEmpty(dictTypeList) && CollUtil.isEmpty(dictDataList)) {
 
-            dictTypeList = dictTypeMapper.logicSelectList(Wrappers.<DictTypePO>lambdaQuery());
+            dictTypeList = dictTypeMapper.logicSelectList(Wrappers.<DictTypePO>lambdaQuery()
+                    .ne(DictTypePO::getCode, ROOT_CODE)
+                    .ne(DictTypePO::getParentId, ROOT_PARENT_ID));
 
-            dictDataList = dictDataMapper.logicSelectList(Wrappers.<DictDataPO>lambdaQuery());
+            dictDataList = dictDataMapper.logicSelectList(Wrappers.<DictDataPO>lambdaQuery()
+                    .ne(DictDataPO::getCode, ROOT_CODE)
+                    .ne(DictDataPO::getParentId, ROOT_PARENT_ID));
 
             loadDataFlag.set(false);
 

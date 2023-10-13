@@ -23,9 +23,15 @@ export class FuncLogicNode extends LogicNode<FuncNodeData> {
   public override async generateCode(logicData: LogicGenerateData): Promise<string> {
     // const getRefLogic = await this.logicManager.getLogic(this.data.refFunId);
     const getRefLogic: LogicGetByIdVO = MD.logicInfos.find(m => m.logicId == this.data.refFunId);
-    let isSwaggerPageDate = false;
+    let isSwaggerPageData = false;
     // 逻辑节点缓存存储数据
     logicData.logicDataByNodeId.set(this.data.id, getRefLogic);
+    // 逻辑调用连接器
+    if (getRefLogic.subType === 'CONNECTOR') {
+      logicData.isConnectorLogic = true;
+      logicData.connectorApiType = getRefLogic.apiType;
+      logicData.connectorNodeMethodName = getRefLogic.code;
+    }
     // 替换要处理的逻辑数据
     const logicApiType = getRefLogic.apiType + '';
     let strCode = '';
@@ -46,7 +52,7 @@ export class FuncLogicNode extends LogicNode<FuncNodeData> {
         if (isSwagger && requestType === 'QUERY') {
           const requestSubtype = getRefLogic.inputParams[i].requestSubtype;
           if (getRefLogic.inputParams[i].name === 'pageSize' && requestSubtype === 'QUERY_STRING') {
-            isSwaggerPageDate = true;
+            isSwaggerPageData = true;
           }
           const rowDetail: AssignRowDetail = LogicGenerateUtil.getAssignDetail('BACKEND', this.data.rows[i], logicData, undefined, 1);
           const k = LogicManagerUtil.toLowerFirstCase(rowDetail.varRawName);
@@ -146,7 +152,7 @@ export class FuncLogicNode extends LogicNode<FuncNodeData> {
           const str = `HttpEntity<Object> requestEntity = new HttpEntity<Object>(null);`;
           LogicManagerUtil.appendWithSpace(logicData.level, ownCode, str, true);
         }
-        if (isSwaggerPageDate) {
+        if (isSwaggerPageData) {
           returnRealType = `PageData<${returnRealType}>`;
         }
         const str = `ParameterizedTypeReference<ResponseInfo<${returnRealType}>> responseBodyType = new ParameterizedTypeReference<ResponseInfo<${returnRealType}>>() {};`;
@@ -158,12 +164,12 @@ export class FuncLogicNode extends LogicNode<FuncNodeData> {
         let returnRealType = LogicGenerateUtil.getParamDataType(this.logicType, 'OUTPUT', returnVariable, logicData, undefined);
         let returnVarName = LogicGenerateUtil.getVarNameById('VARIABLE', returnVariable.id, logicData);
         const isPaginatedApi = LogicGenerateUtil.DEFAULT_PAGE_TYPE.includes(logicApiType);
-        // 高级查询
-        const isAdvance = LogicGenerateUtil.DEFAULT_ADVANCE.includes(logicApiType);
         // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-        if (isPaginatedApi) {
+        if (isPaginatedApi && !logicData.isConnectorLogic) {
           // 如果为分页查询，为分页的包装类
           if (this.data.refObjType === 'ENTITY') {
+            // 高级查询
+            const isAdvance = LogicGenerateUtil.DEFAULT_ADVANCE.includes(logicApiType);
             if (isAdvance) {
               returnRealType = `PageData<${returnRealType.replace('AdvancePageList', '')}>`;
             } else {

@@ -4,7 +4,7 @@ const className = apiClassName;
 const outParams = apiDefinition.outParams;
 const base = apiDefinition.base
 const DATA_DOMAIN_OBJECT = 'Object';
-let field = fn.getPrimaryKey(poClassName)
+let field = fn.getCurrentTablePrimaryKey()
 -%>
 package <%- basePackage %>;
 
@@ -73,11 +73,11 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName %>")
     <%_ if (outParam.propertyType == 'Date') { -%>
-    @Excel(name = "<%- outParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "<%- outParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss", width = 15)
     <%_ } else if (outParam.dataDomainId == 'DICT' || outParam.dataDomainId == 'DICT_NUM') { -%>
-    @Excel(name = "<%- outParam.propertyDisplayName %>", dict = "<%- outParam.dictCode %>", width = 15)
+    @Excel(name = "<%- outParam.propertyDisplayName %>", dict = "<%- outParam.dictCode %>", addressList = true, width = 15)
     <%_ } else { -%>
-    @Excel(name = "<%- outParam.propertyDisplayName %>")
+    @Excel(name = "<%- outParam.propertyDisplayName %>", width = 15)
     <%_ } -%>
     <%_ if (outParam.propertyType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
@@ -91,7 +91,7 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     <%_ } -%>
     <%_ const translate = translateMap.get(outParam.propertyName);
         if (translate) {
-            const bindField = fn.getFieldById(table.table.id, translate.modelColumn)
+            const bindField = fn.getCurrentTableFieldById(translate.modelColumn)
             const refTable = fn.getTableById(translate.refModel)
             const refField = fn.getFieldById(translate.refModel, translate.refColumn)
             const showField = fn.getFieldById(translate.refModel, translate.refColumnShow) -%>

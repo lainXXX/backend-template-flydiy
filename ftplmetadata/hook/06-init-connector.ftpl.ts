@@ -1,16 +1,37 @@
-import {_fn, MD, util} from '@flydiy/sandbox';
-import {
-    ConnectorNodeData,
-    LogicGraphicNodeData,
-    LogicNodeData
-} from "./entity/7.0/logic-graphic";
+import {util} from '@flydiy/sandbox';
+import {ConnectorNodeData, LogicGraphicNodeData, LogicNodeData} from "./entity/7.0/logic-graphic";
 import {Api_6_0, ApiDefinition_6_0, InputParam_6_0, OutParam_6_0} from "./entity/6.0/logic-6.0";
 import {ConnectorAINode_7_0, LogicInfo_7_0, LogicVariable_7_0} from "./entity/7.0/logic-7.0";
+import {MainHandler} from "./core";
 
-export async function preHandle(): Promise<void> {
+export function register() {
+    return new InitConnector();
+}
 
-    const logicInfos: LogicInfo_7_0[] = MD.logicInfos;
-    const logicVariables: LogicVariable_7_0[] = MD.logicVariables;
+export class InitConnector extends MainHandler {
+
+
+    in : {
+         logicInfos: LogicInfo_7_0[] ,
+         logicVariables: LogicVariable_7_0[] ,
+    }
+
+    out = {
+        connectors: undefined
+    };
+
+    init(MD: any) {
+        this.in = {
+            logicInfos:  MD.logicInfos as LogicInfo_7_0[] ,
+            logicVariables:  MD.logicVariables as LogicVariable_7_0[] ,
+        }
+    }
+
+
+    async  action(){
+
+    const logicInfos: LogicInfo_7_0[] = this.in.logicInfos;
+    const logicVariables: LogicVariable_7_0[] = this.in.logicVariables;
 
     let connectorAINodesAll: ConnectorAINode_7_0[] = [];
 
@@ -27,11 +48,11 @@ export async function preHandle(): Promise<void> {
             map.set(capClassName, logicArray);
         }
     }
-    const keyList: string[] = [];
-    map.forEach((value: LogicInfo_7_0[], key: string) => {
-        keyList.push(key + '==' + value.map(m => m.code).join(', '));
-    });
-    console.log(`=====logic map: ${keyList.join(', ')}`);
+    // const keyList: string[] = [];
+    // map.forEach((value: LogicInfo_7_0[], key: string) => {
+    //     keyList.push(key + '==' + value.map(m => m.code).join(', '));
+    // });
+    // console.log(`=====logic map: ${keyList.join(', ')}`);
 
     // 处理元数据，生成：逻辑基本信息、出入参信息、逻辑执行服务、逻辑Sql模型数据
     let value: string[] = Array.from(map.keys());
@@ -53,7 +74,7 @@ export async function preHandle(): Promise<void> {
 
                 // 获取逻辑中的所有连接器节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
                 const connectorAINodes: ConnectorAINode_7_0[] = [];
-                const connectorAIData = getAllNodeDataByNodeType<ConnectorNodeData>('ConnectorLogicNode', metadata.nodes);
+                const connectorAIData = this.getAllNodeDataByNodeType<ConnectorNodeData>('ConnectorLogicNode', metadata.nodes);
                 connectorAIData.map(m => {
                     const connectorAINode = new ConnectorAINode_7_0();
                     connectorAINode.logicId = logic.id;
@@ -123,7 +144,7 @@ export async function preHandle(): Promise<void> {
         }
     }
 
-    MD.setValue('connectors', connectorFinal);
+    this.out.connectors = connectorFinal;
 }
 
 
@@ -131,7 +152,7 @@ export async function preHandle(): Promise<void> {
  * 获取执行方法的所有节点数据
  *
  */
-function getAllNodeDataByNodeType<T>(nodeType: string, graphicNodes: LogicGraphicNodeData[]): LogicNodeData<T>[] {
+private getAllNodeDataByNodeType<T>(nodeType: string, graphicNodes: LogicGraphicNodeData[]): LogicNodeData<T>[] {
     return graphicNodes
         .filter(m => m.type === nodeType)
         .map(m => {
@@ -139,7 +160,4 @@ function getAllNodeDataByNodeType<T>(nodeType: string, graphicNodes: LogicGraphi
         });
 }
 
-
-export async function postHandle(): Promise<void> {
-    // console.info('postHandle.metadata--->', alias);
 }
