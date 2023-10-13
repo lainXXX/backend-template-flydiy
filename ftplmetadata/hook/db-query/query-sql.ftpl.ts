@@ -1,5 +1,5 @@
 import {SqlInfo_7_0, SqlParam_7_0} from "../entity/7.0/sql-7.0";
-import {DatabaseMetadataHandler} from "../core";
+import {DatabaseMetadataHandler} from "../../handler.interface";
 
 export function register() {
     return new QuerySqlFtpl();

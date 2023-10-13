@@ -1,5 +1,5 @@
 import {Himalaya} from "../../utils";
-import {DatabaseMetadataHandler} from "../core";
+import {DatabaseMetadataHandler} from "../../handler.interface";
 import {
     BasicConfig_7_0,
     Component_7_0,

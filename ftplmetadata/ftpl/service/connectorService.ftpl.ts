@@ -1,6 +1,6 @@
 import {ejs, fs} from '@flydiy/sandbox';
 import {ConnectorAINode_7_0} from "../../hook/entity/7.0/logic-7.0";
-import {MainHandler} from "../../hook/core";
+import {MainHandler} from "../../handler.interface";
 
 export function register() {
     return new ConnectorServiceFtpl();

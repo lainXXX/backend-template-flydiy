@@ -1,5 +1,5 @@
 import {fs} from '@flydiy/sandbox';
-import {MainHandler} from "./core";
+import {MainHandler} from "../handler.interface";
 
 export function register() {
     return new InitAlias();

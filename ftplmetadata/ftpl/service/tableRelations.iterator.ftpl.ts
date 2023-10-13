@@ -1,4 +1,4 @@
-import {Iterator, IteratorItem, MainIteratorHandler} from "../../hook/core";
+import {Iterator, IteratorItem, MainIteratorHandler} from "../../handler.interface";
 import {ColumnConfig_6_0, FieldSys_6_0, TableRelation_6_0} from "../../hook/entity/6.0/model-6.0";
 import {FN} from "../../function/util/fn.util";
 import {ModelColumn_7_0} from "../../hook/entity/7.0/model-7.0";

@@ -1,7 +1,7 @@
 import {LogicSystem_7_0,LogicSystemParam_7_0} from "../entity/7.0/logic-7.0"
 import {BasicConfig_7_0} from "../entity/7.0/project-7.0";
 import {DataDomainListVO} from "../logic-generator/interface";
-import {DatabaseMetadataHandler} from "../core";
+import {DatabaseMetadataHandler} from "../../handler.interface";
 
 export function register() {
     return new QueryLogicFunctionFtpl();

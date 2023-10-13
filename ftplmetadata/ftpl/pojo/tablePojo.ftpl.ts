@@ -1,5 +1,5 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
-import {MainHandler} from "../../hook/core";
+import {MainHandler} from "../../handler.interface";
 import {FN} from "../../function/util/fn.util";
 import {Field_6_0} from "../../hook/entity/6.0/model-6.0";
 

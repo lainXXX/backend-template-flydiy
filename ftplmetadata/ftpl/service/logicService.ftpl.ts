@@ -1,7 +1,7 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
 import {SqlInfo_7_0} from "../../hook/entity/7.0/sql-7.0";
 import {LogicActionNode_7_0, LogicFuncNode_7_0} from "../../hook/entity/7.0/logic-7.0";
-import {MainHandler} from "../../hook/core";
+import {MainHandler} from "../../handler.interface";
 import {FN} from "../../function/util/fn.util";
 
 export function register() {
