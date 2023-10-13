@@ -13,7 +13,7 @@ import {
     RequiredRuleStr_7_0
 } from "../entity/7.0/model-7.0";
 import {BasicConfig_7_0} from "../entity/7.0/project-7.0";
-import {DatabaseMetadataHandler} from "../core";
+import {DatabaseMetadataHandler} from "../../handler.interface";
 
 export function register() {
     return new QueryModelFtpl();

@@ -9,7 +9,7 @@ import {FN} from "../function/util/fn.util";
 import {Model_7_0, ModelColumn_7_0} from "./entity/7.0/model-7.0";
 
 import {LogicInfoMap, LogicOption, ModelColumnMap, ModelMap, TableMap} from "./04-init-logic-iterator.ftpl";
-import {MainIteratorItemHandler} from "./core";
+import {MainIteratorItemHandler} from "../handler.interface";
 import {LogicEdge, LogicManagerUtil, LogicNode} from "./logic-generator";
 import {ConnectorNodeData} from "./entity/7.0/logic-graphic";
 import {TableInfo_6_0} from "./entity/6.0/model-6.0";

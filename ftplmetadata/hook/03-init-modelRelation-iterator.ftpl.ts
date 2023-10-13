@@ -1,5 +1,5 @@
 import {Model_7_0, ModelColumn_7_0} from "./entity/7.0/model-7.0";
-import {Iterator, IteratorItem, MainIteratorHandler} from "./core";
+import {Iterator, IteratorItem, MainIteratorHandler} from "../handler.interface";
 
 
 export function register() {

@@ -2,7 +2,7 @@ import {util} from '@flydiy/sandbox';
 import {ConnectorNodeData, LogicGraphicNodeData, LogicNodeData} from "./entity/7.0/logic-graphic";
 import {Api_6_0, ApiDefinition_6_0, InputParam_6_0, OutParam_6_0} from "./entity/6.0/logic-6.0";
 import {ConnectorAINode_7_0, LogicInfo_7_0, LogicVariable_7_0} from "./entity/7.0/logic-7.0";
-import {MainHandler} from "./core";
+import {MainHandler} from "../handler.interface";
 
 export function register() {
     return new InitAiComponent();
