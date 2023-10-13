@@ -5,16 +5,18 @@ package <%- basePackage %>.auto.service.connector.impl;
 import <%- basePackage %>.auto.service.connector.ConnectorService;
 import cn.hutool.core.util.StrUtil;
 import cn.flydiy.cloud.common.utils.RequestContext;
+import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import lombok.extern.slf4j.Slf4j;
 import com.alibaba.fastjson.JSON;
 import com.alibaba.fastjson.JSONObject;
 import cn.hutool.core.util.ObjectUtil;
-import okhttp3.*;
+
+import org.springframework.http.*;
+import org.springframework.web.client.RestTemplate;
 
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
-import java.time.Duration;
 
 /**
  * 连接器Service层接口定义
@@ -27,6 +29,9 @@ import java.time.Duration;
 @Service
 public class ConnectorServiceImpl implements ConnectorService {
 
+    @Autowired
+    RestTemplate loadBalanced;
+
 <%_ connectors.forEach(connector => { -%>
     @Override
 <%_ if (connector.apiType === 'SEARCH') { -%>
@@ -34,22 +39,23 @@ public class ConnectorServiceImpl implements ConnectorService {
 <%_ } else {-%>
     public String <%- connector.name %>(String param) {
 <%_} -%>
+
         JSONObject jsonObject = null;
         Object statusCode = null;
         String url = "";
+
         try {
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
-            OkHttpClient client = new OkHttpClient().newBuilder()
-                .callTimeout(Duration.ofSeconds(100))
-                .readTimeout(Duration.ofSeconds(100))
-                .writeTimeout(Duration.ofSeconds(100))
-                .build();
-            RequestBody body = RequestBody.create(MediaType.parse("application/json"), param);
 
             if (StrUtil.isBlank(authorization)) {
                 authorization = "notAuthorization";
             }
 
+            HttpHeaders headers = new HttpHeaders();
+            headers.set("Authorization", authorization);
+            headers.setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
+
+            // 定义一个url变量并分配URL给它
             <%_ if (connector.apiType === 'SEARCH') { -%>
             url = "<%- connector.baseUrl %><%- connector.url %>" + "?pageIndex=" + pageIndex + "&pageSize=" + pageSize;
             <%_ } else if (connector.apiType === 'FIND_BY_ID' || connector.apiType === 'DELETE_BY_ID'){-%>
@@ -62,15 +68,10 @@ public class ConnectorServiceImpl implements ConnectorService {
             url = "<%- connector.baseUrl %><%- connector.url %>";
             <%_} -%>
 
-            Request request = new Request.Builder()
-                .url(url)
-                .method("POST", body)
-                .header("Authorization",authorization)
-                .build();
-            Response response = client.newCall(request).execute();
-            InputStream inputStream = response.body().byteStream();
-            String s = readInputStream(inputStream);
-            jsonObject = JSON.parseObject(s);
+            HttpEntity<String> entity = new HttpEntity<>(param, headers);
+
+            ResponseEntity<String> response = loadBalanced.exchange(url, HttpMethod.POST, entity, String.class);
+            jsonObject = JSON.parseObject(response.getBody());
             statusCode = jsonObject.get("statusCode");
         } catch (Exception ex) {
             throw new RuntimeException("<%- projectInfo.name %>出错，请检查！"+ ex.getMessage());
@@ -88,6 +89,7 @@ public class ConnectorServiceImpl implements ConnectorService {
         }
         return jsonObject.get("data").toString();
     }
+
 <%_ }); -%>
 
     public static String readInputStream(InputStream is) {
@@ -109,4 +111,5 @@ public class ConnectorServiceImpl implements ConnectorService {
             return "获取失败";
         }
     }
+
 }

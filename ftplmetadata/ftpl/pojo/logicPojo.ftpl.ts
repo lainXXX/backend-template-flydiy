@@ -1,10 +1,58 @@
-import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {ejs, fs, util} from '@flydiy/sandbox';
+import {MainHandler} from "../../hook/core";
+import {FN} from "../../function/util/fn.util";
 
-export async function main() {
-    const apis = MD.apis;
-    const projectInfo = MD.projectInfo;
-    const tables = MD.tables;
-    const baseDependence = MD.projectInfo.baseDependence;
+export function register() {
+    return new LogicPojoFtpl();
+}
+
+export class LogicPojoFtpl extends MainHandler {
+
+
+    in : {
+        projectInfo : any,
+        baseDependence : any,
+        apis : any,
+        tables : any,
+        projectCode : string,
+        basePackage : string,
+    }
+
+    fn:{
+        getOutputObjectRealType:any,
+        getInputObjectRealType:any
+        isInputObjectForm:any;
+        getUnPackageOutputParams:any;
+        getVarRawName:any;
+        getUnPackageInputParams:any;
+    }
+
+    init(MD: any) {
+        this.in = {
+            projectInfo : MD.projectInfo,
+            baseDependence : MD.projectInfo.baseDependence,
+            apis : MD.apis,
+            tables : MD.tables,
+            projectCode : MD.projectCode,
+            basePackage : MD.basePackage,
+        }
+
+        this.fn = {
+            isInputObjectForm : FN.isInputObjectForm,
+            getInputObjectRealType : FN.getInputObjectRealType,
+            getOutputObjectRealType : FN.getOutputObjectRealType,
+            getUnPackageOutputParams : FN.getUnPackageOutputParams,
+            getUnPackageInputParams : FN.getUnPackageInputParams,
+            getVarRawName : FN.getVarRawName,
+        };
+
+    }
+
+    async  action(){
+    const apis = this.in.apis;
+    const projectInfo = this.in.projectInfo;
+    const tables = this.in.tables;
+    const baseDependence = this.in.baseDependence;
     const DATA_DOMAIN_OBJECT = 'Object';
     // 逻辑类名前缀
     const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
@@ -12,7 +60,7 @@ export async function main() {
     // Ejs模版文件基础路径api包
     const autoEjsApiBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径api包
-    const autoSourceApiBasePath = `${fs.getAlias("projectCode")}-auto-api/src/main/java/${fs.getAlias("basePackage")}/auto`;
+    const autoSourceApiBasePath = `${this.in.projectCode}-auto-api/src/main/java/${this.in.basePackage}/auto`;
 
     if (apis === null || apis.length === 0) {
         return;
@@ -35,7 +83,7 @@ export async function main() {
                 const outParam = apiDefinition.outParams.find(m => m.propertyType === DATA_DOMAIN_OBJECT);
                 if (outParam) {
                     // 出参对象的命名
-                    outParamType = util.capFirst(logicClassNamePrefix) + _fn.getOutputObjectRealType(base.apiType, base.className, base.methodName);
+                    outParamType = util.capFirst(logicClassNamePrefix) + this.fn.getOutputObjectRealType(base.apiType, base.className, base.methodName);
 
                     let basePackage = projectInfo.basePackage + ".auto.pojo.vo.logic";
                     // vo对象
@@ -54,7 +102,7 @@ export async function main() {
                                 logicImports: commonImports,
                                 logicClassNamePrefix: logicClassNamePrefix,
                                 util: util,
-                                fn: _fn
+                                fn: this.fn
                             }));
                 }
 
@@ -63,10 +111,10 @@ export async function main() {
                 const inParam = apiDefinition.inputParams.find(m => m.propertyType === DATA_DOMAIN_OBJECT);
                 if (inParam) {
                     // 入参对象的命名
-                    inParamType = util.capFirst(logicClassNamePrefix) + _fn.getInputObjectRealType(base.apiType, base.className, base.methodName);
+                    inParamType = util.capFirst(logicClassNamePrefix) + this.fn.getInputObjectRealType(base.apiType, base.className, base.methodName);
 
                     // form对象
-                    if (_fn.isInputObjectForm(base.apiType) === 'update') {
+                    if (this.fn.isInputObjectForm(base.apiType) === 'update') {
 
                         let basePackage = projectInfo.basePackage + ".auto.pojo.form.logic";
 
@@ -85,7 +133,7 @@ export async function main() {
                                     logicImports: commonImports,
                                     logicClassNamePrefix: logicClassNamePrefix,
                                     util: util,
-                                    fn: _fn
+                                    fn: this.fn
                                 }));
 
                         if (base.apiType === 'START_WORK_FLOW') {
@@ -105,7 +153,6 @@ export async function main() {
                                         logicImports: commonImports,
                                         logicClassNamePrefix: logicClassNamePrefix,
                                         util: util,
-                                        fn: _fn
                                     }));
                         }
 
@@ -126,7 +173,7 @@ export async function main() {
                                     logicImports: commonImports,
                                     logicClassNamePrefix: logicClassNamePrefix,
                                     util: util,
-                                    fn: _fn
+                                    fn: this.fn
                                 }));
 
                     }
@@ -151,7 +198,7 @@ export async function main() {
                                 logicClassNamePrefix: logicClassNamePrefix,
                                 inputParamList: connectorAINode.nodeInputParams,
                                 util: util,
-                                fn: _fn
+                                fn: this.fn
                             }));
 
                     basePackage = projectInfo.basePackage + ".auto.pojo.domain";
@@ -171,7 +218,7 @@ export async function main() {
                                 logicClassNamePrefix: logicClassNamePrefix,
                                 outParamList: connectorAINode.nodeOutputParams,
                                 util: util,
-                                fn: _fn
+                                fn: this.fn
                             }));
 
                 }
@@ -200,4 +247,5 @@ export async function main() {
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/logic/package-info.ftpl.ejs`),
             {basePackage: basePackage}));
 
+}
 }

@@ -1,42 +1,79 @@
-import {fs, path, MD, env, ejs, _alias, _fn, util} from '@flydiy/sandbox';
-import {queryModel} from "./db-query/query-model";
-import {querySql} from "./db-query/query-sql";
-import {queryLogic} from "./db-query/query-logic";
 import {
-    ProjectInfo_6_0,
-    ComponentType,
     BaseDependence_6_0,
     Component_6_0,
+    ComponentType,
     ExclusionsDependencie_6_0,
     PermissionConfig_6_0,
-    TemplateConfig_6_0,
-    SecurityConfig_6_0
+    ProjectInfo_6_0,
+    SecurityConfig_6_0,
+    TemplateConfig_6_0
 } from "./entity/6.0/project-6.0";
 import {BasicConfig_7_0, Component_7_0, LowCodeConfig_7_0, Project_7_0} from "./entity/7.0/project-7.0";
-import {queryProject} from "./db-query/query-project";
-import {queryRunner} from "./db-query/query-runner";
-export async function preHandle(): Promise<void> {
+import {MainHandler} from "./core";
 
-    await queryProject();
-    await queryModel();
-    await queryLogic();
-    await querySql();
 
-    const work: any = MD.work[0];
-    const project: Project_7_0 = MD.project[0];
-    const component70s: Component_7_0[] = MD.components;
-    const lowcodeConfigs: LowCodeConfig_7_0[] = MD.lowcodeConfigs;
+export function register() {
+    return new InitProject();
+}
 
-    if (project.templateCode === 'server-runtime') {
-        await queryRunner();
+export class InitProject extends MainHandler {
+
+
+    in : {
+        projectId: string,
+        workId : string,
+        basicConfigs : BasicConfig_7_0[],
+        work : any,
+        project : Project_7_0,
+        component70s : Component_7_0[],
+        lowcodeConfigs : LowCodeConfig_7_0[],
     }
+
+    out = {
+        projectInfo: undefined,
+        permissionConfig: undefined,
+        depCiConfigUrl: undefined,
+        projectProperties: undefined,
+        templateConfig: undefined,
+        securityConfig: undefined
+
+    };
+
+    init(MD: any) {
+        this.in = {
+            projectId: MD.projectId as string,
+            workId : MD.project[0].workId as string,
+            basicConfigs : MD.basicConfigs as BasicConfig_7_0[],
+            work : MD.work[0],
+            project : MD.project[0] as Project_7_0,
+            component70s : MD.components as Component_7_0[],
+            lowcodeConfigs : MD.lowcodeConfigs as LowCodeConfig_7_0[],
+        }
+    }
+
+
+async  action(){
+
+    // await queryProject();
+    // await queryModel();
+    // await queryLogic();
+    // await querySql();
+
+    const work: any = this.in.work;
+    const project: Project_7_0 = this.in.project;
+    const component70s: Component_7_0[] = this.in.component70s;
+    const lowcodeConfigs: LowCodeConfig_7_0[] = this.in.lowcodeConfigs;
+
+    // if (project.templateCode === 'server-runtime') {
+    //     await queryRunner();
+    // }
 
     const properties: Map<string, string> = new Map();
     for (const lowcodeConfig of lowcodeConfigs) {
         properties.set(lowcodeConfig.k, lowcodeConfig.v);
     }
 
-    const basicConfigs: BasicConfig_7_0[] = MD.basicConfigs;
+    const basicConfigs: BasicConfig_7_0[] = this.in.basicConfigs;
     const basicConfigMap: Map<string, string> = new Map();
     for (const basicConfig of basicConfigs) {
         basicConfigMap.set(basicConfig.k, basicConfig.v);
@@ -98,7 +135,7 @@ export async function preHandle(): Promise<void> {
             components60.push(component60);
         }
     }
-    console.info(components);
+    // console.info(components);
     projectInfo.components = components;
     projectInfo.baseDependence = baseDependence;
 
@@ -138,17 +175,15 @@ export async function preHandle(): Promise<void> {
     securityConfig.jwtPublickey = properties.get("jwtPublickey");
     securityConfig.securityInnerDefaultToken = properties.get("securityInnerDefaultToken");
 
-    MD.setValue('projectInfo', projectInfo);
-    MD.setValue('permissionConfig', permissionConfig);
-    MD.setValue('depCiConfigUrl', 'https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundation-deployment/ext/api/v3/gitlab/getConfig');
-    MD.setValue('projectProperties', {});
-    if (!MD.ddl) {
-        MD.setValue('ddl', {});
-    }
-    MD.setValue('templateConfig', templateConfig);
-    MD.setValue('securityConfig', securityConfig);
+    this.out.projectInfo = projectInfo;
+    this.out.permissionConfig = permissionConfig;
+    this.out.depCiConfigUrl = 'https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundation-deployment/ext/api/v3/gitlab/getConfig';
+    this.out.projectProperties = {};
+    this.out.templateConfig = templateConfig;
+    this.out.securityConfig = securityConfig;
+
+
 }
 
-export async function postHandle(): Promise<void> {
-    // console.info('postHandle.metadata--->', alias);
 }
+

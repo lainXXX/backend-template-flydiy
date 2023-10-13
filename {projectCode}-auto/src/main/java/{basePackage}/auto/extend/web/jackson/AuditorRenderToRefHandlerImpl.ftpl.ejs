@@ -1,0 +1,126 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.web.jackson.RenderToRefHandler;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.StrUtil;
+<%_ if (auditorRefHandlerImports != null && auditorRefHandlerImports.length > 0) { -%>
+    <%_ auditorRefHandlerImports.forEach(auditorRefHandlerImport => { -%>
+<%- auditorRefHandlerImport %>
+    <%_ }) -%>
+<%_ } -%>
+import com.google.common.collect.ImmutableMap;
+import org.springframework.stereotype.Component;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+import javax.annotation.Resource;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.Vector;
+
+/**
+ * 审计人渲染引用处理器实现
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%- baseDependence.displayName %>
+ */
+@Component
+public class AuditorRenderToRefHandlerImpl implements RenderToRefHandler {
+
+    @Resource
+    private KernelUserApiService kernelUserApiService;
+
+    private AtomicBoolean getUserFlag = new AtomicBoolean(true);
+
+    /**
+     * 用户列表
+     */
+    <%_ if (templateCode === 'server-runtime') { -%>
+    private List<EmpUserListVO> userList = new Vector<>();
+    <%_ } else { -%>
+    private List<KernelUserVO> userList = new Vector<>();
+    <%_ } -%>
+
+    @Override
+    public String type() {
+        return "auditor";
+    }
+
+    @Override
+    public Object render(Set<String> usernameList) {
+
+        Map<String, Object> auditorMap = MapUtil.newHashMap();
+
+        if (CollUtil.isNotEmpty(usernameList)) {
+
+            if (getUserFlag.get()) {
+                getUserList();
+            }
+            
+            <%_ if (templateCode === 'server-runtime') { -%>
+            // 返回引用数据
+            if (CollUtil.isNotEmpty(userList)) {
+
+                for (EmpUserListVO user : userList) {
+
+                    if (usernameList.contains(user.getUsername())) {
+
+                        auditorMap.put(user.getUsername(), ImmutableMap.of(
+                                "id", user.getId(),
+                                "userName", user.getUsername(),
+                                "realName",  StrUtil.isNotBlank(user.getRealName()) ? user.getRealName() : user.getUsername(),
+                                "userType", user.getUserType()
+                        ));
+                    }
+                }
+            }
+
+            <%_ } else { -%>
+            // 返回引用数据
+            if (CollUtil.isNotEmpty(userList)) {
+
+                for (KernelUserVO user : userList) {
+
+                    if (usernameList.contains(user.getUserName())) {
+
+                        auditorMap.put(user.getUserName(), ImmutableMap.of(
+                                "id", user.getId(),
+                                "userName", user.getUserName(),
+                                "realName",  StrUtil.isNotBlank(user.getRealName()) ? user.getRealName() : user.getUserName(),
+                                "userType", user.getUserType()
+                        ));
+                    }
+                }
+            }
+
+            <%_ } -%>
+        }
+
+        return auditorMap;
+    }
+            
+    /**
+     * 获取用户列表
+     */
+    private void getUserList() {
+
+        if (CollUtil.isEmpty(userList)) {
+
+            <%_ if (templateCode === 'server-runtime') { -%>
+            EmpUserListQuery empUserListQuery = new EmpUserListQuery();
+
+            userList = kernelUserApiService.getEmpUserList(empUserListQuery);
+
+            <%_ } else { -%>
+            KernelUserListQuery kernelUserListQuery = new KernelUserListQuery();
+
+            userList = kernelUserApiService.getUserList(kernelUserListQuery);
+
+            <%_ } -%>
+            getUserFlag.set(false);
+
+        }
+    }
+}

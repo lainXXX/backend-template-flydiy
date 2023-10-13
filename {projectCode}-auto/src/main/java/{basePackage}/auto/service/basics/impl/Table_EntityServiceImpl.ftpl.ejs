@@ -11,6 +11,7 @@ package <%- basePackage %>;
     <%_ }) -%>
 <%_ } -%>
 
+import cn.flydiy.cloud.data.mybatis.auditor.DataAuditEvent;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.common.collection.MapUtils;
@@ -33,6 +34,7 @@ import org.springframework.transaction.annotation.Transactional;
 import org.apache.commons.collections4.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.javers.core.diff.Change;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
 import javax.annotation.Resource;
 import java.io.Serializable;
@@ -113,20 +115,20 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%- classNameLower %>Plugin.beforeOnCreate(records, "<%- methodName %>", context);
     <%_ let existSavedField = false;
     apiDefinition.inputParams.forEach(inputParam => {
-        field = fn.getField(poClassName, inputParam.propertyName);
+        field = fn.getCurrentTableField(inputParam.propertyName);
         if (field == null) {return true}
         if (!field.primaryKey) { existSavedField = true }
     }); -%>
 
         <%# 验证字段组合唯一性是否重复 -%>
-    <%_ table = fn.getTable(poClassName);
+    <%_ table = fn.getCurrentTable();
     if (table.table.indexJson) { -%>
 
         // 验证字段组合唯一性是否重复
     <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
         let pairStr = "";
         complexIndex.columns.forEach((col, idx) => {
-            field = fn.getField(table.table.className, col);
+            field = fn.getCurrentTableField(col);
             const uniqueName = util.capFirst(field.propertyName);
             const uniqueValue = 'record.get' + uniqueName + '()'
             if(pairStr) {
@@ -145,7 +147,17 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         record = RuntimeDataSocpeFieldFilterUtil.beforeWrite(record);
     <%_ }  -%>
         mapper.insert(record);
-
+    <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>
+        // 发送审计事件
+        applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+            // 写审计日志
+            <%_ if (table.table.logicEnable) { -%>
+            dataAuditLoggingStorer.onSave(mapper.logicSelectById(record.getId()));
+            <%_ } else { -%>
+            dataAuditLoggingStorer.onSave(mapper.selectById(record.getId()));
+            <%_ } -%>
+        }));
+    <%_ } -%>
         // 执行预留后置事件
         <%- classNameLower %>Plugin.afterOnCreate(records, "<%- methodName %>", context);
     <%_ } -%>
@@ -184,19 +196,19 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
     <%_ let existSavedField = false;
     apiDefinition.inputParams.forEach(inputParam => {
-        field = fn.getField(poClassName, inputParam.propertyName);
+        field = fn.getCurrentTableField( inputParam.propertyName);
         if (field == null) {return true}
         if (!field.primaryKey) { existSavedField = true }
     }); -%>
         <%# 验证字段组合唯一性是否重复 -%>
-    <%_ table = fn.getTable(poClassName);
+    <%_ table = fn.getCurrentTable();
     if (table.table.indexJson) { -%>
 
         // 验证字段组合唯一性是否重复
     <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
         let pairStr = "";
         complexIndex.columns.forEach((col, idx) => {
-            field = fn.getField(table.table.className, col);
+            field = fn.getCurrentTableField( col);
             const uniqueName = util.capFirst(field.propertyName);
             const uniqueValue = 'record.get' + uniqueName + '()'
             if(pairStr) {
@@ -214,6 +226,13 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         checkOptimisticLock(form.getId(), form.get<%- util.capFirst(optimisticLockName) %>());
         <%_ } -%>
         // 更新数据库
+        <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {
+        if (table.table.logicEnable) { -%>
+        <%- className + 'PO' %> rawPo = mapper.logicSelectById(record.getId());
+        <%_ } else { -%>
+        <%- className + 'PO' %> rawPo = mapper.selectById(record.getId());
+        <%_ }
+        } -%>
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
         record = RuntimeDataSocpeFieldFilterUtil.beforeWrite(record);
     <%_ }  -%>
@@ -221,6 +240,21 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         updateFlag = mapper.logicUpdateById(record);
         <%_ } else { -%>
         updateFlag = mapper.updateById(record);
+        <%_ } -%>
+        <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>
+        if (updateFlag > 0) {
+        // 发送审计事件，做数据对比
+            applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+                <%_ if (table.table.logicEnable) { -%>
+                <%- className + 'PO' %> nowPo = mapper.logicSelectById(record.getId());
+                <%_ } else { -%>
+                <%- className + 'PO' %> nowPo = mapper.selectById(record.getId());
+                <%_ } -%>
+                List<Change> changes = t.apply(rawPo, nowPo);
+                // 写审计日志
+                dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes);
+            }));
+        }
         <%_ } -%>
 
         // 执行预留后置事件
@@ -255,18 +289,18 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         <%_ let existSavedField = false
          apiDefinition.inputParams.forEach(inputParam => {
-             field = fn.getField(poClassName, inputParam.propertyName)
+             field = fn.getCurrentTableField(inputParam.propertyName)
              if (field == null) {return true}
              if (!field.primaryKey) { existSavedField = true }
          })  -%>
         <%# 验证字段组合唯一性是否重复 -%>
-        <%_ table = fn.getTable(poClassName)
+        <%_ table = fn.getCurrentTable()
          if (table.table.indexJson) { -%>
         // 验证字段组合唯一性是否重复
         <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
         let pairStr = "";
         complexIndex.columns.forEach((col, idx) => {
-            field = fn.getField(table.table.className, col)
+            field = fn.getCurrentTableField( col)
             const uniqueName = util.capFirst(field.propertyName)
             const uniqueValue = 'record.get' + uniqueName + '()'
             if(pairStr) {
@@ -292,16 +326,45 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             <%_ } -%>
             // 写入数据库
             mapper.insert(record);
+        <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) { -%>
+            // 发送审计事件
+            applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+                // 写审计日志
+                dataAuditLoggingStorer.onSave(mapper.selectById(record.getId()));
+            }));
+        <%_ } -%>
         } else {
             <%_ if (table.table.optimisticLock) { -%>
             // 检查乐观锁
             checkOptimisticLock(form.getId(), form.get<%- util.capFirst(optimisticLockName) %>());
             <%_ } -%>
+        <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {
+        if (table.table.logicEnable) { -%>
+            <%- className + 'PO' %> rawPo = mapper.logicSelectById(record.getId());
+        <%_ } else { -%>
+            <%- className + 'PO' %> rawPo = mapper.selectById(record.getId());
+        <%_ }
+        } -%>
             // 更新数据库
             <%_ if (table.table.logicEnable) { -%>
-            mapper.logicUpdateById(record);
+            int updateFlag = mapper.logicUpdateById(record);
             <%_ } else { -%>
-            mapper.updateById(record);
+            int updateFlag = mapper.updateById(record);
+            <%_ } -%>
+        <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>
+            if (updateFlag > 0) {
+                // 发送审计事件，做数据对比
+                applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+                <%_ if (table.table.logicEnable) { -%>
+                    <%- className + 'PO' %> nowPo = mapper.logicSelectById(record.getId());
+                <%_ } else { -%>
+                    <%- className + 'PO' %> nowPo = mapper.selectById(record.getId());
+                <%_ } -%>
+                    List<Change> changes = t.apply(rawPo, nowPo);
+                    // 写审计日志
+                    dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes);
+                }));
+            }
             <%_ } -%>
         }
 
@@ -667,7 +730,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 构造QueryWrapper
         LambdaQueryWrapper<<%- classPOName %>> queryWrapper = Wrappers.<<%-classPOName%>>lambdaQuery().and(t -> {
             <%_ for (let columnId of fuzzyConfig) {
-                let tableField = fn.getFieldById(table.table.id, columnId); -%>
+                let tableField = fn.getCurrentTableFieldById( columnId); -%>
             t.or().like(<%-classPOName%>::get<%-util.toCamelCase(tableField.columnName, true) %>, query.getKeyword());
             <%_ } -%>
         });
@@ -860,7 +923,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 构造QueryWrapper
         LambdaQueryWrapper<<%- classPOName %>> queryWrapper = Wrappers.<<%-classPOName%>>lambdaQuery().and(t -> {
             <%_ for (let columnId of fuzzyConfig) {
-                let tableField = fn.getFieldById(table.table.id, columnId); -%>
+                let tableField = fn.getCurrentTableFieldById( columnId); -%>
             t.or().like(<%-classPOName%>::get<%-util.toCamelCase(tableField.columnName, true) %>, query.getKeyword());
             <%_ } -%>
         });
@@ -1082,6 +1145,46 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "<%- methodName %>", context);
 
         return exportDataList;
+    }
+
+    @Override
+    public List<<%- pojoClassName %>VO> getExportDataByIds(List<<%- idType %>> ids) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("ids", ids);
+
+        // 执行预留后置事件（全部）
+        <%- classNameLower %>Plugin.beforeOnQueryByIds(ids, "getExportDataByIds", context);
+
+        // 查询数据库
+        <%_ if (table.table.logicEnable) { -%>
+        List<<%- classPOName %>> records = mapper.logicSelectBatchByIds(ids);
+        <%_ } else { -%>
+        List<<%- classPOName %>> records = mapper.selectBatchIds(ids);
+        <%_ } -%>
+
+        // 循环包装
+        List<<%- pojoClassName + 'VO' %>> results = new ArrayList<>();
+
+        records.forEach(record -> {
+
+            if (record != null) {
+
+                // 转换为VO对象
+                <%- pojoClassName + 'VO' %> result = <%- className %>Convert.to<%- methodNameUpper %>Vo(record);
+
+                // 执行预留后置事件（单条）
+                <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "getExportDataByIds", context);
+
+                results.add(result);
+            }
+        });
+
+        // 执行预留后置事件（全部）
+        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "getExportDataByIds", context);
+
+        return results;
     }
 
     <%_ }
@@ -1572,6 +1675,13 @@ if (isDelete) { -%>
     <%_ } else { -%>
         mapper.deleteById(id);
     <%_ } -%>
+        <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>
+        // 发送审计事件，做数据对比
+        applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+            // 写审计日志
+            dataAuditLoggingStorer.onDelete(record);
+        }));
+        <%_ } -%>
 
         // 执行预留后置事件
         <%- classNameLower %>Plugin.afterOnDelete(records, "delete<%- className %>ById", context);

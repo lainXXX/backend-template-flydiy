@@ -1,4 +1,5 @@
 import {ApiDefinition_6_0} from "./logic-6.0";
+import {ExtendJsonEncryptionConf_7_0} from "../7.0/model-7.0";
 
 export class TableInfo_6_0 {
     table: Table_6_0;
@@ -7,7 +8,7 @@ export class TableInfo_6_0 {
 }
 
 export class Table_6_0 {
-    id: String;
+    id: string;
     className: string;
     tableDisplayName: string;
     logicEnable: boolean;
@@ -36,6 +37,18 @@ export class Index_6_0 {
     columnName: string; // 组合索引字段
     indexType: string;//索引类型
 
+}
+
+export class FieldSys_6_0 {
+    id: string;//模型字段ID
+    dataDomainId: string;//数据域ID
+    columnDisplayName: string; //属性名称
+    columnType: string; // 数据类型
+    propertyName: string; //数据类型
+    propertyType: string; //字段名称
+    columnName: string; //数据字段名
+    bizType: string; // 业务类型
+    dictCode: string; // 字典类型
 }
 
 export class Field_6_0 {
@@ -76,6 +89,8 @@ export class ExtendJson_6_0 {
     skipControllers: string[]; // 忽略不生成的API
     omitBasicController: boolean // 忽略不生成的BASIC API
     mapperAnnotation : ExtendJsonMapperAnnotation_6_0; // Mapper自定义注解
+    encryptionConf: ExtendJsonEncryptionConf_7_0; //加密信息
+    enableAuditLog: boolean; // 开启审计日志
 }
 
 export class ColumnConfig_6_0 {
@@ -124,7 +139,7 @@ export type DataDomain = 'REF' | 'MASTER_SLAVE';
 
 export class TableRelation_6_0 {
     base: RelationBase_6_0;
-    children: RelationShip_6_0[];
+    children: RelationShip_6_0[] = [];
 }
 
 export class RelationBase_6_0 {

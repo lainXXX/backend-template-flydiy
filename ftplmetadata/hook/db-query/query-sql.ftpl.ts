@@ -1,21 +1,52 @@
-import {MD, dataSource} from "@flydiy/sandbox";
 import {SqlInfo_7_0, SqlParam_7_0} from "../entity/7.0/sql-7.0";
+import {DatabaseMetadataHandler} from "../core";
+
+export function register() {
+    return new QuerySqlFtpl();
+}
+
+export class QuerySqlFtpl extends DatabaseMetadataHandler {
+
+
+    in : {
+        projectId: string,
+        workId : string,
+    }
+
+    out = {
+        sqlInfosDB: undefined,
+        sqlParams: undefined
+
+    };
+
+    init(MD: any) {
+        this.in = {
+            projectId: MD.projectId as string,
+            // 应用ID
+            workId : MD.project[0].workId as string,
+        }
+    }
+
+
+    async action() {
+        await this.querySql()
+    }
 
 /**
  * 通过SQL语句获取SQL组件相关信息
  */
-export async function querySql(): Promise<void> {
+ async  querySql(): Promise<void> {
 
     // 项目ID
-    const projectId = MD.projectId;
+    const projectId = this.in.projectId;
 
     // 应用ID
-    const workId = MD.project[0].workId;
+    const workId = this.in.workId;
 
     /**
      * SQL组件信息
      */
-    const sqlInfos: Array<SqlInfo_7_0> = await dataSource.query(
+    const sqlInfosDB: Array<SqlInfo_7_0> = await this.ds.query(
         "SELECT " +
         "lsql.id, " +
         "lsql.logic_id AS logicId, " +
@@ -40,12 +71,12 @@ export async function querySql(): Promise<void> {
         ]
     );
 
-    MD.setValue("sqlInfos", sqlInfos);
+    this.out.sqlInfosDB = sqlInfosDB;
 
     /**
      * SQL组件出入参信息
      */
-    const sqlParams: Array<SqlParam_7_0> = await dataSource.query(
+    const sqlParams: Array<SqlParam_7_0> = await this.ds.query(
         "SELECT " +
         "t0.id, " +
         "t0.parent_id AS parentId, " +
@@ -86,5 +117,7 @@ export async function querySql(): Promise<void> {
         ]
     );
 
-    MD.setValue("sqlParams", sqlParams);
+    this.out.sqlParams = sqlParams;
+
+}
 }

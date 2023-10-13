@@ -33,11 +33,14 @@ public interface <%- logicPluginType %> {
     <%_ apiDefinitions.forEach(apiDefinition => { -%>
         <%_
             const base = apiDefinition.base
-            if (base.status === 'UNFINISH' || base.subType === "SWAGGER" || base.subType === "JOB" || base.subType === "APPLICATION" || base.subType === "CONNECTOR") {
+            if (base.status === 'UNFINISH' || base.subType === "SWAGGER" || base.subType === "JOB" || base.subType === "APPLICATION") {
                 return true
             }
-            const apiType = base.apiType
+            let apiType = base.apiType
             const subType = base.subType;
+            if (subType === 'CONNECTOR' && (apiType === 'DELETE' || apiType === 'FINDONE') ) {
+                apiType = 'NONE'
+            }
             const methodName = util.uncapFirst(base.methodName);
             const methodNameUpper = util.capFirst(base.methodName);
             const methodDisplayName = util.capFirst(base.methodDisplayName);
@@ -845,7 +848,6 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param <%- diyInParamType %> 入参
      * @param methodName 方法名称
      * @param context    上下文
      */
@@ -856,7 +858,6 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param <%- diyInParamType %> 入参
      * @param methodName 方法名称
      */
     default void <%- 'beforeOn' + methodNameUpper %>(<%- diyInParamType %>, String methodName) {}

@@ -1,0 +1,686 @@
+import {
+    ColumnConfig_6_0,
+    ColumnConfigTranslate_6_0,
+    Field_6_0,
+    RelationShip_6_0,
+    TableInfo_6_0
+} from "../../hook/entity/6.0/model-6.0";
+import {util} from "@flydiy/sandbox";
+import {ApiDefinition_6_0, InputParam_6_0, OutParam_6_0} from "../../hook/entity/6.0/logic-6.0";
+
+/**
+ * 公共函数
+ */
+export class FN {
+
+
+    /**
+     * 检查模型是否存在枚举字段
+     * @param table
+     */
+    static checkTableExistsEnum = function (table: any) {
+        for (let fd of table.fields) {
+            if (fd.propertyType == 'Enum') {
+                return true;
+            }
+        }
+        return false;
+    };
+
+
+    /**
+     * 子类去重
+     * @param children
+     */
+    static distinct = (children: RelationShip_6_0[]) => {
+        const relationShip = children.filter((item, index, self) =>
+                index === self.findIndex(obj => (
+                    obj.relationType === item.relationType && obj.slaveClassName === item.slaveClassName
+                ))
+        );
+        return relationShip;
+    };
+
+    /**
+     * VO对象子类去重
+     * @param children
+     */
+    static distinctVO = (children: RelationShip_6_0[]) => {
+        const relationShip = children.filter((item, index, self) =>
+                index === self.findIndex(obj => (
+                    obj.slaveClassName === item.slaveClassName
+                ))
+        );
+        return relationShip;
+    };
+
+    /**
+     * Form对象子类去重
+     * @param children
+     */
+    static distinctForm = (children: RelationShip_6_0[]) => {
+        const relationShip = children.filter((item, index, self) =>
+                index === self.findIndex(obj => (
+                    obj.slaveClassName === item.slaveClassName && obj.relationType != 'OBJ'
+                ))
+        );
+        return relationShip;
+    };
+
+
+    /**
+     * 根据Api接口类型及变量编码， 获取到入参对象实际定义的类型（声明类型-ClassName）
+     *  1. 查询类型的命名规则：className + code + 'Query'
+     *  2. 新增/更新类型的命名规则为：className + code + 'Form'
+     * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
+     * @param logicClassName 逻辑类名
+     * @param logicCode 逻辑编码
+     * @param subParamName 如果有上一级的递归对象，需要传入子对象属性名，用来生成：mainVar.setXXX所用；
+     * @return string Api接口方法的出入列表
+     */
+    static getInputObjectRealType = (apiType: string, logicClassName: string, logicCode: string, subParamName: string) => {
+        logicClassName = util.capFirst(logicClassName);
+        logicCode = util.capFirst(logicCode);
+        switch (apiType) {
+            // 新增、保存
+            case 'CREATE'://原有类型：SAVE
+            case 'UPDATE':
+            case 'SAVE_OR_UPDATE':
+            case 'BATCH_CREATE':
+            case 'BATCH_UPDATE':
+            case 'UPDATE_OPTIMIZE':
+            case 'START_WORK_FLOW':
+            case 'START_MASTER_WORK_FLOW':
+            case 'WORK_FLOW_APPROVAL':
+            case 'IMPORT':
+                if (subParamName) {
+                    return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicForm';
+                }
+                return logicClassName + logicCode + 'LogicForm';
+            // 查询
+            case 'SEARCH':
+            case 'FINDALL':
+            case 'COUNT_SEARCH':
+            case 'DELETE_BY_PARAM':
+            case 'FINDONE_BY_PARAM':
+            case 'EXPORT':
+            case 'DOWNLOAD_TEMPLATE':
+            case 'ADVANCE_SEARCH': // 高级分页列表查询，advanceSearch
+            case 'ADVANCE_FINDALL': // 高级不分页查询，advanceFindall
+            case 'ADVANCE_COUNT_SEARCH': // 高级根据条件查询数量，advanceCountSearch
+            case 'ADVANCE_FINDONE_BY_PARAM': // 高级单条记录查询，advanceFindoneByParam
+                if (subParamName) {
+                    return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicQuery';
+                }
+                return logicClassName + logicCode + 'LogicQuery';
+            default:
+                if (subParamName) {
+                    return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicVO';
+                }
+                return logicClassName + logicCode + 'LogicQuery';
+        }
+    };
+
+    /**
+     * 根据Api接口类型， 判断是否为Form对象
+     *  普通查询类型返回：query；
+     *  普通新增/更新类型返回：update
+     *  高级查询类型返回：advance_query
+     * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
+     * @return boolean Api接口方法的出入列表
+     */
+    static isInputObjectForm = (apiType: string) => {
+        switch (apiType) {
+            // 新增、保存
+            case 'CREATE'://原有类型：SAVE
+            case 'SAVE':
+            case 'UPDATE':
+            case 'SAVE_OR_UPDATE':
+            case 'BATCH_CREATE':
+            case 'BATCH_UPDATE':
+            case 'UPDATE_OPTIMIZE':
+            case 'START_WORK_FLOW':
+            case 'START_MASTER_WORK_FLOW':
+            case 'WORK_FLOW_APPROVAL':
+            case 'IMPORT':
+                return 'update';
+            case 'ADVANCE_SEARCH':
+            case 'ADVANCE_FINDONE_BY_PARAM':
+            case 'ADVANCE_FINDALL':
+            case 'ADVANCE_COUNT_SEARCH':
+                return 'advance_query';
+            default:
+                return 'query';
+        }
+    };
+
+    /**
+     * 获取到出参对象实际定义的类型（声明类型-ClassName）：className + code + 'VO'
+     * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
+     * @param logicClassName 逻辑类名
+     * @param logicCode 逻辑编码
+     * @param subParamName 如果有上一级的递归对象，需要传入子对象属性名，用来生成：mainVar.setXXX所用；
+     * @return string 出参对象的类型
+     */
+    static getOutputObjectRealType = (apiType: string, logicClassName: string, logicCode: string, subParamName: string) => {
+        logicClassName = util.capFirst(logicClassName);
+        logicCode = util.capFirst(logicCode);
+        switch (apiType) {
+            // 新增、保存
+            case 'FINDONE'://原有类型：FIND_BY_ID
+            case 'BATCH_FINDONE':
+            case 'SEARCH':
+            case 'FINDONE_BY_PARAM':
+            case 'FINDALL':
+            case 'EXPORT':
+            case 'DOWNLOAD_TEMPLATE':
+            case 'ADVANCE_SEARCH': // 高级分页列表查询，advanceSearch
+            case 'ADVANCE_FINDALL': // 高级不分页查询，advanceFindall
+            case 'ADVANCE_COUNT_SEARCH': // 高级根据条件查询数量，advanceCountSearch
+            case 'ADVANCE_FINDONE_BY_PARAM': // 高级单条记录查询，advanceFindoneByParam
+                if (subParamName) {
+                    return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicVO';
+                }
+                return logicClassName + logicCode + 'LogicVO';
+            default:
+                if (subParamName) {
+                    return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicVO';
+                }
+                return logicClassName + logicCode + 'LogicVO';
+        }
+    };
+
+    /**
+     * 获取去除包装类的出参参数列表
+     * @param apiDefinition
+     */
+    static getUnPackageOutputParams = (apiDefinition: ApiDefinition_6_0) => {
+        // 自定义逻辑需要判断是否启用Wrapper，如果未启用，无需去除包装类
+        if (apiDefinition.base.subType === 'CUSTOM' && !apiDefinition.base.isWrapper) {
+            const objectParam = apiDefinition.outParams.find(m => m.propertyType === 'Object');
+            return objectParam.children;
+        }
+
+        if (apiDefinition && apiDefinition.base.subType !== 'CONNECTOR' && (apiDefinition.base.apiType === 'SEARCH' || apiDefinition.base.apiType === 'ADVANCE_SEARCH' || apiDefinition.base.apiType === 'FUZZY_SEARCH')) {
+            //处理出参
+            const outParam = apiDefinition.outParams.filter(m => m.propertyType === 'Object')[0].children.find(m => m.propertyName === 'rows' && m.propertyType === 'Object');
+            if (outParam) {
+                return outParam.children
+            } else {
+                let outParams = apiDefinition.outParams.filter(m => m.propertyType === 'Object')[0].children
+                return outParams;
+            }
+
+        } else if (apiDefinition) {
+            //处理出参
+            const outParam = apiDefinition.outParams.filter(m => m.propertyType === 'Object')[0]
+            if (outParam.children.length > 0 && outParam.propertyType === 'Object') {
+                return outParam.children
+            }
+        }
+        return [];
+    };
+
+    /**
+     * 获取去除包装类的入参参数列表
+     * @param apiDefinition
+     */
+    static getUnPackageInputParams = (apiDefinition: ApiDefinition_6_0) => {
+        // 自定义逻辑需要判断是否启用Wrapper，如果未启用，无需去除包装类
+        if (apiDefinition.base.subType === 'CUSTOM' && !apiDefinition.base.isWrapper) {
+            const objectParam = apiDefinition.inputParams.find(m => m.propertyType === 'Object');
+            return objectParam.children;
+        }
+
+        if (apiDefinition && (apiDefinition.base.apiType === 'SEARCH' || apiDefinition.base.apiType === 'ADVANCE_SEARCH')) {
+            //处理入参
+            const inputParam = apiDefinition.inputParams.find(m => m.propertyType === 'Object');
+            return inputParam.children
+        } else if (apiDefinition) {
+            //处理入参
+            return apiDefinition.inputParams[0].children;
+        } else {
+            return [];
+        }
+    };
+
+    /**
+     * 根据Api接口类型及变量编码， 获取到入参对象实际定义的类型（声明类型-ClassName）
+     *  1. 查询类型的命名规则：className + code + 'Query'
+     *  2. 新增/更新类型的命名规则为：className + code + 'Form'
+     * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
+     * @param logicClassName 逻辑类名
+     * @param logicCode 逻辑编码
+     * @param subParamName 如果有上一级的递归对象，需要传入子对象属性名，用来生成：mainVar.setXXX所用；
+     * @return string Api接口方法的出入列表
+     */
+    static getModelInputObjectRealType = (apiType: string, logicClassName: string, logicCode: string, subParamName?: string) => {
+        logicClassName = util.capFirst(logicClassName);
+        logicCode = util.capFirst(logicCode);
+        switch (apiType) {
+            // 新增、保存
+            case 'CREATE'://原有类型：SAVE
+            case 'UPDATE':
+            case 'SAVE_OR_UPDATE':
+            case 'BATCH_CREATE':
+            case 'BATCH_UPDATE':
+            case 'UPDATE_OPTIMIZE':
+            case 'START_WORK_FLOW':
+            case 'IMPORT':
+                if (subParamName) {
+                    return logicClassName + logicCode + util.capFirst(subParamName) + 'Form';
+                }
+                return logicClassName + logicCode + 'Form';
+            // 查询
+            case 'SEARCH':
+            case 'FINDALL':
+            case 'COUNT_SEARCH':
+            case 'DELETE_BY_PARAM':
+            case 'FINDONE_BY_PARAM':
+            case 'EXPORT':
+            case 'DOWNLOAD_TEMPLATE':
+                if (subParamName) {
+                    return logicClassName + logicCode + util.capFirst(subParamName) + 'Query';
+                }
+                return logicClassName + logicCode + 'Query';
+            case 'ADVANCE_SEARCH': // 高级分页列表查询，advanceSearch
+            case 'ADVANCE_FINDALL': // 高级不分页查询，advanceFindall
+            case 'ADVANCE_COUNT_SEARCH': // 高级根据条件查询数量，advanceCountSearch
+            case 'ADVANCE_FINDONE_BY_PARAM': // 高级单条记录查询，advanceFindoneByParam
+                if (subParamName) {
+                    return logicClassName + logicCode + util.capFirst(subParamName) + 'Criteria';
+                }
+                return logicClassName + logicCode + 'Criteria';
+            default:
+                if (subParamName) {
+                    return logicClassName + logicCode + util.capFirst(subParamName) + 'Query';
+                }
+                return logicClassName + logicCode + 'Query';
+        }
+    };
+
+    /**
+     * 获取到出参对象实际定义的类型（声明类型-ClassName）：className + code + 'VO'
+     * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
+     * @param logicClassName 逻辑类名
+     * @param logicCode 逻辑编码
+     * @param subParamName 如果有上一级的递归对象，需要传入子对象属性名，用来生成：mainVar.setXXX所用；
+     * @return string 出参对象的类型
+     */
+    static getModelOutputObjectRealType = (apiType: string, logicClassName: string, logicCode: string, subParamName?: string) => {
+        logicClassName = util.capFirst(logicClassName);
+        logicCode = util.capFirst(logicCode);
+        switch (apiType) {
+            // 新增、保存
+            case 'FINDONE'://原有类型：FIND_BY_ID
+            case 'BATCH_FINDONE':
+            case 'SEARCH':
+            case 'FINDONE_BY_PARAM':
+            case 'FINDALL':
+            case 'EXPORT':
+            case 'DOWNLOAD_TEMPLATE':
+            case 'ADVANCE_SEARCH': // 高级分页列表查询，advanceSearch
+            case 'ADVANCE_FINDALL': // 高级不分页查询，advanceFindall
+            case 'ADVANCE_COUNT_SEARCH': // 高级根据条件查询数量，advanceCountSearch
+            case 'ADVANCE_FINDONE_BY_PARAM': // 高级单条记录查询，advanceFindoneByParam
+                if (subParamName) {
+                    return logicClassName + logicCode + util.capFirst(subParamName) + 'VO';
+                }
+                return logicClassName + logicCode + 'VO';
+            default:
+                if (subParamName) {
+                    return logicClassName + logicCode + util.capFirst(subParamName) + 'VO';
+                }
+                return logicClassName + logicCode + 'VO';
+        }
+    };
+
+
+    /**
+     * 连接器入参处理
+     */
+    static handleConnectorInputParams = (inputParams: InputParam_6_0[]) => {
+
+        for (const inputParam of inputParams) {
+            inputParam.propertyType = "String";
+            // if (inputParam.propertyType === 'TEXT') {
+            //     inputParam.propertyType = "String";
+            // }
+        }
+        let inputParamresult = '';
+        for (const inputParam of inputParams) {
+            inputParamresult = inputParamresult + inputParam.propertyType + " " + inputParam.propertyName + ",";
+        }
+        inputParamresult = inputParamresult.substring(0, inputParamresult.length - 1);
+
+        return inputParamresult;
+    };
+
+    /**
+     * 获取Column注解
+     * @param field
+     */
+    static getColumn = (projectInfo,field: Field_6_0) => {
+
+        let columnDefinition = '@Column(name =' + '"' + field.columnName + '"';
+
+        columnDefinition = columnDefinition + ', nullable = true';
+
+        if (field.dataMaxLength != undefined && field.dataMaxLength != null) {
+            columnDefinition = columnDefinition + ', length = ' + field.dataMaxLength;
+        }
+
+        if (field.dataPrecision != undefined && field.dataPrecision != null) {
+            columnDefinition = columnDefinition + ', scale = ' + field.dataPrecision;
+        }
+
+        if (field.columnType == 'DATETIME' && projectInfo.databaseType == 'MYSQL') {
+            columnDefinition = columnDefinition + ', columnDefinition = "datetime"';
+        }
+
+        columnDefinition = columnDefinition + ')';
+
+        return columnDefinition;
+    };
+
+    /**
+     * 获取逻辑删除字段
+     * @param field
+     */
+    static getLogicField = (fieldList: Field_6_0[]) => {
+        for (let field of fieldList) {
+            if (field.logic) {
+                return field;
+            }
+        }
+    };
+
+    /**
+     * 获取树结构字段
+     * @param field
+     */
+    static getTreeField = (fieldList: Field_6_0[]) => {
+        for (let field of fieldList) {
+            if (field.enableTreeList === '1') {
+                return field;
+            }
+        }
+    };
+
+    /**
+     * 根据对象集合转成json集合
+     */
+    static getVarRawName = (varRawName) => {
+        if (!varRawName) {
+            return '';
+        }
+        while (varRawName.indexOf('__k__') !== -1) {
+            const str = varRawName.indexOf('__k__');
+            varRawName = varRawName.substring(0, str) + varRawName.substring(str + 10, varRawName.length);
+        }
+        return varRawName;
+    };
+
+    static getSelectCountSql = (sqlParseStatement: string) => {
+
+        // 将输入字符串和目标字符串都转换为大写进行匹配
+        const upCaseStatement = sqlParseStatement.toUpperCase();
+        const selectIndex = upCaseStatement.indexOf('SELECT');
+        const whereIndex = upCaseStatement.indexOf('WHERE 1=1');
+
+        if (selectIndex !== -1 && whereIndex !== -1) {
+
+            const beforeSelect = sqlParseStatement.substring(0, selectIndex);
+            const fromIndex = sqlParseStatement.lastIndexOf('FROM', whereIndex);
+
+            if (fromIndex !== -1) {
+
+                const afterFrom = sqlParseStatement.substring(fromIndex, whereIndex);
+                return `${beforeSelect}SELECT COUNT(*) ${afterFrom}${sqlParseStatement.substring(whereIndex)}`;
+
+            }
+        }
+
+        return sqlParseStatement;
+
+    };
+
+
+    //######### api相关方法
+
+
+    /**
+     * 判断逻辑是否有入参
+     */
+    static isHaveInputParams = (apis: any[], logicId: string) => {
+        for (const api of apis) {
+            for (const apiDefinition of api.apiDefinitions) {
+                if (apiDefinition.base.logicId === logicId) {
+                    return apiDefinition.inputParams.length;
+                }
+            }
+        }
+        return false
+    };
+
+    /**
+     * 判断逻辑是否有出参
+     */
+    static isHaveOutputParams = (apis: any[], logicId: string) => {
+        for (const api of apis) {
+            for (const apiDefinition of api.apiDefinitions) {
+                if (apiDefinition.base.logicId === logicId) {
+                    return apiDefinition.outParams.length;
+                }
+            }
+        }
+        return false
+    };
+
+
+
+    //######### 模型相关方法
+
+    /**
+     * 通过逻辑获取对应的模型code(标识符)
+     * referenceId 引用模型id
+     */
+    static getModelCodeByLogicRefId = (models:any[], referenceId: string) => {
+        if (referenceId == undefined) {
+            return null;
+        }
+        for (const table of models) {
+            if (table.id === referenceId) {
+                return table.code;
+            }
+        }
+        return null;
+    };
+
+
+    //######### table相关方法
+
+    /**
+     * 根据类名和属性名获取字段信息
+     * @param tables
+     * @param className
+     */
+    static getFieldList = (tables:any[],className:string) => {
+        for (const table of tables) {
+            if (table.table.className === className) {
+                return table.fields;
+            }
+        }
+        return null;
+    };
+
+    /**
+     * 根据类名获取表信息
+     * @param tables
+     * @param className
+     */
+    static getTable =  (tables:any[], className: any) => {
+        for (const table of tables) {
+            if (table.table.className === className) {
+                return table;
+            }
+        }
+        return null;
+    };
+
+    /**
+     * 根据类名和属性名获取字段信息
+     * @param tables
+     * @param tableId
+     * @param fieldId
+     */
+    static getFieldById = (tables:any[], tableId: any, fieldId: any) => {
+        for (const table of tables) {
+            if (table.table.id === tableId) {
+                for (const field of table.fields) {
+                    if (field.id === fieldId) {
+                        return field;
+                    }
+                }
+            }
+        }
+        return null;
+    };
+
+
+    /**
+     * 获取PO对象包含的翻译字段， 返回的数据会过滤掉关联模型中不存在的字段
+     *
+     * @param tables
+     * @param className 当前PO类名
+     */
+    private static getTranslateFieldsPO = (tables:any[],className: String) => {
+        const table: TableInfo_6_0 = FN.getTable(tables,className);
+        if (!table) {
+            return null;
+        }
+
+        // 查询PO中所有的翻译字段
+        const translateFields: Field_6_0[] = table.fields.filter((t, idx, sf) => {
+            if (t.columnConfig && t.columnConfig.translate) {
+                // 过滤掉关联模型中已经被删除的字段
+                const translateConfig: ColumnConfigTranslate_6_0 = t.columnConfig.translate;
+
+                // 检查关联模型 字段 && 显示字段是否存在
+                let field = FN.getFieldById(tables,translateConfig.refModel, translateConfig.refColumn);
+                let showField = FN.getFieldById(tables,translateConfig.refModel, translateConfig.refColumnShow);
+                if (field && showField) {
+                    return true;
+                }
+            }
+            return false
+        });
+        return translateFields;
+    };
+
+    /**
+     * 获取VO对象包含的翻译字段， 返回的数据会过滤掉关联模型中不存在的字段
+     *
+     * @param outParams VO字段数组
+     * @param className 当前PO类名
+     */
+     static getTranslateFieldsVO = (tables:any[],outParams: OutParam_6_0[], className: String) => {
+        const translateFields: Field_6_0[] = FN.getTranslateFieldsPO(tables,className);
+        if (!translateFields || translateFields.length == 0) {
+            return new Map();
+        }
+
+        const result: Map<string, ColumnConfigTranslate_6_0> = new Map();
+
+        // 过滤出PO & VO中有的翻译字段
+        for (const outParam of outParams) {
+            for (const translateField of translateFields) {
+                if (translateField.propertyName === outParam.relatedPropertyName) {
+                    result.set(outParam.propertyName, translateField.columnConfig.translate);
+                }
+            }
+        }
+
+        return result;
+    };
+
+    /**
+     * 校验翻译字段
+     *
+     * @param outParams VO字段数组
+     * @param className 当前PO类名
+     */
+    static checkTranslateField = (tables:any[],columnConfig: ColumnConfig_6_0) => {
+
+        // 查询PO中所有的翻译字段
+        if (columnConfig
+            && columnConfig.translate
+            && columnConfig.translate.modelColumn
+            && columnConfig.translate.refModel
+            && columnConfig.translate.refColumn
+            && columnConfig.translate.refColumnShow) {
+            // 过滤掉关联模型中已经被删除的字段
+            const translateConfig: ColumnConfigTranslate_6_0 = columnConfig.translate;
+
+            // 检查关联模型 字段 && 显示字段是否存在
+            let field = FN.getFieldById(tables,translateConfig.refModel, translateConfig.refColumn);
+            let showField = FN.getFieldById(tables,translateConfig.refModel, translateConfig.refColumnShow);
+            if (field && showField) {
+                return true;
+            }
+        }
+        return false
+    };
+
+    /**
+     * 根据类名获取主键Key
+     * @param tables
+     * @param className
+     */
+    static getPrimaryKey = (tables:any[],className: any) => {
+        for (const item of tables) {
+            if (item.table.className === className) {
+                for (const field of item.fields) {
+                    if (field.primaryKey) {
+                        return field;
+                    }
+                }
+            }
+        }
+        return null;
+    };
+
+    /**
+     * 根据类名和属性名获取字段信息
+     * @param tables
+     * @param className
+     * @param propertyName
+     */
+    static getField = (tables:any[],className: any, propertyName: any) => {
+        for (const table of tables) {
+            if (table.table.className === className) {
+                for (const field of table.fields) {
+                    if (field.propertyName === propertyName) {
+                        return field;
+                    }
+                }
+            }
+        }
+        return null;
+    };
+
+    /**
+     * 根据模型Id获取表信息
+     * @param tables
+     * @param id
+     */
+    static getTableById= (tables:any[],id: any)=> {
+        for (const table of tables) {
+            if (table.table.id === id) {
+                return table;
+            }
+        }
+        return null;
+    };
+
+}

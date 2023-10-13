@@ -27,7 +27,7 @@ export class AssignLogicNode extends LogicNode<AssignLogicNodeData> {
 
     const isIterator = LogicManagerUtil.isIterable(this.data.rows);
     if (isIterator) {
-      LogicGenerateUtil.assignNestVarList(this.logicType, ownCode, this.data.rows, logicData, undefined, 2, undefined, undefined, 0);
+      LogicGenerateUtil.assignNestVarList(this.logicType, ownCode, this.data.rows, logicData, undefined, 2, undefined, 'ASSIGN', 0);
     }
 
     // 执行下一节点

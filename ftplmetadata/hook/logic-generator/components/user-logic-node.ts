@@ -55,7 +55,7 @@ export class UserLogicNode extends LogicNode<UserNodeData> {
       }
 
       // 入参对象的赋值
-      LogicGenerateUtil.assignNestVarList(this.logicType, ownCode, executeParams, logicData, undefined, 2, '', 'USER', 0);
+      LogicGenerateUtil.assignNestVarList(this.logicType, ownCode, executeParams, logicData, undefined, 2, undefined, 'USER', 0);
 
       // 调用方法
       const upperMethodName = LogicManagerUtil.toUpperFirstCase(`${getRefLogic.name}`);

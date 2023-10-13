@@ -1,10 +1,37 @@
-import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {ejs, fs, util} from '@flydiy/sandbox';
+import {MainHandler} from "../../hook/core";
 
-export async function main() {
+export function register() {
+    return new ListenerFtpl();
+}
 
-    const apis = MD.apis;
-    const projectInfo = MD.projectInfo;
-    const baseDependence = MD.projectInfo.baseDependence;
+export class ListenerFtpl extends MainHandler {
+
+
+    in : {
+        projectInfo : any,
+        baseDependence : any,
+        tables : any,
+        projectCode : any,
+        basePackage : any,
+    }
+
+    init(MD: any){
+        this.in = {
+            projectInfo : MD.projectInfo,
+            baseDependence : MD.projectInfo.baseDependence,
+            tables : MD.tables,
+            projectCode : MD.projectCode,
+            basePackage : MD.basePackage,
+        }
+
+    }
+
+    async  action(){
+
+    const tables = this.in.tables;
+    const projectInfo = this.in.projectInfo;
+    const baseDependence = this.in.baseDependence;
 
     // 数据表模型类名前缀
     const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
@@ -14,25 +41,26 @@ export async function main() {
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
-    const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
+    const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
 
-    if (apis == null || apis.length == 0) {
+    if (tables == null || tables.length == 0) {
         return;
     }
 
     let allListeners: any[] = [];
 
-    for (const api of apis) {
-        if (api.moduleType == 'ENTITY') {
+    for (const tableInfo of tables) {
+        let table = tableInfo.table;
+        if (table.workKey != '') {
 
             // 类名
-            let className = util.capFirst(tableClassNamePrefix) + api.className;
+            let className = util.capFirst(tableClassNamePrefix) + table.className;
 
             // 流程键
-            let processCode = api.workKey;
+            let processCode = table.workKey;
 
             // 流程名称
-            let processName = api.workName;
+            let processName = table.workName;
 
             let workTenantId = 'default';
 
@@ -69,11 +97,12 @@ export async function main() {
                 baseDependence: baseDependence,
                 basePackage: basePackage,
                 util: util,
-                fn: _fn
             }));
     }
 
     await fs.writeFile(`${autoSourceBasePath}/listener/package-info.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/listener/package-info.ftpl.ejs`),
         {basePackage: basePackage}));
+}
+
 }

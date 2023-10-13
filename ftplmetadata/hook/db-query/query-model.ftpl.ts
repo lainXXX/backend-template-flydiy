@@ -1,26 +1,68 @@
-import {MD, dataSource} from '@flydiy/sandbox';
 import {
     Conditions_7_0,
     ExtendJson_7_0,
-    ExtendJsonAnnotation_7_0, ExtendJsonMapperAnnotation_7_0,
+    ExtendJsonAnnotation_7_0,
+    ExtendJsonEncryptionConf_7_0,
+    ExtendJsonMapperAnnotation_7_0,
     Model_7_0,
     ModelColumn_7_0,
-    ModelIndex_7_0, RequiredContents_7_0, RequiredRule_7_0, RequiredRuleStr_7_0
+    ModelIndex_7_0,
+    ModelSysColumn_7_0,
+    RequiredContents_7_0,
+    RequiredRule_7_0,
+    RequiredRuleStr_7_0
 } from "../entity/7.0/model-7.0";
 import {BasicConfig_7_0} from "../entity/7.0/project-7.0";
+import {DatabaseMetadataHandler} from "../core";
+
+export function register() {
+    return new QueryModelFtpl();
+}
+
+export class QueryModelFtpl extends DatabaseMetadataHandler {
+
+
+    in : {
+        projectId:  string,
+        workId : string,
+        basicConfigs : BasicConfig_7_0[],
+    }
+
+    out = {
+        models: undefined,
+        modelColumns: undefined,
+        modelIndexs: undefined,
+        requiredRules: undefined,
+        numberOfEncry: undefined,
+        modelSysColumns: undefined,
+
+    };
+
+    init(MD: any) {
+        this.in = {
+            projectId: MD.projectId as string,
+            workId : MD.project[0].workId as string,
+            basicConfigs : MD.basicConfigs as BasicConfig_7_0[],
+        }
+    }
+
+
+    async action() {
+        await this.queryModel()
+    }
 
 /**
  * 通过SQL语句获取数据表模型相关信息
  */
-export async function queryModel(): Promise<void> {
+async queryModel(): Promise<void> {
 
     // 项目ID
-    const projectId = MD.projectId;
+    const projectId = this.in.projectId;
 
     // 应用ID
-    const workId = MD.project[0].workId;
+    const workId = this.in.workId;
 
-    const basicConfigs: BasicConfig_7_0[] = MD.basicConfigs;
+    const basicConfigs: BasicConfig_7_0[] = this.in.basicConfigs;
     const basicConfigMap: Map<string, string> = new Map();
     for (const basicConfig of basicConfigs) {
         basicConfigMap.set(basicConfig.k, basicConfig.v);
@@ -31,7 +73,7 @@ export async function queryModel(): Promise<void> {
     /**
      * 获取数据表模型元数据
      */
-    const models: Array<Model_7_0> = await dataSource.query(
+    const models: Array<Model_7_0> = await this.ds.query(
         "SELECT " +
         "t1.id, " +
         "t1.type, " +
@@ -88,17 +130,44 @@ export async function queryModel(): Promise<void> {
                 extendJson.annotation = extendJsonAnnotation70;
                 extendJson.skipControllers = model.extendJson.skipControllers;
                 extendJson.omitBasicController = model.extendJson.omitBasicController;
+                extendJson.enableAuditLog = model.extendJson.enableAuditLog;
             }
             model.extendJson = extendJson;
         })
     }
 
-    MD.setValue('models', models);
+    this.out.models = models;
+
+
+    const modelSysColumns: Array<ModelSysColumn_7_0> = await this.ds.query(
+        "SELECT id,\n" +
+        "       data_domain_id   AS dataDomainId,\n" +
+        "       name,\n" +
+        "       display_name     AS displayName,\n" +
+        "       field_name       AS fieldName,\n" +
+        "       biz_type         AS bizType,\n" +
+        "       is_primary_key   AS isPrimaryKey,\n" +
+        "       datatype,\n" +
+        "       length,\n" +
+        "       number_precision AS numberPrecision,\n" +
+        "       dict_code        AS dictCode\n" +
+        "FROM t_model_sys_column\n" +
+        "WHERE work_id = ?\n" +
+        "  AND project_id = ?\n" +
+        "  AND is_deleted = '0'\n" +
+        "ORDER BY sort;",[
+            workId,
+            projectId
+        ]
+    );
+
+    this.out.modelSysColumns = modelSysColumns;
+
 
     /**
      * 获取数据表模型表字段信息
      */
-    const modelColumns: Array<ModelColumn_7_0> = await dataSource.query(
+    const modelColumns: Array<ModelColumn_7_0> = await this.ds.query(
         "SELECT t0.name,\n" +
         "       t0.id,\n" +
         "       t0.display_name                                                                                                AS displayName,\n" +
@@ -170,18 +239,27 @@ export async function queryModel(): Promise<void> {
                     extendJsonAnnotation70.name = column.extendJson.annotation.name;
                     extendJsonAnnotation70.type = column.extendJson.annotation.type;
                 }
+                // 加密信息赋值
+                const extendJsonEncryptionConf70 = new ExtendJsonEncryptionConf_7_0();
+                if (column.extendJson.encryptionConf != null && column.extendJson.encryptionConf != undefined) {
+                    extendJsonEncryptionConf70.value = column.extendJson.encryptionConf.value;
+                    extendJsonEncryptionConf70.type = column.extendJson.encryptionConf.type;
+                    extendJsonEncryptionConf70.showType = column.extendJson.encryptionConf.showType;
+                }
+                extendJson.encryptionConf = extendJsonEncryptionConf70;
                 extendJson.annotation = extendJsonAnnotation70;
             }
             column.extendJson = extendJson;
         })
     }
 
-    MD.setValue("modelColumns", modelColumns);
+    this.out.modelColumns = modelColumns;
+
 
     /**
      * 获取索引信息
      */
-    const modelIndexs: Array<ModelIndex_7_0> = await dataSource.query(
+    const modelIndexs: Array<ModelIndex_7_0> = await this.ds.query(
         "SELECT " +
         "t2.name AS indexName, " +
         "t2.model_id AS modelId, " +
@@ -201,12 +279,13 @@ export async function queryModel(): Promise<void> {
         ]
     );
 
-    MD.setValue("modelIndexs", modelIndexs);
+    this.out.modelIndexs = modelIndexs;
+
 
     /**
      * 模型必填规则校验信息
      */
-    const requiredRules: Array<RequiredRule_7_0> = await dataSource.query(
+    const requiredRules: Array<RequiredRule_7_0> = await this.ds.query(
         "SELECT " +
         "logical_operator AS logicalOperator, " +
         "condition_json AS conditionJson, " +
@@ -273,5 +352,19 @@ export async function queryModel(): Promise<void> {
         })
     }
 
-    MD.setValue("requiredRules", requiredRules);
+    this.out.requiredRules = requiredRules;
+
+    /**
+     * 数据加密信息
+     */
+    const count: number = await this.ds.query(
+        "select count(*) total from t_key_configuration where project_id = ?",
+        [
+            projectId
+        ]
+    );
+
+    this.out.numberOfEncry = count;
+
+}
 }

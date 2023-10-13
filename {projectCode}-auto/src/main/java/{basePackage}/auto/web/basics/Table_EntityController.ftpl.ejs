@@ -7,6 +7,7 @@ import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
+import cn.afterturn.easypoi.handler.inter.IExcelDataHandler;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
 <%_ if (basicControllerImports != null && basicControllerImports.length > 0) { -%>
     <%_ basicControllerImports.forEach(basicControllerImport => { -%>
@@ -28,6 +29,8 @@ import cn.flydiy.cloud.runtime.support.security.authorization.registry.Permissio
 <%_ } else { -%>
 import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
 <%_ } -%>
+import cn.flydiy.cloud.web.jackson.annotation.RenderToRef;
+import cn.flydiy.cloud.web.jackson.annotation.RenderToRefs;
 
 import javax.annotation.Resource;
 import java.lang.reflect.Field;
@@ -50,6 +53,9 @@ public class <%- className %>Controller {
 
     @Resource
     private ExcelTemplate excelTemplate;
+
+    @Resource
+    private IExcelDataHandler excelDataHandler;
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_ table.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
@@ -61,6 +67,22 @@ public class <%- className %>Controller {
     const apiType = base.apiType
     const httpType = base.httpType
     const url = base.url
+    let auditFields = [];
+    let expression = ''
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                auditFields.push('"$.data.' + item + '"')
+            } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                auditFields.push('"$.data[*].' + item + '"')
+            } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                auditFields.push('"$.data.rows[*].' + item + '"')
+            }
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
     if (skipControllers.indexOf(apiType) >= 0) {
         return
     }
@@ -177,6 +199,11 @@ public class <%- className %>Controller {
     }
 
     <%_ } else if (apiType === 'FINDONE') { -%>
+    @RenderToRefs(
+            value = {
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+            }
+    )
     public ResponseInfo<<%- className %>VO> <%- methodName %>(@PathVariable("id") <%- idType %> id) {
 
         // 调用Service
@@ -189,6 +216,11 @@ public class <%- className %>Controller {
     }
     
     <%_ } else if (apiType === 'BATCH_FINDONE') { -%>
+    @RenderToRefs(
+            value = {
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+            }
+    )
     public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody List<<%- idType %>> ids) {
 
         // 调用Service
@@ -214,35 +246,51 @@ public class <%- className %>Controller {
             query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
         }
 
-        // 调用Service
-        Long total = <%- classNameLower %>Service.listCount(query);
+        if (CollUtil.isNotEmpty(query.getIds())) {
 
-        // 每页最大条数，默认为10000
-        int pageSize = 10000;
+            // idList不为空，直接根据ids查询数据
+            List<<%- pojoClassName %>VO> results = <%- classNameLower %>Service.getExportDataByIds(query.getIds());
 
-        // 导出数据
-        excelTemplate.exportBigExcel(response, "<%- methodDisplayName %>", null, null, query.getTitleList(), <%- pojoClassName %>VO.class, total, pageSize, (index, size) -> {
+            // 导出数据
+            excelTemplate.exportExcel(response, "<%- methodDisplayName %>", query.getTitleList(), results, <%- pojoClassName %>VO.class, excelDataHandler);
 
-            List<<%- pojoClassName %>VO> results = <%- classNameLower %>Service.<%- methodName %>(query, index, size);
+        } else {
 
-            // 格式化出参
-            ParameterSupport.formatParameter(results);
+            // 调用Service
+            Long total = <%- classNameLower %>Service.listCount(query);
 
-            return results;
-        });
+            // 每页最大条数，默认为10000
+            int pageSize = 10000;
+
+            // 导出数据
+            excelTemplate.exportBigExcel(response, "<%- methodDisplayName %>", null, null, query.getTitleList(), <%- pojoClassName %>VO.class, total, pageSize, (index, size) -> {
+
+                List<<%- pojoClassName %>VO> results = <%- classNameLower %>Service.<%- methodName %>(query, index, size);
+
+                // 格式化出参
+                ParameterSupport.formatParameter(results);
+
+                return results;
+            }, excelDataHandler);
+        }
     }
 
     <%_ } else if (apiType === 'IMPORT') { -%>
     public ResponseInfo<Boolean> <%- methodName %>(MultipartFile file) {
 
         // 导入
-        List<<%- pojoClassName %>Form> results = excelTemplate.importExcel(file,0,1,<%- pojoClassName %>Form.class);
+        List<<%- pojoClassName %>Form> results = excelTemplate.importExcel(file,0,1,<%- pojoClassName %>Form.class, excelDataHandler);
 
         // 调用Service
         return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(results));
     }
 
     <%_ } else if (apiType === 'SEARCH') { -%>
+    @RenderToRefs(
+            value = {
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+            }
+    )
     public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- className %>Query query) {
 
         // 验证入参
@@ -261,6 +309,11 @@ public class <%- className %>Controller {
     }
 
     <%_ } else if (apiType === 'FUZZY_SEARCH') { -%>
+    @RenderToRefs(
+            value = {
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+            }
+    )
     public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- className %>FuzzyQuery query) {
 
         // 验证入参
@@ -305,6 +358,11 @@ public class <%- className %>Controller {
     }
 
     <%_ } else if (apiType === 'FINDONE_BY_PARAM') { -%>
+    @RenderToRefs(
+            value = {
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+            }
+    )
     public ResponseInfo<<%- className %>VO> <%- methodName %>(@RequestBody <%- className %>Query query) {
 
         // 验证入参
@@ -323,6 +381,11 @@ public class <%- className %>Controller {
     }
 
     <%_ } else if (apiType === 'FINDALL') { -%>
+    @RenderToRefs(
+            value = {
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+            }
+    )
     public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody <%- className %>Query query) {
 
         // 验证入参
@@ -341,6 +404,11 @@ public class <%- className %>Controller {
     }
 
     <%_ } else if (apiType === 'FUZZY_FINDALL') { -%>
+    @RenderToRefs(
+            value = {
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+            }
+    )
     public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody <%- className %>FuzzyQuery query) {
 
         // 验证入参
@@ -385,6 +453,11 @@ public class <%- className %>Controller {
     }
 
     <%_ } else if (apiType === 'ADVANCE_SEARCH') { -%>
+    @RenderToRefs(
+            value = {
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+            }
+    )
     public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- pojoClassName %>Criteria query) {
 
         // 验证入参
@@ -403,6 +476,11 @@ public class <%- className %>Controller {
     }
 
     <%_ } else if (apiType === 'ADVANCE_FINDONE_BY_PARAM') { -%>
+    @RenderToRefs(
+            value = {
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+            }
+    )
     public ResponseInfo<<%- className %>VO> <%- methodName %>(@RequestBody <%- pojoClassName %>Criteria query) {
 
         // 验证入参
@@ -421,6 +499,11 @@ public class <%- className %>Controller {
     }
 
     <%_ } else if (apiType === 'ADVANCE_FINDALL') { -%>
+    @RenderToRefs(
+            value = {
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+            }
+    )
     public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody <%- pojoClassName %>Criteria query) {
 
         // 验证入参
@@ -467,8 +550,14 @@ public class <%- className %>Controller {
         return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
     }
 
-    <%_ } else if (base.apiType === 'TREE_LIST') {//暂只考虑一个模型只会有一个字段作自我引用，接口路径统一为：/api/v1/table/xxxxx/tree-list-%>
+    <%_ } else if (apiType === 'TREE_LIST') {//暂只考虑一个模型只会有一个字段作自我引用，接口路径统一为：/api/v1/table/xxxxx/tree-list-%>
+    @RenderToRefs(
+            value = {
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+            }
+    )
     public ResponseInfo<List<<%- className %>VO>> treeList(@RequestBody <%- className %>Query query) {
+
         // 验证入参
         ParameterSupport.validateParameter(query);
 
@@ -481,5 +570,4 @@ public class <%- className %>Controller {
 
     <%_ }
      }) -%>
-
 }

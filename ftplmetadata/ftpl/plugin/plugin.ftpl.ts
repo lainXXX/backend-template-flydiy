@@ -1,10 +1,41 @@
-import {fs, path, MD, env, ejs, util, _fn} from '@flydiy/sandbox';
+import {ejs, fs, util} from '@flydiy/sandbox';
+import {MainHandler} from "../../hook/core";
 
-export async function main() {
-    const projectInfo = MD.projectInfo;
-    const baseDependence = MD.projectInfo.baseDependence;
-    const tableRelations = MD.tableRelations;
-    const apis = MD.apis;
+export function register() {
+    return new PluginFtpl();
+}
+
+export class PluginFtpl extends MainHandler {
+
+
+    in : {
+        projectInfo : any,
+        baseDependence : any,
+        apis : any,
+        tableRelations : any,
+        sqlInfos : any,
+        projectCode : string,
+        basePackage : string,
+    }
+
+    init(MD: any) {
+        this.in = {
+            projectInfo : MD.projectInfo,
+            baseDependence : MD.projectInfo.baseDependence,
+            apis : MD.apis,
+            tableRelations : MD.tableRelations,
+            sqlInfos : MD.sqlInfos,
+            projectCode : MD.projectCode,
+            basePackage : MD.basePackage,
+        }
+
+    }
+
+    async  action(){
+    const projectInfo = this.in.projectInfo;
+    const baseDependence = this.in.baseDependence;
+    const tableRelations = this.in.tableRelations;
+    const apis = this.in.apis;
     // 主从表模型类名前缀
     const tableRelationClassNamePrefix = projectInfo.tableRelationClassNamePrefix;
     // 逻辑类名前缀
@@ -15,14 +46,14 @@ export async function main() {
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
-    const autoSourceBasePath = `${fs.getAlias("projectCode")}-auto/src/main/java/${fs.getAlias("basePackage")}/auto`;
+    const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
 
     let allPlugins: any[] = [];
 
     let defaultPlugingImports: string[] = [];
 
     // 将SQL逻辑的钩子函数添加到默认钩子函数中
-    for (const apiData of MD.sqlInfos) {
+    for (const apiData of this.in.sqlInfos) {
         if (!allPlugins.includes(util.capFirst(logicClassNamePrefix) + util.capFirst(apiData.className)) + 'Sql') {
             allPlugins.push(util.capFirst(logicClassNamePrefix) + util.capFirst(apiData.className) + 'Sql')
             defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.${util.capFirst(logicClassNamePrefix) + util.capFirst(apiData.className)}SqlPlugin;`);
@@ -57,10 +88,10 @@ export async function main() {
             basePackage: basePackage,
             defaultPlugingImports: defaultPlugingImports,
             util: util,
-            fn: _fn
         }));
 
     await fs.writeFile(`${autoSourceBasePath}/plugin/package-info.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/package-info.ftpl.ejs`),
         {basePackage: basePackage}));
+}
 }

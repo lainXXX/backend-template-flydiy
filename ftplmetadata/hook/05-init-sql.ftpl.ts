@@ -1,27 +1,49 @@
-import {MD, util} from '@flydiy/sandbox';
-import {
-    SqlDTO_7_0,
-    SqlParam_7_0
-}from "./entity/7.0/sql-7.0"
-export async function preHandle(): Promise<void> {
+import {SqlDTO_7_0, SqlParam_7_0} from "./entity/7.0/sql-7.0"
+import {MainHandler} from "./core";
 
-    const sqlInfos = MD.sqlInfos;
-    const sqlParams = MD.sqlParams;
+export function register() {
+    return new InitSql();
+}
+
+export class InitSql extends MainHandler {
+
+
+    in : {
+        sqlInfosDB : any,
+        sqlParams : any,
+    }
+
+    out = {
+        sqlInfos: undefined
+
+    };
+
+    init(MD: any) {
+        this.in = {
+            sqlInfosDB : MD.sqlInfosDB,
+            sqlParams : MD.sqlParams,
+        }
+    }
+
+    async  action(){
+
+    const sqlInfosDB = this.in.sqlInfosDB;
+    const sqlParams = this.in.sqlParams;
 
     //sql元数据数组
     const sqls: SqlDTO_7_0[] = [];
 
     //sql
-    for (const sqlInfo of sqlInfos) {
+    for (const sqlInfo of sqlInfosDB) {
 
         const sql = new SqlDTO_7_0();
         sql.sqlInfo = sqlInfo;
 
         //入参
-        const sqlInputParams = getSqlInputParams(sqlParams, sqlInfo.id);
+        const sqlInputParams = this.getSqlInputParams(sqlParams, sqlInfo.id);
         sql.sqlInputParams = sqlInputParams;
         //出参
-        const sqlOutputParams = getSqlOutputParams(sqlParams, sqlInfo.id)
+        const sqlOutputParams = this.getSqlOutputParams(sqlParams, sqlInfo.id)
         sql.sqlOutputParams = sqlOutputParams;
 
         sqls.push(sql);
@@ -42,7 +64,7 @@ export async function preHandle(): Promise<void> {
         return result;
     }, []);
 
-    MD.setValue('sqlInfos', res);
+    this.out.sqlInfos = res;
 
 }
 
@@ -52,7 +74,7 @@ export async function preHandle(): Promise<void> {
  * @param sqlParams
  * @param sqlId
  */
-function getSqlInputParams(sqlParams: SqlParam_7_0[], sqlId: string): SqlParam_7_0[] {
+private getSqlInputParams(sqlParams: SqlParam_7_0[], sqlId: string): SqlParam_7_0[] {
     const sqlParamArray: SqlParam_7_0[] = [];
     for (const sqlParam of sqlParams) {
         if (sqlParam.sqlId === sqlId && sqlParam.type === 'INPUT') {
@@ -67,7 +89,7 @@ function getSqlInputParams(sqlParams: SqlParam_7_0[], sqlId: string): SqlParam_7
  * @param sqlParams
  * @param sqlId
  */
-function getSqlOutputParams(sqlParams: SqlParam_7_0[], sqlId: string): SqlParam_7_0[] {
+private getSqlOutputParams(sqlParams: SqlParam_7_0[], sqlId: string): SqlParam_7_0[] {
     const sqlParamArray: SqlParam_7_0[] = [];
     for (const sqlParam of sqlParams) {
         if (sqlParam.sqlId === sqlId && sqlParam.type === 'OUTPUT') {
@@ -76,9 +98,6 @@ function getSqlOutputParams(sqlParams: SqlParam_7_0[], sqlId: string): SqlParam_
     }
     return sqlParamArray;
 }
-
-export async function postHandle(): Promise<void> {
-    // console.info('postHandle.metadata--->', alias);
 }
 
 

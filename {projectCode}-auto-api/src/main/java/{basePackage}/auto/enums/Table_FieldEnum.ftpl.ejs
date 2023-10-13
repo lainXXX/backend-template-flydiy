@@ -12,6 +12,7 @@ package <%- basePackage %>;
 import cn.flydiy.cloud.base.data.enums.IIntegerEnum;
 import cn.flydiy.cloud.base.data.enums.IStringEnum;
 import com.baomidou.mybatisplus.annotation.EnumValue;
+import cn.hutool.core.util.StrUtil;
 import lombok.AllArgsConstructor;
 import lombok.Getter;
 
@@ -59,5 +60,28 @@ public enum <%-className %> implements <%-interfaceType %> {
     public <%- enumType %> getCode() {
 
         return this.code;
+    }
+
+    public String getDesc() {
+
+        return this.desc;
+    }
+
+    /**
+     * 根据描述获取枚举
+     *
+     * @param desc 枚举描述
+     * @return 枚举
+     */
+    public static <%-className %> getCodeByDesc(String desc) {
+
+        for (<%-className %> value : <%-className %>.values()) {
+
+            if (StrUtil.equals(desc, value.getDesc())) {
+                return value;
+            }
+
+        }
+        return null;
     }
 }

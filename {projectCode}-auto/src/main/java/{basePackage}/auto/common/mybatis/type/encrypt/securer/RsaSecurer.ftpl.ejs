@@ -1,0 +1,98 @@
+<%# 定义页面模版变量 -%>
+<%_ const basePackage = projectInfo.basePackage -%>
+package <%- basePackage %>.auto.common.mybatis.type.encrypt.securer;
+
+import cn.flydiy.cloud.data.mybatis.typehandler.base.encrypt.securer.Securer;
+import cn.hutool.crypto.asymmetric.KeyType;
+import cn.hutool.crypto.asymmetric.RSA;
+import <%- basePackage %>.auto.common.properties.DataEncryptionProperties;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.boot.context.properties.EnableConfigurationProperties;
+import org.springframework.stereotype.Component;
+
+import java.util.Map;
+import java.util.concurrent.ConcurrentHashMap;
+import java.util.regex.Matcher;
+import java.util.regex.Pattern;
+
+/**
+ * <p>描述: rsa数据加密器 </p>
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
+@Slf4j
+@Component
+@EnableConfigurationProperties(DataEncryptionProperties.class)
+public class RsaSecurer implements Securer {
+
+    /**
+     * 数据加密配置
+     */
+    @Autowired
+    private DataEncryptionProperties properties;
+
+    /**
+     * 加密版本匹配正则
+     */
+    private final Pattern pattern = Pattern.compile("\\{rsa:(v\\d+)\\}(.+)");
+
+    /**
+     * 缓存下RSA加密对象
+     */
+    private final Map<String, RSA> rsaMap = new ConcurrentHashMap<>();
+
+    @Override
+    public String name() {
+        return "rsa";
+    }
+
+    @Override
+    public String encrypt(String rawText) {
+        if (properties.getRsa().getKeyMap() == null || properties.getRsa().getKeyMap().isEmpty()) {
+            log.warn("请配置数据RSA加密方式的秘钥, 配置键为lowcode.data-encryption.rsa.key-map");
+            throw new RuntimeException("请配置数据RSA加密方式的秘钥！");
+        }
+
+        // 最新的秘钥
+        Map.Entry<String, DataEncryptionProperties.Rsa.Key> entry = properties.getRsa().getKeyMap().lastEntry();
+        String version = entry.getKey();
+        DataEncryptionProperties.Rsa.Key key = entry.getValue();
+        String privateKey = key.getPri();
+        String publicKey = key.getPub();
+
+        // 加密后的原密文
+        RSA rsa = rsaMap.computeIfAbsent(privateKey, k -> new RSA(privateKey, publicKey));
+        String cipherText = rsa.encryptHex(rawText, KeyType.PublicKey);
+        // 最终存储格式为 {加密方式:版本}密文，例如：{ras:v1}xxxx=
+        return String.format("{%s:%s}%s", name(), version, cipherText);
+    }
+
+    @Override
+    public String decrypt(String cipherText) {
+        if (properties.getRsa().getKeyMap() == null || properties.getRsa().getKeyMap().isEmpty()) {
+            log.warn("请配置数据AES加密方式的秘钥, 配置键为lowcode.data-encryption.rsa.key-map");
+            throw new RuntimeException("请配置数据RSA加密方式的秘钥！");
+        }
+
+        // 使用正则匹配
+        Matcher m = pattern.matcher(cipherText);
+        if (m.find()) {
+            String version = m.group(1);
+            String extractedText = m.group(2);
+            DataEncryptionProperties.Rsa.Key key = properties.getRsa().getKeyMap().get(version);
+            String privateKey = key.getPri();
+            String publicKey = key.getPub();
+
+            RSA rsa = rsaMap.computeIfAbsent(privateKey, k -> new RSA(privateKey, publicKey));
+            return rsa.decryptStr(extractedText, KeyType.PrivateKey);
+        } else {
+            log.warn("未找到与之匹配的秘钥 ==> cipherText: {}", cipherText);
+            // 不解密
+            return cipherText;
+        }
+    }
+
+}

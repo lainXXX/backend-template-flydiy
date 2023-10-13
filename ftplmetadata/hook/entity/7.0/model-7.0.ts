@@ -20,6 +20,19 @@ export class Model_7_0 {
     fuzzyMatchConfig: string[]; // 模糊匹配相关字段配置
 }
 
+export class ModelSysColumn_7_0 {
+    id: string;//模型字段ID
+    name: string;//字段名称
+    displayName: string;//字段展示名称
+    fieldName: string;//属性名称
+    dataDomainId: string;//数据域ID
+    length: number;//长度
+    numberPrecision: number;//精度
+    dictCode: string;//字典编码
+    bizType: string; // 业务类型
+    dataType: string; // 数据库数据类型
+}
+
 export class ModelColumn_7_0 {
     id: string;//模型字段ID
     name: string;//字段名称
@@ -57,6 +70,8 @@ export class ExtendJson_7_0 {
     skipControllers: string[]; // 忽略不生成的API
     omitBasicController: boolean; // 忽略不生成的BASIC API
     mapperAnnotation : ExtendJsonMapperAnnotation_7_0; // Mapper自定义注解
+    encryptionConf: ExtendJsonEncryptionConf_7_0; //加密信息
+    enableAuditLog: boolean; // 开启审计日志
 }
 
 export class ColumnConfig_7_0 {
@@ -93,6 +108,13 @@ export class ExtendJsonMapperAnnotation_7_0 {
     type: string; // 方式 cover覆盖 append追加
     name: String; // 注解名称，多个逗号分隔
 }
+
+export class ExtendJsonEncryptionConf_7_0 {
+    showType: string; // 加密类型，例如RSA
+    type: String; // 类型，例如 nomal
+    value: String; //值，例如rsa
+}
+
 
 export class ModelIndex_7_0 {
     indexName: string;//索引名称
