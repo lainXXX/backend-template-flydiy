@@ -3,6 +3,7 @@
 package <%- basePackage %>.auto.service.connector.impl;
 
 import <%- basePackage %>.auto.service.connector.ConnectorService;
+import cn.hutool.core.util.StrUtil;
 import cn.flydiy.cloud.common.utils.RequestContext;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
@@ -38,45 +39,55 @@ public class ConnectorServiceImpl implements ConnectorService {
 <%_ } else {-%>
     public String <%- connector.name %>(String param) {
 <%_} -%>
+
+        JSONObject jsonObject = null;
+        Object statusCode = null;
+        String url = "";
+
         try {
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+
+            if (StrUtil.isBlank(authorization)) {
+                authorization = "notAuthorization";
+            }
+
             HttpHeaders headers = new HttpHeaders();
             headers.set("Authorization", authorization);
             headers.setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
 
             // 定义一个url变量并分配URL给它
             <%_ if (connector.apiType === 'SEARCH') { -%>
-            String url = "<%- connector.baseUrl %><%- connector.url %>" + "?pageIndex=" + pageIndex + "&pageSize=" + pageSize;
+            url = "<%- connector.baseUrl %><%- connector.url %>" + "?pageIndex=" + pageIndex + "&pageSize=" + pageSize;
             <%_ } else if (connector.apiType === 'FIND_BY_ID' || connector.apiType === 'DELETE_BY_ID'){-%>
             <%_ if (connector.url.includes("/{id}")) { -%>
-            String url = "<%- connector.baseUrl %><%- connector.url.replace("/{id}","") %>";
+            url = "<%- connector.baseUrl %><%- connector.url.replace("/{id}","") %>";
             <%_ } else {-%>
-            String url = "<%- connector.baseUrl %><%- connector.url %>";
+            url = "<%- connector.baseUrl %><%- connector.url %>";
             <%_} -%>
             <%_ } else {-%>
-            String url = "<%- connector.baseUrl %><%- connector.url %>";
+            url = "<%- connector.baseUrl %><%- connector.url %>";
             <%_} -%>
 
             HttpEntity<String> entity = new HttpEntity<>(param, headers);
 
             ResponseEntity<String> response = loadBalanced.exchange(url, HttpMethod.POST, entity, String.class);
-            JSONObject jsonObject = JSON.parseObject(response.getBody());
-            Object statusCode = jsonObject.get("statusCode");
-            if (ObjectUtil.isEmpty(statusCode) || Integer.parseInt(statusCode.toString()) != 200) {
-                log.error("连接器<%- connector.displayName %>入参 -- " + param);
-                log.error("连接器<%- connector.displayName %>url -- " + url);
-                log.error("连接器<%- connector.displayName %>出错，请检查！" + jsonObject.toString());
-                Object message = jsonObject.get("message");
-                if (message == null) {
-                    throw new RuntimeException(jsonObject.toString());
-                } else {
-                    throw new RuntimeException(message.toString());
-                }
-            }
-            return jsonObject.get("data").toString();
+            jsonObject = JSON.parseObject(response.getBody());
+            statusCode = jsonObject.get("statusCode");
         } catch (Exception ex) {
             throw new RuntimeException("<%- projectInfo.name %>出错，请检查！"+ ex.getMessage());
         }
+        if (ObjectUtil.isEmpty(statusCode) || Integer.parseInt(statusCode.toString()) != 200) {
+            log.error("连接器<%- connector.displayName %>入参 -- " + param);
+            log.error("连接器<%- connector.displayName %>url -- " + url);
+            log.error("连接器<%- connector.displayName %>出错，请检查！" + jsonObject.toString());
+            Object message = jsonObject.get("message");
+            if (message == null) {
+                throw new RuntimeException(jsonObject.toString());
+            } else {
+                throw new RuntimeException(message.toString());
+            }
+        }
+        return jsonObject.get("data").toString();
     }
 
 <%_ }); -%>
