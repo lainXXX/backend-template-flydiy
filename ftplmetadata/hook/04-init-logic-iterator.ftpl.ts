@@ -1,5 +1,5 @@
 import {util} from '@flydiy/sandbox';
-import {Iterator, IteratorItem, MainIteratorHandler} from "./core";
+import {Iterator, IteratorItem, MainIteratorHandler} from "../handler.interface";
 
 import {LogicInfo_7_0, LogicInputParam_7_0, LogicOutputParam_7_0, LogicSystem_7_0, LogicSystemParam_7_0, LogicVariable_7_0} from "./entity/7.0/logic-7.0"
 import {SqlInfo_7_0, SqlParam_7_0} from "./entity/7.0/sql-7.0";

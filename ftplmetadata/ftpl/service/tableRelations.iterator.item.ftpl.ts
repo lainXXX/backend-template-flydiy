@@ -1,5 +1,5 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
-import {MainIteratorItemHandler} from "../../hook/core";
+import {MainIteratorItemHandler} from "../../handler.interface";
 import {ColumnConfig_6_0, TableRelation_6_0} from "../../hook/entity/6.0/model-6.0";
 import {TableRelationExt, TableRelationOption} from "./tableRelations.iterator.ftpl";
 import {FN} from "../../function/util/fn.util";

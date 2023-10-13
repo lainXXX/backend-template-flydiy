@@ -9,7 +9,7 @@ import {
     TemplateConfig_6_0
 } from "./entity/6.0/project-6.0";
 import {BasicConfig_7_0, Component_7_0, LowCodeConfig_7_0, Project_7_0} from "./entity/7.0/project-7.0";
-import {MainHandler} from "./core";
+import {MainHandler} from "../handler.interface";
 
 
 export function register() {

@@ -1,6 +1,6 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
 import {FieldSys_6_0, TableInfo_6_0} from "../../hook/entity/6.0/model-6.0";
-import {MainHandler} from "../../hook/core";
+import {MainHandler} from "../../handler.interface";
 import {FN} from "../../function/util/fn.util";
 
 export function register() {
