@@ -1,4 +1,4 @@
-import {DatabaseMetadataHandler} from "../core";
+import {DatabaseMetadataHandler} from "../../handler.interface";
 import {LocalProjectProperties, LowCodeConfig_7_0} from "../entity/7.0/project-7.0";
 
 export function register() {

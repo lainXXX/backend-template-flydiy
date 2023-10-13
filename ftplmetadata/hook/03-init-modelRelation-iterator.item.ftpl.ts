@@ -2,7 +2,7 @@ import {util} from '@flydiy/sandbox';
 
 import {RelationBase_6_0, RelationShip_6_0, TableRelation_6_0} from "./entity/6.0/model-6.0";
 import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0} from "./entity/7.0/model-7.0";
-import {MainIteratorItemHandler} from "./core";
+import {MainIteratorItemHandler} from "../handler.interface";
 import {ModelRelationOption} from "./03-init-modelRelation-iterator.ftpl";
 
 export function register() {

@@ -1,7 +1,7 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
 import {TableInfo_6_0} from "../../hook/entity/6.0/model-6.0";
 import {ApiDefinition_6_0, OutParam_6_0} from "../../hook/entity/6.0/logic-6.0";
-import {MainIteratorItemHandler} from "../../hook/core";
+import {MainIteratorItemHandler} from "../../handler.interface";
 import {TableServiceExt, TableServiceOption} from "./tableService-iterator.ftpl";
 import {FN} from "../../function/util/fn.util";
 

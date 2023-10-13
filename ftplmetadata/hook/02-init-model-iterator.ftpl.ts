@@ -1,5 +1,5 @@
 import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0, ModelSysColumn_7_0} from "./entity/7.0/model-7.0";
-import {Iterator, IteratorItem, MainIteratorHandler} from "./core";
+import {Iterator, IteratorItem, MainIteratorHandler} from "../handler.interface";
 import {FieldSys_6_0} from "./entity/6.0/model-6.0";
 
 

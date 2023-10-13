@@ -1,5 +1,5 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
-import {MainHandler} from "../../hook/core";
+import {MainHandler} from "../../handler.interface";
 
 export function register() {
     return new SystemConvertFtpl();
