@@ -189,6 +189,7 @@ export class ApiDefinitionBase_6_0 {
     description: string;//逻辑描述
     cron: string;//定时任务表达式
     isExprot: boolean = false;//是否包含导出节点
+    isHaveModel: boolean;//项目是否有模型
 }
 
 export class ApiOrder_6_0 {

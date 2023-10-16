@@ -35,6 +35,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
         const sysFunctions: LogicSystem_7_0[] = options.sysFunctions;
         const sysFunctionParams: LogicSystemParam_7_0[] = options.sysFunctionParams;
         const dataDomains = options.dataDomains;
+        const isHaveModel = options.isHaveModel;
 
         // const tables: TableInfo_6_0[] = options.tables;
         // const models: Model_7_0[] = options.models;
@@ -166,6 +167,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                 }
                 apiBase.controllerCustomAnnotation = controllerCustomAnnotation;
                 apiBase.enableTransaction = logic.enableTransaction === '1';
+                apiBase.isHaveModel = isHaveModel;
                 apiDefinition.base = apiBase;
             }
 
