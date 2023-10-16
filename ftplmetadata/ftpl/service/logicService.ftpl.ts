@@ -230,9 +230,6 @@ export class LogicServiceFtpl extends MainHandler {
             logicServiceImplImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;');
         }
 
-        if (hasTableRelation) {
-        }
-
         let isGenerate = false;
         api.apiDefinitions.forEach(apiDefinition => {
             if (apiDefinition.base.subType !== "SWAGGER" && apiDefinition.base.subType !== "JOB" && apiDefinition.base.subType !== "APPLICATION") {
