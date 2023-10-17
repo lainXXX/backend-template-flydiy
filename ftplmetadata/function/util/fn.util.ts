@@ -227,7 +227,7 @@ export class FN {
      */
     static getUnPackageInputParams = (apiDefinition: ApiDefinition_6_0) => {
         // 自定义逻辑需要判断是否启用Wrapper，如果未启用，无需去除包装类
-        if (apiDefinition.base.subType === 'CUSTOM' && !apiDefinition.base.isWrapper) {
+        if ((apiDefinition.base.subType === 'CUSTOM' && !apiDefinition.base.isWrapper) || apiDefinition.base.subType === 'CONNECTOR') {
             const objectParam = apiDefinition.inputParams.find(m => m.propertyType === 'Object');
             return objectParam.children;
         }
