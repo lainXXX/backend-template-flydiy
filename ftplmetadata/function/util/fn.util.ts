@@ -348,7 +348,11 @@ export class FN {
         columnDefinition = columnDefinition + ', nullable = true';
 
         if (field.dataMaxLength != undefined && field.dataMaxLength != null) {
-            columnDefinition = columnDefinition + ', length = ' + field.dataMaxLength;
+            if (field.propertyType === 'Integer' || field.propertyType === 'Long' || field.propertyType === 'BigDecimal') {
+                columnDefinition = columnDefinition + ', precision = ' + field.dataMaxLength;
+            } else {
+                columnDefinition = columnDefinition + ', length = ' + field.dataMaxLength;
+            }
         }
 
         if (field.dataPrecision != undefined && field.dataPrecision != null) {
