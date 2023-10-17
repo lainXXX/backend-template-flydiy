@@ -165,29 +165,10 @@ export class FN {
     static getOutputObjectRealType = (apiType: string, logicClassName: string, logicCode: string, subParamName: string) => {
         logicClassName = util.capFirst(logicClassName);
         logicCode = util.capFirst(logicCode);
-        switch (apiType) {
-            // 新增、保存
-            case 'FINDONE'://原有类型：FIND_BY_ID
-            case 'BATCH_FINDONE':
-            case 'SEARCH':
-            case 'FINDONE_BY_PARAM':
-            case 'FINDALL':
-            case 'EXPORT':
-            case 'DOWNLOAD_TEMPLATE':
-            case 'ADVANCE_SEARCH': // 高级分页列表查询，advanceSearch
-            case 'ADVANCE_FINDALL': // 高级不分页查询，advanceFindall
-            case 'ADVANCE_COUNT_SEARCH': // 高级根据条件查询数量，advanceCountSearch
-            case 'ADVANCE_FINDONE_BY_PARAM': // 高级单条记录查询，advanceFindoneByParam
-                if (subParamName) {
-                    return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicVO';
-                }
-                return logicClassName + logicCode + 'LogicVO';
-            default:
-                if (subParamName) {
-                    return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicVO';
-                }
-                return logicClassName + logicCode + 'LogicVO';
+        if (subParamName) {
+            return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicVO';
         }
+        return logicClassName + logicCode + 'LogicVO';
     };
 
     /**
