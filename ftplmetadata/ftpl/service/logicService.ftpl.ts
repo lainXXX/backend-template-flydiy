@@ -136,10 +136,7 @@ export class LogicServiceFtpl extends MainHandler {
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.plugin.logic.${logicPluginType};`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.KernelUserApiService;`);
 
-        const apiHasVo = api.apiDefinitions
-            .some(m => m.outParams
-                .some(item => item.propertyType == "Object")
-        );
+        const apiHasVo = api.apiDefinitions.filter(m=> m.subType !== 'SWAGGER' && m.subType !== 'APPLICATION' && m.subType !== 'JOB').some(m => m.outParams.some(item => item.propertyType == "Object"));
         const logicApiHasVo = funcNodes.filter(m => m.apiType && (this.fn.isInputObjectForm(m.apiType) === 'query' || this.fn.isInputObjectForm(m.apiType) === 'advance_query') && m.subType !== 'SWAGGER' && m.subType !== 'APPLICATION' && m.subType !== 'JOB').some(m=>this.fn.isHaveOutputParams(m.modelId));
         const sysApiHasVo = actionNodes.filter(m => m.methodApiType && (this.fn.isInputObjectForm(m.methodApiType) === 'query' || this.fn.isInputObjectForm(m.methodApiType) === 'advance_query'));
 
