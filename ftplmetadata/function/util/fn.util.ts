@@ -378,6 +378,15 @@ export class FN {
             columnDefinition = columnDefinition + ', columnDefinition = "datetime"';
         }
 
+        if (field.columnType == 'DECIMAL' && projectInfo.databaseType == 'MYSQL') {
+            if (field.dataMaxLength  == undefined || field.dataMaxLength == null || field.dataPrecision == undefined || field.dataPrecision == null){
+                //防止有脏数据
+                columnDefinition = columnDefinition + ', columnDefinition = "decimal(24,6)"';
+            } else {
+                columnDefinition = columnDefinition + ', columnDefinition = "decimal('+field.dataMaxLength+','+field.dataPrecision+')"';
+            }
+        }
+
         columnDefinition = columnDefinition + ')';
 
         return columnDefinition;
