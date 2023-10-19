@@ -149,12 +149,13 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         mapper.insert(record);
     <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>
         // 发送审计事件
+        <%- classPOName %> finalRecord = record;
         applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
             // 写审计日志
             <%_ if (table.table.logicEnable) { -%>
-            dataAuditLoggingStorer.onSave(mapper.logicSelectById(record.getId()));
+            dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalRecord.getId()));
             <%_ } else { -%>
-            dataAuditLoggingStorer.onSave(mapper.selectById(record.getId()));
+            dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()));
             <%_ } -%>
         }));
     <%_ } -%>
@@ -243,12 +244,13 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%_ } -%>
         <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>
         if (updateFlag > 0) {
-        // 发送审计事件，做数据对比
+            // 发送审计事件，做数据对比
+            <%- className + 'PO' %> finalRecord = record;
             applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                 <%_ if (table.table.logicEnable) { -%>
-                <%- className + 'PO' %> nowPo = mapper.logicSelectById(record.getId());
+                <%- className + 'PO' %> nowPo = mapper.logicSelectById(finalRecord.getId());
                 <%_ } else { -%>
-                <%- className + 'PO' %> nowPo = mapper.selectById(record.getId());
+                <%- className + 'PO' %> nowPo = mapper.selectById(finalRecord.getId());
                 <%_ } -%>
                 List<Change> changes = t.apply(rawPo, nowPo);
                 // 写审计日志
@@ -328,9 +330,10 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             mapper.insert(record);
         <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) { -%>
             // 发送审计事件
+            <%- className + 'PO' %> finalRecord = record;
             applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                 // 写审计日志
-                dataAuditLoggingStorer.onSave(mapper.selectById(record.getId()));
+                dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()));
             }));
         <%_ } -%>
         } else {
@@ -354,11 +357,12 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>
             if (updateFlag > 0) {
                 // 发送审计事件，做数据对比
+                <%- className + 'PO' %> finalRecord = record;
                 applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                 <%_ if (table.table.logicEnable) { -%>
-                    <%- className + 'PO' %> nowPo = mapper.logicSelectById(record.getId());
+                    <%- className + 'PO' %> nowPo = mapper.logicSelectById(finalRecord.getId());
                 <%_ } else { -%>
-                    <%- className + 'PO' %> nowPo = mapper.selectById(record.getId());
+                    <%- className + 'PO' %> nowPo = mapper.selectById(finalRecord.getId());
                 <%_ } -%>
                     List<Change> changes = t.apply(rawPo, nowPo);
                     // 写审计日志
@@ -1677,9 +1681,10 @@ if (isDelete) { -%>
     <%_ } -%>
         <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>
         // 发送审计事件，做数据对比
+        <%- classPOName %> finalRecord = record;
         applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
             // 写审计日志
-            dataAuditLoggingStorer.onDelete(record);
+            dataAuditLoggingStorer.onDelete(finalRecord);
         }));
         <%_ } -%>
 
