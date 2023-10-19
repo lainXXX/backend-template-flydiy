@@ -208,7 +208,7 @@ export class FN {
      */
     static getUnPackageInputParams = (apiDefinition: ApiDefinition_6_0) => {
         // 自定义逻辑需要判断是否启用Wrapper，如果未启用，无需去除包装类
-        if (apiDefinition.base.subType === 'CUSTOM' && !apiDefinition.base.isWrapper) {
+        if ((apiDefinition.base.subType === 'CUSTOM' && !apiDefinition.base.isWrapper) || apiDefinition.base.subType === 'CONNECTOR') {
             const objectParam = apiDefinition.inputParams.find(m => m.propertyType === 'Object');
             return objectParam.children;
         }
@@ -361,6 +361,15 @@ export class FN {
 
         if (field.columnType == 'DATETIME' && projectInfo.databaseType == 'MYSQL') {
             columnDefinition = columnDefinition + ', columnDefinition = "datetime"';
+        }
+
+        if (field.columnType == 'DECIMAL' && projectInfo.databaseType == 'MYSQL') {
+            if (field.dataMaxLength  == undefined || field.dataMaxLength == null || field.dataPrecision == undefined || field.dataPrecision == null){
+                //防止有脏数据
+                columnDefinition = columnDefinition + ', columnDefinition = "decimal(24,6)"';
+            } else {
+                columnDefinition = columnDefinition + ', columnDefinition = "decimal('+field.dataMaxLength+','+field.dataPrecision+')"';
+            }
         }
 
         columnDefinition = columnDefinition + ')';

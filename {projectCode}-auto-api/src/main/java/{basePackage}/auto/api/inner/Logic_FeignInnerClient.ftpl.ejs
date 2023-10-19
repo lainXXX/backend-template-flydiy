@@ -140,7 +140,15 @@ api.apiDefinitions.forEach(apiDefinition => {
                     inParamTypeList.push(`@RequestBody ${inObjType} ${lowerPropertyName}`);
                     inObject = lowerPropertyName;
                 } else {
-                    inParamTypeList.push(`@RequestParam ${m.propertyType} ${lowerPropertyName}`);
+                    if (m.requestSubType === 'PATH') {
+                        inParamTypeList.push(`@PathVariable(value = "${lowerPropertyName}") ${m.propertyType} ${lowerPropertyName}`);
+                    } else if (m.requestSubType === 'QUERY_STRING'){
+                        inParamTypeList.push(`@RequestParam(value = "${lowerPropertyName}") ${m.propertyType} ${lowerPropertyName}`);
+                    } else if (apiType === 'ADVANCE_SEARCH' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'ADVANCE_FINDALL' || apiType === 'ADVANCE_COUNT_SEARCH'){
+                        inParamTypeList.push(`@RequestBody ${m.propertyType} ${lowerPropertyName}`);
+                    } else {
+                        inParamTypeList.push(`@RequestParam(value = "${lowerPropertyName}") ${m.propertyType} ${lowerPropertyName}`);
+                    }
                 }
                 inCallParamList.push(`${lowerPropertyName}`);
             });
