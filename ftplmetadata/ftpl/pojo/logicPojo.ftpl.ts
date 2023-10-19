@@ -77,7 +77,7 @@ export class LogicPojoFtpl extends MainHandler {
         for (let apiDefinition of apiDefinitions) {
             const base = apiDefinition.base;
 
-            if (base.status != 'UNFINISH' && base.subType !== "SWAGGER") {
+            if (base.status != 'UNFINISH') {
                 // 设置出参类型的命名
                 let outParamType = '';
                 const outParam = apiDefinition.outParams.find(m => m.propertyType === DATA_DOMAIN_OBJECT);
