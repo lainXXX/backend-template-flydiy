@@ -773,6 +773,7 @@ export class LogicManagerUtil {
   public static getLogicGenerateData(logic: LogicGetByIdVO, sysFunctions: LogicSystemVO[],
     dataModels: DataModelVO[], dataModelMethods: LogicSystemVO[], fieldTypes: DataDomainListVO[]): LogicGenData {
     const generateData = new LogicGenData();
+    generateData.id = logic.id;
     generateData.code = logic.code;
     generateData.name = logic.name;
     generateData.className = logic.className;

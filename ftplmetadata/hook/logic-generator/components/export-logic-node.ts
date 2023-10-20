@@ -43,6 +43,9 @@ export class ExportLogicNode extends LogicNode<ExportNodeData> {
       } else {
         strCode = `excelTemplate.exportExcel(response, "导出Excel文件", ${returnVarName + LogicGenerateUtil.PARAM_LIST_SUFFIX}, ${returnRealType}.class);`;
         LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
+        if (logicData.outputParams.length > 0) {
+          LogicManagerUtil.appendWithSpace(logicData.level, ownCode, 'return null;', true);
+        }
       }
     }
 

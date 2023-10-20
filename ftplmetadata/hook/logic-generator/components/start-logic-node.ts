@@ -68,19 +68,22 @@ export class StartLogicNode extends LogicNode<StartNodeData> {
       }
     }
 
-    strCode = `// ${this.data.label}: 生成的代码-->`;
+    strCode = `// ${this.data.label}: 生成的返回值对象-->`;
     LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
-    // 生成所有的中间变量定义
-    // logicData.variables.forEach(m => {
-    //   const varCode = LogicGenerateUtil.getLogicParamDefinition(this.logicType, 'VARIABLE', m, logicData);
-    //   ownCode.append(`// 变量定义：${m.displayName}` + LogicGenerateUtil.BREAK_LINE);
-    //   ownCode.append(varCode + LogicGenerateUtil.BREAK_LINE);
-    // });
 
     // 生成所有的出参定义（只生成基础类型）
     const outParams = logicData.outputParams;
     outParams.forEach(outParam => {
-      const varCode = this.getOutputParamDefinition(this.logicType, 'OUTPUT', outParam, logicData);
+      const varCode = this.getParamDataType(this.logicType, 'OUTPUT', outParam, logicData);
+      LogicManagerUtil.appendWithSpace(logicData.level, ownCode, varCode, true);
+    });
+
+    // 生成所有的自定义变量定义
+    strCode = `// ${this.data.label}: 生成的自定义变量-->`;
+    LogicManagerUtil.appendWithSpace(logicData.level, ownCode, strCode, true);
+    const customVariables = logicData.variables.filter(m => m.isCustom === '1' && m.parentId === LogicGenerateUtil.DEFAULT_ROOT_ID);
+    customVariables.forEach(variable => {
+      const varCode = this.getParamDataType(this.logicType, 'VARIABLE', variable, logicData);
       LogicManagerUtil.appendWithSpace(logicData.level, ownCode, varCode, true);
     });
 
@@ -103,7 +106,7 @@ export class StartLogicNode extends LogicNode<StartNodeData> {
    * @param param 参数对象
    * @param logicData 逻辑定义数据，包括：出入参、变量、Sql模型等数据
    */
-  getOutputParamDefinition(logicType: string, paramType: string, param: LogicOutputParamVO, logicData: LogicGenerateData): string {
+  getParamDataType<T extends LogicParamBase<T>>(logicType: string, paramType: string, param: T, logicData: LogicGenerateData): string {
     let varCode = '';
     // const param = LogicGenerateUtil.getParamById(paramType, paramId, logicData);
     if (!param) {
@@ -124,7 +127,7 @@ export class StartLogicNode extends LogicNode<StartNodeData> {
         varRealType = `PageData<${varRealType}>`;
       }
       varCode = `${varRealType} ${varName} = new ${varRealType}();`;
-    } else if (logicData.apiType === 'START_WORK_FLOW') {
+    } else if (paramType === 'OUTPUT' && logicData.apiType === 'START_WORK_FLOW') {
       varCode = `ResponseInfo<Object> ${varName} = null;`;
     } else {
       varCode = `${varRealType} ${varName} = null;`;

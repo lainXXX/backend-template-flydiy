@@ -157,6 +157,10 @@ export abstract class LogicNode<T = { [index: string]: any }> {
  */
 export class LogicGenerateData {
   /*
+   * 逻辑id
+   */
+  id!: string;
+  /*
    * 逻辑编码，即方法名
    */
   code!: string;
