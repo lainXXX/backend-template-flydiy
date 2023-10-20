@@ -136,6 +136,7 @@ export class LogicVariableVO extends LogicParamBase<LogicVariableVO> {
   workId?: string; // 应用ID
   projectId?: string; // 模块ID
   codeFieldType?: string;
+  isCustom?: string; // 是否是自定义的变量
 }
 
 /**

@@ -130,7 +130,7 @@ export interface AssignRowDetail extends AssignRow {
    */
   assignIsObject: boolean;
   /*
-  右侧赋值对象是否为s数组
+  右侧赋值对象是否为数组
    */
   assignIsArray: boolean;
   /*
