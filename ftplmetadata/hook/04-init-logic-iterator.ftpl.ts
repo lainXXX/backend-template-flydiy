@@ -105,6 +105,7 @@ export class InitLogicIterator extends MainIteratorHandler<string, LogicInfo_7_0
             modelMap: modelMap,
             modelColumnMap: modelColumnMap,
             logicInfoMap:  logicInfoMap,
+            isHaveModel: tables.length>0,
         }
 
         // 根据类名分类
@@ -152,4 +153,5 @@ export class LogicOption{
     modelMap: ModelMap;
     modelColumnMap: ModelColumnMap;
     logicInfoMap:  LogicInfoMap;
+    isHaveModel: boolean;
 }

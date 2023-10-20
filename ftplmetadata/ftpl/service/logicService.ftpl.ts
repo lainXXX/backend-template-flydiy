@@ -127,8 +127,6 @@ export class LogicServiceFtpl extends MainHandler {
 
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.dao.*;`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.*;`);
-        logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.convert.basics.*;`);
-        logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.basics.*;`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.logic.*;`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
@@ -138,10 +136,7 @@ export class LogicServiceFtpl extends MainHandler {
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.plugin.logic.${logicPluginType};`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.KernelUserApiService;`);
 
-        const apiHasVo = api.apiDefinitions
-            .some(m => m.outParams
-                .some(item => item.propertyType == "Object")
-        );
+        const apiHasVo = api.apiDefinitions.filter(m=> m.subType !== 'SWAGGER' && m.subType !== 'APPLICATION' && m.subType !== 'JOB').some(m => m.outParams.some(item => item.propertyType == "Object"));
         const logicApiHasVo = funcNodes.filter(m => m.apiType && (this.fn.isInputObjectForm(m.apiType) === 'query' || this.fn.isInputObjectForm(m.apiType) === 'advance_query') && m.subType !== 'SWAGGER' && m.subType !== 'APPLICATION' && m.subType !== 'JOB').some(m=>this.fn.isHaveOutputParams(m.modelId));
         const sysApiHasVo = actionNodes.filter(m => m.methodApiType && (this.fn.isInputObjectForm(m.methodApiType) === 'query' || this.fn.isInputObjectForm(m.methodApiType) === 'advance_query'));
 
@@ -151,12 +146,31 @@ export class LogicServiceFtpl extends MainHandler {
             logicPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
 
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
-            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`);
         }
 
-        if (sysApiHasVo != null && sysApiHasVo.length > 0) {
+        // 判断是否有模型
+        if (api.apiDefinitions[0].base.isHaveModel) {
             logicServiceImplImports = logicServiceImplImports.filter(item => item !== `import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`)
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`);
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.convert.basics.*;`);
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.basics.*;`);
+            logicServiceImplImports = logicServiceImplImports.filter(item => item !== `import ${projectInfo.basePackage}.auto.pojo.form.basics.*;`)
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.*;`);
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.*;`);
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.*;`);
+            logicServiceImplImports = logicServiceImplImports.filter(item => item !== `import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`)
+            logicServiceImplImports = logicServiceImplImports.filter(item => item !== `import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.*;`)
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.*;`);
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.*;`);
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`)
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.master.*;`)
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.*;`)
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.*;`)
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.*;`)
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.*;`)
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.*;`)
         }
 
         const apiHasForm = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'update' && m.base.subType !== 'JOB').some(m => m.inputParams.length);
@@ -167,12 +181,6 @@ export class LogicServiceFtpl extends MainHandler {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
             logicPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
-            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.*;`);
-        }
-
-        if (sysApiHasForm != null && sysApiHasForm.length > 0) {
-            logicServiceImplImports = logicServiceImplImports.filter(item => item !== `import ${projectInfo.basePackage}.auto.pojo.form.basics.*;`)
-            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.*;`);
         }
 
         const apiHasQuery = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'query' && m.base.subType !== 'JOB').some(m => m.inputParams.length);
@@ -185,18 +193,8 @@ export class LogicServiceFtpl extends MainHandler {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
             logicPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
-            if (!isOnlySql) {
-                logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
-                logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.*;`);
-            }
         }
 
-        if (sysApiHasQuery != null && sysApiHasQuery.length > 0) {
-            logicServiceImplImports = logicServiceImplImports.filter(item => item !== `import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`)
-            logicServiceImplImports = logicServiceImplImports.filter(item => item !== `import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.*;`)
-            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
-            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.*;`);
-        }
 
         const apiHasAdvanceQuery = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'advance_query' && m.base.subType !== 'SWAGGER' && m.base.subType !== 'APPLICATION' && m.base.subType !== 'JOB').some(m => m.inputParams.length);
         const logicApiHasAdvanceQuery = funcNodes.filter(m => m.apiType && this.fn.isInputObjectForm(m.apiType) === 'advance_query' && m.subType !== 'SWAGGER' && m.subType !== 'APPLICATION' && m.subType !== 'JOB').some(m=>this.fn.isHaveInputParams(m.modelId));
@@ -208,7 +206,6 @@ export class LogicServiceFtpl extends MainHandler {
 
         if (hasSqlModels) {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);
-            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.*;`)
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.sql.*;`)
             logicPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);
 
@@ -228,20 +225,6 @@ export class LogicServiceFtpl extends MainHandler {
             logicServiceImplImports.push('import cn.flydiy.cloud.plugin.flowcenter.feign.WorkflowFeignClient;');
             logicServiceImplImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;');
             logicServiceImplImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;');
-        }
-
-        if (hasTableRelation) {
-            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.*;`);
-            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`)
-            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.master.*;`)
-            if (logicServiceImplImports.indexOf(`import ${projectInfo.basePackage}.auto.pojo.query.master.*;`) == -1) {
-                logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.*;`)
-            }
-            if (!isOnlySql && logicServiceImplImports.indexOf(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.*;`) == -1) {
-                logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.*;`)
-            }
-            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.*;`)
-            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.*;`)
         }
 
         let isGenerate = false;
