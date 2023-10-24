@@ -15,8 +15,10 @@ import cn.hutool.core.util.ObjectUtil;
 import org.springframework.http.*;
 import org.springframework.web.client.RestTemplate;
 
+import javax.servlet.http.HttpServletRequest;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.util.Enumeration;
 
 /**
  * 连接器Service层接口定义
@@ -32,6 +34,8 @@ public class ConnectorServiceImpl implements ConnectorService {
     @Autowired
     RestTemplate loadBalanced;
 
+    private final String HEADER_FLY = "fly-";
+
 <%_ connectors.forEach(connector => { -%>
     @Override
 <%_ if (connector.apiType === 'SEARCH') { -%>
@@ -45,13 +49,26 @@ public class ConnectorServiceImpl implements ConnectorService {
         String url = "";
 
         try {
-            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            HttpServletRequest request = RequestContext.getContext().getRequest();
+            HttpHeaders headers = new HttpHeaders();
+            Enumeration<String> headerNames = request.getHeaderNames();
+            // 将fly-开头的Header剔除fly-并透传
+            while (headerNames.hasMoreElements()) {
+                String header = headerNames.nextElement();
+                if (StrUtil.isBlank(header)) {
+                    continue;
+                }
+                int index = header.indexOf(HEADER_FLY);
+                if (index == 0) {
+                    String key = header.substring(HEADER_FLY.length());
+                    headers.set(key, request.getHeader(header));
+                }
+            }
 
+            String authorization = request.getHeader("Authorization");
             if (StrUtil.isBlank(authorization)) {
                 authorization = "notAuthorization";
             }
-
-            HttpHeaders headers = new HttpHeaders();
             headers.set("Authorization", authorization);
             headers.setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
 
