@@ -338,7 +338,7 @@ public class <%- className %>Controller {
             List<<%- pojoClassName %>Form> failList = excelFormExcelImportResult.getFailList();
 
             // 调用Service
-            <%- classNameLower %>Service.importExcel(successList);
+            <%- classNameLower %>Service.importExcelByMode(successList, importMode);
 
             importResultVO.setSuccessSize(successList.size());
 
@@ -381,7 +381,7 @@ public class <%- className %>Controller {
         List<<%- className %>DownloadTemplateVO> results = new ArrayList<>();
 
         // 导出数据
-        excelTemplate.exportExcel(response, "<%- methodDisplayName %>", query.getTitleList(), results, <%- className %>DownloadTemplateVO.class, excelDataHandler);
+        excelTemplate.exportExcel(response, "Excel模板", query.getTitleList(), results, <%- className %>DownloadTemplateVO.class, excelDataHandler);
     }
 
     <%_ } else if (apiType === 'SEARCH') { -%>

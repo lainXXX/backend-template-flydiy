@@ -45,7 +45,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         // }
 
         let treeClassName = null;
-//是否有树形接口
+        // 是否有树形接口
         let enableTreeList = false;
         table.fields.forEach(field => {
             if (field.enableTreeList === '1') {
@@ -175,6 +175,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
 
             if (apiType === 'IMPORT') {
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
+
             }
 
             if (apiType === 'EXPORT') {

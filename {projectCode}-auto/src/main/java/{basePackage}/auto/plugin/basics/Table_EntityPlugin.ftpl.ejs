@@ -159,6 +159,7 @@ public interface <%- className %>Plugin {
      */
     default void beforeOnDeleteByIds(List<<%- idType %>> ids, String methodName, Map<String, Object> context) {}
 <%_ let isQueryCount = false
+    let isCreateOrUpdate = false
     metadata.apiDefinitions.forEach(apiDefinition => {
         if(apiDefinition.base.status == 'UNFINISH') { return true }
         const methodNameUpper = util.capFirst(apiDefinition.base.methodName)
@@ -167,6 +168,9 @@ public interface <%- className %>Plugin {
         const methodDisplayName = apiDefinition.base.methodDisplayName
         if (apiType == 'COUNT_SEARCH' || apiType == 'ADVANCE_COUNT_SEARCH') {
             isQueryCount = true
+        }
+        if (apiType == 'IMPORT' || apiType == 'SAVE_OR_UPDATE') {
+            isCreateOrUpdate = true
         }
         if (apiType == 'SEARCH'
             || apiType == 'FINDONE_BY_PARAM'
@@ -412,29 +416,6 @@ public interface <%- className %>Plugin {
 
     /**
      * 新增或更新数据前的操作
-     * 共有两处调用该方法：
-     * 1. <%- className %>ServiceImpl <%- methodDisplayName %>
-     * 2. <%- className %>MasterServiceImpl <%- methodDisplayName %>
-     *
-     * @param records    创建前的记录
-     * @param methodName 方法名称
-     * @param context    上下文
-     */
-    default void beforeOnSaveOrUpdate(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) {}
-
-    /**
-     * 新增或更新数据后的操作
-     * 共有一处调用该方法：
-     * 1. <%- className %>ServiceImpl <%- methodDisplayName %>
-     *
-     * @param records    创建后的记录
-     * @param methodName 方法名称
-     * @param context    上下文
-     */
-    default void afterOnSaveOrUpdate(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) {}
-
-    /**
-     * 新增或更新数据前的操作
      * 共有一处调用该方法：
      * 1. <%- className %>ServiceImpl <%- methodDisplayName %>
      *
@@ -496,6 +477,30 @@ public interface <%- className %>Plugin {
      * @param context    上下文
      */
     default void afterOnQueryCount(Long count, String methodName, Map<String, Object> context) {}
-<%_ } -%>
+    <%_ }
+    if (isCreateOrUpdate) {-%>
 
+    /**
+     * 新增或更新数据前的操作
+     * 共有两处调用该方法：
+     * 1. <%- className %>ServiceImpl 新增或更新数据
+     * 2. <%- className %>MasterServiceImpl 新增或更新数据
+     *
+     * @param records    创建前的记录
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void beforeOnSaveOrUpdate(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 新增或更新数据后的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>ServiceImpl 新增或更新数据
+     *
+     * @param records    创建后的记录
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void afterOnSaveOrUpdate(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) {}
+    <%_ } -%>
 }

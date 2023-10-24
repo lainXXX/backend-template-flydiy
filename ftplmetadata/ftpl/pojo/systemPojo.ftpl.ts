@@ -176,6 +176,10 @@ export class SystemPojoFtpl extends MainHandler {
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/enums/DomainSequenceRuleEnum.ftpl.ejs`),
             {basePackage: basePackage}));
 
+        await fs.writeFile(`${autoSourceApiBasePath}/enums/ImportModeEnum.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/enums/ImportModeEnum.ftpl.ejs`),
+            {basePackage: basePackage}));
+
         if (projectInfo.isSyncDict) {
             await fs.writeFile(`${autoSourceApiBasePath}/enums/DictTypeTypeEnum.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/enums/DictTypeTypeEnum.ftpl.ejs`),
