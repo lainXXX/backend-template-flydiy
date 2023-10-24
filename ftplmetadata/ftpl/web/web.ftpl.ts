@@ -222,6 +222,7 @@ export class WebFtpl extends MainHandler {
             const logicServiceType = util.capFirst(logicClassNamePrefix) + className + 'LogicService';
             let logicControllerImports: string[] = [];
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.logic.${logicServiceType};`);
+            logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
 
             if (apiHasVo) {
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
