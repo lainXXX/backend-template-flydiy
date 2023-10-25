@@ -26,25 +26,6 @@ import java.util.*;
  */
 public interface <%- logicPluginType %> {
 
-    /**
-     * 基本类型赋值给列表
-     * 共有一处调用该方法：
-     * 1. AssignTestLogicServiceImpl 基本类型赋值给列表
-     *
-     * @param methodName 方法名称
-     * @param context    上下文
-     */
-    default void beforeOn(String methodName, Map<String, Object> context) {}
-
-    /**
-     * 基本类型赋值给列表
-     * 共有一处调用该方法：
-     * 1. AssignTestLogicServiceImpl 基本类型赋值给列表
-     *
-     * @param methodName 方法名称
-     * @param context    上下文
-     */
-    default void afterOn(String methodName, Map<String, Object> context) {}
 
     <%_
     const apiDefinitions = api.apiDefinitions
@@ -72,6 +53,9 @@ public interface <%- logicPluginType %> {
                 apiType = 'NONE'
             }
             const outParams = apiDefinition.outParams;
+            if (subType === 'CONNECTOR' && outParams.length === 0) {
+                apiType = 'NONE'
+            }
             const inParamTypeList = [];
             const diyInParams = [];
             let inParamType = '';
@@ -908,6 +892,31 @@ public interface <%- logicPluginType %> {
      */
     default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) {}
 
-        <%_ } -%>
+        <%_ }
+    if (apiType == 'NONE' && (diyInParams == null || diyInParams.length == 0)) { -%>
+    /**
+     * <%- methodDisplayName %>
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'beforeOn' + methodNameUpper %>(String methodName, Map<String, Object> context) {}
+
+        <%_ }
+    if (apiType == 'NONE' && (outParamType == null || outParamType == '')) { -%>
+    /**
+     * <%- methodDisplayName %>
+     * 共有一处调用该方法：
+     * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
+     *
+     * @param outData    返回结果
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'afterOn' + methodNameUpper %>(String methodName, Map<String, Object> context) {}
+
+        <%_ }-%>
     <%_ }) -%>
 }
