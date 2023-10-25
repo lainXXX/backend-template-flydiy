@@ -1789,4 +1789,29 @@ if (table.table.optimisticLock) { -%>
         }
     }
 <%_ } -%>
+<%_ table = fn.getCurrentTable()
+    if (table.table.indexJson) { -%>
+    @Override
+    public Long listCountByUnique(<%- className %>Query query) {
+
+        // 验证字段组合唯一性是否重复
+        LambdaQueryWrapper<<%- classPOName %>> queryWrapper = Wrappers.<<%- classPOName %>>lambdaQuery();
+
+    <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+        complexIndex.columns.forEach((col, idx) => {
+            field = fn.getCurrentTableField( col)
+            const uniqueName = util.capFirst(field.propertyName)
+            const uniqueGet = 'get' + uniqueName
+            const uniqueValue = 'query.get' + uniqueName + '()' -%>
+        queryWrapper.ne(ObjectUtil.isNotEmpty(<%- uniqueValue %>), <%- classPOName %>::<%- uniqueGet %>, query.getId());
+
+        <%_ }) -%>
+    <%_ }); -%>
+        queryWrapper.ne(ObjectUtil.isNotEmpty(query.getId()), <%- classPOName %>::getId, query.getId());
+
+        Long count = mapper.logicSelectCount(queryWrapper);
+
+        return count;
+    }
+    <%_ } -%>
 }

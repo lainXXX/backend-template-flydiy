@@ -332,4 +332,15 @@ table.apiDefinitions.forEach(apiDefinition => {
      */
     boolean deleteById(<%- idType %> id);
     <%_ } -%>
+<%_ table = fn.getCurrentTable()
+    if (table.table.indexJson) { -%>
+
+    /**
+     * 根据唯一键查询数据数量
+     *
+     * @param query 查询入参
+     * @return 数量
+     */
+    Long listCountByUnique(<%- className %>Query query);
+    <%_ } -%>
 }

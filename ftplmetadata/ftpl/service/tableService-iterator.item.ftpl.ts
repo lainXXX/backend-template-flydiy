@@ -31,6 +31,40 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         const autoEjsApiBasePath = options.autoEjsApiBasePath;
         const associationModels = ext.associationModels;
 
+        // 函数声明
+        // 根据类名和属性名获取字段信息
+        const fn2 = {
+            getCurrentTableField: (propertyName: any) => {
+                for (const field of table.fields) {
+                    if (field.propertyName === propertyName) {
+                        return field;
+                    }
+                }
+                return null;
+            },
+            getCurrentTable: () => {
+                return table;
+            },
+            getCurrentTablePrimaryKey: () => {
+                return ext.primaryKey;
+            },
+            // 根据类名和属性名获取字段信息
+            getCurrentTableFieldById: (fieldId: any) => {
+                for (const field of table.fields) {
+                    if (field.id === fieldId) {
+                        return field;
+                    }
+                }
+                return null;
+            },
+
+            getTable: (className: any) => FN.getTable(associationModels, className),
+            getTranslateFieldsVO: (outParams: OutParam_6_0[], className: String) => FN.getTranslateFieldsVO(associationModels, outParams, className),
+            getTableById: (id: any) => FN.getTableById(associationModels, id),
+            getFieldById: (tableId: any, fieldId: any) => FN.getFieldById(associationModels, tableId, fieldId),
+
+        }
+
         // 获取主键类型
         let field = ext.primaryKey;
         let idType = field.propertyType;
@@ -109,7 +143,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 idType: idType,
                 enableTreeList: enableTreeList,
                 baseDependence: baseDependence,
-                util: util
+                util: util,
+                fn: fn2
             }));
 
         let serviceRuleImprots: string[] = [];
@@ -213,46 +248,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         if (projectInfo.templateCode === 'server-runtime') {
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.extend.datascope.RuntimeDataSocpeFieldFilterUtil;`);
         }
-
-
-//// 函数声明
-// 根据类名和属性名获取字段信息
-
-        const fn2 = {
-            getCurrentTableField: (propertyName: any) => {
-                for (const field of table.fields) {
-                    if (field.propertyName === propertyName) {
-                        return field;
-                    }
-                }
-                return null;
-            },
-            getCurrentTable: () => {
-                return table;
-            },
-            getCurrentTablePrimaryKey: () => {
-                return ext.primaryKey;
-            },
-            // 根据类名和属性名获取字段信息
-            getCurrentTableFieldById: (fieldId: any) => {
-                for (const field of table.fields) {
-                    if (field.id === fieldId) {
-                        return field;
-                    }
-                }
-                return null;
-            },
-
-            getTable: (className: any) => FN.getTable(associationModels, className),
-            getTranslateFieldsVO: (outParams: OutParam_6_0[], className: String) => FN.getTranslateFieldsVO(associationModels, outParams, className),
-            getTableById: (id: any) => FN.getTableById(associationModels, id),
-            getFieldById: (tableId: any, fieldId: any) => FN.getFieldById(associationModels, tableId, fieldId),
-
-        }
-
-
-        //// 函数声明
-
 
         // serviceImpl
         await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceImpl.java`, await ejs.render(
