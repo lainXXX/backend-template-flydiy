@@ -18,7 +18,9 @@ import org.springframework.web.client.RestTemplate;
 import javax.servlet.http.HttpServletRequest;
 import java.io.ByteArrayOutputStream;
 import java.io.InputStream;
+import java.util.ArrayList;
 import java.util.Enumeration;
+import java.util.List;
 
 /**
  * 连接器Service层接口定义
@@ -34,7 +36,7 @@ public class ConnectorServiceImpl implements ConnectorService {
     @Autowired
     RestTemplate loadBalanced;
 
-    private final String HEADER_FLY = "fly-";
+    private final String HEADER_FLY = "header-";
 
 <%_ connectors.forEach(connector => { -%>
     @Override
@@ -49,28 +51,14 @@ public class ConnectorServiceImpl implements ConnectorService {
         String url = "";
 
         try {
+            // 获取请求参数
             HttpServletRequest request = RequestContext.getContext().getRequest();
-            HttpHeaders headers = new HttpHeaders();
-            Enumeration<String> headerNames = request.getHeaderNames();
-            // 将fly-开头的Header剔除fly-并透传
-            while (headerNames.hasMoreElements()) {
-                String header = headerNames.nextElement();
-                if (StrUtil.isBlank(header)) {
-                    continue;
-                }
-                int index = header.indexOf(HEADER_FLY);
-                if (index == 0) {
-                    String key = header.substring(HEADER_FLY.length());
-                    headers.set(key, request.getHeader(header));
-                }
-            }
 
-            String authorization = request.getHeader("Authorization");
-            if (StrUtil.isBlank(authorization)) {
-                authorization = "notAuthorization";
-            }
-            headers.set("Authorization", authorization);
-            headers.setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
+            // 声明调用接口请求头
+            HttpHeaders headers = new HttpHeaders();
+
+            // 封装将要调用请求头信息
+            addHeader(request, headers);
 
             // 定义一个url变量并分配URL给它
             <%_ if (connector.apiType === 'SEARCH') { -%>
@@ -127,6 +115,56 @@ public class ConnectorServiceImpl implements ConnectorService {
             e.printStackTrace();
             return "获取失败";
         }
+    }
+
+    /**
+     * 对请求的连接器接口头部参数处理
+     *
+     * @param request 请求参数
+     * @param headers 将要请求连接器接口的头文件
+     */
+    public void addHeader(HttpServletRequest request, HttpHeaders headers) {
+        // 类型，0为透传请求头，1为前置参数中的请求头
+        int type = 0;
+
+        // 请求参数中的请求头
+        Enumeration<String> headerNames = request.getHeaderNames();
+
+        // 前置钩子中的请求参数
+        Enumeration<String> attributeNames = request.getAttributeNames();
+
+        // 将fly-开头的Header剔除fly-并透传
+        List<Enumeration<String>> list = new ArrayList<>();
+        list.add(headerNames);
+        list.add(attributeNames);
+
+        for (Enumeration<String> enumeration : list) {
+            while (enumeration.hasMoreElements()) {
+                String header = enumeration.nextElement();
+                if (StrUtil.isBlank(header)) {
+                    continue;
+                }
+                int index = header.indexOf(HEADER_FLY);
+                if (index == 0) {
+                    String key = header.substring(HEADER_FLY.length());
+                    if (type == 0) {
+                        // 请求体中的头文件以header-开头的透传
+                        headers.set(key, request.getHeader(header));
+                    } else if (type == 1) {
+                        // 前置钩子中的用户定义参数透传请求头
+                        headers.set(key, request.getAttribute(header).toString());
+                    }
+                }
+            }
+            type++;
+        }
+
+        String authorization = request.getHeader("Authorization");
+        if (StrUtil.isBlank(authorization)) {
+            authorization = "notAuthorization";
+        }
+        headers.set("Authorization", authorization);
+        headers.setContentType(org.springframework.http.MediaType.APPLICATION_JSON);
     }
 
 }
