@@ -155,6 +155,16 @@ export class UserFtpl extends MainHandler {
                     util: util,
                 }));
 
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/EmpByUserNamesQuery.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/EmpByUserNamesQuery.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util,
+                }));
+
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/OrgListQuery.java`,
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/OrgListQuery.ftpl.ejs`),
@@ -259,6 +269,16 @@ export class UserFtpl extends MainHandler {
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/KernelOrgListQuery.java`,
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/KernelOrgListQuery.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util,
+                }));
+
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/KernelByUserNamesQuery.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/KernelByUserNamesQuery.ftpl.ejs`),
                 {
                     projectInfo: projectInfo,
                     baseDependence: baseDependence,
