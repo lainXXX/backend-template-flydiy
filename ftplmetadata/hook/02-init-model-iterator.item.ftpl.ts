@@ -1020,7 +1020,7 @@ private getImportExcelApi(className: string, fields: Field_6_0[]): ApiDefinition
         inputParam60.requestType = 'BODY';
         inputParam60.array = false;
         inputParam60.children = [];
-        inputParam60.notNull = false;
+        inputParam60.notNull = field.notNull;
         inputParam60.propertyName = field.propertyName;
         inputParam60.propertyType = field.propertyType;
         inputParam60.dictCode = field.dictCode;

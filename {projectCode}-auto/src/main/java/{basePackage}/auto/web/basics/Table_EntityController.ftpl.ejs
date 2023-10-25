@@ -303,10 +303,7 @@ public class <%- className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "BIG_DATA_IMPORT")
             })
     })
-    @PostMapping(value = "/api/v1/table/<%- util.toLowerCase(className) %>/big-data-import-excel",
-                consumes = MediaType.MULTIPART_FORM_DATA_VALUE
-
-    )
+    @PostMapping(value = "<%- url %>/big-data", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
     public ResponseInfo<ImportResultVO> bigDataImportExcel(@RequestParam MultipartFile file, @RequestParam String importMode) {
 
         ImportResultVO importResultVO = new ImportResultVO();
@@ -316,6 +313,8 @@ public class <%- className %>Controller {
         importParams.setDataHandler(excelDataHandler);
 
         importParams.setNeedVerify(true);
+
+        importParams.setVerifyHandler(new <%- pojoClassName %>Verify(importMode, <%- classNameLower %>Service));
 
         importParams.setDictHandler(excelDictHandler);
 
