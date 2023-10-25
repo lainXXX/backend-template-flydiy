@@ -144,6 +144,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
                 field.orderNo = column.sort;
                 field.columnDisplayName = column.displayName;
                 field.notNull = (column.nullable === '0');
+                field.isSysColumn = (column.isSysColumn === '1')
                 field.primaryKeyGenerationType = column.primaryKeyPolicy;
                 field.dataPrecision = column.numberPrecision;
                 field.propertyName = column.fieldName;

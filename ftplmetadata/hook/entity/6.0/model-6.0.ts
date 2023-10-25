@@ -79,6 +79,7 @@ export class Field_6_0 {
     bizType: string; // 业务类型
     columnConfig: ColumnConfig_6_0; // 字段配置
     enumType: string; // 如果是枚举字段，记录枚举类型
+    isSysColumn: boolean; // 是否为系统内置字段
 
     dictCode: string; // 字典类型
 }

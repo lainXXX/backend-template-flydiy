@@ -84,6 +84,16 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
                 <%_ } else { -%>
     @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>")
                 <%_ } -%>
+    <%_ if (field.notNull && field.propertyType == 'String' && !field.array && !field.isSysColumn) { -%>
+    @NotBlank(message = "<%- field.columnDisplayName.replace(/_/g, '-') %>不能为空！")
+        <%_ } else if (field.notNull && field.array && !field.isSysColumn) { -%>
+    @NotEmpty(message = "<%- field.columnDisplayName.replace(/_/g, '-') %>不能为空！")
+        <%_ } else if (field.notNull && !field.array && !field.isSysColumn) { -%>
+    @NotNull(message = "<%- field.columnDisplayName.replace(/_/g, '-') %>不能为空！")
+        <%_ } -%>
+    <%_ if (!field.isSysColumn) { -%>
+    @Max(value = <%- field.dataMaxLength%>, message = "<%- field.columnDisplayName.replace(/_/g, '-') %>最大长度不能超过<%- field.dataMaxLength%>！")
+    <%_ } -%>
     <%_ if (field.propertyType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ } -%>
