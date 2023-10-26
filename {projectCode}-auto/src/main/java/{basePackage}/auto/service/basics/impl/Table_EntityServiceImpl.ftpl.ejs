@@ -1803,7 +1803,7 @@ if (table.table.optimisticLock) { -%>
             const uniqueName = util.capFirst(field.propertyName)
             const uniqueGet = 'get' + uniqueName
             const uniqueValue = 'query.get' + uniqueName + '()' -%>
-        queryWrapper.ne(ObjectUtil.isNotEmpty(<%- uniqueValue %>), <%- classPOName %>::<%- uniqueGet %>, query.getId());
+        queryWrapper.eq(ObjectUtil.isNotEmpty(<%- uniqueValue %>), <%- classPOName %>::<%- uniqueGet %>, <%- uniqueValue %>);
 
         <%_ }) -%>
     <%_ }); -%>
