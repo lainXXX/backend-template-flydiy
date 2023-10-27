@@ -222,24 +222,28 @@ export class WebFtpl extends MainHandler {
             const apiHasVo = api.apiDefinitions.some(m => m.outParams.some(item => item.propertyType == "Object"));
             const logicServiceType = util.capFirst(logicClassNamePrefix) + className + 'LogicService';
             let logicControllerImports: string[] = [];
+            let clientImports: string[] = [];
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.logic.${logicServiceType};`);
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
 
             if (apiHasVo) {
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
+                clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
             }
 
-            const apiHasForm = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams);
+            const apiHasForm = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams.length);
             if (apiHasForm) {
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
+                clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
             }
 
-            const apiHasQuery = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams);
+            const apiHasQuery = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams.length);
             if (apiHasQuery) {
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
+                clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
             }
 
-            const apiHasAdvanceQuery = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams);
+            const apiHasAdvanceQuery = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams.length);
             if (apiHasAdvanceQuery) {
             }
 
@@ -318,10 +322,7 @@ export class WebFtpl extends MainHandler {
             }
 
             basePackage = projectInfo.basePackage + ".auto.api.inner";
-            let clientImports: string[] = [];
-            clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
-            clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
-            clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
+
 
             if (isGenerateApi && isInner) {
                 await fs.writeFile(`${autoSourceApiBasePath}/api/inner/${util.capFirst(logicClassNamePrefix) + className}InnerApi.java`, await ejs.renderFtplEjs(
