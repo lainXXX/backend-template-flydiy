@@ -286,7 +286,7 @@ if (table.table.indexJson) { -%>
         return true;
     } -%>
         // 更新从表
-        if (form.get<%- util.capFirst(slaveName) %>() != null) {
+        if (form.get<%- util.capFirst(slaveName) %>() != null && form.get<%- util.capFirst(slaveName) %>().size() >0) {
 <%_
     let field = fn.getPrimaryKey(slaveClassName);
     childIdType = field.propertyType; -%>
@@ -582,7 +582,7 @@ if (b) { -%>
         return true;
     } -%>
             // 更新从表
-            if (form.get<%- util.capFirst(slaveName) %>() != null) {
+            if (form.get<%- util.capFirst(slaveName) %>() != null && form.get<%- util.capFirst(slaveName) %>().size()>0) {
 
                 List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
 
@@ -811,7 +811,7 @@ if (b) { -%>
         return true;
     } -%>
             // 更新从表
-            if (form.get<%- util.capFirst(slaveName) %>() != null) {
+            if (form.get<%- util.capFirst(slaveName) %>() != null && form.get<%- util.capFirst(slaveName) %>().size()>0) {
 
                 List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
 
@@ -1553,7 +1553,7 @@ if (table.table.indexJson) { -%>
         return true;
     } -%>
             // 更新从表
-            if (form.get<%- util.capFirst(slaveName) %>() != null) {
+            if (form.get<%- util.capFirst(slaveName) %>() != null && form.get<%- util.capFirst(slaveName) %>().size()>0) {
                 List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
                 for (<%- className %>StartMasterFlowForm.<%- className %>StartMasterFlow<%- slaveClassName %>Form slaveForm : form.get<%- util.capFirst(slaveName) %>()) {
     <%# 验证字段组合唯一性是否重复 -%>
