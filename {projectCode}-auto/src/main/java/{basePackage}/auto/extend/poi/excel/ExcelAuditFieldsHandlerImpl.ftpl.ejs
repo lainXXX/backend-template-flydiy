@@ -66,9 +66,9 @@ public class ExcelAuditFieldsHandlerImpl implements IExcelDataHandler {
 
         if (needHandleFields.contains(name) && ObjUtil.isNotEmpty(user)) {
             <%_ if (templateCode === 'server-runtime') { -%>
-                return user.getRealName() + "(" + user.getUsername() + ")";
+            return user.getRealName() + "(" + user.getUsername() + ")";
             <%_ } else { -%>
-                return user.getRealName() + "(" + user.getUserName() + ")";
+            return user.getRealName() + "(" + user.getUserName() + ")";
             <%_ } -%>
         }
 
@@ -106,7 +106,7 @@ public class ExcelAuditFieldsHandlerImpl implements IExcelDataHandler {
             return inside;
         }
 
-        return StrUtil.toString(value);
+        return userName;
     }
 
     /**
@@ -166,31 +166,12 @@ public class ExcelAuditFieldsHandlerImpl implements IExcelDataHandler {
 
         EmpUserListVO empUserListVO = new EmpUserListVO();
 
-        List<EmpUserListVO> userList = kernelUserApiService.getEmpUserList(query);
-
-        Optional<EmpUserListVO> optional = userList.stream()
-                .filter(
-                        user -> StrUtil.equals(user.getUsername(), query.getUsernameLike())
-                ).findFirst();
-
-        if (optional.isPresent()) {
-            empUserListVO = optional.get();
-        }
-
         return empUserListVO;
     }
     <%_ } else { -%>
     private KernelUserVO getUser(KernelUserListQuery query) {
 
         KernelUserVO kernelUserVO = new KernelUserVO();
-
-        List<KernelUserVO> userList = kernelUserApiService.getUserList(query);
-
-        Optional<KernelUserVO> optional = userList.stream().findFirst();
-
-        if (optional.isPresent()) {
-            kernelUserVO = optional.get();
-        }
 
         return kernelUserVO;
     }
