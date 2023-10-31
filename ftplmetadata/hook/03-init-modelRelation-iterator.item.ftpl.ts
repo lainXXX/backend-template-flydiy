@@ -15,6 +15,7 @@ export class InitModelRelationIteratorItem extends MainIteratorItemHandler<Model
 
         const models: Model_7_0[] = options.models;
         const modelColumns: ModelColumn_7_0[] = options.modelColumns;
+        const modelIndexs: ModelIndex_7_0[] = options.modelIndexs;
 
         const tableRelation = new TableRelation_6_0();
 
@@ -60,7 +61,8 @@ export class InitModelRelationIteratorItem extends MainIteratorItemHandler<Model
                             relationShip.relationType = 'LIST_REF';
                         } else {
                             //在判断关联的模型的字段是否是主键
-                            if (refModelColumn.fieldName === 'id') {
+                            const refModelColumn = this.findOneModelColumn(modelColumns, modelColumn.refModelColumnId);
+                            if (this.isUniqueKey(refModelColumn, modelIndexs)) {
                                 relationShip.relationType = 'OBJ';
                             } else {
                                 relationShip.relationType = 'REF_REF';
