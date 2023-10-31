@@ -43,14 +43,25 @@ public class <%- pojoClassName %>Verify implements IExcelVerifyHandler<<%- apiCl
 
         <%- util.capFirst(entityName) %>Query <%- util.uncapFirst(entityName) %>Query = new <%- util.capFirst(entityName) %>Query();
 
-        <%- util.uncapFirst(entityName) %>Query.setStuName(form.getStuName());
+        <%_ let message = '';
+        table.table.indexJson.forEach((complexIndex, cidx) => {
+        complexIndex.columns.forEach((col, idx) => {
+            field = fn.getCurrentTableField( col)
+            const uniqueName = util.capFirst(field.propertyName)
+            const uniqueGet = 'set' + uniqueName
+            const uniqueValue = 'form.get' + uniqueName + '()'
+            message = message + field.columnDisplayName + '不能重复！';
+        -%>
+        <%- util.uncapFirst(entityName) %>Query.<%- uniqueGet %>(<%- uniqueValue %>);
 
+        <%_ }) -%>
+    <%_ }); -%>
         <%- util.uncapFirst(entityName) %>Query.setId(form.getId());
 
         Long count = <%- util.uncapFirst(className) %>Service.listCountByUnique(<%- util.uncapFirst(entityName) %>Query);
 
         if (count > 0) {
-            stringBuilder.append("学生姓名不能重复！");
+            stringBuilder.append("<%- message %>");
         }
     <%_ } -%>
 
