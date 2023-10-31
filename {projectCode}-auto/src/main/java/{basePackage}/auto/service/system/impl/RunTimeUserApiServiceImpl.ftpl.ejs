@@ -311,6 +311,51 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     }
 
     @Override
+    public List<EmpUserListVO> getListByUsernames(EmpByUserNamesQuery query) {
+        try {
+            List<EmpUserListVO> list = new ArrayList<EmpUserListVO>();
+            String tenantId = TenantContext.getTenantId();
+            String jsonStr = JSONUtil.toJsonStr(query);
+            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            OkHttpClient client = new OkHttpClient().newBuilder()
+                    .callTimeout(Duration.ofSeconds(100))
+                    .readTimeout(Duration.ofSeconds(100))
+                    .writeTimeout(Duration.ofSeconds(100))
+                    .build();
+            MediaType mediaType = MediaType.parse("application/json");
+            RequestBody body = RequestBody.create(mediaType, jsonStr);
+            Request request = new Request.Builder()
+                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/getListByUsernames")
+                    .method("POST", body)
+                    .header("Authorization", authorization)
+                    .header("x-fly-tenantid", tenantId)
+                    .build();
+            Response response = client.newCall(request).execute();
+            InputStream inputStream = response.body().byteStream();
+            String s = readInputStream(inputStream);
+            JSONObject jsonObject = JSONUtil.parseObj(s);
+            JSONArray jsonArray = jsonObject.getJSONArray("data");
+
+            if (jsonArray == null) {
+                return list;
+            }
+
+            for (Object o : jsonArray) {
+
+                JSONObject object = JSONUtil.parseObj(o);
+
+                EmpUserListVO bean = JSONUtil.toBean(object, EmpUserListVO.class);
+
+                list.add(bean);
+            }
+
+            return list;
+        } catch (Exception ex) {
+            throw new RuntimeException("用户列表查询出错，请检查！" + ex.getMessage());
+        }
+    }
+
+    @Override
     public List<OrgListVO> getOrgList(OrgListQuery query) {
         try {
             List<OrgListVO> list = new ArrayList<OrgListVO>();
