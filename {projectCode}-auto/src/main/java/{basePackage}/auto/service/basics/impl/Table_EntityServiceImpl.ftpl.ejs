@@ -453,10 +453,10 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         return true;
     }
-
+    <%_} if (apiType == 'NEW_IMPORT') { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean importExcelByMode(List<<%- pojoFormClassName %>> forms, String importMode) {
+    public boolean importExcel(String importMode, List<<%- pojoFormClassName %>> forms) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
