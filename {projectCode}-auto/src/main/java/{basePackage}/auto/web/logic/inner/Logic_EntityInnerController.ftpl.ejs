@@ -103,7 +103,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     if (auditFields != null && auditFields.length > 0) {
         expression = auditFields.join(', ');
     }
-    if(apiType === 'EXPORT' || apiType === 'IMPORT' || apiType === 'DOWNLOAD_TEMPLATE'){
+    if(apiType === 'EXPORT' || apiType === 'IMPORT' || apiType === 'DOWNLOAD_TEMPLATE' || apiType === 'NEW_IMPORT'){
         if(flag === false){
 -%>
     @Resource
@@ -179,7 +179,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     let listFlag = false;
     if (apiType === 'EXPORT' || apiType === 'DOWNLOAD_TEMPLATE') {
         outParamType = 'void';
-    } else  if (apiType === 'IMPORT') {
+    } else  if (apiType === 'IMPORT' || apiType === 'NEW_IMPORT') {
        outParamType = `ResponseInfo<Boolean>`;
        returnType = `ResponseInfo.<Boolean>`;
     } else {
@@ -305,6 +305,65 @@ api.apiDefinitions.forEach(apiDefinition => {
         // 调用Service
         return <%- returnType %>success().data(<%- logicServiceTypeVarName %>.<%- methodName %>(results));
     }
+<%_ } else if (apiType === 'NEW_IMPORT') { -%>
+    public ResponseInfo<ImportResultVO> <%- methodName %>(@RequestParam MultipartFile file, @RequestParam String importMode) {
+
+        ImportResultVO importResultVO = new ImportResultVO();
+
+        ImportParams importParams = new ImportParams();
+
+        importParams.setDataHandler(excelDataHandler);
+
+        importParams.setNeedVerify(true);
+
+        importParams.setDictHandler(excelDictHandler);
+
+        importParams.setTitleRows(0);
+
+        importParams.setHeadRows(1);
+
+        importParams.setSaveUrl("/excel/");
+
+        importParams.setNeedSave(false);
+
+        // 导入
+        ExcelImportResult<<%- pojoClassName %>Form> excelFormExcelImportResult = new ExcelImportResult<>();
+
+        try {
+            excelFormExcelImportResult = ExcelImportUtil.importExcelMore(file.getInputStream(), <%- pojoClassName %>Form.class, importParams);
+
+            List<<%- pojoClassName %>Form> successList = excelFormExcelImportResult.getList();
+
+            List<<%- pojoClassName %>Form> failList = excelFormExcelImportResult.getFailList();
+
+            // 调用Service
+            <%- logicServiceTypeVarName %>.<%- methodName %>(importMode, successList);
+
+            importResultVO.setSuccessSize(successList.size());
+
+            importResultVO.setFailureSize(failList.size());
+
+            if (CollUtil.isNotEmpty(failList)) {
+
+            Workbook failWorkbook = excelFormExcelImportResult.getFailWorkbook();
+
+            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+
+            failWorkbook.write(byteArrayOutputStream);
+
+            byte[] byteArray = byteArrayOutputStream.toByteArray();
+
+            importResultVO.setImportExcelFailedData(byteArray);
+
+            }
+
+            } catch (Exception e) {
+                throw new RuntimeException(e);
+            }
+
+        return ResponseInfo.<ImportResultVO>success(importResultVO);
+    }
+
 
 <%_ } else if (apiType === 'START_WORK_FLOW') { -%>
     public ResponseInfo<Object> <%- methodName %>(@RequestBody <%- util.capFirst(logicClassNamePrefix + className) + util.capFirst(methodName) -%>DTO <%- inObject %>) {
