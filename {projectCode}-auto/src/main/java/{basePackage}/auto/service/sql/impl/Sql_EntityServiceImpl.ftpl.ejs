@@ -2,7 +2,6 @@ package <%- sqlBasePackage %>;
 
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
-import cn.afterturn.easypoi.handler.inter.IExcelDataHandler;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.stereotype.Service;
 import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
@@ -31,9 +30,6 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
 
     @Resource
     private ExcelTemplate excelTemplate;
-
-    @Resource
-    private IExcelDataHandler excelDataHandler;
 
     @Resource
     private <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlMapper <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper;
@@ -237,12 +233,14 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
             // 过滤空数据
             List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> result = records.stream().filter(record -> ObjectIsNotNullUtil.isAllFieldNotNull(record)).collect(Collectors.toList());
 
+            result = ExcelTranslateUtil.translate(result,<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO.class);
+
             // 后置钩子
             <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin.afterOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(result, "<%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>", context);
 
             return result;
 
-        }, excelDataHandler);
+        });
     }
 
     <%_ } -%>

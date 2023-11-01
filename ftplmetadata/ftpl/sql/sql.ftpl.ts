@@ -228,6 +228,7 @@ export class SqlFtpl extends MainHandler {
         })
 
         sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
+        sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
         sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(logicClassNamePrefix + obj.className)}SqlMapper;`);
         sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.service.sql.${util.capFirst(logicClassNamePrefix + obj.className)}SqlService;`)
         sqlEntityMappeImprots.push(`import ${projectInfo.basePackage}.auto.plugin.master.${util.capFirst(logicClassNamePrefix + obj.className)}SqlPlugin;`)

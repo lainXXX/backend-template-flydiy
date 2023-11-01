@@ -14,7 +14,6 @@ import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
-import cn.afterturn.easypoi.handler.inter.IExcelDataHandler;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
 <%_ if (basicControllerImports != null && basicControllerImports.length > 0) { -%>
     <%_ basicControllerImports.forEach(basicControllerImport => { -%>
@@ -63,9 +62,6 @@ public class <%- className %>Controller {
 
     @Resource
     private ExcelTemplate excelTemplate;
-
-    @Resource
-    private IExcelDataHandler excelDataHandler;
 
     @Resource
     private IExcelDictHandler excelDictHandler;
@@ -264,8 +260,10 @@ public class <%- className %>Controller {
             // idList不为空，直接根据ids查询数据
             List<<%- pojoClassName %>VO> results = <%- classNameLower %>Service.getExportDataByIds(query.getIds());
 
+            results = ExcelTranslateUtil.translate(results,<%- pojoClassName %>VO.class);
+
             // 导出数据
-            excelTemplate.exportExcel(response, "<%- methodDisplayName %>", query.getTitleList(), results, <%- pojoClassName %>VO.class, excelDataHandler);
+            excelTemplate.exportExcel(response, "<%- methodDisplayName %>", query.getTitleList(), results, <%- pojoClassName %>VO.class);
 
         } else {
 
@@ -284,7 +282,7 @@ public class <%- className %>Controller {
                 ParameterSupport.formatParameter(results);
 
                 return results;
-            }, excelDataHandler);
+            });
         }
     }
 
@@ -292,7 +290,7 @@ public class <%- className %>Controller {
     public ResponseInfo<Boolean> <%- methodName %>(MultipartFile file) {
 
         // 导入
-        List<<%- pojoClassName %>Form> results = excelTemplate.importExcel(file,0,1,<%- pojoClassName %>Form.class, excelDataHandler);
+        List<<%- pojoClassName %>Form> results = excelTemplate.importExcel(file,0,1,<%- pojoClassName %>Form.class);
 
         // 调用Service
         return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(results));
@@ -309,8 +307,6 @@ public class <%- className %>Controller {
         ImportResultVO importResultVO = new ImportResultVO();
 
         ImportParams importParams = new ImportParams();
-
-        importParams.setDataHandler(excelDataHandler);
 
         importParams.setNeedVerify(true);
 
@@ -380,7 +376,7 @@ public class <%- className %>Controller {
         List<<%- className %>DownloadTemplateVO> results = new ArrayList<>();
 
         // 导出数据
-        excelTemplate.exportExcel(response, "Excel模板", query.getTitleList(), results, <%- className %>DownloadTemplateVO.class, excelDataHandler);
+        excelTemplate.exportExcel(response, "Excel模板", query.getTitleList(), results, <%- className %>DownloadTemplateVO.class);
     }
 
     <%_ } else if (apiType === 'SEARCH') { -%>
