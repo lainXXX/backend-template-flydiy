@@ -143,6 +143,7 @@ export class FN {
             case 'START_WORK_FLOW':
             case 'START_MASTER_WORK_FLOW':
             case 'WORK_FLOW_APPROVAL':
+            case 'NEW_IMPORT' :
             case 'IMPORT':
                 return 'update';
             case 'ADVANCE_SEARCH':
@@ -251,6 +252,7 @@ export class FN {
             case 'BATCH_UPDATE':
             case 'UPDATE_OPTIMIZE':
             case 'START_WORK_FLOW':
+            case 'NEW_IMPORT' :
             case 'IMPORT':
                 if (subParamName) {
                     return logicClassName + logicCode + util.capFirst(subParamName) + 'Form';
