@@ -1,6 +1,9 @@
 # 兼容旧版配置加载方式
 spring.config.use-legacy-processing=true
 
+# 应用名称
+spring.application.name=<%- MD.projectInfo.moduleName %>
+
 # Nacos 服务发现配置
 middleware.nacos.host=<%- MD.templateConfig.localNacosHost %>
 spring.cloud.nacos.discovery.enabled=<%- MD.templateConfig.localDiscoveryEnabled %>
@@ -13,9 +16,11 @@ spring.cloud.nacos.discovery.metadata.region=dev
 
 
 ## Nacos 配置中心
-nacos.server-addr=${middleware.nacos.host}
-nacos.namespace=<%- MD.templateConfig.localDiscoveryNamespace %>
-
+spring.cloud.nacos.config.server-addr=${middleware.nacos.host}
+spring.cloud.nacos.config.namespace=<%- MD.templateConfig.localDiscoveryNamespace %>
+spring.cloud.nacos.config.prefix=${spring.application.name}
+spring.cloud.nacos.config.file-extension=properties
+spring.cloud.nacos.config.group=DEFAULT_GROUP
 
 # 关闭重连
 spring.cloud.loadbalancer.retry.enabled=false
