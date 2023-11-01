@@ -48,30 +48,6 @@ public class ExcelAuditFieldsHandlerImpl implements IExcelDataHandler {
 
         String userName = StrUtil.toString(value);
 
-        <%_ if (templateCode === 'server-runtime') { -%>
-        EmpUserListQuery empUserListQuery = new EmpUserListQuery();
-
-        empUserListQuery.setUsernameLike(userName);
-
-        EmpUserListVO user = getUser(empUserListQuery);
-        <%_ } else { -%>
-        KernelUserListQuery kernelUserListQuery = new KernelUserListQuery();
-
-        kernelUserListQuery.setUserName(userName);
-
-        KernelUserVO user = getUser(kernelUserListQuery);
-        <%_ } -%>
-
-        List<String> needHandleFields = new ArrayList<>(Arrays.asList(getNeedHandlerFields()));
-
-        if (needHandleFields.contains(name) && ObjUtil.isNotEmpty(user)) {
-            <%_ if (templateCode === 'server-runtime') { -%>
-            return user.getRealName() + "(" + user.getUsername() + ")";
-            <%_ } else { -%>
-            return user.getRealName() + "(" + user.getUserName() + ")";
-            <%_ } -%>
-        }
-
         return userName;
     }
 
@@ -87,24 +63,6 @@ public class ExcelAuditFieldsHandlerImpl implements IExcelDataHandler {
     public Object importHandler(Object obj, String name, Object value) {
 
         String userName = StrUtil.toString(value);
-
-        String regex = ".*\\(([^)]*)\\)";
-        Pattern pattern = Pattern.compile(regex);
-        Matcher matcher = pattern.matcher(userName);
-
-        // 初始化变量以保存匹配的结果
-        String inside = "";
-
-        if (matcher.find()) {
-            // 获取小括号里面的部分
-            inside = matcher.group(1);
-        }
-
-        List<String> needHandleFields = new ArrayList<>(Arrays.asList(getNeedHandlerFields()));
-
-        if (needHandleFields.contains(name) && StrUtil.isNotBlank(inside)) {
-            return inside;
-        }
 
         return userName;
     }
