@@ -30,10 +30,16 @@ public class ExcelTranslateUtil {
             String lastModifiedBy = jsonObject.getStr("lastModifiedBy");
             <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
             String ownedBy = jsonObject.getStr("ownedBy");
-            userNames.add(ownedBy);
+            if (StrUtil.isNotBlank(ownedBy)) {
+                userNames.add(ownedBy);
+            }
             <%_ }-%>
-            userNames.add(createdBy);
-            userNames.add(lastModifiedBy);
+            if (StrUtil.isNotBlank(createdBy)) {
+                userNames.add(createdBy);
+            }
+            if (StrUtil.isNotBlank(lastModifiedBy)) {
+                userNames.add(lastModifiedBy);
+            }
         }
         if (CollUtil.isNotEmpty(userNames)) {
             KernelUserApiService kernelUserApiService = SpringContext.getBean(KernelUserApiService.class);
