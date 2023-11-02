@@ -550,13 +550,13 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                     }
 
                     // 导出接口vo对象
-                    if (base.apiType == 'EXPORT' || base.apiType == 'IMPORT') {
+                    if (base.apiType == 'EXPORT' || base.apiType == 'IMPORT' || base.apiType == 'NEW_IMPORT') {
 
                         let apiType = base.apiType;
 
                         let methodName = base.methodName;
 
-                        if (base.apiType == 'IMPORT') {
+                        if (base.apiType == 'IMPORT' || base.apiType == 'NEW_IMPORT') {
                             apiType = 'DOWNLOAD_TEMPLATE';
                             methodName = 'downloadTemplate';
                         }
@@ -580,6 +580,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                                     apiClassName: outParamType,
                                     exportImports: commonImports,
                                     util: util,
+                                    apiType: apiType
                                 }));
                     }
                 }

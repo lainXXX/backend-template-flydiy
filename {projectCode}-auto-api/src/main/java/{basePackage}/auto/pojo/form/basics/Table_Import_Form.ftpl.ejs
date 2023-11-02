@@ -6,7 +6,7 @@ const tables = [table]
 -%>
 package <%- basePackage %>;
 
-<%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
+<%_ if ((base.apiType == 'IMPORT' || base.apiType == 'NEW_IMPORT') && moduleType == 'ENTITY') { -%>
 import cn.afterturn.easypoi.excel.annotation.Excel;
 import cn.afterturn.easypoi.excel.annotation.ExcelTarget;
 <%_ } -%>
@@ -61,7 +61,7 @@ import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumDeserializer;
 @AllArgsConstructor
 @NoArgsConstructor
 @ApiModel
-<%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
+<%_ if ((base.apiType == 'IMPORT' || base.apiType == 'NEW_IMPORT') && moduleType == 'ENTITY') { -%>
 @ExcelTarget(value = "<%- util.capFirst(className) %>")
 <%_ } -%>
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
@@ -70,7 +70,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
-    <%_ if (base.apiType == 'IMPORT' && moduleType == 'ENTITY') { -%>
+    <%_ if ((base.apiType == 'IMPORT' || base.apiType == 'NEW_IMPORT') && moduleType == 'ENTITY') { -%>
         <%_ tables.forEach(entityMetadata => { -%>
             <%_ if (entityMetadata.table.className == poClassName){ -%>
                 <%_ entityMetadata.fields.forEach(field => { -%>
