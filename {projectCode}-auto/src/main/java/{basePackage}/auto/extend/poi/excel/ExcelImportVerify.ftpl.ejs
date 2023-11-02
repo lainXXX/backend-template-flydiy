@@ -1,0 +1,99 @@
+package <%- basePackage %>;
+
+import cn.afterturn.easypoi.excel.entity.result.ExcelVerifyHandlerResult;
+import cn.afterturn.easypoi.handler.inter.IExcelVerifyHandler;
+import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.util.StrUtil;
+import <%- projectInfo.basePackage %>.auto.enums.ImportModeEnum;
+import <%- projectInfo.basePackage %>.auto.pojo.form.basics.<%- apiClassName %>;
+import <%- projectInfo.basePackage %>.auto.pojo.query.basics.<%- util.capFirst(entityName) %>Query;
+import <%- projectInfo.basePackage %>.auto.pojo.vo.basics.<%- util.capFirst(entityName) %>VO;
+import <%- projectInfo.basePackage %>.auto.service.basics.<%- className %>Service;
+import org.springframework.stereotype.Component;
+
+/**
+ * Excel导入校验
+ *
+ * @author 飞速低代码平台
+ * @version <%- baseDependence.displayName %>
+ * @link
+ */
+@Component
+public class <%- pojoClassName %>Verify implements IExcelVerifyHandler<<%- apiClassName %>> {
+
+    private String importMode;
+
+    private <%- className %>Service <%- util.uncapFirst(className) %>Service;
+
+    public <%- pojoClassName %>Verify() {}
+
+    public <%- pojoClassName %>Verify(String importMode, <%- className %>Service <%- util.uncapFirst(className) %>Service) {
+        this.importMode = importMode;
+        this.<%- util.uncapFirst(className) %>Service = <%- util.uncapFirst(className) %>Service;
+    }
+
+    @Override
+    public ExcelVerifyHandlerResult verifyHandler(<%- apiClassName %> form) {
+
+        ExcelVerifyHandlerResult excelVerifyHandlerResult = new ExcelVerifyHandlerResult();
+
+        StringBuilder stringBuilder = new StringBuilder();
+    <%_ table = fn.getCurrentTable()
+        if (table.table.indexJson) { -%>
+
+        <%- util.capFirst(entityName) %>Query <%- util.uncapFirst(entityName) %>Query = new <%- util.capFirst(entityName) %>Query();
+
+        <%_ let message = '';
+        table.table.indexJson.forEach((complexIndex, cidx) => {
+        complexIndex.columns.forEach((col, idx) => {
+            field = fn.getCurrentTableField( col)
+            const uniqueName = util.capFirst(field.propertyName)
+            const uniqueGet = 'set' + uniqueName
+            const uniqueValue = 'form.get' + uniqueName + '()'
+            message = message + field.columnDisplayName + '不能重复！';
+        -%>
+        <%- util.uncapFirst(entityName) %>Query.<%- uniqueGet %>(<%- uniqueValue %>);
+
+        <%_ }) -%>
+    <%_ }); -%>
+        <%- util.uncapFirst(entityName) %>Query.setId(form.getId());
+
+        Long count = <%- util.uncapFirst(className) %>Service.listCountByUnique(<%- util.uncapFirst(entityName) %>Query);
+
+        if (count > 0) {
+            stringBuilder.append("<%- message %>");
+        }
+    <%_ } -%>
+
+        if (StrUtil.equals(ImportModeEnum.UPDATE.getValue(), importMode)) {
+
+            if (ObjUtil.isEmpty(form.getId())) {
+                stringBuilder.append("主键id不能为空！");
+            } else {
+                <%- util.capFirst(entityName) %>VO <%- util.uncapFirst(entityName) %>VO = <%- util.uncapFirst(className) %>Service.findById(form.getId());
+                if (ObjUtil.isEmpty(<%- util.uncapFirst(entityName) %>VO)) {
+                    stringBuilder.append("数据不存在，更新数据失败！");
+                }
+            }
+        } else if (StrUtil.equals(ImportModeEnum.CREATE_OR_UPDATE.getValue(), importMode)) {
+
+            if (ObjUtil.isNotEmpty(form.getId())) {
+                <%- util.capFirst(entityName) %>VO <%- util.uncapFirst(entityName) %>VO = <%- util.uncapFirst(className) %>Service.findById(form.getId());
+                if (ObjUtil.isEmpty(<%- util.uncapFirst(entityName) %>VO)) {
+                    stringBuilder.append("数据不存在，更新数据失败！");
+                }
+            }
+        }
+
+        String errorMessage = stringBuilder.toString();
+
+        if (StrUtil.isNotBlank(errorMessage)) {
+            excelVerifyHandlerResult.setSuccess(false);
+            excelVerifyHandlerResult.setMsg(errorMessage);
+        } else {
+            excelVerifyHandlerResult.setSuccess(true);
+        }
+
+        return excelVerifyHandlerResult;
+    }
+}

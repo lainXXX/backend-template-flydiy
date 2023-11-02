@@ -2,12 +2,18 @@
 <%_ const classNameLower = util.uncapFirst(className) -%>
 package <%- basePackage %>;
 
+import cn.afterturn.easypoi.excel.ExcelImportUtil;
+import cn.afterturn.easypoi.excel.entity.ImportParams;
+import cn.afterturn.easypoi.excel.entity.result.ExcelImportResult;
+import cn.afterturn.easypoi.handler.inter.IExcelDictHandler;
+import cn.flydiy.cloud.base.exception.plugin.PoiException;
+import cn.flydiy.cloud.base.exception.plugin.enums.PoiExceptionEnum;
+import org.apache.poi.ss.usermodel.Workbook;
 import cn.flydiy.cloud.base.constant.Constant;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
-import cn.afterturn.easypoi.handler.inter.IExcelDataHandler;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
 <%_ if (basicControllerImports != null && basicControllerImports.length > 0) { -%>
     <%_ basicControllerImports.forEach(basicControllerImport => { -%>
@@ -31,8 +37,11 @@ import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
 <%_ } -%>
 import cn.flydiy.cloud.web.jackson.annotation.RenderToRef;
 import cn.flydiy.cloud.web.jackson.annotation.RenderToRefs;
+import org.springframework.http.MediaType;
 
 import javax.annotation.Resource;
+import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import java.lang.reflect.Field;
 import java.util.*;
 import java.util.stream.Collectors;
@@ -55,7 +64,7 @@ public class <%- className %>Controller {
     private ExcelTemplate excelTemplate;
 
     @Resource
-    private IExcelDataHandler excelDataHandler;
+    private IExcelDictHandler excelDictHandler;
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_ table.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
@@ -251,8 +260,10 @@ public class <%- className %>Controller {
             // idList不为空，直接根据ids查询数据
             List<<%- pojoClassName %>VO> results = <%- classNameLower %>Service.getExportDataByIds(query.getIds());
 
+            results = ExcelTranslateUtil.translate(results,<%- pojoClassName %>VO.class);
+
             // 导出数据
-            excelTemplate.exportExcel(response, "<%- methodDisplayName %>", query.getTitleList(), results, <%- pojoClassName %>VO.class, excelDataHandler);
+            excelTemplate.exportExcel(response, "<%- methodDisplayName %>", query.getTitleList(), results, <%- pojoClassName %>VO.class);
 
         } else {
 
@@ -271,7 +282,7 @@ public class <%- className %>Controller {
                 ParameterSupport.formatParameter(results);
 
                 return results;
-            }, excelDataHandler);
+            });
         }
     }
 
@@ -279,10 +290,93 @@ public class <%- className %>Controller {
     public ResponseInfo<Boolean> <%- methodName %>(MultipartFile file) {
 
         // 导入
-        List<<%- pojoClassName %>Form> results = excelTemplate.importExcel(file,0,1,<%- pojoClassName %>Form.class, excelDataHandler);
+        List<<%- pojoClassName %>Form> results = excelTemplate.importExcel(file,0,1,<%- pojoClassName %>Form.class);
 
         // 调用Service
         return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(results));
+    }
+
+    @ApiOperation(value = "大数据量导入", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "BIG_DATA_IMPORT")
+            })
+    })
+    @PostMapping(value = "<%- url %>/big-data", consumes = MediaType.MULTIPART_FORM_DATA_VALUE)
+    public ResponseInfo<ImportResultVO> bigDataImportExcel(@RequestParam MultipartFile file, @RequestParam String importMode) {
+
+        ImportResultVO importResultVO = new ImportResultVO();
+
+        ImportParams importParams = new ImportParams();
+
+        importParams.setNeedVerify(true);
+
+        importParams.setVerifyHandler(new <%- pojoClassName %>Verify(importMode, <%- classNameLower %>Service));
+
+        importParams.setDictHandler(excelDictHandler);
+
+        importParams.setTitleRows(0);
+
+        importParams.setHeadRows(1);
+
+        importParams.setSaveUrl("/excel/");
+
+        importParams.setNeedSave(false);
+
+        ExcelImportResult<<%- pojoClassName %>Form> excelFormExcelImportResult = new ExcelImportResult<>();
+
+        try {
+
+            excelFormExcelImportResult = ExcelImportUtil.importExcelMore(file.getInputStream(), <%- pojoClassName %>Form.class, importParams);
+
+            List<<%- pojoClassName %>Form> successList = excelFormExcelImportResult.getList();
+
+            List<<%- pojoClassName %>Form> failList = excelFormExcelImportResult.getFailList();
+
+            // 调用Service
+            <%- classNameLower %>Service.importExcelByMode(successList, importMode);
+
+            importResultVO.setSuccessSize(successList.size());
+
+            importResultVO.setFailureSize(failList.size());
+
+            if (CollUtil.isNotEmpty(failList)) {
+
+                Workbook failWorkbook = excelFormExcelImportResult.getFailWorkbook();
+
+                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+
+                failWorkbook.write(byteArrayOutputStream);
+
+                byte[] byteArray = byteArrayOutputStream.toByteArray();
+
+                importResultVO.setImportExcelFailedData(byteArray);
+
+            }
+
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        return ResponseInfo.<ImportResultVO>success(importResultVO);
+    }
+
+    @ApiOperation(value = "下载模板", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "DOWNLOAD_TEMPLATE")
+            })
+    })
+    @PostMapping(value = "/api/v1/table/<%- util.toLowerCase(className) %>/download-template")
+    public void downloadTemplate(@RequestBody <%- className %>DownloadTemplateQuery query, HttpServletRequest request, HttpServletResponse response) {
+
+        // 替换下划线
+        if (CollUtil.isNotEmpty(query.getTitleList())) {
+            query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
+        }
+
+        List<<%- className %>DownloadTemplateVO> results = new ArrayList<>();
+
+        // 导出数据
+        excelTemplate.exportExcel(response, "Excel模板", query.getTitleList(), results, <%- className %>DownloadTemplateVO.class);
     }
 
     <%_ } else if (apiType === 'SEARCH') { -%>

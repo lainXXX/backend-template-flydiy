@@ -144,6 +144,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
                 field.orderNo = column.sort;
                 field.columnDisplayName = column.displayName;
                 field.notNull = (column.nullable === '0');
+                field.isSysColumn = (column.isSysColumn === '1')
                 field.primaryKeyGenerationType = column.primaryKeyPolicy;
                 field.dataPrecision = column.numberPrecision;
                 field.propertyName = column.fieldName;
@@ -1020,7 +1021,7 @@ private getImportExcelApi(className: string, fields: Field_6_0[]): ApiDefinition
         inputParam60.requestType = 'BODY';
         inputParam60.array = false;
         inputParam60.children = [];
-        inputParam60.notNull = false;
+        inputParam60.notNull = field.notNull;
         inputParam60.propertyName = field.propertyName;
         inputParam60.propertyType = field.propertyType;
         inputParam60.dictCode = field.dictCode;

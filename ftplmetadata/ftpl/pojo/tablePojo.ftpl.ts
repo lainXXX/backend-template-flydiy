@@ -10,106 +10,106 @@ export function register() {
 export class TablePojoFtpl extends MainHandler {
 
 
-    in : {
-        projectInfo : any,
-        baseDependence : any,
-        tables : any,
-        projectCode : any,
-        basePackage : any,
+    in: {
+        projectInfo: any,
+        baseDependence: any,
+        tables: any,
+        projectCode: any,
+        basePackage: any,
     }
 
-    fn:{
-        getPrimaryKey:any,
-        getColumn:any,
+    fn: {
+        getPrimaryKey: any,
+        getColumn: any,
     }
 
-    init(MD: any){
+    init(MD: any) {
         this.in = {
-            projectInfo : MD.projectInfo,
-            baseDependence : MD.projectInfo.baseDependence,
-            tables : MD.tables,
-            projectCode : MD.projectCode,
-            basePackage : MD.basePackage,
+            projectInfo: MD.projectInfo,
+            baseDependence: MD.projectInfo.baseDependence,
+            tables: MD.tables,
+            projectCode: MD.projectCode,
+            basePackage: MD.basePackage,
         }
 
         this.fn = {
-            getPrimaryKey: (className: any) => FN.getPrimaryKey(this.in.tables,className),
-            getColumn: (field: Field_6_0)=> FN.getColumn(MD.projectInfo,field),
+            getPrimaryKey: (className: any) => FN.getPrimaryKey(this.in.tables, className),
+            getColumn: (field: Field_6_0) => FN.getColumn(MD.projectInfo, field),
         }
 
     }
 
-    async  action(){
-    const projectInfo = this.in.projectInfo;
-    const tables = this.in.tables;
-    const baseDependence = this.in.baseDependence;
+    async action() {
+        const projectInfo = this.in.projectInfo;
+        const tables = this.in.tables;
+        const baseDependence = this.in.baseDependence;
 
-    let basePackage = projectInfo.basePackage + ".auto.pojo.po";
+        let basePackage = projectInfo.basePackage + ".auto.pojo.po";
 
-    // Ejs模版文件基础路径
-    const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
-    // 代码源文件的基础路径
-    const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
+        // Ejs模版文件基础路径
+        const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
+        // 代码源文件的基础路径
+        const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
 
-    // 枚举类基础路径
-    const enumPackage = projectInfo.basePackage + ".auto.enums";
-    const autoApiEjsBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
-    const autoApiSourceBasePath = `${this.in.projectCode}-auto-api/src/main/java/${this.in.basePackage}/auto`;
+        // 枚举类基础路径
+        const enumPackage = projectInfo.basePackage + ".auto.enums";
+        const autoApiEjsBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
+        const autoApiSourceBasePath = `${this.in.projectCode}-auto-api/src/main/java/${this.in.basePackage}/auto`;
 
-    for (let entityMetadata of tables) {
-        let className = entityMetadata.table.className;
-        // 获取主键类型
-        let field = this.fn.getPrimaryKey(className);
-        let idType = field.propertyType;
-        let pojoImports: string[] = [];
-        pojoImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
+        for (let entityMetadata of tables) {
+            let className = entityMetadata.table.className;
+            // 获取主键类型
+            let field = this.fn.getPrimaryKey(className);
+            let idType = field.propertyType;
+            let pojoImports: string[] = [];
+            pojoImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
 
-        // po
-        await fs.writeFile(`${autoSourceBasePath}/pojo/po/${className}PO.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/Table_EntityPO.ftpl.ejs`),
-                {
-                    entityMetadata: entityMetadata,
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    className: className,
-                    pojoImports: pojoImports,
-                    idType: idType,
-                    util: util,
-                    fn: this.fn
-                }));
+            // po
+            await fs.writeFile(`${autoSourceBasePath}/pojo/po/${className}PO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/Table_EntityPO.ftpl.ejs`),
+                    {
+                        entityMetadata: entityMetadata,
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        className: className,
+                        pojoImports: pojoImports,
+                        idType: idType,
+                        util: util,
+                        fn: this.fn
+                    }));
 
-        // Enum
-        for (const field of entityMetadata.fields) {
-            if (field.propertyType == "Enum") {
-                let enumClassName = className + util.capFirst(field.propertyName) + 'Enum';
-                await fs.writeFile(`${autoApiSourceBasePath}/enums/${enumClassName}.java`,
-                    await ejs.render(
-                        await fs.getFtplEjs(`/${autoApiEjsBasePath}/enums/Table_FieldEnum.ftpl.ejs`),
-                        {
-                            entityMetadata: entityMetadata,
-                            basePackage: enumPackage,
-                            baseDependence: baseDependence,
-                            className: enumClassName,
-                            field: field,
-                            util: util,
-                        }));
+            // Enum
+            for (const field of entityMetadata.fields) {
+                if (field.propertyType == "Enum") {
+                    let enumClassName = className + util.capFirst(field.propertyName) + 'Enum';
+                    await fs.writeFile(`${autoApiSourceBasePath}/enums/${enumClassName}.java`,
+                        await ejs.render(
+                            await fs.getFtplEjs(`/${autoApiEjsBasePath}/enums/Table_FieldEnum.ftpl.ejs`),
+                            {
+                                entityMetadata: entityMetadata,
+                                basePackage: enumPackage,
+                                baseDependence: baseDependence,
+                                className: enumClassName,
+                                field: field,
+                                util: util,
+                            }));
+                }
             }
         }
+
+        await fs.writeFile(`${autoSourceBasePath}/pojo/po/package-info.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/package-info.ftpl.ejs`),
+                {basePackage: basePackage}));
+
+        basePackage = projectInfo.basePackage + ".auto.pojo";
+
+        await fs.writeFile(`${autoSourceBasePath}/pojo/package-info.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/package-info.ftpl.ejs`),
+                {basePackage: basePackage}));
+
     }
-
-    await fs.writeFile(`${autoSourceBasePath}/pojo/po/package-info.java`,
-        await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/package-info.ftpl.ejs`),
-            {basePackage: basePackage}));
-
-    basePackage = projectInfo.basePackage + ".auto.pojo";
-
-    await fs.writeFile(`${autoSourceBasePath}/pojo/package-info.java`,
-        await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/package-info.ftpl.ejs`),
-            {basePackage: basePackage}));
-
-}
 }

@@ -36,6 +36,8 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.javers.core.diff.Change;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
+
+import cn.hutool.core.collection.CollUtil;
 import javax.annotation.Resource;
 import java.io.Serializable;
 import java.util.*;
@@ -448,6 +450,89 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.afterOnCreate(records, "<%- methodName %>", context);
+
+        return true;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean importExcelByMode(List<<%- pojoFormClassName %>> forms, String importMode) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("forms", forms);
+        context.put("importMode", importMode);
+
+        if (forms == null || forms.size() == 0) {
+            return false;
+        }
+
+        // 执行预留前置事件（全部）
+        <%- classNameLower %>Plugin.beforeOnImportExcelFormList(forms, "importExcelByMode", context);
+
+        if (StrUtil.equals(ImportModeEnum.CREATE.getValue(), importMode)) {
+
+            // 表单转换PO
+            List<<%- classPOName %>> records = forms.stream().map(<%- className %>Convert::toPo).collect(Collectors.toList());
+
+            // 执行预留前置事件（全部）
+            <%- classNameLower %>Plugin.beforeOnCreate(records, "importExcelByMode", context);
+
+            // 保存数据库
+            mapper.insertBatchSomeColumn(records);
+
+            // 执行预留后置事件（全部）
+            <%- classNameLower %>Plugin.afterOnCreate(records, "importExcelByMode", context);
+
+        } else if (StrUtil.equals(ImportModeEnum.UPDATE.getValue(), importMode)) {
+
+            // 表单转换PO
+            List<<%- classPOName %>> records = forms.stream().map(<%- className %>Convert::toPo).collect(Collectors.toList());
+
+            // 执行预留前置事件（全部）
+            <%- classNameLower %>Plugin.beforeOnUpdate(records, "importExcelByMode", context);
+
+            // 更新数据
+            <%_ if (table.table.logicEnable) { -%>
+            logicUpdateBatchById(records);
+            <%_ } else { -%>
+            updateBatchById(records);
+            <%_ } -%>
+
+            // 执行预留后置事件（全部）
+            <%- classNameLower %>Plugin.afterOnUpdate(records, "importExcelByMode", context);
+
+        } else if (StrUtil.equals(ImportModeEnum.CREATE_OR_UPDATE.getValue(), importMode)) {
+
+            // 表单转换PO
+            List<<%- classPOName %>> records = forms.stream().map(<%- className %>Convert::toPo).collect(Collectors.toList());
+
+            // 执行预留前置事件（全部）
+            <%- classNameLower %>Plugin.beforeOnSaveOrUpdate(records, "importExcelByMode", context);
+
+            // 过滤需要新增的数据
+            List<<%- classPOName %>> createData = records.stream().filter(record -> ObjUtil.isNotEmpty(record.getId())).collect(Collectors.toList());
+
+            // 过滤需要更新的数据
+            List<<%- classPOName %>> updateData = records.stream().filter(record -> ObjUtil.isEmpty(record.getId())).collect(Collectors.toList());
+
+            if (CollUtil.isNotEmpty(createData)) {
+                // 保存数据库
+                mapper.insertBatchSomeColumn(records);
+            }
+
+            if (CollUtil.isNotEmpty(updateData)) {
+                // 更新数据
+                <%_ if (table.table.logicEnable) { -%>
+                logicUpdateBatchById(records);
+                <%_ } else { -%>
+                updateBatchById(records);
+                <%_ } -%>
+            }
+
+            // 执行预留后置事件（全部）
+            <%- classNameLower %>Plugin.afterOnSaveOrUpdate(records, "importExcelByMode", context);
+        }
 
         return true;
     }
@@ -1145,6 +1230,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 过滤空数据
         List<<%- pojoVOClassName %>> exportDataList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
 
+        exportDataList = ExcelTranslateUtil.translate(exportDataList,<%- pojoVOClassName %>.class);
+
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "<%- methodName %>", context);
 
@@ -1704,4 +1791,29 @@ if (table.table.optimisticLock) { -%>
         }
     }
 <%_ } -%>
+<%_ table = fn.getCurrentTable()
+    if (table.table.indexJson) { -%>
+    @Override
+    public Long listCountByUnique(<%- className %>Query query) {
+
+        // 验证字段组合唯一性是否重复
+        LambdaQueryWrapper<<%- classPOName %>> queryWrapper = Wrappers.<<%- classPOName %>>lambdaQuery();
+
+    <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+        complexIndex.columns.forEach((col, idx) => {
+            field = fn.getCurrentTableField( col)
+            const uniqueName = util.capFirst(field.propertyName)
+            const uniqueGet = 'get' + uniqueName
+            const uniqueValue = 'query.get' + uniqueName + '()' -%>
+        queryWrapper.eq(ObjectUtil.isNotEmpty(<%- uniqueValue %>), <%- classPOName %>::<%- uniqueGet %>, <%- uniqueValue %>);
+
+        <%_ }) -%>
+    <%_ }); -%>
+        queryWrapper.ne(ObjectUtil.isNotEmpty(query.getId()), <%- classPOName %>::getId, query.getId());
+
+        Long count = mapper.logicSelectCount(queryWrapper);
+
+        return count;
+    }
+    <%_ } -%>
 }

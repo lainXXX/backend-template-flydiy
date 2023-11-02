@@ -6,6 +6,7 @@ const SUFFIX_CLASS_NAME = 'Query';
 package <%- basePackage %>;
 
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.annotation.JsonIgnore;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import cn.flydiy.cloud.base.data.pojo.query.QUERY;
@@ -65,6 +66,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
     private <%- masterParamType %> <%- field.propertyName %>;
 
     <%_ if (masterParamType === 'String' || masterParamType === 'Long' || masterParamType === 'Date' || masterParamType === 'Integer') { -%>
+    @JsonIgnore
     private List<<%- masterParamType %>> <%- field.propertyName %>_List;
 
     <%_ }  -%>
@@ -110,6 +112,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
         private <%- slaveParamType %> <%- field.propertyName %>;
 
         <%_ if (slaveParamType === 'String' || slaveParamType === 'Long' || slaveParamType === 'Date' || slaveParamType === 'Integer') { -%>
+        @JsonIgnore
         private List<<%- slaveParamType %>> <%- field.propertyName %>_List;
         <%_ }  -%>
 

@@ -289,10 +289,19 @@ table.apiDefinitions.forEach(apiDefinition => {
     /**
      * <%- methodDisplayName %>
      *
-     * @param form
-     * @return 数据实体id
+     * @param forms 导入数据
+     * @return 是否导入成功
      */
-    boolean <%- methodName %>(List<<%- pojoClassName %>Form> form);
+    boolean <%- methodName %>(List<<%- pojoClassName %>Form> forms);
+
+    /**
+     * 根据模式导入
+     *
+     * @param forms      导入数据
+     * @param importMode 导入模式
+     * @return 是否导入成功
+     */
+    boolean importExcelByMode(List<<%- pojoClassName %>Form> forms, String importMode);
     <%_ }
     if (apiType === 'TREE_LIST' && enableTreeList) { -%>
 
@@ -322,5 +331,16 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @return 是否成功
      */
     boolean deleteById(<%- idType %> id);
+    <%_ } -%>
+<%_ table = fn.getCurrentTable()
+    if (table.table.indexJson) { -%>
+
+    /**
+     * 根据唯一键查询数据数量
+     *
+     * @param query 查询入参
+     * @return 数量
+     */
+    Long listCountByUnique(<%- className %>Query query);
     <%_ } -%>
 }

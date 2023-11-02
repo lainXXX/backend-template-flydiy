@@ -9,12 +9,16 @@ const DATA_DOMAIN_OBJECT = 'Object';
 -%>
 package <%- basePackage %>;
 
+import org.apache.poi.ss.usermodel.Workbook;
+import cn.afterturn.easypoi.excel.ExcelImportUtil;
+import cn.afterturn.easypoi.excel.entity.ImportParams;
+import cn.afterturn.easypoi.excel.entity.result.ExcelImportResult;
 import cn.flydiy.cloud.base.constant.Constant;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
-import cn.afterturn.easypoi.handler.inter.IExcelDataHandler;
+import cn.afterturn.easypoi.handler.inter.IExcelDictHandler;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
 import cn.flydiy.cloud.plugin.validator.rule.RequiredRuleSupport;
 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
@@ -39,9 +43,11 @@ import org.springframework.web.bind.annotation.*;
 import org.springframework.web.multipart.MultipartFile;
 import cn.flydiy.cloud.web.jackson.annotation.RenderToRef;
 import cn.flydiy.cloud.web.jackson.annotation.RenderToRefs;
+import org.springframework.http.MediaType;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
+import java.io.ByteArrayOutputStream;
 import javax.annotation.Resource;
 import java.lang.reflect.Field;
 import java.util.*;
@@ -110,7 +116,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     private ExcelTemplate excelTemplate;
 
     @Resource
-    private IExcelDataHandler excelDataHandler;
+    private IExcelDictHandler excelDictHandler;
 
 <%_ }
         flag = true
@@ -299,10 +305,75 @@ api.apiDefinitions.forEach(apiDefinition => {
     public <%-  outParamType %> <%- methodName %>(MultipartFile file) {
 
         // 导入
-        List<<%- pojoClassName + 'Form' %>> results = excelTemplate.importExcel(file,0,1,<%- pojoClassName %>Form.class, excelDataHandler);
+        List<<%- pojoClassName + 'Form' %>> results = excelTemplate.importExcel(file, 0, 1, <%- pojoClassName %>Form.class);
 
         // 调用Service
         return <%- returnType %>success().data(<%- logicServiceTypeVarName %>.<%- methodName %>(results));
+    }
+
+    @ApiOperation(value = "大数据量导入", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "BIG_DATA_IMPORT")
+            })
+    })
+    @PostMapping(value = "<%- url %>/big-data",
+                consumes = MediaType.MULTIPART_FORM_DATA_VALUE
+
+    )
+    public ResponseInfo<ImportResultVO> <%- methodName %>(@RequestParam MultipartFile file, @RequestParam String importMode) {
+
+        ImportResultVO importResultVO = new ImportResultVO();
+
+        ImportParams importParams = new ImportParams();
+
+        importParams.setNeedVerify(true);
+
+        importParams.setDictHandler(excelDictHandler);
+
+        importParams.setTitleRows(0);
+
+        importParams.setHeadRows(1);
+
+        importParams.setSaveUrl("/excel/");
+
+        importParams.setNeedSave(false);
+
+        // 导入
+        ExcelImportResult<<%- pojoClassName %>Form> excelFormExcelImportResult = new ExcelImportResult<>();
+
+        try {
+            excelFormExcelImportResult = ExcelImportUtil.importExcelMore(file.getInputStream(), <%- pojoClassName %>Form.class, importParams);
+
+            List<<%- pojoClassName %>Form> successList = excelFormExcelImportResult.getList();
+
+            List<<%- pojoClassName %>Form> failList = excelFormExcelImportResult.getFailList();
+
+            // 调用Service
+            <%- logicServiceTypeVarName %>.<%- methodName %>(successList);
+
+            importResultVO.setSuccessSize(successList.size());
+
+            importResultVO.setFailureSize(failList.size());
+
+            if (CollUtil.isNotEmpty(failList)) {
+
+                Workbook failWorkbook = excelFormExcelImportResult.getFailWorkbook();
+
+                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+
+                failWorkbook.write(byteArrayOutputStream);
+
+                byte[] byteArray = byteArrayOutputStream.toByteArray();
+
+                importResultVO.setImportExcelFailedData(byteArray);
+
+            }
+
+        } catch (Exception e) {
+            throw new RuntimeException(e);
+        }
+
+        return ResponseInfo.<ImportResultVO>success(importResultVO);
     }
 
 <%_ } else if (apiType === 'START_WORK_FLOW') { -%>

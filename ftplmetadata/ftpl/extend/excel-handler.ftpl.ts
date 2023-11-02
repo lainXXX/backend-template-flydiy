@@ -75,33 +75,6 @@ export class ExcelHandlerFtpl extends MainHandler {
                 }));
         }
 
-        let excelDataHandlerImports: string[] = [];
-
-        excelDataHandlerImports.push(`import ${projectInfo.basePackage}.auto.service.system.KernelUserApiService;`);
-
-        if (templateCode === 'server-runtime') {
-
-            excelDataHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.EmpUserListQuery;`);
-            excelDataHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.EmpUserListVO;`);
-
-        } else {
-
-            excelDataHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.KernelUserListQuery;`);
-            excelDataHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.KernelUserVO;`);
-
-        }
-
-        await fs.writeFile(`${autoSourceBasePath}/extend/poi/excel/ExcelAuditFieldsHandlerImpl.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/extend/poi/excel/ExcelAuditFieldsHandlerImpl.ftpl.ejs`),
-            {
-                templateCode: templateCode,
-                baseDependence: baseDependence,
-                basePackage: basePackage,
-                excelDataHandlerImports: excelDataHandlerImports,
-                util: util,
-                auditFieldList: auditFieldList
-            }));
-
         if (projectInfo.templateCode === 'server-runtime') {
             basePackage = projectInfo.basePackage + ".auto.extend.tenant";
             await fs.writeFile(`${autoSourceBasePath}/extend/tenant/TenantLineHandlerImpl.java`, await ejs.render(

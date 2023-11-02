@@ -63,5 +63,23 @@ export class UtilFtpl extends MainHandler {
         await fs.getFtplEjs(`/${autoEjsBasePath}/util/ObjectIsNotNullUtil.ftpl.ejs`),
         {basePackage: basePackage}));
 
+    let excelTranslateUtilImports: string[] = [];
+    excelTranslateUtilImports.push(`import ${projectInfo.basePackage}.auto.service.system.KernelUserApiService;`);
+
+    if (projectInfo.templateCode === 'server-runtime') {
+        excelTranslateUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.EmpByUserNamesQuery;`);
+        excelTranslateUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.EmpUserListVO;`);
+    } else  {
+        excelTranslateUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.KernelByUserNamesQuery;`);
+        excelTranslateUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.KernelUserVO;`);
+    }
+    await fs.writeFile(`${autoSourceBasePath}/util/ExcelTranslateUtil.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/util/ExcelTranslateUtil.ftpl.ejs`),
+        {
+            basePackage: basePackage,
+            excelTranslateUtilImports: excelTranslateUtilImports,
+            projectInfo: projectInfo
+        }));
+
 }
 }
