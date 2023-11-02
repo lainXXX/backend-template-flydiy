@@ -7,6 +7,8 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
 <%_ if (excelTranslateUtilImports != null && excelTranslateUtilImports.length > 0) { -%>
 <%_ excelTranslateUtilImports.forEach(excelTranslateUtilImport => { -%>
 <%- excelTranslateUtilImport %>
@@ -79,7 +81,16 @@ public class ExcelTranslateUtil {
                     jsonObject.set("lastModifiedBy", userNameMap.get(lastModifiedBy));
                 }
             }
-            return JSONUtil.toList(jsonArray, pojoClass);
+            ObjectMapper objectMapper = SpringContext.getBean(ObjectMapper.class);
+            List<T> arrayList = new ArrayList<>();
+            jsonArray.stream().forEach(json->{
+                try {
+                    arrayList.add(objectMapper.readValue(json.toString(),pojoClass));
+                } catch (JsonProcessingException e) {
+                    e.printStackTrace();
+                }
+            });
+            return arrayList;
         }else {
             return list;
         }
