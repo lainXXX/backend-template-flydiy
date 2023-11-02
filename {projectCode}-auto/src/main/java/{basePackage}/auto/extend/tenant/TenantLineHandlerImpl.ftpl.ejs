@@ -8,6 +8,11 @@ import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
 import net.sf.jsqlparser.expression.Expression;
 import net.sf.jsqlparser.expression.StringValue;
 import org.springframework.stereotype.Component;
+import cn.hutool.core.collection.CollUtil;
+import org.springframework.beans.factory.annotation.Value;
+
+import java.util.List;
+import java.util.Set;
 
 /**
  * 租户拦截器
@@ -19,6 +24,16 @@ import org.springframework.stereotype.Component;
 @Component
 public class TenantLineHandlerImpl implements TenantLineHandler {
 
+    @Value("#{'${mybatis-plus-ext.inner-interceptor.tenant.lowcode-line-handle.props.extension-ignore-tables:}'.split(',')}")
+    private List<String> extensionIgnoreTables;
+
+    @Value("#{'${mybatis-plus-ext.inner-interceptor.tenant.lowcode-line-handle.props.overriding-ignore-tables:}'.split(',')}")
+    private List<String> overridingIgnoreTables;
+
+    private static final Set<String> DEFAULT_IGNORE_TABLES = CollUtil.newHashSet(
+        "t_dict_data", "t_dict_type"
+    );
+
     @Override
     public Expression getTenantId() {
         // 从上下文取
@@ -27,6 +42,20 @@ public class TenantLineHandlerImpl implements TenantLineHandler {
             throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"租户ID为空"}) ;
         }
         return new StringValue(tenantId);
+    }
+
+    @Override
+    public boolean ignoreTable(String tableName) {
+        Set<String> rs = CollUtil.newHashSet(DEFAULT_IGNORE_TABLES);
+        if (CollUtil.isNotEmpty(extensionIgnoreTables) && StrUtil.isNotEmpty(extensionIgnoreTables.get(0))) {
+            rs.addAll(extensionIgnoreTables);
+        }
+
+        if (CollUtil.isNotEmpty(overridingIgnoreTables) && StrUtil.isNotEmpty(overridingIgnoreTables.get(0))) {
+            overridingIgnoreTables.forEach(rs::remove);
+        }
+
+        return rs.contains(tableName);
     }
 
 }
