@@ -121,6 +121,7 @@ export class WebFtpl extends MainHandler {
             basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}FuzzyQuery;`);
             basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
             basicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
+            basicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
 
             // 是否有树形接口
             let enableTreeList = false;

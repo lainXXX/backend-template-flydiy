@@ -492,6 +492,8 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         // 过滤空数据
         List<<%- pojoVOClassName %>> exportDataList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
 
+        exportDataList = ExcelTranslateUtil.translate(exportDataList,<%- pojoVOClassName %>.class);
+
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "<%- methodName %>", context);
 

@@ -194,6 +194,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
+        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
 
         let hasWorkFlow = false;
 
@@ -277,6 +278,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}ServiceRule;`);
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
+        serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
 
         table.apiDefinitions.forEach(apiDefinition => {
 
