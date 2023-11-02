@@ -62,14 +62,14 @@ public class ExcelTranslateUtil {
                 String lastModifiedBy = jsonObject.getStr("lastModifiedBy");
                 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
                 String ownedBy = jsonObject.getStr("ownedBy");
-                if (StrUtil.isNotBlank(ownedBy)) {
+                if (StrUtil.isNotBlank(ownedBy) && StrUtil.isNotBlank(userNameMap.get(ownedBy)) {
                     jsonObject.set("ownedBy", userNameMap.get(ownedBy));
                 }
                 <%_ }-%>
-                if (StrUtil.isNotBlank(createdBy)) {
+                if (StrUtil.isNotBlank(createdBy) && StrUtil.isNotBlank(userNameMap.get(createdBy)) {
                     jsonObject.set("createdBy", userNameMap.get(createdBy));
                 }
-                if (StrUtil.isNotBlank(lastModifiedBy)) {
+                if (StrUtil.isNotBlank(lastModifiedBy) && StrUtil.isNotBlank(userNameMap.get(lastModifiedBy)) {
                     jsonObject.set("lastModifiedBy", userNameMap.get(lastModifiedBy));
                 }
             }
