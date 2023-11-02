@@ -1,0 +1,82 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.data.pojo.vo.VO;
+import cn.flydiy.cloud.core.utils.SpringContext;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONArray;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
+<%_ if (excelTranslateUtilImports != null && excelTranslateUtilImports.length > 0) { -%>
+<%_ excelTranslateUtilImports.forEach(excelTranslateUtilImport => { -%>
+<%- excelTranslateUtilImport %>
+<%_}) -%>
+<%_} -%>
+
+import javax.annotation.Resource;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+
+public class ExcelTranslateUtil {
+
+    public static <T extends VO> List<T> translate(List<T> list, Class<T> pojoClass) {
+        List<String> userNames = new ArrayList<>();
+        JSONArray jsonArray = JSONUtil.parseArray(JSONUtil.toJsonStr(list));
+        for (int i = 0; i < jsonArray.size(); i++) {
+            JSONObject jsonObject = jsonArray.getJSONObject(i);
+            String createdBy = jsonObject.getStr("createdBy");
+            String lastModifiedBy = jsonObject.getStr("lastModifiedBy");
+            <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+            String ownedBy = jsonObject.getStr("ownedBy");
+            userNames.add(ownedBy);
+            <%_ }-%>
+            userNames.add(createdBy);
+            userNames.add(lastModifiedBy);
+        }
+        if (CollUtil.isNotEmpty(userNames)) {
+            KernelUserApiService kernelUserApiService = SpringContext.getBean(KernelUserApiService.class);
+            <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+            EmpByUserNamesQuery kernelByUserNamesQuery = new EmpByUserNamesQuery();
+            <%_ } else  {-%>
+            KernelByUserNamesQuery kernelByUserNamesQuery = new KernelByUserNamesQuery();
+            <%_ } -%>
+            kernelByUserNamesQuery.setUserNames(userNames);
+            <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+            List<EmpUserListVO> KernelUserVOS = kernelUserApiService.getListByUsernames(kernelByUserNamesQuery);
+            <%_ } else  {-%>
+            List<KernelUserVO> KernelUserVOS = kernelUserApiService.getListByUsernames(kernelByUserNamesQuery);
+            <%_ } -%>
+            Map<String, String> userNameMap = new HashMap<>();
+            KernelUserVOS.stream().forEach(KernelUserVO ->{
+                <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+                userNameMap.put(KernelUserVO.getUsername(), KernelUserVO.getRealName());
+                <%_ } else  {-%>
+                userNameMap.put(KernelUserVO.getUserName(), KernelUserVO.getRealName());
+                <%_ } -%>
+            });
+            for (int i = 0; i < jsonArray.size(); i++) {
+                JSONObject jsonObject = jsonArray.getJSONObject(i);
+                String createdBy = jsonObject.getStr("createdBy");
+                String lastModifiedBy = jsonObject.getStr("lastModifiedBy");
+                <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+                String ownedBy = jsonObject.getStr("ownedBy");
+                if (StrUtil.isNotBlank(ownedBy) && StrUtil.isNotBlank(userNameMap.get(ownedBy)) {
+                    jsonObject.set("ownedBy", userNameMap.get(ownedBy));
+                }
+                <%_ }-%>
+                if (StrUtil.isNotBlank(createdBy) && StrUtil.isNotBlank(userNameMap.get(createdBy)) {
+                    jsonObject.set("createdBy", userNameMap.get(createdBy));
+                }
+                if (StrUtil.isNotBlank(lastModifiedBy) && StrUtil.isNotBlank(userNameMap.get(lastModifiedBy)) {
+                    jsonObject.set("lastModifiedBy", userNameMap.get(lastModifiedBy));
+                }
+            }
+            return JSONUtil.toList(jsonArray, pojoClass);
+        }else {
+            return list;
+        }
+    }
+
+}
