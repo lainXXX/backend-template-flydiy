@@ -19,7 +19,6 @@ import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
 import cn.afterturn.easypoi.handler.inter.IExcelDictHandler;
-import cn.afterturn.easypoi.handler.inter.IExcelDataHandler;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
 import cn.flydiy.cloud.plugin.validator.rule.RequiredRuleSupport;
 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
@@ -118,9 +117,6 @@ api.apiDefinitions.forEach(apiDefinition => {
 
     @Resource
     private IExcelDictHandler excelDictHandler;
-
-    @Resource
-    private IExcelDataHandler excelDataHandler;
 
 <%_ }
         flag = true
@@ -309,7 +305,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     public <%-  outParamType %> <%- methodName %>(MultipartFile file) {
 
         // 导入
-        List<<%- pojoClassName + 'Form' %>> results = excelTemplate.importExcel(file, 0, 1, <%- pojoClassName %>Form.class, excelDataHandler);
+        List<<%- pojoClassName + 'Form' %>> results = excelTemplate.importExcel(file, 0, 1, <%- pojoClassName %>Form.class);
 
         // 调用Service
         return <%- returnType %>success().data(<%- logicServiceTypeVarName %>.<%- methodName %>(results));
@@ -321,8 +317,6 @@ api.apiDefinitions.forEach(apiDefinition => {
         ImportResultVO importResultVO = new ImportResultVO();
 
         ImportParams importParams = new ImportParams();
-
-        importParams.setDataHandler(excelDataHandler);
 
         importParams.setNeedVerify(true);
 
