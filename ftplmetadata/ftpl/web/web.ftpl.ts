@@ -159,6 +159,7 @@ export class WebFtpl extends MainHandler {
                 if (apiType == 'EXPORT') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ExportResultVO;`);
                     if (f == false) {
                         basicControllerImports.push('import javax.servlet.http.HttpServletRequest;');
                         basicControllerImports.push('import javax.servlet.http.HttpServletResponse;');
