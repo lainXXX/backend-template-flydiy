@@ -450,13 +450,12 @@ api.apiDefinitions.forEach(apiDefinition => {
 
             <%- tableClassNamePrefix + className %>Convert.toTreeVO(varOutEntity, outChildren);
 
-            <%- tableClassNamePrefix + className %>Query query = new <%- tableClassNamePrefix + className %>Query();
+            List<<%- tableClassNamePrefix + className %>VO> collect = varOutEntitys.stream()
+                    .filter(item ->
+                            ObjUtil.equals(item.getParentId(), varOutEntity.getId()))
+                    .collect(Collectors.toList());
 
-            query.set<%- util.capFirst(parentPropertyName) %>(varOutEntity.getId());
-
-            Long listCount = <%- util.uncapFirst(className) %>Service.listCount(query);
-
-            outChildren.setHasChild(listCount > 0 ? true : false);
+            outChildren.setHasChild(collect.size() > 0 ? true : false);
 
             List<<%- logicClassNamePrefix + className %>TreeListLogicVO> outChildrenes2 = parse<%- className %>(varOutEntity.getChildren());
 
