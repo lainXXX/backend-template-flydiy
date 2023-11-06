@@ -250,6 +250,7 @@ export class WebFtpl extends MainHandler {
             let clientImports: string[] = [];
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.logic.${logicServiceType};`);
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
+            logicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.vo.ExcelTranslateUtil;`);
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
 
             if (apiHasVo) {
