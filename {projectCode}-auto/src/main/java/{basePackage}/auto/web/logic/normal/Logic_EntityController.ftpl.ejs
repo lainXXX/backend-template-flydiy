@@ -338,7 +338,11 @@ api.apiDefinitions.forEach(apiDefinition => {
 
             List<<%- pojoClassName %>Form> successList = excelFormExcelImportResult.getList();
 
-            List<<%- pojoClassName %>Form> failList = excelFormExcelImportResult.getFailList();
+            List<<%- pojoClassName %>Form> failList = excelFormExcelImportResult.getFailList()
+                    .stream()
+                    .filter(
+                            fail -> ObjectIsNotNullUtil.isAllFieldNotNull(fail)
+                    ).collect(Collectors.toList());
 
             // 调用Service
             <%- logicServiceTypeVarName %>.<%- methodName %>(importMode, successList);

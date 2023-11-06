@@ -122,6 +122,7 @@ export class WebFtpl extends MainHandler {
             basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
             basicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
             basicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
+            basicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
 
             // 是否有树形接口
             let enableTreeList = false;
@@ -249,6 +250,7 @@ export class WebFtpl extends MainHandler {
             let clientImports: string[] = [];
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.logic.${logicServiceType};`);
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
+            logicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
 
             if (apiHasVo) {
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
