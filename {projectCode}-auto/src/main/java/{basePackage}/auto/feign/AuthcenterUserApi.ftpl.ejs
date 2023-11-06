@@ -1,0 +1,211 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.response.ResponseInfo;
+import cn.flydiy.cloud.security.annotation.Inner;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.*;
+<%_ if (authcenterUserApiImports != null && authcenterUserApiImports.length > 0) { -%>
+<%_ authcenterUserApiImports.forEach(authcenterUserApiImport => { -%>
+<%- authcenterUserApiImport %>
+<%_ }) -%>
+<%_ } -%>
+
+import java.util.List;
+
+/**
+ * 权限中心
+ *
+ * @author 飞速低代码平台
+ * @version 飞速后端模版
+ * @link
+ */
+@FeignClient(name = "nts-foundation-authcenter")
+public interface AuthcenterUserApi {
+
+    /**
+     * 创建用户
+     *
+     * @param form 创建用户入参
+     * @return 用户id
+     */
+    @Inner
+    @PostMapping(
+            value = "/user/create",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    ResponseInfo<String> createUser(@RequestBody KernelUserCreateUpdateForm form);
+
+    /**
+     * 删除用户
+     *
+     * @param id 用户id
+     * @return boolean
+     */
+    @Inner
+    @DeleteMapping(
+            value = "/user/delete",
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    ResponseInfo<Boolean> deleteUser(@RequestParam("id") String id);
+
+    /**
+     * 更新用户
+     *
+     * @param form 更新用户入参
+     * @return boolean
+     */
+    @Inner
+    @PostMapping(
+            value = "/user/update",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    ResponseInfo<Boolean> updateUser(@RequestBody KernelUserCreateUpdateForm form);
+
+    /**
+     * 获取该用户是否存在
+     *
+     * @param userId 用户id
+     * @return boolean
+     */
+    @Inner
+    @GetMapping(
+            value = "/user/exist",
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    ResponseInfo<Boolean> userExist(@RequestParam("userId") String userId);
+
+    /**
+     * 根据用户ID获取用户信息
+     *
+     * @param userId 用户id
+     * @return 用户信息
+     */
+    @Inner
+    @GetMapping(
+            value = "/user/getById",
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    ResponseInfo<KernelUserVO> getUserById(@RequestParam("userId") String userId);
+
+    /**
+     * 获取当前登录用户的用户ID
+     *
+     * @return 用户ID
+     */
+    @Inner
+    @GetMapping(
+            value = "/user/getLoginUserId",
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    ResponseInfo<String> getLoginUserId();
+
+    /**
+     * 根据用户ID锁定用户
+     *
+     * @param userId 用户id
+     * @return boolean
+     */
+    @Inner
+    @GetMapping(
+            value = "/user/disable",
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    ResponseInfo<Boolean> disableUser(@RequestParam("userId") String userId);
+
+    /**
+     * 解除用户的锁定状态
+     *
+     * @param userId 用户id
+     * @return boolean
+     */
+    @Inner
+    @GetMapping(
+            value = "/user/enable",
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    ResponseInfo<Boolean> enableUser(@RequestParam("userId") String userId);
+
+    /**
+     * 获取用户的锁定状态（0失效，1有效）
+     *
+     * @param userId 用户id
+     * @return boolean
+     */
+    @Inner
+    @GetMapping(
+            value = "/user/status",
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    ResponseInfo<String> getUserStatus(@RequestParam("userId") String userId);
+
+    /**
+     * 用户列表查询
+     *
+     * @param query 查询入参
+     * @return 用户信息集合
+     */
+    @Inner
+    @PostMapping(
+            value = "/user/list",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    ResponseInfo<List<KernelUserVO>> getUserList(@RequestBody KernelUserListQuery query);
+
+    /**
+     * 组织列表查询
+     *
+     * @param query 查询入参
+     * @return 组织信息集合
+     */
+    @Inner
+    @PostMapping(value = "/org/list",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    ResponseInfo<List<KernelOrgVO>> getOrgList(@RequestBody KernelOrgListQuery query);
+
+    /**
+     * 获取用户所在组织
+     *
+     * @param userId 用户id
+     * @return 组织信息集合
+     */
+    @Inner
+    @GetMapping(
+            value = "/org/getByUserId",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    ResponseInfo<List<KernelOrgVO>> getOrgByUserId(@RequestParam("userId") String userId);
+
+    /**
+     * 获取用户直属领导
+     *
+     * @param userId 用户id
+     * @return 用户信息
+     */
+    @Inner
+    @GetMapping(
+            value = "/user/getDirectLeaderByUserId",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    ResponseInfo<KernelUserVO> getDirectLeaderByUserId(@RequestParam("userId") String userId);
+
+    /**
+     * 根据用户名集合称获取用户信息列表
+     *
+     * @param query 查询入参
+     * @return 用户信息集合
+     */
+    @Inner
+    @PostMapping(
+            value = "/user/getListByUsernames",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE)
+    ResponseInfo<List<KernelUserVO>> getListByUsernames(@RequestBody KernelByUserNamesQuery query);
+}

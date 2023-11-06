@@ -216,11 +216,16 @@ export class UserFtpl extends MainHandler {
             basePackage = projectInfo.basePackage + ".auto.service.system.impl";
 
             let kernelUserApiServiceImplImports: string[] = [];
+            let authcenterUserApiImports: string[] = [];
             kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
             kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
             kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
             kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.*;`);
-            kernelUserApiServiceImplImports.push(`import static ${projectInfo.basePackage}.auto.service.connector.impl.ConnectorServiceImpl.readInputStream;`);
+            kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.feign.AuthcenterUserApi;`);
+
+            authcenterUserApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
+            authcenterUserApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
+            authcenterUserApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
 
             await fs.writeFile(`${autoSourceBasePath}/service/system/impl/KernelUserApiServiceImpl.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/KernelUserApiServiceImpl.ftpl.ejs`),
@@ -232,6 +237,22 @@ export class UserFtpl extends MainHandler {
                     baseDependence: baseDependence,
                     basePackage: basePackage,
                     kernelUserApiServiceImplImports: kernelUserApiServiceImplImports,
+                    util: util,
+                }));
+
+            // KernelUserApiServiceImpl
+            basePackage = projectInfo.basePackage + ".auto.feign";
+
+            await fs.writeFile(`${autoSourceBasePath}/feign/AuthcenterUserApi.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/feign/AuthcenterUserApi.ftpl.ejs`),
+                {
+                    tableRelations: tableRelations,
+                    projectInfo: projectInfo,
+                    className: className,
+                    idType: idType,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    authcenterUserApiImports: authcenterUserApiImports,
                     util: util,
                 }));
 
