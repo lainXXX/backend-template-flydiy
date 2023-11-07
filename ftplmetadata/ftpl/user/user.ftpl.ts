@@ -221,7 +221,7 @@ export class UserFtpl extends MainHandler {
             kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
             kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
             kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.*;`);
-            kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.feign.AuthcenterUserApi;`);
+            kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.api.authcenter.AuthcenterUserApi;`);
 
             authcenterUserApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
             authcenterUserApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
@@ -241,10 +241,10 @@ export class UserFtpl extends MainHandler {
                 }));
 
             // KernelUserApiServiceImpl
-            basePackage = projectInfo.basePackage + ".auto.feign";
+            basePackage = projectInfo.basePackage + ".auto.api.authcenter";
 
-            await fs.writeFile(`${autoSourceBasePath}/feign/AuthcenterUserApi.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/feign/AuthcenterUserApi.ftpl.ejs`),
+            await fs.writeFile(`${autoSourceApiBasePath}/api/authcenter/AuthcenterUserApi.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/authcenter/AuthcenterUserApi.ftpl.ejs`),
                 {
                     tableRelations: tableRelations,
                     projectInfo: projectInfo,
