@@ -108,7 +108,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             if (apiType == 'IMPORT' || apiType == 'NEW_IMPORT') {
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
             }
-            if (apiType == 'EXPORT') {
+            if (apiType == 'EXPORT' || apiType == 'NEW_EXPORT') {
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
