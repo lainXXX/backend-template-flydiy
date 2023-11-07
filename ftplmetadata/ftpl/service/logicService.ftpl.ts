@@ -120,6 +120,7 @@ export class LogicServiceFtpl extends MainHandler {
 
         logicServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.*;`);
         logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.*;`);
+        logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
 
         if (templateCode === 'server-runtime') {
             logicServiceImplImports.push('import cn.flydiy.cloud.common.utils.TenantContext;');
@@ -135,6 +136,7 @@ export class LogicServiceFtpl extends MainHandler {
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.ai.AiService;`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.plugin.logic.${logicPluginType};`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.KernelUserApiService;`);
+        logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
 
         const apiHasVo = api.apiDefinitions.filter(m=>  m.subType !== 'JOB').some(m => m.outParams.some(item => item.propertyType == "Object"));

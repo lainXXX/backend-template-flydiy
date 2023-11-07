@@ -12,7 +12,10 @@ package <%- basePackage %>;
 import org.apache.poi.ss.usermodel.Workbook;
 import cn.afterturn.easypoi.excel.ExcelImportUtil;
 import cn.afterturn.easypoi.excel.entity.ImportParams;
+import cn.afterturn.easypoi.excel.entity.ExportParams;
+import cn.afterturn.easypoi.excel.entity.params.ExcelExportEntity;
 import cn.afterturn.easypoi.excel.entity.result.ExcelImportResult;
+import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
 import cn.flydiy.cloud.base.constant.Constant;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
@@ -282,6 +285,40 @@ api.apiDefinitions.forEach(apiDefinition => {
 
         // 调用Service
         <%- logicServiceTypeVarName %>.<%- methodName %>(query, response);
+    }
+
+<%_ } else if (apiType === 'NEW_EXPORT') { -%>
+    public ExportResultVO <%- methodName %>(PageQuery pageDTO, @RequestBody <%- pojoClassName %>Query query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        ExportResultVO exportResultVO = new ExportResultVO();
+
+        List<ExcelExportEntity> colList = new ArrayList<>();
+
+        ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
+
+        // 设置字典处理器
+        exportParams.setDictHandler(excelDictHandler);
+
+        exportParams.setType(ExcelType.HSSF);
+
+        // 替换下划线
+        if (CollUtil.isNotEmpty(query.getTitleList())) {
+            query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
+            colList = ExcelTranslateUtil.createExcelExportEntityList(query.getTitleList(), <%- pojoClassName %>VO.class);
+        }
+
+        byte[] byteArray = <%- logicServiceTypeVarName %>.export(query, pageDTO, exportResultVO, colList, exportParams);
+
+        exportResultVO.setExportExcelData(byteArray);
+
+        return exportResultVO;
+
     }
 
 <%_ } else if (apiType === 'DOWNLOAD_TEMPLATE') { -%>

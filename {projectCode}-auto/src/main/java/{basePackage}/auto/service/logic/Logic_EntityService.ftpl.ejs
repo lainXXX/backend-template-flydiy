@@ -14,6 +14,8 @@ package <%- basePackage %>;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
+import cn.afterturn.easypoi.excel.entity.ExportParams;
+import cn.afterturn.easypoi.excel.entity.params.ExcelExportEntity;
 import cn.flydiy.cloud.data.mybatis.service.CrudService;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 <%_ if (logicServiceImports != null && logicServiceImports.length > 0) { -%>
@@ -137,6 +139,14 @@ if (apiType === 'EXPORT') {
      * @param  response
      */
     void <%- methodName %>(<%- pojoClassName %>Query query, HttpServletResponse response);
+
+<%_ } else if (apiType === 'NEW_EXPORT') { -%>
+    /**
+    * <%- methodDisplayName %>
+    *
+    * @param  query
+    */
+    byte[] <%- methodName %>(<%- pojoClassName %>Query query, PageQuery pageDTO, ExportResultVO exportResultVO, List<ExcelExportEntity> colList, ExportParams exportParams);
 
 <%_ } else if (apiType === 'IMPORT') { -%>
     /**
