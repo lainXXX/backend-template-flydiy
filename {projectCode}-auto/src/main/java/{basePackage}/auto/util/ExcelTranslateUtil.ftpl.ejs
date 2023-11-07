@@ -139,6 +139,8 @@ public class ExcelTranslateUtil {
     }
 
     public static <T extends VO> byte[] export(ExportParams exportParams, List<ExcelExportEntity> colList, List<T> results, Class<T> pojoClass) {
+        results = translate(results, pojoClass);
+
         Workbook workbook = null;
 
         if (CollUtil.isNotEmpty(colList)) {
