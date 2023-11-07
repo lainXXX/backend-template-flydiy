@@ -215,7 +215,13 @@ public class <%- className %>PO extends <%- inheritClass %><%- implementInterfac
          }
         -%>
         <%_ if (field.propertyType == 'Date') { -%>
+            <%_ if (field.columnType == 'DATE') { -%>
+    @Temporal(TemporalType.DATE)
+            <%_ } else if (field.columnType == 'TIME') { -%>
+    @Temporal(TemporalType.TIME)
+            <%_ } else { -%>
     @Temporal(TemporalType.TIMESTAMP)
+            <%_ } -%>
         <%_ } -%>
         <%_ if (field.dataDomainId == 'LONGTEXT' || field.columnType == 'TEXT' || field.columnType == 'LONGTEXT') { -%>
     @Lob
