@@ -21,6 +21,7 @@ import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
+import org.apache.poi.openxml4j.util.ZipSecureFile;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
 import cn.flydiy.cloud.plugin.validator.rule.RequiredRuleSupport;
 import cn.afterturn.easypoi.handler.inter.IExcelDictHandler;
@@ -366,6 +367,10 @@ api.apiDefinitions.forEach(apiDefinition => {
         ExcelImportResult<<%- pojoClassName %>Form> excelFormExcelImportResult = new ExcelImportResult<>();
 
         try {
+
+            // 调整允许压缩的最小比例
+            ZipSecureFile.setMinInflateRatio(0.0001);
+
             excelFormExcelImportResult = ExcelImportUtil.importExcelMore(file.getInputStream(), <%- pojoClassName %>Form.class, importParams);
 
             List<<%- pojoClassName %>Form> successList = excelFormExcelImportResult.getList();

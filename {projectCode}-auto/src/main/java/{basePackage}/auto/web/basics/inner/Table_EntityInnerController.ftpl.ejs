@@ -12,6 +12,7 @@ import cn.afterturn.easypoi.excel.entity.result.ExcelImportResult;
 import cn.afterturn.easypoi.handler.inter.IExcelDictHandler;
 import cn.flydiy.cloud.base.exception.plugin.PoiException;
 import cn.flydiy.cloud.base.exception.plugin.enums.PoiExceptionEnum;
+import org.apache.poi.openxml4j.util.ZipSecureFile;
 import org.apache.poi.ss.usermodel.Workbook;
 import cn.flydiy.cloud.base.constant.Constant;
 import cn.flydiy.cloud.base.request.PageQuery;
@@ -330,6 +331,9 @@ public class <%- className %>InnerController {
         ExcelImportResult<<%- pojoClassName %>Form> excelFormExcelImportResult = new ExcelImportResult<>();
 
         try {
+
+            // 调整允许压缩的最小比例
+            ZipSecureFile.setMinInflateRatio(0.0001);
 
             excelFormExcelImportResult = ExcelImportUtil.importExcelMore(file.getInputStream(), <%- pojoClassName %>Form.class, importParams);
 
