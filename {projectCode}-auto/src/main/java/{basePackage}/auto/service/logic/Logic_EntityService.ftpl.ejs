@@ -142,11 +142,15 @@ if (apiType === 'EXPORT') {
 
 <%_ } else if (apiType === 'NEW_EXPORT') { -%>
     /**
-    * <%- methodDisplayName %>
-    *
-    * @param  query
-    */
-    byte[] <%- methodName %>(<%- pojoClassName %>Query query, PageQuery pageDTO, ExportResultVO exportResultVO, List<ExcelExportEntity> colList, ExportParams exportParams);
+     * <%- methodDisplayName %>
+     *
+     * @param query        查询入参
+     * @param pageDTO      分页对象
+     * @param colList      表头
+     * @param exportParams 导出参数
+     * @return ExportResultVO
+     */
+    ExportResultVO <%- methodName %>(<%- pojoClassName %>Query query, PageQuery pageDTO, List<ExcelExportEntity> colList, ExportParams exportParams);
 
 <%_ } else if (apiType === 'IMPORT') { -%>
     /**

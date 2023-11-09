@@ -501,7 +501,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
     }
 
     @Override
-    public List<<%- className + 'ExportVO' %>> newExport(List<<%- className %>QueryRule> queryRuleList, PageQuery pageQuery) {
+    public PageData<<%- className + 'ExportVO' %>> newExport(List<<%- className %>QueryRule> queryRuleList, PageQuery pageQuery) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -516,7 +516,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "newExport", context);
 
         // 分页查询数据
-        PageData<<%- className + 'VO' %>> pageResultVO = new PageData<>();
+        PageData<<%- className + 'ExportVO' %>> pageResultVO = new PageData<>();
         pageResultVO.setPageIndex(pageQuery.getPageIndex());
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
@@ -528,6 +528,8 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%_ } else { -%>
         IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
         <%_ } -%>
+
+        pageResultVO.setTotal(pageResult.getTotal());
 
         List<<%- classPOName %>> records = pageResult.getRecords();
 
@@ -547,7 +549,9 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "newExport", context);
 
-        return exportDataList;
+        pageResultVO.setRows(exportDataList);
+
+        return pageResultVO;
     }
 
     <%_ } 

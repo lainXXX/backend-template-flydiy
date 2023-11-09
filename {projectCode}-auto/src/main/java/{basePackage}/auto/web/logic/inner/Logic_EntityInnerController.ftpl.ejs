@@ -302,8 +302,6 @@ api.apiDefinitions.forEach(apiDefinition => {
         // 格式化入参
         ParameterSupport.formatParameter(query);
 
-        ExportResultVO exportResultVO = new ExportResultVO();
-
         List<ExcelExportEntity> colList = new ArrayList<>();
 
         ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
@@ -317,9 +315,7 @@ api.apiDefinitions.forEach(apiDefinition => {
             colList = ExcelTranslateUtil.createExcelExportEntityList(query.getTitleList(), <%- pojoClassName %>VO.class);
         }
 
-        byte[] byteArray = <%- logicServiceTypeVarName %>.export(query, pageDTO, exportResultVO, colList, exportParams);
-
-        exportResultVO.setExportExcelData(byteArray);
+        ExportResultVO exportResultVO = <%- logicServiceTypeVarName %>.export(query, pageDTO, colList, exportParams);
 
         return exportResultVO;
 
