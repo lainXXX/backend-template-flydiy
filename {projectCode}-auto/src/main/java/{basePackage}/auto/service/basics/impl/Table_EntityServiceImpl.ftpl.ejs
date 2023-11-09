@@ -410,7 +410,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
         records = RuntimeDataSocpeFieldFilterUtil.beforeWrite(records);
     <%_ }  -%>
-        mapper.insertBatchSomeColumn(records);
+        saveBatch(records);
 
         records.forEach(record -> {
             ids.add(record.getId());
@@ -446,7 +446,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%- classNameLower %>Plugin.beforeOnCreate(records, "<%- methodName %>", context);
 
         // 保存数据库
-        mapper.insertBatchSomeColumn(records);
+        saveBatch(records);
 
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.afterOnCreate(records, "<%- methodName %>", context);
@@ -479,7 +479,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             <%- classNameLower %>Plugin.beforeOnCreate(records, "importExcelByMode", context);
 
             // 保存数据库
-            mapper.insertBatchSomeColumn(records);
+            saveBatch(records);
 
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.afterOnCreate(records, "importExcelByMode", context);
@@ -518,7 +518,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
             if (CollUtil.isNotEmpty(createData)) {
                 // 保存数据库
-                mapper.insertBatchSomeColumn(records);
+                saveBatch(records);
             }
 
             if (CollUtil.isNotEmpty(updateData)) {
