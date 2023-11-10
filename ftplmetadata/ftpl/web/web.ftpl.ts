@@ -123,6 +123,7 @@ export class WebFtpl extends MainHandler {
             basicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
             basicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
             basicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
+            basicControllerImports.push(`import ${projectInfo.basePackage}.auto.extend.poi.excel.*;`);
 
             // 是否有树形接口
             let enableTreeList = false;
@@ -174,7 +175,6 @@ export class WebFtpl extends MainHandler {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ImportResultVO;`);
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}DownloadTemplateQuery;`);
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}DownloadTemplateVO;`);
-                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.extend.poi.excel.*;`);
                 }
             });
 
@@ -223,7 +223,6 @@ export class WebFtpl extends MainHandler {
                     tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
                     auditorFields: auditorFields
                 }));
-
         }
     }
 

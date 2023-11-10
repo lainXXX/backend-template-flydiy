@@ -345,6 +345,21 @@ public class <%- className %>InnerController {
         }
 
                 <%_ } -%>
+                <%_ if (field.propertyType === 'String' && field.dataDomainId === 'TEXT' && !field.isSysColumn) { -%>
+        List<<%- pojoClassName %>Form> <%- util.uncapFirst(field.propertyName)%>MaxCollect = importExcelFormList.stream()
+                .filter(importExcelForm ->
+                        importExcelForm.get<%- util.capFirst(field.propertyName) %>().length() > <%- field.dataMaxLength %>
+                ).collect(Collectors.toList());
+
+        if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.propertyName)%>MaxCollect)) {
+            importExcelFormList.removeAll(<%- util.uncapFirst(field.propertyName)%>MaxCollect);
+            <%- util.uncapFirst(field.propertyName)%>MaxCollect.stream().forEach(importExcelForm -> {
+                importExcelForm.setErrorMessage("<%- field.columnDisplayName.replace(/_/g, '-') %>长度超过最大长度限制！");
+            });
+            failureDataList.addAll(<%- util.uncapFirst(field.propertyName)%>MaxCollect);
+        }
+
+                <%_ } -%>
             <%_ }) -%>
         <%_ } -%>
         // 调用Service

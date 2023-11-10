@@ -722,27 +722,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                                     util: util,
                                     fn: fn2
                                 }));
-
-                        // 导入校验
-                        basePackage = projectInfo.basePackage + ".auto.extend.poi.excel";
-
-                        const pojoClassName = base.className + util.capFirst(base.methodName)
-
-                        await fs.writeFile(`${autoSourceBasePath}/extend/poi/excel/${pojoClassName}Verify.java`,
-                            await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsBasePath}/extend/poi/excel/ExcelImportVerify.ftpl.ejs`),
-                                {
-                                    basePackage: basePackage,
-                                    projectInfo: projectInfo,
-                                    className: className,
-                                    entityName:entityName,
-                                    poClassName: poClassName,
-                                    pojoClassName: pojoClassName,
-                                    baseDependence: baseDependence,
-                                    apiClassName: inParamType,
-                                    util: util,
-                                    fn: fn2
-                                }));
                     }
 
                     // 导出接口query对象
