@@ -26,6 +26,7 @@ import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
     <%_ }) -%>
 <%_ } -%>
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.ObjUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.Extension;
@@ -310,62 +311,63 @@ public class <%- className %>InnerController {
 
         ImportResultVO importResultVO = new ImportResultVO();
 
-        ImportParams importParams = new ImportParams();
+        // 错误数据集合
+        List<<%- pojoClassName %>Form> failureDataList = new ArrayList<>();
 
-        importParams.setNeedVerify(true);
+        // 调整允许压缩的最小比例
+        ZipSecureFile.setMinInflateRatio(0.0001);
 
-        importParams.setVerifyHandler(new <%- pojoClassName %>Verify(importMode, <%- classNameLower %>Service));
+        // 解析Excel
+        List<<%- pojoClassName %>Form> importExcelFormList = excelTemplate.importExcel(file, 0, 1, <%- pojoClassName %>Form.class);
 
-        importParams.setDictHandler(excelDictHandler);
+        // 如果为空则直接返回
+        if (CollUtil.isEmpty(importExcelFormList)) {
+            importResultVO.setSuccessSize(0);
+            importResultVO.setFailureSize(0);
+            importResultVO.setImportExcelFailedData(null);
+            return ResponseInfo.<ImportResultVO>success(importResultVO);
+        }
 
-        importParams.setTitleRows(0);
+        <%_ if (table.fields != null && table.fields.length > 0) { -%>
+            <%_ table.fields.forEach(field => { -%>
+                <%_ if (field.notNull && !field.isSysColumn) { -%>
+        List<<%- pojoClassName %>Form> <%- util.uncapFirst(field.propertyName)%>Collect = importExcelFormList.stream()
+                .filter(importExcelForm ->
+                        ObjUtil.isEmpty(importExcelForm.get<%- util.capFirst(field.propertyName) %>())
+                ).collect(Collectors.toList());
 
-        importParams.setHeadRows(1);
+        if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.propertyName)%>Collect)) {
+            importExcelFormList.removeAll(<%- util.uncapFirst(field.propertyName)%>Collect);
+            <%- util.uncapFirst(field.propertyName)%>Collect.stream().forEach(importExcelForm -> {
+                importExcelForm.setErrorMessage("<%- field.columnDisplayName.replace(/_/g, '-') %>不能为空！");
+            });
+            failureDataList.addAll(<%- util.uncapFirst(field.propertyName)%>Collect);
+        }
 
-        importParams.setSaveUrl("/excel/");
+                <%_ } -%>
+            <%_ }) -%>
+        <%_ } -%>
+        // 调用Service
+        <%- classNameLower %>Service.importExcel(importMode, importExcelFormList);
 
-        importParams.setNeedSave(false);
+        importResultVO.setSuccessSize(importExcelFormList.size());
 
-        ExcelImportResult<<%- pojoClassName %>Form> excelFormExcelImportResult = new ExcelImportResult<>();
+        importResultVO.setFailureSize(failureDataList.size());
 
-        try {
+        if (CollUtil.isNotEmpty(failureDataList)) {
 
-            // 调整允许压缩的最小比例
-            ZipSecureFile.setMinInflateRatio(0.0001);
+            ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
 
-            excelFormExcelImportResult = ExcelImportUtil.importExcelMore(file.getInputStream(), <%- pojoClassName %>Form.class, importParams);
+            Workbook workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>Form.class, failureDataList);
 
-            List<<%- pojoClassName %>Form> successList = excelFormExcelImportResult.getList();
-
-            List<<%- pojoClassName %>Form> failList = excelFormExcelImportResult.getFailList()
-                    .stream()
-                    .filter(
-                            fail -> ObjectIsNotNullUtil.isAllFieldNotNull(fail)
-                    ).collect(Collectors.toList());
-
-            // 调用Service
-            <%- classNameLower %>Service.importExcel(importMode, successList);
-
-            importResultVO.setSuccessSize(successList.size());
-
-            importResultVO.setFailureSize(failList.size());
-
-            if (CollUtil.isNotEmpty(failList)) {
-
-                Workbook failWorkbook = excelFormExcelImportResult.getFailWorkbook();
-
+            try {
                 ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-
-                failWorkbook.write(byteArrayOutputStream);
-
+                workbook.write(byteArrayOutputStream);
                 byte[] byteArray = byteArrayOutputStream.toByteArray();
-
                 importResultVO.setImportExcelFailedData(byteArray);
-
+            } catch (IOException e) {
+                throw new RuntimeException(e);
             }
-
-        } catch (Exception e) {
-            throw new RuntimeException(e);
         }
 
         return ResponseInfo.<ImportResultVO>success(importResultVO);
