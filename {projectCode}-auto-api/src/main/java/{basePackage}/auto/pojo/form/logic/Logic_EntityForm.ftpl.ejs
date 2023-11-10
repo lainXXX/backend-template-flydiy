@@ -61,7 +61,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
 <%_ } -%>
 @NoArgsConstructor
 @ApiModel
-<%_ if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') { -%>
+<%_ if ((base.apiType === 'NEW_IMPORT' || base.apiType === 'IMPORT') && moduleType === 'ENTITY') { -%>
 @ExcelTarget(value = "<%- util.capFirst(className) %>")
 <%_ } -%>
 public class <%- util.capFirst(className) %> extends FORM implements Serializable {
@@ -69,8 +69,12 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
+<%_ if ((base.apiType === 'NEW_IMPORT' || base.apiType === 'IMPORT') && moduleType === 'ENTITY') { -%>
+    @ApiModelProperty("错误信息")
+    @Excel(name = "错误信息")
+    private String errorMessage;
+
 <%_
-if (base.apiType === 'IMPORT' && moduleType === 'ENTITY') {
     inputParams.forEach(inputParam => {
     inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
     let importPropType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType -%>

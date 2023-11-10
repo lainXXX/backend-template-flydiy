@@ -26,6 +26,7 @@ import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
     <%_ }) -%>
 <%_ } -%>
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.ObjUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
@@ -326,6 +327,22 @@ public class <%- className %>InnerController {
             importResultVO.setFailureSize(0);
             importResultVO.setImportExcelFailedData(null);
             return ResponseInfo.<ImportResultVO>success(importResultVO);
+        }
+
+        if (StrUtil.equals(ImportModeEnum.UPDATE.getValue(), importMode)) {
+
+            List<<%- pojoClassName %>Form> idIsNullCollect = importExcelFormList.stream()
+                    .filter(importExcelForm ->
+                            ObjUtil.isEmpty(importExcelForm.getId())
+                    ).collect(Collectors.toList());
+
+            if (CollUtil.isNotEmpty(idIsNullCollect)) {
+                importExcelFormList.removeAll(idIsNullCollect);
+                idIsNullCollect.stream().forEach(importExcelForm -> {
+                    importExcelForm.setErrorMessage("主键Id不能为空！");
+                });
+                failureDataList.addAll(idIsNullCollect);
+            }
         }
 
         <%_ if (table.fields != null && table.fields.length > 0) { -%>

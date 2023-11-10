@@ -11,6 +11,7 @@ package <%- basePackage %>;
 
 import org.apache.poi.ss.usermodel.Workbook;
 import cn.afterturn.easypoi.excel.ExcelImportUtil;
+import cn.afterturn.easypoi.excel.ExcelExportUtil;
 import cn.afterturn.easypoi.excel.entity.ImportParams;
 import cn.afterturn.easypoi.excel.entity.ExportParams;
 import cn.afterturn.easypoi.excel.entity.params.ExcelExportEntity;
@@ -48,10 +49,13 @@ import org.springframework.web.multipart.MultipartFile;
 import cn.flydiy.cloud.web.jackson.annotation.RenderToRef;
 import cn.flydiy.cloud.web.jackson.annotation.RenderToRefs;
 import org.springframework.http.MediaType;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.util.ObjUtil;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
 import java.io.ByteArrayOutputStream;
+import java.io.IOException;
 import javax.annotation.Resource;
 import java.lang.reflect.Field;
 import java.util.*;
@@ -75,6 +79,7 @@ public class <%- logicControllerType %> {
 let flag = false
 api.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
+    const inputParams = apiDefinition.inputParams
     if (base.status === 'UNFINISH' || base.subType === "SWAGGER" || base.subType === "JOB" || base.subType === "APPLICATION") {
         return true
     }
@@ -348,61 +353,83 @@ api.apiDefinitions.forEach(apiDefinition => {
 
         ImportResultVO importResultVO = new ImportResultVO();
 
-        ImportParams importParams = new ImportParams();
+        // 错误数据集合
+        List<<%- pojoClassName %>Form> failureDataList = new ArrayList<>();
 
-        importParams.setNeedVerify(true);
+        // 调整允许压缩的最小比例
+        ZipSecureFile.setMinInflateRatio(0.0001);
 
-        importParams.setDictHandler(excelDictHandler);
+        // 解析Excel
+        List<<%- pojoClassName %>Form> importExcelFormList = excelTemplate.importExcel(file, 0, 1, <%- pojoClassName %>Form.class);
 
-        importParams.setTitleRows(0);
+        // 如果为空则直接返回
+        if (CollUtil.isEmpty(importExcelFormList)) {
+            importResultVO.setSuccessSize(0);
+            importResultVO.setFailureSize(0);
+            importResultVO.setImportExcelFailedData(null);
+            return ResponseInfo.<ImportResultVO>success(importResultVO);
+        }
 
-        importParams.setHeadRows(1);
+        if (StrUtil.equals(ImportModeEnum.UPDATE.getValue(), importMode)) {
 
-        importParams.setSaveUrl("/excel/");
-
-        importParams.setNeedSave(false);
-
-        // 导入
-        ExcelImportResult<<%- pojoClassName %>Form> excelFormExcelImportResult = new ExcelImportResult<>();
-
-        try {
-
-            // 调整允许压缩的最小比例
-            ZipSecureFile.setMinInflateRatio(0.0001);
-
-            excelFormExcelImportResult = ExcelImportUtil.importExcelMore(file.getInputStream(), <%- pojoClassName %>Form.class, importParams);
-
-            List<<%- pojoClassName %>Form> successList = excelFormExcelImportResult.getList();
-
-            List<<%- pojoClassName %>Form> failList = excelFormExcelImportResult.getFailList()
-                    .stream()
-                    .filter(
-                            fail -> ObjectIsNotNullUtil.isAllFieldNotNull(fail)
+            List<<%- pojoClassName %>Form> idIsNullCollect = importExcelFormList.stream()
+                    .filter(importExcelForm ->
+                            ObjUtil.isEmpty(importExcelForm.getId())
                     ).collect(Collectors.toList());
 
-            // 调用Service
-            <%- logicServiceTypeVarName %>.<%- methodName %>(importMode, successList);
-
-            importResultVO.setSuccessSize(successList.size());
-
-            importResultVO.setFailureSize(failList.size());
-
-            if (CollUtil.isNotEmpty(failList)) {
-
-                Workbook failWorkbook = excelFormExcelImportResult.getFailWorkbook();
-
-                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-
-                failWorkbook.write(byteArrayOutputStream);
-
-                byte[] byteArray = byteArrayOutputStream.toByteArray();
-
-                importResultVO.setImportExcelFailedData(byteArray);
-
+            if (CollUtil.isNotEmpty(idIsNullCollect)) {
+                importExcelFormList.removeAll(idIsNullCollect);
+                idIsNullCollect.stream().forEach(importExcelForm -> {
+                    importExcelForm.setErrorMessage("主键Id不能为空！");
+                });
+                failureDataList.addAll(idIsNullCollect);
             }
+        }
 
-        } catch (Exception e) {
-            throw new RuntimeException(e);
+        <%_ if (inputParams != null && inputParams.length > 0) { -%>
+            <%_ inputParams.forEach(inputParam => { -%>
+                <%_ if (inputParam.notNull && inputParam.propertyName !== 'id'
+                        && inputParam.propertyName !== 'createdBy' && inputParam.propertyName !== 'createdDate'
+                        && inputParam.propertyName !== 'lastModifiedBy' && inputParam.propertyName !== 'lastModifiedDate'
+                        && inputParam.propertyName !== 'orgBy' && inputParam.propertyName !== 'ownedBy' && inputParam.propertyName !== 'tenantId'
+                ) { -%>
+        List<<%- pojoClassName %>Form> <%- util.uncapFirst(inputParam.propertyName)%>NotNullCollect = importExcelFormList.stream()
+                .filter(importExcelForm ->
+                        ObjUtil.isEmpty(importExcelForm.get<%- util.capFirst(inputParam.propertyName) %>())
+                ).collect(Collectors.toList());
+
+        if (CollUtil.isNotEmpty(<%- util.uncapFirst(inputParam.propertyName)%>NotNullCollect)) {
+            importExcelFormList.removeAll(<%- util.uncapFirst(inputParam.propertyName)%>NotNullCollect);
+            <%- util.uncapFirst(inputParam.propertyName)%>NotNullCollect.stream().forEach(importExcelForm -> {
+                importExcelForm.setErrorMessage("<%- inputParam.columnDisplayName.replace(/_/g, '-') %>不能为空！");
+            });
+            failureDataList.addAll(<%- util.uncapFirst(inputParam.propertyName)%>NotNullCollect);
+        }
+
+                <%_ } -%>
+            <%_ }) -%>
+        <%_ } -%>
+        // 调用Service
+        <%- logicServiceTypeVarName %>.<%- methodName %>(importMode, importExcelFormList);
+
+        importResultVO.setSuccessSize(importExcelFormList.size());
+
+        importResultVO.setFailureSize(failureDataList.size());
+
+        if (CollUtil.isNotEmpty(failureDataList)) {
+
+            ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
+
+            Workbook workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>Form.class, failureDataList);
+
+            try {
+                ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+                workbook.write(byteArrayOutputStream);
+                byte[] byteArray = byteArrayOutputStream.toByteArray();
+                importResultVO.setImportExcelFailedData(byteArray);
+            } catch (IOException e) {
+                throw new RuntimeException(e);
+            }
         }
 
         return ResponseInfo.<ImportResultVO>success(importResultVO);

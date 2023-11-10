@@ -263,7 +263,6 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
             tableInfo.apiDefinitions.push(api2);
         }
 
-
         return {
             "tables":tableInfo
         }
