@@ -310,6 +310,7 @@ export class LogicManagerUtil {
       case 'START_WORK_FLOW':
       case 'START_MASTER_WORK_FLOW':
       case 'WORK_FLOW_APPROVAL':
+      case 'NEW_IMPORT' :
       case 'IMPORT':
         return isModel ? 'Form' : 'LogicForm';
         // 查询
@@ -459,6 +460,7 @@ export class LogicManagerUtil {
     case 'FINDALL': // 不分页查询，list
     case 'EXPORT': // 导出，export
     case 'IMPORT': // 导入，import
+    case 'NEW_IMPORT' :
     case 'ADVANCE_SEARCH': // 高级分页列表查询，advanceSearch
     case 'ADVANCE_FINDALL': // 高级不分页查询，advanceFindall
     case 'ADVANCE_COUNT_SEARCH': // 高级根据条件查询数量，advanceCountSearch
@@ -619,6 +621,7 @@ export class LogicManagerUtil {
     case 'SAVE_OR_UPDATE': // 单条新增或更新，saveOrUpdate
     case 'BATCH_DELETE': // 根据IDS删除，deleteByIds
     case 'BATCH_UPDATE': // 批量更新，updateBatch
+    case 'NEW_IMPORT' :
     case 'IMPORT': // 导入，import
       result.push(this.DEFAULT_DATA_PARAMS_SUCCESS);
       break;

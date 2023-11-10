@@ -1,5 +1,9 @@
 package <%- basePackage %>;
 
+import cn.afterturn.easypoi.excel.annotation.Excel;
+import cn.afterturn.easypoi.excel.entity.params.ExcelExportEntity;
+import cn.afterturn.easypoi.util.PoiPublicUtil;
+import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
 import cn.flydiy.cloud.base.data.pojo.vo.VO;
 import cn.flydiy.cloud.core.utils.SpringContext;
 import cn.hutool.core.collection.CollUtil;
@@ -16,6 +20,7 @@ import com.fasterxml.jackson.databind.ObjectMapper;
 <%_} -%>
 
 import javax.annotation.Resource;
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
@@ -94,6 +99,38 @@ public class ExcelTranslateUtil {
         }else {
             return list;
         }
+    }
+
+    /**
+     * 根据自定义表头构造ExcelExportEntity
+     *
+     * @param headList  自定义表头
+     * @param pojoClass 返回对象实体
+     * @param <T>
+     * @return ExcelExportEntity对象集合
+     */
+    public static  <T> List<ExcelExportEntity> createExcelExportEntityList(List<ColHeader> headList, Class<T> pojoClass) {
+        List<ExcelExportEntity> colList = new ArrayList<>();
+        Field[] fields = PoiPublicUtil.getClassFields(pojoClass);
+        HashMap<String, Excel> fieldMap = new HashMap<>();
+        for (Field field : fields) {
+            fieldMap.put(field.getName(), field.getAnnotation(Excel.class));
+        }
+        for (ColHeader t : headList) {
+            ExcelExportEntity colEntity = new ExcelExportEntity(t.getLabel(), t.getProp());
+            colEntity.setNeedMerge(true);
+            Excel annotation = fieldMap.get(t.getProp());
+            if (annotation != null) {
+                // 导出的时间格式
+                colEntity.setFormat(annotation.exportFormat());
+                // 字典名称
+                colEntity.setDict(annotation.dict());
+                // 启用下拉列表
+                colEntity.setAddressList(annotation.addressList());
+            }
+            colList.add(colEntity);
+        }
+        return colList;
     }
 
 }

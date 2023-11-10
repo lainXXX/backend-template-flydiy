@@ -283,6 +283,7 @@ private getDefaultApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0
     apiDefinition60s.push(this.getListApi(className, fields));
     apiDefinition60s.push(this.getSaveBatchApi(className, fields));
     apiDefinition60s.push(this.getImportExcelApi(className, fields));
+    apiDefinition60s.push(this.getNewImportExcelApi(className, fields));
     apiDefinition60s.push(this.getDeleteByIdsApi(className, fields));
     apiDefinition60s.push(this.getDeleteByParamApi(className, fields));
     apiDefinition60s.push(this.getAdvanceListApi(className, fields));
@@ -1032,6 +1033,54 @@ private getImportExcelApi(className: string, fields: Field_6_0[]): ApiDefinition
     }
     return downloadTemplate;
 }
+
+    /**
+     * 导入API
+     * @param className
+     */
+    private getNewImportExcelApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'importExcel';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/import-excel/big-data';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '新版导入';
+        apiDefinitionBase60.apiType = 'NEW_IMPORT';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = field.notNull;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            inputParam60.dictCode = field.dictCode;
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                inputParam60.enumType = field.columnConfig.enum.type
+            }
+            downloadTemplate.inputParams.push(inputParam60);
+        }
+        return downloadTemplate;
+    }
 
 /**
  * 导出API

@@ -105,7 +105,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             }
             const pojoClassName = className + util.capFirst(base.methodName)
             const apiType = base.apiType
-            if (apiType == 'IMPORT') {
+            if (apiType == 'IMPORT' || apiType == 'NEW_IMPORT') {
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
             }
             if (apiType == 'EXPORT') {
@@ -209,7 +209,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             const pojoClassName = className + util.capFirst(base.methodName);
             const apiType = base.apiType;
 
-            if (apiType === 'IMPORT') {
+            if (apiType === 'IMPORT' || apiType == 'NEW_IMPORT') {
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
 
@@ -329,7 +329,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             const pojoClassName = className + util.capFirst(apiDefinition.base.methodName)
             const apiType = apiDefinition.base.apiType
 
-            if (apiType == 'IMPORT') {
+            if (apiType == 'IMPORT' || apiType == 'NEW_IMPORT') {
                 entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
             }
 
@@ -386,7 +386,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             const pojoClassName = className + methodNameUpper
             const apiType = element.base.apiType
 
-            if (apiType == 'IMPORT') {
+            if (apiType == 'IMPORT' || apiType == 'NEW_IMPORT') {
                 convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
             }
 
@@ -550,13 +550,13 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                     }
 
                     // 导出接口vo对象
-                    if (base.apiType == 'EXPORT' || base.apiType == 'IMPORT') {
+                    if (base.apiType == 'EXPORT' || base.apiType == 'IMPORT' || base.apiType == 'NEW_IMPORT') {
 
                         let apiType = base.apiType;
 
                         let methodName = base.methodName;
 
-                        if (base.apiType == 'IMPORT') {
+                        if (base.apiType == 'IMPORT' || base.apiType == 'NEW_IMPORT') {
                             apiType = 'DOWNLOAD_TEMPLATE';
                             methodName = 'downloadTemplate';
                         }
@@ -580,6 +580,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                                     apiClassName: outParamType,
                                     exportImports: commonImports,
                                     util: util,
+                                    apiType: apiType
                                 }));
                     }
                 }
@@ -697,7 +698,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                     }
 
                     // 导入和工作流form对象
-                    if (base.apiType == 'IMPORT') {
+                    if (base.apiType == 'IMPORT' || base.apiType == 'NEW_IMPORT') {
 
                         // 入参对象的命名
                         inParamType = util.capFirst(tableClassNamePrefix) + FN.getModelInputObjectRealType(base.apiType, base.className, base.methodName);

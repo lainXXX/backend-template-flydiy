@@ -92,6 +92,7 @@ export class FN {
             case 'START_WORK_FLOW':
             case 'START_MASTER_WORK_FLOW':
             case 'WORK_FLOW_APPROVAL':
+            case 'NEW_IMPORT':
             case 'IMPORT':
                 if (subParamName) {
                     return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicForm';
@@ -142,6 +143,7 @@ export class FN {
             case 'START_WORK_FLOW':
             case 'START_MASTER_WORK_FLOW':
             case 'WORK_FLOW_APPROVAL':
+            case 'NEW_IMPORT' :
             case 'IMPORT':
                 return 'update';
             case 'ADVANCE_SEARCH':
@@ -217,6 +219,9 @@ export class FN {
             //处理入参
             const inputParam = apiDefinition.inputParams.find(m => m.propertyType === 'Object');
             return inputParam.children
+        } else if (apiDefinition.base.subType === 'MODEL' && apiDefinition.base.apiType === 'NEW_IMPORT') {
+            const inputParam = apiDefinition.inputParams.find(m => m.propertyType === 'Object');
+            return inputParam.children
         } else if (apiDefinition) {
             //处理入参
             return apiDefinition.inputParams[0].children;
@@ -247,6 +252,7 @@ export class FN {
             case 'BATCH_UPDATE':
             case 'UPDATE_OPTIMIZE':
             case 'START_WORK_FLOW':
+            case 'NEW_IMPORT' :
             case 'IMPORT':
                 if (subParamName) {
                     return logicClassName + logicCode + util.capFirst(subParamName) + 'Form';
