@@ -26,6 +26,7 @@ export class WebFtpl extends MainHandler {
         isInputObjectForm:any,
         getOutputObjectRealType:any,
         getInputObjectRealType:any,
+        getUnPackageInputParams:any
     }
 
     init(MD: any) {
@@ -44,6 +45,7 @@ export class WebFtpl extends MainHandler {
             isInputObjectForm:FN.isInputObjectForm,
             getInputObjectRealType:FN.getInputObjectRealType,
             getOutputObjectRealType:FN.getOutputObjectRealType,
+            getUnPackageInputParams : FN.getUnPackageInputParams
         }
     }
 

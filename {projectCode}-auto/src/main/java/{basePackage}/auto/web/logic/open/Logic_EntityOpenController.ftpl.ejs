@@ -79,7 +79,7 @@ public class <%- logicControllerType %> {
 let flag = false
 api.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
-    const inputParams = apiDefinition.inputParams
+    const inputParams = fn.getUnPackageInputParams(apiDefinition);
     if (base.status === 'UNFINISH' || apiDefinition.exposeApi === '0' || apiDefinition.exposeApi === '1' || base.subType === "SWAGGER" || base.subType === "JOB" || base.subType === "APPLICATION" || base.subType === "CONNECTOR") {
         return true
     }
@@ -396,7 +396,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(inputParam.propertyName)%>NotNullCollect)) {
             importExcelFormList.removeAll(<%- util.uncapFirst(inputParam.propertyName)%>NotNullCollect);
             <%- util.uncapFirst(inputParam.propertyName)%>NotNullCollect.stream().forEach(importExcelForm -> {
-                importExcelForm.setErrorMessage("<%- inputParam.columnDisplayName.replace(/_/g, '-') %>不能为空！");
+                importExcelForm.setErrorMessage("<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>不能为空！");
             });
             failureDataList.addAll(<%- util.uncapFirst(inputParam.propertyName)%>NotNullCollect);
         }
