@@ -456,16 +456,54 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
     <%_} if (apiType == 'NEW_IMPORT') { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean importExcel(String importMode, List<<%- pojoFormClassName %>> forms) {
+    public List<<%- pojoClassName %>Form> importExcel(String importMode, List<<%- pojoFormClassName %>> forms) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("forms", forms);
         context.put("importMode", importMode);
 
+        // 错误数据集合
+        List<<%- pojoClassName %>Form> failureDataList = new ArrayList<>();
+
         if (forms == null || forms.size() == 0) {
-            return false;
+            return failureDataList;
         }
+
+        <%_ if (table.fields != null && table.fields.length > 0) { -%>
+            <%_ table.fields.forEach(field => { -%>
+                <%_ if (field.notNull && !field.isSysColumn) { -%>
+        List<<%- pojoClassName %>Form> <%- util.uncapFirst(field.propertyName)%>NotNullCollect = forms.stream()
+                .filter(importExcelForm ->
+                        ObjUtil.isEmpty(importExcelForm.get<%- util.capFirst(field.propertyName) %>())
+                ).collect(Collectors.toList());
+
+        if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.propertyName)%>NotNullCollect)) {
+            forms.removeAll(<%- util.uncapFirst(field.propertyName)%>NotNullCollect);
+            <%- util.uncapFirst(field.propertyName)%>NotNullCollect.stream().forEach(importExcelForm -> {
+                importExcelForm.setErrorMessage("<%- field.columnDisplayName.replace(/_/g, '-') %>不能为空！");
+            });
+            failureDataList.addAll(<%- util.uncapFirst(field.propertyName)%>NotNullCollect);
+        }
+
+                <%_ } -%>
+                <%_ if (field.propertyType === 'String' && field.dataDomainId === 'TEXT' && !field.isSysColumn) { -%>
+        List<<%- pojoClassName %>Form> <%- util.uncapFirst(field.propertyName)%>MaxCollect = forms.stream()
+                .filter(importExcelForm ->
+                        importExcelForm.get<%- util.capFirst(field.propertyName) %>().length() > <%- field.dataMaxLength %>
+                ).collect(Collectors.toList());
+
+        if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.propertyName)%>MaxCollect)) {
+            forms.removeAll(<%- util.uncapFirst(field.propertyName)%>MaxCollect);
+            <%- util.uncapFirst(field.propertyName)%>MaxCollect.stream().forEach(importExcelForm -> {
+                importExcelForm.setErrorMessage("<%- field.columnDisplayName.replace(/_/g, '-') %>长度超过最大长度限制！");
+            });
+            failureDataList.addAll(<%- util.uncapFirst(field.propertyName)%>MaxCollect);
+        }
+
+                <%_ } -%>
+            <%_ }) -%>
+        <%_ } -%>
 
         // 执行预留前置事件（全部）
         <%- classNameLower %>Plugin.beforeOnImportExcelFormList(forms, "importExcelByMode", context);
@@ -485,6 +523,19 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             <%- classNameLower %>Plugin.afterOnCreate(records, "importExcelByMode", context);
 
         } else if (StrUtil.equals(ImportModeEnum.UPDATE.getValue(), importMode)) {
+
+            List<<%- pojoClassName %>Form> idIsNullCollect = forms.stream()
+                    .filter(importExcelForm ->
+                            ObjUtil.isEmpty(importExcelForm.getId())
+                    ).collect(Collectors.toList());
+
+            if (CollUtil.isNotEmpty(idIsNullCollect)) {
+                forms.removeAll(idIsNullCollect);
+                idIsNullCollect.stream().forEach(importExcelForm -> {
+                    importExcelForm.setErrorMessage("主键Id不能为空！");
+                });
+                failureDataList.addAll(idIsNullCollect);
+            }
 
             // 表单转换PO
             List<<%- classPOName %>> records = forms.stream().map(<%- className %>Convert::toPo).collect(Collectors.toList());
@@ -534,7 +585,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             <%- classNameLower %>Plugin.afterOnSaveOrUpdate(records, "importExcelByMode", context);
         }
 
-        return true;
+        return failureDataList;
     }
 
     <%_ }
