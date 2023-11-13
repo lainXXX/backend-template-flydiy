@@ -79,7 +79,6 @@ public class <%- logicControllerType %> {
 let flag = false
 api.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
-    const inputParams = fn.getUnPackageInputParams(apiDefinition);
     if (base.status === 'UNFINISH' || apiDefinition.exposeApi === '0' || apiDefinition.exposeApi === '1' || base.subType === "SWAGGER" || base.subType === "JOB" || base.subType === "APPLICATION" || base.subType === "CONNECTOR") {
         return true
     }
@@ -348,9 +347,6 @@ api.apiDefinitions.forEach(apiDefinition => {
 
         ImportResultVO importResultVO = new ImportResultVO();
 
-        // 错误数据集合
-        List<<%- pojoClassName %>Form> failureDataList = new ArrayList<>();
-
         // 调整允许压缩的最小比例
         ZipSecureFile.setMinInflateRatio(0.0001);
 
@@ -365,49 +361,10 @@ api.apiDefinitions.forEach(apiDefinition => {
             return ResponseInfo.<ImportResultVO>success(importResultVO);
         }
 
-        if (StrUtil.equals(ImportModeEnum.UPDATE.getValue(), importMode)) {
-
-            List<<%- pojoClassName %>Form> idIsNullCollect = importExcelFormList.stream()
-                    .filter(importExcelForm ->
-                            ObjUtil.isEmpty(importExcelForm.getId())
-                    ).collect(Collectors.toList());
-
-            if (CollUtil.isNotEmpty(idIsNullCollect)) {
-                importExcelFormList.removeAll(idIsNullCollect);
-                idIsNullCollect.stream().forEach(importExcelForm -> {
-                    importExcelForm.setErrorMessage("主键Id不能为空！");
-                });
-                failureDataList.addAll(idIsNullCollect);
-            }
-        }
-
-        <%_ if (inputParams != null && inputParams.length > 0) { -%>
-            <%_ inputParams.forEach(inputParam => { -%>
-                <%_ if (inputParam.notNull && inputParam.propertyName !== 'id'
-                        && inputParam.propertyName !== 'createdBy' && inputParam.propertyName !== 'createdDate'
-                        && inputParam.propertyName !== 'lastModifiedBy' && inputParam.propertyName !== 'lastModifiedDate'
-                        && inputParam.propertyName !== 'orgBy' && inputParam.propertyName !== 'ownedBy' && inputParam.propertyName !== 'tenantId'
-                ) { -%>
-        List<<%- pojoClassName %>Form> <%- util.uncapFirst(inputParam.propertyName)%>NotNullCollect = importExcelFormList.stream()
-                .filter(importExcelForm ->
-                        ObjUtil.isEmpty(importExcelForm.get<%- util.capFirst(inputParam.propertyName) %>())
-                ).collect(Collectors.toList());
-
-        if (CollUtil.isNotEmpty(<%- util.uncapFirst(inputParam.propertyName)%>NotNullCollect)) {
-            importExcelFormList.removeAll(<%- util.uncapFirst(inputParam.propertyName)%>NotNullCollect);
-            <%- util.uncapFirst(inputParam.propertyName)%>NotNullCollect.stream().forEach(importExcelForm -> {
-                importExcelForm.setErrorMessage("<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>不能为空！");
-            });
-            failureDataList.addAll(<%- util.uncapFirst(inputParam.propertyName)%>NotNullCollect);
-        }
-
-                <%_ } -%>
-            <%_ }) -%>
-        <%_ } -%>
         // 调用Service
-        <%- logicServiceTypeVarName %>.<%- methodName %>(importMode, importExcelFormList);
+        List<<%- pojoClassName %>Form> failureDataList = <%- logicServiceTypeVarName %>.<%- methodName %>(importMode, importExcelFormList);
 
-        importResultVO.setSuccessSize(importExcelFormList.size());
+        importResultVO.setSuccessSize(importExcelFormList.size() - failureDataList.size());
 
         importResultVO.setFailureSize(failureDataList.size());
 
