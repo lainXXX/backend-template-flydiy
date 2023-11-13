@@ -393,6 +393,34 @@ if (table.table.indexJson) { -%>
                 <%_} -%>
                 }
             });
+        } else {
+            //从表为空全部删除
+            // 获取被移除的从实体
+            List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
+            // 获取被移除的从实体
+            List<<%- slaveClassName + 'PO' %>> savedPOs = this.get<%- slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
+
+            savedPOs.forEach(po -> {
+
+            if (!currentNeedSavedIds.contains(po.getId())) {
+            <%_ if (children.dataDomain === 'REF') { -%>
+                this.update<%- children.slaveClassName %>ById(po.getId());
+            <%_ } else {
+            if (slaveTableInfo.table.logicEnable) { -%>
+                <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicDeleteById(po.getId());
+            <%_ } else { -%>
+                <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteById(po.getId());
+            <%_ } -%>
+            <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) { -%>
+            // 发送审计事件，做数据对比
+            applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+            // 写审计日志
+            dataAuditLoggingStorer.onDelete(po);
+            }));
+            <%_   } -%>
+            <%_} -%>
+            }
+            });
         }
 <%_ }); -%>
 
@@ -881,7 +909,29 @@ if (b) { -%>
                     }
 
                 });
-            }
+            } else {
+                //从表为空全部删除
+                // 获取被移除的从实体
+                List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
+                // 获取被移除的从实体
+                List<<%= slaveClassName + 'PO' %>> savedPOs = this.get<%- slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
+
+                savedPOs.forEach(po -> {
+
+                if (!currentNeedSavedIds.contains(po.getId())) {
+                <%_ if (children.dataDomain === 'REF') { -%>
+                    this.update<%- children.slaveClassName %>ById(po.getId());
+                <%_ } else {
+                if (slaveTableInfo.table.logicEnable) { -%>
+                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicDeleteById(po.getId());
+                <%_ } else { -%>
+                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteById(po.getId());
+                <%_ }
+                } -%>
+                }
+
+                });
+             }
 <%_ }); -%>
         });
 
