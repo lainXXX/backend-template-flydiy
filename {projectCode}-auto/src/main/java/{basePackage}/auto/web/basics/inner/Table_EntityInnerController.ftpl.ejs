@@ -312,9 +312,6 @@ public class <%- className %>InnerController {
 
         ImportResultVO importResultVO = new ImportResultVO();
 
-        // 错误数据集合
-        List<<%- pojoClassName %>Form> failureDataList = new ArrayList<>();
-
         // 调整允许压缩的最小比例
         ZipSecureFile.setMinInflateRatio(0.0001);
 
@@ -329,60 +326,10 @@ public class <%- className %>InnerController {
             return ResponseInfo.<ImportResultVO>success(importResultVO);
         }
 
-        if (StrUtil.equals(ImportModeEnum.UPDATE.getValue(), importMode)) {
-
-            List<<%- pojoClassName %>Form> idIsNullCollect = importExcelFormList.stream()
-                    .filter(importExcelForm ->
-                            ObjUtil.isEmpty(importExcelForm.getId())
-                    ).collect(Collectors.toList());
-
-            if (CollUtil.isNotEmpty(idIsNullCollect)) {
-                importExcelFormList.removeAll(idIsNullCollect);
-                idIsNullCollect.stream().forEach(importExcelForm -> {
-                    importExcelForm.setErrorMessage("主键Id不能为空！");
-                });
-                failureDataList.addAll(idIsNullCollect);
-            }
-        }
-
-        <%_ if (table.fields != null && table.fields.length > 0) { -%>
-            <%_ table.fields.forEach(field => { -%>
-                <%_ if (field.notNull && !field.isSysColumn) { -%>
-        List<<%- pojoClassName %>Form> <%- util.uncapFirst(field.propertyName)%>Collect = importExcelFormList.stream()
-                .filter(importExcelForm ->
-                        ObjUtil.isEmpty(importExcelForm.get<%- util.capFirst(field.propertyName) %>())
-                ).collect(Collectors.toList());
-
-        if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.propertyName)%>Collect)) {
-            importExcelFormList.removeAll(<%- util.uncapFirst(field.propertyName)%>Collect);
-            <%- util.uncapFirst(field.propertyName)%>Collect.stream().forEach(importExcelForm -> {
-                importExcelForm.setErrorMessage("<%- field.columnDisplayName.replace(/_/g, '-') %>不能为空！");
-            });
-            failureDataList.addAll(<%- util.uncapFirst(field.propertyName)%>Collect);
-        }
-
-                <%_ } -%>
-                <%_ if (field.propertyType === 'String' && field.dataDomainId === 'TEXT' && !field.isSysColumn) { -%>
-        List<<%- pojoClassName %>Form> <%- util.uncapFirst(field.propertyName)%>MaxCollect = importExcelFormList.stream()
-                .filter(importExcelForm ->
-                        importExcelForm.get<%- util.capFirst(field.propertyName) %>().length() > <%- field.dataMaxLength %>
-                ).collect(Collectors.toList());
-
-        if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.propertyName)%>MaxCollect)) {
-            importExcelFormList.removeAll(<%- util.uncapFirst(field.propertyName)%>MaxCollect);
-            <%- util.uncapFirst(field.propertyName)%>MaxCollect.stream().forEach(importExcelForm -> {
-                importExcelForm.setErrorMessage("<%- field.columnDisplayName.replace(/_/g, '-') %>长度超过最大长度限制！");
-            });
-            failureDataList.addAll(<%- util.uncapFirst(field.propertyName)%>MaxCollect);
-        }
-
-                <%_ } -%>
-            <%_ }) -%>
-        <%_ } -%>
         // 调用Service
-        <%- classNameLower %>Service.importExcel(importMode, importExcelFormList);
+        List<<%- pojoClassName %>Form> failureDataList = <%- classNameLower %>Service.importExcel(importMode, importExcelFormList);
 
-        importResultVO.setSuccessSize(importExcelFormList.size());
+        importResultVO.setSuccessSize(importExcelFormList.size() - failureDataList.size());
 
         importResultVO.setFailureSize(failureDataList.size());
 

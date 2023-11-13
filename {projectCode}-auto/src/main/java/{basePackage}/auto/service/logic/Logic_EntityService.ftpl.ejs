@@ -75,7 +75,10 @@ api.apiDefinitions.forEach(apiDefinition => {
         }
         if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT){
             // 出参对象的命名
-            const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
+            let outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
+            if (apiType === 'NEW_IMPORT') {
+                outObjType = util.capFirst(className) + util.capFirst(methodName) + 'LogicForm';
+            }
             outParamType = `List<${outObjType}>`;
             // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
             const isPaginatedApi = ((apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH') && subType !== 'CONNECTOR');
