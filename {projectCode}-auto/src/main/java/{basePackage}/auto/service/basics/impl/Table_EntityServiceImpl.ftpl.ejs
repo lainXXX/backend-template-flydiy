@@ -481,7 +481,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.propertyName)%>NotNullCollect)) {
             forms.removeAll(<%- util.uncapFirst(field.propertyName)%>NotNullCollect);
             <%- util.uncapFirst(field.propertyName)%>NotNullCollect.stream().forEach(importExcelForm -> {
-                importExcelForm.setErrorMessage("<%- field.columnDisplayName.replace(/_/g, '-') %>不能为空！");
+                importExcelForm.setErrorMessage_System("<%- field.columnDisplayName.replace(/_/g, '-') %>不能为空！");
             });
             failureDataList.addAll(<%- util.uncapFirst(field.propertyName)%>NotNullCollect);
         }
@@ -496,7 +496,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.propertyName)%>MaxCollect)) {
             forms.removeAll(<%- util.uncapFirst(field.propertyName)%>MaxCollect);
             <%- util.uncapFirst(field.propertyName)%>MaxCollect.stream().forEach(importExcelForm -> {
-                importExcelForm.setErrorMessage("<%- field.columnDisplayName.replace(/_/g, '-') %>长度超过最大长度限制！");
+                importExcelForm.setErrorMessage_System("<%- field.columnDisplayName.replace(/_/g, '-') %>长度超过最大长度限制！");
             });
             failureDataList.addAll(<%- util.uncapFirst(field.propertyName)%>MaxCollect);
         }
@@ -532,7 +532,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             if (CollUtil.isNotEmpty(idIsNullCollect)) {
                 forms.removeAll(idIsNullCollect);
                 idIsNullCollect.stream().forEach(importExcelForm -> {
-                    importExcelForm.setErrorMessage("主键Id不能为空！");
+                    importExcelForm.setErrorMessage_System("主键Id不能为空！");
                 });
                 failureDataList.addAll(idIsNullCollect);
             }
