@@ -549,6 +549,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 failureDataList.addAll(<%- uniqueNameLower %>Forms);
             }
         }
+
         <%_ } -%>
         forms.stream().forEach(importExcelForm -> {
             Long count = 0L;
@@ -559,11 +560,12 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             }
 
             if (count > 0) {
-                forms.remove(importExcelForm);
                 importExcelForm.setErrorMessage_System("<%- errorMessage %>");
                 failureDataList.add(importExcelForm);
             }
         });
+
+        forms.removeAll(failureDataList);
         <%_ })
          }  -%>
 
