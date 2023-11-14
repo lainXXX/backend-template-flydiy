@@ -59,11 +59,15 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
 
         List<Map> mapList = new ArrayList<>();
 
-        if (loadDataFlag.get()) {
+        if (loadDataFlag.get() || CollUtil.isEmpty(dictTypeList) || CollUtil.isEmpty(dictDataList)) {
             getDictionary();
         }
 
         if (CollUtil.isEmpty(dictTypeList) || CollUtil.isEmpty(dictDataList)) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("dictKey", null);
+            map.put("dictValue", null);
+            mapList.add(map);
             return mapList;
         }
 
@@ -86,12 +90,9 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
         if (CollUtil.isNotEmpty(dictDataPOList)) {
 
             for (DictDataPO dictDataPO : dictDataPOList) {
-
                 Map<String, Object> map = new HashMap<>();
-
                 map.put("dictKey",dictDataPO.getCode());
                 map.put("dictValue", dictDataPO.getName());
-
                 mapList.add(map);
             }
         }
@@ -115,7 +116,7 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
             return null;
         }
 
-        if (loadDataFlag.get()) {
+        if (loadDataFlag.get() || CollUtil.isEmpty(dictTypeList) || CollUtil.isEmpty(dictDataList)) {
             getDictionary();
         }
 
@@ -159,7 +160,7 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
             return null;
         }
 
-        if (loadDataFlag.get()) {
+        if (loadDataFlag.get() || CollUtil.isEmpty(dictTypeList) || CollUtil.isEmpty(dictDataList)) {
             getDictionary();
         }
 
@@ -192,7 +193,7 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
      */
     private void getDictionary() {
 
-        if (CollUtil.isEmpty(dictTypeList) && CollUtil.isEmpty(dictDataList)) {
+        if (CollUtil.isEmpty(dictTypeList) || CollUtil.isEmpty(dictDataList)) {
 
             dictTypeList = dictTypeMapper.logicSelectList(Wrappers.<DictTypePO>lambdaQuery()
                     .ne(DictTypePO::getCode, ROOT_CODE)
