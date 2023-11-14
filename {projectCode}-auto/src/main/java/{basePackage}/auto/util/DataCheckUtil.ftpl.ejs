@@ -68,6 +68,38 @@ public class DataCheckUtil {
         }
     }
 
+    /**
+     * 针对数据库表的组合唯一索引，检查数据是否已存在， 存在则返回数量
+     *
+     * @param refMapper    实体对应的mapper
+     * @param logicEnabled 是否开启逻辑删除
+     * @param eq           查询条件，等于
+     * @param ne           查询条件，不等于
+     * @param <T>          PO类
+     */
+    public static <T> Long checkUniIndexNotThrow(BaseMapper<T> refMapper, Boolean logicEnabled, List<Pair> eq, List<Pair> ne) {
+
+        LambdaQueryWrapper wrapper = Wrappers.<T>lambdaQuery();
+        for (Pair pair : eq) {
+            wrapper.eq(pair.getColumn(), pair.getValue());
+        }
+
+        if (CollUtil.isNotEmpty(ne)) {
+            for (Pair pair : ne) {
+                wrapper.ne(pair.getValue() != null, pair.getColumn(), pair.getValue());
+            }
+        }
+
+        long count = 0;
+        if (logicEnabled) {
+            count = refMapper.logicSelectCount(wrapper);
+        } else {
+            count = refMapper.selectCount(wrapper);
+        }
+
+        return count;
+    }
+
     public static class Pair<T> {
 
         // PO 字段
