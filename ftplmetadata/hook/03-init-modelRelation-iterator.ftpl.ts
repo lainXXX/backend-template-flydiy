@@ -1,4 +1,4 @@
-import {Model_7_0, ModelColumn_7_0} from "./entity/7.0/model-7.0";
+import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0} from "./entity/7.0/model-7.0";
 import {Iterator, IteratorItem, MainIteratorHandler} from "../handler.interface";
 
 
@@ -12,6 +12,7 @@ export class InitModelRelationIterator extends MainIteratorHandler<Model_7_0, an
     in : {
          models: Model_7_0[] ,
          modelColumns: ModelColumn_7_0[],
+        modelIndexs: ModelIndex_7_0[],
     }
 
     out = {
@@ -22,6 +23,8 @@ export class InitModelRelationIterator extends MainIteratorHandler<Model_7_0, an
         this.in = {
             models: MD.models as Model_7_0[] ,
             modelColumns: MD.modelColumns as ModelColumn_7_0[],
+            modelIndexs: (MD.modelIndexs ? MD.modelIndexs : []) as ModelIndex_7_0[],
+
         }
     }
 
@@ -29,10 +32,13 @@ export class InitModelRelationIterator extends MainIteratorHandler<Model_7_0, an
 
         const models: Model_7_0[] = this.in.models;
         const modelColumns: ModelColumn_7_0[] = this.in.modelColumns;
+        const modeIndexs: ModelIndex_7_0[] = this.in.modelIndexs;
+
 
         const options:ModelRelationOption = {
             models:models,
             modelColumns:modelColumns,
+            modelIndexs:modeIndexs,
         }
 
         const itemList = models.map((m)=>{
@@ -46,4 +52,5 @@ export class InitModelRelationIterator extends MainIteratorHandler<Model_7_0, an
 export class ModelRelationOption{
     models: Model_7_0[];
     modelColumns: ModelColumn_7_0[];
+    modelIndexs: ModelIndex_7_0[];
 }
