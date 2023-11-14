@@ -66,7 +66,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     let fieldType = outParam.propertyType == 'Enum' ? (entityName + util.capFirst(outParam.propertyName) + 'Enum') : outParam.propertyType
     if (outParam.propertyType !== 'Object') { -%>
     <%_ if (fieldType === 'Date') { -%>
-    @Excel(name = "<%- util.toCamelCase(outParam.propertyDisplayName, false) %>", exportFormat = "yyyy-MM-dd HH:mm:ss", width = 15)
+    @Excel(name = "<%- util.toCamelCase(outParam.propertyDisplayName, false) %>", format = "yyyy-MM-dd HH:mm:ss", width = 15)
     <%_ } else if (outParam.dictCode != null && outParam.dictCode != '') { -%>
     @Excel(name = "<%- util.toCamelCase(outParam.propertyDisplayName, false) %>", dict = "<%- outParam.dictCode %>", addressList = true, width = 15)
     <%_ } else { -%>
@@ -100,7 +100,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName -%>")
     <%_ if (outParam.propertyType == 'Date') { -%>
-    @Excel(name = "<%- outParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss", width = 15)
+    @Excel(name = "<%- outParam.propertyDisplayName %>", format = "yyyy-MM-dd HH:mm:ss", width = 15)
     <%_ } else if (outParam.dictCode != null && outParam.dictCode != '') { -%>
     @Excel(name = "<%- outParam.propertyDisplayName %>", dict = "<%- outParam.dictCode %>", addressList = true, width = 15)
     <%_ } else { -%>
