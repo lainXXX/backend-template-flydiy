@@ -470,6 +470,9 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             return failureDataList;
         }
 
+        // 执行预留前置事件（全部）
+        <%- classNameLower %>Plugin.beforeOnImportExcelFormList(forms, "importExcelByMode", context);
+
         <%_ if (table.fields != null && table.fields.length > 0) { -%>
             <%_ table.fields.forEach(field => { -%>
                 <%_ if (field.notNull && !field.isSysColumn) { -%>
@@ -504,9 +507,65 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 <%_ } -%>
             <%_ }) -%>
         <%_ } -%>
+        <%_ table = fn.getCurrentTable()
+        if (table.table.indexJson) {
+        let indexColumnSize = 0; -%>
+        // 验证字段组合唯一性是否重复
+        <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+        let pairStr = "";
+        let uniqueName = "";
+        let uniqueNameLower = "";
+        let uniqueValue = "";
+        let columnDisplayName = "";
+        let errorMessage = "";
+        indexColumnSize = complexIndex.columns.length;
+        complexIndex.columns.forEach((col, idx) => {
+            field = fn.getCurrentTableField(col)
+            columnDisplayName = field.columnDisplayName.replace(/_/g, '-')
+            uniqueName = util.capFirst(field.propertyName)
+            uniqueNameLower = util.uncapFirst(field.propertyName)
+            uniqueValue = 'importExcelForm.get' + uniqueName + '()'
+            if(pairStr) {
+                pairStr = pairStr + ', ';
+            }
+            pairStr = pairStr + 'Pair.of(' + classPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+            if (errorMessage) {
+                errorMessage = errorMessage + '，';
+            }
+            errorMessage = errorMessage + columnDisplayName + '重复！';
+        })  -%>
+        <%_ if (indexColumnSize === 1) { -%>
+        Map<Object, List<<%- pojoClassName %>Form>> <%- uniqueNameLower %>Map = forms.stream().collect(Collectors.groupingBy(<%- pojoClassName %>Form::get<%- uniqueName %>));
 
-        // 执行预留前置事件（全部）
-        <%- classNameLower %>Plugin.beforeOnImportExcelFormList(forms, "importExcelByMode", context);
+        for (Object key : <%- uniqueNameLower %>Map.keySet()) {
+
+            List<<%- pojoClassName %>Form> <%- uniqueNameLower %>Forms = <%- uniqueNameLower %>Map.get(key);
+
+            if (<%- uniqueNameLower %>Forms.size() > 1) {
+                forms.removeAll(<%- uniqueNameLower %>Forms);
+                <%- uniqueNameLower %>Forms.stream().forEach(<%- uniqueNameLower %>Form -> {
+                    <%- uniqueNameLower %>Form.setErrorMessage_System("<%- errorMessage %>");
+                });
+                failureDataList.addAll(<%- uniqueNameLower %>Forms);
+            }
+        }
+        <%_ } -%>
+        forms.stream().forEach(importExcelForm -> {
+            Long count = 0L;
+            if (ObjectUtil.isEmpty(importExcelForm.getId())) {
+                count = DataCheckUtil.checkUniIndexNotThrow(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%- pairStr %>), DataCheckUtil.of(Pair.of(<%- classPOName %>::getId, importExcelForm.getId())));
+            } else {
+                count = DataCheckUtil.checkUniIndexNotThrow(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%- pairStr %>), null);
+            }
+
+            if (count > 0) {
+                forms.remove(importExcelForm);
+                importExcelForm.setErrorMessage_System("<%- errorMessage %>");
+                failureDataList.add(importExcelForm);
+            }
+        });
+        <%_ })
+         }  -%>
 
         if (StrUtil.equals(ImportModeEnum.CREATE.getValue(), importMode)) {
 
