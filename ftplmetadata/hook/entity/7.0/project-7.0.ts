@@ -28,6 +28,13 @@ export class LocalProjectProperties {
     description: string;
 }
 
+// 分库分表项目配置
+export class ShardingProjectProperties {
+    propertyKey: string;
+    propertyValue: string;
+    description: string;
+}
+
 export class BasicConfig_7_0 {
     k: string;
     v: string;
