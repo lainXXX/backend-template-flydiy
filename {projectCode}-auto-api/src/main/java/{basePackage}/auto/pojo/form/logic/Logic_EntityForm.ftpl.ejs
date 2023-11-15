@@ -70,6 +70,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     private static final long serialVersionUID = 1L;
 
 <%_ if ((base.apiType === 'NEW_IMPORT' || base.apiType === 'IMPORT') && moduleType === 'ENTITY') { -%>
+    /**
+     * 错误信息
+     */
     @ApiModelProperty("错误信息")
     @Excel(name = "错误信息")
     private String errorMessage_System;
@@ -78,7 +81,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     inputParams.forEach(inputParam => {
     inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
     let importPropType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType -%>
--%>
+    /**
+     * <%- inputParam.propertyDisplayName %>
+     */
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
     <%_ if (importPropType === 'Date') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", format = "yyyy-MM-dd HH:mm:ss")
@@ -106,8 +111,11 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
 <%_})
 } else {
     // 添加Form对象的固定值规则、验证规则、非空规则，添加子对象属性
-    inputParams.forEach(inputParam => {
-    inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
+    inputParams.forEach(inputParam => {-%>
+    /**
+     * <%- inputParam.propertyDisplayName %>
+     */
+<%_inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
     inputParam.realTypeName = fn.getVarRawName(inputParam.realTypeName);
         // 添加入参的固定值规则
         if(!inputParam.buildIn) { -%>
@@ -245,6 +253,9 @@ inputParams.forEach(inputParam => {
     <%_ const childrens = inputParam.children;
     childrens.forEach(children => {
         children.propertyName = fn.getVarRawName(children.propertyName); -%>
+        /**
+         * <%- children.propertyDisplayName %>
+         */
         @ApiModelProperty("<%- children.propertyDisplayName %>")
         @JsonProperty(value = "<%- children.propertyName %>")
         private List<<%- children.propertyType %>> <%- children.propertyName %>;
@@ -259,8 +270,11 @@ inputParams.forEach(inputParam => {
     public static class <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %> extends FORM {
     <%_
         const childrens = inputParam.children;
-        childrens.forEach(children => {
-        children.propertyName = fn.getVarRawName(children.propertyName);
+        childrens.forEach(children => {-%>
+        /**
+         * <%- children.propertyDisplayName %>
+         */
+    <%_children.propertyName = fn.getVarRawName(children.propertyName);
         children.realTypeName = fn.getVarRawName(children.realTypeName);
         if (children.propertyType === 'Object') {
             if (children.notNull) {
