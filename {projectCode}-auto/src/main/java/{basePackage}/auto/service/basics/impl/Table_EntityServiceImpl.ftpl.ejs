@@ -493,7 +493,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 <%_ if (field.propertyType === 'String' && field.dataDomainId === 'TEXT' && !field.isSysColumn) { -%>
         List<<%- pojoClassName %>Form> <%- util.uncapFirst(field.propertyName)%>MaxCollect = forms.stream()
                 .filter(importExcelForm ->
-                        importExcelForm.get<%- util.capFirst(field.propertyName) %>().length() > <%- field.dataMaxLength %>
+                        ObjUtil.isNotEmpty(importExcelForm.get<%- util.capFirst(field.propertyName) %>()) && importExcelForm.get<%- util.capFirst(field.propertyName) %>().length() > <%- field.dataMaxLength %>
                 ).collect(Collectors.toList());
 
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.propertyName)%>MaxCollect)) {
