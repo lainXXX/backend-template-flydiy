@@ -305,6 +305,9 @@ api.apiDefinitions.forEach(apiDefinition => {
 
         ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
 
+        // 表头设置为灰色
+        exportParams.setColor(HSSFColor.HSSFColorPredefined.GREY_50_PERCENT.getIndex());
+
         // 设置字典处理器
         exportParams.setDictHandler(excelDictHandler);
 
@@ -375,6 +378,9 @@ api.apiDefinitions.forEach(apiDefinition => {
         if (CollUtil.isNotEmpty(failureDataList)) {
 
             ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
+
+            // 表头设置为灰色
+            exportParams.setColor(HSSFColor.HSSFColorPredefined.GREY_50_PERCENT.getIndex());
 
             Workbook workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>Form.class, failureDataList);
 
