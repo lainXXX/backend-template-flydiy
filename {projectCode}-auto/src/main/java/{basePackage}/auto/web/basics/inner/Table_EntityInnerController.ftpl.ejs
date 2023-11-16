@@ -264,25 +264,23 @@ public class <%- className %>InnerController {
         }
 
         if (CollUtil.isNotEmpty(query.getIds())) {
-
             // idList不为空，直接根据ids查询数据
             results = <%- classNameLower %>Service.getExportDataByIds(query.getIds());
-
-            exportResultVO.setExportDataSize(query.getIds().size());
-
         } else {
-
             results = <%- classNameLower %>Service.export(query, pageDTO.getPageIndex().intValue(), pageDTO.getPageSize().intValue());
-
-            exportResultVO.setExportDataSize(results.size());
         }
+
+        List<<%- pojoClassName %>VO> exportVOList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
+
+
+        exportResultVO.setExportDataSize(exportVOList.size());
 
         Workbook workbook = null;
 
         if (CollUtil.isNotEmpty(colList)) {
-            workbook = ExcelExportUtil.exportExcel(exportParams, colList, results);
+            workbook = ExcelExportUtil.exportExcel(exportParams, colList, exportVOList);
         } else {
-            workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>VO.class, results);
+            workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>VO.class, exportVOList);
         }
 
         try {
@@ -292,6 +290,14 @@ public class <%- className %>InnerController {
             exportResultVO.setExportExcelData(byteArray);
         } catch (IOException e) {
             throw new RuntimeException(e);
+        } finally {
+            if (workbook != null) {
+                try {
+                    workbook.close();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
         }
 
         return ResponseInfo.<ExportResultVO>success(exportResultVO);
