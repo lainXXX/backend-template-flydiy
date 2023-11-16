@@ -366,10 +366,12 @@ api.apiDefinitions.forEach(apiDefinition => {
             return ResponseInfo.<ImportResultVO>success(importResultVO);
         }
 
-        int total = importExcelFormList.size();
+        List<<%- pojoClassName %>Form> excelFormList = importExcelFormList.stream().filter(importExcelForm -> ObjectIsNotNullUtil.isAllFieldNotNull(importExcelForm)).collect(Collectors.toList());
+
+        int total = excelFormList.size();
 
         // 调用Service
-        List<<%- pojoClassName %>Form> failureDataList = <%- logicServiceTypeVarName %>.<%- methodName %>(importMode, importExcelFormList);
+        List<<%- pojoClassName %>Form> failureDataList = <%- logicServiceTypeVarName %>.<%- methodName %>(importMode, excelFormList);
 
         importResultVO.setSuccessSize(total - failureDataList.size());
 
