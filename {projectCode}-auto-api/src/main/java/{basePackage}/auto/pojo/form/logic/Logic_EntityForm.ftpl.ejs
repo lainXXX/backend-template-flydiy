@@ -81,7 +81,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
 -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
     <%_ if (importPropType === 'Date') { -%>
-    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", format = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
     <%_ } else if (inputParam.dictCode != null && inputParam.dictCode != '') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", dict = "<%- inputParam.dictCode %>")
     <%_ } else if (inputParam.enumField || inputParam.propertyType == 'Enum') { -%>
@@ -116,7 +116,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     @ApiModelProperty(hidden = true)
     <%_ }
     if (inputParam.propertyType == 'Date') { -%>
-    @Excel(name = "<%- inputParam.propertyDisplayName %>", format = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "<%- inputParam.propertyDisplayName %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
 <%_ } else if (inputParam.dictCode != null && inputParam.dictCode != '') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", dict = "<%- inputParam.dictCode %>")
 <%_ } else if (inputParam.enumField || inputParam.propertyType == 'Enum') { -%>

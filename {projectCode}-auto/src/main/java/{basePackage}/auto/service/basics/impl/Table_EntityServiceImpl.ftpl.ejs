@@ -535,6 +535,16 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             errorMessage = errorMessage + columnDisplayName + '重复！';
         })  -%>
         <%_ if (indexColumnSize === 1) { -%>
+        List<<%- pojoClassName %>Form> <%- uniqueNameLower %>List = forms.stream().filter(importExcelForm -> ObjUtil.isEmpty(importExcelForm.get<%- uniqueName %>())).collect(Collectors.toList());
+
+        if (CollUtil.isNotEmpty(<%- uniqueNameLower %>List)) {
+            forms.removeAll(<%- uniqueNameLower %>List);
+                <%- uniqueNameLower %>List.stream().forEach(<%- uniqueNameLower %>Form -> {
+                <%- uniqueNameLower %>Form.setErrorMessage_System("唯一键<%- columnDisplayName %>不能为空！");
+            });
+            failureDataList.addAll(<%- uniqueNameLower %>List);
+        }
+
         Map<Object, List<<%- pojoClassName %>Form>> <%- uniqueNameLower %>Map = forms.stream().collect(Collectors.groupingBy(<%- pojoClassName %>Form::get<%- uniqueName %>));
 
         for (Object key : <%- uniqueNameLower %>Map.keySet()) {
