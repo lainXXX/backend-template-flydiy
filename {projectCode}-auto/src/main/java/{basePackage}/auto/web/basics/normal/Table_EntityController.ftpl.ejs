@@ -334,6 +334,9 @@ public class <%- className %>Controller {
 
             ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
 
+            // 表头设置为灰色
+            exportParams.setColor(HSSFColor.HSSFColorPredefined.GREY_50_PERCENT.getIndex());
+
             Workbook workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>Form.class, failureDataList);
 
             try {
