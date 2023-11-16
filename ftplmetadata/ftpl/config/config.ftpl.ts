@@ -43,11 +43,11 @@ export class ConfigFtpl extends MainHandler {
     // 代码源文件的基础路径
     const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
 
-    // if (shardingProjectProperties.length > 0) {
-    //     await fs.writeFile(`${autoSourceBasePath}/config/DataSourceConfiguration.java`, await ejs.render(
-    //         await fs.getFtplEjs(`/${autoEjsBasePath}/config/DataSourceConfiguration.ftpl.ejs`),
-    //         {projectInfo: projectInfo, basePackage: basePackage}));
-    // }
+    if (shardingProjectProperties.length > 0) {
+        await fs.writeFile(`${autoSourceBasePath}/config/DataSourceConfiguration.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/config/DataSourceConfiguration.ftpl.ejs`),
+            {projectInfo: projectInfo, basePackage: basePackage}));
+    }
 
     await fs.writeFile(`${autoSourceBasePath}/config/FeignMultipartSupportConfig.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/config/FeignMultipartSupportConfig.ftpl.ejs`),
