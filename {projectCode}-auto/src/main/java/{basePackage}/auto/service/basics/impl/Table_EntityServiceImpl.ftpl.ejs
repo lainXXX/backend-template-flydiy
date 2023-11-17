@@ -563,7 +563,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%_ } -%>
         forms.stream().forEach(importExcelForm -> {
             Long count = 0L;
-            if (ObjectUtil.isEmpty(importExcelForm.getId())) {
+            if (ObjectUtil.isNotEmpty(importExcelForm.getId())) {
                 count = DataCheckUtil.checkUniIndexNotThrow(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%- pairStr %>), DataCheckUtil.of(Pair.of(<%- classPOName %>::getId, importExcelForm.getId())));
             } else {
                 count = DataCheckUtil.checkUniIndexNotThrow(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%- pairStr %>), null);
