@@ -178,3 +178,34 @@ permission-center=https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundatio
 permission-center=https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundation-authcenter
 <%_ } -%>
 # logging.file.path=<%- MD.templateConfig.localLogFilePath %>
+
+<%_ if (MD.shardingProjectProperties.length > 0) { -%>
+###############################################分库分表配置示例#########################################################
+# 以订单表为例，此业务是分为两个库，每个库下12张表 配置中的tables.t_order改成自己的表tables.[表名]
+# 数据源规则 分两个主库则表达式为ds-master-$->{0..1}，每个库下12张表则t_order_$->{1..12}
+#spring.shardingsphere.rules.sharding.tables.t_order.actual-data-nodes=ds-master-$->{0..1}.t_order_$->{1..12}
+# 逻辑表设置 (设置要对哪张表操作，这里是t_order)
+#spring.shardingsphere.rules.sharding.tables.t_order.logic-table=t_order
+#-----------------------------表分片-----------------------------------------
+# 设置要对表的哪个字段进行表分片，这里是created_date
+#spring.shardingsphere.rules.sharding.tables.t_order.table-strategy.standard.sharding-column=created_date
+# 设置分表的算法
+#spring.shardingsphere.rules.sharding.tables.t_order.table-strategy.standard.sharding-algorithm-name=table-month
+#-----------------------------库分片-----------------------------------------
+# 设置要对表的哪个字段进行库分片，这里是code
+#spring.shardingsphere.rules.sharding.tables.t_order.database-strategy.standard.sharding-column=code
+# 设置分库的算法
+#spring.shardingsphere.rules.sharding.tables.t_order.database-strategy.standard.sharding-algorithm-name=database-order-no
+#-----------------------------自定义或内置算法配置----------------------------
+# 具体的分布分表算法可用内置的groovy表达式，也可自定义，例子中分表算法使用自定义，分库算法使用内置的groovy表达式
+# 分表算法注册（自定义）其中table-month和前面的spring.shardingsphere.rules.sharding.tables.t_order.table-strategy.standard.sharding-algorithm-name=table-month对应。month和代码中定义的type对应
+# 最终效果就是t_order_1,t_order_2,t_order_3,t_order_4,.........t_order_12,具体参照代码 MonthTableShardingAlgorithm.java
+#spring.shardingsphere.rules.sharding.sharding-algorithms.table-month.type=month
+# 这个是内置的分库策略（INLINE:内联）其中database-order-no和前面的spring.shardingsphere.rules.sharding.tables.t_order.database-strategy.standard.sharding-algorithm-name=database-order-no对应
+#spring.shardingsphere.rules.sharding.sharding-algorithms.database-order-no.type=INLINE
+# groovy表达式 和2取模后最终只有两种情况ds-master-0或ds-master-1
+#spring.shardingsphere.rules.sharding.sharding-algorithms.database-order-no.props.algorithm-expression=ds-master-$->{code.toLong() % 2}
+# 支持范围开启
+#spring.shardingsphere.rules.sharding.sharding-algorithms.database-order-no.props.allow-range-query-with-inline-sharding=true
+###############################################分库分表配置示例#########################################################
+<%_ } -%>

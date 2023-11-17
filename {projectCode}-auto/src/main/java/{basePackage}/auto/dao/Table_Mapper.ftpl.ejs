@@ -29,7 +29,11 @@ import java.util.Date;
  */
 <%_ let mapperAnnotationCover = false -%>
 <%_ if (!extendJson || !extendJson.mapperAnnotation || !extendJson.mapperAnnotation.name) { -%>
+<%_ if (extendJson.enableSharding) { -%>
+@DS("sharding")
+<%_ } else { -%>
 @DS("master")
+<%_ } -%>
 @Mapper
 <%_ } else { -%>
 <%_ let mapperAnnotation = extendJson.mapperAnnotation -%>

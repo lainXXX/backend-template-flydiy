@@ -131,6 +131,7 @@ async queryModel(): Promise<void> {
                 extendJson.skipControllers = model.extendJson.skipControllers;
                 extendJson.omitBasicController = model.extendJson.omitBasicController;
                 extendJson.enableAuditLog = model.extendJson.enableAuditLog;
+                extendJson.enableSharding = model.extendJson.enableSharding;
             }
             model.extendJson = extendJson;
         })

@@ -11,6 +11,7 @@ import cn.afterturn.easypoi.excel.entity.result.ExcelImportResult;
 import cn.afterturn.easypoi.handler.inter.IExcelDictHandler;
 import cn.flydiy.cloud.base.exception.plugin.PoiException;
 import cn.flydiy.cloud.base.exception.plugin.enums.PoiExceptionEnum;
+import org.apache.poi.hssf.util.HSSFColor;
 import org.apache.poi.openxml4j.util.ZipSecureFile;
 import org.apache.poi.ss.usermodel.Workbook;
 import cn.flydiy.cloud.base.constant.Constant;
@@ -323,10 +324,12 @@ public class <%- className %>Controller {
             return ResponseInfo.<ImportResultVO>success(importResultVO);
         }
 
-        int total = importExcelFormList.size();
+        List<<%- pojoClassName %>Form> excelFormList = importExcelFormList.stream().filter(importExcelForm -> ObjectIsNotNullUtil.isAllFieldNotNull(importExcelForm)).collect(Collectors.toList());
+
+        int total = excelFormList.size();
 
         // 调用Service
-        List<<%- pojoClassName %>Form> failureDataList = <%- classNameLower %>Service.importExcel(importMode, importExcelFormList);
+        List<<%- pojoClassName %>Form> failureDataList = <%- classNameLower %>Service.importExcel(importMode, excelFormList);
 
         importResultVO.setSuccessSize(total - failureDataList.size());
 
@@ -335,6 +338,9 @@ public class <%- className %>Controller {
         if (CollUtil.isNotEmpty(failureDataList)) {
 
             ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
+
+            // 表头设置为灰色
+            exportParams.setColor(HSSFColor.HSSFColorPredefined.GREY_50_PERCENT.getIndex());
 
             Workbook workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>Form.class, failureDataList);
 
