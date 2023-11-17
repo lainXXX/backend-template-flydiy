@@ -257,10 +257,10 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         }
         tableInfo.fields = fields;
         tableInfo.apiDefinitions = this.getDefaultApi(table.className, fields);
-        debugger
+
         //新版流程接口生成，运行态模板添加
         if(templateCode === 'server-runtime'){
-            debugger
+
             tableInfo.apiDefinitions.push(this.getProcessStartFlowApi(table.className, fields));
             tableInfo.apiDefinitions.push(this.getProcessTaskHandleFlowApi(table.className, fields))
         }
