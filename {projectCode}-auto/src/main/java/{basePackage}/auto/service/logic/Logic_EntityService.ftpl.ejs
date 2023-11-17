@@ -14,6 +14,8 @@ package <%- basePackage %>;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
+import cn.afterturn.easypoi.excel.entity.ExportParams;
+import cn.afterturn.easypoi.excel.entity.params.ExcelExportEntity;
 import cn.flydiy.cloud.data.mybatis.service.CrudService;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 <%_ if (logicServiceImports != null && logicServiceImports.length > 0) { -%>
@@ -73,7 +75,10 @@ api.apiDefinitions.forEach(apiDefinition => {
         }
         if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT){
             // 出参对象的命名
-            const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
+            let outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
+            if (apiType === 'NEW_IMPORT') {
+                outObjType = util.capFirst(className) + util.capFirst(methodName) + 'LogicForm';
+            }
             outParamType = `List<${outObjType}>`;
             // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
             const isPaginatedApi = ((apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH') && subType !== 'CONNECTOR');
@@ -137,6 +142,18 @@ if (apiType === 'EXPORT') {
      * @param  response
      */
     void <%- methodName %>(<%- pojoClassName %>Query query, HttpServletResponse response);
+
+<%_ } else if (apiType === 'NEW_EXPORT') { -%>
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param query        查询入参
+     * @param pageDTO      分页对象
+     * @param colList      表头
+     * @param exportParams 导出参数
+     * @return ExportResultVO
+     */
+    ExportResultVO <%- methodName %>(<%- pojoClassName %>Query query, PageQuery pageDTO, List<ExcelExportEntity> colList, ExportParams exportParams);
 
 <%_ } else if (apiType === 'IMPORT') { -%>
     /**

@@ -499,6 +499,61 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
 
         return exportDataList;
     }
+
+    @Override
+    public PageData<<%- className + 'ExportVO' %>> newExport(List<<%- className %>QueryRule> queryRuleList, PageQuery pageQuery) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("queryRuleList", queryRuleList);
+        context.put("pageQuery", pageQuery);
+
+        if (pageQuery.getPageSize() > <%- maxPageSize %>) {
+        throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{<%- maxPageSize %>});
+        }
+
+        // 执行预留前置事件
+        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "newExport", context);
+
+        // 分页查询数据
+        PageData<<%- className + 'ExportVO' %>> pageResultVO = new PageData<>();
+        pageResultVO.setPageIndex(pageQuery.getPageIndex());
+        pageResultVO.setPageSize(pageQuery.getPageSize());
+
+        IPage<<%- classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
+        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
+
+        <%_ if (table.table.logicEnable) { -%>
+        IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+        <%_ } else { -%>
+        IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+        <%_ } -%>
+
+        pageResultVO.setTotal(pageResult.getTotal());
+
+        List<<%- classPOName %>> records = pageResult.getRecords();
+
+        List<<%- className + 'ExportVO' %>> results = records.stream().map(record -> {
+
+            <%- className + 'ExportVO' %> result = <%- className %>Convert.toExportVo(record);
+
+            // 执行预留后置事件（单条）
+            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "newExport", context);
+
+            return result;
+
+        }).collect(Collectors.toList());
+
+        List<<%- className + 'ExportVO' %>> exportDataList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
+
+        // 执行预留后置事件（全部）
+        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "newExport", context);
+
+        pageResultVO.setRows(exportDataList);
+
+        return pageResultVO;
+    }
+
     <%_ } 
 });-%>
 }

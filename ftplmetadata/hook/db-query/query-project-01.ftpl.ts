@@ -1,5 +1,5 @@
 import {DatabaseMetadataHandler} from "../../handler.interface";
-import {LocalProjectProperties, LowCodeConfig_7_0} from "../entity/7.0/project-7.0";
+import {LocalProjectProperties, LowCodeConfig_7_0, ShardingProjectProperties} from "../entity/7.0/project-7.0";
 
 export function register() {
     return new QueryProjectConfigFtpl();
@@ -14,6 +14,7 @@ export class QueryProjectConfigFtpl extends DatabaseMetadataHandler {
 
     out = {
         localProjectProperties: undefined,
+        shardingProjectProperties: undefined,
         lowcodeConfigs: undefined
     };
 
@@ -80,6 +81,28 @@ export class QueryProjectConfigFtpl extends DatabaseMetadataHandler {
         );
 
         this.out.localProjectProperties = localProjectProperties;
+
+        /**
+         * 获取分库分表环境项目配置
+         */
+        const shardingProjectProperties: Array<ShardingProjectProperties> = await this.ds.query(
+            "SELECT " +
+            "property_key as propertyKey," +
+            "property_value as propertyValue," +
+            "description " +
+            "FROM t_environment_config " +
+            "WHERE " +
+            "type = 'CONFIG' " +
+            "AND namespace = 'sharding' " +
+            "AND is_deleted = '0' " +
+            "AND remarks is not null " +
+            "AND project_id = ?",
+            [
+                projectId
+            ]
+        );
+
+        this.out.shardingProjectProperties = shardingProjectProperties;
 
     }
 

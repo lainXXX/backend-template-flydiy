@@ -456,19 +456,128 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
     <%_} if (apiType == 'NEW_IMPORT') { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean importExcel(String importMode, List<<%- pojoFormClassName %>> forms) {
+    public List<<%- pojoClassName %>Form> importExcel(String importMode, List<<%- pojoFormClassName %>> forms) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("forms", forms);
         context.put("importMode", importMode);
 
+        // 错误数据集合
+        List<<%- pojoClassName %>Form> failureDataList = new ArrayList<>();
+
         if (forms == null || forms.size() == 0) {
-            return false;
+            return failureDataList;
         }
 
         // 执行预留前置事件（全部）
         <%- classNameLower %>Plugin.beforeOnImportExcelFormList(forms, "importExcelByMode", context);
+
+        <%_ if (table.fields != null && table.fields.length > 0) { -%>
+            <%_ table.fields.forEach(field => { -%>
+                <%_ if (field.notNull && !field.isSysColumn) { -%>
+        List<<%- pojoClassName %>Form> <%- util.uncapFirst(field.propertyName)%>NotNullCollect = forms.stream()
+                .filter(importExcelForm ->
+                        ObjUtil.isEmpty(importExcelForm.get<%- util.capFirst(field.propertyName) %>())
+                ).collect(Collectors.toList());
+
+        if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.propertyName)%>NotNullCollect)) {
+            forms.removeAll(<%- util.uncapFirst(field.propertyName)%>NotNullCollect);
+            <%- util.uncapFirst(field.propertyName)%>NotNullCollect.stream().forEach(importExcelForm -> {
+                importExcelForm.setErrorMessage_System("<%- field.columnDisplayName.replace(/_/g, '-') %>不能为空！");
+            });
+            failureDataList.addAll(<%- util.uncapFirst(field.propertyName)%>NotNullCollect);
+        }
+
+                <%_ } -%>
+                <%_ if (field.propertyType === 'String' && field.dataDomainId === 'TEXT' && !field.isSysColumn) { -%>
+        List<<%- pojoClassName %>Form> <%- util.uncapFirst(field.propertyName)%>MaxCollect = forms.stream()
+                .filter(importExcelForm ->
+                        ObjUtil.isNotEmpty(importExcelForm.get<%- util.capFirst(field.propertyName) %>()) && importExcelForm.get<%- util.capFirst(field.propertyName) %>().length() > <%- field.dataMaxLength %>
+                ).collect(Collectors.toList());
+
+        if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.propertyName)%>MaxCollect)) {
+            forms.removeAll(<%- util.uncapFirst(field.propertyName)%>MaxCollect);
+            <%- util.uncapFirst(field.propertyName)%>MaxCollect.stream().forEach(importExcelForm -> {
+                importExcelForm.setErrorMessage_System("<%- field.columnDisplayName.replace(/_/g, '-') %>长度超过最大长度限制！");
+            });
+            failureDataList.addAll(<%- util.uncapFirst(field.propertyName)%>MaxCollect);
+        }
+
+                <%_ } -%>
+            <%_ }) -%>
+        <%_ } -%>
+        <%_ table = fn.getCurrentTable()
+        if (table.table.indexJson) {
+        let indexColumnSize = 0; -%>
+        // 验证字段组合唯一性是否重复
+        <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+        let pairStr = "";
+        let uniqueName = "";
+        let uniqueNameLower = "";
+        let uniqueValue = "";
+        let columnDisplayName = "";
+        let errorMessage = "";
+        indexColumnSize = complexIndex.columns.length;
+        complexIndex.columns.forEach((col, idx) => {
+            field = fn.getCurrentTableField(col)
+            columnDisplayName = field.columnDisplayName.replace(/_/g, '-')
+            uniqueName = util.capFirst(field.propertyName)
+            uniqueNameLower = util.uncapFirst(field.propertyName)
+            uniqueValue = 'importExcelForm.get' + uniqueName + '()'
+            if(pairStr) {
+                pairStr = pairStr + ', ';
+            }
+            pairStr = pairStr + 'Pair.of(' + classPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+            if (errorMessage) {
+                errorMessage = errorMessage + '，';
+            }
+            errorMessage = errorMessage + columnDisplayName + '重复！';
+        })  -%>
+        <%_ if (indexColumnSize === 1) { -%>
+        List<<%- pojoClassName %>Form> <%- uniqueNameLower %>List = forms.stream().filter(importExcelForm -> ObjUtil.isEmpty(importExcelForm.get<%- uniqueName %>())).collect(Collectors.toList());
+
+        if (CollUtil.isNotEmpty(<%- uniqueNameLower %>List)) {
+            forms.removeAll(<%- uniqueNameLower %>List);
+                <%- uniqueNameLower %>List.stream().forEach(<%- uniqueNameLower %>Form -> {
+                <%- uniqueNameLower %>Form.setErrorMessage_System("唯一键<%- columnDisplayName %>不能为空！");
+            });
+            failureDataList.addAll(<%- uniqueNameLower %>List);
+        }
+
+        Map<Object, List<<%- pojoClassName %>Form>> <%- uniqueNameLower %>Map = forms.stream().collect(Collectors.groupingBy(<%- pojoClassName %>Form::get<%- uniqueName %>));
+
+        for (Object key : <%- uniqueNameLower %>Map.keySet()) {
+
+            List<<%- pojoClassName %>Form> <%- uniqueNameLower %>Forms = <%- uniqueNameLower %>Map.get(key);
+
+            if (<%- uniqueNameLower %>Forms.size() > 1) {
+                forms.removeAll(<%- uniqueNameLower %>Forms);
+                <%- uniqueNameLower %>Forms.stream().forEach(<%- uniqueNameLower %>Form -> {
+                    <%- uniqueNameLower %>Form.setErrorMessage_System("<%- errorMessage %>");
+                });
+                failureDataList.addAll(<%- uniqueNameLower %>Forms);
+            }
+        }
+
+        <%_ } -%>
+        forms.stream().forEach(importExcelForm -> {
+            Long count = 0L;
+            if (ObjectUtil.isNotEmpty(importExcelForm.getId())) {
+                count = DataCheckUtil.checkUniIndexNotThrow(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%- pairStr %>), DataCheckUtil.of(Pair.of(<%- classPOName %>::getId, importExcelForm.getId())));
+            } else {
+                count = DataCheckUtil.checkUniIndexNotThrow(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%- pairStr %>), null);
+            }
+
+            if (count > 0) {
+                importExcelForm.setErrorMessage_System("<%- errorMessage %>");
+                failureDataList.add(importExcelForm);
+            }
+        });
+
+        forms.removeAll(failureDataList);
+        <%_ })
+         }  -%>
 
         if (StrUtil.equals(ImportModeEnum.CREATE.getValue(), importMode)) {
 
@@ -485,6 +594,35 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             <%- classNameLower %>Plugin.afterOnCreate(records, "importExcelByMode", context);
 
         } else if (StrUtil.equals(ImportModeEnum.UPDATE.getValue(), importMode)) {
+
+            List<<%- pojoClassName %>Form> idIsNullCollect = forms.stream()
+                    .filter(importExcelForm ->
+                            ObjUtil.isEmpty(importExcelForm.getId())
+                    ).collect(Collectors.toList());
+
+            if (CollUtil.isNotEmpty(idIsNullCollect)) {
+                forms.removeAll(idIsNullCollect);
+                idIsNullCollect.stream().forEach(importExcelForm -> {
+                    importExcelForm.setErrorMessage_System("主键Id不能为空！");
+                });
+                failureDataList.addAll(idIsNullCollect);
+            }
+
+            <%_ if (table.table.optimisticLock) { -%>
+            // 检查乐观锁
+            List<<%- pojoClassName %>Form> checkOptimisticLockFailureData = new ArrayList<>();
+
+            forms.forEach(importExcelForm -> {
+                String message = checkOptimisticLockNotThrow(importExcelForm.getId(), importExcelForm.getVersion());
+                if (StrUtil.isNotBlank(message)) {
+                    checkOptimisticLockFailureData.add(importExcelForm);
+                    importExcelForm.setErrorMessage_System(message);
+                    failureDataList.add(importExcelForm);
+                }
+            });
+
+            forms.removeAll(checkOptimisticLockFailureData);
+            <%_ } -%>
 
             // 表单转换PO
             List<<%- classPOName %>> records = forms.stream().map(<%- className %>Convert::toPo).collect(Collectors.toList());
@@ -504,6 +642,24 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         } else if (StrUtil.equals(ImportModeEnum.CREATE_OR_UPDATE.getValue(), importMode)) {
 
+            <%_ if (table.table.optimisticLock) { -%>
+            // 检查乐观锁
+            List<<%- pojoClassName %>Form> excelFormList = forms.stream().filter(importExcelForm -> ObjUtil.isNotEmpty(importExcelForm.getId())).collect(Collectors.toList());
+
+            List<<%- pojoClassName %>Form> checkOptimisticLockFailureData = new ArrayList<>();
+
+            excelFormList.forEach(importExcelForm -> {
+                String message = checkOptimisticLockNotThrow(importExcelForm.getId(), importExcelForm.getVersion());
+                if (StrUtil.isNotBlank(message)) {
+                    checkOptimisticLockFailureData.add(importExcelForm);
+                    importExcelForm.setErrorMessage_System(message);
+                    failureDataList.add(importExcelForm);
+                }
+            });
+
+            forms.removeAll(checkOptimisticLockFailureData);
+            <%_ } -%>
+
             // 表单转换PO
             List<<%- classPOName %>> records = forms.stream().map(<%- className %>Convert::toPo).collect(Collectors.toList());
 
@@ -518,15 +674,15 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
             if (CollUtil.isNotEmpty(createData)) {
                 // 保存数据库
-                saveBatch(records);
+                saveBatch(createData);
             }
 
             if (CollUtil.isNotEmpty(updateData)) {
                 // 更新数据
                 <%_ if (table.table.logicEnable) { -%>
-                logicUpdateBatchById(records);
+                logicUpdateBatchById(updateData);
                 <%_ } else { -%>
-                updateBatchById(records);
+                updateBatchById(updateData);
                 <%_ } -%>
             }
 
@@ -534,7 +690,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             <%- classNameLower %>Plugin.afterOnSaveOrUpdate(records, "importExcelByMode", context);
         }
 
-        return true;
+        return failureDataList;
     }
 
     <%_ }
@@ -1230,7 +1386,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 过滤空数据
         List<<%- pojoVOClassName %>> exportDataList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
 
-        exportDataList = ExcelTranslateUtil.translate(exportDataList,<%- pojoVOClassName %>.class);
+        exportDataList = ExcelTranslateUtil.translate(exportDataList, <%- pojoVOClassName %>.class);
 
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "<%- methodName %>", context);
@@ -1272,10 +1428,12 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             }
         });
 
-        // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "getExportDataByIds", context);
+        List<<%- pojoClassName + 'VO' %>> exportDataList = ExcelTranslateUtil.translate(results, <%- pojoVOClassName %>.class);
 
-        return results;
+        // 执行预留后置事件（全部）
+        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "getExportDataByIds", context);
+
+        return exportDataList;
     }
 
     <%_ }
@@ -1787,9 +1945,19 @@ if (table.table.optimisticLock) { -%>
         // 检查乐观锁版本号是否一致
         <%- classPOName %> record = mapper.selectById(id);
         if (record != null && !record.get<%- util.capFirst(optimisticLockName) %>().equals(<%- optimisticLockName %>)) {
-            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "版本号不一致，数据已经被修改，请重新获取最新数据");
+            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "版本号不一致，数据已经被修改，请重新获取最新数据！");
         }
     }
+
+    private String checkOptimisticLockNotThrow(<%- idType %> id, <%- optimisticLockType %> <%- optimisticLockName %>) {
+        // 检查乐观锁版本号是否一致
+        <%- classPOName %> record = mapper.selectById(id);
+        if (record != null && !record.get<%- util.capFirst(optimisticLockName) %>().equals(<%- optimisticLockName %>)) {
+            return "版本号不一致，数据已经被修改，请重新获取最新数据！";
+        }
+        return null;
+    }
+
 <%_ } -%>
 <%_ table = fn.getCurrentTable()
     if (table.table.indexJson) { -%>

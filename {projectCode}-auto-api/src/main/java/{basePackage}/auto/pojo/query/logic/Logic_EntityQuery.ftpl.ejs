@@ -61,7 +61,7 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
 
 <%_
 // 添加Export导入字段列表的默认参数
-if ((base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') && base.subType !== 'SWAGGER' && base.subType !== 'APPLICATION') {
+if ((base.apiType === 'EXPORT' || base.apiType === 'NEW_EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') && base.subType !== 'SWAGGER' && base.subType !== 'APPLICATION') {
     const titleType = `List<ColHeader>`;
 -%>
     private <%- titleType %> titleList;
@@ -72,6 +72,13 @@ if ((base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') && base.
 inputParams.forEach(inputParam => {
     inputParam.propertyName = fn.getVarRawName(inputParam.propertyName);
     inputParam.realTypeName = fn.getVarRawName(inputParam.realTypeName);
+    if (inputParam.propertyName === 'id' && base.apiType === 'NEW_EXPORT') {-%>
+    /**
+     * id集合
+     */
+    private List<<%- inputParam.propertyType %>> ids;
+
+<%_}
     // 添加入参的固定值规则
     if(!inputParam.buildIn) {
 -%>

@@ -26,6 +26,7 @@ export class WebFtpl extends MainHandler {
         isInputObjectForm:any,
         getOutputObjectRealType:any,
         getInputObjectRealType:any,
+        getUnPackageInputParams:any
     }
 
     init(MD: any) {
@@ -44,6 +45,7 @@ export class WebFtpl extends MainHandler {
             isInputObjectForm:FN.isInputObjectForm,
             getInputObjectRealType:FN.getInputObjectRealType,
             getOutputObjectRealType:FN.getOutputObjectRealType,
+            getUnPackageInputParams : FN.getUnPackageInputParams
         }
     }
 
@@ -122,6 +124,9 @@ export class WebFtpl extends MainHandler {
             basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
             basicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
             basicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
+            basicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
+            basicControllerImports.push(`import ${projectInfo.basePackage}.auto.extend.poi.excel.*;`);
+            basicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
 
             // 是否有树形接口
             let enableTreeList = false;
@@ -173,7 +178,6 @@ export class WebFtpl extends MainHandler {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ImportResultVO;`);
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}DownloadTemplateQuery;`);
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}DownloadTemplateVO;`);
-                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.extend.poi.excel.*;`);
                 }
             });
 
@@ -222,7 +226,6 @@ export class WebFtpl extends MainHandler {
                     tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
                     auditorFields: auditorFields
                 }));
-
         }
     }
 
@@ -249,6 +252,10 @@ export class WebFtpl extends MainHandler {
             let clientImports: string[] = [];
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.logic.${logicServiceType};`);
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
+            logicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
+            logicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
+            logicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
+            logicControllerImports.push(`import ${projectInfo.basePackage}.auto.extend.poi.excel.*;`);
 
             if (apiHasVo) {
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);

@@ -30,6 +30,8 @@ import org.springframework.web.client.RestTemplate;
 import com.alibaba.fastjson.JSON;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
+import cn.afterturn.easypoi.excel.entity.ExportParams;
+import cn.afterturn.easypoi.excel.entity.params.ExcelExportEntity;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.common.collection.MapUtils;
@@ -234,7 +236,10 @@ api.apiDefinitions.forEach(apiDefinition => {
     }
         if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT){
             // 出参对象的命名
-            const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
+            let outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
+            if (apiType === 'NEW_IMPORT') {
+                outObjType = util.capFirst(className) + util.capFirst(methodName) + 'LogicForm';
+            }
             outParamType = `List<${outObjType}>`;
             // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
             const isPaginatedApi = ((apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH' || apiType === 'FUZZY_SEARCH') && subType !== 'CONNECTOR');
@@ -285,7 +290,7 @@ api.apiDefinitions.forEach(apiDefinition => {
                 }
             });
         }
-        if (base.isExprot || base.apiType === 'EXPORT') {
+        if ((base.isExprot || base.apiType === 'EXPORT') && base.apiType !== 'NEW_EXPORT') {
             inParamTypeList.push(`HttpServletResponse response`);
         }
         inParamType = inParamTypeList.join(', ');
@@ -403,6 +408,24 @@ api.apiDefinitions.forEach(apiDefinition => {
         throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
     <%_ } else {-%>
 <%- base.sourceCode %>
+    <%_}-%>
+    }
+
+    <%_  } else if (apiType === 'NEW_EXPORT') {-%>
+
+    @Override
+    <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
+        <%- serviceCustomAnnotation %>
+    <%_ }) -%>
+    <%_ if (base.enableTransaction) { -%>
+        @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
+    <%_ } -%>
+    public ExportResultVO <%- methodName %>(<%- inParamType %>, PageQuery pageDTO, List<ExcelExportEntity> colList, ExportParams exportParams) {
+
+    <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
+        throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
+    <%_ } else {-%>
+        <%- base.sourceCode %>
     <%_}-%>
     }
     <%_  } else { -%>

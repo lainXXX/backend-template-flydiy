@@ -76,7 +76,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
                 <%_ entityMetadata.fields.forEach(field => { -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
                 <%_ if (field.propertyType == 'Date') { -%>
-    @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
                 <%_ } else if (field.dataDomainId == 'DICT' || field.dataDomainId == 'DICT_NUM') { -%>
     @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>", dict = "<%- field.dictCode %>")
                 <%_ } else if (field.propertyType == 'Enum') { -%>
@@ -84,16 +84,6 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
                 <%_ } else { -%>
     @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>")
                 <%_ } -%>
-    <%_ if (field.notNull && field.propertyType == 'String' && !field.array && !field.isSysColumn) { -%>
-    @NotBlank(message = "<%- field.columnDisplayName.replace(/_/g, '-') %>不能为空！")
-        <%_ } else if (field.notNull && field.array && !field.isSysColumn) { -%>
-    @NotEmpty(message = "<%- field.columnDisplayName.replace(/_/g, '-') %>不能为空！")
-        <%_ } else if (field.notNull && !field.array && !field.isSysColumn) { -%>
-    @NotNull(message = "<%- field.columnDisplayName.replace(/_/g, '-') %>不能为空！")
-        <%_ } -%>
-    <%_ if (!field.isSysColumn && field.propertyType === 'Long' && field.propertyType === 'Integer') { -%>
-    @Max(value = <%- field.dataMaxLength%>, message = "<%- field.columnDisplayName.replace(/_/g, '-') %>最大长度不能超过<%- field.dataMaxLength%>！")
-    <%_ } -%>
     <%_ if (field.propertyType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ } -%>
@@ -112,6 +102,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
                 <%_ }) -%>
                 <%_ } -%>
             <%_ }) -%>
+    @ApiModelProperty("错误信息")
+    @Excel(name = "错误信息")
+    private String errorMessage_System;
         <%_ } else {-%>
     <%_ inputParams.forEach(inputParam => { -%>
         <%_ if(inputParam.buildIn == '0') { -%>

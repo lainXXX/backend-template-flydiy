@@ -1068,30 +1068,56 @@ tableRelation.children.forEach(children => {
         // 循环包装
         List<<%- className + 'FindByIdsVO' %>> results = new ArrayList<>();
 
-        records.forEach(record -> {
-<%_ let convertParamStr1 = "record";
-tableRelation.children.forEach(children => {
-    const slaveTableInfo = fn.getTable(children.slaveClassName);
-    if (children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
-            List<<%- util.capFirst(children.slaveClassName) + 'PO' %>> <%- util.uncapFirst(children.slaveName) %>POs = this.get<%- children.slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(record.get<%- util.capFirst(children.masterPropertyName) %>());
-                    <%_ convertParamStr1 = convertParamStr1 + ", " + util.uncapFirst(children.slaveName) + "POs" -%>
-    <%_ } else {
-                if (slaveTableInfo.table.logicEnable) { -%>
-            <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
-        <%_ } else { -%>
-            <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
-        <%_ } -%>
-                    <%_ convertParamStr1 = convertParamStr1 + ", " + util.uncapFirst(children.slaveName) + "PO" -%>
-    <%_ }
-}); -%>
+        if (CollUtil.isEmpty(records)) {
+            // 执行预留后置事件（全部）
+            <%- classNameLower %>Plugin.afterOnQuery<%- className %>FindByIdsVOList(results, "findByIds", context);
 
-            // 转换VO
-            <%- className %>FindByIdsVO result = <%- className %>Convert.toFindByIdsVo(<%- convertParamStr1 %>);
+            return results;
+        }
 
-            // 执行预留后置事件（单个）
-            <%- classNameLower %>Plugin.afterOnQuery(result, "findByIds", context);
+        List<List<<%- masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
 
-            results.add(result);
+        masterSplitList.forEach(masterRecords -> {
+        <%_ let distinctAttr = [];
+        tableRelation.children.forEach(children => {
+            const slaveTableInfo = fn.getTable(children.slaveClassName);
+            const refField = fn.getField(children.slaveClassName,children.slavePropertyName);
+        if (children.relationType === 'LIST_REF') {
+        if (distinctAttr.indexOf('masterIds') < 0) { -%>
+            List<<%- idType %>> masterIds = masterRecords.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
+        <%_ distinctAttr.push('masterIds');
+        } -%>
+            Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>,<%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(masterIds,<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper,<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+        <%_ } else if (children.relationType === 'REF_REF') {
+
+            let refVarName = children.slaveName + "s";
+            let masterField = fn.getField(masterClassName, children.masterPropertyName) -%>
+            List<<%- masterField.propertyType %>> <%- refVarName %> = masterRecords.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(children.masterPropertyName) %>).collect(Collectors.toList());
+            Map<<%- refField.propertyType %>, List<<%- util.capFirst(children.slaveClassName) + 'PO' %>>> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POsMap = MasterRefUtil.<<%- refField.propertyType %>,<%- util.capFirst(children.slaveClassName) %>PO>getListRefMap(<%- refVarName %>,<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper,<%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>,<%- slaveTableInfo.table.logicEnable %>);
+        <%_ distinctAttr.push(util.uncapFirst(children.slaveClassName));
+        } else { -%>
+
+            Map<<%- refField.propertyType %>, <%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(util.uncapFirst(children.slaveName)) %>POMap = MasterRefUtil.getObjectRefMap(masterRecords, <%- util.capFirst(masterClassName) %>PO::get<%- util.capFirst(children.masterPropertyName) %>, <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper, <%- util.capFirst(children.slaveClassName) %>PO::get<%- util.capFirst(children.slavePropertyName) %>, <%- slaveTableInfo.table.logicEnable %>);
+        <%_ }
+        }); -%>
+            for (<%- masterClassPOName %> record: masterRecords){
+        <%_ let convertParamStr2 = "record"
+        tableRelation.children.forEach(children => {
+        if (children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
+                List<<%- util.capFirst(children.slaveClassName) + 'PO' %>> <%- util.uncapFirst(children.slaveName) %>POs = <%- util.uncapFirst(children.slaveName) %>POsMap.get(record.get<%- util.capFirst(children.masterPropertyName) %>());
+        <%_ convertParamStr2 = convertParamStr2 + ", " + util.uncapFirst(children.slaveName) + "POs"
+        } else { -%>
+                <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(children.slaveName) %>POMap.get(record.get<%- util.capFirst(children.masterPropertyName) %>());
+        <%_ convertParamStr2 = convertParamStr2 + ", " + util.uncapFirst(children.slaveName) + "PO"
+        }
+        }); -%>
+                <%- className %>FindByIdsVO result = <%- className %>Convert.toFindByIdsVo(<%- convertParamStr2 %>);
+
+                // 执行预留后置事件（单个）
+                <%- classNameLower %>Plugin.afterOnQuery(result, "findByIds", context);
+
+                results.add(result);
+            }
         });
 
         // 执行预留后置事件（全部）
@@ -1160,7 +1186,7 @@ tableRelation.children.forEach(children => {
             List<List<<%- masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
 
             masterSplitList.forEach(masterRecords -> {
-<%_ let distinctAttr = [];
+<%_  distinctAttr = [];
 tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
     const refField = fn.getField(children.slaveClassName,children.slavePropertyName);
@@ -1183,7 +1209,7 @@ tableRelation.children.forEach(children => {
 <%_ }
 }); -%>
                 for (<%- masterClassPOName %> record: masterRecords){
-<%_ let convertParamStr2 = "record"
+<%_  convertParamStr2 = "record"
 tableRelation.children.forEach(children => {
     if (children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
                     List<<%- util.capFirst(children.slaveClassName) + 'PO' %>> <%- util.uncapFirst(children.slaveName) %>POs = <%- util.uncapFirst(children.slaveName) %>POsMap.get(record.get<%- util.capFirst(children.masterPropertyName) %>());

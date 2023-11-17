@@ -1,28 +1,15 @@
 package <%- basePackage %>;
 
-import cn.flydiy.cloud.common.utils.RequestContext;
-import cn.hutool.json.JSONArray;
-import cn.hutool.json.JSONObject;
-import okhttp3.*;
 import cn.flydiy.cloud.base.response.ResponseInfo;
-import org.springframework.http.HttpEntity;
-import org.springframework.http.HttpMethod;
-import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.stereotype.Service;
-import org.springframework.web.client.RestTemplate;
-import com.fasterxml.jackson.databind.ObjectMapper;
-import cn.flydiy.cloud.common.io.PropertiesUtils;
 import cn.flydiy.cloud.common.utils.TenantContext;
-import cn.hutool.json.JSONUtil;
 <%_ if (kernelUserApiServiceImplImports != null && kernelUserApiServiceImplImports.length > 0) { -%>
 <%_ kernelUserApiServiceImplImports.forEach(kernelUserApiServiceImplImport => { -%>
 <%- kernelUserApiServiceImplImport %>
 <%_ }) -%>
 <%_ } -%>
 
-import java.io.InputStream;
-import java.time.Duration;
-import java.util.ArrayList;
+import javax.annotation.Resource;
 import java.util.List;
 
 /**
@@ -35,34 +22,15 @@ import java.util.List;
 @Service
 public class KernelUserApiServiceImpl implements KernelUserApiService {
 
-    private final String authcenterDomainName = PropertiesUtils.getInstance().getProperty("permission-center");
-
-    private final String INNER_PATH_PREFIX = "/!-inner";
+    @Resource
+    RuntimeSystemUserApi runtimeSystemUserApi;
 
     @Override
     public String saveEmpUser(EmpUserSaveForm form) {
         try {
             String tenantId = TenantContext.getTenantId();
-            String jsonStr = JSONUtil.toJsonStr(form);
-            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
-            OkHttpClient client = new OkHttpClient().newBuilder()
-                    .callTimeout(Duration.ofSeconds(100))
-                    .readTimeout(Duration.ofSeconds(100))
-                    .writeTimeout(Duration.ofSeconds(100))
-                    .build();
-            MediaType mediaType = MediaType.parse("application/json");
-            RequestBody body = RequestBody.create(mediaType, jsonStr);
-            Request request = new Request.Builder()
-                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/save")
-                    .method("POST", body)
-                    .header("Authorization", authorization)
-                    .header("x-fly-tenantid", tenantId)
-                    .build();
-            Response response = client.newCall(request).execute();
-            InputStream inputStream = response.body().byteStream();
-            String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSONUtil.parseObj(s);
-            return new ObjectMapper().convertValue(jsonObject.get("data"), String.class);
+            ResponseInfo<String> responseInfo = runtimeSystemUserApi.saveEmpUserInner(tenantId, form);
+            return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("创建用户出错，请检查！" + ex.getMessage());
         }
@@ -72,26 +40,8 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     public Boolean updateEmpUser(EmpUserUpdateForm form) {
         try {
             String tenantId = TenantContext.getTenantId();
-            String jsonStr = JSONUtil.toJsonStr(form);
-            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
-            OkHttpClient client = new OkHttpClient().newBuilder()
-                    .callTimeout(Duration.ofSeconds(100))
-                    .readTimeout(Duration.ofSeconds(100))
-                    .writeTimeout(Duration.ofSeconds(100))
-                    .build();
-            MediaType mediaType = MediaType.parse("application/json");
-            RequestBody body = RequestBody.create(mediaType, jsonStr);
-            Request request = new Request.Builder()
-                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/update")
-                    .method("POST", body)
-                    .header("Authorization", authorization)
-                    .header("x-fly-tenantid", tenantId)
-                    .build();
-            Response response = client.newCall(request).execute();
-            InputStream inputStream = response.body().byteStream();
-            String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSONUtil.parseObj(s);
-            return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
+            ResponseInfo<Boolean> responseInfo = runtimeSystemUserApi.updateEmpUserInner(tenantId, form);
+            return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("更新用户出错，请检查！" + ex.getMessage());
         }
@@ -101,25 +51,8 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     public Boolean empUserExists(String userId) {
         try {
             String tenantId = TenantContext.getTenantId();
-            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
-            OkHttpClient client = new OkHttpClient().newBuilder()
-                    .callTimeout(Duration.ofSeconds(100))
-                    .readTimeout(Duration.ofSeconds(100))
-                    .writeTimeout(Duration.ofSeconds(100))
-                    .build();
-            MediaType mediaType = MediaType.parse("application/json");
-            RequestBody body = RequestBody.create(mediaType, userId);
-            Request request = new Request.Builder()
-                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/exists=" + userId)
-                    .get()
-                    .header("Authorization", authorization)
-                    .header("x-fly-tenantid", tenantId)
-                    .build();
-            Response response = client.newCall(request).execute();
-            InputStream inputStream = response.body().byteStream();
-            String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSONUtil.parseObj(s);
-            return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
+            ResponseInfo<Boolean> responseInfo = runtimeSystemUserApi.empUserInnerExists(tenantId, userId);
+            return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("获取该用户是否存在出错，请检查！" + ex.getMessage());
         }
@@ -129,25 +62,8 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     public EmpUserGetByIdVO getEmpUserById(String userId) {
         try {
             String tenantId = TenantContext.getTenantId();
-            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
-            OkHttpClient client = new OkHttpClient().newBuilder()
-                    .callTimeout(Duration.ofSeconds(100))
-                    .readTimeout(Duration.ofSeconds(100))
-                    .writeTimeout(Duration.ofSeconds(100))
-                    .build();
-            MediaType mediaType = MediaType.parse("application/json");
-            RequestBody body = RequestBody.create(mediaType, userId);
-            Request request = new Request.Builder()
-                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/getById=" + userId)
-                    .get()
-                    .header("Authorization", authorization)
-                    .header("x-fly-tenantid", tenantId)
-                    .build();
-            Response response = client.newCall(request).execute();
-            InputStream inputStream = response.body().byteStream();
-            String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSONUtil.parseObj(s);
-            return new ObjectMapper().convertValue(jsonObject.get("data"), EmpUserGetByIdVO.class);
+            ResponseInfo<EmpUserGetByIdVO> responseInfo = runtimeSystemUserApi.getEmpUserInnerById(tenantId, userId);
+            return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("根据用户ID获取用户信息出错，请检查！" + ex.getMessage());
         }
@@ -157,25 +73,8 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     public String getLoginEmpUserId() {
         try {
             String tenantId = TenantContext.getTenantId();
-            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
-            OkHttpClient client = new OkHttpClient().newBuilder()
-                    .callTimeout(Duration.ofSeconds(100))
-                    .readTimeout(Duration.ofSeconds(100))
-                    .writeTimeout(Duration.ofSeconds(100))
-                    .build();
-            MediaType mediaType = MediaType.parse("application/json");
-            RequestBody body = RequestBody.create(mediaType, "");
-            Request request = new Request.Builder()
-                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/getLoginUserId")
-                    .get()
-                    .header("Authorization", authorization)
-                    .header("x-fly-tenantid", tenantId)
-                    .build();
-            Response response = client.newCall(request).execute();
-            InputStream inputStream = response.body().byteStream();
-            String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSONUtil.parseObj(s);
-            return new ObjectMapper().convertValue(jsonObject.get("data"), String.class);
+            ResponseInfo<String> responseInfo = runtimeSystemUserApi.getLoginEmpUserIdInner(tenantId);
+            return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("获取当前登录用户的用户ID出错，请检查！" + ex.getMessage());
         }
@@ -185,25 +84,8 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     public Boolean disableEmpUser(String userId) {
         try {
             String tenantId = TenantContext.getTenantId();
-            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
-            OkHttpClient client = new OkHttpClient().newBuilder()
-                    .callTimeout(Duration.ofSeconds(100))
-                    .readTimeout(Duration.ofSeconds(100))
-                    .writeTimeout(Duration.ofSeconds(100))
-                    .build();
-            MediaType mediaType = MediaType.parse("application/json");
-            RequestBody body = RequestBody.create(mediaType, userId);
-            Request request = new Request.Builder()
-                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/disable=" + userId)
-                    .get()
-                    .header("Authorization", authorization)
-                    .header("x-fly-tenantid", tenantId)
-                    .build();
-            Response response = client.newCall(request).execute();
-            InputStream inputStream = response.body().byteStream();
-            String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSONUtil.parseObj(s);
-            return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
+            ResponseInfo<Boolean> responseInfo = runtimeSystemUserApi.disableEmpUserInner(tenantId, userId);
+            return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("根据用户ID锁定用户出错，请检查！" + ex.getMessage());
         }
@@ -213,25 +95,8 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     public Boolean enableEmpUser(String userId) {
         try {
             String tenantId = TenantContext.getTenantId();
-            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
-            OkHttpClient client = new OkHttpClient().newBuilder()
-                    .callTimeout(Duration.ofSeconds(100))
-                    .readTimeout(Duration.ofSeconds(100))
-                    .writeTimeout(Duration.ofSeconds(100))
-                    .build();
-            MediaType mediaType = MediaType.parse("application/json");
-            RequestBody body = RequestBody.create(mediaType, userId);
-            Request request = new Request.Builder()
-                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/enable=" + userId)
-                    .get()
-                    .header("Authorization", authorization)
-                    .header("x-fly-tenantid", tenantId)
-                    .build();
-            Response response = client.newCall(request).execute();
-            InputStream inputStream = response.body().byteStream();
-            String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSONUtil.parseObj(s);
-            return new ObjectMapper().convertValue(jsonObject.get("data"), Boolean.class);
+            ResponseInfo<Boolean> responseInfo = runtimeSystemUserApi.enableEmpUserInner(tenantId, userId);
+            return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("解除用户的锁定状态出错，请检查！" + ex.getMessage());
         }
@@ -241,25 +106,8 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     public String getEmpUserStatus(String userId) {
         try {
             String tenantId = TenantContext.getTenantId();
-            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
-            OkHttpClient client = new OkHttpClient().newBuilder()
-                    .callTimeout(Duration.ofSeconds(100))
-                    .readTimeout(Duration.ofSeconds(100))
-                    .writeTimeout(Duration.ofSeconds(100))
-                    .build();
-            MediaType mediaType = MediaType.parse("application/json");
-            RequestBody body = RequestBody.create(mediaType, userId);
-            Request request = new Request.Builder()
-                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/status=" + userId)
-                    .get()
-                    .header("Authorization", authorization)
-                    .header("x-fly-tenantid", tenantId)
-                    .build();
-            Response response = client.newCall(request).execute();
-            InputStream inputStream = response.body().byteStream();
-            String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSONUtil.parseObj(s);
-            return new ObjectMapper().convertValue(jsonObject.get("data"), String.class);
+            ResponseInfo<String> responseInfo = runtimeSystemUserApi.getEmpUserInnerStatus(tenantId, userId);
+            return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("获取用户的锁定状态出错，请检查！" + ex.getMessage());
         }
@@ -268,43 +116,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     @Override
     public List<EmpUserListVO> getEmpUserList(EmpUserListQuery query) {
         try {
-            List<EmpUserListVO> list = new ArrayList<EmpUserListVO>();
             String tenantId = TenantContext.getTenantId();
-            String jsonStr = JSONUtil.toJsonStr(query);
-            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
-            OkHttpClient client = new OkHttpClient().newBuilder()
-                    .callTimeout(Duration.ofSeconds(100))
-                    .readTimeout(Duration.ofSeconds(100))
-                    .writeTimeout(Duration.ofSeconds(100))
-                    .build();
-            MediaType mediaType = MediaType.parse("application/json");
-            RequestBody body = RequestBody.create(mediaType, jsonStr);
-            Request request = new Request.Builder()
-                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/list")
-                    .method("POST", body)
-                    .header("Authorization", authorization)
-                    .header("x-fly-tenantid", tenantId)
-                    .build();
-            Response response = client.newCall(request).execute();
-            InputStream inputStream = response.body().byteStream();
-            String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSONUtil.parseObj(s);
-            JSONArray jsonArray = jsonObject.getJSONArray("data");
-
-            if (jsonArray == null) {
-                return list;
-            }
-
-            for (Object o : jsonArray) {
-
-                JSONObject object = JSONUtil.parseObj(o);
-
-                EmpUserListVO bean = JSONUtil.toBean(object, EmpUserListVO.class);
-
-                list.add(bean);
-            }
-
-            return list;
+            ResponseInfo<List<EmpUserListVO>> responseInfo = runtimeSystemUserApi.getEmpUserInnerList(tenantId, query);
+            return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("用户列表查询出错，请检查！" + ex.getMessage());
         }
@@ -313,43 +127,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     @Override
     public List<EmpUserListVO> getListByUsernames(EmpByUserNamesQuery query) {
         try {
-            List<EmpUserListVO> list = new ArrayList<EmpUserListVO>();
             String tenantId = TenantContext.getTenantId();
-            String jsonStr = JSONUtil.toJsonStr(query);
-            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
-            OkHttpClient client = new OkHttpClient().newBuilder()
-                    .callTimeout(Duration.ofSeconds(100))
-                    .readTimeout(Duration.ofSeconds(100))
-                    .writeTimeout(Duration.ofSeconds(100))
-                    .build();
-            MediaType mediaType = MediaType.parse("application/json");
-            RequestBody body = RequestBody.create(mediaType, jsonStr);
-            Request request = new Request.Builder()
-                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/getListByUsernames")
-                    .method("POST", body)
-                    .header("Authorization", authorization)
-                    .header("x-fly-tenantid", tenantId)
-                    .build();
-            Response response = client.newCall(request).execute();
-            InputStream inputStream = response.body().byteStream();
-            String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSONUtil.parseObj(s);
-            JSONArray jsonArray = jsonObject.getJSONArray("data");
-
-            if (jsonArray == null) {
-                return list;
-            }
-
-            for (Object o : jsonArray) {
-
-                JSONObject object = JSONUtil.parseObj(o);
-
-                EmpUserListVO bean = JSONUtil.toBean(object, EmpUserListVO.class);
-
-                list.add(bean);
-            }
-
-            return list;
+            ResponseInfo<List<EmpUserListVO>> responseInfo = runtimeSystemUserApi.getInnerListByUsernames(tenantId, query);
+            return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("用户列表查询出错，请检查！" + ex.getMessage());
         }
@@ -358,43 +138,9 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     @Override
     public List<OrgListVO> getOrgList(OrgListQuery query) {
         try {
-            List<OrgListVO> list = new ArrayList<OrgListVO>();
             String tenantId = TenantContext.getTenantId();
-            String jsonStr = JSONUtil.toJsonStr(query);
-            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
-            OkHttpClient client = new OkHttpClient().newBuilder()
-                    .callTimeout(Duration.ofSeconds(100))
-                    .readTimeout(Duration.ofSeconds(100))
-                    .writeTimeout(Duration.ofSeconds(100))
-                    .build();
-            MediaType mediaType = MediaType.parse("application/json");
-            RequestBody body = RequestBody.create(mediaType, jsonStr);
-            Request request = new Request.Builder()
-                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/org/api/v7/list")
-                    .method("POST", body)
-                    .header("Authorization", authorization)
-                    .header("x-fly-tenantid", tenantId)
-                    .build();
-            Response response = client.newCall(request).execute();
-            InputStream inputStream = response.body().byteStream();
-            String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSONUtil.parseObj(s);
-            JSONArray jsonArray = jsonObject.getJSONArray("data");
-
-            if (jsonArray == null) {
-                return list;
-            }
-
-            for (Object o : jsonArray) {
-
-                JSONObject object = JSONUtil.parseObj(o);
-
-                OrgListVO bean = JSONUtil.toBean(object, OrgListVO.class);
-
-                list.add(bean);
-            }
-
-            return list;
+            ResponseInfo<List<OrgListVO>> responseInfo = runtimeSystemUserApi.getOrgInnerList(tenantId, query);
+            return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("组织列表查询出错，请检查！" + ex.getMessage());
         }
@@ -404,25 +150,8 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     public EmpUserGetByIdVO getEmpUserDirectLeaderByUserId(String userId) {
         try {
             String tenantId = TenantContext.getTenantId();
-            String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
-            OkHttpClient client = new OkHttpClient().newBuilder()
-                    .callTimeout(Duration.ofSeconds(100))
-                    .readTimeout(Duration.ofSeconds(100))
-                    .writeTimeout(Duration.ofSeconds(100))
-                    .build();
-            MediaType mediaType = MediaType.parse("application/json");
-            RequestBody body = RequestBody.create(mediaType, userId);
-            Request request = new Request.Builder()
-                    .url(authcenterDomainName + INNER_PATH_PREFIX + "/empUser/api/v7/getDirectLeaderByUserId=" + userId)
-                    .get()
-                    .header("Authorization", authorization)
-                    .header("x-fly-tenantid", tenantId)
-                    .build();
-            Response response = client.newCall(request).execute();
-            InputStream inputStream = response.body().byteStream();
-            String s = readInputStream(inputStream);
-            JSONObject jsonObject = JSONUtil.parseObj(s);
-            return new ObjectMapper().convertValue(jsonObject.get("data"), EmpUserGetByIdVO.class);
+            ResponseInfo<EmpUserGetByIdVO> responseInfo = runtimeSystemUserApi.getEmpUserInnerDirectLeaderByUserId(tenantId, userId);
+            return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("获取用户直属领导出错，请检查！" + ex.getMessage());
         }

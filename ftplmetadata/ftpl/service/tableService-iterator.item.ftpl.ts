@@ -108,7 +108,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             if (apiType == 'IMPORT' || apiType == 'NEW_IMPORT') {
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
             }
-            if (apiType == 'EXPORT') {
+            if (apiType == 'EXPORT' || apiType == 'NEW_EXPORT') {
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
@@ -719,27 +719,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                                     baseDependence: baseDependence,
                                     apiClassName: inParamType,
                                     importFormImports: commonImports,
-                                    util: util,
-                                    fn: fn2
-                                }));
-
-                        // 导入校验
-                        basePackage = projectInfo.basePackage + ".auto.extend.poi.excel";
-
-                        const pojoClassName = base.className + util.capFirst(base.methodName)
-
-                        await fs.writeFile(`${autoSourceBasePath}/extend/poi/excel/${pojoClassName}Verify.java`,
-                            await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsBasePath}/extend/poi/excel/ExcelImportVerify.ftpl.ejs`),
-                                {
-                                    basePackage: basePackage,
-                                    projectInfo: projectInfo,
-                                    className: className,
-                                    entityName:entityName,
-                                    poClassName: poClassName,
-                                    pojoClassName: pojoClassName,
-                                    baseDependence: baseDependence,
-                                    apiClassName: inParamType,
                                     util: util,
                                     fn: fn2
                                 }));
