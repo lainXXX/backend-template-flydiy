@@ -537,6 +537,32 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
     }
 
+    <%_ } else if (apiType === 'PROCESS_START') { -%>
+    public ResponseInfo<<%- className %>ProcessStartVO> <%- methodName %>(@RequestBody <%- className %>ProcessStartForm form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<<%- className %>ProcessStartVO>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
+    }
+
+    <%_ } else if (apiType === 'PROCESS_TASK_HANDLE') { -%>
+    public ResponseInfo<Boolean> <%- methodName %>(@RequestBody <%- className %>ProcessTaskHandleForm form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
+    }
+
     <%_ } else if (apiType === 'ADVANCE_SEARCH') { -%>
     @RenderToRefs(
             value = {

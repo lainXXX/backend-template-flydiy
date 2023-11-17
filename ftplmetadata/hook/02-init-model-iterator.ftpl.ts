@@ -1,6 +1,7 @@
 import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0, ModelSysColumn_7_0} from "./entity/7.0/model-7.0";
 import {Iterator, IteratorItem, MainIteratorHandler} from "../handler.interface";
 import {FieldSys_6_0} from "./entity/6.0/model-6.0";
+import {Project_7_0} from "./entity/7.0/project-7.0";
 
 
 export function register() {
@@ -15,6 +16,7 @@ export class InitModelIterator extends MainIteratorHandler<Model_7_0, any, Model
          modelColumns: ModelColumn_7_0[],
         modelIndexs:  ModelIndex_7_0[] ,
         modelSysColumns:  ModelSysColumn_7_0[] ,
+        project : Project_7_0 ,
     }
 
     out = {
@@ -28,6 +30,7 @@ export class InitModelIterator extends MainIteratorHandler<Model_7_0, any, Model
             modelColumns: MD.modelColumns as ModelColumn_7_0[],
             modelIndexs: (MD.modelIndexs ? MD.modelIndexs : []) as ModelIndex_7_0[] ,
             modelSysColumns: MD.modelSysColumns as ModelSysColumn_7_0[] ,
+            project : MD.project[0] as Project_7_0,
         }
     }
 
@@ -36,11 +39,13 @@ export class InitModelIterator extends MainIteratorHandler<Model_7_0, any, Model
         const models: Model_7_0[] = this.in.models;
         const modelColumns: ModelColumn_7_0[] = this.in.modelColumns;
         const modelIndexs: ModelIndex_7_0[] = this.in.modelIndexs;
+        const project: Project_7_0 = this.in.project;
 
         const options:ModelOption = {
             models:models,
             modelColumns:modelColumns,
             modelIndexs:modelIndexs,
+            project:project,
         }
 
         const itemList = models.map((m)=>{
@@ -78,4 +83,5 @@ export class ModelOption{
     models: Model_7_0[];
     modelColumns: ModelColumn_7_0[];
     modelIndexs: ModelIndex_7_0[];
+    project: Project_7_0;
 }

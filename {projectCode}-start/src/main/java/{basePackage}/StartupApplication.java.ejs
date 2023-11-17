@@ -1,5 +1,8 @@
 package <%- MD.projectInfo.basePackage %>;
 
+<%_ if (MD.projectInfo.templateCode === 'server-runtime') { -%>
+import cn.flydiy.cloud.plugin.process.engine.annotation.EnableProcessEngine;
+<%_ } -%>
 import org.springframework.boot.SpringApplication;
 import org.springframework.boot.autoconfigure.SpringBootApplication;
 import org.springframework.cloud.openfeign.EnableFeignClients;
@@ -13,6 +16,9 @@ import org.springframework.boot.autoconfigure.domain.EntityScan;
  * @link
  * @version <%- baseDependence.displayName %>
  */
+<%_ if (MD.projectInfo.templateCode === 'server-runtime') { -%>
+@EnableProcessEngine
+<%_ } -%>
 @EnableSwagger2
 @EntityScan({"<%- MD.projectInfo.basePackage %>.auto.pojo.po", "<%- MD.projectInfo.basePackage %>.ext.pojo.po"})
 @EnableFeignClients(basePackages = {"<%- MD.projectInfo.basePackage %>.auto.api","<%- MD.projectInfo.basePackage %>.ext.api","<%- MD.projectInfo.basePackage %>.auto.config"})

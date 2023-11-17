@@ -295,6 +295,27 @@ table.apiDefinitions.forEach(apiDefinition => {
     boolean <%- methodName %>(List<<%- pojoClassName %>Form> forms);
 
     <%_ } -%>
+    <%_ if (apiType == 'PROCESS_START') { -%>
+
+    /**
+     * 新版启动流程
+     *
+     * @param form 启动流程请求参数
+     * @return 流程启动结果
+     */
+    <%- className %>ProcessStartVO <%- methodName %>(<%- className %>ProcessStartForm form);
+
+    <%_ } -%>
+    <%_ if (apiType == 'PROCESS_TASK_HANDLE') { -%>
+
+    /**
+    * 流程任务操作
+    *
+    * @param form 流程任务操作请求参数
+    * @return 是否成功
+    */
+    Boolean <%- methodName %>(<%- className %>ProcessTaskHandleForm form);
+    <%_ } -%>
     <%_ if (apiType == 'NEW_IMPORT') { -%>
     /**
      * 根据模式导入

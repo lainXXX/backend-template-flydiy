@@ -1,0 +1,193 @@
+<%_
+const inputParams = apiDefinition.inputParams
+const className = apiClassName;
+const base = apiDefinition.base
+const tables = [table]
+-%>
+package <%- basePackage %>;
+
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import org.hibernate.validator.constraints.Length;
+import org.hibernate.validator.constraints.Range;
+import cn.flydiy.cloud.base.data.pojo.form.FORM;
+import cn.flydiy.cloud.plugin.validator.constant.PatternConstant;
+import cn.flydiy.cloud.plugin.validator.annotation.BlankOrPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.IntegerEnumPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
+import cn.flydiy.cloud.plugin.validator.annotation.StringEnumPattern;
+import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy.DesenTypeEnum;
+import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import javax.validation.Valid;
+import javax.validation.constraints.*;
+import java.io.Serializable;
+import java.util.*;
+<%_ let f = false -%>
+<%_ tables.forEach(entityMetadata => { -%>
+    <%_ entityMetadata.fields.forEach(field => { -%>
+        <%_ if(field.propertyType == "BigDecimal"){ -%>
+            <%_  f = true -%>
+        <%_ }  -%>
+    <%_ }) -%>
+<%_ }) -%>
+<%_ if( f == true){ -%>
+import java.math.BigDecimal;
+<%_ } -%>
+<%_ if (tableFormImports != null && tableFormImports.length > 0) {
+    tableFormImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_})
+} -%>
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import cn.flydiy.cloud.web.base.jackson.deserializer.LongJsonDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.IntegerEnumDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.IntegerEnumArrayDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumArrayDeserializer;
+
+/**
+ * Form对象
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%- baseDependence.displayName %>
+ */
+@Data
+<%_ if (inputParams != null && inputParams.length > 0) { -%>
+@AllArgsConstructor
+<%_ } -%>
+@NoArgsConstructor
+@ApiModel
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
+public class <%- util.capFirst(className) %> extends FORM implements Serializable {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+    <%_ inputParams.forEach(inputParam => {
+        let paramType = inputParam.propertyType == 'Enum' ? (poClassName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType
+        if (inputParam.buildIn == '0') { -%>
+    @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
+        <%_ } else { -%>
+    @ApiModelProperty(hidden = true)
+        <%_ } -%>
+        <%_ if (inputParam.propertyType == 'Enum') { -%>
+            <%_ if (inputParam.array && inputParam.enumType == 'String') { -%>
+    @JsonDeserialize(using = StringEnumArrayDeserializer.class)
+            <%_ } else if (inputParam.array && inputParam.enumType == 'Integer') { -%>
+    @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
+            <%_ } else if (!inputParam.array && inputParam.enumType == 'Integer') { -%>
+    @JsonDeserialize(using = IntegerEnumDeserializer.class)
+            <%_ } else { -%>
+    @JsonDeserialize(using = StringEnumDeserializer.class)
+            <%_ } -%>
+        <%_ } -%>
+        <%_ if (inputParam.validateRule != null && inputParam.validateRule != '') { -%>
+    <%- inputParam.validateRule %>
+        <%_ } -%>
+        <%_ if (inputParam.notNull && paramType == 'String' && !inputParam.array) { -%>
+    @NotBlank(message = "<%- inputParam.propertyName %>不能为空")
+        <%_ } else if (inputParam.notNull && inputParam.array) { -%>
+    @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
+        <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
+    @NotNull(message = "<%- inputParam.propertyName %>不能为空")
+        <%_ } -%>
+        <%_ if (inputParam.propertyType === 'Long') { -%>
+    @JsonDeserialize(using = LongJsonDeserializer.class)
+        <%_ } -%>
+    private <%- paramType %> <%- inputParam.propertyName %>;
+
+    <%_ }) -%>
+        /**
+     * 流程任务操作参数
+     */
+    @ApiModelProperty("流程任务操作参数")
+    private HandleParameterCriteria __TASKHANDLEPARAMETER__ = new HandleParameterCriteria();
+
+    @Data
+    public static class HandleParameterCriteria implements Serializable {
+
+        /** default serialVersionUID */
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 动作类型（agree:同意（审批人）,revoke:撤销（发起人）,reject:驳回（审批人）,transfer:转审（审批人）,beforeAddsign:加签，在我之前（审批人）,afterAddsign:加签，在我之后（审批人）,cooperationAddsign:协作加签（审批人）,back:退回（审批人）
+         */
+        @ApiModelProperty(value = "动作类型（agree:同意（审批人）,revoke:撤销（发起人）,reject:驳回（审批人）,transfer:转审（审批人）,beforeAddsign:加签，在我之前（审批人）,afterAddsign:加签，在我之后（审批人）,cooperationAddsign:协作加签（审批人）,back:退回（审批人）", required = true)
+        private String action;
+
+        /**
+         * 目标用户（多个）
+         */
+        @ApiModelProperty(value = "目标用户（多个）", required = false)
+        private List<String> targetUsers;
+
+        /**
+         * 退回的目标节点（仅action=back）
+         */
+        @ApiModelProperty(value = "退回的目标节点（仅action=back）", required = false)
+        private String targetNode;
+
+        /**
+         * 评论
+         */
+        @ApiModelProperty(value = "评论", required = false)
+        private Comment comment;
+
+
+        @Data
+        @NoArgsConstructor
+        public static class Comment {
+
+            /**
+             * 文字评论
+             */
+            @ApiModelProperty(value = "文字评论", required = false)
+            protected String text;
+
+            /**
+             * 评论附件
+             */
+            @ApiModelProperty(value = "评论附件", required = false)
+            protected List<Attachment> attachments;
+
+            public Comment(String text, List<Attachment> attachments) {
+                this.text = text;
+                this.attachments = null == attachments ? Collections.emptyList() : attachments;
+            }
+
+            @Data
+            public static class Attachment {
+
+                /**
+                 * 文件ID
+                 */
+                @ApiModelProperty(value = "文件ID", required = false)
+                private String id;
+
+                /**
+                 * 文件名
+                 */
+                @ApiModelProperty(value = "文件名", required = false)
+                private String name;
+
+                /**
+                 * 文件类型
+                 */
+                @ApiModelProperty(value = "文件类型", required = false)
+                private String type;
+
+                /**
+                 * 访问地址
+                 */
+                @ApiModelProperty(value = "访问地址", required = false)
+                private String url;
+            }
+        }
+
+    }
+
+}

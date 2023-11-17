@@ -30,6 +30,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
     const models: Model_7_0[] = options.models;
     const modelColumns: ModelColumn_7_0[] = options.modelColumns;
     const modelIndexs: ModelIndex_7_0[] = options.modelIndexs;
+    const templateCode = options.project.templateCode;
 
         const tableInfo = new TableInfo_6_0();
         const table = new Table_6_0();
@@ -256,6 +257,13 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         }
         tableInfo.fields = fields;
         tableInfo.apiDefinitions = this.getDefaultApi(table.className, fields);
+        debugger
+        //新版流程接口生成，运行态模板添加
+        if(templateCode === 'server-runtime'){
+            debugger
+            tableInfo.apiDefinitions.push(this.getProcessStartFlowApi(table.className, fields));
+            tableInfo.apiDefinitions.push(this.getProcessTaskHandleFlowApi(table.className, fields))
+        }
         if (model.enableWorkflow === '1') {
             const api1 = this.getStartFlowApi(table.className, fields);
             const api2 = this.getApprovalFlowApi(table.className, fields);
@@ -1209,6 +1217,96 @@ private getStartFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6
     apiDefinitionBase60.relatedClassName = className;
     apiDefinitionBase60.methodDisplayName = '启动流程';
     apiDefinitionBase60.apiType = 'START_WORK_FLOW';
+    apiDefinitionBase60.status = 'FINISH';
+    apiDefinitionBase60.status = 'FINISH';
+    downloadTemplate.base = apiDefinitionBase60;
+    downloadTemplate.inputParams = [];
+    downloadTemplate.apiOrders = [];
+    downloadTemplate.outParams = [];
+    for (const field of fields) {
+        const inputParam60 = new InputParam_6_0();
+        inputParam60.buildIn = false;
+        inputParam60.propertyDisplayName = field.columnDisplayName;
+        inputParam60.searchRule = "equals";
+        inputParam60.relatedPropertyName = field.propertyName;
+        inputParam60.validateRule = '';
+        inputParam60.requestType = 'BODY';
+        inputParam60.array = false;
+        inputParam60.children = [];
+        inputParam60.notNull = false;
+        inputParam60.propertyName = field.propertyName;
+        inputParam60.propertyType = field.propertyType;
+        downloadTemplate.inputParams.push(inputParam60);
+    }
+    return downloadTemplate;
+}
+
+/**
+ * 新版启动流程
+ * @param className
+ */
+private getProcessStartFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+    const downloadTemplate = new ApiDefinition_6_0();
+    downloadTemplate.exposeApi = '0';
+    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+    apiDefinitionBase60.recordOutputParams = false;
+    apiDefinitionBase60.maxPageSize = 10000;
+    apiDefinitionBase60.methodName = 'processStart';
+    apiDefinitionBase60.className = className;
+    apiDefinitionBase60.permission = 'authorization';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/process-start';
+    apiDefinitionBase60.maxRemoveSize = 10000;
+    apiDefinitionBase60.httpType = 'POST';
+    apiDefinitionBase60.recordInputParams = false;
+    apiDefinitionBase60.enableLog = false;
+    apiDefinitionBase60.relatedClassName = className;
+    apiDefinitionBase60.methodDisplayName = '新版启动流程';
+    apiDefinitionBase60.apiType = 'PROCESS_START';
+    apiDefinitionBase60.status = 'FINISH';
+    apiDefinitionBase60.status = 'FINISH';
+    downloadTemplate.base = apiDefinitionBase60;
+    downloadTemplate.inputParams = [];
+    downloadTemplate.apiOrders = [];
+    downloadTemplate.outParams = [];
+    for (const field of fields) {
+        const inputParam60 = new InputParam_6_0();
+        inputParam60.buildIn = false;
+        inputParam60.propertyDisplayName = field.columnDisplayName;
+        inputParam60.searchRule = "equals";
+        inputParam60.relatedPropertyName = field.propertyName;
+        inputParam60.validateRule = '';
+        inputParam60.requestType = 'BODY';
+        inputParam60.array = false;
+        inputParam60.children = [];
+        inputParam60.notNull = false;
+        inputParam60.propertyName = field.propertyName;
+        inputParam60.propertyType = field.propertyType;
+        downloadTemplate.inputParams.push(inputParam60);
+    }
+    return downloadTemplate;
+}
+
+/**
+ * 新版流程任务操作
+ * @param className
+ */
+private getProcessTaskHandleFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+    const downloadTemplate = new ApiDefinition_6_0();
+    downloadTemplate.exposeApi = '0';
+    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+    apiDefinitionBase60.recordOutputParams = false;
+    apiDefinitionBase60.maxPageSize = 10000;
+    apiDefinitionBase60.methodName = 'processTaskHandle';
+    apiDefinitionBase60.className = className;
+    apiDefinitionBase60.permission = 'authorization';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/process-task-handle';
+    apiDefinitionBase60.maxRemoveSize = 10000;
+    apiDefinitionBase60.httpType = 'POST';
+    apiDefinitionBase60.recordInputParams = false;
+    apiDefinitionBase60.enableLog = false;
+    apiDefinitionBase60.relatedClassName = className;
+    apiDefinitionBase60.methodDisplayName = '新版流程任务操作';
+    apiDefinitionBase60.apiType = 'PROCESS_TASK_HANDLE';
     apiDefinitionBase60.status = 'FINISH';
     apiDefinitionBase60.status = 'FINISH';
     downloadTemplate.base = apiDefinitionBase60;
