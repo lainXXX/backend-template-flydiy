@@ -570,6 +570,30 @@ public class <%- className %>InnerController {
         return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
     }
 
+     <%_ } else if (apiType === 'PROCESS_TASKS') { -%>
+    public ResponseInfo<List<<%- className %>ProcessTasksVO>> <%- methodName %>(@PathVariable("id") <%- idType %> id) {
+
+        // 调用Service
+        List<<%- className %>ProcessTasksVO> result = <%- classNameLower %>Service.<%- methodName %>(id);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(result);
+
+        return ResponseInfo.<List<<%- className %>ProcessTasksVO>>success().data(result);
+    }
+
+     <%_ } else if (apiType === 'PROCESS_CHART') { -%>
+    public ResponseInfo<<%- className %>ProcessChartVO> <%- methodName %>(@PathVariable("id") <%- idType %> id) {
+
+        // 调用Service
+        <%- className %>ProcessChartVO result = <%- classNameLower %>Service.<%- methodName %>(id);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(result);
+
+        return ResponseInfo.<<%- className %>ProcessChartVO>success().data(result);
+    }
+
     <%_ } else if (apiType === 'ADVANCE_SEARCH') { -%>
     @RenderToRefs(
             value = {

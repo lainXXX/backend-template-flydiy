@@ -1799,6 +1799,78 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
     }
 
     <%_ }
+        if (apiType == 'PROCESS_TASKS') { -%>
+    @Override
+    public List<<%- className %>ProcessTasksVO> <%- methodName %>(<%- idType %> id) {
+
+        // 获取当前登录用户信息
+        User loginUser = SecurityUtils.getLoginUser().orElseThrow(() -> new RuntimeException("获取当前用户失败"));
+        String applicationName = Optional.ofNullable(PropertiesUtils.getInstance().getProperty("spring.application.name")).orElseThrow(() -> new RuntimeException("获取当前服务名称失败"));
+        String tableName = Optional.ofNullable(TableInfoHelper.getTableInfo(Model1PO.class)).map(v -> v.getTableName()).orElseThrow(() -> new RuntimeException("获取当前表名称失败"));
+
+        // 准备API所需的数据
+        String userId = loginUser.getUsername();
+        String orgId = Optional.ofNullable(loginUser.getAssignedOrg()).map(v -> v.getOrgId()).orElse(null);
+        String tenantId = loginUser.getTenantCode();
+        String businessRefId = String.valueOf(id);
+        String bussinessRefType = BusinessRefTypeEnum.FORM.getValue();// 目前还是表单驱动
+        String businessRefScope = String.format("F:%s:%s", applicationName, tableName); // 格式：F:服务名称:表名称
+
+        // 访问流程引擎查询审批任务列表
+        TaskListQuery taskListQuery = new TaskListQuery();
+        taskListQuery.setTenantId(tenantId);
+        taskListQuery.setUserId(userId);
+        taskListQuery.setBusinessRefId(businessRefId);
+        taskListQuery.setBusinessRefType(bussinessRefType);
+        taskListQuery.setBusinessRefScope(businessRefScope);
+        ResponseInfo<List<TaskListDTO>> getTasksResponseInfo = processEngineFeignClient.getTasks(taskListQuery);
+        logger.info("查询审批任务列表 ==> taskListQuery: {}, getTasksResponseInfo: {}", JSONUtil.toJsonStr(taskListQuery), JSONUtil.toJsonStr(getTasksResponseInfo));
+        if (!getTasksResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode()) || getTasksResponseInfo.getData() != null) {
+            List<TaskListDTO> data = getTasksResponseInfo.getData();
+            if (CollUtil.isNotEmpty(data)) {
+                return BeanUtil.copyToList(data, <%- className %>ProcessTasksVO.class);
+            }
+        }
+        return CollUtil.newArrayList();
+    }
+
+        <%_ }
+        if (apiType == 'PROCESS_CHART') { -%>
+    @Override
+    public <%- className %>ProcessChartVO <%- methodName %>(<%- idType %> id) {
+
+        // 获取当前登录用户信息
+        User loginUser = SecurityUtils.getLoginUser().orElseThrow(() -> new RuntimeException("获取当前用户失败"));
+        String applicationName = Optional.ofNullable(PropertiesUtils.getInstance().getProperty("spring.application.name")).orElseThrow(() -> new RuntimeException("获取当前服务名称失败"));
+        String tableName = Optional.ofNullable(TableInfoHelper.getTableInfo(Model1PO.class)).map(v -> v.getTableName()).orElseThrow(() -> new RuntimeException("获取当前表名称失败"));
+
+        // 准备API所需的数据
+        String userId = loginUser.getUsername();
+        String tenantId = loginUser.getTenantCode();
+        String businessRefId = String.valueOf(id);
+        String bussinessRefType = BusinessRefTypeEnum.FORM.getValue();// 目前还是表单驱动
+        String businessRefScope = String.format("F:%s:%s", applicationName, tableName); // 格式：F:服务名称:表名称
+
+        // 访问流程引擎查询流程图
+        ProcessChartQuery processChartQuery = new ProcessChartQuery();
+        processChartQuery.setTenantId(tenantId);
+        processChartQuery.setUserId(userId);
+        processChartQuery.setBusinessRefId(businessRefId);
+        processChartQuery.setBusinessRefType(bussinessRefType);
+        processChartQuery.setBusinessRefScope(businessRefScope);
+        ResponseInfo<ProcessChartDTO> getChartResponseInfo = processEngineFeignClient.getChart(processChartQuery);
+        logger.debug("查询流程图 ==> processChartQuery: {}, getChartResponseInfo: {}", JSONUtil.toJsonStr(processChartQuery), JSONUtil.toJsonStr(getChartResponseInfo));
+        if (!getChartResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode()) || getChartResponseInfo.getData() != null) {
+            ProcessChartDTO data = getChartResponseInfo.getData();
+            if (data != null) {
+                return BeanUtil.copyProperties(data, <%- className %>ProcessChartVO.class);
+            }
+        }
+        return null;
+    }
+
+
+    <%_ }
     if (apiType == 'START_WORK_FLOW') { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)

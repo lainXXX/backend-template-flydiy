@@ -162,10 +162,16 @@ export class WebFtpl extends MainHandler {
                 }
                 if (apiType == 'PROCESS_START') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
-                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStartVO;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
                 }
                 if (apiType == 'PROCESS_TASK_HANDLE') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
+                }
+                if (apiType == 'PROCESS_TASKS') {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                }
+                if (apiType == 'PROCESS_CHART') {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
                 }
                 if (apiType == 'EXPORT') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);

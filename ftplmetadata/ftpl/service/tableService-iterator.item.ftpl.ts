@@ -123,6 +123,12 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             if (apiType == 'PROCESS_TASK_HANDLE') {
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
             }
+            if (apiType == 'PROCESS_TASKS') {
+                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+            }
+            if (apiType == 'PROCESS_CHART') {
+                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+            }
             if (apiType == 'ADVANCE_SEARCH'
                 || apiType == 'ADVANCE_FINDONE_BY_PARAM'
                 || apiType == 'ADVANCE_FINDALL'
@@ -255,6 +261,16 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
                 entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.form.TaskHandleForm;`);
                 entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.enums.TaskHandleActionEnum;`);
+            }
+            if (apiType == 'PROCESS_TASKS') {
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.TaskListQuery;`);
+                entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.TaskListDTO;`);
+            }
+            if (apiType == 'PROCESS_CHART') {
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessChartQuery;`);
+                entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessChartDTO;`);
             }
             if (enableTreeList && apiType == 'TREE_LIST') {
                 entityServiceImplImprots.push(`import cn.flydiy.cloud.common.utils.TreeUtil;`);
@@ -560,6 +576,66 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                     await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
                         await ejs.render(
                             await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Start_Process_Table_VO.ftpl.ejs`),
+                            {
+                                enableTreeList: enableTreeList,
+                                basePackage: basePackage,
+                                apiDefinition: apiDefinition,
+                                entityName: entityName,
+                                poClassName: poClassName,
+                                table: table,
+                                projectInfo: projectInfo,
+                                baseDependence: baseDependence,
+                                apiClassName: outParamType,
+                                tableVOImports: voConcatImports,
+                                util: util,
+                                fn: fn2
+                            }));
+                }
+                //新版流程任务列表信息（vo生成）
+                if (base.apiType == 'PROCESS_TASKS') {
+
+                    outParamType = util.capFirst(entityName) + 'ProcessTasksVO';
+                    basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
+
+                    // 导包
+                    let tableVOImports: string[] = [];
+                    // 翻译包
+                    tableVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
+                    let voConcatImports = tableVOImports.concat(commonImports);
+
+                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                        await ejs.render(
+                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Tasks_Table_VO.ftpl.ejs`),
+                            {
+                                enableTreeList: enableTreeList,
+                                basePackage: basePackage,
+                                apiDefinition: apiDefinition,
+                                entityName: entityName,
+                                poClassName: poClassName,
+                                table: table,
+                                projectInfo: projectInfo,
+                                baseDependence: baseDependence,
+                                apiClassName: outParamType,
+                                tableVOImports: voConcatImports,
+                                util: util,
+                                fn: fn2
+                            }));
+                }
+                //新版流程任务列表信息（vo生成）
+                if (base.apiType == 'PROCESS_CHART') {
+
+                    outParamType = util.capFirst(entityName) + 'ProcessChartVO';
+                    basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
+
+                    // 导包
+                    let tableVOImports: string[] = [];
+                    // 翻译包
+                    tableVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
+                    let voConcatImports = tableVOImports.concat(commonImports);
+
+                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                        await ejs.render(
+                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Chart_Table_VO.ftpl.ejs`),
                             {
                                 enableTreeList: enableTreeList,
                                 basePackage: basePackage,
