@@ -385,6 +385,8 @@ export class QueryRunnerFtpl extends DatabaseMetadataHandler {
 
     let services: Array<ServiceApp_7_0> = new Array<ServiceApp_7_0>();
 
+    let frontServices: Array<ServiceApp_7_0> = new Array<ServiceApp_7_0>();
+
     if (runnerProjectList != null && runnerProjectList.length > 0) {
 
 
@@ -402,6 +404,15 @@ export class QueryRunnerFtpl extends DatabaseMetadataHandler {
                 service.name = runnerProject.name;
                 service.description = runnerProject.description;
                 services.push(service);
+            }
+
+            if (runnerProject.type === 'front') {
+                const frontService = new ServiceApp_7_0();
+                frontService.code = runnerProject.code;
+                frontService.type = runnerProject.type;
+                frontService.name = runnerProject.name;
+                frontService.description = runnerProject.description;
+                frontServices.push(frontService);
             }
 
             app.code = work.code;
