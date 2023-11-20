@@ -1,0 +1,65 @@
+<%_
+// 定义页面模版全局变量
+const className = apiClassName;
+const outParams = apiDefinition.outParams;
+const base = apiDefinition.base
+const DATA_DOMAIN_OBJECT = 'Object';
+let field = fn.getCurrentTablePrimaryKey()
+-%>
+package <%- basePackage %>;
+
+import lombok.EqualsAndHashCode;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import cn.flydiy.cloud.base.data.pojo.vo.VO;
+import javax.validation.constraints.*;
+import java.io.Serializable;
+import java.util.*;
+import java.math.BigDecimal;
+import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+<%_ if (tableVOImports != null && tableVOImports.length > 0) { -%>
+    <%_ tableVOImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_}) -%>
+<%_} -%>
+
+
+/**
+ * <p>描述: 流程图信息 </p>
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%- baseDependence.displayName %>
+ */
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+@ApiModel(value = "<%- util.capFirst(className) %>", description = "流程图信息")
+public class <%- util.capFirst(className) %> extends VO implements Serializable {
+
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+   /**
+     * 图表标题
+     */
+    @ApiModelProperty(value = "图表标题", required = true)
+    private String title;
+
+    /**
+     * 图表格式
+     */
+    @ApiModelProperty(value = "图表格式", required = true)
+    private String type;
+
+    /**
+     * 图表base64
+     */
+    @ApiModelProperty(value = "图表base64", required = true)
+    private String chartBase64;
+
+}

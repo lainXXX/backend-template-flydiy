@@ -36,6 +36,9 @@ import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.javers.core.diff.Change;
 import org.springframework.transaction.interceptor.TransactionAspectSupport;
+<%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+import cn.flydiy.cloud.plugin.process.engine.support.feign.ProcessEngineFeignClient;
+<%_ } -%>
 
 import cn.hutool.core.collection.CollUtil;
 import javax.annotation.Resource;
@@ -55,7 +58,10 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
     @Resource
     private <%- className %>Plugin <%- classNameLower %>Plugin;
-
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @Resource
+    private ProcessEngineFeignClient processEngineFeignClient;
+    <%_ } -%>
 <%_ if(hasWorkFlow) { -%>
     @Resource
     private FlowCenterFeignClient flowCenterFeignClient;
@@ -1600,6 +1606,313 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         return count;
     }
+
+    <%_ }
+    if (apiType == 'PROCESS_START') { -%>
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public <%- className %>ProcessStartVO <%- methodName %>(<%- className %>ProcessStartForm form) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("form", form);
+
+        // 流程执行预留前置事件
+        <%- classNameLower %>Plugin.beforeOnProcessStartForm(form, "<%- methodName %>", context);
+
+        // 表单转换PO
+        <%- classPOName %> record = <%- className %>Convert.toPo(form);
+
+        // 使用集合透传给钩子
+        List<<%- classPOName %>> records = new ArrayList<>();
+        records.add(record);
+
+        // 判断id是否为null，null就新增，否则更新
+        if (record.getId() == null) {
+            // 执行预留前置事件
+            <%- classNameLower %>Plugin.beforeOnCreate(records, "<%- methodName %>", context);
+
+            mapper.insert(record);
+
+            // 执行预留后置事件
+            <%- classNameLower %>Plugin.afterOnCreate(records, "<%- methodName %>", context);
+        } else {
+             // 执行预留前置事件
+            <%- classNameLower %>Plugin.beforeOnUpdate(records, "<%- methodName %>", context);
+
+            // 校验id
+            Object id = BeanUtil.getFieldValue(form, "id");
+
+            if (id == null) {
+                throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
+            }
+
+            // 验证数据是否存在
+            <%- classPOName %> rawRecord = mapper.selectById(form.getId());
+
+            if (rawRecord == null) {
+                throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST);
+            }
+
+            mapper.updateById(record);
+
+            // 执行预留后置事件
+            <%- classNameLower %>Plugin.afterOnUpdate(records, "<%- methodName %>", context);
+        }
+
+        <%- className %>ProcessStartVO vo = null;
+        // 获取当前登录用户信息
+        User loginUser = SecurityUtils.getLoginUser().orElseThrow(() -> new RuntimeException("获取当前用户失败"));
+        String applicationName = Optional.ofNullable(PropertiesUtils.getInstance().getProperty("spring.application.name")).orElseThrow(() -> new RuntimeException("获取当前服务名称失败"));
+        String tableName = Optional.ofNullable(TableInfoHelper.getTableInfo(Model1PO.class)).map(v -> v.getTableName()).orElseThrow(() -> new RuntimeException("获取当前表名称失败"));
+
+        // 准备API所需的数据
+        String userId = loginUser.getUsername();
+        String orgId = Optional.ofNullable(loginUser.getAssignedOrg()).map(v -> v.getOrgId()).orElse(null);
+        String tenantId = loginUser.getTenantCode();
+        String businessRefId = record.getId().toString();
+        String businessRefType = BusinessRefTypeEnum.FORM.getValue();// 目前还是表单驱动
+        String businessRefScope = String.format("F:%s:%s", applicationName, tableName); // 格式：F:服务名称:表名称
+        Map<String, Object> businessRefData = BeanUtil.beanToMap(record);
+
+        // 访问流程引擎校验业务是否已经提交过，已启动就不能重新启动了
+        ProcessStatusQuery processStatusQuery = new ProcessStatusQuery();
+        processStatusQuery.setTenantId(tenantId);
+        processStatusQuery.setUserId(userId);
+        processStatusQuery.setBusinessRefId(businessRefId);
+        processStatusQuery.setBusinessRefType(businessRefType);
+        processStatusQuery.setBusinessRefScope(businessRefScope);
+        ResponseInfo<ProcessStatusDTO> processStatusResponseInfo = processEngineFeignClient.getStatus(processStatusQuery);
+        context.put("processStatusResponseInfo", processStatusResponseInfo);
+        logger.info("启动流程前置校验 ==> processStatusQuery: {}, processStatusResponseInfo: {}", JSONUtil.toJsonStr(processStatusQuery), JSONUtil.toJsonStr(processStatusResponseInfo));
+        if (!processStatusResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode()) || processStatusResponseInfo.getData() != null) {
+            // 缺省值为TRUE
+            if (Optional.ofNullable(processStatusResponseInfo.getData().getIsExist()).orElse(Boolean.TRUE)) {
+                // 事务回滚
+                TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                // 流程执行预留后置事件
+                <%- classNameLower %>Plugin.afterOnProcessStartForm(form, "<%- methodName %>", context);
+                return null;
+            }
+
+            // 访问流程引擎关联业务开启流程
+            ProcessStartForm processStartForm = new ProcessStartForm();
+            processStartForm.setTenantId(tenantId);
+            processStartForm.setUserId(userId);
+            processStartForm.setOrgId(orgId);
+            processStartForm.setBusinessRefId(businessRefId);
+            processStartForm.setBusinessRefType(businessRefType);
+            processStartForm.setBusinessRefScope(businessRefScope);
+            processStartForm.setBusinessRefData(businessRefData);
+            // 额外参数
+            processStartForm.setPriority(form.get__PROCESSSTARTPARAMETER__().getPriority());
+            processStartForm.setTitle(form.get__PROCESSSTARTPARAMETER__().getTitle());
+            processStartForm.setProcessDefinitionId(form.get__PROCESSSTARTPARAMETER__().getProcessDefinitionId());
+            processStartForm.setProcessDefinitionKey(form.get__PROCESSSTARTPARAMETER__().getProcessDefinitionKey());
+            ResponseInfo<ProcessStartedResultDTO> startResponseInfo = processEngineFeignClient.start(processStartForm);
+            context.put("startResponseInfo", startResponseInfo);
+            logger.info("启动流程 ==> processStartForm: {}, startResponseInfo: {}", JSONUtil.toJsonStr(processStartForm), JSONUtil.toJsonStr(startResponseInfo));
+            if (!startResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode()) || startResponseInfo.getData() != null) {
+                vo = BeanUtil.copyProperties(startResponseInfo.getData(),<%- className %>ProcessStartVO.class);
+                // TODO 这里成功可以判断是否要更新实体上关联的流程状态以及流程实例ID
+
+            } else {
+                // 事务回滚
+                TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+
+                // 执行预留后置事件
+                <%- classNameLower %>Plugin.afterOnProcessStartForm(form, "<%- methodName %>", context);
+
+                return null;
+            }
+
+        } else {
+            // 事务回滚
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+
+            // 执行预留后置事件
+            <%- classNameLower %>Plugin.afterOnProcessStartForm(form, "<%- methodName %>", context);
+
+            return null;
+        }
+
+        // 执行预留后置事件
+        <%- classNameLower %>Plugin.afterOnProcessStartForm(form, "<%- methodName %>", context);
+
+        return vo;
+    }
+
+    <%_ }
+        if (apiType == 'PROCESS_TASK_HANDLE') { -%>
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public Boolean <%- methodName %>(<%- className %>ProcessTaskHandleForm form) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("form", form);
+
+        // 流程执行预留前置事件
+        <%- classNameLower %>Plugin.beforeOnProcessTaskHandleForm(form, "<%- methodName %>", context);
+
+        // 表单转换PO
+        <%- classPOName %> record = <%- className %>Convert.toPo(form);
+
+        // 使用集合透传给钩子
+        List<<%- classPOName %>> records = new ArrayList<>();
+        records.add(record);
+
+        // 流程执行预留前置事件
+        <%- classNameLower %>Plugin.beforeOnUpdate(records, "<%- methodName %>", context);
+
+        // 校验id
+        Object id = BeanUtil.getFieldValue(form, "id");
+
+        if (id == null) {
+            throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
+        }
+
+        // 验证数据是否存在
+        Model1PO rawRecord = mapper.selectById(form.getId());
+
+        if (rawRecord == null) {
+            throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST);
+        }
+
+        mapper.updateById(record);
+
+        // 执行后置前置事件
+        <%- classNameLower %>Plugin.afterOnUpdate(records, "<%- methodName %>", context);
+
+        // 再查询一次
+        <%- classPOName %> nowRecord = mapper.selectById(form.getId());
+
+        // 获取当前登录用户信息
+        User loginUser = SecurityUtils.getLoginUser().orElseThrow(() -> new RuntimeException("获取当前用户失败"));
+        String applicationName = Optional.ofNullable(PropertiesUtils.getInstance().getProperty("spring.application.name")).orElseThrow(() -> new RuntimeException("获取当前服务名称失败"));
+        String tableName = Optional.ofNullable(TableInfoHelper.getTableInfo(Model1PO.class)).map(v -> v.getTableName()).orElseThrow(() -> new RuntimeException("获取当前表名称失败"));
+
+        // 准备API所需的数据
+        String userId = loginUser.getUsername();
+        String orgId = Optional.ofNullable(loginUser.getAssignedOrg()).map(v -> v.getOrgId()).orElse(null);
+        String tenantId = loginUser.getTenantCode();
+        String businessRefId = form.getId().toString();
+        String bussinessRefType = BusinessRefTypeEnum.FORM.getValue();// 目前还是表单驱动
+        String businessRefScope = String.format("F:%s:%s", applicationName, tableName); // 格式：F:服务名称:表名称
+
+        // 访问流程引擎操作流程任务
+        TaskHandleForm taskHandleForm = new TaskHandleForm();
+        taskHandleForm.setTenantId(tenantId);
+        taskHandleForm.setUserId(userId);
+        taskHandleForm.setOrgId(orgId);
+        taskHandleForm.setBusinessRefId(businessRefId);
+        taskHandleForm.setBusinessRefType(bussinessRefType);
+        taskHandleForm.setBusinessRefScope(businessRefScope);
+        taskHandleForm.setBusinessRefData(JSONUtil.parseObj(nowRecord));
+        taskHandleForm.setAction(TaskHandleActionEnum.getActionByName(form.get__TASKHANDLEPARAMETER__().getAction()));
+        taskHandleForm.setTargetUsers(form.get__TASKHANDLEPARAMETER__().getTargetUsers());
+        taskHandleForm.setTargetNode(form.get__TASKHANDLEPARAMETER__().getTargetNode());
+        taskHandleForm.setComment(BeanUtil.copyProperties(form.get__TASKHANDLEPARAMETER__().getComment(), TaskHandleForm.Comment.class));
+        ResponseInfo<Boolean> taskHandleResponseInfo = processEngineFeignClient.taskHandle(taskHandleForm);
+        context.put("taskHandleResponseInfo", taskHandleResponseInfo);
+        logger.info("流程任务操作 ==> taskHandleForm: {}, taskHandleResponseInfo: {}", JSONUtil.toJsonStr(taskHandleForm), JSONUtil.toJsonStr(taskHandleResponseInfo));
+        if (!taskHandleResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode()) || taskHandleResponseInfo.getData() != null) {
+            // 缺省值为FALSE
+            if (Optional.ofNullable(taskHandleResponseInfo.getData()).orElse(Boolean.FALSE)) {
+
+                // 执行预留后置事件
+                <%- classNameLower %>Plugin.afterOnProcessTaskHandleForm(form, "<%- methodName %>", context);
+                return Boolean.TRUE;
+            } else {
+                // 事务回滚
+                TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+
+                // 执行预留后置事件
+                <%- classNameLower %>Plugin.afterOnProcessTaskHandleForm(form, "<%- methodName %>", context);
+                return Boolean.FALSE;
+            }
+
+        } else {
+            // 事务回滚
+            TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+
+            // 执行预留后置事件
+            <%- classNameLower %>Plugin.afterOnProcessTaskHandleForm(form, "<%- methodName %>", context);
+            return Boolean.FALSE;
+        }
+    }
+
+    <%_ }
+        if (apiType == 'PROCESS_TASKS') { -%>
+    @Override
+    public List<<%- className %>ProcessTasksVO> <%- methodName %>(<%- idType %> id) {
+
+        // 获取当前登录用户信息
+        User loginUser = SecurityUtils.getLoginUser().orElseThrow(() -> new RuntimeException("获取当前用户失败"));
+        String applicationName = Optional.ofNullable(PropertiesUtils.getInstance().getProperty("spring.application.name")).orElseThrow(() -> new RuntimeException("获取当前服务名称失败"));
+        String tableName = Optional.ofNullable(TableInfoHelper.getTableInfo(Model1PO.class)).map(v -> v.getTableName()).orElseThrow(() -> new RuntimeException("获取当前表名称失败"));
+
+        // 准备API所需的数据
+        String userId = loginUser.getUsername();
+        String orgId = Optional.ofNullable(loginUser.getAssignedOrg()).map(v -> v.getOrgId()).orElse(null);
+        String tenantId = loginUser.getTenantCode();
+        String businessRefId = String.valueOf(id);
+        String bussinessRefType = BusinessRefTypeEnum.FORM.getValue();// 目前还是表单驱动
+        String businessRefScope = String.format("F:%s:%s", applicationName, tableName); // 格式：F:服务名称:表名称
+
+        // 访问流程引擎查询审批任务列表
+        TaskListQuery taskListQuery = new TaskListQuery();
+        taskListQuery.setTenantId(tenantId);
+        taskListQuery.setUserId(userId);
+        taskListQuery.setBusinessRefId(businessRefId);
+        taskListQuery.setBusinessRefType(bussinessRefType);
+        taskListQuery.setBusinessRefScope(businessRefScope);
+        ResponseInfo<List<TaskListDTO>> getTasksResponseInfo = processEngineFeignClient.getTasks(taskListQuery);
+        logger.info("查询审批任务列表 ==> taskListQuery: {}, getTasksResponseInfo: {}", JSONUtil.toJsonStr(taskListQuery), JSONUtil.toJsonStr(getTasksResponseInfo));
+        if (!getTasksResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode()) || getTasksResponseInfo.getData() != null) {
+            List<TaskListDTO> data = getTasksResponseInfo.getData();
+            if (CollUtil.isNotEmpty(data)) {
+                return BeanUtil.copyToList(data, <%- className %>ProcessTasksVO.class);
+            }
+        }
+        return CollUtil.newArrayList();
+    }
+
+        <%_ }
+        if (apiType == 'PROCESS_CHART') { -%>
+    @Override
+    public <%- className %>ProcessChartVO <%- methodName %>(<%- idType %> id) {
+
+        // 获取当前登录用户信息
+        User loginUser = SecurityUtils.getLoginUser().orElseThrow(() -> new RuntimeException("获取当前用户失败"));
+        String applicationName = Optional.ofNullable(PropertiesUtils.getInstance().getProperty("spring.application.name")).orElseThrow(() -> new RuntimeException("获取当前服务名称失败"));
+        String tableName = Optional.ofNullable(TableInfoHelper.getTableInfo(Model1PO.class)).map(v -> v.getTableName()).orElseThrow(() -> new RuntimeException("获取当前表名称失败"));
+
+        // 准备API所需的数据
+        String userId = loginUser.getUsername();
+        String tenantId = loginUser.getTenantCode();
+        String businessRefId = String.valueOf(id);
+        String bussinessRefType = BusinessRefTypeEnum.FORM.getValue();// 目前还是表单驱动
+        String businessRefScope = String.format("F:%s:%s", applicationName, tableName); // 格式：F:服务名称:表名称
+
+        // 访问流程引擎查询流程图
+        ProcessChartQuery processChartQuery = new ProcessChartQuery();
+        processChartQuery.setTenantId(tenantId);
+        processChartQuery.setUserId(userId);
+        processChartQuery.setBusinessRefId(businessRefId);
+        processChartQuery.setBusinessRefType(bussinessRefType);
+        processChartQuery.setBusinessRefScope(businessRefScope);
+        ResponseInfo<ProcessChartDTO> getChartResponseInfo = processEngineFeignClient.getChart(processChartQuery);
+        logger.debug("查询流程图 ==> processChartQuery: {}, getChartResponseInfo: {}", JSONUtil.toJsonStr(processChartQuery), JSONUtil.toJsonStr(getChartResponseInfo));
+        if (!getChartResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode()) || getChartResponseInfo.getData() != null) {
+            ProcessChartDTO data = getChartResponseInfo.getData();
+            if (data != null) {
+                return BeanUtil.copyProperties(data, <%- className %>ProcessChartVO.class);
+            }
+        }
+        return null;
+    }
+
 
     <%_ }
     if (apiType == 'START_WORK_FLOW') { -%>

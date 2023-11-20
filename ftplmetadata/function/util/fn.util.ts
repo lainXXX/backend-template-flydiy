@@ -94,6 +94,7 @@ export class FN {
             case 'WORK_FLOW_APPROVAL':
             case 'NEW_IMPORT':
             case 'IMPORT':
+            case 'PROCESS_START':
                 if (subParamName) {
                     return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicForm';
                 }
@@ -145,6 +146,7 @@ export class FN {
             case 'WORK_FLOW_APPROVAL':
             case 'NEW_IMPORT' :
             case 'IMPORT':
+            case 'PROCESS_START':
                 return 'update';
             case 'ADVANCE_SEARCH':
             case 'ADVANCE_FINDONE_BY_PARAM':
