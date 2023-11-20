@@ -419,6 +419,8 @@ export class QueryRunnerFtpl extends DatabaseMetadataHandler {
 
             app.services = services;
 
+            app.frontServices = frontServices;
+
             if (runnerProject.type === 'front') {
 
                 const app: FrontApp_7_0 = new FrontApp_7_0();
