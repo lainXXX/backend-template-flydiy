@@ -1,5 +1,6 @@
 import {ejs, fs} from '@flydiy/sandbox';
 import {MainHandler} from "../../handler.interface";
+import {ShardingProjectProperties} from "../../hook/entity/7.0/project-7.0";
 
 export function register() {
     return new ConfigFtpl();
@@ -13,6 +14,7 @@ export class ConfigFtpl extends MainHandler {
         baseDependence : any,
         projectCode : any,
         basePackage : any,
+        shardingProjectProperties : any,
     }
 
     init(MD: any){
@@ -21,6 +23,7 @@ export class ConfigFtpl extends MainHandler {
             baseDependence : MD.projectInfo.baseDependence,
             projectCode : MD.projectCode,
             basePackage : MD.basePackage,
+            shardingProjectProperties : MD.shardingProjectProperties as ShardingProjectProperties[],
         }
     }
 
@@ -30,6 +33,8 @@ export class ConfigFtpl extends MainHandler {
 
     const baseDependence = this.in.baseDependence;
 
+    const shardingProjectProperties: ShardingProjectProperties[] = this.in.shardingProjectProperties;
+
     let basePackage = projectInfo.basePackage + ".auto.config";
 
     // Ejs模版文件基础路径
@@ -37,6 +42,12 @@ export class ConfigFtpl extends MainHandler {
 
     // 代码源文件的基础路径
     const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
+
+    if (shardingProjectProperties.length > 0) {
+        await fs.writeFile(`${autoSourceBasePath}/config/DataSourceConfiguration.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/config/DataSourceConfiguration.ftpl.ejs`),
+            {projectInfo: projectInfo, basePackage: basePackage}));
+    }
 
     await fs.writeFile(`${autoSourceBasePath}/config/FeignMultipartSupportConfig.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/config/FeignMultipartSupportConfig.ftpl.ejs`),

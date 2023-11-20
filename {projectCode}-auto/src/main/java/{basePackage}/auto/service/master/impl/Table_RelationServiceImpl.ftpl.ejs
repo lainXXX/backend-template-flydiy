@@ -57,16 +57,11 @@ import java.util.stream.Collectors;
 public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- masterClassPOName %>, <%- idType %>, <%- className.substring(0, className.length - 6) %>Mapper> implements <%- className %>Service {
 
 <%_
-let resouceName = null;
-fn.distinct(childrens).forEach(children => {
-    if (resouceName === children.slaveClassName) {
-        return true;
-    } -%>
+fn.distinctVO(childrens).forEach(children => { -%>
     @Resource
     private <%- util.capFirst(tableClassNamePrefix) + children.slaveClassName %>Mapper <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper;
 
-    <%_ resouceName = children.slaveClassName;
-});
+    <%_});
 let optimisticLockName = null
 let optimisticLockType = null
 masterTableInfo.fields.forEach(field => {
