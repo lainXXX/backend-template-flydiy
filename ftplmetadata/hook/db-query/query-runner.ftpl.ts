@@ -1,5 +1,6 @@
 import {Menu_7_0, MenuApi_7_0} from "../entity/7.0/menu-7.0";
 import {
+    Api_7_0,
     App_7_0,
     ComputeRule_7_0,
     DictData_7_0,
@@ -40,7 +41,8 @@ export class QueryRunnerFtpl extends DatabaseMetadataHandler {
         menus: undefined,
         menuApis: undefined,
         menuApiRef: undefined,
-        runnerApp: undefined
+        runnerApp: undefined,
+        logicApis: undefined
 
     };
 
@@ -267,6 +269,7 @@ export class QueryRunnerFtpl extends DatabaseMetadataHandler {
         "target, " +
         "url, " +
         "tree_sort AS treeSort,"+
+        "tree_sort AS treeSort,"+
         "is_show AS isShow, " +
         "is_user AS isUser, " +
         "ctrl_type AS ctrlType, " +
@@ -306,6 +309,30 @@ export class QueryRunnerFtpl extends DatabaseMetadataHandler {
         ]
     );
     this.out.menuApis = menuApis;
+
+    /**
+     * 查询api（逻辑）
+     */
+    const logicApis: Array<Api_7_0> = await this.ds.query(
+        "SELECT " +
+        "l.id AS id," +
+        "l.work_id AS workId," +
+        "l.project_id AS projectId," +
+        "l.code AS code, " +
+        "l.method_type AS methodType, " +
+        "l.url AS url, " +
+        "p.code AS serviceCode, " +
+        "l.permission as permission " +
+        "from t_logic l " +
+        "LEFT JOIN t_project p ON l.project_id = p.id " +
+        "WHERE l.work_id = ? " +
+        "AND l.type = 'LOGIC' " +
+        "AND l.is_deleted = '0';",
+        [
+            workId
+        ]
+    );
+    this.out.logicApis = logicApis;
 
 
     /**

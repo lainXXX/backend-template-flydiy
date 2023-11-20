@@ -192,3 +192,46 @@ export class ServiceApp_7_0 {
     description: string;
 
 }
+
+export class Api_7_0 {
+
+    /**
+     * 服务编码
+     */
+    serviceCode: string;
+
+    /**
+     * id
+     */
+    id: string;
+
+    /**
+     * 应用ID
+     */
+    workId: string;
+
+    /**
+     * 服务ID
+     */
+    projectId: string;
+
+    /**
+     * 编码
+     */
+    code: string;
+
+    /**
+     * 权限
+     */
+    permission: string;
+
+    /**
+     * 请求类型
+     */
+    methodType: string;
+
+    /**
+     * url地址
+     */
+    url: string;
+}

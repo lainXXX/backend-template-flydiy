@@ -107,6 +107,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
             extendJson_6_0.skipControllers = model.extendJson.skipControllers;
             extendJson_6_0.omitBasicController = model.extendJson.omitBasicController;
             extendJson_6_0.enableAuditLog = model.extendJson.enableAuditLog;
+            extendJson_6_0.enableSharding = model.extendJson.enableSharding;
         }
         table.extendJson = extendJson_6_0;
 

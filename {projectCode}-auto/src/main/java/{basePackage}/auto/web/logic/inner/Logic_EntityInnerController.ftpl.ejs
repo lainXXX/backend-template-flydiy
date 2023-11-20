@@ -17,6 +17,7 @@ import cn.afterturn.easypoi.excel.entity.ExportParams;
 import cn.afterturn.easypoi.excel.entity.params.ExcelExportEntity;
 import cn.afterturn.easypoi.excel.entity.result.ExcelImportResult;
 import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
+import org.apache.poi.hssf.util.HSSFColor;
 import cn.flydiy.cloud.base.constant.Constant;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
@@ -313,6 +314,9 @@ api.apiDefinitions.forEach(apiDefinition => {
 
         ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
 
+        // 表头设置为灰色
+        exportParams.setColor(HSSFColor.HSSFColorPredefined.GREY_50_PERCENT.getIndex());
+
         // 设置字典处理器
         exportParams.setDictHandler(excelDictHandler);
 
@@ -368,10 +372,12 @@ api.apiDefinitions.forEach(apiDefinition => {
             return ResponseInfo.<ImportResultVO>success(importResultVO);
         }
 
-        int total = importExcelFormList.size();
+        List<<%- pojoClassName %>Form> excelFormList = importExcelFormList.stream().filter(importExcelForm -> ObjectIsNotNullUtil.isAllFieldNotNull(importExcelForm)).collect(Collectors.toList());
+
+        int total = excelFormList.size();
 
         // 调用Service
-        List<<%- pojoClassName %>Form> failureDataList = <%- logicServiceTypeVarName %>.<%- methodName %>(importMode, importExcelFormList);
+        List<<%- pojoClassName %>Form> failureDataList = <%- logicServiceTypeVarName %>.<%- methodName %>(importMode, excelFormList);
 
         importResultVO.setSuccessSize(total - failureDataList.size());
 
@@ -380,6 +386,9 @@ api.apiDefinitions.forEach(apiDefinition => {
         if (CollUtil.isNotEmpty(failureDataList)) {
 
             ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
+
+            // 表头设置为灰色
+            exportParams.setColor(HSSFColor.HSSFColorPredefined.GREY_50_PERCENT.getIndex());
 
             Workbook workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>Form.class, failureDataList);
 

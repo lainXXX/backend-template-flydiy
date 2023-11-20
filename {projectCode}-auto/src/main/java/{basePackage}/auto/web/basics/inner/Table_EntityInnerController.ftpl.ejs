@@ -12,6 +12,7 @@ import cn.afterturn.easypoi.excel.entity.result.ExcelImportResult;
 import cn.afterturn.easypoi.handler.inter.IExcelDictHandler;
 import cn.flydiy.cloud.base.exception.plugin.PoiException;
 import cn.flydiy.cloud.base.exception.plugin.enums.PoiExceptionEnum;
+import org.apache.poi.hssf.util.HSSFColor;
 import org.apache.poi.openxml4j.util.ZipSecureFile;
 import org.apache.poi.ss.usermodel.Workbook;
 import cn.flydiy.cloud.base.constant.Constant;
@@ -258,6 +259,9 @@ public class <%- className %>InnerController {
 
         ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
 
+        // 表头设置为灰色
+        exportParams.setColor(HSSFColor.HSSFColorPredefined.GREY_50_PERCENT.getIndex());
+
         // 设置字典处理器
         exportParams.setDictHandler(excelDictHandler);
 
@@ -268,25 +272,23 @@ public class <%- className %>InnerController {
         }
 
         if (CollUtil.isNotEmpty(query.getIds())) {
-
             // idList不为空，直接根据ids查询数据
             results = <%- classNameLower %>Service.getExportDataByIds(query.getIds());
-
-            exportResultVO.setExportDataSize(query.getIds().size());
-
         } else {
-
             results = <%- classNameLower %>Service.export(query, pageDTO.getPageIndex().intValue(), pageDTO.getPageSize().intValue());
-
-            exportResultVO.setExportDataSize(results.size());
         }
+
+        List<<%- pojoClassName %>VO> exportVOList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
+
+
+        exportResultVO.setExportDataSize(exportVOList.size());
 
         Workbook workbook = null;
 
         if (CollUtil.isNotEmpty(colList)) {
-            workbook = ExcelExportUtil.exportExcel(exportParams, colList, results);
+            workbook = ExcelExportUtil.exportExcel(exportParams, colList, exportVOList);
         } else {
-            workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>VO.class, results);
+            workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>VO.class, exportVOList);
         }
 
         try {
@@ -296,6 +298,14 @@ public class <%- className %>InnerController {
             exportResultVO.setExportExcelData(byteArray);
         } catch (IOException e) {
             throw new RuntimeException(e);
+        } finally {
+            if (workbook != null) {
+                try {
+                    workbook.close();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
         }
 
         return ResponseInfo.<ExportResultVO>success(exportResultVO);
@@ -330,10 +340,12 @@ public class <%- className %>InnerController {
             return ResponseInfo.<ImportResultVO>success(importResultVO);
         }
 
-        int total = importExcelFormList.size();
+        List<<%- pojoClassName %>Form> excelFormList = importExcelFormList.stream().filter(importExcelForm -> ObjectIsNotNullUtil.isAllFieldNotNull(importExcelForm)).collect(Collectors.toList());
+
+        int total = excelFormList.size();
 
         // 调用Service
-        List<<%- pojoClassName %>Form> failureDataList = <%- classNameLower %>Service.importExcel(importMode, importExcelFormList);
+        List<<%- pojoClassName %>Form> failureDataList = <%- classNameLower %>Service.importExcel(importMode, excelFormList);
 
         importResultVO.setSuccessSize(total - failureDataList.size());
 
@@ -342,6 +354,9 @@ public class <%- className %>InnerController {
         if (CollUtil.isNotEmpty(failureDataList)) {
 
             ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
+
+            // 表头设置为灰色
+            exportParams.setColor(HSSFColor.HSSFColorPredefined.GREY_50_PERCENT.getIndex());
 
             Workbook workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>Form.class, failureDataList);
 
