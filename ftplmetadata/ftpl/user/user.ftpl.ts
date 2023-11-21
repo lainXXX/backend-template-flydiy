@@ -129,6 +129,12 @@ export class UserFtpl extends MainHandler {
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/system/EmpUserUpdateForm.ftpl.ejs`),
                     {basePackage: basePackage, enumsBasePackage: enumsBasePackage}));
 
+            if (projectInfo.templateCode === 'server-runtime') {
+                await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/system/HandleParameterCriteria.java`,
+                    await ejs.render(
+                        await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/system/HandleParameterCriteria.ftpl.ejs`),
+                        {basePackage: basePackage, enumsBasePackage: enumsBasePackage}));
+            }
             basePackage = projectInfo.basePackage + ".auto.pojo.vo.system";
 
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/EmpUserGetByIdVO.java`,
