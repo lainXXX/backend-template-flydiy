@@ -290,7 +290,7 @@ api.apiDefinitions.forEach(apiDefinition => {
                 }
             });
         }
-        if ((base.isExprot || base.apiType === 'EXPORT') && base.apiType !== 'NEW_EXPORT') {
+        if ((base.isExprot || base.apiType === 'EXPORT') && base.apiType !== 'NEW_EXPORT' && base.apiType !== 'ADVANCE_EXPORT') {
             inParamTypeList.push(`HttpServletResponse response`);
         }
         inParamType = inParamTypeList.join(', ');
@@ -418,9 +418,26 @@ api.apiDefinitions.forEach(apiDefinition => {
         <%- serviceCustomAnnotation %>
     <%_ }) -%>
     <%_ if (base.enableTransaction) { -%>
-        @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
+    @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
     <%_ } -%>
     public ExportResultVO <%- methodName %>(<%- inParamType %>, PageQuery pageDTO, List<ExcelExportEntity> colList, ExportParams exportParams) {
+
+    <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
+        throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
+    <%_ } else {-%>
+        <%- base.sourceCode %>
+    <%_}-%>
+    }
+    <%_  } else if (apiType === 'ADVANCE_EXPORT') {-%>
+
+    @Override
+    <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
+        <%- serviceCustomAnnotation %>
+    <%_ }) -%>
+    <%_ if (base.enableTransaction) { -%>
+    @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
+    <%_ } -%>
+    public ExportResultVO <%- methodName %>(<%- inParamType %>, PageQuery pageDTO, ExportParams exportParams) {
 
     <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
         throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});

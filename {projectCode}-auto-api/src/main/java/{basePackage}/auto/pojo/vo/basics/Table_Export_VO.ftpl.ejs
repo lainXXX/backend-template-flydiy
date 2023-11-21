@@ -48,7 +48,7 @@ import cn.flydiy.cloud.web.base.jackson.serializer.StringEnumSerializer;
 @Data
 <%_ if (outParams != null && outParams.length > 0) { -%>
 @AllArgsConstructor
-<%_ } else if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE') { -%>
+<%_ } else if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE' || base.apiType == 'ADVANCE_EXPORT') { -%>
 @AllArgsConstructor
 <%_ } -%>
 @NoArgsConstructor
@@ -59,7 +59,7 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     private static final long serialVersionUID = 1L;
 
 <%_
-if (apiType == 'EXPORT' || apiType == 'DOWNLOAD_TEMPLATE') {
+if (apiType == 'EXPORT' || apiType == 'DOWNLOAD_TEMPLATE' || base.apiType == 'ADVANCE_EXPORT') {
     tables.forEach(entityMetadata => {
         if (entityMetadata.table.className == poClassName){
             entityMetadata.fields.forEach(field => {

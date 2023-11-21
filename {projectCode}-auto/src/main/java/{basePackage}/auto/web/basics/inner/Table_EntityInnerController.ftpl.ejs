@@ -105,7 +105,6 @@ public class <%- className %>InnerController {
     if (skipControllers.indexOf(apiType) >= 0) {
         return
     } -%>
-
     /**
      * <%- methodDisplayName %>
      */
@@ -259,9 +258,6 @@ public class <%- className %>InnerController {
 
         ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
 
-        // 表头设置为灰色
-        exportParams.setColor(HSSFColor.HSSFColorPredefined.GREY_50_PERCENT.getIndex());
-
         // 设置字典处理器
         exportParams.setDictHandler(excelDictHandler);
 
@@ -278,17 +274,14 @@ public class <%- className %>InnerController {
             results = <%- classNameLower %>Service.export(query, pageDTO.getPageIndex().intValue(), pageDTO.getPageSize().intValue());
         }
 
-        List<<%- pojoClassName %>VO> exportVOList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
-
-
-        exportResultVO.setExportDataSize(exportVOList.size());
+        exportResultVO.setExportDataSize(results.size());
 
         Workbook workbook = null;
 
         if (CollUtil.isNotEmpty(colList)) {
-            workbook = ExcelExportUtil.exportExcel(exportParams, colList, exportVOList);
+            workbook = ExcelExportUtil.exportExcel(exportParams, colList, results);
         } else {
-            workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>VO.class, exportVOList);
+            workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>VO.class, results);
         }
 
         try {
@@ -354,9 +347,6 @@ public class <%- className %>InnerController {
         if (CollUtil.isNotEmpty(failureDataList)) {
 
             ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
-
-            // 表头设置为灰色
-            exportParams.setColor(HSSFColor.HSSFColorPredefined.GREY_50_PERCENT.getIndex());
 
             Workbook workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>Form.class, failureDataList);
 
@@ -701,6 +691,69 @@ public class <%- className %>InnerController {
 
         // 调用Service
         return ResponseInfo.<Long>success().data(<%- classNameLower %>Service.<%- methodName %>(query));
+    }
+
+    <%_ } else if (apiType === 'ADVANCE_EXPORT') { -%>
+    public ResponseInfo<ExportResultVO> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- pojoClassName %>Criteria query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        ExportResultVO exportResultVO = new ExportResultVO();
+
+        List<ExcelExportEntity> colList = new ArrayList<>();
+
+        List<<%- pojoClassName %>VO> results = new ArrayList<>();
+
+        ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
+
+        // 设置字典处理器
+        exportParams.setDictHandler(excelDictHandler);
+
+        // 替换下划线
+        if (CollUtil.isNotEmpty(query.getTitleList())) {
+            query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
+            colList = ExcelTranslateUtil.createExcelExportEntityList(query.getTitleList(), <%- pojoClassName %>VO.class);
+        }
+
+        if (CollUtil.isNotEmpty(query.getIds())) {
+            // idList不为空，直接根据ids查询数据
+            results = <%- classNameLower %>Service.getAdvanceExportDataByIds(query.getIds());
+        } else {
+            results = <%- classNameLower %>Service.<%- methodName %>(query, pageDTO.getPageIndex().intValue(), pageDTO.getPageSize().intValue());
+        }
+
+        exportResultVO.setExportDataSize(results.size());
+
+        Workbook workbook = null;
+
+        if (CollUtil.isNotEmpty(colList)) {
+            workbook = ExcelExportUtil.exportExcel(exportParams, colList, results);
+        } else {
+            workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>VO.class, results);
+        }
+
+        try {
+            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
+            workbook.write(byteArrayOutputStream);
+            byte[] byteArray = byteArrayOutputStream.toByteArray();
+            exportResultVO.setExportExcelData(byteArray);
+        } catch (IOException e) {
+            throw new RuntimeException(e);
+        } finally {
+            if (workbook != null) {
+                try {
+                    workbook.close();
+                } catch (IOException e) {
+                    throw new RuntimeException(e);
+                }
+            }
+        }
+
+        return ResponseInfo.<ExportResultVO>success(exportResultVO);
     }
 
     <%_ } else if (apiType === 'UPDATE_OPTIMIZE') { -%>

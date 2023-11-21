@@ -293,7 +293,34 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @return 是否导入成功
      */
     boolean <%- methodName %>(List<<%- pojoClassName %>Form> forms);
+    <%_ } -%>
+    <%_ if (apiType == 'ADVANCE_EXPORT') { -%>
 
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param query     查询参数
+     * @param pageIndex 分页页数
+     * @param pageSize  分页条数
+     * @return 数据实体集合
+     */
+    List<<%- pojoClassName %>VO> <%- methodName %>(<%- pojoClassName %>Criteria query, int pageIndex, int pageSize);
+
+    /**
+     * 根据ids获取高级导出数据
+     *
+     * @param ids 查询数据ids
+     * @return 数据实体集合
+     */
+    List<<%- pojoClassName %>VO> getAdvanceExportDataByIds(List<<%- idType %>> ids);
+
+    /**
+     * 查询高级导出数据总量
+     *
+     * @param query 查询参数
+     * @return 数量
+     */
+    Long getAdvanceExportTotal(<%- pojoClassName %>Criteria query);
     <%_ } -%>
     <%_ if (apiType == 'PROCESS_START') { -%>
 
@@ -304,7 +331,6 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @return 流程启动结果
      */
     <%- className %>ProcessStartVO <%- methodName %>(<%- className %>ProcessStartForm form);
-
     <%_ } -%>
     <%_ if (apiType == 'PROCESS_TASK_HANDLE') { -%>
 
@@ -345,6 +371,7 @@ table.apiDefinitions.forEach(apiDefinition => {
     <%- className %>ProcessStatusVO <%- methodName %>(<%- idType %> id);
     <%_ } -%>
     <%_ if (apiType == 'NEW_IMPORT') { -%>
+
     /**
      * 根据模式导入
      *

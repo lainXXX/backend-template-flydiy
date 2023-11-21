@@ -151,7 +151,8 @@ export class WebFtpl extends MainHandler {
                 if (apiType == 'ADVANCE_SEARCH'
                     || apiType == 'ADVANCE_FINDONE_BY_PARAM'
                     || apiType == 'ADVANCE_FINDALL'
-                    || apiType == 'ADVANCE_COUNT_SEARCH') {
+                    || apiType == 'ADVANCE_COUNT_SEARCH'
+                    || apiType == 'ADVANCE_EXPORT') {
 
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
 
@@ -178,13 +179,17 @@ export class WebFtpl extends MainHandler {
                 }
                 if (apiType == 'EXPORT') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
-                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ExportResultVO;`);
+
                     if (f == false) {
                         basicControllerImports.push('import javax.servlet.http.HttpServletRequest;');
                         basicControllerImports.push('import javax.servlet.http.HttpServletResponse;');
                     }
                     f = true
+                }
+
+                if (apiType == 'EXPORT'|| apiType == 'ADVANCE_EXPORT') {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ExportResultVO;`);
                 }
 
                 if (apiType == 'IMPORT') {

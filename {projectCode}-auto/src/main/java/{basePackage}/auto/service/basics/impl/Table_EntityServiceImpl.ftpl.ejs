@@ -1377,17 +1377,28 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         List<<%- classPOName %>> records = pageResult.getRecords();
 
-        // 转换数据
-        List<<%- pojoVOClassName %>> results = records.stream().map(record -> {
+        List<<%- pojoVOClassName %>> results = new ArrayList<>();
 
-            <%- pojoVOClassName %> result = <%- className %>Convert.to<%- methodNameUpper %>Vo(record);
+        if (records == null || records.isEmpty()) {
 
-            // 执行预留后置事件（单条）
-            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "export", context);
 
-            return result;
+            return results;
 
-        }).collect(Collectors.toList());
+        } else {
+
+            // 转换数据
+            results = records.stream().map(record -> {
+
+                <%- pojoVOClassName %> result = <%- className %>Convert.to<%- methodNameUpper %>Vo(record);
+
+                // 执行预留后置事件（单条）
+                <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+
+                return result;
+
+            }).collect(Collectors.toList());
+        }
 
         // 过滤空数据
         List<<%- pojoVOClassName %>> exportDataList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
@@ -1603,6 +1614,122 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         // 执行预留后置事件
         <%- classNameLower %>Plugin.afterOnQueryCount(count, "<%- methodName %>", context);
+
+        return count;
+    }
+
+    <%_ }
+    if (apiType == 'ADVANCE_EXPORT') { -%>
+    @Override
+    public List<<%- pojoVOClassName %>> <%- methodName %>(<%- pojoClassName %>Criteria query, int pageIndex, int pageSize) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+        context.put("pageIndex", pageIndex);
+        context.put("pageSize", pageSize);
+
+        // 执行预留前置事件
+        <%- classNameLower %>Plugin.beforeOnQuery(query, "<%- methodName %>", context);
+
+        // 分页查询数据
+        IPage<<%- classPOName %>> page = new Page<>(pageIndex, pageSize);
+
+        IPage<<%- classPOName %>> pageResult = page(page, query);
+
+        List<<%- classPOName %>> records = pageResult.getRecords();
+
+        List<<%- pojoVOClassName %>> results = new ArrayList<>();
+
+        if (records == null || records.isEmpty()) {
+
+            // 执行预留后置事件（全部）
+            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+
+            return results;
+
+        } else {
+
+            results = records.stream().map(record -> {
+
+                <%- pojoVOClassName %> result = <%- className %>Convert.to<%- methodNameUpper %>Vo(record);
+
+                // 执行预留后置事件（单条）
+                <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+
+                return result;
+
+            }).collect(Collectors.toList());
+        }
+
+        // 过滤空数据
+        List<<%- pojoVOClassName %>> exportDataList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
+
+        exportDataList = ExcelTranslateUtil.translate(exportDataList, <%- pojoVOClassName %>.class);
+
+        // 执行预留后置事件（全部）
+        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "<%- methodName %>", context);
+
+        return exportDataList;
+    }
+
+    @Override
+    public List<<%- pojoClassName %>VO> getAdvanceExportDataByIds(List<<%- idType %>> ids) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("ids", ids);
+
+        // 执行预留后置事件（全部）
+        <%- classNameLower %>Plugin.beforeOnQueryByIds(ids, "getExportDataByIds", context);
+
+        // 查询数据库
+        <%_ if (table.table.logicEnable) { -%>
+        List<<%- classPOName %>> records = mapper.logicSelectBatchByIds(ids);
+        <%_ } else { -%>
+        List<<%- classPOName %>> records = mapper.selectBatchIds(ids);
+        <%_ } -%>
+
+        // 循环包装
+        List<<%- pojoClassName + 'VO' %>> results = new ArrayList<>();
+
+        records.forEach(record -> {
+
+            if (record != null) {
+
+                // 转换为VO对象
+                <%- pojoClassName + 'VO' %> result = <%- className %>Convert.to<%- methodNameUpper %>Vo(record);
+
+                // 执行预留后置事件（单条）
+                <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "getExportDataByIds", context);
+
+                results.add(result);
+            }
+        });
+
+        List<<%- pojoClassName + 'VO' %>> exportDataList = ExcelTranslateUtil.translate(results, <%- pojoVOClassName %>.class);
+
+        // 执行预留后置事件（全部）
+        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "getExportDataByIds", context);
+
+        return exportDataList;
+    }
+
+    @Override
+    public Long getAdvanceExportTotal(<%- pojoClassName %>Criteria query) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 执行预留前置事件
+        <%- classNameLower %>Plugin.beforeOnQuery(query, "getAdvanceExportTotal", context);
+
+        <%_ if (table.table.logicEnable) { -%>
+        Long count = logicCount(query);
+        <%_ } else { -%>
+        Long count = count(query);
+        <%_ } -%>
 
         return count;
     }
