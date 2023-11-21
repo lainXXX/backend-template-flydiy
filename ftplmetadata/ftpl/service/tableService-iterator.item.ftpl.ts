@@ -137,7 +137,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 || apiType == 'ADVANCE_FINDALL'
                 || apiType == 'ADVANCE_COUNT_SEARCH'
                 || apiType == 'ADVANCE_EXPORT') {
-                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}Criteria;`);
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
             }
         })
@@ -248,7 +247,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 || apiType === 'ADVANCE_COUNT_SEARCH'
                 || apiType === 'ADVANCE_EXPORT'
             ) {
-                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}Criteria;`);
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
             }
 
@@ -407,7 +405,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 || apiType == 'ADVANCE_COUNT_SEARCH'
                 || apiType == 'ADVANCE_EXPORT'
             ) {
-                entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}Criteria;`);
                 entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
             }
         })
@@ -572,8 +569,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         let basicFormApiDefinition: ApiDefinition_6_0;
         let hasBasicsQuery: boolean = false;
         let basicQueryApiDefinition: ApiDefinition_6_0;
-        let hasBasicAdvanceQuery: boolean = false;
-        let basicAdvanceQueryApiDefinition: ApiDefinition_6_0;
 
         for (let apiDefinition of apiDefinitions) {
 
@@ -939,7 +934,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
 
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
                             await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_Api_AdvanceQuery.ftpl.ejs`),
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_AdvanceQuery.ftpl.ejs`),
                                 {
                                     basePackage: basePackage,
                                     // tables: tables,
@@ -954,9 +949,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                                     util: util,
                                     fn: fn2
                                 }));
-
-                        hasBasicAdvanceQuery = true;
-                        basicAdvanceQueryApiDefinition = apiDefinition;
 
                     }
                 }
@@ -1048,33 +1040,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                         apiClassName: inParamType,
                         tableQueryImports: commonImports,
                         util: util,
-                    }));
-        }
-
-        if (hasBasicAdvanceQuery) {
-            // 导包
-            let advanceQueryImports: string[] = [];
-            advanceQueryImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
-
-            // 入参对象的命名
-            let inParamType = util.capFirst(entityName) + 'Criteria';
-            basePackage = projectInfo.basePackage + ".auto.pojo.criteria";
-
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_AdvanceQuery.ftpl.ejs`),
-                    {
-                        basePackage: basePackage,
-                        // tables: tables,
-                        apiDefinition: basicAdvanceQueryApiDefinition,
-                        projectInfo: projectInfo,
-                        poClassName: poClassName,
-                        baseDependence: baseDependence,
-                        advanceQueryImports: advanceQueryImports,
-                        apiClassName: inParamType,
-                        idType: idType,
-                        util: util,
-                        fn: fn2
                     }));
         }
     }
