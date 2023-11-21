@@ -262,9 +262,10 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         //新版流程接口生成，运行态模板添加
         if(templateCode === 'server-runtime'){
             tableInfo.apiDefinitions.push(this.getProcessStartFlowApi(table.className, fields));
-            tableInfo.apiDefinitions.push(this.getProcessTaskHandleFlowApi(table.className, fields))
+            tableInfo.apiDefinitions.push(this.getProcessTaskHandleFlowApi(table.className, fields));
             tableInfo.apiDefinitions.push(this.getProcessTasksFlowApi(table.className, fields));
-            tableInfo.apiDefinitions.push(this.getProcessChartFlowApi(table.className, fields))
+            tableInfo.apiDefinitions.push(this.getProcessChartFlowApi(table.className, fields));
+            tableInfo.apiDefinitions.push(this.getProcessStatusFlowApi(table.className, fields));
         }
         if (model.enableWorkflow === '1') {
             const api1 = this.getStartFlowApi(table.className, fields);
@@ -1384,6 +1385,36 @@ private getProcessChartFlowApi(className: string, fields: Field_6_0[]): ApiDefin
     apiDefinitionBase60.relatedClassName = className;
     apiDefinitionBase60.methodDisplayName = '新版查询流程图';
     apiDefinitionBase60.apiType = 'PROCESS_CHART';
+    apiDefinitionBase60.status = 'FINISH';
+    apiDefinitionBase60.status = 'FINISH';
+    downloadTemplate.base = apiDefinitionBase60;
+    downloadTemplate.inputParams = [];
+    downloadTemplate.apiOrders = [];
+    downloadTemplate.outParams = [];
+    return downloadTemplate;
+}
+
+/**
+ * 查询流程状态
+ * @param className
+ */
+private getProcessStatusFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+    const downloadTemplate = new ApiDefinition_6_0();
+    downloadTemplate.exposeApi = '0';
+    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+    apiDefinitionBase60.recordOutputParams = false;
+    apiDefinitionBase60.maxPageSize = 10000;
+    apiDefinitionBase60.methodName = 'processStatus';
+    apiDefinitionBase60.className = className;
+    apiDefinitionBase60.permission = 'authorization';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/process-status/{id}';
+    apiDefinitionBase60.maxRemoveSize = 10000;
+    apiDefinitionBase60.httpType = 'GET';
+    apiDefinitionBase60.recordInputParams = false;
+    apiDefinitionBase60.enableLog = false;
+    apiDefinitionBase60.relatedClassName = className;
+    apiDefinitionBase60.methodDisplayName = '查询流程状态';
+    apiDefinitionBase60.apiType = 'PROCESS_STATUS';
     apiDefinitionBase60.status = 'FINISH';
     apiDefinitionBase60.status = 'FINISH';
     downloadTemplate.base = apiDefinitionBase60;

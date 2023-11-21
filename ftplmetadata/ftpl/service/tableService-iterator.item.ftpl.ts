@@ -129,6 +129,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             if (apiType == 'PROCESS_CHART') {
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
+            if (apiType == 'PROCESS_STATUS') {
+                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+            }
             if (apiType == 'ADVANCE_SEARCH'
                 || apiType == 'ADVANCE_FINDONE_BY_PARAM'
                 || apiType == 'ADVANCE_FINDALL'
@@ -271,6 +274,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
                 entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessChartQuery;`);
                 entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessChartDTO;`);
+            }
+            if (apiType == 'PROCESS_STATUS') {
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
             if (enableTreeList && apiType == 'TREE_LIST') {
                 entityServiceImplImprots.push(`import cn.flydiy.cloud.common.utils.TreeUtil;`);
@@ -636,6 +642,36 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                     await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
                         await ejs.render(
                             await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Chart_Table_VO.ftpl.ejs`),
+                            {
+                                enableTreeList: enableTreeList,
+                                basePackage: basePackage,
+                                apiDefinition: apiDefinition,
+                                entityName: entityName,
+                                poClassName: poClassName,
+                                table: table,
+                                projectInfo: projectInfo,
+                                baseDependence: baseDependence,
+                                apiClassName: outParamType,
+                                tableVOImports: voConcatImports,
+                                util: util,
+                                fn: fn2
+                            }));
+                }
+                //新版查询流程状态（vo生成）
+                if (base.apiType == 'PROCESS_STATUS') {
+
+                    outParamType = util.capFirst(entityName) + 'ProcessStatusVO';
+                    basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
+
+                    // 导包
+                    let tableVOImports: string[] = [];
+                    // 翻译包
+                    tableVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
+                    let voConcatImports = tableVOImports.concat(commonImports);
+
+                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                        await ejs.render(
+                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Status_VO.ftpl.ejs`),
                             {
                                 enableTreeList: enableTreeList,
                                 basePackage: basePackage,

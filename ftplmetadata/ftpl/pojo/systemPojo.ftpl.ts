@@ -114,6 +114,13 @@ export class SystemPojoFtpl extends MainHandler {
                     {basePackage: basePackage}));
         }
 
+        if (projectInfo.templateCode === 'server-runtime') {
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/Task.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/FlowTaskVO.ftpl.ejs`),
+                    {basePackage: basePackage}));
+        }
+
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/ImportResultVO.java`,
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/ImportResultVO.ftpl.ejs`),
