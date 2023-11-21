@@ -2042,6 +2042,41 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
 
     <%_ }
+         if (apiType == 'PROCESS_STATUS') { -%>
+    @Override
+    public <%- className %>ProcessStatusVO <%- methodName %>(<%- idType %> id) {
+
+        // 获取当前登录用户信息
+        User loginUser = SecurityUtils.getLoginUser().orElseThrow(() -> new RuntimeException("获取当前用户失败"));
+        String applicationName = Optional.ofNullable(PropertiesUtils.getInstance().getProperty("spring.application.name")).orElseThrow(() -> new RuntimeException("获取当前服务名称失败"));
+        String tableName = Optional.ofNullable(TableInfoHelper.getTableInfo(Model1PO.class)).map(v -> v.getTableName()).orElseThrow(() -> new RuntimeException("获取当前表名称失败"));
+
+        // 准备API所需的数据
+        String userId = loginUser.getUsername();
+        String tenantId = loginUser.getTenantCode();
+        String businessRefId = String.valueOf(id);
+        String businessRefType = BusinessRefTypeEnum.FORM.getValue();// 目前还是表单驱动
+        String businessRefScope = String.format("F:%s:%s", applicationName, tableName); // 格式：F:服务名称:表名称
+
+        // 访问流程引擎校验业务是否已经提交过，已启动就不能重新启动了
+        ProcessStatusQuery processStatusQuery = new ProcessStatusQuery();
+        processStatusQuery.setTenantId(tenantId);
+        processStatusQuery.setUserId(userId);
+        processStatusQuery.setBusinessRefId(businessRefId);
+        processStatusQuery.setBusinessRefType(businessRefType);
+        processStatusQuery.setBusinessRefScope(businessRefScope);
+        ResponseInfo<ProcessStatusDTO> processStatusResponseInfo = processEngineFeignClient.getStatus(processStatusQuery);
+        logger.info("查询流程状态 ==> processStatusQuery: {}, processStatusResponseInfo: {}", JSONUtil.toJsonStr(processStatusQuery), JSONUtil.toJsonStr(processStatusResponseInfo));
+        if (!processStatusResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode()) || processStatusResponseInfo.getData() != null) {
+            ProcessStatusDTO data = processStatusResponseInfo.getData();
+            if (data != null) {
+                return BeanUtil.copyProperties(data, <%- className %>ProcessStatusVO.class);
+            }
+        }
+        return null;
+    }
+
+    <%_ }
     if (apiType == 'START_WORK_FLOW') { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)

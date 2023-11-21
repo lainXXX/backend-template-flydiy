@@ -589,6 +589,18 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- className %>ProcessChartVO>success().data(result);
     }
 
+     <%_ } else if (apiType === 'PROCESS_STATUS') { -%>
+    public ResponseInfo<<%- className %>ProcessStatusVO> <%- methodName %>(@PathVariable("id") <%- idType %> id) {
+
+        // 调用Service
+        <%- className %>ProcessStatusVO result = <%- classNameLower %>Service.<%- methodName %>(id);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(result);
+
+        return ResponseInfo.<<%- className %>ProcessStatusVO>success().data(result);
+    }
+
     <%_ } else if (apiType === 'ADVANCE_SEARCH') { -%>
     @RenderToRefs(
             value = {

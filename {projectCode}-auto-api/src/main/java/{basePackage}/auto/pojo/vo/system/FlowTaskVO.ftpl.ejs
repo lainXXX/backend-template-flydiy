@@ -1,0 +1,142 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.data.pojo.vo.VO;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.Date;
+import java.util.List;
+
+/**
+ * VO对象
+ *
+ * @author 飞速低代码平台
+ * @version 飞速后端模版
+ * @link
+ */
+@Data
+public class Task implements Serializable {
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 当前活动节点ID
+     */
+    @ApiModelProperty(value = "当前任务", required = false)
+    private String activityId;
+
+    /**
+     * 当前任务的操作权限
+     */
+    @ApiModelProperty(value = "当前任务的操作权限", required = false)
+    private OperationPerm operatePerm;
+
+    /**
+     * 支持退回的节点列表
+     */
+    @ApiModelProperty(value = "支持退回的节点列表", required = true)
+    private List<BackNode> backNodes = new ArrayList<>();
+
+
+    @Data
+    public static class OperationPerm implements Serializable {
+        /** default serialVersionUID */
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 同意（审批人）
+         */
+        @ApiModelProperty(value = "同意", required = true)
+        private Perm agree;
+
+        /**
+         * 撤销（发起人）
+         */
+        @ApiModelProperty(value = "撤销", required = true)
+        private Perm revoke;
+
+        /**
+         * 驳回（审批人）
+         */
+        @ApiModelProperty(value = "驳回", required = true)
+        private Perm reject;
+
+        /**
+         * 转审（审批人）
+         */
+        @ApiModelProperty(value = "转审", required = true)
+        private Perm transfer;
+
+        /**
+         * 加签，在我之前（审批人）
+         */
+        @ApiModelProperty(value = "前加签", required = true)
+        private Perm beforeAddsign;
+
+        /**
+         * 加签，在我之后（审批人）
+         */
+        @ApiModelProperty(value = "后加签", required = true)
+        private Perm afterAddsign;
+
+        /**
+         * 退回（审批人）
+         */
+        @ApiModelProperty(value = "退回", required = true)
+        private Perm back;
+
+
+        @Data
+        public static class Perm implements Serializable {
+            /** default serialVersionUID */
+            private static final long serialVersionUID = 1L;
+
+            /**
+             * 自定义别名
+             */
+            @ApiModelProperty(value = "自定义别名", required = true)
+            private String alisa;
+
+            /**
+             * 是否启用
+             */
+            @ApiModelProperty(value = "是否启用", required = true)
+            private boolean enabled;
+        }
+
+    }
+
+    @Data
+    public static class BackNode implements Serializable {
+        /** default serialVersionUID */
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 节点ID
+         */
+        @ApiModelProperty(value = "节点ID", required = true)
+        private String nodeId;
+
+        /**
+         * 节点类型
+         */
+        @ApiModelProperty(value = "节点类型", required = true)
+        private String nodeType;
+
+        /**
+         * 节点名称
+         */
+        @ApiModelProperty(value = "节点名称", required = true)
+        private String nodeName;
+
+        public BackNode(String nodeId, String nodeType, String nodeName) {
+            this.nodeId = nodeId;
+            this.nodeType = nodeType;
+            this.nodeName = nodeName;
+        }
+    }
+}

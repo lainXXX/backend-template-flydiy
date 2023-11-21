@@ -174,6 +174,9 @@ export class WebFtpl extends MainHandler {
                 if (apiType == 'PROCESS_CHART') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
                 }
+                if (apiType == 'PROCESS_STATUS') {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                }
                 if (apiType == 'EXPORT') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
 
