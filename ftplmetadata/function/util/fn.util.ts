@@ -276,6 +276,7 @@ export class FN {
             case 'ADVANCE_FINDALL': // 高级不分页查询，advanceFindall
             case 'ADVANCE_COUNT_SEARCH': // 高级根据条件查询数量，advanceCountSearch
             case 'ADVANCE_FINDONE_BY_PARAM': // 高级单条记录查询，advanceFindoneByParam
+            case 'ADVANCE_EXPORT': // 高级导出，advanceExport
                 if (subParamName) {
                     return logicClassName + logicCode + util.capFirst(subParamName) + 'Criteria';
                 }
@@ -311,7 +312,8 @@ export class FN {
             case 'ADVANCE_SEARCH': // 高级分页列表查询，advanceSearch
             case 'ADVANCE_FINDALL': // 高级不分页查询，advanceFindall
             case 'ADVANCE_COUNT_SEARCH': // 高级根据条件查询数量，advanceCountSearch
-            case 'ADVANCE_FINDONE_BY_PARAM': // 高级单条记录查询，advanceFindoneByParam
+            case 'ADVANCE_FINDONE_BY_PARAM':// 高级单条记录查询，advanceFindoneByParam
+            case 'ADVANCE_EXPORT': // 高级导出，advanceExport
                 if (subParamName) {
                     return logicClassName + logicCode + util.capFirst(subParamName) + 'VO';
                 }

@@ -102,7 +102,6 @@ public class <%- className %>Controller {
     if (skipControllers.indexOf(apiType) >= 0) {
         return
     }-%>
-
     /**
      * <%- methodDisplayName %>
      */
@@ -338,9 +337,6 @@ public class <%- className %>Controller {
         if (CollUtil.isNotEmpty(failureDataList)) {
 
             ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
-
-            // 表头设置为灰色
-            exportParams.setColor(HSSFColor.HSSFColorPredefined.GREY_50_PERCENT.getIndex());
 
             Workbook workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>Form.class, failureDataList);
 
@@ -673,6 +669,49 @@ public class <%- className %>Controller {
 
         // 调用Service
         return ResponseInfo.<Long>success().data(<%- classNameLower %>Service.<%- methodName %>(query));
+    }
+
+    <%_ } else if (apiType === 'ADVANCE_EXPORT') { -%>
+    public void <%- methodName %>(@RequestBody <%- pojoClassName %>Criteria query, HttpServletRequest request, HttpServletResponse response) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 替换下划线
+        if (CollUtil.isNotEmpty(query.getTitleList())) {
+            query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
+        }
+
+        if (CollUtil.isNotEmpty(query.getIds())) {
+
+            // idList不为空，直接根据ids查询数据
+            List<<%- pojoClassName %>VO> results = <%- classNameLower %>Service.getAdvanceExportDataByIds(query.getIds());
+
+            // 导出数据
+            excelTemplate.exportExcel(response, "<%- methodDisplayName %>", query.getTitleList(), results, <%- pojoClassName %>VO.class);
+
+        } else {
+
+            // 调用Service
+            Long total = <%- classNameLower %>Service.getAdvanceExportTotal(query);
+
+            // 每页最大条数，默认为10000
+            int pageSize = 10000;
+
+            // 导出数据
+            excelTemplate.exportBigExcel(response, "<%- methodDisplayName %>", null, null, query.getTitleList(), <%- pojoClassName %>VO.class, total, pageSize, (index, size) -> {
+
+                List<<%- pojoClassName %>VO> results = <%- classNameLower %>Service.<%- methodName %>(query, index, size);
+
+                // 格式化出参
+                ParameterSupport.formatParameter(results);
+
+                return results;
+            });
+        }
     }
 
     <%_ } else if (apiType === 'UPDATE_OPTIMIZE') { -%>
