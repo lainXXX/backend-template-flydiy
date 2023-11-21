@@ -673,10 +673,10 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             <%- classNameLower %>Plugin.beforeOnSaveOrUpdate(records, "importExcelByMode", context);
 
             // 过滤需要新增的数据
-            List<<%- classPOName %>> createData = records.stream().filter(record -> ObjUtil.isNotEmpty(record.getId())).collect(Collectors.toList());
+            List<<%- classPOName %>> updateData = records.stream().filter(record -> ObjUtil.isNotEmpty(record.getId())).collect(Collectors.toList());
 
             // 过滤需要更新的数据
-            List<<%- classPOName %>> updateData = records.stream().filter(record -> ObjUtil.isEmpty(record.getId())).collect(Collectors.toList());
+            List<<%- classPOName %>> createData = records.stream().filter(record -> ObjUtil.isEmpty(record.getId())).collect(Collectors.toList());
 
             if (CollUtil.isNotEmpty(createData)) {
                 // 保存数据库

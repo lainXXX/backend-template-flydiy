@@ -144,6 +144,8 @@ export class App_7_0 {
     code: string;
 
     services: Array<ServiceApp_7_0>
+
+    frontServices: Array<ServiceApp_7_0>
 }
 
 export class FrontAndServiceRef {
