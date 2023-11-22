@@ -172,7 +172,7 @@ public interface <%- logicPluginType %> {
     default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) {}
 
         <%_ }
-        if (apiType == 'UPDATE') { -%>
+        if (apiType == 'UPDATE' || apiType == 'PROCESS_TASK_HANDLE') { -%>
     /**
      * 更新数据前的操作
      * 共有一处调用该方法：
@@ -328,7 +328,7 @@ public interface <%- logicPluginType %> {
     default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) {}
 
         <%_ }
-        if (apiType == 'FINDONE') { -%>
+        if (apiType == 'FINDONE' || apiType == 'PROCESS_CHART' || apiType == 'PROCESS_STATUS') { -%>
     /**
      * 查询数据之前的操作
      * 共有一处调用该方法：
@@ -351,7 +351,7 @@ public interface <%- logicPluginType %> {
     default void <%- 'beforeOn' + methodNameUpper %>(<%- inParamType %> id, String methodName) {}
 
         <%_ }
-        if (apiType == 'BATCH_FINDONE') { -%>
+        if (apiType == 'BATCH_FINDONE' || apiType == 'PROCESS_TASKS') { -%>
     /**
      * 查询数据之前的操作
      * 共有一处调用该方法：
@@ -513,7 +513,9 @@ public interface <%- logicPluginType %> {
                 || apiType == 'BATCH_FINDONE'
                 || apiType == 'ADVANCE_SEARCH'
                 || apiType == 'ADVANCE_FINDONE_BY_PARAM'
-                || apiType == 'ADVANCE_FINDALL') { -%>
+                || apiType == 'ADVANCE_FINDALL'
+                || apiType == 'PROCESS_CHART'
+                || apiType == 'PROCESS_STATUS') { -%>
     /**
      * 查询数据之后的操作（单条记录）
      * 共有一处调用该方法：
@@ -588,7 +590,8 @@ public interface <%- logicPluginType %> {
             || apiType == 'ADVANCE_SEARCH'
             || apiType == 'ADVANCE_FINDONE_BY_PARAM'
             || apiType == 'ADVANCE_FINDALL'
-            || apiType == 'ADVANCE_EXPORT') { -%>
+            || apiType == 'ADVANCE_EXPORT'
+            || apiType == 'PROCESS_TASKS') { -%>
 
     /**
      * 查询数据之后的操作（多条记录）
