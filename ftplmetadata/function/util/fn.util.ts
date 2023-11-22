@@ -95,6 +95,7 @@ export class FN {
             case 'NEW_IMPORT':
             case 'IMPORT':
             case 'PROCESS_START':
+            case 'PROCESS_TASK_HANDLE':
                 if (subParamName) {
                     return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicForm';
                 }
@@ -147,6 +148,7 @@ export class FN {
             case 'NEW_IMPORT' :
             case 'IMPORT':
             case 'PROCESS_START':
+            case 'PROCESS_TASK_HANDLE':
                 return 'update';
             case 'ADVANCE_SEARCH':
             case 'ADVANCE_FINDONE_BY_PARAM':
@@ -185,6 +187,10 @@ export class FN {
             const objectParam = apiDefinition.outParams.find(m => m.propertyType === 'Object');
             return objectParam.children;
         }
+        if (apiDefinition.base.subType === 'MODEL' && apiDefinition.base.apiType === 'PROCESS_STATUS') {
+            const outParam = apiDefinition.outParams.filter(m => m.propertyType === 'Object')[0].children.filter(m=>m.propertyName !== 'currentTask');
+            return outParam;
+        }
 
         if (apiDefinition && apiDefinition.base.subType !== 'CONNECTOR' && (apiDefinition.base.apiType === 'SEARCH' || apiDefinition.base.apiType === 'ADVANCE_SEARCH' || apiDefinition.base.apiType === 'FUZZY_SEARCH')) {
             //处理出参
@@ -215,6 +221,10 @@ export class FN {
         if ((apiDefinition.base.subType === 'CUSTOM' && !apiDefinition.base.isWrapper) || apiDefinition.base.subType === 'CONNECTOR') {
             const objectParam = apiDefinition.inputParams.find(m => m.propertyType === 'Object');
             return objectParam.children;
+        }
+        if (apiDefinition.base.subType === 'MODEL' && apiDefinition.base.apiType === 'PROCESS_TASK_HANDLE') {
+            const inputParam = apiDefinition.inputParams.filter(m => m.propertyType === 'Object')[0].children.filter(m=>m.propertyName !== '__TASKHANDLEPARAMETER__');
+            return inputParam;
         }
 
         if (apiDefinition && (apiDefinition.base.apiType === 'SEARCH' || apiDefinition.base.apiType === 'ADVANCE_SEARCH')) {
