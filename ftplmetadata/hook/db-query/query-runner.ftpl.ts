@@ -362,16 +362,18 @@ export class QueryRunnerFtpl extends DatabaseMetadataHandler {
 
     const runnerProjectList: Array<RunnerProjectInfo_7_0> = await this.ds.query(
       "select " +
-        "id, " +
-        "code, " +
-        "name, " +
-        "type, " +
-        "description " +
-        "from t_project " +
+        "t1.id, " +
+        "t1.code, " +
+        "t1.name, " +
+        "t1.type, " +
+        "t1.description, " +
+        "t2.id as homePage " +
+        "from t_project t1 " +
+        "LEFT JOIN t_page t2 on t1.id = t2.project_id and t2.is_main = '1'" +
         "where " +
-        "is_deleted = '0' " +
-        "and is_trash = '0' " +
-        "and work_id = ?",
+        "t1.is_deleted = '0' " +
+        "and t1.is_trash = '0' " +
+        "and t1.work_id = ?",
         [
             workId
         ]
@@ -412,6 +414,7 @@ export class QueryRunnerFtpl extends DatabaseMetadataHandler {
                 frontService.type = runnerProject.type;
                 frontService.name = runnerProject.name;
                 frontService.description = runnerProject.description;
+                frontService.homePage = runnerProject.homePage;
                 frontServices.push(frontService);
             }
 
