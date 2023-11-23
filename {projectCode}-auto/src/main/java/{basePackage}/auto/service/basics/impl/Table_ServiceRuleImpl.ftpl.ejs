@@ -13,10 +13,10 @@ import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import cn.hutool.core.util.NumberUtil;
+import cn.flydiy.cloud.data.mybatis.query.MPJLambdaQueryWrapper;
 <%_ if (serviceRuleImplImprots != null && serviceRuleImplImprots.length > 0) { -%>
     <%_ serviceRuleImplImprots.forEach(serviceRuleImplImprot => { -%>
 <%- serviceRuleImplImprot %>
@@ -82,7 +82,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
         IPage<<%- classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
         IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
@@ -153,7 +153,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
         IPage<<%- classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
         IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
@@ -210,7 +210,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         // 执行预留前置事件
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%- methodName %>", context);
 
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
@@ -238,7 +238,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%- methodName %>", context);
 
         // 查询要删除数据
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
         List<<%- classPOName %>> records = mapper.logicSelectList(queryWrapper);
@@ -282,7 +282,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%- methodName %>", context);
 
         // 查询要删除数据
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
         List<<%- classPOName %>> records = mapper.logicSelectList(queryWrapper);
@@ -332,7 +332,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%- methodName %>", context);
 
         // 查询数据
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
         List<<%- classPOName %>> records = mapper.logicSelectList(queryWrapper);
@@ -373,7 +373,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%- methodName %>", context);
 
         // 查询数据
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
 
         List<<%- classPOName %>> records = new ArrayList<>();
 
@@ -439,7 +439,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         int pageSize = 10000;
 
         // 查询数据
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
         Long total = mapper.logicSelectCount(queryWrapper);
@@ -465,7 +465,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
      * @param pageSize
      * @return
      */
-    private List<<%- pojoVOClassName %>> exportQuery(QueryWrapper<<%- classPOName %>> queryWrapper, int pageIndex, int pageSize, Map<String, Object> context) {
+    private List<<%- pojoVOClassName %>> exportQuery(MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper, int pageIndex, int pageSize, Map<String, Object> context) {
 
         IPage<<%- classPOName %>> page = new Page<>(pageIndex, pageSize);
 
@@ -521,7 +521,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
         IPage<<%- classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
         IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);

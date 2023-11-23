@@ -28,6 +28,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.NumberUtil;
+import cn.flydiy.cloud.data.mybatis.query.MPJLambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -1081,7 +1082,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         IPage<<%- classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
 
         // 构造QueryWrapper
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         <%_ if (table.table.logicEnable) { -%>
         IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
@@ -1182,7 +1183,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         IPage<<%- classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
 
-        // 构造QueryWrapper
+        // 构造MPJLambdaQueryWrapper
         LambdaQueryWrapper<<%- classPOName %>> queryWrapper = Wrappers.<<%-classPOName%>>lambdaQuery().and(t -> {
             <%_ for (let columnId of fuzzyConfig) {
                 let tableField = fn.getCurrentTableFieldById( columnId); -%>
@@ -1267,8 +1268,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
 
-        // 构造QueryWrapper
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+        // 构造MPJLambdaQueryWrapper
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         <%_ if (table.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
@@ -1295,8 +1296,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件（查询参数）
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
 
-        // 构造QueryWrapper
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+        // 构造MPJLambdaQueryWrapper
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         // 查询要删除数据
         <%_ if (table.table.logicEnable) { -%>
@@ -1358,7 +1359,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
 
         // 构造QueryWrapper
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         // 查询数据
         <%_ if (table.table.logicEnable) { -%>
@@ -1497,8 +1498,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
 
-        // 构造QueryWrapper
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+        // 构造MPJLambdaQueryWrapper
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         List<<%- classPOName %>> records = new ArrayList<>();
         // 查询数据
@@ -1586,8 +1587,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
 
-        // 构造QueryWrapper
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+        // 构造MPJLambdaQueryWrapper
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         List<<%- classPOName %>> records = new ArrayList<>();
 
@@ -1655,8 +1656,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
 
-        // 构造QueryWrapper
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+        // 构造MPJLambdaQueryWrapper
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         IPage<<%- classPOName %>> page = new Page<>(pageIndex, pageSize);
 
@@ -2539,8 +2540,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件
         <%- classNameLower %>Plugin.beforeOnTreeList(query,"treeList", context);
 
-        // 构造QueryWrapper
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+        // 构造MPJLambdaQueryWrapper
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         // 查询数据
         List<<%- classPOName %>> records = new ArrayList<>();
@@ -2603,8 +2604,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件
         <%- classNameLower %>Plugin.beforeOnTreeList(query,"treeList", context);
 
-        // 构造QueryWrapper
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+        // 构造MPJLambdaQueryWrapper
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         // 查询数据
         List<<%- classPOName %>> records = new ArrayList<>();

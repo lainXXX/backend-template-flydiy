@@ -16,7 +16,7 @@ export class Table_6_0 {
     inheritClass: string;// 继承类
     implementInterface: string;// 实现接口
     implementContent: string;// 实现内容
-    tableName: string;
+    tableName: string;// 表名
     indexJson: IndexJson_6_0[];
     index: Index_6_0[];
     workTenantId: string;//工作流租户ID
