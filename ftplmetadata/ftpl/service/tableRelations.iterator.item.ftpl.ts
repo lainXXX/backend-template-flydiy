@@ -3,6 +3,7 @@ import {MainIteratorItemHandler} from "../../handler.interface";
 import {ColumnConfig_6_0, TableRelation_6_0} from "../../hook/entity/6.0/model-6.0";
 import {TableRelationExt, TableRelationOption} from "./tableRelations.iterator.ftpl";
 import {FN} from "../../function/util/fn.util";
+import {StaffDeptMulti_6_0} from "../../hook/entity/6.0/logic-6.0";
 
 
 export function register() {
@@ -206,6 +207,76 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.extend.datascope.RuntimeDataSocpeFieldFilterUtil;`);
         }
 
+        let enableStaffMulti = false;
+        let enableDeptMulti = false;
+        // 设置子表人员多选信息
+        childrens.forEach(child => {
+            let slaveMultiMeta: StaffDeptMulti_6_0[] = [];
+            let slaveTableInfo = fn.getTable(child.slaveClassName);
+            slaveTableInfo.fields.forEach(field => {
+                if (field.dataDomainId === 'STAFF_MULTIPLE') {
+                    let staffMulti = new StaffDeptMulti_6_0();
+                    staffMulti.tableName = slaveTableInfo.table.tableName;
+                    staffMulti.columnName = field.columnName;
+                    staffMulti.propertyName = util.toCamelCase(field.columnName, false);
+                    staffMulti.type = 'STAFF_MULTIPLE';
+                    staffMulti.multiMapper = 'multiUserRefMapper';
+                    staffMulti.poName = 'MultiUserRefPO';
+                    staffMulti.multiField = "userId";
+                    slaveMultiMeta.push(staffMulti);
+                    enableStaffMulti = true;
+                } else if (field.dataDomainId === 'DEPT_MULTIPLE') {
+                    let deptMulti = new StaffDeptMulti_6_0();
+                    deptMulti.tableName = slaveTableInfo.table.tableName;
+                    deptMulti.columnName = field.columnName;
+                    deptMulti.propertyName = util.toCamelCase(field.columnName, false);
+                    deptMulti.type = 'DEPT_MULTIPLE';
+                    deptMulti.multiMapper = 'multiDeptRefMapper';
+                    deptMulti.poName = 'MultiDeptRefPO';
+                    deptMulti.multiField = "deptId";
+                    slaveMultiMeta.push(deptMulti);
+                    enableDeptMulti = true;
+                }
+            });
+            child.multiMeta = slaveMultiMeta;
+        });
+
+        // 设置主表人员多选信息
+        let multiMeta: StaffDeptMulti_6_0[] = [];
+        table.fields.forEach(field => {
+            if (field.dataDomainId === 'STAFF_MULTIPLE') {
+                let staffMulti = new StaffDeptMulti_6_0();
+                staffMulti.tableName = table.table.tableName;
+                staffMulti.columnName = field.columnName;
+                staffMulti.propertyName = util.toCamelCase(field.columnName, false);
+                staffMulti.type = 'STAFF_MULTIPLE';
+                staffMulti.multiMapper = 'multiUserRefMapper';
+                staffMulti.poName = 'MultiUserRefPO';
+                staffMulti.multiField = "userId";
+                multiMeta.push(staffMulti);
+                enableStaffMulti = true;
+            } else if (field.dataDomainId === 'DEPT_MULTIPLE') {
+                let deptMulti = new StaffDeptMulti_6_0();
+                deptMulti.tableName = table.table.tableName;
+                deptMulti.columnName = field.columnName;
+                deptMulti.propertyName = util.toCamelCase(field.columnName, false);
+                deptMulti.type = 'DEPT_MULTIPLE';
+                deptMulti.multiMapper = 'multiDeptRefMapper';
+                deptMulti.poName = 'MultiDeptRefPO';
+                deptMulti.multiField = "deptId";
+                multiMeta.push(deptMulti);
+                enableDeptMulti = true;
+            }
+        })
+        if (enableStaffMulti) {
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiUserRefMapper;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiUserRefPO;`);
+        }
+        if (enableDeptMulti) {
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiDeptRefMapper;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
+        }
+
         await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceImpl.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceImpl.ftpl.ejs`),
             {
@@ -217,6 +288,9 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 baseDependence: baseDependence,
                 basePackage: basePackage,
                 tableRelationServiceImports: tableRelationServiceImports,
+                multiMeta: multiMeta,
+                enableStaffMulti: enableStaffMulti,
+                enableDeptMulti: enableDeptMulti,
                 util: util,
                 fn: fn,
                 tableClassNamePrefix: tableClassNamePrefix,

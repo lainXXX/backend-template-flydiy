@@ -198,3 +198,44 @@ export class ApiOrder_6_0 {
     propertyName: string;//属性名
     relatedPropertyName: string;//DTO主表PO属性名
 }
+
+/**
+ * 人员部门多选
+ */
+export class StaffDeptMulti_6_0 {
+    /**
+     * STAFF_MULTIPLE:人员多选   DEPT_MULTIPLE:部门多选
+     */
+    type: string;
+
+    /**
+     * 主表名
+     */
+    tableName: string;
+
+    /**
+     * 主表字段名
+     */
+    columnName: string;
+
+    /**
+     * API入参字段名
+     */
+    propertyName: string;
+
+    /**
+     * 人员多选Mapper
+     */
+    multiMapper: string;
+
+    /**
+     * 人员多选PO
+     */
+    poName: string;
+
+    /**
+     * 人员多选字段名: userId、deptId
+     */
+    multiField: string;
+}
+

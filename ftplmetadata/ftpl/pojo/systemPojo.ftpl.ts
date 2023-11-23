@@ -65,6 +65,40 @@ export class SystemPojoFtpl extends MainHandler {
                     util: util,
                 }));
 
+        // user multi
+        await fs.writeFile(`${autoSourceBasePath}/pojo/po/MultiUserRefPO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/StaffDeptMultiplePO.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    className: "MultiUserRefPO",
+                    tableName: "t_multi_user_ref",
+                    tableComment: "人员多选表",
+                    fieldName: "userId",
+                    fieldComment: "用户ID",
+                    tableField: "user_id",
+                    util: util,
+                }));
+
+        // dept multi
+        await fs.writeFile(`${autoSourceBasePath}/pojo/po/MultiDeptRefPO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/StaffDeptMultiplePO.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    className: "MultiDeptRefPO",
+                    tableName: "t_multi_dept_ref",
+                    tableComment: "部门多选表",
+                    fieldName: "deptId",
+                    fieldComment: "部门ID",
+                    tableField: "dept_id",
+                    util: util,
+                }));
+
         if (projectInfo.isSyncDict) {
             // dict type
             await fs.writeFile(`${autoSourceBasePath}/pojo/po/DictTypePO.java`,

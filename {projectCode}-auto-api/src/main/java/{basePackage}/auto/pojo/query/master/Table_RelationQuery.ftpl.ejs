@@ -63,7 +63,11 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
         <%_ } -%>
     <%_ } -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
+    <%_ if (masterParamType === 'STAFF_MULTIPLE' && field.array) { -%>
+    private List<String> <%- util.toCamelCase(field.propertyName, false) %>;
+    <%_ } else { -%>
     private <%- masterParamType %> <%- field.propertyName %>;
+    <%_ } -%>
 
     <%_ if (masterParamType === 'String' || masterParamType === 'Long' || masterParamType === 'Date' || masterParamType === 'Integer') { -%>
     @JsonIgnore
@@ -109,7 +113,11 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
             <%_ } -%>
         <%_ } -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
+        <%_ if (slaveParamType === 'STAFF_MULTIPLE' && field.array) { -%>
+        private List<String> <%- util.toCamelCase(field.propertyName, false) %>;
+        <%_ } else { -%>
         private <%- slaveParamType %> <%- field.propertyName %>;
+        <%_ } -%>
 
         <%_ if (slaveParamType === 'String' || slaveParamType === 'Long' || slaveParamType === 'Date' || slaveParamType === 'Integer') { -%>
         @JsonIgnore

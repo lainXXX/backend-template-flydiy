@@ -106,5 +106,27 @@ export class DaoFtpl extends MainHandler {
                 util: util,
             }));
     }
+
+    await fs.writeFile(`${autoSourceBasePath}/dao/MultiUserRefMapper.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/dao/StaffDeptMultipleMapper.ftpl.ejs`),
+        {
+            basePackage: basePackage,
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            className: "MultiUserRef",
+            multiField: "UserId",
+            util: util,
+        }));
+
+    await fs.writeFile(`${autoSourceBasePath}/dao/MultiDeptRefMapper.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/dao/StaffDeptMultipleMapper.ftpl.ejs`),
+        {
+            basePackage: basePackage,
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            className: "MultiDeptRef",
+            multiField: "DeptId",
+            util: util,
+        }));
 }
 }

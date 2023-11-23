@@ -69,7 +69,11 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
         <%_ } -%>
     <%_ } -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
+    <%_ if (masterFieldType === 'STAFF_MULTIPLE' && field.array) { -%>
+    private List<String> <%- field.propertyName %>;
+    <%_ } else { -%>
     private <%- masterFieldType %> <%- field.propertyName %>;
+    <%_ } -%>
 
 <%_ }) -%>
 <%_ tableRelation.children.forEach(children => {
@@ -125,7 +129,11 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
             <%_ } -%>
         <%_ } -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
+        <%_ if (slaveFieldType === 'STAFF_MULTIPLE' && field.array) { -%>
+        private List<String> <%- field.propertyName %>;
+        <%_ } else { -%>
         private <%- slaveFieldType %> <%- field.propertyName %>;
+        <%_ } -%>
 
     <%_ }); -%>
     }
