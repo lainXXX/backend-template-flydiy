@@ -101,8 +101,12 @@ public class <%- className %>Controller {
     }
     if (skipControllers.indexOf(apiType) >= 0) {
         return
-    }
-    if(base.permission === 'guest'){ -%>
+    }-%>
+
+    /**
+     * <%- methodDisplayName %>
+     */
+    <%_ if(base.permission === 'guest'){ -%>
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @cn.flydiy.cloud.runtime.support.security.authorization.annotation.MenuRef(value = {PermissionRegistry.MENU_GUEST_DEFAULT})
     <%_ } else { -%>
