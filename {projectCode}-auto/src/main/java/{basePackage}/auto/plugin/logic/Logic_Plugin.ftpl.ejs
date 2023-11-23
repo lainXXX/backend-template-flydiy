@@ -39,7 +39,11 @@ public interface <%- logicPluginType %> {
             }
             let apiType = base.apiType
             const subType = base.subType;
+            const inParams = apiDefinition.inputParams.filter(m=>m.propertyName !== 'pageIndex' && m.propertyName !== 'pageSize');
             if (subType === 'CONNECTOR' && (apiType === 'DELETE' || apiType === 'FINDONE') ) {
+                apiType = 'NONE'
+            }
+            if (inParams.length === 0) {
                 apiType = 'NONE'
             }
             const methodName = util.uncapFirst(base.methodName);
@@ -48,7 +52,7 @@ public interface <%- logicPluginType %> {
             const pojoClassName = logicClassNamePrefix + apiClassName + methodNameUpper + 'Logic';
             const flowClassName = logicClassNamePrefix + apiClassName + methodNameUpper;
             const criteriaClassName = criteriaClassNamePrefix + apiClassName + methodNameUpper + 'Criteria';
-            const inParams = apiDefinition.inputParams;
+
             if (subType === 'CONNECTOR' && inParams.length === 0) {
                 apiType = 'NONE'
             }
