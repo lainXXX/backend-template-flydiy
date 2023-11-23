@@ -154,6 +154,7 @@ export class FN {
             case 'ADVANCE_FINDONE_BY_PARAM':
             case 'ADVANCE_FINDALL':
             case 'ADVANCE_COUNT_SEARCH':
+            case 'ADVANCE_EXPORT':
                 return 'advance_query';
             default:
                 return 'query';
