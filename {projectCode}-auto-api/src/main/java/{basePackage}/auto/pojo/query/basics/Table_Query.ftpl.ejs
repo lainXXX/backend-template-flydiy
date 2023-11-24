@@ -81,10 +81,10 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
             <%_ } else if (!inputParam.array && inputParam.enumType == 'Integer') { -%>
     @JsonDeserialize(using = IntegerEnumDeserializer.class)
             <%_ } else { -%>
-    @JsonDeserialize(using = StringEnumDeserializer.class)
+    @JsonDeserialize(using = StringEnumDeserializer.class)constructWrapper
             <%_ } -%>
         <%_ } -%>
-        <%_ if (paramType === 'STAFF_MULTIPLE' && inputParam.array) { -%>
+        <%_ if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
     private List<String> <%- util.toCamelCase(inputParam.propertyName, false) %>;
         <%_ } else { -%>
     private <%- paramType %> <%- util.toCamelCase(inputParam.propertyName, false) %>;
@@ -92,6 +92,9 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
 
                 <%_ if (paramType === 'String' || paramType === 'Long' || paramType === 'Date' || paramType === 'Integer') { -%>
     private List<<%- paramType %>> <%- util.toCamelCase(inputParam.propertyName, false) %>_List;
+
+                <%_ } else if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
+    private List<String> <%- util.toCamelCase(inputParam.propertyName, false) %>_List;
 
                 <%_ }  -%>
     <%_ }) -%>
