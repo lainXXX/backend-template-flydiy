@@ -40,26 +40,13 @@ public interface <%- logicPluginType %> {
             let apiType = base.apiType
             const subType = base.subType;
             const inParams = apiDefinition.inputParams.filter(m=>m.propertyName !== 'pageIndex' && m.propertyName !== 'pageSize');
-            if (subType === 'CONNECTOR' && (apiType === 'DELETE' || apiType === 'FINDONE') ) {
-                apiType = 'NONE'
-            }
-            if (inParams.length === 0) {
-                apiType = 'NONE'
-            }
             const methodName = util.uncapFirst(base.methodName);
             const methodNameUpper = util.capFirst(base.methodName);
             const methodDisplayName = util.capFirst(base.methodDisplayName);
             const pojoClassName = logicClassNamePrefix + apiClassName + methodNameUpper + 'Logic';
             const flowClassName = logicClassNamePrefix + apiClassName + methodNameUpper;
             const criteriaClassName = criteriaClassNamePrefix + apiClassName + methodNameUpper + 'Criteria';
-
-            if (subType === 'CONNECTOR' && inParams.length === 0) {
-                apiType = 'NONE'
-            }
             const outParams = apiDefinition.outParams;
-            if (subType === 'CONNECTOR' && outParams.length === 0) {
-                apiType = 'NONE'
-            }
             const inParamTypeList = [];
             const diyInParams = [];
             let inParamType = '';
@@ -131,7 +118,12 @@ public interface <%- logicPluginType %> {
                 outParamType = `${outParam.propertyType}`;
             }
 
-        } -%>
+        }
+
+        if (subType === 'CONNECTOR') {
+            apiType = 'NONE'
+        }
+        -%>
         <%_ if (apiType == 'CREATE') { -%>
     /**
      * 创建数据前的操作
