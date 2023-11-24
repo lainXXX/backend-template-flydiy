@@ -65,8 +65,13 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
 // 添加Query对象的固定值规则、验证规则、非空规则，添加子对象属性
 inputParams.forEach(inputParam => {
     inputParam.name = fn.getVarRawName(inputParam.name);
-    // 添加入参的子对象属性
-    if (inputParam.dataDomainId === 'OBJECT') {
+-%>
+    /**
+     * <%- inputParam.displayName %>
+     */
+<%_
+// 添加入参的子对象属性
+if (inputParam.dataDomainId === 'OBJECT') {
         if (inputParam.isArray) {
         -%>
     @Valid
@@ -132,8 +137,11 @@ inputParams.forEach(inputParam => {
         // 添加Query子对象的Get、Set方法
         const childrens = inputParam.children;
         childrens.forEach(children => {
-        children.name = fn.getVarRawName(children.name);
-        if (children.dataDomainId === 'OBJECT') {
+        children.name = fn.getVarRawName(children.name);-%>
+        /**
+         * <%- children.displayName %>
+         */
+    <%_ if (children.dataDomainId === 'OBJECT') {
             if (children.isArray) {-%>
         @Valid
         <%_ if (children.children == null || children.children.length === 0) {-%>
@@ -193,6 +201,9 @@ inputParams.forEach(inputParam => {
                 sonChildrens.forEach(sonChildren => {
                 sonChildren.name = fn.getVarRawName(sonChildren.name);
             -%>
+            /**
+             * <%- sonChildren.displayName %>
+             */
             @ApiModelProperty("<%- sonChildren.displayName %>")
             <%_ if (sonChildren.codeFieldType === 'Long') { -%>
             @JsonDeserialize(using = LongJsonDeserializer.class)

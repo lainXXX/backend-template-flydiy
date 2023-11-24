@@ -74,6 +74,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         <%_ tables.forEach(entityMetadata => { -%>
             <%_ if (entityMetadata.table.className == poClassName){ -%>
                 <%_ entityMetadata.fields.forEach(field => { -%>
+    /**
+     * <%- field.columnDisplayName %>
+     */
     @ApiModelProperty("<%- field.columnDisplayName %>")
                 <%_ if (field.propertyType == 'Date') { -%>
     @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
@@ -102,6 +105,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
                 <%_ }) -%>
                 <%_ } -%>
             <%_ }) -%>
+    /**
+     * 错误信息
+     */
     @ApiModelProperty("错误信息")
     @Excel(name = "错误信息")
     private String errorMessage_System;
@@ -169,6 +175,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         <%_ childrens.forEach(children => {
             const slaveTableInfo = fn.getTable(children.slaveClassName);
             let slaveFieldType = children.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(children.propertyName) + 'Enum') : children.propertyType -%>
+        /**
+         * <%- children.propertyDisplayName %>
+         */
         @ApiModelProperty("<%- children.propertyDisplayName %>")
         private List<<%- slaveFieldType %>> <%- children.propertyName %>;
 
@@ -179,8 +188,11 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         <%_
             const childrens = inputParam.children
         -%>
-        <%_ childrens.forEach(children => {
-            const cTable = fn.getTable(children.slaveClassName);
+        <%_ childrens.forEach(children => {-%>
+        /**
+         * <%- children.propertyDisplayName %>
+         */
+            <%_ const cTable = fn.getTable(children.slaveClassName);
             let cFieldType = children.propertyType == 'Enum' ? (cTable.table.className + util.capFirst(children.propertyName) + 'Enum') : children.propertyType -%>
             <%_ if(children.buildIn == '0') { -%>
         @ApiModelProperty("<%- children.propertyDisplayName %>")

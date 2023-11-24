@@ -39,6 +39,13 @@ public interface <%- logicPluginType %> {
             }
             let apiType = base.apiType
             const subType = base.subType;
+            const inParams = apiDefinition.inputParams.filter(m=>m.propertyName !== 'pageIndex' && m.propertyName !== 'pageSize');
+            if (subType === 'CONNECTOR' && (apiType === 'DELETE' || apiType === 'FINDONE') ) {
+                apiType = 'NONE'
+            }
+            if (inParams.length === 0) {
+                apiType = 'NONE'
+            }
             const methodName = util.uncapFirst(base.methodName);
             const methodNameUpper = util.capFirst(base.methodName);
             const methodDisplayName = util.capFirst(base.methodDisplayName);

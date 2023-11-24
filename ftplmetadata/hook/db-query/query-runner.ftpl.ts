@@ -1,5 +1,6 @@
 import {Menu_7_0, MenuApi_7_0} from "../entity/7.0/menu-7.0";
 import {
+    Api_7_0,
     App_7_0,
     ComputeRule_7_0,
     DictData_7_0,
@@ -40,7 +41,8 @@ export class QueryRunnerFtpl extends DatabaseMetadataHandler {
         menus: undefined,
         menuApis: undefined,
         menuApiRef: undefined,
-        runnerApp: undefined
+        runnerApp: undefined,
+        logicApis: undefined
 
     };
 
@@ -267,6 +269,7 @@ export class QueryRunnerFtpl extends DatabaseMetadataHandler {
         "target, " +
         "url, " +
         "tree_sort AS treeSort,"+
+        "tree_sort AS treeSort,"+
         "is_show AS isShow, " +
         "is_user AS isUser, " +
         "ctrl_type AS ctrlType, " +
@@ -306,6 +309,30 @@ export class QueryRunnerFtpl extends DatabaseMetadataHandler {
         ]
     );
     this.out.menuApis = menuApis;
+
+    /**
+     * 查询api（逻辑）
+     */
+    const logicApis: Array<Api_7_0> = await this.ds.query(
+        "SELECT " +
+        "l.id AS id," +
+        "l.work_id AS workId," +
+        "l.project_id AS projectId," +
+        "l.code AS code, " +
+        "l.method_type AS methodType, " +
+        "l.url AS url, " +
+        "p.code AS serviceCode, " +
+        "l.permission as permission " +
+        "from t_logic l " +
+        "LEFT JOIN t_project p ON l.project_id = p.id " +
+        "WHERE l.work_id = ? " +
+        "AND l.type = 'LOGIC' " +
+        "AND l.is_deleted = '0';",
+        [
+            workId
+        ]
+    );
+    this.out.logicApis = logicApis;
 
 
     /**
@@ -358,6 +385,8 @@ export class QueryRunnerFtpl extends DatabaseMetadataHandler {
 
     let services: Array<ServiceApp_7_0> = new Array<ServiceApp_7_0>();
 
+    let frontServices: Array<ServiceApp_7_0> = new Array<ServiceApp_7_0>();
+
     if (runnerProjectList != null && runnerProjectList.length > 0) {
 
 
@@ -375,6 +404,15 @@ export class QueryRunnerFtpl extends DatabaseMetadataHandler {
                 service.name = runnerProject.name;
                 service.description = runnerProject.description;
                 services.push(service);
+            }
+
+            if (runnerProject.type === 'front') {
+                const frontService = new ServiceApp_7_0();
+                frontService.code = runnerProject.code;
+                frontService.type = runnerProject.type;
+                frontService.name = runnerProject.name;
+                frontService.description = runnerProject.description;
+                frontServices.push(frontService);
             }
 
             app.code = work.code;

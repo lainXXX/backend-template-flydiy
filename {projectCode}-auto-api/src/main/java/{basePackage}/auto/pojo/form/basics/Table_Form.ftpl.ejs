@@ -69,7 +69,11 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
 
     <%_ inputParams.forEach(inputParam => {
         let paramType = inputParam.propertyType == 'Enum' ? (poClassName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType
-        if (inputParam.buildIn == '0') { -%>
+    -%>
+    /**
+     * <%- inputParam.propertyDisplayName %>
+     */
+<%_    if (inputParam.buildIn == '0') { -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
         <%_ } else { -%>
     @ApiModelProperty(hidden = true)

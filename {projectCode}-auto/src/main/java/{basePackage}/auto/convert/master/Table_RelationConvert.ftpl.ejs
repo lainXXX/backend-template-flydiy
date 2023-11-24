@@ -31,8 +31,8 @@ public class <%- className %>Convert {
     /**
      * Form转PO对象，新增
      *
-     * @param source
-     * @return
+     * @param source 新增Form对象
+     * @return PO对象
      */
     public static <%- util.capFirst(masterClassName) %>PO toPo(<%- className %>SaveForm source) {
         if (source == null) {
@@ -65,8 +65,8 @@ public class <%- className %>Convert {
     /**
      * Form转PO对象，主从表新增
      *
-     * @param source
-     * @return
+     * @param source 新增Form对象
+     * @return PO对象
      */
     public static <%- util.capFirst(children.slaveClassName) %>PO toPo(<%- className %>Save<%- util.capFirst(children.slaveClassName) -%>Form source) {
         if (source == null) {
@@ -100,8 +100,8 @@ public class <%- className %>Convert {
     /**
      * Form转PO对象，更新
      *
-     * @param source
-     * @return
+     * @param source 更新Form对象
+     * @return PO对象
      */
     public static <%- util.capFirst(masterClassName) %>PO toPo(<%- className %>UpdateForm source) {
         if (source == null) {
@@ -127,8 +127,8 @@ public class <%- className %>Convert {
     /**
      * Form转PO对象，主从表更新
      *
-     * @param source
-     * @return
+     * @param source 更新Form对象
+     * @return PO对象
      */
     public static <%- util.capFirst(children.slaveClassName) %>PO toPo(<%- className %>Update<%- util.capFirst(children.slaveClassName) %>Form source) {
         if (source == null) {
@@ -155,8 +155,8 @@ public class <%- className %>Convert {
     /**
      * Form转PO对象，批量新增
      *
-     * @param source
-     * @return
+     * @param source 新增Form对象
+     * @return PO对象
      */
     public static <%- util.capFirst(masterClassName) %>PO toPo(<%- className %>SaveBatchForm source) {
         if (source == null) {
@@ -189,8 +189,8 @@ public class <%- className %>Convert {
     /**
      * Form转PO对象，主从表批量新增
      *
-     * @param source
-     * @return
+     * @param source 新增Form对象
+     * @return PO对象
      */
     public static <%- util.capFirst(children.slaveClassName) %>PO toPo(<%- className %>SaveBatch<%- util.capFirst(children.slaveClassName) %>Form source) {
         if (source == null) {
@@ -223,8 +223,8 @@ public class <%- className %>Convert {
     /**
      * Form转PO对象，批量更新
      *
-     * @param source
-     * @return
+     * @param source 更新Form对象
+     * @return PO对象
      */
     public static <%- util.capFirst(masterClassName) %>PO toPo(<%- className %>UpdateBatchForm source) {
         if (source == null) {
@@ -250,8 +250,8 @@ public class <%- className %>Convert {
     /**
      * Form转PO对象，主从表批量更新
      *
-     * @param source
-     * @return
+     * @param source 更新Form对象
+     * @return PO对象
      */
     public static <%- util.capFirst(children.slaveClassName) %>PO toPo(<%- className %>UpdateBatch<%- util.capFirst(children.slaveClassName) %>Form source) {
         if (source == null) {
@@ -278,8 +278,8 @@ public class <%- className %>Convert {
     /**
      * Form转PO对象，新增或更新
      *
-     * @param source
-     * @return
+     * @param source 新增或更新Form对象
+     * @return PO对象
      */
     public static <%- util.capFirst(masterClassName) %>PO toPo(<%- className %>SaveOrUpdateForm source) {
         if (source == null) {
@@ -319,8 +319,8 @@ public class <%- className %>Convert {
     /**
      * Form转PO对象，主从表新增或更新
      *
-     * @param source
-     * @return
+     * @param source 新增或更新Form对象
+     * @return PO对象
      */
     public static <%- util.capFirst(children.slaveClassName) %>PO toPo(<%- className %>SaveOrUpdate<%- util.capFirst(children.slaveClassName) %>Form source) {
         if (source == null) {
@@ -363,8 +363,8 @@ public class <%- className %>Convert {
     /**
      * Form转PO对象，流程启动
      *
-     * @param source
-     * @return
+     * @param source 流程Form对象
+     * @return PO对象
      */
     public static <%- util.capFirst(masterClassName) %>PO toPo(<%- className %>StartMasterFlowForm source) {
         if (source == null) {
@@ -386,8 +386,8 @@ public class <%- className %>Convert {
     /**
      * Form转PO对象，流程启动
      *
-     * @param source
-     * @return
+     * @param source 流程Form对象
+     * @return PO对象
      */
     public static <%- util.capFirst(children.slaveClassName) %>PO toPo(<%- className %>StartMasterFlow<%- util.capFirst(children.slaveClassName) %>Form source) {
         if (source == null) {
@@ -411,8 +411,8 @@ public class <%- className %>Convert {
     /**
      * PO转VO对象
      *
-     * @param <%- util.uncapFirst(masterClassName) %>PO
-     * @return
+     * @param <%- util.uncapFirst(masterClassName) %>PO PO对象
+     * @return VO对象
      */
     public static <%- className %>FindByIdsVO toFindByIdsVo(<%- util.capFirst(masterClassName) %>PO <%- util.uncapFirst(masterClassName) %>PO<%_ tableRelation.children.forEach(children => { -%><%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>, List<<%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>POs<%_ } else { -%>, <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>PO<%_ } -%><%_ }) -%>) {
 
@@ -478,8 +478,8 @@ public class <%- className %>Convert {
     /**
      * PO转VO对象
      *
-     * @param <%- util.uncapFirst(masterClassName) %>PO
-     * @return
+     * @param <%- util.uncapFirst(masterClassName) %>PO PO对象
+     * @return VO对象
      */
     public static <%- className %>FindByIdVO toFindByIdVo(<%- util.capFirst(masterClassName) %>PO <%- util.uncapFirst(masterClassName) %>PO<%_ tableRelation.children.forEach(children => { -%><%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>, List<<%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>POs<%_ } else { -%>, <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>PO<%_ } -%><%_ }) -%>) {
 
@@ -545,8 +545,8 @@ public class <%- className %>Convert {
     /**
      * PO转VO对象
      *
-     * @param <%- util.uncapFirst(masterClassName) %>PO
-     * @return
+     * @param <%- util.uncapFirst(masterClassName) %>PO PO对象
+     * @return VO对象
      */
     public static <%- className %>ListVO toListVo(<%- util.capFirst(masterClassName) %>PO <%- util.uncapFirst(masterClassName) %>PO<%_ tableRelation.children.forEach(children => { -%><%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>, List<<%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>POs<%_ } else { -%>, <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>PO<%_ } -%><%_ }) -%>) {
 
@@ -612,8 +612,8 @@ public class <%- className %>Convert {
     /**
      * PO转VO对象
      *
-     * @param <%- util.uncapFirst(masterClassName) %>PO
-     * @return
+     * @param <%- util.uncapFirst(masterClassName) %>PO PO对象
+     * @return VO对象
      */
     public static <%- className %>ListOneVO toListOneVo(<%- util.capFirst(masterClassName) %>PO <%- util.uncapFirst(masterClassName) %>PO<%_ tableRelation.children.forEach(children => { -%><%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>, List<<%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>POs<%_ } else { -%>, <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>PO<%_ } -%><%_ }) -%>) {
 
@@ -678,8 +678,8 @@ public class <%- className %>Convert {
     /**
      * PO转VO对象
      *
-     * @param <%- util.uncapFirst(masterClassName) %>PO
-     * @return
+     * @param <%- util.uncapFirst(masterClassName) %>PO PO对象
+     * @return VO对象
      */
     public static <%- className %>PageListVO toPageListVo(<%- util.capFirst(masterClassName) %>PO <%- util.uncapFirst(masterClassName) %>PO<%_ tableRelation.children.forEach(children => { -%><%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>, List<<%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>POs<%_ } else { -%>, <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>PO<%_ } -%><%_ }) -%>) {
 
@@ -746,9 +746,9 @@ public class <%- className %>Convert {
     /**
      * Query转QueryRule对象
      *
-     * @param query
-     * @param queryRulesMap
-     * @return
+     * @param query 查询参数
+     * @param queryRulesMap 查询规则
+     * @return 查询条件
      */
     public static <%- className %>QueryRule toMasterQueryRule(<%- className %>Query query, Map<String, Map<String,String>> queryRulesMap) {
 
@@ -810,10 +810,10 @@ public class <%- className %>Convert {
     /**
      * Query转QueryRule对象
      *
-     * @param query
-     * @param queryRulesMap
-     * @param collationMap
-     * @return
+     * @param query 查询参数
+     * @param queryRulesMap 查询规则
+     * @param collationMap 排序规则
+     * @return 查询条件
      */
     public static <%- className %>QueryRule toMasterQueryRule(<%- className %>Query query, Map<String, Map<String,String>> queryRulesMap, Map<String, String> collationMap) {
 
