@@ -446,12 +446,12 @@ public class <%- className %>SearchUtil {
                 if (logicQuery.getColumnName().equals("<%- staff.columnName %>_List") && ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
                     lambdaQueryWrapper.leftJoin("t_multi_user_ref AS t<%- sort %> ON t<%- sort %>.ref_id = t.id AND t<%- sort %>.table_name = \"<%- tableName %>\" AND t2.field_name = \"<%- staff.columnName + staff.id %>\" ");
                 }
-                List<Object> inList = new ArrayList<>();
-                boolean isList = logicQuery.getSearchValue() instanceof List;
-                if (isList) {
-                    inList = (List<Object>) logicQuery.getSearchValue();
+                List<Object> inList<%- sort %> = new ArrayList<>();
+                boolean isList<%- sort %> = logicQuery.getSearchValue() instanceof List;
+                if (isList<%- sort %>) {
+                    inList<%- sort %> = (List<Object>) logicQuery.getSearchValue();
                 }
-                lambdaQueryWrapper.in(CollUtil.isNotEmpty(inList), "t<%- sort %>.user_id", inList);
+                lambdaQueryWrapper.in(CollUtil.isNotEmpty(inList), "t<%- sort %>.user_id", inList<%- sort %>);
 
         <%_ sort = sort +1;
             }) -%>
@@ -465,12 +465,12 @@ public class <%- className %>SearchUtil {
     <%_ depts.forEach(dept=>{-%>
             if (logicQuery.getColumnName().equals("<%- dept.columnName %>_List") && ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
                 lambdaQueryWrapper.leftJoin("t_multi_dept_ref AS t<%- sort %> ON t<%- sort %>.ref_id = t.id AND t<%- sort %>.table_name = \"<%- tableName %>\" AND t2.field_name = \"<%- dept.columnName + dept.id  %>\" ");
-                List<Object> inList = new ArrayList<>();
-                boolean isList = logicQuery.getSearchValue() instanceof List;
-                if (isList) {
-                    inList = (List<Object>) logicQuery.getSearchValue();
+                List<Object> inList<%- sort %> = new ArrayList<>();
+                boolean isList<%- sort %> = logicQuery.getSearchValue() instanceof List;
+                if (isList<%- sort %>) {
+                    inList<%- sort %> = (List<Object>) logicQuery.getSearchValue();
                 }
-                lambdaQueryWrapper.in(CollUtil.isNotEmpty(inList), "t<%- sort %>.dept_id", inList);
+                lambdaQueryWrapper.in(CollUtil.isNotEmpty(inList), "t<%- sort %>.dept_id", inList<%- sort %>);
             }
 
         <%_ sort = sort +1;
