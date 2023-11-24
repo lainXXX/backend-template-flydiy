@@ -5,6 +5,8 @@ import cn.flydiy.cloud.data.mybatis.mapper.BaseMapper;
 import <%- projectInfo.basePackage %>.auto.pojo.po.MultiUserRefPO;
 import <%- projectInfo.basePackage %>.auto.pojo.po.MultiDeptRefPO;
 import org.apache.ibatis.annotations.Mapper;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -40,5 +42,81 @@ public interface <%- className %>Mapper extends BaseMapper<<%- className %>PO> {
         }).collect(Collectors.toList());
 
         this.insertBatchSomeColumn(poList);
+    }
+
+    /**
+     * 查询单条多选模型数据
+     *
+     * @param tableName 表名
+     * @param fieldName 字段名
+     * @param refId 关联的主表ID
+     * @return PO对象列表
+     */
+    default List<<%- className %>PO> selectByRefId(String tableName, String fieldName, String refId) {
+
+        LambdaQueryWrapper<<%- className %>PO> wrapper = Wrappers.lambdaQuery(<%- className %>PO.class)
+                .eq(<%- className %>PO::getTableName, tableName)
+                .eq(<%- className %>PO::getFieldName, fieldName)
+                .eq(<%- className %>PO::getRefId, refId);
+
+        return selectList(wrapper);
+    }
+
+    /**
+     * 按关联ID查询人员多选模型数据
+     *
+     * @param tableName 表名
+     * @param fieldName 字段名
+     * @param refIds 关联的主表ID集合
+     * @return PO对象列表
+     */
+    default List<<%- className %>PO> selectByRefIds(String tableName, String fieldName, List<String> refIds) {
+
+        LambdaQueryWrapper<<%- className %>PO> wrapper = Wrappers.lambdaQuery(<%- className %>PO.class)
+                .eq(<%- className %>PO::getTableName, tableName)
+                .eq(<%- className %>PO::getFieldName, fieldName)
+                .in(<%- className %>PO::getRefId, refIds);
+
+        return selectList(wrapper);
+    }
+
+    /**
+     * 按多选字段和关联ID查询人员多选模型数据
+     *
+     * @param tableName 表名
+     * @param fieldName 字段名
+     * @param multiIds 人员多选字段集合
+     * @param refIds 关联的主表ID集合
+     * @return PO对象列表
+     */
+    default List<<%- className %>PO> selectByMultiIdAndRefIds(String tableName, String fieldName, List<String> multiIds, List<String> refIds) {
+
+        LambdaQueryWrapper<<%- className %>PO> wrapper = Wrappers.lambdaQuery(<%- className %>PO.class)
+                .eq(<%- className %>PO::getTableName, tableName)
+                .eq(<%- className %>PO::getFieldName, fieldName)
+                .in(<%- className %>PO::get<%- multiField %>, multiIds)
+                .in(<%- className %>PO::getRefId, refIds);
+
+        return selectList(wrapper);
+    }
+
+    /**
+    * 按多选字段和关联ID查询人员多选模型数据
+    *
+    * @param tableName 表名
+    * @param fieldName 字段名
+    * @param multiIds 人员多选字段集合
+    * @param refId 关联的主表ID
+    * @return PO对象列表
+    */
+    default List<<%- className %>PO> selectByMultiIdsAndRefId(String tableName, String fieldName, List<String> multiIds, String refId) {
+
+        LambdaQueryWrapper<<%- className %>PO> wrapper = Wrappers.lambdaQuery(<%- className %>PO.class)
+                .eq(<%- className %>PO::getTableName, tableName)
+                .eq(<%- className %>PO::getFieldName, fieldName)
+                .in(<%- className %>PO::get<%- multiField %>, multiIds)
+                .eq(<%- className %>PO::getRefId, refId);
+
+        return selectList(wrapper);
     }
 }
