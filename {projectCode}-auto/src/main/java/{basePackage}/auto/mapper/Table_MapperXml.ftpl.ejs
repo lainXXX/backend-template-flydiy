@@ -6,7 +6,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="<%- basePackage %>.auto.dao.<%- className %>Mapper">
     <sql id="Base_Column_List">
-    <%_ table.fields.forEach((field, index)  => { -%>
+    <%_ table.fields.filter(m => m.dataDomainId !== 'STAFF_MULTIPLE' && m.dataDomainId !== 'DEPT_MULTIPLE').forEach((field, index)  => { -%>
         <%_ if (field.logic) { -%>
             <%_ logicField = field -%>
         <%_ } -%>
@@ -29,7 +29,7 @@
     <update id="updateByPrimaryKeySelective">
         update <%- table.table.tableName %>
         <set >
-            <%_ table.fields.forEach(field => { -%>
+            <%_ table.fields.filter(m => m.dataDomainId !== 'STAFF_MULTIPLE' && m.dataDomainId !== 'DEPT_MULTIPLE').forEach(field => { -%>
                 <%_ if (field.propertyName == 'id') { return true} -%>
             <if test = "<%- field.propertyName %> != null">
                 <%- field.columnName %> = #{<%- field.propertyName %>},
