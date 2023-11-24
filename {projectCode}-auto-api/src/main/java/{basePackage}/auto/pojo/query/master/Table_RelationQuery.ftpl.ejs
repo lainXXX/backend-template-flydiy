@@ -63,7 +63,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
         <%_ } -%>
     <%_ } -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
-    <%_ if (masterParamType === 'STAFF_MULTIPLE' && field.array) { -%>
+    <%_ if ((masterParamType === 'STAFF_MULTIPLE' || masterParamType === 'DEPT_MULTIPLE') && field.array) { -%>
     private List<String> <%- util.toCamelCase(field.propertyName, false) %>;
     <%_ } else { -%>
     private <%- masterParamType %> <%- field.propertyName %>;
@@ -72,6 +72,10 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
     <%_ if (masterParamType === 'String' || masterParamType === 'Long' || masterParamType === 'Date' || masterParamType === 'Integer') { -%>
     @JsonIgnore
     private List<<%- masterParamType %>> <%- field.propertyName %>_List;
+
+    <%_ } else if (masterParamType === 'STAFF_MULTIPLE' || masterParamType === 'DEPT_MULTIPLE') { -%>
+    @JsonIgnore
+    private List<String> <%- field.propertyName %>_List;
 
     <%_ }  -%>
 <%_ }); -%>
@@ -113,8 +117,8 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
             <%_ } -%>
         <%_ } -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
-        <%_ if (slaveParamType === 'STAFF_MULTIPLE' && field.array) { -%>
-        private List<String> <%- util.toCamelCase(field.propertyName, false) %>;
+        <%_ if (slaveParamType === 'STAFF_MULTIPLE' || slaveParamType === 'DEPT_MULTIPLE') { -%>
+        private List<String> <%- field.propertyName %>;
         <%_ } else { -%>
         private <%- slaveParamType %> <%- field.propertyName %>;
         <%_ } -%>
@@ -122,6 +126,9 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
         <%_ if (slaveParamType === 'String' || slaveParamType === 'Long' || slaveParamType === 'Date' || slaveParamType === 'Integer') { -%>
         @JsonIgnore
         private List<<%- slaveParamType %>> <%- field.propertyName %>_List;
+        <%_ } else if (slaveParamType === 'STAFF_MULTIPLE' || slaveParamType === 'DEPT_MULTIPLE') {  -%>
+        @JsonIgnore
+        private List<String> <%- field.propertyName %>_List;
         <%_ }  -%>
 
         <%_ }); -%>

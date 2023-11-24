@@ -1194,15 +1194,15 @@ tableRelation.children.forEach(children => {
             List<String> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ children.multiMeta.forEach(m => { -%>
 
-            LambdaQueryWrapper<<%- m.poName %>> <%- m.columnName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
+            LambdaQueryWrapper<<%- m.poName %>> <%- m.propertyName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
                     .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
                     .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
                     .in(<%- m.poName %>::getRefId, <%- slaveName %>List);
-            List<<%- m.poName %>> <%- m.columnName %>MultiList = <%- m.multiMapper %>.selectList(<%- m.columnName %>Wrapper);
-            if (CollUtil.isNotEmpty(<%- m.columnName %>MultiList)) {
-                Map<String, List<String>> <%- m.columnName %>RefMap = <%- m.columnName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+            List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectList(<%- m.propertyName %>Wrapper);
+            if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
                 for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
-                    <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.columnName %>RefMap.get(<%- slaveName %>VO.getId()));
+                    <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(<%- slaveName %>VO.getId()));
                 }
             }
             <%_ }) -%>
@@ -1212,13 +1212,13 @@ tableRelation.children.forEach(children => {
         if (<%- slaveName %> != null) {
             <%_ children.multiMeta.forEach(m => { -%>
 
-            LambdaQueryWrapper<<%- m.poName %>> <%- m.columnName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
+            LambdaQueryWrapper<<%- m.poName %>> <%- m.propertyName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
                     .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
                     .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
                     .eq(<%- m.poName %>::getRefId, <%- slaveName %>.getId());
-            List<<%- m.poName %>> <%- m.columnName %>MultiList = <%- m.multiMapper %>.selectList(<%- m.columnName %>Wrapper);
-            if (CollUtil.isNotEmpty(<%- m.columnName %>MultiList)) {
-                List<String> refIds = <%- m.columnName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
+            List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectList(<%- m.propertyName %>Wrapper);
+            if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
                 <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(refIds);
             }
             <%_ }) -%>
@@ -1320,15 +1320,15 @@ tableRelation.children.forEach(children => {
                     List<String> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
                     <%_ children.multiMeta.forEach(m => { -%>
 
-                    LambdaQueryWrapper<<%- m.poName %>> <%- m.columnName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
+                    LambdaQueryWrapper<<%- m.poName %>> <%- m.propertyName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
                             .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
                             .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
                             .in(<%- m.poName %>::getRefId, <%- slaveName %>List);
-                    List<<%- m.poName %>> <%- m.columnName %>MultiList = <%- m.multiMapper %>.selectList(<%- m.columnName %>Wrapper);
-                    if (CollUtil.isNotEmpty(<%- m.columnName %>MultiList)) {
-                        Map<String, List<String>> <%- m.columnName %>RefMap = <%- m.columnName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+                    List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectList(<%- m.propertyName %>Wrapper);
+                    if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                        Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
                         for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
-                            <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.columnName %>RefMap.get(<%- slaveName %>VO.getId()));
+                            <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(<%- slaveName %>VO.getId()));
                         }
                     }
                     <%_ }) -%>
@@ -1338,13 +1338,13 @@ tableRelation.children.forEach(children => {
                 if (<%- slaveName %> != null) {
                     <%_ children.multiMeta.forEach(m => { -%>
 
-                    LambdaQueryWrapper<<%- m.poName %>> <%- m.columnName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
+                    LambdaQueryWrapper<<%- m.poName %>> <%- m.propertyName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
                             .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
                             .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
                             .eq(<%- m.poName %>::getRefId, <%- slaveName %>.getId());
-                    List<<%- m.poName %>> <%- m.columnName %>MultiList = <%- m.multiMapper %>.selectList(<%- m.columnName %>Wrapper);
-                    if (CollUtil.isNotEmpty(<%- m.columnName %>MultiList)) {
-                        List<String> refIds = <%- m.columnName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
+                    List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectList(<%- m.propertyName %>Wrapper);
+                    if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                        List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
                         <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(refIds);
                     }
                     <%_ }) -%>
@@ -1465,36 +1465,33 @@ tableRelation.children.forEach(children => {
                 multiMeta.forEach(m => { -%>
 
                     // 查询主表人员部门多选信息
-                    LambdaQueryWrapper<<%- m.poName %>> <%- m.propertyName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
-                            .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
-                            .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
-                            .eq(<%- m.poName %>::getRefId, record.getId());
-                    List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectList(<%- m.propertyName %>Wrapper);
-                    List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
-                    result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
+                    if (CollUtil.isNotEmpty(query.get<%- util.capFirst(m.propertyName) %>())) {
+                        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByMultiIdsAndRefId("<%- m.tableName %>", "<%- m.columnName %>", query.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
+                        List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
+                    }
             <%_ })} -%>
 
             <%_ tableRelation.children.forEach(children => {
                 if (children.multiMeta.length > 0) {
+                    let slaveQuery = util.capFirst(className) + util.capFirst(children.slaveClassName) + 'Query';
                     let slaveVO = className + 'PageListVO.' + className + 'PageList' + util.capFirst(children.slaveClassName) + 'VO';
                     let slaveName = util.uncapFirst(children.slaveName); -%>
 
                     // 查询从表人员部门多选信息
+                    <%- className %>PageListQuery.<%- slaveQuery %> <%- slaveName %>Query = query.<%- 'get' + util.capFirst(children.slaveName) %>();
                     <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
                     List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
                     if (CollUtil.isNotEmpty(<%- slaveName %>)) {
                         List<String> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
                         <%_ children.multiMeta.forEach(m => { -%>
-
-                        LambdaQueryWrapper<<%- m.poName %>> <%- m.columnName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
-                                .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
-                                .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
-                                .in(<%- m.poName %>::getRefId, <%- slaveName %>List);
-                        List<<%- m.poName %>> <%- m.columnName %>MultiList = <%- m.multiMapper %>.selectList(<%- m.columnName %>Wrapper);
-                        if (CollUtil.isNotEmpty(<%- m.columnName %>MultiList)) {
-                            Map<String, List<String>> <%- m.columnName %>RefMap = <%- m.columnName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
-                            for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
-                                <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.columnName %>RefMap.get(<%- slaveName %>VO.getId()));
+                        if (CollUtil.isNotEmpty(<%- slaveName %>Query.get<%- util.capFirst(m.propertyName) %>())) {
+                            List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByMultiIdAndRefIds("<%- m.tableName %>", "<%- m.columnName %>", <%- slaveName %>Query.get<%- util.capFirst(m.propertyName) %>(), <%- slaveName %>List);
+                            if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                                Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+                                for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                                    <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(<%- slaveName %>VO.getId()));
+                                }
                             }
                         }
                         <%_ }) -%>
@@ -1503,14 +1500,9 @@ tableRelation.children.forEach(children => {
                     <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
                     if (<%- slaveName %> != null) {
                         <%_ children.multiMeta.forEach(m => { -%>
-
-                        LambdaQueryWrapper<<%- m.poName %>> <%- m.columnName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
-                                .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
-                                .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
-                                .eq(<%- m.poName %>::getRefId, <%- slaveName %>.getId());
-                        List<<%- m.poName %>> <%- m.columnName %>MultiList = <%- m.multiMapper %>.selectList(<%- m.columnName %>Wrapper);
-                        if (CollUtil.isNotEmpty(<%- m.columnName %>MultiList)) {
-                            List<String> refIds = <%- m.columnName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
+                        List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByMultiIdsAndRefId("<%- m.tableName %>", "<%- m.columnName %>", <%- slaveName %>Query.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(<%- slaveName %>.getId()));
+                        if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                            List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
                             <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(refIds);
                         }
                         <%_ }) -%>
@@ -1727,15 +1719,15 @@ tableRelation.children.forEach(children => {
             List<String> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ children.multiMeta.forEach(m => { -%>
 
-            LambdaQueryWrapper<<%- m.poName %>> <%- m.columnName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
+            LambdaQueryWrapper<<%- m.poName %>> <%- m.propertyName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
                     .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
                     .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
                     .in(<%- m.poName %>::getRefId, <%- slaveName %>List);
-            List<<%- m.poName %>> <%- m.columnName %>MultiList = <%- m.multiMapper %>.selectList(<%- m.columnName %>Wrapper);
-            if (CollUtil.isNotEmpty(<%- m.columnName %>MultiList)) {
-                Map<String, List<String>> <%- m.columnName %>RefMap = <%- m.columnName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+            List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectList(<%- m.propertyName %>Wrapper);
+            if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
                 for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
-                    <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.columnName %>RefMap.get(<%- slaveName %>VO.getId()));
+                    <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(<%- slaveName %>VO.getId()));
                 }
             }
             <%_ }) -%>
@@ -1745,13 +1737,13 @@ tableRelation.children.forEach(children => {
         if (<%- slaveName %> != null) {
             <%_ children.multiMeta.forEach(m => { -%>
 
-            LambdaQueryWrapper<<%- m.poName %>> <%- m.columnName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
+            LambdaQueryWrapper<<%- m.poName %>> <%- m.propertyName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
                     .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
                     .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
                     .eq(<%- m.poName %>::getRefId, <%- slaveName %>.getId());
-            List<<%- m.poName %>> <%- m.columnName %>MultiList = <%- m.multiMapper %>.selectList(<%- m.columnName %>Wrapper);
-            if (CollUtil.isNotEmpty(<%- m.columnName %>MultiList)) {
-                List<String> refIds = <%- m.columnName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
+            List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectList(<%- m.propertyName %>Wrapper);
+            if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
                 <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(refIds);
             }
             <%_ }) -%>
@@ -1855,36 +1847,33 @@ tableRelation.children.forEach(children => {
             multiMeta.forEach(m => { -%>
 
                 // 查询主表人员部门多选信息
-                LambdaQueryWrapper<<%- m.poName %>> <%- m.propertyName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
-                        .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
-                        .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
-                        .eq(<%- m.poName %>::getRefId, record.getId());
-                List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectList(<%- m.propertyName %>Wrapper);
-                List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
-                result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
+                if (CollUtil.isNotEmpty(query.get<%- util.capFirst(m.propertyName) %>())) {
+                    List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByMultiIdsAndRefId("<%- m.tableName %>", "<%- m.columnName %>", query.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
+                    List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                    result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
+                }
         <%_ })} -%>
 
         <%_ tableRelation.children.forEach(children => {
             if (children.multiMeta.length > 0) {
+                let slaveQuery = util.capFirst(className) + util.capFirst(children.slaveClassName) + 'Query';
                 let slaveVO = className + 'ListVO.' + className + 'List' + util.capFirst(children.slaveClassName) + 'VO';
                 let slaveName = util.uncapFirst(children.slaveName); -%>
 
                 // 查询从表人员部门多选信息
+                <%- className %>PageListQuery.<%- slaveQuery %> <%- slaveName %>Query = query.<%- 'get' + util.capFirst(children.slaveName) %>();
                 <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
                 List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
                 if (CollUtil.isNotEmpty(<%- slaveName %>)) {
                     List<String> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
                     <%_ children.multiMeta.forEach(m => { -%>
-
-                    LambdaQueryWrapper<<%- m.poName %>> <%- m.columnName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
-                            .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
-                            .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
-                            .in(<%- m.poName %>::getRefId, <%- slaveName %>List);
-                    List<<%- m.poName %>> <%- m.columnName %>MultiList = <%- m.multiMapper %>.selectList(<%- m.columnName %>Wrapper);
-                    if (CollUtil.isNotEmpty(<%- m.columnName %>MultiList)) {
-                        Map<String, List<String>> <%- m.columnName %>RefMap = <%- m.columnName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
-                        for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
-                            <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.columnName %>RefMap.get(<%- slaveName %>VO.getId()));
+                    if (CollUtil.isNotEmpty(<%- slaveName %>Query.get<%- util.capFirst(m.propertyName) %>())) {
+                        List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByMultiIdAndRefIds("<%- m.tableName %>", "<%- m.columnName %>", <%- slaveName %>Query.get<%- util.capFirst(m.propertyName) %>(), <%- slaveName %>List);
+                        if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+                            for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                                <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(<%- slaveName %>VO.getId()));
+                            }
                         }
                     }
                     <%_ }) -%>
@@ -1893,14 +1882,9 @@ tableRelation.children.forEach(children => {
                 <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
                 if (<%- slaveName %> != null) {
                     <%_ children.multiMeta.forEach(m => { -%>
-
-                    LambdaQueryWrapper<<%- m.poName %>> <%- m.columnName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
-                            .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
-                            .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
-                            .eq(<%- m.poName %>::getRefId, <%- slaveName %>.getId());
-                    List<<%- m.poName %>> <%- m.columnName %>MultiList = <%- m.multiMapper %>.selectList(<%- m.columnName %>Wrapper);
-                    if (CollUtil.isNotEmpty(<%- m.columnName %>MultiList)) {
-                        List<String> refIds = <%- m.columnName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
+                    List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByMultiIdsAndRefId("<%- m.tableName %>", "<%- m.columnName %>", <%- slaveName %>Query.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(<%- slaveName %>.getId()));
+                    if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                        List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
                         <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(refIds);
                     }
                     <%_ }) -%>
