@@ -120,7 +120,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     <%_
         // 添加入参的子对象及其非空规则
         if (outParam.propertyType === 'Object') {
-            if (outParam.array) {
+            if (outParam.array && outParam.dataDomainId !== 'STAFF_MULTIPLE' && outParam.dataDomainId !== 'DEPT_MULTIPLE') {
                 let listType = `List<${logicClassNamePrefix + outParam.realTypeName + SUFFIX_CLASS_NAME}>`;
                 if (util.toCamelCase(outParam.propertyName, false) === 'children' && base.apiType === 'TREE_LIST') { -%>
     private List<<%- util.capFirst(className) %>> <%- outParam.propertyName %>;
@@ -139,7 +139,7 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') {
     <%_ } -%>
         <%_ } -%>
     <%_ } else { -%>
-            <%_ if (outParam.array) {-%>
+            <%_ if (outParam.array && outParam.dataDomainId !== 'STAFF_MULTIPLE' && outParam.dataDomainId !== 'DEPT_MULTIPLE') {-%>
     private List<<%- outParam.propertyType %>> <%- outParam.propertyName %> = new ArrayList<>();
             <%_ } else {-%>
     private <%- outParam.propertyType %> <%- outParam.propertyName %>;
@@ -189,7 +189,7 @@ outParams.forEach(outParam => {
         children.propertyName = fn.getVarRawName(children.propertyName);
         children.realTypeName = fn.getVarRawName(children.realTypeName);
             if (children.propertyType === 'Object') {
-        if (children.array) {
+        if (children.array && children.dataDomainId !== 'STAFF_MULTIPLE' && children.dataDomainId !== 'DEPT_MULTIPLE') {
             let listType = `List<${logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME}>`;-%>
         <%_ if (children.children == null || children.children.length === 0) {-%>
         private List<<%- 'Object' %>> <%- children.propertyName %> = new ArrayList<>();
@@ -225,7 +225,7 @@ outParams.forEach(outParam => {
         private List<<%- outParam.realTypeName + SUFFIX_CLASS_NAME %>> <%- children.propertyName %>;
 
         <%_ } else { -%>
-            <%_ if (children.array) {-%>
+            <%_ if (children.array && children.dataDomainId !== 'STAFF_MULTIPLE' && children.dataDomainId !== 'DEPT_MULTIPLE') {-%>
         private List<<%- children.propertyType %>> <%- children.propertyName %> = new ArrayList<>();
             <%_ }  else { -%>
         private <%- children.propertyType %> <%- children.propertyName %>;
@@ -280,13 +280,13 @@ outParams.forEach(outParam => {
             <%_ } -%>
             <%_ } -%>
             <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
-            <%_  if (sonChildren.array) { -%>
+            <%_  if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE') { -%>
             private List<Object> <%- sonChildren.name %>;
              <%_ } else { -%>
             private Object <%- sonChildren.name %>;
             <%_ } _%>
             <%_ } else { -%>
-                <%_ if (sonChildren.array) {-%>
+                <%_ if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE') {-%>
             private List<<%- sonChildren.propertyType %>> <%- sonChildren.propertyName %> = new ArrayList<>();
                 <%_ }  else { -%>
             private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %>;

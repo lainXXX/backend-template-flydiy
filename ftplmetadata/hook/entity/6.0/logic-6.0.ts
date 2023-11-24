@@ -133,6 +133,11 @@ export class InputParam_6_0 extends ApiParamBase<InputParam_6_0> {
      * 字典类型
      */
     dictCode: string;
+
+    /**
+     * 字典类型
+     */
+    dataDomainId: string;
 }
 
 /**

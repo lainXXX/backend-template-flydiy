@@ -739,6 +739,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
         result.logicId = paramV7.logicId;
         result.parentId = paramV7.parentId;
         result.buildIn = paramV7.isBuildIn === '1';
+        result.dataDomainId = paramV7.dataDomainId;
         if (paramV7.dataDomainId == 'OBJECT') {
             result.propertyType = 'Object';
             result.refModelCode = this.fn.getModelCodeByLogicRefId(paramV7.entityAttrId);
@@ -795,6 +796,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
         result.id = paramV7.id;
         result.logicId = paramV7.logicId;
         result.parentId = paramV7.parentId;
+        result.dataDomainId = paramV7.dataDomainId;
         if (paramV7.dataDomainId == 'OBJECT') {
             result.propertyType = 'Object';
             result.refModelCode = this.fn.getModelCodeByLogicRefId(paramV7.entityAttrId);

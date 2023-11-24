@@ -134,7 +134,7 @@ inputParams.forEach(inputParam => {
         if (notNullList.includes(true)) { -%>
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
         <%_ }
-        if (inputParam.array) {
+        if (inputParam.array && inputParam.dataDomainId !== 'STAFF_MULTIPLE' && inputParam.dataDomainId !== 'DEPT_MULTIPLE') {
             let listType = `List<${logicClassNamePrefix + inputParam.realTypeName+ SUFFIX_CLASS_NAME}>`;
         -%>
     @Valid
@@ -155,7 +155,7 @@ inputParams.forEach(inputParam => {
         <%_
         }
     } else { -%>
-        <%_ if (inputParam.array) { -%>
+        <%_ if (inputParam.array && inputParam.dataDomainId !== 'STAFF_MULTIPLE' && inputParam.dataDomainId !== 'DEPT_MULTIPLE') { -%>
     @JsonProperty(value = "<%- inputParam.propertyName %>")
     private List<<%- inputParam.propertyType %>> <%- inputParam.propertyName %>;
 
@@ -217,7 +217,7 @@ if (inputParam.propertyType === 'Object') {
         if (notNullList.includes(true)) { -%>
         @NotNull(message = "<%- children.propertyName %>不能为空")
             <%_ }
-        if (children.array) {
+        if (children.array && children.dataDomainId !== 'STAFF_MULTIPLE' && children.dataDomainId !== 'DEPT_MULTIPLE') {
             let listType = `List<${logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME}>`;
         -%>
         @Valid
@@ -269,7 +269,7 @@ if (inputParam.propertyType === 'Object') {
             <%_ } -%>
         <%_ } -%>
         @JsonProperty(value = "<%- children.propertyName %>")
-        <%_   if (children.array) { -%>
+        <%_   if (children.array && children.dataDomainId !== 'STAFF_MULTIPLE' && children.dataDomainId !== 'DEPT_MULTIPLE') { -%>
         private List<<%- children.propertyType %>> <%- children.propertyName %>;
 
     <%_ } else { -%>
@@ -339,13 +339,13 @@ if (inputParam.propertyType === 'Object') {
         <%_ } -%>
             @JsonProperty(value = "<%- sonChildren.name %>")
         <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
-            <%_  if (sonChildren.array) { -%>
+            <%_  if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE') { -%>
             private List<Object> <%- sonChildren.name %>;
              <%_ } else { -%>
             private Object <%- sonChildren.name %>;
             <%_ } _%>
         <%_ } else { -%>
-       <%_   if (sonChildren.array) { -%>
+       <%_   if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE') { -%>
              private List<<%- sonChildren.propertyType %>> <%- sonChildren.propertyName %>;
        <%_ } else { -%>
              private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %>;
