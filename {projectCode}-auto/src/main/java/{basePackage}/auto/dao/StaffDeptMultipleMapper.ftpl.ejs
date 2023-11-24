@@ -119,4 +119,40 @@ public interface <%- className %>Mapper extends BaseMapper<<%- className %>PO> {
 
         return selectList(wrapper);
     }
+
+    /**
+     * 根据引用ID删除
+     *
+     * @param tableName 表名
+     * @param fieldName 字段名
+     * @param refId 关联的主表ID
+     * @return PO对象列表
+     */
+    default int deleteByRefId(String tableName, String fieldName, String refId) {
+
+        LambdaQueryWrapper<<%- className %>PO> wrapper = Wrappers.lambdaQuery(<%- className %>PO.class)
+                .eq(<%- className %>PO::getTableName, tableName)
+                .eq(<%- className %>PO::getFieldName, fieldName)
+                .eq(<%- className %>PO::getRefId, refId);
+
+        return delete(wrapper);
+    }
+
+    /**
+     * 根据引用ID批量删除
+     *
+     * @param tableName 表名
+     * @param fieldName 字段名
+     * @param refIds 关联的主表ID集合
+     * @return PO对象列表
+     */
+    default int deleteByRefIds(String tableName, String fieldName, List<String> refIds) {
+
+        LambdaQueryWrapper<<%- className %>PO> wrapper = Wrappers.lambdaQuery(<%- className %>PO.class)
+                .eq(<%- className %>PO::getTableName, tableName)
+                .eq(<%- className %>PO::getFieldName, fieldName)
+                .in(<%- className %>PO::getRefId, refIds);
+
+        return delete(wrapper);
+    }
 }
