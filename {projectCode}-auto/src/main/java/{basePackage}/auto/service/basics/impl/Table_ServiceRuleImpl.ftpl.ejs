@@ -508,10 +508,6 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         context.put("queryRuleList", queryRuleList);
         context.put("pageQuery", pageQuery);
 
-        if (pageQuery.getPageSize() > <%- maxPageSize %>) {
-        throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{<%- maxPageSize %>});
-        }
-
         // 执行预留前置事件
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "newExport", context);
 
