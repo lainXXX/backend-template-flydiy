@@ -1,5 +1,6 @@
 package <%- basePackage %>;
 
+import cn.flydiy.cloud.core.utils.SpringContext;
 import cn.flydiy.cloud.web.jackson.RenderToRefHandler;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
@@ -25,9 +26,6 @@ import java.util.*;
  */
 @Component
 public class AuditorRenderToRefHandlerImpl implements RenderToRefHandler {
-
-    @Resource
-    private KernelUserApiService kernelUserApiService;
 
     private AtomicBoolean getUserFlag = new AtomicBoolean(true);
 
@@ -104,6 +102,8 @@ public class AuditorRenderToRefHandlerImpl implements RenderToRefHandler {
     private void getUserList(Set<String> usernameList) {
 
         if (CollUtil.isEmpty(userList)) {
+
+            KernelUserApiService kernelUserApiService = SpringContext.getBean(KernelUserApiService.class);
 
             <%_ if (templateCode === 'server-runtime') { -%>
             EmpByUserNamesQuery empByUserNamesQuery = new EmpByUserNamesQuery();
