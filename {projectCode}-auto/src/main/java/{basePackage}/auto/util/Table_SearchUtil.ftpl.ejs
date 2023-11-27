@@ -272,7 +272,7 @@ public class <%- className %>SearchUtil {
     <%_if (haveStaff) { %>
         parseWhereStaffSql(logicQueryList, lambdaQueryWrapper);
     <% } %>
-    <%_if (haveStaff) { %>
+    <%_if (haveDept) { %>
         parseWhereDeptSql(logicQueryList, lambdaQueryWrapper);
     <% } %>
         lambdaQueryWrapper.distinct();
@@ -443,16 +443,15 @@ public class <%- className %>SearchUtil {
     public static void parseWhereStaffSql(List<<%- className + 'QueryRule' %>> logicQueryList, MPJLambdaQueryWrapper<<%- poClassName + 'PO' %>> lambdaQueryWrapper){
         for (<%- className + 'QueryRule' %> logicQuery : logicQueryList) {
         <%_     staffs.forEach(staff=>{-%>
-                if (logicQuery.getColumnName().equals("<%- staff.columnName %>_List") && ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
-                    lambdaQueryWrapper.leftJoin("t_multi_user_ref AS t<%- sort %> ON t<%- sort %>.ref_id = t.id AND t<%- sort %>.table_name = \"<%- tableName %>\" AND t2.field_name = \"<%- staff.columnName + staff.id %>\" ");
-                }
+            if (logicQuery.getColumnName().equals("<%- staff.columnName %>_List") && ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
+                lambdaQueryWrapper.leftJoin("t_multi_user_ref AS t<%- sort %> ON t<%- sort %>.ref_id = t.id AND t<%- sort %>.table_name = \"<%- tableName %>\" AND t2.field_name = \"<%- staff.columnName + staff.id %>\" ");
                 List<Object> inList<%- sort %> = new ArrayList<>();
                 boolean isList<%- sort %> = logicQuery.getSearchValue() instanceof List;
                 if (isList<%- sort %>) {
                     inList<%- sort %> = (List<Object>) logicQuery.getSearchValue();
                 }
-                lambdaQueryWrapper.in(CollUtil.isNotEmpty(inList), "t<%- sort %>.user_id", inList<%- sort %>);
-
+                lambdaQueryWrapper.in(CollUtil.isNotEmpty(inList<%- sort %>), "t<%- sort %>.user_id", inList<%- sort %>);
+            }
         <%_ sort = sort +1;
             }) -%>
         }
@@ -470,7 +469,7 @@ public class <%- className %>SearchUtil {
                 if (isList<%- sort %>) {
                     inList<%- sort %> = (List<Object>) logicQuery.getSearchValue();
                 }
-                lambdaQueryWrapper.in(CollUtil.isNotEmpty(inList), "t<%- sort %>.dept_id", inList<%- sort %>);
+                lambdaQueryWrapper.in(CollUtil.isNotEmpty(inList<%- sort %>), "t<%- sort %>.dept_id", inList<%- sort %>);
             }
 
         <%_ sort = sort +1;
