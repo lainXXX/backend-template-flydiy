@@ -587,6 +587,19 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         if (StrUtil.equals(ImportModeEnum.CREATE.getValue(), importMode)) {
 
+            List<<%- pojoClassName %>Form> idIsNotNullCollect = forms.stream()
+                    .filter(importExcelForm ->
+                            ObjUtil.isNotEmpty(importExcelForm.getId())
+                    ).collect(Collectors.toList());
+
+            if (CollUtil.isNotEmpty(idIsNotNullCollect)) {
+                forms.removeAll(idIsNotNullCollect);
+                idIsNotNullCollect.stream().forEach(importExcelForm -> {
+                    importExcelForm.setErrorMessage_System("新增数据主键Id不能有值！");
+                });
+                failureDataList.addAll(idIsNotNullCollect);
+            }
+
             // 表单转换PO
             List<<%- classPOName %>> records = forms.stream().map(<%- className %>Convert::toPo).collect(Collectors.toList());
 
@@ -609,7 +622,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             if (CollUtil.isNotEmpty(idIsNullCollect)) {
                 forms.removeAll(idIsNullCollect);
                 idIsNullCollect.stream().forEach(importExcelForm -> {
-                    importExcelForm.setErrorMessage_System("主键Id不能为空！");
+                    importExcelForm.setErrorMessage_System("更新数据主键Id不能为空！");
                 });
                 failureDataList.addAll(idIsNullCollect);
             }
@@ -650,7 +663,10 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
             <%_ if (table.table.optimisticLock) { -%>
             // 检查乐观锁
-            List<<%- pojoClassName %>Form> excelFormList = forms.stream().filter(importExcelForm -> ObjUtil.isNotEmpty(importExcelForm.getId())).collect(Collectors.toList());
+            List<<%- pojoClassName %>Form> excelFormList = forms.stream()
+                    .filter(importExcelForm ->
+                            ObjUtil.isNotEmpty(importExcelForm.getId())
+                    ).collect(Collectors.toList());
 
             List<<%- pojoClassName %>Form> checkOptimisticLockFailureData = new ArrayList<>();
 
@@ -665,7 +681,6 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
             forms.removeAll(checkOptimisticLockFailureData);
             <%_ } -%>
-
             // 表单转换PO
             List<<%- classPOName %>> records = forms.stream().map(<%- className %>Convert::toPo).collect(Collectors.toList());
 
