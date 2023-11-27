@@ -247,6 +247,7 @@ export class UserFtpl extends MainHandler {
             kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
             kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.*;`);
             kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.api.authcenter.AuthcenterUserApi;`);
+            kernelUserApiServiceImplImports.push(`import static ${projectInfo.basePackage}.auto.service.connector.impl.ConnectorServiceImpl.readInputStream;`);
 
             authcenterUserApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
             authcenterUserApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
