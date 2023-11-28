@@ -314,8 +314,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         table.fields.forEach(field => {
             if (field.dataDomainId === 'STAFF_MULTIPLE') {
                 let staffMulti = new StaffDeptMulti_6_0();
-                staffMulti.tableName = table.table.tableName;
-                staffMulti.columnName = field.columnName;
+                staffMulti.tableName = table.table.tableName + table.table.id;
+                staffMulti.columnName = field.columnName + field.id;
                 staffMulti.propertyName = util.toCamelCase(field.columnName, false);
                 staffMulti.type = 'STAFF_MULTIPLE';
                 staffMulti.multiMapper = 'multiUserRefMapper';
@@ -325,8 +325,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 enableStaffMulti = true;
             } else if (field.dataDomainId === 'DEPT_MULTIPLE') {
                 let deptMulti = new StaffDeptMulti_6_0();
-                deptMulti.tableName = table.table.tableName;
-                deptMulti.columnName = field.columnName;
+                deptMulti.tableName = table.table.tableName + table.table.id;
+                deptMulti.columnName = field.columnName + field.id;
                 deptMulti.propertyName = util.toCamelCase(field.columnName, false);
                 deptMulti.type = 'DEPT_MULTIPLE';
                 deptMulti.multiMapper = 'multiDeptRefMapper';
