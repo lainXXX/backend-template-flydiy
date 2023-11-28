@@ -32,6 +32,8 @@ public class <%- className %>SearchUtil {
 
         MPJLambdaQueryWrapper<<%- poClassName + 'PO' %>> lambdaQueryWrapper = new MPJLambdaQueryWrapper<>();
 
+        lambdaQueryWrapper.selectAll(<%- poClassName + 'PO.class' %>, "t");
+
         <%_ let fields = table.fields
             let tableName = table.table.tableName + table.table.id;
             let haveStaff = false
@@ -39,82 +41,91 @@ public class <%- className %>SearchUtil {
             let staffs = [];
             let depts = [];
         -%>
-        <%_ if (fields != null && fields.length > 0) { -%>
+        <%_ if (fields != null && fields.length > 0) {
+            let i = 1
+        -%>
             <%_ for (const field of fields) {
                 if (field.dataDomainId === 'STAFF_MULTIPLE') {
                     haveStaff = true;
-                    staffs.push(field);
-                    continue;
+                    staffs.push(field);-%>
+        lambdaQueryWrapper.leftJoin("t_multi_user_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name = \"<%- tableName %>\" AND t<%- i %>.field_name = \"<%- field.columnName + field.id %>\" ");
+        lambdaQueryWrapper.in("t<%- i -%>.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+
+                    <%_ i = i +1;
+                        continue;
                 }
                 if (field.dataDomainId === 'DEPT_MULTIPLE') {
                     haveDept = true;
-                    depts.push(field);
+                    depts.push(field);-%>
+        lambdaQueryWrapper.leftJoin("t_multi_dept_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name = \"<%- tableName %>\" AND t<%- i %>.field_name = \"<%- field.columnName + field.id  %>\" ");
+        lambdaQueryWrapper.in("t<%- i -%>.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+                <%_ i = i +1;
                     continue;
                 }
             -%>
                 <%_ if (field.searchType == null || field.searchType == '' || field.searchType == undefined) {-%>
-        lambdaQueryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
 
                 <%_ } else if (field.searchType == 'equals') { -%>
-        lambdaQueryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
 
                 <%_ } else if (field.searchType == 'notEquals') { -%>
-        lambdaQueryWrapper.ne(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.ne(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
 
                 <%_ } else if (field.searchType == 'greaterThan') { -%>
-        lambdaQueryWrapper.gt("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.gt("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
 
                 <%_ } else if (field.searchType == 'greaterOrEqualThan') { -%>
-        lambdaQueryWrapper.ge("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.ge("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
 
                 <%_ } else if (field.searchType == 'lessThan') { -%>
-        lambdaQueryWrapper.lt("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.lt("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
 
                 <%_ } else if (field.searchType == 'lessThanOrEqualThan') { -%>
-        lambdaQueryWrapper.le("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.le("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
 
                 <%_ } else if (field.searchType == 'range') { -%>
-        lambdaQueryWrapper.between("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.between("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
 
                 <%_ } else if (field.searchType == 'notBetween') { -%>
-        lambdaQueryWrapper.notBetween("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.notBetween("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
 
                 <%_ } else if (field.searchType == 'contains') { -%>
-        lambdaQueryWrapper.like(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.like(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
 
                 <%_ } else if (field.searchType == 'notLike') { -%>
-        lambdaQueryWrapper.notLike(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.notLike(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
 
                 <%_ } else if (field.searchType == 'endsWith') { -%>
-        lambdaQueryWrapper.likeLeft(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.likeLeft(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
 
                 <%_ } else if (field.searchType == 'startsWith') { -%>
-        lambdaQueryWrapper.likeRight(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.likeRight(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
 
                 <%_ } else if (field.searchType == 'isNull') { -%>
-        lambdaQueryWrapper.isNull("<%- field.columnName -%>");
+        lambdaQueryWrapper.isNull("t.<%- field.columnName -%>");
 
                 <%_ } else if (field.searchType == 'isNotNull') { -%>
-        lambdaQueryWrapper.isNotNull("<%- field.columnName -%>");
+        lambdaQueryWrapper.isNotNull("t.<%- field.columnName -%>");
 
                 <%_ } else if (field.searchType == 'equalsOrIsNull') { -%>
-        lambdaQueryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>())
+        lambdaQueryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>())
                     .or(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>())
-                    .isNull("<%- field.columnName -%>");
+                    .isNull("t.<%- field.columnName -%>");
 
                 <%_ } else if (field.searchType == 'in') { -%>
-        lambdaQueryWrapper.in("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.in("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
 
                 <%_ } else if (field.searchType == 'not in') { -%>
-        lambdaQueryWrapper.notIn("<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.notIn("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
 
                 <%_ } -%>
                 <%_ if (field.orderType == null || field.orderType == '' || field.orderType == undefined) { continue } -%>
                 <%_ if (field.orderType == 'orderByAsc') { -%>
-        lambdaQueryWrapper.orderByAsc("<%- field.columnName -%>");
+        lambdaQueryWrapper.orderByAsc("t.<%- field.columnName -%>");
 
                 <%_ } else if (field.orderType == 'orderByDesc') { -%>
-        lambdaQueryWrapper.orderByDesc("<%- field.columnName -%>");
+        lambdaQueryWrapper.orderByDesc("t.<%- field.columnName -%>");
 
                 <%_ } -%>
             <%_ } -%>
@@ -131,6 +142,8 @@ public class <%- className %>SearchUtil {
     public static MPJLambdaQueryWrapper<<%- poClassName + 'PO' %>> parseWhereSql(List<<%- className + 'QueryRule' %>> logicQueryList) {
 
         MPJLambdaQueryWrapper<<%- poClassName + 'PO' %>> lambdaQueryWrapper = new MPJLambdaQueryWrapper<>();
+
+        lambdaQueryWrapper.selectAll(<%- poClassName + 'PO.class' %>, "t");
 
         if (CollUtil.isEmpty(logicQueryList)) {
             return lambdaQueryWrapper;
@@ -156,43 +169,43 @@ public class <%- className %>SearchUtil {
             switch (SearchType.getByCode(logicQuery.getSearchType())) {
 
                 case EQ:
-                    lambdaQueryWrapper.eq(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    lambdaQueryWrapper.eq(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case NE:
-                    lambdaQueryWrapper.ne(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    lambdaQueryWrapper.ne(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case LIKE:
-                    lambdaQueryWrapper.like(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    lambdaQueryWrapper.like(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case LIKE_LEFT:
-                    lambdaQueryWrapper.likeLeft(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    lambdaQueryWrapper.likeLeft(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case LIKE_RIGHT:
-                    lambdaQueryWrapper.likeRight(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    lambdaQueryWrapper.likeRight(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case NOT_LIKE:
-                    lambdaQueryWrapper.notLike(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    lambdaQueryWrapper.notLike(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case GT:
-                    lambdaQueryWrapper.gt(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    lambdaQueryWrapper.gt(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case LT:
-                    lambdaQueryWrapper.lt(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    lambdaQueryWrapper.lt(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case GE:
-                    lambdaQueryWrapper.ge(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    lambdaQueryWrapper.ge(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case LE:
-                    lambdaQueryWrapper.le(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    lambdaQueryWrapper.le(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case BETWEEN:
@@ -204,7 +217,7 @@ public class <%- className %>SearchUtil {
                         }
                     }
                     if (CollUtil.isNotEmpty(betweenList) && betweenList.size() == 2) {
-                        lambdaQueryWrapper.between(logicQuery.getColumnName(), betweenList.get(0), betweenList.get(1));
+                        lambdaQueryWrapper.between("t." + logicQuery.getColumnName(), betweenList.get(0), betweenList.get(1));
                     }
                     break;
 
@@ -217,7 +230,7 @@ public class <%- className %>SearchUtil {
                         }
                     }
                     if (CollUtil.isNotEmpty(notBetweenList) && notBetweenList.size() == 2) {
-                        lambdaQueryWrapper.notBetween(logicQuery.getColumnName(), notBetweenList.get(0), notBetweenList.get(1));
+                        lambdaQueryWrapper.notBetween("t." + logicQuery.getColumnName(), notBetweenList.get(0), notBetweenList.get(1));
                     }
                     break;
 
@@ -229,7 +242,7 @@ public class <%- className %>SearchUtil {
                             inList = (List<Object>) logicQuery.getSearchValue();
                         }
                     }
-                    lambdaQueryWrapper.in(CollUtil.isNotEmpty(inList), logicQuery.getColumnName(), inList);
+                    lambdaQueryWrapper.in(CollUtil.isNotEmpty(inList), "t." + logicQuery.getColumnName(), inList);
                     break;
 
                 case NOT_IN:
@@ -240,29 +253,29 @@ public class <%- className %>SearchUtil {
                             notInList = (List<Object>) logicQuery.getSearchValue();
                         }
                     }
-                    lambdaQueryWrapper.notIn(CollUtil.isNotEmpty(notInList), logicQuery.getColumnName(), notInList);
+                    lambdaQueryWrapper.notIn(CollUtil.isNotEmpty(notInList), "t." + logicQuery.getColumnName(), notInList);
                     break;
 
                 case IS_NULL:
-                    lambdaQueryWrapper.isNull(logicQuery.getColumnName());
+                    lambdaQueryWrapper.isNull("t." + logicQuery.getColumnName());
                     break;
 
                 case IS_NOT_NULL:
-                    lambdaQueryWrapper.isNotNull(logicQuery.getColumnName());
+                    lambdaQueryWrapper.isNotNull("t." + logicQuery.getColumnName());
                     break;
 
                 case IS_NULL_OR_EQ:
-                    lambdaQueryWrapper.isNull(logicQuery.getColumnName())
+                    lambdaQueryWrapper.isNull("t." + logicQuery.getColumnName())
                                 .or()
-                                .eq(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
+                                .eq(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
 
                 case ORDER_BY_ASC:
-                    lambdaQueryWrapper.orderByAsc(logicQuery.getColumnName());
+                    lambdaQueryWrapper.orderByAsc("t." + logicQuery.getColumnName());
                     break;
 
                 case ORDER_BY_DESC:
-                    lambdaQueryWrapper.orderByDesc(logicQuery.getColumnName());
+                    lambdaQueryWrapper.orderByDesc("t." + logicQuery.getColumnName());
                     break;
 
                 default:
@@ -289,6 +302,8 @@ public class <%- className %>SearchUtil {
 
         MPJLambdaQueryWrapper<<%- poClassName + 'PO' %>> lambdaQueryWrapper = new MPJLambdaQueryWrapper<>();
 
+        lambdaQueryWrapper.selectAll(<%- poClassName + 'PO.class' %>, "t");
+
         if (CollUtil.isEmpty(logicQueryList)) {
             return lambdaQueryWrapper;
         }
@@ -313,121 +328,121 @@ public class <%- className %>SearchUtil {
         <% })
         } %>
 
-        switch (SearchType.getByCode(logicQuery.getSearchType())) {
+            switch (SearchType.getByCode(logicQuery.getSearchType())) {
 
-        case EQ:
-        lambdaQueryWrapper.eq(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
-        break;
+                case EQ:
+                    lambdaQueryWrapper.eq(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    break;
 
-        case NE:
-        lambdaQueryWrapper.ne(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
-        break;
+                case NE:
+                    lambdaQueryWrapper.ne(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    break;
 
-        case LIKE:
-        lambdaQueryWrapper.like(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
-        break;
+                case LIKE:
+                    lambdaQueryWrapper.like(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    break;
 
-        case LIKE_LEFT:
-        lambdaQueryWrapper.likeLeft(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
-        break;
+                case LIKE_LEFT:
+                    lambdaQueryWrapper.likeLeft(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    break;
 
-        case LIKE_RIGHT:
-        lambdaQueryWrapper.likeRight(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
-        break;
+                case LIKE_RIGHT:
+                    lambdaQueryWrapper.likeRight(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    break;
 
-        case NOT_LIKE:
-        lambdaQueryWrapper.notLike(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
-        break;
+                case NOT_LIKE:
+                    lambdaQueryWrapper.notLike(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    break;
 
-        case GT:
-        lambdaQueryWrapper.gt(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
-        break;
+                case GT:
+                    lambdaQueryWrapper.gt(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    break;
 
-        case LT:
-        lambdaQueryWrapper.lt(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
-        break;
+                case LT:
+                    lambdaQueryWrapper.lt(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    break;
 
-        case GE:
-        lambdaQueryWrapper.ge(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
-        break;
+                case GE:
+                    lambdaQueryWrapper.ge(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    break;
 
-        case LE:
-        lambdaQueryWrapper.le(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
-        break;
+                case LE:
+                    lambdaQueryWrapper.le(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    break;
 
-        case BETWEEN:
-        List<Object> betweenList = new ArrayList<>();
-        if (ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
-        boolean isList = logicQuery.getSearchValue() instanceof List;
-        if (isList) {
-        betweenList = (List<Object>) logicQuery.getSearchValue();
-        }
-        }
-        if (CollUtil.isNotEmpty(betweenList) && betweenList.size() == 2) {
-        lambdaQueryWrapper.between(logicQuery.getColumnName(), betweenList.get(0), betweenList.get(1));
-        }
-        break;
+                case BETWEEN:
+                    List<Object> betweenList = new ArrayList<>();
+                    if (ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
+                        boolean isList = logicQuery.getSearchValue() instanceof List;
+                        if (isList) {
+                            betweenList = (List<Object>) logicQuery.getSearchValue();
+                        }
+                    }
+                    if (CollUtil.isNotEmpty(betweenList) && betweenList.size() == 2) {
+                        lambdaQueryWrapper.between("t." + logicQuery.getColumnName(), betweenList.get(0), betweenList.get(1));
+                    }
+                    break;
 
-        case NOT_BETWEEN:
-        List<Object> notBetweenList = new ArrayList<>();
-        if (ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
-        boolean isList = logicQuery.getSearchValue() instanceof List;
-        if (isList) {
-        notBetweenList = (List<Object>) logicQuery.getSearchValue();
-        }
-        }
-        if (CollUtil.isNotEmpty(notBetweenList) && notBetweenList.size() == 2) {
-        lambdaQueryWrapper.notBetween(logicQuery.getColumnName(), notBetweenList.get(0), notBetweenList.get(1));
-        }
-        break;
+                case NOT_BETWEEN:
+                    List<Object> notBetweenList = new ArrayList<>();
+                    if (ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
+                        boolean isList = logicQuery.getSearchValue() instanceof List;
+                        if (isList) {
+                            notBetweenList = (List<Object>) logicQuery.getSearchValue();
+                        }
+                    }
+                    if (CollUtil.isNotEmpty(notBetweenList) && notBetweenList.size() == 2) {
+                        lambdaQueryWrapper.notBetween("t." + logicQuery.getColumnName(), notBetweenList.get(0), notBetweenList.get(1));
+                    }
+                    break;
 
-        case IN:
-        List<Object> inList = new ArrayList<>();
-        if (ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
-        boolean isList = logicQuery.getSearchValue() instanceof List;
-        if (isList) {
-        inList = (List<Object>) logicQuery.getSearchValue();
-        }
-        }
-        lambdaQueryWrapper.in(CollUtil.isNotEmpty(inList), logicQuery.getColumnName(), inList);
-        break;
+                case IN:
+                    List<Object> inList = new ArrayList<>();
+                    if (ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
+                        boolean isList = logicQuery.getSearchValue() instanceof List;
+                        if (isList) {
+                            inList = (List<Object>) logicQuery.getSearchValue();
+                        }
+                    }
+                    lambdaQueryWrapper.in(CollUtil.isNotEmpty(inList), "t." + logicQuery.getColumnName(), inList);
+                    break;
 
-        case NOT_IN:
-        List<Object> notInList = new ArrayList<>();
-        if (ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
-        boolean isList = logicQuery.getSearchValue() instanceof List;
-        if (isList) {
-        notInList = (List<Object>) logicQuery.getSearchValue();
-        }
-        }
-        lambdaQueryWrapper.notIn(CollUtil.isNotEmpty(notInList), logicQuery.getColumnName(), notInList);
-        break;
+                case NOT_IN:
+                    List<Object> notInList = new ArrayList<>();
+                    if (ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
+                        boolean isList = logicQuery.getSearchValue() instanceof List;
+                        if (isList) {
+                            notInList = (List<Object>) logicQuery.getSearchValue();
+                        }
+                    }
+                    lambdaQueryWrapper.notIn(CollUtil.isNotEmpty(notInList), "t." + logicQuery.getColumnName(), notInList);
+                    break;
 
-        case IS_NULL:
-        lambdaQueryWrapper.isNull(logicQuery.getColumnName());
-        break;
+                case IS_NULL:
+                    lambdaQueryWrapper.isNull("t." + logicQuery.getColumnName());
+                    break;
 
-        case IS_NOT_NULL:
-        lambdaQueryWrapper.isNotNull(logicQuery.getColumnName());
-        break;
+                case IS_NOT_NULL:
+                    lambdaQueryWrapper.isNotNull("t." + logicQuery.getColumnName());
+                    break;
 
-        case IS_NULL_OR_EQ:
-        lambdaQueryWrapper.isNull(logicQuery.getColumnName())
-        .or()
-        .eq(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), logicQuery.getColumnName(), logicQuery.getSearchValue());
-        break;
+                case IS_NULL_OR_EQ:
+                lambdaQueryWrapper.isNull("t." + logicQuery.getColumnName())
+                            .or()
+                            .eq(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
+                    break;
 
-        case ORDER_BY_ASC:
-        lambdaQueryWrapper.orderByAsc(logicQuery.getColumnName());
-        break;
+                case ORDER_BY_ASC:
+                    lambdaQueryWrapper.orderByAsc("t." + logicQuery.getColumnName());
+                    break;
 
-        case ORDER_BY_DESC:
-        lambdaQueryWrapper.orderByDesc(logicQuery.getColumnName());
-        break;
+                case ORDER_BY_DESC:
+                    lambdaQueryWrapper.orderByDesc("t." + logicQuery.getColumnName());
+                    break;
 
-        default:
-        break;
-        }
+                default:
+                    break;
+            }
         }
         <%_if (haveStaff) { %>
         parseWhereStaffSql(logicQueryList, lambdaQueryWrapper);
@@ -444,7 +459,7 @@ public class <%- className %>SearchUtil {
         for (<%- className + 'QueryRule' %> logicQuery : logicQueryList) {
         <%_     staffs.forEach(staff=>{-%>
             if (logicQuery.getColumnName().equals("<%- staff.columnName %>_List") && ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
-                lambdaQueryWrapper.leftJoin("t_multi_user_ref AS t<%- sort %> ON t<%- sort %>.ref_id = t.id AND t<%- sort %>.table_name = \"<%- tableName %>\" AND t2.field_name = \"<%- staff.columnName + staff.id %>\" ");
+                lambdaQueryWrapper.leftJoin("t_multi_user_ref AS t<%- sort %> ON t<%- sort %>.ref_id = t.id AND t<%- sort %>.table_name = \"<%- tableName %>\" AND t<%- sort %>.field_name = \"<%- staff.columnName + staff.id %>\" ");
                 List<Object> inList<%- sort %> = new ArrayList<>();
                 boolean isList<%- sort %> = logicQuery.getSearchValue() instanceof List;
                 if (isList<%- sort %>) {
@@ -463,7 +478,7 @@ public class <%- className %>SearchUtil {
         for (<%- className + 'QueryRule' %> logicQuery : logicQueryList) {
     <%_ depts.forEach(dept=>{-%>
             if (logicQuery.getColumnName().equals("<%- dept.columnName %>_List") && ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
-                lambdaQueryWrapper.leftJoin("t_multi_dept_ref AS t<%- sort %> ON t<%- sort %>.ref_id = t.id AND t<%- sort %>.table_name = \"<%- tableName %>\" AND t2.field_name = \"<%- dept.columnName + dept.id  %>\" ");
+                lambdaQueryWrapper.leftJoin("t_multi_dept_ref AS t<%- sort %> ON t<%- sort %>.ref_id = t.id AND t<%- sort %>.table_name = \"<%- tableName %>\" AND t<%- sort %>.field_name = \"<%- dept.columnName + dept.id  %>\" ");
                 List<Object> inList<%- sort %> = new ArrayList<>();
                 boolean isList<%- sort %> = logicQuery.getSearchValue() instanceof List;
                 if (isList<%- sort %>) {
