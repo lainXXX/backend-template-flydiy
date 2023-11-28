@@ -227,19 +227,22 @@ tableRelation.children.forEach(children => {
                         }
                     }
                     <%_ } else { -%>
-                    <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
-                    if (<%- slaveName %> != null) {
-                        <%_ children.multiMeta.forEach(m => { -%>
-                        if ("<%- m.columnName %>".equals(<%- slaveName %>QueryRule.getColumnName())) {
-                            List<Object> valueList = (List<Object>) <%- slaveName %>QueryRule.getSearchValue();
-                            List<String> multiIds = valueList.stream().map(StrUtil::toString).collect(Collectors.toList());
-                            List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByMultiIdsAndRefId("<%- m.tableName %>", "<%- m.columnName %>", multiIds, String.valueOf(<%- slaveName %>.getId()));
-                            if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
-                                List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
-                                <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
+                    if (CollUtil.isNotEmpty(<%- util.uncapFirst(slaveRuleQuery) %>List)) {
+                        <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
+                        for (<%- slaveRuleQuery %> <%- slaveName %>QueryRule : <%- util.uncapFirst(slaveRuleQuery) %>List) {
+                            if (ObjectUtil.isEmpty(<%- slaveName %>QueryRule.getSearchValue()) || !(<%- slaveName %>QueryRule.getSearchValue() instanceof List)) {
+                                continue;
                             }
+                        <%_ children.multiMeta.forEach(m => { -%>
+                            if ("<%- m.columnName %>".equals(<%- slaveName %>QueryRule.getColumnName())) {
+                                List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(<%- slaveName %>.getId()));
+                                if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                                    List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
+                                    <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
+                                }
+                            }
+                            <%_ }) -%>
                         }
-                        <%_ }) -%>
                     }
                     <%_ } -%>
             <%_ }}) -%>
@@ -420,19 +423,22 @@ tableRelation.children.forEach(children => {
                         }
                     }
                     <%_ } else { -%>
-                    <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
-                    if (<%- slaveName %> != null) {
-                        <%_ children.multiMeta.forEach(m => { -%>
-                        if ("<%- m.columnName %>".equals(<%- slaveName %>QueryRule.getColumnName())) {
-                            List<Object> valueList = (List<Object>) <%- slaveName %>QueryRule.getSearchValue();
-                            List<String> multiIds = valueList.stream().map(StrUtil::toString).collect(Collectors.toList());
-                            List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByMultiIdsAndRefId("<%- m.tableName %>", "<%- m.columnName %>", multiIds, String.valueOf(<%- slaveName %>.getId()));
-                            if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
-                                List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
-                                <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
+                    if (CollUtil.isNotEmpty(<%- util.uncapFirst(slaveRuleQuery) %>List)) {
+                        <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
+                        for (<%- slaveRuleQuery %> <%- slaveName %>QueryRule : <%- util.uncapFirst(slaveRuleQuery) %>List) {
+                            if (ObjectUtil.isEmpty(<%- slaveName %>QueryRule.getSearchValue()) || !(<%- slaveName %>QueryRule.getSearchValue() instanceof List)) {
+                                continue;
                             }
+                        <%_ children.multiMeta.forEach(m => { -%>
+                            if ("<%- m.columnName %>".equals(<%- slaveName %>QueryRule.getColumnName())) {
+                                List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(<%- slaveName %>.getId()));
+                                if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                                    List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
+                                    <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
+                                }
+                            }
+                            <%_ }) -%>
                         }
-                        <%_ }) -%>
                     }
                     <%_ } -%>
             <%_ }}) -%>
@@ -537,8 +543,9 @@ tableRelation.children.forEach(children => {
     }); -%>
     <%_ if (multiMeta.length > 0) { %>
         // 级联删除人员部门多选数据
+        List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ multiMeta.forEach(m => { -%>
-        <%- m.multiMapper %>.deleteByRefIds("<%- m.tableName %>", "<%- m.columnName %>", records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList()));
+        <%- m.multiMapper %>.deleteByRefIds("<%- m.tableName %>", "<%- m.columnName %>", refIds);
         <%_ }) -%>
     <%_ } -%>
 
@@ -607,8 +614,9 @@ tableRelation.children.forEach(children => {
     }); -%>
     <%_ if (multiMeta.length > 0) { %>
         // 级联删除人员部门多选数据
+        List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ multiMeta.forEach(m => { -%>
-        <%- m.multiMapper %>.deleteByRefIds("<%- m.tableName %>", "<%- m.columnName %>", records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList()));
+        <%- m.multiMapper %>.deleteByRefIds("<%- m.tableName %>", "<%- m.columnName %>", refIds);
         <%_ }) -%>
     <%_ } -%>
 
@@ -721,17 +729,22 @@ tableRelation.children.forEach(children => {
             }
         }
         <%_ } else { -%>
-        <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
-        if (<%- slaveName %> != null) {
-            <%_ children.multiMeta.forEach(m => { -%>
-            if ("<%- m.columnName %>".equals(<%- slaveName %>QueryRule.getColumnName())) {
-                List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(<%- slaveName %>.getId()));
-                if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
-                    List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
-                    <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
+        if (CollUtil.isNotEmpty(<%- util.uncapFirst(slaveRuleQuery) %>List)) {
+            <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
+            for (<%- slaveRuleQuery %> <%- slaveName %>QueryRule : <%- util.uncapFirst(slaveRuleQuery) %>List) {
+                if (ObjectUtil.isEmpty(<%- slaveName %>QueryRule.getSearchValue()) || !(<%- slaveName %>QueryRule.getSearchValue() instanceof List)) {
+                    continue;
                 }
+            <%_ children.multiMeta.forEach(m => { -%>
+                if ("<%- m.columnName %>".equals(<%- slaveName %>QueryRule.getColumnName())) {
+                    List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(<%- slaveName %>.getId()));
+                    if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                        List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
+                        <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
+                    }
+                }
+                <%_ }) -%>
             }
-            <%_ }) -%>
         }
         <%_ } -%>
 <%_ }}) -%>
@@ -890,17 +903,22 @@ tableRelation.children.forEach(children => {
             }
         }
         <%_ } else { -%>
-        <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
-        if (<%- slaveName %> != null) {
-            <%_ children.multiMeta.forEach(m => { -%>
-            if ("<%- m.columnName %>".equals(<%- slaveName %>QueryRule.getColumnName())) {
-                List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(<%- slaveName %>.getId()));
-                if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
-                    List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
-                    <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
+        if (CollUtil.isNotEmpty(<%- util.uncapFirst(slaveRuleQuery) %>List)) {
+            <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
+            for (<%- slaveRuleQuery %> <%- slaveName %>QueryRule : <%- util.uncapFirst(slaveRuleQuery) %>List) {
+                if (ObjectUtil.isEmpty(<%- slaveName %>QueryRule.getSearchValue()) || !(<%- slaveName %>QueryRule.getSearchValue() instanceof List)) {
+                    continue;
                 }
+            <%_ children.multiMeta.forEach(m => { -%>
+                if ("<%- m.columnName %>".equals(<%- slaveName %>QueryRule.getColumnName())) {
+                    List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(<%- slaveName %>.getId()));
+                    if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                        List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
+                        <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
+                    }
+                }
+                <%_ }) -%>
             }
-            <%_ }) -%>
         }
         <%_ } -%>
 <%_ }}) -%>

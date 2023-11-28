@@ -916,14 +916,12 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%_ } else { -%>
         mapper.deleteBatchIds(ids);
         <%_ } -%>
-        <%_ if (enableStaffMulti) { -%>
-        // 删除人员多选数据
-        multiUserRefMapper.delete(Wrappers.lambdaQuery(MultiUserRefPO.class).in(MultiUserRefPO::getRefId, ids));
-        <%_ }
-        if (enableDeptMulti) { -%>
-        // 删除部门多选数据
-        multiDeptRefMapper.delete(Wrappers.lambdaQuery(MultiDeptRefPO.class).in(MultiDeptRefPO::getRefId, ids));
-        <%_ } -%>
+        <%_ if (multiMeta.length > 0) { -%>
+        // 删除人员部门多选数据
+        List<String> refIds = ids.stream().map(t -> String.valueOf(t)).collect(Collectors.toList());
+        <%_ multiMeta.forEach(m => { -%>
+        <%- m.multiMapper %>.deleteByRefIds("<%- m.tableName %>", "<%- m.columnName %>", refIds);
+        <%_ })} -%>
 
         // 执行预留前置事件（已被删除的数据）
         <%- classNameLower %>Plugin.afterOnDelete(records, "<%- methodName %>", context);
@@ -1294,14 +1292,12 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%_ } else { -%>
         mapper.deleteBatchIds(ids);
         <%_ } -%>
-        <%_ if (enableStaffMulti) { -%>
-        // 删除人员多选数据
-        multiUserRefMapper.delete(Wrappers.lambdaQuery(MultiUserRefPO.class).in(MultiUserRefPO::getRefId, ids));
-        <%_ } -%>
-        <%_ if (enableDeptMulti) { -%>
-        // 删除部门多选数据
-        multiDeptRefMapper.delete(Wrappers.lambdaQuery(MultiDeptRefPO.class).in(MultiDeptRefPO::getRefId, ids));
-        <%_ } -%>
+        <%_ if (multiMeta.length > 0) { -%>
+        // 删除人员部门多选数据
+        List<String> refIds = ids.stream().map(t -> String.valueOf(t)).collect(Collectors.toList());
+        <%_ multiMeta.forEach(m => { -%>
+        <%- m.multiMapper %>.deleteByRefIds("<%- m.tableName %>", "<%- m.columnName %>", refIds);
+        <%_ })} -%>
 
         // 执行预留后置事件（已被删除的数据）
         <%- classNameLower %>Plugin.afterOnDelete(records, "<%- methodName %>", context);
@@ -2639,14 +2635,12 @@ if (isDelete) { -%>
     <%_ } else { -%>
         mapper.deleteById(id);
     <%_ } -%>
-    <%_ if (enableStaffMulti) { -%>
-        // 删除人员多选数据
-        multiUserRefMapper.delete(Wrappers.lambdaQuery(MultiUserRefPO.class).eq(MultiUserRefPO::getRefId, record.getId()));
-    <%_ }
-    if (enableDeptMulti) { -%>
-        // 删除部门多选数据
-        multiDeptRefMapper.delete(Wrappers.lambdaQuery(MultiDeptRefPO.class).eq(MultiDeptRefPO::getRefId, record.getId()));
-    <%_ } -%>
+    <%_ if (multiMeta.length > 0) { -%>
+        // 删除人员部门多选数据
+    <%_ multiMeta.forEach(m => { -%>
+        <%- m.multiMapper %>.deleteByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(id));
+    <%_ })} -%>
+
         <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>
         // 发送审计事件，做数据对比
         <%- classPOName %> finalRecord = record;
