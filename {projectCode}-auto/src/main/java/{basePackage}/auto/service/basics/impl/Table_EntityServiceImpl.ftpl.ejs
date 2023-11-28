@@ -273,21 +273,14 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             multiMeta.forEach(m => { -%>
         if (CollUtil.isEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
             // 删除所有的人员部门多选数据
-            <%- m.multiMapper %>.delete(Wrappers.<<%- m.poName %>>lambdaQuery()
-                    .eq(<%- m.poName %>::getRefId, form.getId())
-                    .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
-                    .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>"));
+            <%- m.multiMapper %>.deleteByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(form.getId()));
         } else {
             // 删除人员部门多选数据
-            LambdaQueryWrapper<<%- m.poName %>> <%- m.propertyName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
-                    .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
-                    .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
-                    .eq(<%- m.poName %>::getRefId, form.getId());
-            List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectList(<%- m.propertyName %>Wrapper);
+            List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(form.getId()));
             List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
             List<String> deleteIds = CollUtil.subtractToList(multiIds, form.get<%- util.capFirst(m.propertyName) %>());
             if (CollUtil.isNotEmpty(deleteIds)) {
-                <%- m.multiMapper %>.deleteBatchIds(deleteIds);
+                <%- m.multiMapper %>.deleteByRefIds("<%- m.tableName %>", "<%- m.columnName %>", deleteIds);
             }
 
             // 新增人员部门多选数据
@@ -418,22 +411,15 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%_ if (multiMeta.length > 0) {
         multiMeta.forEach(m => { -%>
             if (CollUtil.isEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
-                // 删除所有的人员部门多选数据
-                <%- m.multiMapper %>.delete(Wrappers.<<%- m.poName %>>lambdaQuery()
-                        .eq(<%- m.poName %>::getRefId, form.getId())
-                        .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
-                        .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>"));
+                // 删除关联的人员部门多选数据
+                <%- m.multiMapper %>.deleteByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(form.getId()));
             } else {
                 // 删除人员部门多选数据
-                LambdaQueryWrapper<<%- m.poName %>> <%- m.propertyName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
-                        .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
-                        .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
-                        .eq(<%- m.poName %>::getRefId, form.getId());
-                List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectList(<%- m.propertyName %>Wrapper);
+                List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(form.getId()));
                 List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                 List<String> deleteIds = CollUtil.subtractToList(multiIds, form.get<%- util.capFirst(m.propertyName) %>());
                 if (CollUtil.isNotEmpty(deleteIds)) {
-                    <%- m.multiMapper %>.deleteBatchIds(deleteIds);
+                    <%- m.multiMapper %>.deleteByRefIds("<%- m.tableName %>", "<%- m.columnName %>", deleteIds);
                 }
 
                 // 新增人员部门多选数据
@@ -863,25 +849,18 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             <%_ multiMeta.forEach(m => { -%>
             if (CollUtil.isEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
                 // 删除所有的人员部门多选数据
-                <%- m.multiMapper %>.delete(Wrappers.<<%- m.poName %>>lambdaQuery()
-                        .eq(<%- m.poName %>::getRefId, form.getId())
-                        .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
-                        .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>"));
+                <%- m.multiMapper %>.deleteByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(form.getId()));
             } else {
                 <%- idType %> recordId = recordMap.getOrDefault(form.toString(), new <%- classPOName %>()).getId();
                 if (ObjUtil.isEmpty(recordId)) {
                     continue;
                 }
                 // 删除人员部门多选数据
-                LambdaQueryWrapper<<%- m.poName %>> <%- m.propertyName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
-                        .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
-                        .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
-                        .eq(<%- m.poName %>::getRefId, form.getId());
-                List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectList(<%- m.propertyName %>Wrapper);
+                List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(form.getId()));
                 List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                 List<String> deleteIds = CollUtil.subtractToList(multiIds, form.get<%- util.capFirst(m.propertyName) %>());
                 if (CollUtil.isNotEmpty(deleteIds)) {
-                    <%- m.multiMapper %>.deleteBatchIds(deleteIds);
+                    <%- m.multiMapper %>.deleteByRefIds("<%- m.tableName %>", "<%- m.columnName %>", deleteIds);
                 }
 
                 // 新增人员部门多选数据
@@ -981,11 +960,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%_ if (multiMeta.length > 0) { -%>
         // 查询人员部门多选信息
         <%_ multiMeta.forEach(m => { -%>
-        LambdaQueryWrapper<<%- m.poName %>> <%- m.propertyName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
-                .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
-                .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
-                .eq(<%- m.poName %>::getRefId, id);
-        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectList(<%- m.propertyName %>Wrapper);
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(id));
         List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
 
@@ -1027,11 +1002,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
                 // 查询人员部门多选信息
                 <%_ multiMeta.forEach(m => { -%>
-                LambdaQueryWrapper<<%- m.poName %>> <%- m.propertyName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
-                        .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
-                        .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
-                        .eq(<%- m.poName %>::getRefId, record.getId());
-                List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectList(<%- m.propertyName %>Wrapper);
+                List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(record.getId()));
                 List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                 result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
 
@@ -1121,14 +1092,10 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             List<String> refIds = results.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ multiMeta.forEach(m => { -%>
             if (CollUtil.isNotEmpty(query.get<%- util.capFirst(m.propertyName) %>())) {
-                LambdaQueryWrapper<<%- m.poName %>> <%- m.propertyName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
-                        .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
-                        .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
-                        .in(<%- m.poName %>::getRefId, refIds);
-                List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectList(<%- m.propertyName %>Wrapper);
-                Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getTableName() + t.getFieldName() + t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+                List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds("<%- m.tableName %>", "<%- m.columnName %>", refIds);
+                Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
                 for (<%- className + 'VO' %> result : results) {
-                    List<String> multiIds = <%- m.propertyName %>RefMap.get("<%- m.tableName %>" + "<%- m.columnName %>" + result.getId());
+                    List<String> multiIds = <%- m.propertyName %>RefMap.get(result.getId());
                     if (CollUtil.isNotEmpty(multiIds)) {
                         Collection<String> existsIds = CollUtil.intersection(query.get<%- util.capFirst(m.propertyName) %>(), multiIds);
                         result.set<%- util.capFirst(m.propertyName) %>(new ArrayList<>(existsIds));
@@ -1227,14 +1194,10 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             List<String> refIds = results.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ multiMeta.forEach(m => { -%>
             if (CollUtil.isNotEmpty(query.get<%- util.capFirst(m.propertyName) %>())) {
-                LambdaQueryWrapper<<%- m.poName %>> <%- m.propertyName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
-                        .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
-                        .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
-                        .in(<%- m.poName %>::getRefId, refIds);
-                List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectList(<%- m.propertyName %>Wrapper);
-                Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getTableName() + t.getFieldName() + t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+                List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds("<%- m.tableName %>", "<%- m.columnName %>", refIds);
+                Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
                 for (<%- className + 'VO' %> result : results) {
-                    List<String> multiIds = <%- m.propertyName %>RefMap.get("<%- m.tableName %>" + "<%- m.columnName %>" + result.getId());
+                    List<String> multiIds = <%- m.propertyName %>RefMap.get(result.getId());
                     if (CollUtil.isNotEmpty(multiIds)) {
                         Collection<String> existsIds = CollUtil.intersection(query.get<%- util.capFirst(m.propertyName) %>(), multiIds);
                         result.set<%- util.capFirst(m.propertyName) %>(new ArrayList<>(existsIds));
@@ -1386,12 +1349,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 查询人员部门多选信息
         <%_ multiMeta.forEach(m => { -%>
         if (CollUtil.isNotEmpty(query.get<%- util.capFirst(m.propertyName) %>())) {
-            LambdaQueryWrapper<<%- m.poName %>> <%- m.propertyName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
-                    .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
-                    .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
-                    .eq(<%- m.poName %>::getRefId, record.getId())
-                    .in(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, query.get<%- util.capFirst(m.propertyName) %>());
-            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectList(<%- m.propertyName %>Wrapper);
+            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(record.getId()));
             List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
             result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
         }
@@ -1461,14 +1419,10 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         List<String> refIds = results.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ multiMeta.forEach(m => { -%>
         if (CollUtil.isNotEmpty(query.get<%- util.capFirst(m.propertyName) %>())) {
-            LambdaQueryWrapper<<%- m.poName %>> <%- m.propertyName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
-                    .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
-                    .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
-                    .in(<%- m.poName %>::getRefId, refIds);
-            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectList(<%- m.propertyName %>Wrapper);
-            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getTableName() + t.getFieldName() + t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds("<%- m.tableName %>", "<%- m.columnName %>", refIds);
+            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
             for (<%- className + 'VO' %> result : results) {
-                List<String> multiIds = <%- m.propertyName %>RefMap.get("<%- m.tableName %>" + "<%- m.columnName %>" + result.getId());
+                List<String> multiIds = <%- m.propertyName %>RefMap.get(result.getId());
                 if (CollUtil.isNotEmpty(multiIds)) {
                     Collection<String> existsIds = CollUtil.intersection(query.get<%- util.capFirst(m.propertyName) %>(), multiIds);
                     result.set<%- util.capFirst(m.propertyName) %>(new ArrayList<>(existsIds));
@@ -1552,19 +1506,12 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 查询人员部门多选信息
         List<String> refIds = results.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ multiMeta.forEach(m => { -%>
-        if (CollUtil.isNotEmpty(query.get<%- util.capFirst(m.propertyName) %>())) {
-            LambdaQueryWrapper<<%- m.poName %>> <%- m.propertyName %>Wrapper = Wrappers.lambdaQuery(<%- m.poName %>.class)
-                    .eq(<%- m.poName %>::getTableName, "<%- m.tableName %>")
-                    .eq(<%- m.poName %>::getFieldName, "<%- m.columnName %>")
-                    .in(<%- m.poName %>::getRefId, refIds);
-            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectList(<%- m.propertyName %>Wrapper);
-            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getTableName() + t.getFieldName() + t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds("<%- m.tableName %>", "<%- m.columnName %>", refIds);
+        if (CollUtil.isNotEmpty(<%- m.propertyName %>POList)) {
+            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
             for (<%- className + 'VO' %> result : results) {
-                List<String> multiIds = <%- m.propertyName %>RefMap.get("<%- m.tableName %>" + "<%- m.columnName %>" + result.getId());
-                if (CollUtil.isNotEmpty(multiIds)) {
-                    Collection<String> existsIds = CollUtil.intersection(query.get<%- util.capFirst(m.propertyName) %>(), multiIds);
-                    result.set<%- util.capFirst(m.propertyName) %>(new ArrayList<>(existsIds));
-                }
+                List<String> multiIds = <%- m.propertyName %>RefMap.get(result.getId());
+                result.set<%- util.capFirst(m.propertyName) %>(multiIds);
             }
         }
         <%_ })} -%>
