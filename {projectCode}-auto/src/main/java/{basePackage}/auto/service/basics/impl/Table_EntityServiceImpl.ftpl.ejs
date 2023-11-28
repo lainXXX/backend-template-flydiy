@@ -1093,7 +1093,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds("<%- m.tableName %>", "<%- m.columnName %>", refIds);
                 Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
                 for (<%- className + 'VO' %> result : results) {
-                    List<String> multiIds = <%- m.propertyName %>RefMap.get(result.getId());
+                    List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
                     result.set<%- util.capFirst(m.propertyName) %>(multiIds);
                 }
             }
@@ -1192,7 +1192,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds("<%- m.tableName %>", "<%- m.columnName %>", refIds);
                 Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
                 for (<%- className + 'VO' %> result : results) {
-                    List<String> multiIds = <%- m.propertyName %>RefMap.get(result.getId());
+                    List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
                     if (CollUtil.isNotEmpty(multiIds)) {
                         Collection<String> existsIds = CollUtil.intersection(query.get<%- util.capFirst(m.propertyName) %>(), multiIds);
                         result.set<%- util.capFirst(m.propertyName) %>(new ArrayList<>(existsIds));
@@ -1415,7 +1415,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds("<%- m.tableName %>", "<%- m.columnName %>", refIds);
             Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
             for (<%- className + 'VO' %> result : results) {
-                List<String> multiIds = <%- m.propertyName %>RefMap.get(result.getId());
+                List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
                 if (CollUtil.isNotEmpty(multiIds)) {
                     Collection<String> existsIds = CollUtil.intersection(query.get<%- util.capFirst(m.propertyName) %>(), multiIds);
                     result.set<%- util.capFirst(m.propertyName) %>(new ArrayList<>(existsIds));
@@ -1503,7 +1503,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         if (CollUtil.isNotEmpty(<%- m.propertyName %>POList)) {
             Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
             for (<%- className + 'VO' %> result : results) {
-                List<String> multiIds = <%- m.propertyName %>RefMap.get(result.getId());
+                List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
                 result.set<%- util.capFirst(m.propertyName) %>(multiIds);
             }
         }
