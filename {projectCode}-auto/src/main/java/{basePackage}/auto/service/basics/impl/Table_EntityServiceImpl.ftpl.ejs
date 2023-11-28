@@ -171,7 +171,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
     <%_ if (multiMeta.length > 0) {
         multiMeta.forEach(m => { -%>
         if (CollUtil.isNotEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
-            <%- m.multiMapper %>.batchSave("<%- m.tableName %>", "<%- m.columnName %>", form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
+            <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
         }
     <%_ })} -%>
     <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>
@@ -273,20 +273,20 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             multiMeta.forEach(m => { -%>
         if (CollUtil.isEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
             // 删除所有的人员部门多选数据
-            <%- m.multiMapper %>.deleteByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(form.getId()));
+            <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
         } else {
             // 删除人员部门多选数据
-            List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(form.getId()));
+            List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
             List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
             List<String> deleteIds = CollUtil.subtractToList(multiIds, form.get<%- util.capFirst(m.propertyName) %>());
             if (CollUtil.isNotEmpty(deleteIds)) {
-                <%- m.multiMapper %>.deleteByRefIds("<%- m.tableName %>", "<%- m.columnName %>", deleteIds);
+                <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, deleteIds);
             }
 
             // 新增人员部门多选数据
             List<String> insertIds = CollUtil.subtractToList(form.get<%- util.capFirst(m.propertyName) %>(), multiIds);
             if (CollUtil.isNotEmpty(insertIds)) {
-                <%- m.multiMapper %>.batchSave("<%- m.tableName %>", "<%- m.columnName %>", insertIds, String.valueOf(record.getId()));
+                <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(record.getId()));
             }
         }
         <%_ })} -%>
@@ -379,7 +379,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%_ if (multiMeta.length > 0) {
             multiMeta.forEach(m => { -%>
             if (CollUtil.isNotEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
-                <%- m.multiMapper %>.batchSave("<%- m.tableName %>", "<%- m.columnName %>", form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
+                <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
             }
             <%_ })} -%>
         <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) { -%>
@@ -412,20 +412,20 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         multiMeta.forEach(m => { -%>
             if (CollUtil.isEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
                 // 删除关联的人员部门多选数据
-                <%- m.multiMapper %>.deleteByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(form.getId()));
+                <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
             } else {
                 // 删除人员部门多选数据
-                List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(form.getId()));
+                List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
                 List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                 List<String> deleteIds = CollUtil.subtractToList(multiIds, form.get<%- util.capFirst(m.propertyName) %>());
                 if (CollUtil.isNotEmpty(deleteIds)) {
-                    <%- m.multiMapper %>.deleteByRefIds("<%- m.tableName %>", "<%- m.columnName %>", deleteIds);
+                    <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, deleteIds);
                 }
 
                 // 新增人员部门多选数据
                 List<String> insertIds = CollUtil.subtractToList(form.get<%- util.capFirst(m.propertyName) %>(), multiIds);
                 if (CollUtil.isNotEmpty(insertIds)) {
-                    <%- m.multiMapper %>.batchSave("<%- m.tableName %>", "<%- m.columnName %>", insertIds, String.valueOf(record.getId()));
+                    <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(record.getId()));
                 }
             }
         <%_ })} -%>
@@ -509,7 +509,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             }
             <%_ } -%>
             if (CollUtil.isNotEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
-                <%- m.multiMapper %>.batchSave("<%- m.tableName %>", "<%- m.columnName %>", form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(recordId));
+                <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(recordId));
             }
         <%_ }) -%>
         }
@@ -849,24 +849,24 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             <%_ multiMeta.forEach(m => { -%>
             if (CollUtil.isEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
                 // 删除所有的人员部门多选数据
-                <%- m.multiMapper %>.deleteByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(form.getId()));
+                <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
             } else {
                 <%- idType %> recordId = recordMap.getOrDefault(form.toString(), new <%- classPOName %>()).getId();
                 if (ObjUtil.isEmpty(recordId)) {
                     continue;
                 }
                 // 删除人员部门多选数据
-                List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(form.getId()));
+                List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
                 List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                 List<String> deleteIds = CollUtil.subtractToList(multiIds, form.get<%- util.capFirst(m.propertyName) %>());
                 if (CollUtil.isNotEmpty(deleteIds)) {
-                    <%- m.multiMapper %>.deleteByRefIds("<%- m.tableName %>", "<%- m.columnName %>", deleteIds);
+                    <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, deleteIds);
                 }
 
                 // 新增人员部门多选数据
                 List<String> insertIds = CollUtil.subtractToList(form.get<%- util.capFirst(m.propertyName) %>(), multiIds);
                 if (CollUtil.isNotEmpty(insertIds)) {
-                    <%- m.multiMapper %>.batchSave("<%- m.tableName %>", "<%- m.columnName %>", insertIds, String.valueOf(recordId));
+                    <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(recordId));
                 }
             }
         <%_ }) -%>
@@ -920,7 +920,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 删除人员部门多选数据
         List<String> refIds = ids.stream().map(t -> String.valueOf(t)).collect(Collectors.toList());
         <%_ multiMeta.forEach(m => { -%>
-        <%- m.multiMapper %>.deleteByRefIds("<%- m.tableName %>", "<%- m.columnName %>", refIds);
+        <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
         <%_ })} -%>
 
         // 执行预留前置事件（已被删除的数据）
@@ -958,7 +958,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%_ if (multiMeta.length > 0) { -%>
         // 查询人员部门多选信息
         <%_ multiMeta.forEach(m => { -%>
-        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(id));
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(id));
         List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
 
@@ -1000,7 +1000,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
                 // 查询人员部门多选信息
                 <%_ multiMeta.forEach(m => { -%>
-                List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(record.getId()));
+                List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
                 List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                 result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
 
@@ -1090,7 +1090,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ multiMeta.forEach(m => { -%>
             if (CollUtil.isNotEmpty(query.get<%- util.capFirst(m.propertyName) %>())) {
-                List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds("<%- m.tableName %>", "<%- m.columnName %>", refIds);
+                List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
                 Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
                 for (<%- className + 'VO' %> result : results) {
                     List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
@@ -1189,7 +1189,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ multiMeta.forEach(m => { -%>
             if (CollUtil.isNotEmpty(query.get<%- util.capFirst(m.propertyName) %>())) {
-                List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds("<%- m.tableName %>", "<%- m.columnName %>", refIds);
+                List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
                 Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
                 for (<%- className + 'VO' %> result : results) {
                     List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
@@ -1293,7 +1293,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 删除人员部门多选数据
         List<String> refIds = ids.stream().map(t -> String.valueOf(t)).collect(Collectors.toList());
         <%_ multiMeta.forEach(m => { -%>
-        <%- m.multiMapper %>.deleteByRefIds("<%- m.tableName %>", "<%- m.columnName %>", refIds);
+        <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
         <%_ })} -%>
 
         // 执行预留后置事件（已被删除的数据）
@@ -1342,7 +1342,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 查询人员部门多选信息
         <%_ multiMeta.forEach(m => { -%>
         if (CollUtil.isNotEmpty(query.get<%- util.capFirst(m.propertyName) %>())) {
-            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(record.getId()));
+            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
             List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
             result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
         }
@@ -1412,7 +1412,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ multiMeta.forEach(m => { -%>
         if (CollUtil.isNotEmpty(query.get<%- util.capFirst(m.propertyName) %>())) {
-            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds("<%- m.tableName %>", "<%- m.columnName %>", refIds);
+            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
             Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
             for (<%- className + 'VO' %> result : results) {
                 List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
@@ -1499,7 +1499,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 查询人员部门多选信息
         List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ multiMeta.forEach(m => { -%>
-        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds("<%- m.tableName %>", "<%- m.columnName %>", refIds);
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
         if (CollUtil.isNotEmpty(<%- m.propertyName %>POList)) {
             Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
             for (<%- className + 'VO' %> result : results) {
@@ -2635,7 +2635,7 @@ if (isDelete) { -%>
     <%_ if (multiMeta.length > 0) { -%>
         // 删除人员部门多选数据
     <%_ multiMeta.forEach(m => { -%>
-        <%- m.multiMapper %>.deleteByRefId("<%- m.tableName %>", "<%- m.columnName %>", String.valueOf(id));
+        <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(id));
     <%_ })} -%>
 
         <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>

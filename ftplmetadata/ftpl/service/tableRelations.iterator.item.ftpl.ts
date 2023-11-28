@@ -216,8 +216,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             slaveTableInfo.fields.forEach(field => {
                 if (field.dataDomainId === 'STAFF_MULTIPLE') {
                     let staffMulti = new StaffDeptMulti_6_0();
-                    staffMulti.tableName = slaveTableInfo.table.tableName;
-                    staffMulti.columnName = field.columnName;
+                    staffMulti.tableName = slaveTableInfo.table.className + 'PO.TABLE_SIGN';
+                    staffMulti.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
                     staffMulti.propertyName = util.toCamelCase(field.columnName, false);
                     staffMulti.type = 'STAFF_MULTIPLE';
                     staffMulti.multiMapper = 'multiUserRefMapper';
@@ -227,8 +227,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                     enableStaffMulti = true;
                 } else if (field.dataDomainId === 'DEPT_MULTIPLE') {
                     let deptMulti = new StaffDeptMulti_6_0();
-                    deptMulti.tableName = slaveTableInfo.table.tableName;
-                    deptMulti.columnName = field.columnName;
+                    deptMulti.tableName = slaveTableInfo.table.className + 'PO.TABLE_SIGN';
+                    deptMulti.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
                     deptMulti.propertyName = util.toCamelCase(field.columnName, false);
                     deptMulti.type = 'DEPT_MULTIPLE';
                     deptMulti.multiMapper = 'multiDeptRefMapper';
@@ -246,8 +246,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         table.fields.forEach(field => {
             if (field.dataDomainId === 'STAFF_MULTIPLE') {
                 let staffMulti = new StaffDeptMulti_6_0();
-                staffMulti.tableName = table.table.tableName;
-                staffMulti.columnName = field.columnName;
+                staffMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
+                staffMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
                 staffMulti.propertyName = util.toCamelCase(field.columnName, false);
                 staffMulti.type = 'STAFF_MULTIPLE';
                 staffMulti.multiMapper = 'multiUserRefMapper';
@@ -257,8 +257,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 enableStaffMulti = true;
             } else if (field.dataDomainId === 'DEPT_MULTIPLE') {
                 let deptMulti = new StaffDeptMulti_6_0();
-                deptMulti.tableName = table.table.tableName;
-                deptMulti.columnName = field.columnName;
+                deptMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
+                deptMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
                 deptMulti.propertyName = util.toCamelCase(field.columnName, false);
                 deptMulti.type = 'DEPT_MULTIPLE';
                 deptMulti.multiMapper = 'multiDeptRefMapper';
