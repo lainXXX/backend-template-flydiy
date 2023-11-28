@@ -291,14 +291,14 @@ public class <%- util.capFirst(utilClassName) %> {
 
             <%  if (masterStaffs.length > 0) {
             masterStaffs.forEach(staff =>{ %>
-                if ("<%- staff.columnName %>_List".equals(queryRule.getColumnName())) {
+                if ("<%- staff.columnName %>".equals(queryRule.getColumnName())) {
                     continue;
                 }
             <% })
             } %>
             <% if (masterDepts.length > 0) {
             masterDepts.forEach(dept =>{ %>
-                if ("<%- dept.columnName %>_List".equals(queryRule.getColumnName())) {
+                if ("<%- dept.columnName %>".equals(queryRule.getColumnName())) {
                     continue;
                 }
             <% })
@@ -479,14 +479,14 @@ public class <%- util.capFirst(utilClassName) %> {
 
         <%  if (masterStaffs.length > 0) {
         masterStaffs.forEach(staff =>{ %>
-            if ("<%- staff.columnName %>_List".equals(queryRule.getColumnName())) {
+            if ("<%- staff.columnName %>".equals(queryRule.getColumnName())) {
                 continue;
             }
         <% })
         } %>
         <% if (masterDepts.length > 0) {
         masterDepts.forEach(dept =>{ %>
-            if ("<%- dept.columnName %>_List".equals(queryRule.getColumnName())) {
+            if ("<%- dept.columnName %>".equals(queryRule.getColumnName())) {
                 continue;
             }
         <% })
@@ -799,7 +799,7 @@ public class <%- util.capFirst(utilClassName) %> {
     public static void parseWhereStaffSql(<%- util.capFirst(tableRelationClassNamePrefix + masterClassName) + 'MasterQueryRule' %> masterQueryRule, MPJLambdaQueryWrapper<<%- masterClassName + 'PO' %>> lambdaQueryWrapper){
         for (<%- masterClassName + 'QueryRule' %> logicQuery : masterQueryRule.<%- 'get' + util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRuleList' %>()) {
     <%_     masterStaffs.forEach(staff=>{-%>
-            if (logicQuery.getColumnName().equals("<%- staff.columnName %>_List") && ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
+            if (logicQuery.getColumnName().equals("<%- staff.columnName %>") && ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
                 lambdaQueryWrapper.leftJoin("t_multi_user_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name = \"<%- tableName %>\" AND t<%- i %>.field_name = \"<%- staff.columnName + staff.id %>\" ");
                 List<Object> inList<%- i %> = new ArrayList<>();
                 boolean isList<%- i %> = logicQuery.getSearchValue() instanceof List;
@@ -819,7 +819,7 @@ public class <%- util.capFirst(utilClassName) %> {
     public static void parseWhereDeptSql(<%- util.capFirst(tableRelationClassNamePrefix + masterClassName) + 'MasterQueryRule' %> masterQueryRule, MPJLambdaQueryWrapper<<%- masterClassName + 'PO' %>> lambdaQueryWrapper){
         for (<%- masterClassName + 'QueryRule' %> logicQuery : masterQueryRule.<%- 'get' + util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRuleList' %>()) {
     <%_ masterDepts.forEach(dept=>{-%>
-            if (logicQuery.getColumnName().equals("<%- dept.columnName %>_List") && ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
+            if (logicQuery.getColumnName().equals("<%- dept.columnName %>") && ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
                 lambdaQueryWrapper.leftJoin("t_multi_dept_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name = \"<%- tableName %>\" AND t<%- i %>.field_name = \"<%- dept.columnName + dept.id  %>\" ");
                 List<Object> inList<%- i %> = new ArrayList<>();
                 boolean isList<%- i %> = logicQuery.getSearchValue() instanceof List;
