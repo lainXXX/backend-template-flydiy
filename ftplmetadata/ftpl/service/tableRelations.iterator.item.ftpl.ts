@@ -313,6 +313,24 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(children.slaveClassName)}PO;`);
             importName = children.slaveClassName
         });
+        if (enableStaffMulti) {
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiUserRefMapper;`);
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiUserRefPO;`);
+        }
+        if (enableDeptMulti) {
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiDeptRefMapper;`);
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
+        }
+        tableRelationServiceRuleImports.push(`import cn.hutool.core.util.ObjectUtil;`);
+        tableRelationServiceRuleImports.push(`import cn.hutool.core.util.StrUtil;`);
+        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix + masterClassName)}QueryRule;`);
+
+        const child = tableRelation.children;
+        if (child != null && child.length > 0) {
+            child.forEach(child => {
+                tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix + child.slaveClassName)}QueryRule;`);
+            })
+        }
 
         await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceRuleImpl.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/impl/Table_RelationServiceRuleImpl.ftpl.ejs`),
@@ -324,6 +342,9 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 baseDependence: baseDependence,
                 basePackage: basePackage,
                 tableRelationServiceRuleImports: tableRelationServiceRuleImports,
+                multiMeta: multiMeta,
+                enableStaffMulti: enableStaffMulti,
+                enableDeptMulti: enableDeptMulti,
                 util: util,
                 fn: fn,
                 tableClassNamePrefix: tableClassNamePrefix,
