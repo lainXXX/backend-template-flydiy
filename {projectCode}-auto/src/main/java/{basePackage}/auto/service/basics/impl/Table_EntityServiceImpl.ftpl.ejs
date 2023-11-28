@@ -1186,7 +1186,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
             <%_ if (multiMeta.length > 0) { -%>
             // 查询人员部门多选信息
-            List<String> refIds = results.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ multiMeta.forEach(m => { -%>
             if (CollUtil.isNotEmpty(query.get<%- util.capFirst(m.propertyName) %>())) {
                 List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds("<%- m.tableName %>", "<%- m.columnName %>", refIds);
@@ -1409,7 +1409,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         <%_ if (multiMeta.length > 0) { -%>
         // 查询人员部门多选信息
-        List<String> refIds = results.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+        List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ multiMeta.forEach(m => { -%>
         if (CollUtil.isNotEmpty(query.get<%- util.capFirst(m.propertyName) %>())) {
             List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds("<%- m.tableName %>", "<%- m.columnName %>", refIds);
@@ -1497,7 +1497,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         <%_ if (multiMeta.length > 0) { -%>
         // 查询人员部门多选信息
-        List<String> refIds = results.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+        List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ multiMeta.forEach(m => { -%>
         List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds("<%- m.tableName %>", "<%- m.columnName %>", refIds);
         if (CollUtil.isNotEmpty(<%- m.propertyName %>POList)) {
