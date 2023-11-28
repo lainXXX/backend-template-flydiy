@@ -131,7 +131,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
             }).collect(Collectors.toList());
 
             <%_ if (multiMeta.length > 0) { -%>
-            // 查询人员部门多选信息
+            // 查询人员部门多选记录
             List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ multiMeta.forEach(m => { -%>
             List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
@@ -214,7 +214,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
             }).collect(Collectors.toList());
 
             <%_ if (multiMeta.length > 0) { -%>
-            // 查询人员部门多选信息
+            // 查询人员部门多选记录
             List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ multiMeta.forEach(m => { -%>
             List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
@@ -406,7 +406,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
         <%_ if (multiMeta.length > 0) { -%>
 
-        // 查询人员部门多选信息
+        // 查询人员部门多选记录
         <%_ multiMeta.forEach(m => { -%>
         List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
         List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
@@ -477,7 +477,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         }).collect(Collectors.toList());
 
         <%_ if (multiMeta.length > 0) { -%>
-        // 查询人员部门多选信息
+        // 查询人员部门多选记录
         List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ multiMeta.forEach(m => { -%>
         List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);

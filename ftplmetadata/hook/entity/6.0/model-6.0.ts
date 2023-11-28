@@ -160,5 +160,5 @@ export class RelationShip_6_0 {
     slavePropertyName: string;//从表属性名
     slaveName: string;//命名规则：主表属性名+子表类名+子表属性名
     isSelfRef: number;//是否是自我引用,0否，1是
-    multiMeta: StaffDeptMulti_6_0[];// 人员部门多选信息
+    multiMeta: StaffDeptMulti_6_0[];// 人员部门多选记录
 }
