@@ -377,6 +377,15 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
 
+        if (enableStaffMulti) {
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiUserRefMapper;`);
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiUserRefPO;`);
+        }
+        if (enableDeptMulti) {
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiDeptRefMapper;`);
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
+        }
+
         table.apiDefinitions.forEach(apiDefinition => {
 
             const base = apiDefinition.base;
@@ -401,6 +410,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 projectInfo: projectInfo,
                 className: className,
                 poClassName: poClassName,
+                multiMeta: multiMeta,
+                enableStaffMulti: enableStaffMulti,
+                enableDeptMulti: enableDeptMulti,
                 table: table,
                 idType: idType,
                 baseDependence: baseDependence,
