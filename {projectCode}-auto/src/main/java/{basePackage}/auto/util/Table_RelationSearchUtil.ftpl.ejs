@@ -53,7 +53,7 @@ public class <%- util.capFirst(utilClassName) %> {
                 masterStaffs.push(masterField);-%>
         if (CollUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>())) {
             lambdaWrapper.leftJoin("t_multi_user_ref AS t<%- x %> ON t<%- x %>.ref_id = t.id AND t<%- x %>.table_name = \"<%- tableName %>\" AND t<%- x %>.field_name = \"<%- masterField.columnName + masterField.id %>\" ");
-            lambdaWrapper.in(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>()), "t<%- x %>.<%- masterField.columnName -%>", query.get<%- util.capFirst(masterField.propertyName) %>());
+            lambdaWrapper.in("t<%- x %>.user_id", query.get<%- util.capFirst(masterField.propertyName) %>());
         }
 
             <%_ x = x +1;
@@ -63,7 +63,7 @@ public class <%- util.capFirst(utilClassName) %> {
                 masterDepts.push(masterField);-%>
         if (CollUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>())) {
             lambdaWrapper.leftJoin("t_multi_dept_ref AS t<%- x %> ON t<%- x %>.ref_id = t.id AND t<%- x %>.table_name = \"<%- tableName %>\" AND t<%- x %>.field_name = \"<%- masterField.columnName + masterField.id  %>\" ");
-            lambdaWrapper.in(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>()), "t<%- x %>.<%- masterField.columnName -%>", query.get<%- util.capFirst(masterField.propertyName) %>());
+            lambdaWrapper.in("t<%- x %>.dept_id", query.get<%- util.capFirst(masterField.propertyName) %>());
         }
 
             <%_ x = x +1;

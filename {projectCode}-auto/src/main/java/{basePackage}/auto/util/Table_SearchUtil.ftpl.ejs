@@ -50,7 +50,7 @@ public class <%- className %>SearchUtil {
                     staffs.push(field);-%>
         if (CollUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>())) {
             lambdaQueryWrapper.leftJoin("t_multi_user_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name = \"<%- tableName %>\" AND t<%- i %>.field_name = \"<%- field.columnName + field.id %>\" ");
-            lambdaQueryWrapper.in("t<%- i -%>.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+            lambdaQueryWrapper.in("t<%- i -%>.user_id", query.get<%- util.capFirst(field.propertyName) %>());
         }
 
                     <%_ i = i +1;
@@ -61,7 +61,7 @@ public class <%- className %>SearchUtil {
                     depts.push(field);-%>
         if (CollUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>())) {
             lambdaQueryWrapper.leftJoin("t_multi_dept_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name = \"<%- tableName %>\" AND t<%- i %>.field_name = \"<%- field.columnName + field.id  %>\" ");
-            lambdaQueryWrapper.in("t<%- i -%>.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+            lambdaQueryWrapper.in("t<%- i -%>.dept_id", query.get<%- util.capFirst(field.propertyName) %>());
         }
                 <%_ i = i +1;
                     continue;
