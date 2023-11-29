@@ -8,6 +8,7 @@ import org.apache.ibatis.annotations.Mapper;
 import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.stream.Collectors;
@@ -31,19 +32,18 @@ public interface <%- className %>Mapper extends BaseMapper<<%- className %>PO> {
     * @param multiValues 多选字段集合（用户/部门）
     * @param refId 关联的主表ID
     */
+    @Transactional(rollbackFor = Exception.class)
     default void batchSave(String tableName, String fieldName, List<String> multiValues, String refId) {
 
-        List<<%- className %>PO> poList = multiValues.stream().map(v -> {
+        for (String multiValue : multiValues) {
             <%- className %>PO dataPO = new <%- className %>PO();
             dataPO.setId(IdUtil.simpleUUID());
             dataPO.setTableName(tableName);
             dataPO.setFieldName(fieldName);
-            dataPO.set<%- multiField %>(v);
+            dataPO.set<%- multiField %>(multiValue);
             dataPO.setRefId(refId);
-            return dataPO;
-        }).collect(Collectors.toList());
-
-        this.insertBatchSomeColumn(poList);
+            insert(dataPO);
+        }
     }
 
     /**
