@@ -1457,7 +1457,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         Long count = mapper.selectCount(queryWrapper);
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         for (int i = 1; i <= pageIndexMax; i++) {
-
+            queryWrapper.selectAll(<%- className %>PO.class, "t");
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
             IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
             records.addAll(pageResult.getRecords());
