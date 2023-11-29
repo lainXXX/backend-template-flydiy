@@ -771,10 +771,9 @@ if (b) { -%>
 
                 if (CollectionUtils.isNotEmpty(<%- util.uncapFirst(slaveName) %>Ids)) {
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteBatchIds(<%- util.uncapFirst(slaveName) %>Ids);
-                    List<String> refIds = <%- util.uncapFirst(slaveName) %>Ids.stream().map(String::valueOf).collect(Collectors.toList());
                     <%_ if (children.multiMeta.length > 0) { -%>
-
-                        // 删除从表人员部门多选记录
+                    // 删除从表人员部门多选记录
+                    List<String> refIds = <%- util.uncapFirst(slaveName) %>Ids.stream().map(String::valueOf).collect(Collectors.toList());
                         <%_ children.multiMeta.forEach(m => { -%>
                     <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
                     <%_ })} -%>
@@ -1442,33 +1441,27 @@ tableRelation.children.forEach(children => {
                 multiMeta.forEach(m => { -%>
 
                     // 查询主表人员部门多选记录
-                    if (CollUtil.isNotEmpty(query.get<%- util.capFirst(m.propertyName) %>())) {
-                        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
-                        List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
-                        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
-                    }
+                    List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+                    List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                    result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
             <%_ })} -%>
 
             <%_ tableRelation.children.forEach(children => {
                 if (children.multiMeta.length > 0) {
-                    let slaveQuery = util.capFirst(className) + util.capFirst(children.slaveClassName) + 'Query';
                     let slaveVO = className + 'PageListVO.' + className + 'PageList' + util.capFirst(children.slaveClassName) + 'VO';
                     let slaveName = util.uncapFirst(children.slaveName); -%>
 
                     // 查询从表人员部门多选记录
-                    <%- className %>PageListQuery.<%- slaveQuery %> <%- slaveName %>Query = query.<%- 'get' + util.capFirst(children.slaveName) %>();
                     <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
                     List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
                     if (CollUtil.isNotEmpty(<%- slaveName %>)) {
                         List<String> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
                         <%_ children.multiMeta.forEach(m => { -%>
-                        if (CollUtil.isNotEmpty(<%- slaveName %>Query.get<%- util.capFirst(m.propertyName) %>())) {
-                            List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
-                            if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
-                                Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
-                                for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
-                                    <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
-                                }
+                        List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
+                        if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+                            for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                                <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
                             }
                         }
                         <%_ }) -%>
@@ -1806,33 +1799,27 @@ tableRelation.children.forEach(children => {
             multiMeta.forEach(m => { -%>
 
                 // 查询主表人员部门多选记录
-                if (CollUtil.isNotEmpty(query.get<%- util.capFirst(m.propertyName) %>())) {
-                    List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
-                    List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
-                    result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
-                }
+                List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+                List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
         <%_ })} -%>
 
         <%_ tableRelation.children.forEach(children => {
             if (children.multiMeta.length > 0) {
-                let slaveQuery = util.capFirst(className) + util.capFirst(children.slaveClassName) + 'Query';
                 let slaveVO = className + 'ListVO.' + className + 'List' + util.capFirst(children.slaveClassName) + 'VO';
                 let slaveName = util.uncapFirst(children.slaveName); -%>
 
                 // 查询从表人员部门多选记录
-                <%- className %>PageListQuery.<%- slaveQuery %> <%- slaveName %>Query = query.<%- 'get' + util.capFirst(children.slaveName) %>();
                 <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
                 List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
                 if (CollUtil.isNotEmpty(<%- slaveName %>)) {
                     List<String> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
                     <%_ children.multiMeta.forEach(m => { -%>
-                    if (CollUtil.isNotEmpty(<%- slaveName %>Query.get<%- util.capFirst(m.propertyName) %>())) {
-                        List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
-                        if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
-                            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
-                            for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
-                                <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
-                            }
+                    List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
+                    if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                        Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+                        for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                            <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
                         }
                     }
                     <%_ }) -%>
