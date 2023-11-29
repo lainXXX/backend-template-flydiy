@@ -475,5 +475,15 @@ export class WebFtpl extends MainHandler {
         await fs.getFtplEjs(`/${autoEjsBasePath}/extend/package-info.ftpl.ejs`),
         {basePackage: basePackage}));
 
+    basePackage = projectInfo.basePackage + ".auto.web.system";
+    await fs.writeFile(`${autoSourceBasePath}/web/system/AdvancedSearchController.java`, await ejs.renderFtplEjs(
+        `/${autoEjsBasePath}/web/system/AdvancedSearchController.ftpl.ejs`,
+        {
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            basePackage: basePackage,
+            util: util,
+        }));
+
 }
 }
