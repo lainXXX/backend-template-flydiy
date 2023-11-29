@@ -1,0 +1,51 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.request.PageQuery;
+import cn.flydiy.cloud.base.response.data.PageData;
+import cn.flydiy.cloud.data.mybatis.service.CrudService;
+import <%- projectInfo.basePackage %>.auto.dao.AdvancedSearchMapper;
+import <%- projectInfo.basePackage %>.auto.pojo.form.system.AdvancedSearchForm;
+import <%- projectInfo.basePackage %>.auto.pojo.po.AdvancedSearchPO;
+import <%- projectInfo.basePackage %>.auto.pojo.query.system.AdvancedSearchQuery;
+import <%- projectInfo.basePackage %>.auto.pojo.vo.system.AdvancedSearchVO;
+
+/**
+ * Service层接口定义
+ *
+ * @author 飞速低代码平台
+ * @version 飞速后端模版
+ * @link
+ */
+public interface AdvancedSearchService extends CrudService<AdvancedSearchPO, String, AdvancedSearchMapper> {
+
+    /**
+     * 分页列表查询
+     *
+     * @param query   查询对象
+     * @param pageDTO 分页信息对象
+     * @return 数据实体集合
+     */
+    PageData<AdvancedSearchVO> pageList(AdvancedSearchQuery query, PageQuery pageDTO);
+
+    /**
+     * 单条新增
+     * @param form 新增对象
+     * @return 是否成功
+     */
+    Boolean save(AdvancedSearchForm form);
+
+    /**
+     * 单条更新
+     * @param form 更新对象
+     * @return 是否成功
+     */
+    Boolean update(AdvancedSearchForm form);
+
+    /**
+     * 单条查询
+     * @param id 主键
+     * @return 数据实体
+     */
+    AdvancedSearchVO findById(String id);
+
+}

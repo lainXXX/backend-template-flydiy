@@ -106,5 +106,14 @@ export class DaoFtpl extends MainHandler {
                 util: util,
             }));
     }
+
+    await fs.writeFile(`${autoSourceBasePath}/dao/AdvancedSearchMapper.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/dao/AdvancedSearchMapper.ftpl.ejs`),
+        {
+            basePackage: basePackage,
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            util: util,
+        }));
 }
 }

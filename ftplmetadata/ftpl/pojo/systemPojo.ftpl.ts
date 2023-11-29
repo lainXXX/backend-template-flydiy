@@ -89,6 +89,16 @@ export class SystemPojoFtpl extends MainHandler {
                     }));
         }
 
+        await fs.writeFile(`${autoSourceBasePath}/pojo/po/AdvancedSearchPO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/AdvancedSearchPO.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util,
+                }));
+
         basePackage = projectInfo.basePackage + ".auto.pojo.vo.system";
 
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/AppOperateLogPageListVO.java`,
@@ -129,6 +139,11 @@ export class SystemPojoFtpl extends MainHandler {
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/ExportResultVO.java`,
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/ExportResultVO.ftpl.ejs`),
+                {basePackage: basePackage}));
+
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/AdvancedSearchVO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/AdvancedSearchVO.ftpl.ejs`),
                 {basePackage: basePackage}));
 
         basePackage = projectInfo.basePackage + ".auto.pojo.query.system";
@@ -183,6 +198,11 @@ export class SystemPojoFtpl extends MainHandler {
                     }));
         }
 
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/AdvancedSearchQuery.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/AdvancedSearchQuery.ftpl.ejs`),
+                {basePackage: basePackage}));
+
         basePackage = projectInfo.basePackage + ".auto.enums";
         await fs.writeFile(`${autoSourceApiBasePath}/enums/DomainSequenceRuleEnum.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/enums/DomainSequenceRuleEnum.ftpl.ejs`),
@@ -197,5 +217,13 @@ export class SystemPojoFtpl extends MainHandler {
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/enums/DictTypeTypeEnum.ftpl.ejs`),
                 {basePackage: basePackage}));
         }
+
+        basePackage = projectInfo.basePackage + ".auto.pojo.form.system";
+
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/system/AdvancedSearchForm.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/system/AdvancedSearchForm.ftpl.ejs`),
+                {basePackage: basePackage}));
+
     }
 }

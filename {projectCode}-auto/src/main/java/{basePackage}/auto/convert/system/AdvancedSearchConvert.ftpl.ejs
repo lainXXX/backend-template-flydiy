@@ -1,0 +1,79 @@
+package <%- basePackage %>;
+
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONUtil;
+import <%- projectInfo.basePackage %>.auto.pojo.form.system.AdvancedSearchForm;
+import <%- projectInfo.basePackage %>.auto.pojo.po.AdvancedSearchPO;
+import <%- projectInfo.basePackage %>.auto.pojo.vo.system.AdvancedSearchVO;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 数据表POJO模型转换器
+ *
+ * @author 飞速低代码平台
+ * @version 飞速后端模版
+ * @link
+ */
+public class AdvancedSearchConvert {
+
+    /**
+     * PO转VO对象
+     *
+     * @param source PO对象
+     * @return VO对象
+     */
+    public static AdvancedSearchVO toVO(AdvancedSearchPO source) {
+        AdvancedSearchVO target = new AdvancedSearchVO();
+        if (source == null) {
+            return target;
+        }
+        target.setId(source.getId());
+        target.setCode(source.getCode());
+        target.setName(source.getName());
+        target.setContent(StrUtil.isNotBlank(source.getContent()) ? JSONUtil.parseArray(source.getContent()) : null);
+        target.setAccount(source.getAccount());
+        return target;
+    }
+
+    /**
+     * PO转VO对象集合
+     *
+     * @param poList PO对象集合
+     * @return VO对象集合
+     */
+    public static List<AdvancedSearchVO> toVOs(List<AdvancedSearchPO> poList) {
+        if (poList == null) {
+            return null;
+        }
+
+        List<AdvancedSearchVO> list = new ArrayList<>(poList.size());
+        for (AdvancedSearchPO po : poList) {
+            list.add(toVO(po));
+        }
+
+        return list;
+    }
+
+    /**
+     * Form转PO对象，更新
+     *
+     * @param source Form对象
+     * @return PO对象
+     */
+    public static AdvancedSearchPO toPO(AdvancedSearchForm source) {
+        AdvancedSearchPO target = new AdvancedSearchPO();
+        if (source == null) {
+            return target;
+        }
+        target.setId(source.getId());
+        target.setCode(source.getCode());
+        target.setName(source.getName());
+        target.setContent(JSONUtil.toJsonStr(source.getContent()));
+        target.setAccount(source.getAccount());
+        return target;
+    }
+
+
+}
