@@ -67,4 +67,14 @@ public class AdvancedSearchController {
         return ResponseInfo.success(byId);
     }
 
+    /**
+     * 根据id删除
+     */
+    @ApiOperation("根据id删除")
+    @GetMapping("/api/v1/advanced-search/delete-by-id")
+    public ResponseInfo<Boolean> deleteById(@RequestParam(value = "id") String id) {
+        Boolean deleteById = advancedSearchService.deleteById(id);
+        return ResponseInfo.success(deleteById);
+    }
+
 }
