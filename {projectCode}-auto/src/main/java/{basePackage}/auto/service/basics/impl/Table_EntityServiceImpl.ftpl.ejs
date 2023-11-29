@@ -1183,21 +1183,15 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
             }).collect(Collectors.toList());
 
-
             <%_ if (multiMeta.length > 0) { -%>
             // 查询人员部门多选记录
             List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ multiMeta.forEach(m => { -%>
-            if (CollUtil.isNotEmpty(query.get<%- util.capFirst(m.propertyName) %>())) {
-                List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
-                Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
-                for (<%- className + 'VO' %> result : results) {
-                    List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
-                    if (CollUtil.isNotEmpty(multiIds)) {
-                        Collection<String> existsIds = CollUtil.intersection(query.get<%- util.capFirst(m.propertyName) %>(), multiIds);
-                        result.set<%- util.capFirst(m.propertyName) %>(new ArrayList<>(existsIds));
-                    }
-                }
+            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+            for (<%- className + 'VO' %> result : results) {
+                List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                result.set<%- util.capFirst(m.propertyName) %>(multiIds);
             }
             <%_ })} -%>
 
@@ -1413,16 +1407,11 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 查询人员部门多选记录
         List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ multiMeta.forEach(m => { -%>
-        if (CollUtil.isNotEmpty(query.get<%- util.capFirst(m.propertyName) %>())) {
-            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
-            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
-            for (<%- className + 'VO' %> result : results) {
-                List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
-                if (CollUtil.isNotEmpty(multiIds)) {
-                    Collection<String> existsIds = CollUtil.intersection(query.get<%- util.capFirst(m.propertyName) %>(), multiIds);
-                    result.set<%- util.capFirst(m.propertyName) %>(new ArrayList<>(existsIds));
-                }
-            }
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+        for (<%- className + 'VO' %> result : results) {
+            List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+            result.set<%- util.capFirst(m.propertyName) %>(multiIds);
         }
         <%_ })} -%>
 
