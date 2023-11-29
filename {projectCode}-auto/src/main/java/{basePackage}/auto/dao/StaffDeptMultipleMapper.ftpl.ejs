@@ -5,6 +5,7 @@ import cn.flydiy.cloud.data.mybatis.mapper.BaseMapper;
 import <%- projectInfo.basePackage %>.auto.pojo.po.MultiUserRefPO;
 import <%- projectInfo.basePackage %>.auto.pojo.po.MultiDeptRefPO;
 import org.apache.ibatis.annotations.Mapper;
+import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 
@@ -34,6 +35,7 @@ public interface <%- className %>Mapper extends BaseMapper<<%- className %>PO> {
 
         List<<%- className %>PO> poList = multiValues.stream().map(v -> {
             <%- className %>PO dataPO = new <%- className %>PO();
+            dataPO.setId(IdUtil.simpleUUID());
             dataPO.setTableName(tableName);
             dataPO.setFieldName(fieldName);
             dataPO.set<%- multiField %>(v);

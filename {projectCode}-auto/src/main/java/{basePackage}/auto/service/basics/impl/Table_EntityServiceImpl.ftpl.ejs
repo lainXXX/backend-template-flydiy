@@ -1089,13 +1089,11 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             // 查询人员部门多选记录
             List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ multiMeta.forEach(m => { -%>
-            if (CollUtil.isNotEmpty(query.get<%- util.capFirst(m.propertyName) %>())) {
-                List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
-                Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
-                for (<%- className + 'VO' %> result : results) {
-                    List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
-                    result.set<%- util.capFirst(m.propertyName) %>(multiIds);
-                }
+            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+            for (<%- className + 'VO' %> result : results) {
+                List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                result.set<%- util.capFirst(m.propertyName) %>(multiIds);
             }
             <%_ })} -%>
 
@@ -1337,11 +1335,9 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         // 查询人员部门多选记录
         <%_ multiMeta.forEach(m => { -%>
-        if (CollUtil.isNotEmpty(query.get<%- util.capFirst(m.propertyName) %>())) {
-            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
-            List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
-            result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
-        }
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+        List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
         <%_ })} -%>
 
         // 执行预留后置事件
@@ -1735,6 +1731,18 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 return result;
 
             }).collect(Collectors.toList());
+            <%_ if (multiMeta.length > 0) { -%>
+
+            // 查询人员部门多选记录
+            List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%_ multiMeta.forEach(m => { -%>
+            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+            for (<%- className + 'VO' %> result : results) {
+                List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                result.set<%- util.capFirst(m.propertyName) %>(multiIds);
+            }
+            <%_ })} -%>
 
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
@@ -1766,6 +1774,14 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         // 转换
         <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
+        <%_ if (multiMeta.length > 0) { -%>
+
+        // 查询人员部门多选记录
+        <%_ multiMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+        List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
+        <%_ })} -%>
 
         // 执行预留后置事件
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
@@ -1813,6 +1829,18 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             return result;
 
         }).collect(Collectors.toList());
+        <%_ if (multiMeta.length > 0) { -%>
+
+        // 查询人员部门多选记录
+        List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+        <%_ multiMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+        for (<%- className + 'VO' %> result : results) {
+            List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+            result.set<%- util.capFirst(m.propertyName) %>(multiIds);
+        }
+        <%_ })} -%>
 
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
