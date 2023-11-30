@@ -74,17 +74,35 @@ if (table.extendJson && table.extendJson.annotation && table.extendJson.annotati
 @EqualsAndHashCode(callSuper = true)
 @Entity(name = "<%- table.tableName %>")
 @Table(appliesTo = "<%- table.tableName %>", comment = "<%- table.tableDisplayName %>")
-    <%_ if (table.index != null && table.index.length > 0) { -%>
+<%_ if ((table.index == null || table.index.length == 0) && (table.indexJson != null && table.indexJson.length > 0)) { -%>
+@javax.persistence.Table(uniqueConstraints = {
+<%_ } else if (table.index != null && table.index.length > 0) { -%>
 @javax.persistence.Table(indexes = {
-    <%_ table.index.forEach ((item, size) => { -%>
-        <%_ if (size == table.index.length - 1) { -%>
-    @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>", unique = false)
+<%_ } -%>
+<%_ if (table.index != null && table.index.length > 0) {
+     table.index.forEach ((item, size) => {
+         if (size == table.index.length - 1) { -%>
+        @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>")
         <%_ } else { -%>
-    @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>", unique = false),
-        <%_ } -%>
-    <%_ }) -%>
+        @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>"),
+        <%_ }
+     })
+ } -%>
+<%_ if ((table.index != null && table.index.length > 0) && (table.indexJson != null && table.indexJson.length > 0)) { -%>
+}, uniqueConstraints = {
+<%_ } -%>
+<%_ if (table.indexJson != null && table.indexJson.length > 0) {
+     table.indexJson.forEach ((item, size) => {
+         if (size == table.indexJson.length - 1) { -%>
+        @UniqueConstraint(name = "<%- item.indexName %>", columnNames = {"<%- item.columnNames.join('", "') %>"})
+        <%_ } else { -%>
+        @UniqueConstraint(name = "<%- item.indexName %>", columnNames = {"<%- item.columnNames.join('", "') %>"}),
+        <%_ }
+     })
+ } -%>
+<%_ if ((table.index != null && table.index.length > 0) || (table.indexJson != null && table.indexJson.length > 0)) { -%>
 })
-    <%_ } -%>
+<%_ } -%>
 @TableName(value = "<%- table.tableName %>", autoResultMap = true)
     <%_ if (databaseType === 'ORACLE' && primaryKeyField.primaryKeyGenerationType === 'IDENTITY') {
         if (util.startsWith(table.tableName, 't_') || util.startsWith(table.tableName, 'T_')) {

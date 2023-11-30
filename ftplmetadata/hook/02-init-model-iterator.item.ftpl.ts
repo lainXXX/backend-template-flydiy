@@ -52,6 +52,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         const indexList: Index_6_0[] = [];
         // 组合唯一索引，一个实体可能有多个
         const uniIndexMap: Map<string, string[]> = new Map();
+        const uniIndexColMap: Map<string, string[]> = new Map();
         for (const index of modelIndexs) {
             if (index.modelId === model.id && index.indexType === 'unique') {
                 let columns = uniIndexMap.get(index.indexName);
@@ -64,6 +65,12 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
                     }
                 }
                 uniIndexMap.set(index.indexName, columns);
+                let columnNames = uniIndexColMap.get(index.indexName);
+                if (columnNames == null) {
+                    columnNames = [];
+                }
+                columnNames.push(index.columnName)
+                uniIndexColMap.set(index.indexName, columnNames)
             }
             if (index.modelId === model.id && index.indexType === 'common') {
                 const index_6_0 = new Index_6_0();
@@ -80,6 +87,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
                 const index = new IndexJson_6_0();
                 index.indexName = key;
                 index.columns = value;
+                index.columnNames = uniIndexColMap.get(key);
                 indexJson.push(index);
             });
 
