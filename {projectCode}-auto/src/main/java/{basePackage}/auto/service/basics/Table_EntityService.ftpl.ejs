@@ -381,6 +381,17 @@ table.apiDefinitions.forEach(apiDefinition => {
      */
     List<<%- pojoClassName %>Form> importExcel(String importMode, List<<%- pojoClassName %>Form> forms);
     <%_ }
+    if (apiType == 'UNIVERSAL_SELECTION') { -%>
+
+    /**
+     * 通过唯一键编码和唯一键数组查询
+     *
+     * @param uniqueKeyArray 唯一键数组
+     * @param fieldCode      唯一键编码
+     * @return 数据实体集合
+     */
+    List<<%- className %>VO> selectByUniqueKeyArray(List<Object> uniqueKeyArray, String fieldCode);
+    <%_ }
     if (apiType === 'TREE_LIST' && enableTreeList) { -%>
 
     /**

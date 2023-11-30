@@ -322,6 +322,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinition60s.push(this.getSaveApi(className, fields));
         apiDefinition60s.push(this.getFuzzyListApi(className, fields));
         apiDefinition60s.push(this.getFuzzyPageListApi(className, fields));
+        apiDefinition60s.push(this.getUniversalSelectionApi(className, fields));
         return apiDefinition60s;
     }
 
@@ -801,6 +802,62 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         apiDefinitionBase60.relatedClassName = className;
         apiDefinitionBase60.methodDisplayName = '树形数据查询';
         apiDefinitionBase60.apiType = 'TREE_LIST';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            downloadTemplate.inputParams.push(inputParam60);
+
+            const outParam60 = new OutParam_6_0();
+            outParam60.propertyDisplayName = field.columnDisplayName;
+            outParam60.relatedPropertyName = field.propertyName;
+            outParam60.array = false;
+            outParam60.children = [];
+            outParam60.propertyName = field.propertyName;
+            outParam60.propertyType = field.propertyType;
+            outParam60.returnRule = '';
+            outParam60.dataDomainId = field.dataDomainId;
+            outParam60.dictCode = field.dictCode;
+            downloadTemplate.outParams.push(outParam60);
+        }
+        return downloadTemplate;
+    }
+
+    /**
+     * 通用选择数据查询API
+     * @param className
+     */
+    private getUniversalSelectionApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = -1;
+        apiDefinitionBase60.methodName = 'universalSelection';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/universal-selection';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '通用选择查询';
+        apiDefinitionBase60.apiType = 'UNIVERSAL_SELECTION';
         apiDefinitionBase60.status = 'FINISH';
         downloadTemplate.base = apiDefinitionBase60;
         downloadTemplate.inputParams = [];

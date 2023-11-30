@@ -742,6 +742,48 @@ public class <%- className %>Controller {
         return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
     }
 
+    <%_ } else if (apiType === 'UNIVERSAL_SELECTION') { -%>
+    @RenderToRefs(
+            value = {
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+            }
+    )
+    public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- className %>UniversalSelectionQuery query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        PageData<<%- className %>VO> pageResultVO = new PageData<>();
+        if (CollUtil.isNotEmpty(query.getUniques())){
+            List<<%- className %>VO> results = <%- classNameLower %>Service.selectByUniqueKeyArray(query.getUniques(), query.getFieldCode());
+            pageResultVO.setRows(results);
+        <%_ if(enableTreeList) { -%>
+        } else {
+            // 树结构 不懒加载
+            List<<%- className %>VO> treeList = <%- classNameLower %>Service.treeList(query.getQuery());
+            pageResultVO.setRows(treeList);
+        }
+        <%_ } else {-%>
+        } else if (query.getSplitPages()){
+            // 调用分页列表的Service
+            PageData<<%- className %>VO> pageResult = <%- classNameLower %>Service.pageList(query.getQuery(), pageDTO);
+            pageResultVO = pageResult;
+        } else {
+            // 调用不分页列表的Service
+            List<<%- className %>VO> results = <%- classNameLower %>Service.list(query.getQuery());
+            pageResultVO.setRows(results);
+        }
+        <%_ } -%>
+
+        // 格式化出参
+        pageResultVO.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
+
+        return ResponseInfo.<PageData<<%- className %>VO>>success().data(pageResultVO);
+    }
+
     <%_ } else if (apiType === 'TREE_LIST') {//暂只考虑一个模型只会有一个字段作自我引用，接口路径统一为：/api/v1/table/xxxxx/tree-list-%>
     @RenderToRefs(
             value = {
