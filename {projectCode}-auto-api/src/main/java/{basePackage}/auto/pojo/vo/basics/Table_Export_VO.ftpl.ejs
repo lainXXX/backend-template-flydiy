@@ -60,11 +60,11 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
 
 <%_
 if (apiType == 'EXPORT' || apiType == 'DOWNLOAD_TEMPLATE' || base.apiType == 'ADVANCE_EXPORT') {
-    let enumReplace = [];
-    let replaceContext = '';
     tables.forEach(entityMetadata => {
         if (entityMetadata.table.className == poClassName) {
             entityMetadata.fields.forEach(field => {
+                let enumReplace = [];
+                let replaceContext = '';
                 let propType = field.propertyType == 'Enum' ? field.enumType : field.propertyType;
                 if (field.columnConfig && field.columnConfig.enum) {
                     let enumConfig = field.columnConfig.enum;
