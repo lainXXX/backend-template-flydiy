@@ -11,6 +11,7 @@ package <%- basePackage %>;
     <%_ }) -%>
 <%_ } -%>
 
+import com.alibaba.fastjson.JSON;
 import cn.flydiy.cloud.data.mybatis.auditor.DataAuditEvent;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.base.context.User;
@@ -1816,6 +1817,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         String businessRefType = BusinessRefTypeEnum.FORM.getValue();// 目前还是表单驱动
         String businessRefScope = String.format("F:%s:%s", applicationName, tableName); // 格式：F:服务名称:表名称
         Map<String, Object> businessRefData = BeanUtil.beanToMap(record);
+        businessRefData.put("__struct__", JSON.parse(<%- className %>ProcessStructUtil.getModelStruct()));
 
         // 访问流程引擎校验业务是否已经提交过，已启动就不能重新启动了
         ProcessStatusQuery processStatusQuery = new ProcessStatusQuery();
@@ -1941,6 +1943,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         String businessRefId = form.getId().toString();
         String bussinessRefType = BusinessRefTypeEnum.FORM.getValue();// 目前还是表单驱动
         String businessRefScope = String.format("F:%s:%s", applicationName, tableName); // 格式：F:服务名称:表名称
+        Map<String, Object> businessRefData = BeanUtil.beanToMap(nowRecord);
+        businessRefData.put("__struct__", JSON.parse(<%- className %>ProcessStructUtil.getModelStruct()));
 
         // 访问流程引擎操作流程任务
         TaskHandleForm taskHandleForm = new TaskHandleForm();
@@ -1950,7 +1954,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         taskHandleForm.setBusinessRefId(businessRefId);
         taskHandleForm.setBusinessRefType(bussinessRefType);
         taskHandleForm.setBusinessRefScope(businessRefScope);
-        taskHandleForm.setBusinessRefData(JSONUtil.parseObj(nowRecord));
+        taskHandleForm.setBusinessRefData(businessRefData);
         taskHandleForm.setAction(TaskHandleActionEnum.getActionByName(form.get__TASKHANDLEPARAMETER__().getAction()));
         taskHandleForm.setTargetUsers(form.get__TASKHANDLEPARAMETER__().getTargetUsers());
         taskHandleForm.setTargetNode(form.get__TASKHANDLEPARAMETER__().getTargetNode());

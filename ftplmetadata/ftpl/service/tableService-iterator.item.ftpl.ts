@@ -258,6 +258,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             }
 
             if (apiType == 'PROCESS_START') {
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}ProcessStructUtil;`);
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStartVO;`);
                 entityServiceImplImprots.push(`import cn.flydiy.cloud.common.io.PropertiesUtils;`);
@@ -800,6 +801,27 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                                     tableFormImports: commonImports,
                                     util: util,
                                 }));
+
+                        //生成获取模型结构信息工具类(util获取结构生成)
+                        let inParamUtilType = util.capFirst(entityName) + 'ProcessStructUtil';
+                        await fs.writeFile(`${autoSourceBasePath}/util/${inParamUtilType}.java`,
+                            await ejs.render(
+                                await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_ProcessStructUtil.ftpl.ejs`),
+                                {
+                                    basePackage: projectInfo.basePackage + ".auto.util",
+                                    apiDefinition: apiDefinition,
+                                    projectInfo: projectInfo,
+                                    entityName: entityName,
+                                    poClassName: poClassName,
+                                    moduleType: moduleType,
+                                    table: table,
+                                    // tables: tables,
+                                    baseDependence: baseDependence,
+                                    className: inParamUtilType,
+                                    tableFormImports: commonImports,
+                                    util: util,
+                                }));
+
                     }
                     //新版流程任务操作（form生成）
                     if (base.apiType == 'PROCESS_TASK_HANDLE') {
