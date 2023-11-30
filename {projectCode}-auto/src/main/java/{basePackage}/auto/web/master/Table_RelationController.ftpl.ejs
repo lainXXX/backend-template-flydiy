@@ -43,10 +43,11 @@ public class <%- className %>Controller {
     @Resource
     private <%- className %>Service <%- classNameLower %>Service;
 
+
+    <%_ if (skipControllers.indexOf("CREATE") == -1) { -%>
     /**
      * 单条新增
      */
-    <%_ if (skipControllers.indexOf("CREATE") == -1) { -%>
     @ApiOperation(value = "单条新增", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "CREATE")
@@ -73,12 +74,12 @@ public class <%- className %>Controller {
     }
     <%_ } -%>
 
-    /**
-     * 单条更新
-     */
     <%_ let resouceType = 'Boolean'
     let longType = 'Long' -%>
     <%_ if (skipControllers.indexOf("UPDATE") == -1) { -%>
+    /**
+     * 单条更新
+     */
     @ApiOperation(value = "单条更新", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "UPDATE")
@@ -105,10 +106,10 @@ public class <%- className %>Controller {
     }
     <%_ } -%>
 
+    <%_ if (skipControllers.indexOf("SAVE_OR_UPDATE") == -1) { -%>
     /**
      * 单条新增或更新
      */
-    <%_ if (skipControllers.indexOf("SAVE_OR_UPDATE") == -1) { -%>
     @ApiOperation(value = "单条新增或更新", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "SAVE_OR_UPDATE")
@@ -135,10 +136,10 @@ public class <%- className %>Controller {
     }
     <%_ } -%>
 
+    <%_ if (skipControllers.indexOf("BATCH_CREATE") == -1) { -%>
     /**
      * 批量新增
      */
-    <%_ if (skipControllers.indexOf("BATCH_CREATE") == -1) { -%>
     @ApiOperation(value = "批量新增", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "BATCH_CREATE")
@@ -165,10 +166,10 @@ public class <%- className %>Controller {
     }
     <%_ } -%>
 
+    <%_ if (skipControllers.indexOf("BATCH_UPDATE") == -1) { -%>
     /**
      * 批量更新
      */
-    <%_ if (skipControllers.indexOf("BATCH_UPDATE") == -1) { -%>
     @ApiOperation(value = "批量更新", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "BATCH_UPDATE")
@@ -195,10 +196,10 @@ public class <%- className %>Controller {
     }
     <%_ } -%>
 
+    <%_ if (skipControllers.indexOf("DELETE") == -1) { -%>
     /**
      * 根据ID删除
      */
-    <%_ if (skipControllers.indexOf("DELETE") == -1) { -%>
     @ApiOperation(value = "根据ID删除", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "DELETE")
@@ -216,10 +217,10 @@ public class <%- className %>Controller {
     }
     <%_ } -%>
 
+    <%_ if (skipControllers.indexOf("BATCH_DELETE") == -1) { -%>
     /**
      * 根据IDS删除
      */
-    <%_ if (skipControllers.indexOf("BATCH_DELETE") == -1) { -%>
     @ApiOperation(value = "根据IDS删除", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "BATCH_DELETE")
@@ -237,9 +238,6 @@ public class <%- className %>Controller {
     }
     <%_ } -%>
 
-    /**
-     * 根据ID查询
-     */
     <%_ if (skipControllers.indexOf("FINDONE") == -1) { -%>
         <%_ let auditFields = [];
             let expression = ''
@@ -253,6 +251,9 @@ public class <%- className %>Controller {
         if (auditFields != null && auditFields.length > 0) {
             expression = auditFields.join(', ');
         } -%>
+    /**
+     * 根据ID查询
+     */
     @ApiOperation(value = "根据ID查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "FINDONE")
@@ -280,9 +281,6 @@ public class <%- className %>Controller {
     }
     <%_ } -%>
 
-    /**
-     * 根据IDS查询
-     */
     <%_ if (skipControllers.indexOf("BATCH_FINDONE") == -1) { -%>
         <%_ let auditFields = [];
             let expression = ''
@@ -296,6 +294,9 @@ public class <%- className %>Controller {
         if (auditFields != null && auditFields.length > 0) {
             expression = auditFields.join(', ');
         } -%>
+    /**
+     * 根据IDS查询
+     */
     @ApiOperation(value = "根据IDS查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "BATCH_FINDONE")
@@ -323,9 +324,6 @@ public class <%- className %>Controller {
     }
     <%_ } -%>
 
-    /**
-     * 分页列表查询
-     */
     <%_ if (skipControllers.indexOf("SEARCH") == -1) { -%>
         <%_ let auditFields = [];
             let expression = ''
@@ -339,6 +337,9 @@ public class <%- className %>Controller {
         if (auditFields != null && auditFields.length > 0) {
             expression = auditFields.join(', ');
         } -%>
+    /**
+     * 分页列表查询
+     */
     @ApiOperation(value = "分页列表查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "SEARCH")
@@ -372,10 +373,10 @@ public class <%- className %>Controller {
     }
     <%_ } -%>
 
+    <%_ if (skipControllers.indexOf("COUNT_SEARCH") == -1) { -%>
     /**
      * 根据条件查询数量
      */
-    <%_ if (skipControllers.indexOf("COUNT_SEARCH") == -1) { -%>
     @ApiOperation(value = "根据条件查询数量", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "COUNT_SEARCH")
@@ -399,10 +400,10 @@ public class <%- className %>Controller {
     }
     <%_ } -%>
 
+    <%_ if (skipControllers.indexOf("DELETE_BY_PARAM") == -1) { -%>
     /**
      * 根据条件删除
      */
-    <%_ if (skipControllers.indexOf("DELETE_BY_PARAM") == -1) { -%>
     @ApiOperation(value = "根据条件删除", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "DELETE_BY_PARAM")
@@ -426,9 +427,6 @@ public class <%- className %>Controller {
     }
     <%_ } -%>
 
-    /**
-     * 单条记录查询
-     */
     <%_ if (skipControllers.indexOf("FINDONE_BY_PARAM") == -1) { -%>
         <%_ let auditFields = [];
             let expression = ''
@@ -442,6 +440,9 @@ public class <%- className %>Controller {
         if (auditFields != null && auditFields.length > 0) {
             expression = auditFields.join(', ');
         } -%>
+    /**
+     * 单条记录查询
+     */
     @ApiOperation(value = "单条记录查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "FINDONE_BY_PARAM")
@@ -475,9 +476,6 @@ public class <%- className %>Controller {
     }
     <%_ } -%>
 
-    /**
-     * 不分页列表查询
-     */
     <%_ if (skipControllers.indexOf("FINDALL") == -1) { -%>
         <%_ let auditFields = [];
             let expression = ''
@@ -491,6 +489,9 @@ public class <%- className %>Controller {
         if (auditFields != null && auditFields.length > 0) {
             expression = auditFields.join(', ');
         } -%>
+    /**
+     * 不分页列表查询
+     */
     @ApiOperation(value = "不分页列表查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "FINDALL")
@@ -524,10 +525,10 @@ public class <%- className %>Controller {
     }
     <%_ } -%>
 
+    <%_ if (workFlow) { -%>
     /**
      * 启动流程
      */
-    <%_ if (workFlow) { -%>
     @ApiOperation(value = "启动流程", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "START_WORK_FLOW")
