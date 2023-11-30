@@ -277,13 +277,13 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         } else {
             // 删除人员部门多选数据
             List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
-            List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
-            List<String> deleteIds = CollUtil.subtractToList(multiIds, form.get<%- util.capFirst(m.propertyName) %>());
+            List<String> deleteIds = multiPOList.stream().filter(t -> !form.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
             if (CollUtil.isNotEmpty(deleteIds)) {
-                <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, deleteIds);
+                <%- m.multiMapper %>.deleteBatchIds(deleteIds);
             }
 
             // 新增人员部门多选数据
+            List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
             List<String> insertIds = CollUtil.subtractToList(form.get<%- util.capFirst(m.propertyName) %>(), multiIds);
             if (CollUtil.isNotEmpty(insertIds)) {
                 <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(record.getId()));
@@ -416,13 +416,13 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             } else {
                 // 删除人员部门多选数据
                 List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
-                List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
-                List<String> deleteIds = CollUtil.subtractToList(multiIds, form.get<%- util.capFirst(m.propertyName) %>());
+                List<String> deleteIds = multiPOList.stream().filter(t -> !form.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
                 if (CollUtil.isNotEmpty(deleteIds)) {
-                    <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, deleteIds);
+                    <%- m.multiMapper %>.deleteBatchIds(deleteIds);
                 }
 
                 // 新增人员部门多选数据
+                List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                 List<String> insertIds = CollUtil.subtractToList(form.get<%- util.capFirst(m.propertyName) %>(), multiIds);
                 if (CollUtil.isNotEmpty(insertIds)) {
                     <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(record.getId()));
@@ -857,13 +857,13 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 }
                 // 删除人员部门多选数据
                 List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
-                List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
-                List<String> deleteIds = CollUtil.subtractToList(multiIds, form.get<%- util.capFirst(m.propertyName) %>());
+                List<String> deleteIds = multiPOList.stream().filter(t -> !form.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
                 if (CollUtil.isNotEmpty(deleteIds)) {
-                    <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, deleteIds);
+                    <%- m.multiMapper %>.deleteBatchIds(deleteIds);
                 }
 
                 // 新增人员部门多选数据
+                List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                 List<String> insertIds = CollUtil.subtractToList(form.get<%- util.capFirst(m.propertyName) %>(), multiIds);
                 if (CollUtil.isNotEmpty(insertIds)) {
                     <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(recordId));
