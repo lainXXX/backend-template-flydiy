@@ -81,6 +81,11 @@ export class ApiParamBase<T> {
     enumField: boolean;
 
     /**
+     * 枚举配置
+     */
+    enumConfig: ApiParamConfigEnum;
+
+    /**
      * 如果是枚举字段，记录枚举类型
      */
     enumType: string;
@@ -153,6 +158,19 @@ export class OutParam_6_0 extends ApiParamBase<OutParam_6_0> {
      * 数据域id
      */
     dataDomainId: string;
+}
+
+export class ApiParamConfigEnum {
+    code: string; // 枚举编码
+    name: string; // 枚举名称
+    desc: string; // 枚举描述
+    type: string; // 枚举类型
+    values: ApiParamEnumValue[];
+}
+
+export class ApiParamEnumValue {
+    value: string; // 枚举值
+    desc: string; // 枚举值描述
 }
 
 /**
