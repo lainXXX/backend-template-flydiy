@@ -197,7 +197,7 @@ async queryModel(): Promise<void> {
         "       t0.extend_json                                                                                                 AS extendJson,\n" +
         "       IF(t0.data_domain_id = 'REF' || t0.data_domain_id = 'MASTER_SLAVE', tmp2.code_field_type,\n" +
         "          tmp.code_field_type)                                                                                        AS 'codeFieldType',\n" +
-        "       IF(t0.ref_model_column_id = tmp2.id AND t0.ref_model_id = tmp2.model_id AND t0.ref_model_id = t0.model_id, '1',\n" +
+        "       IF(t0.data_domain_id = 'REF' AND t0.ref_model_column_id = tmp2.id AND t0.ref_model_id = tmp2.model_id AND t0.ref_model_id = t0.model_id, '1',\n" +
         "          '0')                                                                                                        AS 'enableTreeList'\n" +
         "FROM t_model_column t0\n" +
         "         LEFT JOIN (SELECT t1.id AS 'data_domain_id', t3.code_field_type, t4.db_datatype\n" +

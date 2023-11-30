@@ -30,6 +30,7 @@ export class Table_6_0 {
 export class IndexJson_6_0 {
     indexName: string; // 组合索引名
     columns: string[]; // 组合索引字段
+    columnNames: string[]; // 组合索引数据库字段
 }
 
 export class Index_6_0 {

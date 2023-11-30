@@ -1099,6 +1099,23 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                         tableQueryImports: commonImports,
                         util: util,
                     }));
+
+            let inParamTypeUniversalSelection = util.capFirst(entityName) + 'UniversalSelectionQuery';
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamTypeUniversalSelection}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_UniversalSelectionQuery.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        apiDefinition: basicQueryApiDefinition,
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        baseDependence: baseDependence,
+                        apiClassName: inParamTypeUniversalSelection,
+                        baseQuery: inParamType,
+                        tableQueryImports: commonImports,
+                        util: util,
+                    }));
         }
     }
 }

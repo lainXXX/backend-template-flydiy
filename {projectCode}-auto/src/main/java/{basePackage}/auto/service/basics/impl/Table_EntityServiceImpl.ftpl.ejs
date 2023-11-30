@@ -2255,6 +2255,16 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
     }
 
 <%_ }
+    if (apiType === 'UNIVERSAL_SELECTION') { -%>
+    @Override
+    public List<<%- className %>VO> selectByUniqueKeyArray(List<Object> uniqueKeyArray, String fieldCode) {
+        QueryWrapper<<%- classPOName %>> queryWrapper = new QueryWrapper<>();
+        queryWrapper.in(fieldCode, uniqueKeyArray);
+        List<<%- classPOName %>> records = mapper.selectList(queryWrapper);
+        // po转vo
+        return records.stream().map(<%- className %>Convert::toVo).collect(Collectors.toList());
+    }
+    <%_ }
     if (apiType === 'TREE_LIST' && enableTreeList) { -%>
     @Override
     public List<<%- className %>VO> treeList(<%- className %>Query query) {
