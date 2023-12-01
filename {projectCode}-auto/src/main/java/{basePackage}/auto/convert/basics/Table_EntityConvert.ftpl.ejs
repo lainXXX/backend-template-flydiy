@@ -105,11 +105,18 @@ public class <%- className %>Convert {
        <%_let table2 =  fn.getCurrentTable();
         if (table2 != null) {
              table2.fields.forEach(item => {
-               const columnConfig = item.columnConfig;
-               if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                const columnConfig = item.columnConfig;
+                if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                    return;
-               } -%>
+                }
+                if (item.columnConfig && item.columnConfig.enum) {
+        -%>
+        if (source.get<%- util.capFirst(item.propertyName) %>() != null) {
+            target.set<%- util.capFirst(item.propertyName) %>(source.get<%- util.capFirst(item.propertyName) %>().getCode());
+        }
+        <%_ } else {-%>
         target.set<%- util.capFirst(item.propertyName) %>(source.get<%- util.capFirst(item.propertyName) %>());
+        <%_ } -%>
             <%_ })
         } -%>
 

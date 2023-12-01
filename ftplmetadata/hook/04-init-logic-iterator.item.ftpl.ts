@@ -2,7 +2,14 @@ import {util} from '@flydiy/sandbox';
 
 import {ActionNodeData, DataDomainListVO, FuncNodeData, LogicGetByIdVO, LogicGraphicNodeData, LogicNodeData, SqlNodeData} from "./logic-generator/interface";
 import {DataModelVO, LogicInputParamVO, LogicOutputParamVO, LogicSqlParamVO, LogicSqlVO, LogicSystemVO, LogicVariableVO} from "./logic-generator/logic-vo";
-import {Api_6_0, ApiDefinition_6_0, ApiDefinitionBase_6_0, ApiParamBase, InputParam_6_0, OutParam_6_0} from "./entity/6.0/logic-6.0"
+import {
+    Api_6_0,
+    ApiDefinition_6_0,
+    ApiDefinitionBase_6_0,
+    ApiParamBase, ApiParamConfigEnum, ApiParamEnumValue,
+    InputParam_6_0,
+    OutParam_6_0
+} from "./entity/6.0/logic-6.0"
 import {AINode_7_0, ConnectorAINode_7_0, LogicActionNode_7_0, LogicFuncNode_7_0, LogicInfo_7_0, LogicInputParam_7_0, LogicOutputParam_7_0, LogicParamBase, LogicSystem_7_0, LogicSystemParam_7_0, LogicVariable_7_0} from "./entity/7.0/logic-7.0"
 import {LogicSqlNode_7_0, SqlInfo_7_0, SqlParam_7_0} from "./entity/7.0/sql-7.0";
 import {FN} from "../function/util/fn.util";
@@ -800,12 +807,27 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
             result.refModelCode = this.fn.getModelCodeByLogicRefId(paramV7.entityAttrId);
         } else if (paramV7.dataDomainId == 'ENUM') {
             result.enumType = 'String';
-            // const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
+            const enumConfig: ApiParamConfigEnum = new ApiParamConfigEnum();
+            const values: ApiParamEnumValue[] = [];
             const modelColumn = modelColumnMap[paramV7.entityAttrId];
             const columnConfig = modelColumn.columnConfig;
             if (columnConfig && columnConfig.enum && columnConfig.enum.code && columnConfig.enum.type) {
                 result.enumType = columnConfig.enum.type
+                enumConfig.code = columnConfig.enum.code;
+                enumConfig.name = columnConfig.enum.name;
+                enumConfig.desc = columnConfig.enum.desc;
+                enumConfig.type = columnConfig.enum.type;
+                if (columnConfig.enum.values) {
+                    columnConfig.enum.values.forEach(columnEnumValue => {
+                        const paramEnumValue: ApiParamEnumValue = new ApiParamEnumValue();
+                        paramEnumValue.value = columnEnumValue.value;
+                        paramEnumValue.desc = columnEnumValue.desc;
+                        values.push(paramEnumValue);
+                    })
+                }
+                enumConfig.values = values;
             }
+            result.enumConfig = enumConfig;
             const table = this.fn.getTableById(modelColumn.modelId);
             result.propertyType = util.capFirst(table.table.className) + util.capFirst(paramV7.name) + 'Enum';
             result.enumField = true
