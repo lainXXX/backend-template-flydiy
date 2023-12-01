@@ -27,9 +27,10 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
 
     async action(model: Model_7_0, ext: any, options: ModelOption) {
 
-    const models: Model_7_0[] = options.models;
-    const modelColumns: ModelColumn_7_0[] = options.modelColumns;
-    const modelIndexs: ModelIndex_7_0[] = options.modelIndexs;
+        const models: Model_7_0[] = options.models;
+        const modelColumns: ModelColumn_7_0[] = options.modelColumns;
+        const modelIndexs: ModelIndex_7_0[] = options.modelIndexs;
+        const templateCode = options.project.templateCode;
 
         const tableInfo = new TableInfo_6_0();
         const table = new Table_6_0();
@@ -113,7 +114,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         // 获取此模型关联的所有模型
         const refModelIds = [];
         for (const column of modelColumns) {
-            if (column.modelId === model.id ) {
+            if (column.modelId === model.id) {
                 if (column.refModelId !== '' && !refModelIds.includes(column.refModelId)) {
                     refModelIds.push(column.refModelId);
                 }
@@ -257,6 +258,15 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         }
         tableInfo.fields = fields;
         tableInfo.apiDefinitions = this.getDefaultApi(table.className, fields);
+
+        //新版流程接口生成，运行态模板添加
+        if (templateCode === 'server-runtime') {
+            tableInfo.apiDefinitions.push(this.getProcessStartFlowApi(table.className, fields));
+            tableInfo.apiDefinitions.push(this.getProcessTaskHandleFlowApi(table.className, fields));
+            tableInfo.apiDefinitions.push(this.getProcessTasksFlowApi(table.className, fields));
+            tableInfo.apiDefinitions.push(this.getProcessChartFlowApi(table.className, fields));
+            tableInfo.apiDefinitions.push(this.getProcessStatusFlowApi(table.className, fields));
+        }
         if (model.enableWorkflow === '1') {
             const api1 = this.getStartFlowApi(table.className, fields);
             const api2 = this.getApprovalFlowApi(table.className, fields);
@@ -265,774 +275,775 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         }
 
         return {
-            "tables":tableInfo
+            "tables": tableInfo
         }
-}
+    }
 
-private getDefaultApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0[] {
-    const apiDefinition60s: ApiDefinition_6_0[] = [];
+    private getDefaultApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0[] {
+        const apiDefinition60s: ApiDefinition_6_0[] = [];
 
-    // apiDefinition60s.push(getDownloadTemplateApi(className,fields));
-    fields.forEach(field => {
-        //模型有父子关系才生成树形接口
-        if (field.enableTreeList === '1') {
-            apiDefinition60s.push(this.getTreeListApi(className, fields));
-            return;
+        // apiDefinition60s.push(getDownloadTemplateApi(className,fields));
+        fields.forEach(field => {
+            //模型有父子关系才生成树形接口
+            if (field.enableTreeList === '1') {
+                apiDefinition60s.push(this.getTreeListApi(className, fields));
+                return;
+            }
+        })
+        apiDefinition60s.push(this.getListApi(className, fields));
+        apiDefinition60s.push(this.getSaveBatchApi(className, fields));
+        apiDefinition60s.push(this.getImportExcelApi(className, fields));
+        apiDefinition60s.push(this.getNewImportExcelApi(className, fields));
+        apiDefinition60s.push(this.getDeleteByIdsApi(className, fields));
+        apiDefinition60s.push(this.getDeleteByParamApi(className, fields));
+        apiDefinition60s.push(this.getAdvanceListApi(className, fields));
+        apiDefinition60s.push(this.getFindByIdApi(className, fields));
+        apiDefinition60s.push(this.getAdvanceListCountApi(className, fields));
+        apiDefinition60s.push(this.getDeleteByIdApi(className, fields));
+        apiDefinition60s.push(this.getAdvancePageListApi(className, fields));
+        apiDefinition60s.push(this.getAdvanceExportApi(className, fields));
+        apiDefinition60s.push(this.getFindByIdsApi(className, fields));
+        apiDefinition60s.push(this.getSaveOrUpdateApi(className, fields));
+        apiDefinition60s.push(this.getBatchUpdateApi(className, fields));
+        apiDefinition60s.push(this.getPageListApi(className, fields));
+        apiDefinition60s.push(this.getExportApi(className, fields));
+        apiDefinition60s.push(this.getUpdateApi(className, fields));
+        apiDefinition60s.push(this.getListOneApi(className, fields));
+        apiDefinition60s.push(this.getListCountApi(className, fields));
+        apiDefinition60s.push(this.getAdvanceListOneApi(className, fields));
+        apiDefinition60s.push(this.getSaveApi(className, fields));
+        apiDefinition60s.push(this.getFuzzyListApi(className, fields));
+        apiDefinition60s.push(this.getFuzzyPageListApi(className, fields));
+        return apiDefinition60s;
+    }
+
+    /**
+     * 根据条件查询数量
+     * @param className
+     */
+    private getAdvanceListOneApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'advanceListOne';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/advance-list-one';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '高级单条记录查询';
+        apiDefinitionBase60.apiType = 'ADVANCE_FINDONE_BY_PARAM';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            downloadTemplate.inputParams.push(inputParam60);
+
+            const outParam60 = new OutParam_6_0();
+            outParam60.propertyDisplayName = field.columnDisplayName;
+            outParam60.relatedPropertyName = field.propertyName;
+            outParam60.array = false;
+            outParam60.children = [];
+            outParam60.propertyName = field.propertyName;
+            outParam60.propertyType = field.propertyType;
+            outParam60.returnRule = '';
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                outParam60.enumType = field.columnConfig.enum.type
+            }
+            outParam60.dataDomainId = field.dataDomainId;
+            outParam60.dictCode = field.dictCode;
+            downloadTemplate.outParams.push(outParam60);
         }
-    })
-    apiDefinition60s.push(this.getListApi(className, fields));
-    apiDefinition60s.push(this.getSaveBatchApi(className, fields));
-    apiDefinition60s.push(this.getImportExcelApi(className, fields));
-    apiDefinition60s.push(this.getNewImportExcelApi(className, fields));
-    apiDefinition60s.push(this.getDeleteByIdsApi(className, fields));
-    apiDefinition60s.push(this.getDeleteByParamApi(className, fields));
-    apiDefinition60s.push(this.getAdvanceListApi(className, fields));
-    apiDefinition60s.push(this.getFindByIdApi(className, fields));
-    apiDefinition60s.push(this.getAdvanceListCountApi(className, fields));
-    apiDefinition60s.push(this.getDeleteByIdApi(className, fields));
-    apiDefinition60s.push(this.getAdvancePageListApi(className, fields));
-    apiDefinition60s.push(this.getFindByIdsApi(className, fields));
-    apiDefinition60s.push(this.getSaveOrUpdateApi(className, fields));
-    apiDefinition60s.push(this.getBatchUpdateApi(className, fields));
-    apiDefinition60s.push(this.getPageListApi(className, fields));
-    apiDefinition60s.push(this.getExportApi(className, fields));
-    apiDefinition60s.push(this.getUpdateApi(className, fields));
-    apiDefinition60s.push(this.getListOneApi(className, fields));
-    apiDefinition60s.push(this.getListCountApi(className, fields));
-    apiDefinition60s.push(this.getAdvanceListOneApi(className, fields));
-    apiDefinition60s.push(this.getSaveApi(className, fields));
-    apiDefinition60s.push(this.getFuzzyListApi(className, fields));
-    apiDefinition60s.push(this.getFuzzyPageListApi(className, fields));
-    return apiDefinition60s;
-}
+        return downloadTemplate;
+    }
 
-/**
- * 根据条件查询数量
- * @param className
- */
-private getAdvanceListOneApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'advanceListOne';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/advance-list-one';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '高级单条记录查询';
-    apiDefinitionBase60.apiType = 'ADVANCE_FINDONE_BY_PARAM';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    for (const field of fields) {
+    /**
+     * 根据条件查询数量
+     * @param className
+     */
+    private getListCountApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'listCount';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/list-count';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '根据条件查询数量';
+        apiDefinitionBase60.apiType = 'COUNT_SEARCH';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                inputParam60.enumType = field.columnConfig.enum.type
+            }
+            downloadTemplate.inputParams.push(inputParam60);
+        }
+        return downloadTemplate;
+    }
+
+    /**
+     * 单条记录查询
+     * @param className
+     */
+    private getListOneApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'listOne';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/list-one';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '单条记录查询';
+        apiDefinitionBase60.apiType = 'FINDONE_BY_PARAM';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                inputParam60.enumType = field.columnConfig.enum.type
+            }
+            downloadTemplate.inputParams.push(inputParam60);
+
+            const outParam60 = new OutParam_6_0();
+            outParam60.propertyDisplayName = field.columnDisplayName;
+            outParam60.relatedPropertyName = field.propertyName;
+            outParam60.array = false;
+            outParam60.children = [];
+            outParam60.propertyName = field.propertyName;
+            outParam60.propertyType = field.propertyType;
+            outParam60.returnRule = '';
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                outParam60.enumType = field.columnConfig.enum.type
+            }
+            outParam60.dataDomainId = field.dataDomainId;
+            outParam60.dictCode = field.dictCode;
+            downloadTemplate.outParams.push(outParam60);
+        }
+        return downloadTemplate;
+    }
+
+    /**
+     * 不分页列表查询API
+     * @param className
+     */
+    private getPageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'pageList';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/page-list';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '分页列表查询';
+        apiDefinitionBase60.apiType = 'SEARCH';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                inputParam60.enumType = field.columnConfig.enum.type
+            }
+            downloadTemplate.inputParams.push(inputParam60);
+
+            const outParam60 = new OutParam_6_0();
+            outParam60.propertyDisplayName = field.columnDisplayName;
+            outParam60.relatedPropertyName = field.propertyName;
+            outParam60.array = false;
+            outParam60.children = [];
+            outParam60.propertyName = field.propertyName;
+            outParam60.propertyType = field.propertyType;
+            outParam60.returnRule = '';
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                outParam60.enumType = field.columnConfig.enum.type
+            }
+            outParam60.dataDomainId = field.dataDomainId;
+            outParam60.dictCode = field.dictCode;
+            downloadTemplate.outParams.push(outParam60);
+        }
+        return downloadTemplate;
+    }
+
+    /**
+     * 分页列表模糊查询API
+     * @param className
+     */
+    private getFuzzyPageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'fuzzyPageList';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/fuzzy-page-list';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '分页列表模糊查询';
+        apiDefinitionBase60.apiType = 'FUZZY_SEARCH';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+
         const inputParam60 = new InputParam_6_0();
         inputParam60.buildIn = false;
-        inputParam60.propertyDisplayName = field.columnDisplayName;
+        inputParam60.propertyDisplayName = '模糊查询关键字';
         inputParam60.searchRule = "equals";
-        inputParam60.relatedPropertyName = field.propertyName;
+        // inputParam60.relatedPropertyName = field.propertyName;
         inputParam60.validateRule = '';
         inputParam60.requestType = 'BODY';
         inputParam60.array = false;
         inputParam60.children = [];
         inputParam60.notNull = false;
-        inputParam60.propertyName = field.propertyName;
-        inputParam60.propertyType = field.propertyType;
+        inputParam60.propertyName = 'keyword';
+        inputParam60.propertyType = 'String';
         downloadTemplate.inputParams.push(inputParam60);
 
-        const outParam60 = new OutParam_6_0();
-        outParam60.propertyDisplayName = field.columnDisplayName;
-        outParam60.relatedPropertyName = field.propertyName;
-        outParam60.array = false;
-        outParam60.children = [];
-        outParam60.propertyName = field.propertyName;
-        outParam60.propertyType = field.propertyType;
-        outParam60.returnRule = '';
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            outParam60.enumType = field.columnConfig.enum.type
+        for (const field of fields) {
+            const outParam60 = new OutParam_6_0();
+            outParam60.propertyDisplayName = field.columnDisplayName;
+            outParam60.relatedPropertyName = field.propertyName;
+            outParam60.array = false;
+            outParam60.children = [];
+            outParam60.propertyName = field.propertyName;
+            outParam60.propertyType = field.propertyType;
+            outParam60.returnRule = '';
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                outParam60.enumType = field.columnConfig.enum.type
+            }
+            outParam60.dataDomainId = field.dataDomainId;
+            outParam60.dictCode = field.dictCode;
+            downloadTemplate.outParams.push(outParam60);
         }
-        outParam60.dataDomainId = field.dataDomainId;
-        outParam60.dictCode = field.dictCode;
-        downloadTemplate.outParams.push(outParam60);
+        return downloadTemplate;
     }
-    return downloadTemplate;
-}
 
-/**
- * 根据条件查询数量
- * @param className
- */
-private getListCountApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'listCount';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/list-count';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '根据条件查询数量';
-    apiDefinitionBase60.apiType = 'COUNT_SEARCH';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    for (const field of fields) {
+    /**
+     * 批量更新
+     * @param className
+     */
+    private getBatchUpdateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'updateBatch';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/update-batch';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'PUT';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '批量更新';
+        apiDefinitionBase60.apiType = 'BATCH_UPDATE';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                inputParam60.enumType = field.columnConfig.enum.type
+            }
+            downloadTemplate.inputParams.push(inputParam60);
+        }
+        return downloadTemplate;
+    }
+
+    /**
+     * 单条新增或更新
+     * @param className
+     */
+    private getSaveOrUpdateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'saveOrUpdate';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/save-or-update';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '单条新增或更新';
+        apiDefinitionBase60.apiType = 'SAVE_OR_UPDATE';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                inputParam60.enumType = field.columnConfig.enum.type
+            }
+            downloadTemplate.inputParams.push(inputParam60);
+        }
+        return downloadTemplate;
+    }
+
+    /**
+     * 根据IDS查询
+     * @param className
+     */
+    private getFindByIdsApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'findByIds';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/find-by-ids';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '根据ID批量查询';
+        apiDefinitionBase60.apiType = 'BATCH_FINDONE';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const outParam60 = new OutParam_6_0();
+            outParam60.propertyDisplayName = field.columnDisplayName;
+            outParam60.relatedPropertyName = field.propertyName;
+            outParam60.array = false;
+            outParam60.children = [];
+            outParam60.propertyName = field.propertyName;
+            outParam60.propertyType = field.propertyType;
+            outParam60.returnRule = '';
+            outParam60.dataDomainId = field.dataDomainId;
+            outParam60.dictCode = field.dictCode;
+            downloadTemplate.outParams.push(outParam60);
+        }
+        return downloadTemplate;
+    }
+
+    /**
+     * 下载模板API
+     * @param className
+     */
+    private getDownloadTemplateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'downloadTemplate';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/download-template';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '下载模板';
+        apiDefinitionBase60.apiType = 'DOWNLOAD_TEMPLATE';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        return downloadTemplate;
+    }
+
+    /**
+     * 树形列表数据查询API
+     * @param className
+     */
+    private getTreeListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = -1;
+        apiDefinitionBase60.methodName = 'treeList';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/tree-list';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '树形数据查询';
+        apiDefinitionBase60.apiType = 'TREE_LIST';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            downloadTemplate.inputParams.push(inputParam60);
+
+            const outParam60 = new OutParam_6_0();
+            outParam60.propertyDisplayName = field.columnDisplayName;
+            outParam60.relatedPropertyName = field.propertyName;
+            outParam60.array = false;
+            outParam60.children = [];
+            outParam60.propertyName = field.propertyName;
+            outParam60.propertyType = field.propertyType;
+            outParam60.returnRule = '';
+            outParam60.dataDomainId = field.dataDomainId;
+            outParam60.dictCode = field.dictCode;
+            downloadTemplate.outParams.push(outParam60);
+        }
+        return downloadTemplate;
+    }
+
+    /**
+     * 不分页列表查询API
+     * @param className
+     */
+    private getListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'list';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/list';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '不分页列表查询';
+        apiDefinitionBase60.apiType = 'FINDALL';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                inputParam60.enumType = field.columnConfig.enum.type
+            }
+            downloadTemplate.inputParams.push(inputParam60);
+
+            const outParam60 = new OutParam_6_0();
+            outParam60.propertyDisplayName = field.columnDisplayName;
+            outParam60.relatedPropertyName = field.propertyName;
+            outParam60.array = false;
+            outParam60.children = [];
+            outParam60.propertyName = field.propertyName;
+            outParam60.propertyType = field.propertyType;
+            outParam60.returnRule = '';
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                outParam60.enumType = field.columnConfig.enum.type
+            }
+            outParam60.dataDomainId = field.dataDomainId;
+            outParam60.dictCode = field.dictCode;
+            downloadTemplate.outParams.push(outParam60);
+        }
+        return downloadTemplate;
+    }
+
+    /**
+     * 不分页列表模糊查询API
+     * @param className
+     */
+    private getFuzzyListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'fuzzyList';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/fuzzy-list';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '不分页列表模糊查询';
+        apiDefinitionBase60.apiType = 'FUZZY_FINDALL';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+
         const inputParam60 = new InputParam_6_0();
         inputParam60.buildIn = false;
-        inputParam60.propertyDisplayName = field.columnDisplayName;
+        inputParam60.propertyDisplayName = '模糊查询关键字';
         inputParam60.searchRule = "equals";
-        inputParam60.relatedPropertyName = field.propertyName;
+        // inputParam60.relatedPropertyName = 'keyword';
         inputParam60.validateRule = '';
         inputParam60.requestType = 'BODY';
         inputParam60.array = false;
         inputParam60.children = [];
         inputParam60.notNull = false;
-        inputParam60.propertyName = field.propertyName;
-        inputParam60.propertyType = field.propertyType;
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            inputParam60.enumType = field.columnConfig.enum.type
-        }
-        downloadTemplate.inputParams.push(inputParam60);
-    }
-    return downloadTemplate;
-}
-
-/**
- * 单条记录查询
- * @param className
- */
-private getListOneApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'listOne';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/list-one';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '单条记录查询';
-    apiDefinitionBase60.apiType = 'FINDONE_BY_PARAM';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    for (const field of fields) {
-        const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = false;
-        inputParam60.propertyDisplayName = field.columnDisplayName;
-        inputParam60.searchRule = "equals";
-        inputParam60.relatedPropertyName = field.propertyName;
-        inputParam60.validateRule = '';
-        inputParam60.requestType = 'BODY';
-        inputParam60.array = false;
-        inputParam60.children = [];
-        inputParam60.notNull = false;
-        inputParam60.propertyName = field.propertyName;
-        inputParam60.propertyType = field.propertyType;
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            inputParam60.enumType = field.columnConfig.enum.type
-        }
+        inputParam60.propertyName = 'keyword';
+        inputParam60.propertyType = 'String';
         downloadTemplate.inputParams.push(inputParam60);
 
-        const outParam60 = new OutParam_6_0();
-        outParam60.propertyDisplayName = field.columnDisplayName;
-        outParam60.relatedPropertyName = field.propertyName;
-        outParam60.array = false;
-        outParam60.children = [];
-        outParam60.propertyName = field.propertyName;
-        outParam60.propertyType = field.propertyType;
-        outParam60.returnRule = '';
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            outParam60.enumType = field.columnConfig.enum.type
+        for (const field of fields) {
+            const outParam60 = new OutParam_6_0();
+            outParam60.propertyDisplayName = field.columnDisplayName;
+            outParam60.relatedPropertyName = field.propertyName;
+            outParam60.array = false;
+            outParam60.children = [];
+            outParam60.propertyName = field.propertyName;
+            outParam60.propertyType = field.propertyType;
+            outParam60.returnRule = '';
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                outParam60.enumType = field.columnConfig.enum.type
+            }
+            outParam60.dataDomainId = field.dataDomainId;
+            outParam60.dictCode = field.dictCode;
+            downloadTemplate.outParams.push(outParam60);
         }
-        outParam60.dataDomainId = field.dataDomainId;
-        outParam60.dictCode = field.dictCode;
-        downloadTemplate.outParams.push(outParam60);
+        return downloadTemplate;
     }
-    return downloadTemplate;
-}
 
-/**
- * 不分页列表查询API
- * @param className
- */
-private getPageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'pageList';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/page-list';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '分页列表查询';
-    apiDefinitionBase60.apiType = 'SEARCH';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    for (const field of fields) {
-        const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = false;
-        inputParam60.propertyDisplayName = field.columnDisplayName;
-        inputParam60.searchRule = "equals";
-        inputParam60.relatedPropertyName = field.propertyName;
-        inputParam60.validateRule = '';
-        inputParam60.requestType = 'BODY';
-        inputParam60.array = false;
-        inputParam60.children = [];
-        inputParam60.notNull = false;
-        inputParam60.propertyName = field.propertyName;
-        inputParam60.propertyType = field.propertyType;
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            inputParam60.enumType = field.columnConfig.enum.type
+    /**
+     * 批量新增API
+     * @param className
+     */
+    private getSaveBatchApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'saveBatch';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/save-batch';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '批量新增';
+        apiDefinitionBase60.apiType = 'BATCH_CREATE';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                inputParam60.enumType = field.columnConfig.enum.type
+            }
+            downloadTemplate.inputParams.push(inputParam60);
         }
-        downloadTemplate.inputParams.push(inputParam60);
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        return downloadTemplate;
+    }
 
-        const outParam60 = new OutParam_6_0();
-        outParam60.propertyDisplayName = field.columnDisplayName;
-        outParam60.relatedPropertyName = field.propertyName;
-        outParam60.array = false;
-        outParam60.children = [];
-        outParam60.propertyName = field.propertyName;
-        outParam60.propertyType = field.propertyType;
-        outParam60.returnRule = '';
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            outParam60.enumType = field.columnConfig.enum.type
+    /**
+     * 导入API
+     * @param className
+     */
+    private getImportExcelApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'importExcel';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/import-excel';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '导入';
+        apiDefinitionBase60.apiType = 'IMPORT';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = field.notNull;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            inputParam60.dictCode = field.dictCode;
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                inputParam60.enumType = field.columnConfig.enum.type
+            }
+            downloadTemplate.inputParams.push(inputParam60);
         }
-        outParam60.dataDomainId = field.dataDomainId;
-        outParam60.dictCode = field.dictCode;
-        downloadTemplate.outParams.push(outParam60);
+        return downloadTemplate;
     }
-    return downloadTemplate;
-}
-
-/**
- * 分页列表模糊查询API
- * @param className
- */
-private getFuzzyPageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'fuzzyPageList';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/fuzzy-page-list';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '分页列表模糊查询';
-    apiDefinitionBase60.apiType = 'FUZZY_SEARCH';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-
-    const inputParam60 = new InputParam_6_0();
-    inputParam60.buildIn = false;
-    inputParam60.propertyDisplayName = '模糊查询关键字';
-    inputParam60.searchRule = "equals";
-    // inputParam60.relatedPropertyName = field.propertyName;
-    inputParam60.validateRule = '';
-    inputParam60.requestType = 'BODY';
-    inputParam60.array = false;
-    inputParam60.children = [];
-    inputParam60.notNull = false;
-    inputParam60.propertyName = 'keyword';
-    inputParam60.propertyType = 'String';
-    downloadTemplate.inputParams.push(inputParam60);
-
-    for (const field of fields) {
-        const outParam60 = new OutParam_6_0();
-        outParam60.propertyDisplayName = field.columnDisplayName;
-        outParam60.relatedPropertyName = field.propertyName;
-        outParam60.array = false;
-        outParam60.children = [];
-        outParam60.propertyName = field.propertyName;
-        outParam60.propertyType = field.propertyType;
-        outParam60.returnRule = '';
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            outParam60.enumType = field.columnConfig.enum.type
-        }
-        outParam60.dataDomainId = field.dataDomainId;
-        outParam60.dictCode = field.dictCode;
-        downloadTemplate.outParams.push(outParam60);
-    }
-    return downloadTemplate;
-}
-
-/**
- * 批量更新
- * @param className
- */
-private getBatchUpdateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'updateBatch';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/update-batch';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'PUT';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '批量更新';
-    apiDefinitionBase60.apiType = 'BATCH_UPDATE';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    for (const field of fields) {
-        const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = false;
-        inputParam60.propertyDisplayName = field.columnDisplayName;
-        inputParam60.searchRule = "equals";
-        inputParam60.relatedPropertyName = field.propertyName;
-        inputParam60.validateRule = '';
-        inputParam60.requestType = 'BODY';
-        inputParam60.array = false;
-        inputParam60.children = [];
-        inputParam60.notNull = false;
-        inputParam60.propertyName = field.propertyName;
-        inputParam60.propertyType = field.propertyType;
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            inputParam60.enumType = field.columnConfig.enum.type
-        }
-        downloadTemplate.inputParams.push(inputParam60);
-    }
-    return downloadTemplate;
-}
-
-/**
- * 单条新增或更新
- * @param className
- */
-private getSaveOrUpdateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'saveOrUpdate';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/save-or-update';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '单条新增或更新';
-    apiDefinitionBase60.apiType = 'SAVE_OR_UPDATE';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    for (const field of fields) {
-        const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = false;
-        inputParam60.propertyDisplayName = field.columnDisplayName;
-        inputParam60.searchRule = "equals";
-        inputParam60.relatedPropertyName = field.propertyName;
-        inputParam60.validateRule = '';
-        inputParam60.requestType = 'BODY';
-        inputParam60.array = false;
-        inputParam60.children = [];
-        inputParam60.notNull = false;
-        inputParam60.propertyName = field.propertyName;
-        inputParam60.propertyType = field.propertyType;
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            inputParam60.enumType = field.columnConfig.enum.type
-        }
-        downloadTemplate.inputParams.push(inputParam60);
-    }
-    return downloadTemplate;
-}
-
-/**
- * 根据IDS查询
- * @param className
- */
-private getFindByIdsApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'findByIds';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/find-by-ids';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '根据ID批量查询';
-    apiDefinitionBase60.apiType = 'BATCH_FINDONE';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    for (const field of fields) {
-        const outParam60 = new OutParam_6_0();
-        outParam60.propertyDisplayName = field.columnDisplayName;
-        outParam60.relatedPropertyName = field.propertyName;
-        outParam60.array = false;
-        outParam60.children = [];
-        outParam60.propertyName = field.propertyName;
-        outParam60.propertyType = field.propertyType;
-        outParam60.returnRule = '';
-        outParam60.dataDomainId = field.dataDomainId;
-        outParam60.dictCode = field.dictCode;
-        downloadTemplate.outParams.push(outParam60);
-    }
-    return downloadTemplate;
-}
-
-/**
- * 下载模板API
- * @param className
- */
-private getDownloadTemplateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'downloadTemplate';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/download-template';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '下载模板';
-    apiDefinitionBase60.apiType = 'DOWNLOAD_TEMPLATE';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    return downloadTemplate;
-}
-
-/**
- * 树形列表数据查询API
- * @param className
- */
-private getTreeListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = -1;
-    apiDefinitionBase60.methodName = 'treeList';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/tree-list';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '树形数据查询';
-    apiDefinitionBase60.apiType = 'TREE_LIST';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    for (const field of fields) {
-        const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = false;
-        inputParam60.propertyDisplayName = field.columnDisplayName;
-        inputParam60.searchRule = "equals";
-        inputParam60.relatedPropertyName = field.propertyName;
-        inputParam60.validateRule = '';
-        inputParam60.requestType = 'BODY';
-        inputParam60.array = false;
-        inputParam60.children = [];
-        inputParam60.notNull = false;
-        inputParam60.propertyName = field.propertyName;
-        inputParam60.propertyType = field.propertyType;
-        downloadTemplate.inputParams.push(inputParam60);
-
-        const outParam60 = new OutParam_6_0();
-        outParam60.propertyDisplayName = field.columnDisplayName;
-        outParam60.relatedPropertyName = field.propertyName;
-        outParam60.array = false;
-        outParam60.children = [];
-        outParam60.propertyName = field.propertyName;
-        outParam60.propertyType = field.propertyType;
-        outParam60.returnRule = '';
-        outParam60.dataDomainId = field.dataDomainId;
-        outParam60.dictCode = field.dictCode;
-        downloadTemplate.outParams.push(outParam60);
-    }
-    return downloadTemplate;
-}
-
-/**
- * 不分页列表查询API
- * @param className
- */
-private getListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'list';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/list';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '不分页列表查询';
-    apiDefinitionBase60.apiType = 'FINDALL';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    for (const field of fields) {
-        const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = false;
-        inputParam60.propertyDisplayName = field.columnDisplayName;
-        inputParam60.searchRule = "equals";
-        inputParam60.relatedPropertyName = field.propertyName;
-        inputParam60.validateRule = '';
-        inputParam60.requestType = 'BODY';
-        inputParam60.array = false;
-        inputParam60.children = [];
-        inputParam60.notNull = false;
-        inputParam60.propertyName = field.propertyName;
-        inputParam60.propertyType = field.propertyType;
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            inputParam60.enumType = field.columnConfig.enum.type
-        }
-        downloadTemplate.inputParams.push(inputParam60);
-
-        const outParam60 = new OutParam_6_0();
-        outParam60.propertyDisplayName = field.columnDisplayName;
-        outParam60.relatedPropertyName = field.propertyName;
-        outParam60.array = false;
-        outParam60.children = [];
-        outParam60.propertyName = field.propertyName;
-        outParam60.propertyType = field.propertyType;
-        outParam60.returnRule = '';
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            outParam60.enumType = field.columnConfig.enum.type
-        }
-        outParam60.dataDomainId = field.dataDomainId;
-        outParam60.dictCode = field.dictCode;
-        downloadTemplate.outParams.push(outParam60);
-    }
-    return downloadTemplate;
-}
-
-/**
- * 不分页列表模糊查询API
- * @param className
- */
-private getFuzzyListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'fuzzyList';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/fuzzy-list';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '不分页列表模糊查询';
-    apiDefinitionBase60.apiType = 'FUZZY_FINDALL';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-
-    const inputParam60 = new InputParam_6_0();
-    inputParam60.buildIn = false;
-    inputParam60.propertyDisplayName = '模糊查询关键字';
-    inputParam60.searchRule = "equals";
-    // inputParam60.relatedPropertyName = 'keyword';
-    inputParam60.validateRule = '';
-    inputParam60.requestType = 'BODY';
-    inputParam60.array = false;
-    inputParam60.children = [];
-    inputParam60.notNull = false;
-    inputParam60.propertyName = 'keyword';
-    inputParam60.propertyType = 'String';
-    downloadTemplate.inputParams.push(inputParam60);
-
-    for (const field of fields) {
-        const outParam60 = new OutParam_6_0();
-        outParam60.propertyDisplayName = field.columnDisplayName;
-        outParam60.relatedPropertyName = field.propertyName;
-        outParam60.array = false;
-        outParam60.children = [];
-        outParam60.propertyName = field.propertyName;
-        outParam60.propertyType = field.propertyType;
-        outParam60.returnRule = '';
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            outParam60.enumType = field.columnConfig.enum.type
-        }
-        outParam60.dataDomainId = field.dataDomainId;
-        outParam60.dictCode = field.dictCode;
-        downloadTemplate.outParams.push(outParam60);
-    }
-    return downloadTemplate;
-}
-
-/**
- * 批量新增API
- * @param className
- */
-private getSaveBatchApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'saveBatch';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/save-batch';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '批量新增';
-    apiDefinitionBase60.apiType = 'BATCH_CREATE';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    for (const field of fields) {
-        const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = false;
-        inputParam60.propertyDisplayName = field.columnDisplayName;
-        inputParam60.searchRule = "equals";
-        inputParam60.relatedPropertyName = field.propertyName;
-        inputParam60.validateRule = '';
-        inputParam60.requestType = 'BODY';
-        inputParam60.array = false;
-        inputParam60.children = [];
-        inputParam60.notNull = false;
-        inputParam60.propertyName = field.propertyName;
-        inputParam60.propertyType = field.propertyType;
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            inputParam60.enumType = field.columnConfig.enum.type
-        }
-        downloadTemplate.inputParams.push(inputParam60);
-    }
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    return downloadTemplate;
-}
-
-/**
- * 导入API
- * @param className
- */
-private getImportExcelApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'importExcel';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/import-excel';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '导入';
-    apiDefinitionBase60.apiType = 'IMPORT';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    for (const field of fields) {
-        const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = false;
-        inputParam60.propertyDisplayName = field.columnDisplayName;
-        inputParam60.searchRule = "equals";
-        inputParam60.relatedPropertyName = field.propertyName;
-        inputParam60.validateRule = '';
-        inputParam60.requestType = 'BODY';
-        inputParam60.array = false;
-        inputParam60.children = [];
-        inputParam60.notNull = field.notNull;
-        inputParam60.propertyName = field.propertyName;
-        inputParam60.propertyType = field.propertyType;
-        inputParam60.dictCode = field.dictCode;
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            inputParam60.enumType = field.columnConfig.enum.type
-        }
-        downloadTemplate.inputParams.push(inputParam60);
-    }
-    return downloadTemplate;
-}
 
     /**
      * 导入API
@@ -1082,592 +1093,832 @@ private getImportExcelApi(className: string, fields: Field_6_0[]): ApiDefinition
         return downloadTemplate;
     }
 
-/**
- * 导出API
- * @param className
- */
-private getExportApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'export';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/export';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '导出';
-    apiDefinitionBase60.apiType = 'EXPORT';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    for (const field of fields) {
-        const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = false;
-        inputParam60.propertyDisplayName = field.columnDisplayName;
-        inputParam60.searchRule = "equals";
-        inputParam60.relatedPropertyName = field.propertyName;
-        inputParam60.validateRule = '';
-        inputParam60.requestType = 'BODY';
-        inputParam60.array = false;
-        inputParam60.children = [];
-        inputParam60.notNull = false;
-        inputParam60.propertyName = field.propertyName;
-        inputParam60.propertyType = field.propertyType;
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            inputParam60.enumType = field.columnConfig.enum.type
+    /**
+     * 导出API
+     * @param className
+     */
+    private getExportApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'export';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/export';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '导出';
+        apiDefinitionBase60.apiType = 'EXPORT';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                inputParam60.enumType = field.columnConfig.enum.type
+            }
+            downloadTemplate.inputParams.push(inputParam60);
+
+            const outParam60 = new OutParam_6_0();
+            outParam60.propertyDisplayName = field.columnDisplayName;
+            outParam60.relatedPropertyName = field.propertyName;
+            outParam60.array = false;
+            outParam60.children = [];
+            outParam60.propertyName = field.propertyName;
+            outParam60.propertyType = field.propertyType;
+            outParam60.returnRule = '';
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                outParam60.enumType = field.columnConfig.enum.type
+            }
+            outParam60.dataDomainId = field.dataDomainId;
+            outParam60.dictCode = field.dictCode;
+            downloadTemplate.outParams.push(outParam60);
         }
-        downloadTemplate.inputParams.push(inputParam60);
+        return downloadTemplate;
+    }
 
-        const outParam60 = new OutParam_6_0();
-        outParam60.propertyDisplayName = field.columnDisplayName;
-        outParam60.relatedPropertyName = field.propertyName;
-        outParam60.array = false;
-        outParam60.children = [];
-        outParam60.propertyName = field.propertyName;
-        outParam60.propertyType = field.propertyType;
-        outParam60.returnRule = '';
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            outParam60.enumType = field.columnConfig.enum.type
+    /**
+     * 流程审批
+     * @param className
+     */
+    private getApprovalFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'flowApproval';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/flow-approval';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '流程审批';
+        apiDefinitionBase60.apiType = 'WORK_FLOW_APPROVAL';
+        apiDefinitionBase60.status = 'FINISH';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            downloadTemplate.inputParams.push(inputParam60);
         }
-        outParam60.dataDomainId = field.dataDomainId;
-        outParam60.dictCode = field.dictCode;
-        downloadTemplate.outParams.push(outParam60);
+        return downloadTemplate;
     }
-    return downloadTemplate;
-}
 
-/**
- * 流程审批
- * @param className
- */
-private getApprovalFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'flowApproval';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/flow-approval';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '流程审批';
-    apiDefinitionBase60.apiType = 'WORK_FLOW_APPROVAL';
-    apiDefinitionBase60.status = 'FINISH';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    for (const field of fields) {
-        const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = false;
-        inputParam60.propertyDisplayName = field.columnDisplayName;
-        inputParam60.searchRule = "equals";
-        inputParam60.relatedPropertyName = field.propertyName;
-        inputParam60.validateRule = '';
-        inputParam60.requestType = 'BODY';
-        inputParam60.array = false;
-        inputParam60.children = [];
-        inputParam60.notNull = false;
-        inputParam60.propertyName = field.propertyName;
-        inputParam60.propertyType = field.propertyType;
-        downloadTemplate.inputParams.push(inputParam60);
-    }
-    return downloadTemplate;
-}
-
-/**
- * 启动流程
- * @param className
- */
-private getStartFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'startFlow';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/start-flow';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '启动流程';
-    apiDefinitionBase60.apiType = 'START_WORK_FLOW';
-    apiDefinitionBase60.status = 'FINISH';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    for (const field of fields) {
-        const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = false;
-        inputParam60.propertyDisplayName = field.columnDisplayName;
-        inputParam60.searchRule = "equals";
-        inputParam60.relatedPropertyName = field.propertyName;
-        inputParam60.validateRule = '';
-        inputParam60.requestType = 'BODY';
-        inputParam60.array = false;
-        inputParam60.children = [];
-        inputParam60.notNull = false;
-        inputParam60.propertyName = field.propertyName;
-        inputParam60.propertyType = field.propertyType;
-        downloadTemplate.inputParams.push(inputParam60);
-    }
-    return downloadTemplate;
-}
-
-/**
- * 根据IDS删除API
- * @param className
- */
-private getDeleteByIdsApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'deleteByIds';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/delete-by-ids';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '根据IDS删除';
-    apiDefinitionBase60.apiType = 'BATCH_DELETE';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    return downloadTemplate;
-}
-
-/**
- * 根据条件删除API
- * @param className
- */
-private getDeleteByParamApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'deleteByParam';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/delete-by-param';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '根据条件删除';
-    apiDefinitionBase60.apiType = 'DELETE_BY_PARAM';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    for (const field of fields) {
-        const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = false;
-        inputParam60.propertyDisplayName = field.columnDisplayName;
-        inputParam60.searchRule = "equals";
-        inputParam60.relatedPropertyName = field.propertyName;
-        inputParam60.validateRule = '';
-        inputParam60.requestType = 'BODY';
-        inputParam60.array = false;
-        inputParam60.children = [];
-        inputParam60.notNull = false;
-        inputParam60.propertyName = field.propertyName;
-        inputParam60.propertyType = field.propertyType;
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            inputParam60.enumType = field.columnConfig.enum.type
+    /**
+     * 启动流程
+     * @param className
+     */
+    private getStartFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'startFlow';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/start-flow';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '启动流程';
+        apiDefinitionBase60.apiType = 'START_WORK_FLOW';
+        apiDefinitionBase60.status = 'FINISH';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            downloadTemplate.inputParams.push(inputParam60);
         }
-        downloadTemplate.inputParams.push(inputParam60);
+        return downloadTemplate;
     }
-    return downloadTemplate;
-}
 
-/**
- * 高级不分页查询API
- * @param className
- */
-private getAdvanceListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'advanceList';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/advance-list';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '高级不分页查询';
-    apiDefinitionBase60.apiType = 'ADVANCE_FINDALL';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    for (const field of fields) {
-        const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = false;
-        inputParam60.propertyDisplayName = field.columnDisplayName;
-        inputParam60.searchRule = "equals";
-        inputParam60.relatedPropertyName = field.propertyName;
-        inputParam60.validateRule = '';
-        inputParam60.requestType = 'BODY';
-        inputParam60.array = false;
-        inputParam60.children = [];
-        inputParam60.notNull = false;
-        inputParam60.propertyName = field.propertyName;
-        inputParam60.propertyType = field.propertyType;
-        downloadTemplate.inputParams.push(inputParam60);
-
-        const outParam60 = new OutParam_6_0();
-        outParam60.propertyDisplayName = field.columnDisplayName;
-        outParam60.relatedPropertyName = field.propertyName;
-        outParam60.array = false;
-        outParam60.children = [];
-        outParam60.propertyName = field.propertyName;
-        outParam60.propertyType = field.propertyType;
-        outParam60.returnRule = '';
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            outParam60.enumType = field.columnConfig.enum.type
+    /**
+     * 新版启动流程
+     * @param className
+     */
+    private getProcessStartFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'processStart';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/process-start';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '新版启动流程';
+        apiDefinitionBase60.apiType = 'PROCESS_START';
+        apiDefinitionBase60.status = 'FINISH';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            downloadTemplate.inputParams.push(inputParam60);
         }
-        outParam60.dataDomainId = field.dataDomainId;
-        outParam60.dictCode = field.dictCode;
-        downloadTemplate.outParams.push(outParam60);
+        return downloadTemplate;
     }
-    return downloadTemplate;
-}
+
+    /**
+     * 新版流程任务操作
+     * @param className
+     */
+    private getProcessTaskHandleFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'processTaskHandle';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/process-task-handle';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '新版流程任务操作';
+        apiDefinitionBase60.apiType = 'PROCESS_TASK_HANDLE';
+        apiDefinitionBase60.status = 'FINISH';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            downloadTemplate.inputParams.push(inputParam60);
+        }
+        return downloadTemplate;
+    }
+
+    /**
+     * 查询审批任务列表
+     * @param className
+     */
+    private getProcessTasksFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'processTasks';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/process-tasks/{id}';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'GET';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '新版查询审批任务列表';
+        apiDefinitionBase60.apiType = 'PROCESS_TASKS';
+        apiDefinitionBase60.status = 'FINISH';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        return downloadTemplate;
+    }
+
+    /**
+     * 查询流程图
+     * @param className
+     */
+    private getProcessChartFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'processChart';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/process-chart/{id}';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'GET';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '新版查询流程图';
+        apiDefinitionBase60.apiType = 'PROCESS_CHART';
+        apiDefinitionBase60.status = 'FINISH';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        return downloadTemplate;
+    }
 
 /**
- * 根据ID查询API
+ * 查询流程状态
  * @param className
  */
-private getFindByIdApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+private getProcessStatusFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
     const downloadTemplate = new ApiDefinition_6_0();
     downloadTemplate.exposeApi = '0';
     const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
     apiDefinitionBase60.recordOutputParams = false;
     apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'findById';
+    apiDefinitionBase60.methodName = 'processStatus';
     apiDefinitionBase60.className = className;
     apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/{id}';
+    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/process-status/{id}';
     apiDefinitionBase60.maxRemoveSize = 10000;
     apiDefinitionBase60.httpType = 'GET';
     apiDefinitionBase60.recordInputParams = false;
     apiDefinitionBase60.enableLog = false;
     apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '根据ID查询';
-    apiDefinitionBase60.apiType = 'FINDONE';
+    apiDefinitionBase60.methodDisplayName = '查询流程状态';
+    apiDefinitionBase60.apiType = 'PROCESS_STATUS';
+    apiDefinitionBase60.status = 'FINISH';
     apiDefinitionBase60.status = 'FINISH';
     downloadTemplate.base = apiDefinitionBase60;
     downloadTemplate.inputParams = [];
     downloadTemplate.apiOrders = [];
     downloadTemplate.outParams = [];
-    for (const field of fields) {
-        const outParam60 = new OutParam_6_0();
-        outParam60.propertyDisplayName = field.columnDisplayName;
-        outParam60.relatedPropertyName = field.propertyName;
-        outParam60.array = false;
-        outParam60.children = [];
-        outParam60.propertyName = field.propertyName;
-        outParam60.propertyType = field.propertyType;
-        outParam60.returnRule = '';
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            outParam60.enumType = field.columnConfig.enum.type
-        }
-        outParam60.dataDomainId = field.dataDomainId;
-        outParam60.dictCode = field.dictCode;
-        downloadTemplate.outParams.push(outParam60);
+    return downloadTemplate;
+}
+
+    /**
+     * 根据IDS删除API
+     * @param className
+     */
+    private getDeleteByIdsApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'deleteByIds';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/delete-by-ids';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '根据IDS删除';
+        apiDefinitionBase60.apiType = 'BATCH_DELETE';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        return downloadTemplate;
     }
-    return downloadTemplate;
-}
 
-/**
- * 高级根据条件查询数量API
- * @param className
- */
-private getAdvanceListCountApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'advanceListCount';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/advance-list-count';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '高级根据条件查询数量';
-    apiDefinitionBase60.apiType = 'ADVANCE_COUNT_SEARCH';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    for (const field of fields) {
-        const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = false;
-        inputParam60.propertyDisplayName = field.columnDisplayName;
-        inputParam60.searchRule = "equals";
-        inputParam60.relatedPropertyName = field.propertyName;
-        inputParam60.validateRule = '';
-        inputParam60.requestType = 'BODY';
-        inputParam60.array = false;
-        inputParam60.children = [];
-        inputParam60.notNull = false;
-        inputParam60.propertyName = field.propertyName;
-        inputParam60.propertyType = field.propertyType;
-        downloadTemplate.inputParams.push(inputParam60);
-
-        const outParam60 = new OutParam_6_0();
-        outParam60.propertyDisplayName = field.columnDisplayName;
-        outParam60.relatedPropertyName = field.propertyName;
-        outParam60.array = false;
-        outParam60.children = [];
-        outParam60.propertyName = field.propertyName;
-        outParam60.propertyType = field.propertyType;
-        outParam60.returnRule = '';
-        outParam60.dataDomainId = field.dataDomainId;
-        outParam60.dictCode = field.dictCode;
-        downloadTemplate.outParams.push(outParam60);
-    }
-    return downloadTemplate;
-}
-
-/**
- * 根据ID删除API
- * @param className
- */
-private getDeleteByIdApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'deleteById';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/{id}';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'DELETE';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '根据ID删除';
-    apiDefinitionBase60.apiType = 'DELETE';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    return downloadTemplate;
-}
-
-/**
- * 高级分页列表查询API
- * @param className
- */
-private getAdvancePageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'advancePageList';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/advance-page-list';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '高级分页列表查询';
-    apiDefinitionBase60.apiType = 'ADVANCE_SEARCH';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-
-    for (const field of fields) {
-        const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = false;
-        inputParam60.propertyDisplayName = field.columnDisplayName;
-        inputParam60.searchRule = "equals";
-        inputParam60.relatedPropertyName = field.propertyName;
-        inputParam60.validateRule = '';
-        inputParam60.requestType = 'BODY';
-        inputParam60.array = false;
-        inputParam60.children = [];
-        inputParam60.notNull = false;
-        inputParam60.propertyName = field.propertyName;
-        inputParam60.propertyType = field.propertyType;
-        downloadTemplate.inputParams.push(inputParam60);
-
-        const outParam60 = new OutParam_6_0();
-        outParam60.propertyDisplayName = field.columnDisplayName;
-        outParam60.relatedPropertyName = field.propertyName;
-        outParam60.array = false;
-        outParam60.children = [];
-        outParam60.propertyName = field.propertyName;
-        outParam60.propertyType = field.propertyType;
-        outParam60.returnRule = '';
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            outParam60.enumType = field.columnConfig.enum.type
+    /**
+     * 根据条件删除API
+     * @param className
+     */
+    private getDeleteByParamApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'deleteByParam';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/delete-by-param';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '根据条件删除';
+        apiDefinitionBase60.apiType = 'DELETE_BY_PARAM';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                inputParam60.enumType = field.columnConfig.enum.type
+            }
+            downloadTemplate.inputParams.push(inputParam60);
         }
-        outParam60.dataDomainId = field.dataDomainId;
-        outParam60.dictCode = field.dictCode;
-        downloadTemplate.outParams.push(outParam60);
+        return downloadTemplate;
     }
-    return downloadTemplate;
-}
 
-/**
- * 单条更新API
- * @param className
- */
-private getUpdateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'update';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase();
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'PUT';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '单条更新';
-    apiDefinitionBase60.apiType = 'UPDATE';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
+    /**
+     * 高级不分页查询API
+     * @param className
+     */
+    private getAdvanceListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'advanceList';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/advance-list';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '高级不分页查询';
+        apiDefinitionBase60.apiType = 'ADVANCE_FINDALL';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            downloadTemplate.inputParams.push(inputParam60);
 
-    for (const field of fields) {
-        const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = false;
-        inputParam60.propertyDisplayName = field.columnDisplayName;
-        inputParam60.searchRule = "equals";
-        inputParam60.relatedPropertyName = field.propertyName;
-        inputParam60.validateRule = '';
-        inputParam60.requestType = 'BODY';
-        inputParam60.array = false;
-        inputParam60.children = [];
-        inputParam60.notNull = false;
-        inputParam60.propertyName = field.propertyName;
-        inputParam60.propertyType = field.propertyType;
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            inputParam60.enumType = field.columnConfig.enum.type
+            const outParam60 = new OutParam_6_0();
+            outParam60.propertyDisplayName = field.columnDisplayName;
+            outParam60.relatedPropertyName = field.propertyName;
+            outParam60.array = false;
+            outParam60.children = [];
+            outParam60.propertyName = field.propertyName;
+            outParam60.propertyType = field.propertyType;
+            outParam60.returnRule = '';
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                outParam60.enumType = field.columnConfig.enum.type
+            }
+            outParam60.dataDomainId = field.dataDomainId;
+            outParam60.dictCode = field.dictCode;
+            downloadTemplate.outParams.push(outParam60);
         }
-        downloadTemplate.inputParams.push(inputParam60);
+        return downloadTemplate;
     }
-    return downloadTemplate;
-}
 
-/**
- * 单条新增
- * @param className
- */
-private getSaveApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'save';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase();
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'POST';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '单条新增';
-    apiDefinitionBase60.apiType = 'CREATE';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-
-    for (const field of fields) {
-        const inputParam60 = new InputParam_6_0();
-        inputParam60.buildIn = false;
-        inputParam60.propertyDisplayName = field.columnDisplayName;
-        inputParam60.searchRule = "equals";
-        inputParam60.relatedPropertyName = field.propertyName;
-        inputParam60.validateRule = '';
-        inputParam60.requestType = 'BODY';
-        inputParam60.array = false;
-        inputParam60.children = [];
-        inputParam60.notNull = false;
-        inputParam60.propertyName = field.propertyName;
-        inputParam60.propertyType = field.propertyType;
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            inputParam60.enumType = field.columnConfig.enum.type
+    /**
+     * 根据ID查询API
+     * @param className
+     */
+    private getFindByIdApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'findById';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/{id}';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'GET';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '根据ID查询';
+        apiDefinitionBase60.apiType = 'FINDONE';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const outParam60 = new OutParam_6_0();
+            outParam60.propertyDisplayName = field.columnDisplayName;
+            outParam60.relatedPropertyName = field.propertyName;
+            outParam60.array = false;
+            outParam60.children = [];
+            outParam60.propertyName = field.propertyName;
+            outParam60.propertyType = field.propertyType;
+            outParam60.returnRule = '';
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                outParam60.enumType = field.columnConfig.enum.type
+            }
+            outParam60.dataDomainId = field.dataDomainId;
+            outParam60.dictCode = field.dictCode;
+            downloadTemplate.outParams.push(outParam60);
         }
-        downloadTemplate.inputParams.push(inputParam60);
-
-        const outParam60 = new OutParam_6_0();
-        outParam60.propertyDisplayName = field.columnDisplayName;
-        outParam60.relatedPropertyName = field.propertyName;
-        outParam60.array = false;
-        outParam60.children = [];
-        outParam60.propertyName = field.propertyName;
-        outParam60.propertyType = field.propertyType;
-        outParam60.returnRule = '';
-        if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-            outParam60.enumType = field.columnConfig.enum.type
-        }
-        outParam60.dataDomainId = field.dataDomainId;
-        outParam60.dictCode = field.dictCode;
-        downloadTemplate.outParams.push(outParam60);
+        return downloadTemplate;
     }
-    return downloadTemplate;
-}
+
+    /**
+     * 高级根据条件查询数量API
+     * @param className
+     */
+    private getAdvanceListCountApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'advanceListCount';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/advance-list-count';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '高级根据条件查询数量';
+        apiDefinitionBase60.apiType = 'ADVANCE_COUNT_SEARCH';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            downloadTemplate.inputParams.push(inputParam60);
+
+            const outParam60 = new OutParam_6_0();
+            outParam60.propertyDisplayName = field.columnDisplayName;
+            outParam60.relatedPropertyName = field.propertyName;
+            outParam60.array = false;
+            outParam60.children = [];
+            outParam60.propertyName = field.propertyName;
+            outParam60.propertyType = field.propertyType;
+            outParam60.returnRule = '';
+            outParam60.dataDomainId = field.dataDomainId;
+            outParam60.dictCode = field.dictCode;
+            downloadTemplate.outParams.push(outParam60);
+        }
+        return downloadTemplate;
+    }
+
+    /**
+     * 根据ID删除API
+     * @param className
+     */
+    private getDeleteByIdApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'deleteById';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/{id}';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'DELETE';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '根据ID删除';
+        apiDefinitionBase60.apiType = 'DELETE';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        return downloadTemplate;
+    }
+
+    /**
+     * 高级分页列表查询API
+     * @param className
+     */
+    private getAdvancePageListApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'advancePageList';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/advance-page-list';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '高级分页列表查询';
+        apiDefinitionBase60.apiType = 'ADVANCE_SEARCH';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            downloadTemplate.inputParams.push(inputParam60);
+
+            const outParam60 = new OutParam_6_0();
+            outParam60.propertyDisplayName = field.columnDisplayName;
+            outParam60.relatedPropertyName = field.propertyName;
+            outParam60.array = false;
+            outParam60.children = [];
+            outParam60.propertyName = field.propertyName;
+            outParam60.propertyType = field.propertyType;
+            outParam60.returnRule = '';
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                outParam60.enumType = field.columnConfig.enum.type
+            }
+            outParam60.dataDomainId = field.dataDomainId;
+            outParam60.dictCode = field.dictCode;
+            downloadTemplate.outParams.push(outParam60);
+        }
+        return downloadTemplate;
+    }
+
+    /**
+     * 高级导出API
+     * @param className
+     */
+    private getAdvanceExportApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'advanceExport';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/advance-export';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '高级导出';
+        apiDefinitionBase60.apiType = 'ADVANCE_EXPORT';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            downloadTemplate.inputParams.push(inputParam60);
+
+            const outParam60 = new OutParam_6_0();
+            outParam60.propertyDisplayName = field.columnDisplayName;
+            outParam60.relatedPropertyName = field.propertyName;
+            outParam60.array = false;
+            outParam60.children = [];
+            outParam60.propertyName = field.propertyName;
+            outParam60.propertyType = field.propertyType;
+            outParam60.returnRule = '';
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                outParam60.enumType = field.columnConfig.enum.type
+            }
+            outParam60.dataDomainId = field.dataDomainId;
+            outParam60.dictCode = field.dictCode;
+            downloadTemplate.outParams.push(outParam60);
+        }
+        return downloadTemplate;
+    }
+
+    /**
+     * 单条更新API
+     * @param className
+     */
+    private getUpdateApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'update';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase();
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'PUT';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '单条更新';
+        apiDefinitionBase60.apiType = 'UPDATE';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                inputParam60.enumType = field.columnConfig.enum.type
+            }
+            downloadTemplate.inputParams.push(inputParam60);
+        }
+        return downloadTemplate;
+    }
+
+    /**
+     * 单条新增
+     * @param className
+     */
+    private getSaveApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'save';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase();
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '单条新增';
+        apiDefinitionBase60.apiType = 'CREATE';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                inputParam60.enumType = field.columnConfig.enum.type
+            }
+            downloadTemplate.inputParams.push(inputParam60);
+
+            const outParam60 = new OutParam_6_0();
+            outParam60.propertyDisplayName = field.columnDisplayName;
+            outParam60.relatedPropertyName = field.propertyName;
+            outParam60.array = false;
+            outParam60.children = [];
+            outParam60.propertyName = field.propertyName;
+            outParam60.propertyType = field.propertyType;
+            outParam60.returnRule = '';
+            if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
+                outParam60.enumType = field.columnConfig.enum.type
+            }
+            outParam60.dataDomainId = field.dataDomainId;
+            outParam60.dictCode = field.dictCode;
+            downloadTemplate.outParams.push(outParam60);
+        }
+        return downloadTemplate;
+    }
 
 }

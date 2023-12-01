@@ -102,7 +102,6 @@ public class <%- className %>Controller {
     if (skipControllers.indexOf(apiType) >= 0) {
         return
     }-%>
-
     /**
      * <%- methodDisplayName %>
      */
@@ -339,9 +338,6 @@ public class <%- className %>Controller {
 
             ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
 
-            // 表头设置为灰色
-            exportParams.setColor(HSSFColor.HSSFColorPredefined.GREY_50_PERCENT.getIndex());
-
             Workbook workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>Form.class, failureDataList);
 
             try {
@@ -543,6 +539,68 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
     }
 
+    <%_ } else if (apiType === 'PROCESS_START') { -%>
+    public ResponseInfo<<%- className %>ProcessStartVO> <%- methodName %>(@RequestBody <%- className %>ProcessStartForm form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<<%- className %>ProcessStartVO>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
+    }
+
+    <%_ } else if (apiType === 'PROCESS_TASK_HANDLE') { -%>
+    public ResponseInfo<Boolean> <%- methodName %>(@RequestBody <%- className %>ProcessTaskHandleForm form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
+    }
+
+     <%_ } else if (apiType === 'PROCESS_TASKS') { -%>
+    public ResponseInfo<List<<%- className %>ProcessTasksVO>> <%- methodName %>(@PathVariable("id") <%- idType %> id) {
+
+        // 调用Service
+        List<<%- className %>ProcessTasksVO> results = <%- classNameLower %>Service.<%- methodName %>(id);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(results);
+
+        return ResponseInfo.<List<<%- className %>ProcessTasksVO>>success().data(results);
+    }
+
+     <%_ } else if (apiType === 'PROCESS_CHART') { -%>
+    public ResponseInfo<<%- className %>ProcessChartVO> <%- methodName %>(@PathVariable("id") <%- idType %> id) {
+
+        // 调用Service
+        <%- className %>ProcessChartVO result = <%- classNameLower %>Service.<%- methodName %>(id);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(result);
+
+        return ResponseInfo.<<%- className %>ProcessChartVO>success().data(result);
+    }
+
+     <%_ } else if (apiType === 'PROCESS_STATUS') { -%>
+    public ResponseInfo<<%- className %>ProcessStatusVO> <%- methodName %>(@PathVariable("id") <%- idType %> id) {
+
+        // 调用Service
+        <%- className %>ProcessStatusVO result = <%- classNameLower %>Service.<%- methodName %>(id);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(result);
+
+        return ResponseInfo.<<%- className %>ProcessStatusVO>success().data(result);
+    }
+
     <%_ } else if (apiType === 'ADVANCE_SEARCH') { -%>
     @RenderToRefs(
             value = {
@@ -623,6 +681,49 @@ public class <%- className %>Controller {
 
         // 调用Service
         return ResponseInfo.<Long>success().data(<%- classNameLower %>Service.<%- methodName %>(query));
+    }
+
+    <%_ } else if (apiType === 'ADVANCE_EXPORT') { -%>
+    public void <%- methodName %>(@RequestBody <%- pojoClassName %>Criteria query, HttpServletRequest request, HttpServletResponse response) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 替换下划线
+        if (CollUtil.isNotEmpty(query.getTitleList())) {
+            query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
+        }
+
+        if (CollUtil.isNotEmpty(query.getIds())) {
+
+            // idList不为空，直接根据ids查询数据
+            List<<%- pojoClassName %>VO> results = <%- classNameLower %>Service.getAdvanceExportDataByIds(query.getIds());
+
+            // 导出数据
+            excelTemplate.exportExcel(response, "<%- methodDisplayName %>", query.getTitleList(), results, <%- pojoClassName %>VO.class);
+
+        } else {
+
+            // 调用Service
+            Long total = <%- classNameLower %>Service.getAdvanceExportTotal(query);
+
+            // 每页最大条数，默认为10000
+            int pageSize = 10000;
+
+            // 导出数据
+            excelTemplate.exportBigExcel(response, "<%- methodDisplayName %>", null, null, query.getTitleList(), <%- pojoClassName %>VO.class, total, pageSize, (index, size) -> {
+
+                List<<%- pojoClassName %>VO> results = <%- classNameLower %>Service.<%- methodName %>(query, index, size);
+
+                // 格式化出参
+                ParameterSupport.formatParameter(results);
+
+                return results;
+            });
+        }
     }
 
     <%_ } else if (apiType === 'UPDATE_OPTIMIZE') { -%>

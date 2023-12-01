@@ -122,6 +122,11 @@ export class RunnerProjectInfo_7_0 {
      */
     description: string;
 
+    /**
+     * 首页
+     */
+    homePage: string;
+
 }
 
 export class RunnerApp_7_0 {
@@ -144,6 +149,8 @@ export class App_7_0 {
     code: string;
 
     services: Array<ServiceApp_7_0>
+
+    frontServices: Array<ServiceApp_7_0>
 }
 
 export class FrontAndServiceRef {
@@ -190,6 +197,11 @@ export class ServiceApp_7_0 {
      * 描述
      */
     description: string;
+
+    /**
+     * 首页
+     */
+    homePage: string;
 
 }
 

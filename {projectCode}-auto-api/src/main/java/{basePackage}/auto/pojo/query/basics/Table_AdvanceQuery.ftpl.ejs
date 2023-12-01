@@ -5,6 +5,7 @@ const className = apiClassName;
 -%>
 package <%- basePackage %>;
 
+import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
@@ -63,4 +64,15 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
 
     private List<<%- util.capFirst(className) %>> _AND_;
 
+    <%_ if (apiType === 'ADVANCE_EXPORT') { -%>
+    /**
+     * 自定义表头
+     */
+    private List<ColHeader> titleList;
+
+    /**
+     * id集合
+     */
+    private List<<%- idType %>> ids;
+    <%_ } -%>
 }

@@ -151,7 +151,8 @@ export class WebFtpl extends MainHandler {
                 if (apiType == 'ADVANCE_SEARCH'
                     || apiType == 'ADVANCE_FINDONE_BY_PARAM'
                     || apiType == 'ADVANCE_FINDALL'
-                    || apiType == 'ADVANCE_COUNT_SEARCH') {
+                    || apiType == 'ADVANCE_COUNT_SEARCH'
+                    || apiType == 'ADVANCE_EXPORT') {
 
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
 
@@ -160,16 +161,35 @@ export class WebFtpl extends MainHandler {
                 if (apiType == 'WORK_FLOW_APPROVAL') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
                 }
-
+                if (apiType == 'PROCESS_START') {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                }
+                if (apiType == 'PROCESS_TASK_HANDLE') {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
+                }
+                if (apiType == 'PROCESS_TASKS') {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                }
+                if (apiType == 'PROCESS_CHART') {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                }
+                if (apiType == 'PROCESS_STATUS') {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                }
                 if (apiType == 'EXPORT') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
-                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ExportResultVO;`);
+
                     if (f == false) {
                         basicControllerImports.push('import javax.servlet.http.HttpServletRequest;');
                         basicControllerImports.push('import javax.servlet.http.HttpServletResponse;');
                     }
                     f = true
+                }
+
+                if (apiType == 'EXPORT'|| apiType == 'ADVANCE_EXPORT') {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ExportResultVO;`);
                 }
 
                 if (apiType == 'IMPORT') {

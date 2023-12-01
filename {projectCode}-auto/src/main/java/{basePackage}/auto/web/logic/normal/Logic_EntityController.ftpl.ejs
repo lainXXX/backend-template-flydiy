@@ -74,6 +74,12 @@ import java.util.stream.Collectors;
 public class <%- logicControllerType %> {
 
     @Resource
+    private IExcelDictHandler excelDictHandler;
+
+    @Resource
+    private ExcelTemplate excelTemplate;
+
+    @Resource
     private <%- logicServiceType %> <%- logicServiceTypeVarName %>;
 <%# 遍历接口定义，生成对应的控制器方法 %>
 <%_
@@ -117,19 +123,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     if (auditFields != null && auditFields.length > 0) {
         expression = auditFields.join(', ');
     }
-    
-    if(apiType === 'EXPORT' || apiType === 'IMPORT' || apiType === 'DOWNLOAD_TEMPLATE' || apiType === 'NEW_IMPORT' || apiType === 'NEW_EXPORT'){
-        if(flag === false){
 -%>
-    @Resource
-    private ExcelTemplate excelTemplate;
-
-    @Resource
-    private IExcelDictHandler excelDictHandler;
-
-<%_ }
-        flag = true
-    } _%>
     /**
      * <%- methodDisplayName %>
      */
@@ -314,9 +308,6 @@ api.apiDefinitions.forEach(apiDefinition => {
 
         ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
 
-        // 表头设置为灰色
-        exportParams.setColor(HSSFColor.HSSFColorPredefined.GREY_50_PERCENT.getIndex());
-
         // 设置字典处理器
         exportParams.setDictHandler(excelDictHandler);
 
@@ -326,7 +317,7 @@ api.apiDefinitions.forEach(apiDefinition => {
             colList = ExcelTranslateUtil.createExcelExportEntityList(query.getTitleList(), <%- pojoClassName %>VO.class);
         }
 
-        ExportResultVO exportResultVO = <%- logicServiceTypeVarName %>.export(query, pageDTO, colList, exportParams);
+        ExportResultVO exportResultVO = <%- logicServiceTypeVarName %>.<%- methodName %>(query, pageDTO, colList, exportParams);
 
         return ResponseInfo.<ExportResultVO>success(exportResultVO);
 
@@ -388,9 +379,6 @@ api.apiDefinitions.forEach(apiDefinition => {
 
             ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
 
-            // 表头设置为灰色
-            exportParams.setColor(HSSFColor.HSSFColorPredefined.GREY_50_PERCENT.getIndex());
-
             Workbook workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>Form.class, failureDataList);
 
             try {
@@ -404,6 +392,20 @@ api.apiDefinitions.forEach(apiDefinition => {
         }
 
         return ResponseInfo.<ImportResultVO>success(importResultVO);
+    }
+
+<%_ } else if (apiType === 'ADVANCE_EXPORT') { -%>
+    public ResponseInfo<ExportResultVO> <%- methodName %>(PageQuery pageDTO, @RequestBody String advance) {
+
+        ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
+
+        // 设置字典处理器
+        exportParams.setDictHandler(excelDictHandler);
+
+        ExportResultVO exportResultVO = <%- logicServiceTypeVarName %>.<%- methodName %>(advance, pageDTO, exportParams);
+
+        return ResponseInfo.<ExportResultVO>success(exportResultVO);
+
     }
 
 <%_ } else if (apiType === 'START_WORK_FLOW') { -%>
