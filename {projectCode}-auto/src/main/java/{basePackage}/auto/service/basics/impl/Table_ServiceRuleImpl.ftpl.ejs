@@ -13,10 +13,11 @@ import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
 import com.baomidou.mybatisplus.core.metadata.IPage;
 import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
-import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import cn.hutool.core.util.NumberUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.flydiy.cloud.data.mybatis.query.MPJLambdaQueryWrapper;
 <%_ if (serviceRuleImplImprots != null && serviceRuleImplImprots.length > 0) { -%>
     <%_ serviceRuleImplImprots.forEach(serviceRuleImplImprot => { -%>
 <%- serviceRuleImplImprot %>
@@ -45,6 +46,16 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
 
     @Resource
     private <%- className %>Plugin <%- classNameLower %>Plugin;
+
+<%_ if (enableStaffMulti) { -%>
+    @Resource
+    private MultiUserRefMapper multiUserRefMapper;
+
+<%_ } -%>
+<%_ if (enableDeptMulti) { -%>
+    @Resource
+    private MultiDeptRefMapper multiDeptRefMapper;
+<%_ } -%>
 
 <%_ let isDelete = false -%>
 <%_ table.apiDefinitions.forEach(apiDefinition => {
@@ -82,7 +93,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
         IPage<<%- classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
         IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
@@ -118,6 +129,18 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
                 return result;
 
             }).collect(Collectors.toList());
+
+            <%_ if (multiMeta.length > 0) { -%>
+            // 查询人员部门多选记录
+            List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%_ multiMeta.forEach(m => { -%>
+            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+            for (<%- className + 'VO' %> result : results) {
+                List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                result.set<%- util.capFirst(m.propertyName) %>(multiIds);
+            }
+            <%_ })} -%>
 
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
@@ -153,7 +176,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
         IPage<<%- classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
         IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
@@ -190,6 +213,18 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
 
             }).collect(Collectors.toList());
 
+            <%_ if (multiMeta.length > 0) { -%>
+            // 查询人员部门多选记录
+            List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%_ multiMeta.forEach(m => { -%>
+            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+            for (<%- className + 'VO' %> result : results) {
+                List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                result.set<%- util.capFirst(m.propertyName) %>(multiIds);
+            }
+            <%_ })} -%>
+
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
 
@@ -210,7 +245,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         // 执行预留前置事件
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%- methodName %>", context);
 
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList, true);
 
         <%_ if (table.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
@@ -238,7 +273,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%- methodName %>", context);
 
         // 查询要删除数据
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
         List<<%- classPOName %>> records = mapper.logicSelectList(queryWrapper);
@@ -258,11 +293,19 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         }
 
         // 删除数据
+        List<<%- idType %>> ids = records.stream().map(<%- classPOName %>::getId).collect(Collectors.toList());
         <%_ if (table.table.logicEnable) { -%>
-        logicRemoveByIds(records.stream().map(<%- classPOName %>::getId).collect(Collectors.toList()));
+        logicRemoveByIds(ids);
         <%_ } else { -%>
-        mapper.deleteBatchIds(records.stream().map(<%- classPOName %>::getId).collect(Collectors.toList()));
+        mapper.deleteBatchIds(ids);
         <%_ } -%>
+        <%_ if (multiMeta.length > 0) { -%>
+
+        // 删除人员部门多选数据
+        List<String> refIds = ids.stream().map(t -> String.valueOf(t)).collect(Collectors.toList());
+        <%_ multiMeta.forEach(m => { -%>
+        <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        <%_ })} -%>
 
         // 执行预留后置事件（已被删除的数据）
         <%- classNameLower %>Plugin.afterOnDelete(records, "<%- methodName %>", context);
@@ -282,7 +325,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%- methodName %>", context);
 
         // 查询要删除数据
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
         List<<%- classPOName %>> records = mapper.logicSelectList(queryWrapper);
@@ -307,11 +350,19 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         }
 
         // 删除数据
+        List<<%- idType %>> ids = records.stream().map(<%- classPOName %>::getId).collect(Collectors.toList());
         <%_ if (table.table.logicEnable) { -%>
-        logicRemoveByIds(records.stream().map(<%- classPOName %>::getId).collect(Collectors.toList()));
+        logicRemoveByIds(ids);
         <%_ } else { -%>
-        mapper.deleteBatchIds(records.stream().map(<%- classPOName %>::getId).collect(Collectors.toList()));
+        mapper.deleteBatchIds(ids);
         <%_ } -%>
+
+        <%_ if (multiMeta.length > 0) { -%>
+        // 删除人员部门多选数据
+        List<String> refIds = ids.stream().map(t -> String.valueOf(t)).collect(Collectors.toList());
+        <%_ multiMeta.forEach(m => { -%>
+        <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        <%_ })} -%>
 
         // 执行预留后置事件（已被删除的数据）
         <%- classNameLower %>Plugin.afterOnDelete(records, "<%- methodName %>", context);
@@ -332,7 +383,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%- methodName %>", context);
 
         // 查询数据
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
         List<<%- classPOName %>> records = mapper.logicSelectList(queryWrapper);
@@ -353,6 +404,14 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
 
         // 转换VO
         <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
+        <%_ if (multiMeta.length > 0) { -%>
+
+        // 查询人员部门多选记录
+        <%_ multiMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+        List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
+        <%_ })} -%>
 
         // 执行预留后置事件
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
@@ -373,7 +432,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%- methodName %>", context);
 
         // 查询数据
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
 
         List<<%- classPOName %>> records = new ArrayList<>();
 
@@ -417,6 +476,20 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
 
         }).collect(Collectors.toList());
 
+        <%_ if (multiMeta.length > 0) { -%>
+        // 查询人员部门多选记录
+        List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+        <%_ multiMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        if (CollUtil.isNotEmpty(<%- m.propertyName %>POList)) {
+            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+            for (<%- className + 'VO' %> result : results) {
+                List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                result.set<%- util.capFirst(m.propertyName) %>(multiIds);
+            }
+        }
+        <%_ })} -%>
+
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
 
@@ -439,7 +512,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         int pageSize = 10000;
 
         // 查询数据
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
         Long total = mapper.logicSelectCount(queryWrapper);
@@ -465,7 +538,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
      * @param pageSize
      * @return
      */
-    private List<<%- pojoVOClassName %>> exportQuery(QueryWrapper<<%- classPOName %>> queryWrapper, int pageIndex, int pageSize, Map<String, Object> context) {
+    private List<<%- pojoVOClassName %>> exportQuery(MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper, int pageIndex, int pageSize, Map<String, Object> context) {
 
         IPage<<%- classPOName %>> page = new Page<>(pageIndex, pageSize);
 
@@ -517,7 +590,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
         IPage<<%- classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaQueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
         IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);

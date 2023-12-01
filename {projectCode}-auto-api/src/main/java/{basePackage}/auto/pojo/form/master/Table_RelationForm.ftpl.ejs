@@ -62,7 +62,11 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
         <%_ } -%>
     <%_ } -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
+    <%_ if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
+    private List<String> <%- field.propertyName %>;
+    <%_ } else { -%>
     private <%- masterFieldType %> <%- field.propertyName %>;
+    <%_ } -%>
 
 <%_ }); -%>
 <%_ tableRelation.children.forEach(children => {
@@ -112,7 +116,11 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
             <%_ } -%>
         <%_ } -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
+        <%_ if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
+        private List<String> <%- field.propertyName %>;
+        <%_ } else { -%>
         private <%- slaveParamType %> <%- field.propertyName %>;
+        <%_ } -%>
 
     <%_ }); -%>
     }

@@ -1,4 +1,4 @@
-import {ApiDefinition_6_0} from "./logic-6.0";
+import {ApiDefinition_6_0, StaffDeptMulti_6_0} from "./logic-6.0";
 import {ExtendJsonEncryptionConf_7_0} from "../7.0/model-7.0";
 
 export class TableInfo_6_0 {
@@ -16,7 +16,7 @@ export class Table_6_0 {
     inheritClass: string;// 继承类
     implementInterface: string;// 实现接口
     implementContent: string;// 实现内容
-    tableName: string;
+    tableName: string;// 表名
     indexJson: IndexJson_6_0[];
     index: Index_6_0[];
     workTenantId: string;//工作流租户ID
@@ -161,4 +161,5 @@ export class RelationShip_6_0 {
     slavePropertyName: string;//从表属性名
     slaveName: string;//命名规则：主表属性名+子表类名+子表属性名
     isSelfRef: number;//是否是自我引用,0否，1是
+    multiMeta: StaffDeptMulti_6_0[];// 人员部门多选记录
 }

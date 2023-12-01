@@ -73,6 +73,16 @@ masterTableInfo.fields.forEach(field => {
     @Resource
     private <%- className %>Plugin <%- classNameLower %>Plugin;
 
+    <%_ if (enableStaffMulti) { -%>
+    @Resource
+    private MultiUserRefMapper multiUserRefMapper;
+
+    <%_ } -%>
+    <%_ if (enableDeptMulti) { -%>
+    @Resource
+    private MultiDeptRefMapper multiDeptRefMapper;
+    <%_ } -%>
+
 <%_ if (workFlow) { -%>
     @Resource
     private FlowCenterFeignClient flowCenterFeignClient;
@@ -125,6 +135,14 @@ if (table.table.indexJson) { -%>
         masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
 <%_ }  -%>
         mapper.insert(masterRecord);
+
+    <%_ if (multiMeta.length > 0) { -%>
+        // 保存主表人员部门多选记录
+    <%_ multiMeta.forEach(m => { -%>
+        if (CollUtil.isNotEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
+            <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
+        }
+    <%_ })} -%>
         <%_ if (masterTableInfo.table.extendJson && masterTableInfo.table.extendJson.enableAuditLog) {-%>
         // 发送审计事件
         <%- masterClassPOName %> finalMasterRecord = masterRecord;
@@ -146,7 +164,7 @@ if (table.table.indexJson) { -%>
             <%_ if(children.relationType != 'LIST_REF' && children.relationType != 'REF_REF') { return true } -%>
         if (form.get<%- util.capFirst(children.slaveName) %>() != null) {
 
-        for (<%- className %>SaveForm.<%- className %>Save<%- slaveClassName %>Form slaveForm :form.get<%- util.capFirst(children.slaveName) %>()) {
+            for (<%- className %>SaveForm.<%- className %>Save<%- slaveClassName %>Form slaveForm :form.get<%- util.capFirst(children.slaveName) %>()) {
 
                 <%_ table = fn.getTable(slaveClassName) -%><%#_ 验证字段组合唯一性是否重复 -%>
                 <%_ if (table.table.indexJson) { -%>
@@ -174,6 +192,14 @@ if (table.table.indexJson) { -%>
                 slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
                 <%_ }  -%>
                 <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
+                <%_ if (children.multiMeta.length > 0) { -%>
+
+                // 保存从表人员部门多选记录
+                <%_ children.multiMeta.forEach(m => { -%>
+                if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
+                    <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                }
+                <%_ })} -%>
                 <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
                 // 发送审计事件
                 applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
@@ -185,7 +211,7 @@ if (table.table.indexJson) { -%>
                     <%_ } -%>
                 }));
                 <%_   } -%>
-            };
+            }
         }
 <%_ }); -%>
 
@@ -258,6 +284,27 @@ if (table.table.indexJson) { -%>
         int updateFlag = mapper.updateById(masterRecord);
 
 <%_ } -%>
+        <%_ if (multiMeta.length > 0) {
+            multiMeta.forEach(m => { -%>
+        if (CollUtil.isEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
+            // 删除所有的人员部门多选数据
+            <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+        } else {
+            // 删除人员部门多选数据
+            List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+            List<String> deleteIds = multiPOList.stream().filter(t -> !form.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
+            if (CollUtil.isNotEmpty(deleteIds)) {
+                <%- m.multiMapper %>.deleteBatchIds(deleteIds);
+            }
+
+            // 新增人员部门多选数据
+            List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+            List<String> insertIds = CollUtil.subtractToList(form.get<%- util.capFirst(m.propertyName) %>(), multiIds);
+            if (CollUtil.isNotEmpty(insertIds)) {
+                <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(masterRecord.getId()));
+            }
+        }
+        <%_ })} -%>
 <%_ if (masterTableInfo.table.extendJson && masterTableInfo.table.extendJson.enableAuditLog) {-%>
         // 发送审计事件，做数据对比
         <%- masterClassPOName %> finalMasterRecord = masterRecord;
@@ -320,6 +367,13 @@ if (table.table.indexJson) { -%>
 <%_ }  -%>
                 if (slavePO.getId() == null) {
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
+                    <%_ if (children.multiMeta.length > 0) { -%>
+                    // 保存从表人员部门多选记录
+                        <%_ children.multiMeta.forEach(m => { -%>
+                    if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
+                        <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                    }
+                    <%_ })} -%>
                     <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
                     // 发送审计事件
                     <%- slaveClassName %>PO finalSlavePO = slavePO;
@@ -345,6 +399,28 @@ if (table.table.indexJson) { -%>
 <%_ } else { -%>
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.updateById(slavePO);
 <%_ } -%>
+                    <%_ if (children.multiMeta.length > 0) {
+
+                        children.multiMeta.forEach(m => { -%>
+                    if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
+                        // 删除所有的人员部门多选数据
+                        <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                    } else {
+                        // 删除人员部门多选数据
+                        List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
+                        List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
+                        if (CollUtil.isNotEmpty(deleteIds)) {
+                            <%- m.multiMapper %>.deleteBatchIds(deleteIds);
+                        }
+
+                        // 新增人员部门多选数据
+                        List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                        List<String> insertIds = CollUtil.subtractToList(slavePO.get<%- util.capFirst(m.propertyName) %>(), multiIds);
+                        if (CollUtil.isNotEmpty(insertIds)) {
+                            <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(slavePO.getId()));
+                        }
+                    }
+                    <%_ })} -%>
                 <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
                     // 发送审计事件，做数据对比
                     <%- slaveClassName %>PO finalSlavePO = slavePO;
@@ -378,6 +454,11 @@ if (table.table.indexJson) { -%>
                     <%_ } else { -%>
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteById(po.getId());
                     <%_ } -%>
+                    <%_ if (children.multiMeta.length > 0) { -%>
+                    // 删除从表人员部门多选数据
+                        <%_ children.multiMeta.forEach(m => { -%>
+                    <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
+                    <%_ })} -%>
                     <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) { -%>
                     // 发送审计事件，做数据对比
                     applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
@@ -406,6 +487,11 @@ if (table.table.indexJson) { -%>
             <%_ } else { -%>
                 <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteById(po.getId());
             <%_ } -%>
+            <%_ if (children.multiMeta.length > 0) { -%>
+                // 删除人员部门多选记录
+            <%_ children.multiMeta.forEach(m => { -%>
+                <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
+            <%_ })} -%>
             <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) { -%>
             // 发送审计事件，做数据对比
             applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
@@ -484,6 +570,15 @@ if (b) { -%>
             masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
 <%_ }  -%>
             mapper.insert(masterRecord);
+            <%_ if (multiMeta.length > 0) { -%>
+
+            // 保存主表人员部门多选记录
+            <%_ multiMeta.forEach(m => { -%>
+            if (CollUtil.isNotEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
+                <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
+            }
+
+            <%_ })} -%>
             <%_ if (masterTableInfo.table.extendJson && masterTableInfo.table.extendJson.enableAuditLog) {-%>
             // 发送审计事件
             <%- masterClassPOName %> finalMasterRecord = masterRecord;
@@ -507,7 +602,7 @@ if (b) { -%>
     } -%>
             if (form.get<%- util.capFirst(slaveName) %>() != null) {
 
-            for (<%- className %>SaveOrUpdateForm.<%- className %>SaveOrUpdate<%- slaveClassName %>Form slaveForm :form.get<%- util.capFirst(slaveName) %>()) {
+                for (<%- className %>SaveOrUpdateForm.<%- className %>SaveOrUpdate<%- slaveClassName %>Form slaveForm :form.get<%- util.capFirst(slaveName) %>()) {
 
     <%# 验证字段组合唯一性是否重复 -%>
     <%_ table = fn.getTable(slaveClassName);
@@ -536,6 +631,14 @@ if (b) { -%>
                     slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
                     <%_ }  -%>
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
+                    <%_ if (children.multiMeta.length > 0) { -%>
+
+                    // 保存从表人员部门多选记录
+                    <%_ children.multiMeta.forEach(m => { -%>
+                    if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
+                        <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                    }
+                    <%_ })} -%>
                     <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
                     // 发送审计事件
                     <%- slaveClassName %>PO finalSlavePO = slavePO;
@@ -578,6 +681,28 @@ if (b) { -%>
             if (!(updateFlag > 0)) {
                 throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "更新出错", new Object[]{100});
             }
+            <%_ if (multiMeta.length > 0) {
+
+                multiMeta.forEach(m => { -%>
+            if (CollUtil.isEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
+                // 删除所有的人员部门多选数据
+                <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+            } else {
+                // 删除人员部门多选数据
+                List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                List<String> deleteIds = multiPOList.stream().filter(t -> !form.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
+                if (CollUtil.isNotEmpty(deleteIds)) {
+                    <%- m.multiMapper %>.deleteBatchIds(deleteIds);
+                }
+
+                // 新增人员部门多选数据
+                List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                List<String> insertIds = CollUtil.subtractToList(form.get<%- util.capFirst(m.propertyName) %>(), multiIds);
+                if (CollUtil.isNotEmpty(insertIds)) {
+                    <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(masterRecord.getId()));
+                }
+            }
+            <%_ })} -%>
             <%_ if (masterTableInfo.table.extendJson && masterTableInfo.table.extendJson.enableAuditLog) {-%>
             // 发送审计事件，做数据对比
             <%- masterClassPOName %> finalMasterRecord = masterRecord;
@@ -643,6 +768,14 @@ if (b) { -%>
 <%_ }  -%>
                     if (slavePO.getId() == null) {
                         <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
+                    <%_ if (children.multiMeta.length > 0) { -%>
+
+                        // 保存从表人员部门多选记录
+                        <%_ children.multiMeta.forEach(m => { -%>
+                        if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
+                            <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                        }
+                    <%_ })} -%>
                         <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
                         // 发送审计事件
                         <%- slaveClassName %>PO finalSlavePO = slavePO;
@@ -669,6 +802,28 @@ if (b) { -%>
     <%_ } else { -%>
                         <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.updateById(slavePO);
     <%_ } -%>
+                        <%_ if (children.multiMeta.length > 0) {
+
+                            children.multiMeta.forEach(m => { -%>
+                        if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
+                            // 删除所有的人员部门多选数据
+                            <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                        } else {
+                            // 删除人员部门多选数据
+                            List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
+                            List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
+                            if (CollUtil.isNotEmpty(deleteIds)) {
+                                <%- m.multiMapper %>.deleteBatchIds(deleteIds);
+                            }
+
+                            // 新增人员部门多选数据
+                            List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                            List<String> insertIds = CollUtil.subtractToList(slavePO.get<%- util.capFirst(m.propertyName) %>(), multiIds);
+                            if (CollUtil.isNotEmpty(insertIds)) {
+                                <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(slavePO.getId()));
+                            }
+                        }
+                        <%_ })} -%>
                         <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
                         // 发送审计事件，做数据对比
                         <%- slaveClassName %>PO finalSlavePO = slavePO;
@@ -703,6 +858,12 @@ if (b) { -%>
 
                 if (CollectionUtils.isNotEmpty(<%- util.uncapFirst(slaveName) %>Ids)) {
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteBatchIds(<%- util.uncapFirst(slaveName) %>Ids);
+                    <%_ if (children.multiMeta.length > 0) { -%>
+                    // 删除从表人员部门多选记录
+                    List<String> refIds = <%- util.uncapFirst(slaveName) %>Ids.stream().map(String::valueOf).collect(Collectors.toList());
+                        <%_ children.multiMeta.forEach(m => { -%>
+                    <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+                    <%_ })} -%>
                 }
 <%_ }); -%>
             }
@@ -740,6 +901,14 @@ if (b) { -%>
             masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
 <%_ }  -%>
             mapper.insert(masterRecord);
+
+        <%_ if (multiMeta.length > 0) { -%>
+            // 保存主表人员部门多选记录
+        <%_ multiMeta.forEach(m => { -%>
+            if (CollUtil.isNotEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
+                <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
+            }
+        <%_ })} -%>
 <%# 一对多的主从关系 -%>
 <%_ tableRelation.children.forEach(children => {
     const slaveClassName = children.slaveClassName;
@@ -778,6 +947,14 @@ if (b) { -%>
                     slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
                     <%_ }  -%>
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
+                <%_ if (children.multiMeta.length > 0) { -%>
+
+                    // 保存从表人员部门多选记录
+                <%_ children.multiMeta.forEach(m => { -%>
+                    if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
+                        <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                    }
+                <%_ })} -%>
                 };
             }
 <%_ }); -%>
@@ -822,6 +999,27 @@ if (b) { -%>
             mapper.updateById(masterRecord);
 
             <%_ } -%>
+            <%_ if (multiMeta.length > 0) {
+                multiMeta.forEach(m => { -%>
+            if (CollUtil.isEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
+                // 删除所有的人员部门多选数据
+                <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+            } else {
+                // 删除人员部门多选数据
+                List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                List<String> deleteIds = multiPOList.stream().filter(t -> !form.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
+                if (CollUtil.isNotEmpty(deleteIds)) {
+                    <%- m.multiMapper %>.deleteBatchIds(deleteIds);
+                }
+
+                // 新增人员部门多选数据
+                List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                List<String> insertIds = CollUtil.subtractToList(form.get<%- util.capFirst(m.propertyName) %>(), multiIds);
+                if (CollUtil.isNotEmpty(insertIds)) {
+                    <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(masterRecord.getId()));
+                }
+            }
+            <%_ })} -%>
 <%# 一对多的主从关系 -%>
 <%_ tableRelation.children.forEach(children => {
     const slaveName = children.slaveName;
@@ -872,12 +1070,42 @@ if (b) { -%>
 <%_ }  -%>
                         if (slavePO.getId() == null) {
                             <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
+                    <%_ if (children.multiMeta.length > 0) { -%>
+
+                            // 保存从表人员部门多选记录
+                        <%_ children.multiMeta.forEach(m => { -%>
+                            if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
+                                <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                            }
+                    <%_ })} -%>
                         } else {
     <%_ if (slaveTableInfo.table.logicEnable) { -%>
                             <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicUpdateById(slavePO);
     <%_ } else { -%>
                             <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.updateById(slavePO);
     <%_ } -%>
+                            <%_ if (children.multiMeta.length > 0) {
+
+                                children.multiMeta.forEach(m => { -%>
+                            if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
+                                // 删除所有的人员部门多选数据
+                                <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                            } else {
+                                // 删除人员部门多选数据
+                                List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
+                                List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
+                                if (CollUtil.isNotEmpty(deleteIds)) {
+                                    <%- m.multiMapper %>.deleteBatchIds(deleteIds);
+                                }
+
+                                // 新增人员部门多选数据
+                                List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                                List<String> insertIds = CollUtil.subtractToList(slavePO.get<%- util.capFirst(m.propertyName) %>(), multiIds);
+                                if (CollUtil.isNotEmpty(insertIds)) {
+                                    <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(slavePO.getId()));
+                                }
+                            }
+                            <%_ })} -%>
                         }
 
                         currentNeedSavedIds.add(slavePO.getId());
@@ -899,8 +1127,13 @@ if (b) { -%>
                         <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicDeleteById(po.getId());
                         <%_ } else { -%>
                         <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteById(po.getId());
-                        <%_ }
-                        } -%>
+                        <%_ } -%>
+                        <%_ if (children.multiMeta.length > 0) { -%>
+                        // 删除从表人员部门多选数据
+                        <%_ children.multiMeta.forEach(m => { -%>
+                        <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
+                        <%_ })} -%>
+                    <%_ } -%>
                     }
 
                 });
@@ -921,8 +1154,14 @@ if (b) { -%>
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicDeleteById(po.getId());
                 <%_ } else { -%>
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteById(po.getId());
-                <%_ }
-                } -%>
+                <%_ } -%>
+                <%_ if (children.multiMeta.length > 0) { -%>
+
+                    // 删除从表人员部门多选记录
+                    <%_ children.multiMeta.forEach(m => { -%>
+                    <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
+                <%_ })} -%>
+                <%_ } -%>
                 }
 
                 });
@@ -972,12 +1211,32 @@ if (b) { -%>
 <%_ } else { -%>
         mapper.deleteBatchIds(ids);
 <%_ } -%>
+    <%_ if (multiMeta.length > 0) { -%>
+        // 删除人员部门多选记录
+        List<String> refIds = ids.stream().map(t -> String.valueOf(t)).collect(Collectors.toList());
+    <%_ multiMeta.forEach(m => { -%>
+        <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+    <%_ })} -%>
 
 <%_ tableRelation.children.forEach(child => {
-    if (child.relationType !== 'LIST_REF' && child.relationType !== 'REF_REF') {
+    const slaveTableInfo = fn.getTable(child.slaveClassName)
+    if (child.multiMeta.length > 0) { -%>
+        // 删除从表人员部门多选记录
+        <%_ child.multiMeta.forEach(m => { -%>
+        LambdaQueryWrapper<<%- util.capFirst(child.slaveClassName) + 'PO' %>> <%- m.propertyName %>Wrapper = Wrappers.<<%- util.capFirst(child.slaveClassName) + 'PO' %>>lambdaQuery().in(<%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>, ids);
+            <%_ if (slaveTableInfo.table.logicEnable) { -%>
+        List<<%- util.capFirst(child.slaveClassName) + 'PO' %>> <%- m.propertyName %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) %>Mapper.logicSelectList(<%- m.propertyName %>Wrapper);
+            <%_ } else { -%>
+        List<<%- util.capFirst(child.slaveClassName) + 'PO' %>> <%- m.propertyName %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) %>Mapper.selectList(<%- m.propertyName %>Wrapper);
+            <%_ } -%>
+        if (CollUtil.isNotEmpty(<%- m.propertyName %>POList)) {
+            List<String> <%- m.propertyName %>RefIds = <%- m.propertyName %>POList.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- m.propertyName %>RefIds);
+        }
+    <%_ })} -%>
+    <%_ if (child.relationType !== 'LIST_REF' && child.relationType !== 'REF_REF') {
         return true
-    }
-    const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
+    } -%>
     <%_ if (child.dataDomain === 'REF') { -%>
         // 级联更新关联表数据
         this.update<%- child.slaveClassName %>By<%- util.capFirst(child.slavePropertyName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.masterPropertyName) %>).collect(Collectors.toList()));
@@ -1041,6 +1300,49 @@ tableRelation.children.forEach(children => {
 
         // 转换VO
         <%- className %>FindByIdVO result = <%- className %>Convert.toFindByIdVo(<%- convertParamStr %>);
+
+<%_ if (multiMeta.length > 0) {
+    multiMeta.forEach(m => { -%>
+        // 查询主表人员部门多选记录
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(id));
+        List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
+<%_ })} -%>
+
+<%_ tableRelation.children.forEach(children => {
+    if (children.multiMeta.length > 0) {
+        let slaveVO = className + 'FindByIdVO.' + className + 'FindById' + util.capFirst(children.slaveClassName) + 'VO';
+        let slaveName = util.uncapFirst(children.slaveName); -%>
+        // 查询从表人员部门多选记录
+        <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
+        List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
+        if (CollUtil.isNotEmpty(<%- slaveName %>)) {
+            List<String> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%_ children.multiMeta.forEach(m => { -%>
+
+            List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
+            if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+                for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                    <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
+                }
+            }
+            <%_ }) -%>
+        }
+        <%_ } else { -%>
+        <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
+        if (<%- slaveName %> != null) {
+            <%_ children.multiMeta.forEach(m => { -%>
+
+            List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
+            if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                List<String> refIds = <%- m.propertyName %>MultiList.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+                <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
+            }
+            <%_ }) -%>
+        }
+        <%_ } -%>
+<%_ }}) -%>
 
         // 执行预留后置事件
         <%- classNameLower %>Plugin.afterOnQuery(result, "findById", context);
@@ -1112,6 +1414,49 @@ tableRelation.children.forEach(children => {
         }
         }); -%>
                 <%- className %>FindByIdsVO result = <%- className %>Convert.toFindByIdsVo(<%- convertParamStr2 %>);
+
+        <%_ if (multiMeta.length > 0) {
+            multiMeta.forEach(m => { -%>
+                // 查询主表人员部门多选记录
+                List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+                List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
+        <%_ })} -%>
+
+        <%_ tableRelation.children.forEach(children => {
+            if (children.multiMeta.length > 0) {
+                let slaveVO = className + 'FindByIdsVO.' + className + 'FindByIds' + util.capFirst(children.slaveClassName) + 'VO';
+                let slaveName = util.uncapFirst(children.slaveName); -%>
+                // 查询从表人员部门多选记录
+                <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
+                List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
+                if (CollUtil.isNotEmpty(<%- slaveName %>)) {
+                    List<String> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+                    <%_ children.multiMeta.forEach(m => { -%>
+
+                    List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
+                    if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                        Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+                        for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                            <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
+                        }
+                    }
+                    <%_ }) -%>
+                }
+                <%_ } else { -%>
+                <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
+                if (<%- slaveName %> != null) {
+                    <%_ children.multiMeta.forEach(m => { -%>
+
+                    List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
+                    if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                        List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
+                        <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
+                    }
+                    <%_ }) -%>
+                }
+                <%_ } -%>
+        <%_ }}) -%>
 
                 // 执行预留后置事件（单个）
                 <%- classNameLower %>Plugin.afterOnQuery(result, "findByIds", context);
@@ -1222,6 +1567,49 @@ tableRelation.children.forEach(children => {
 
                     <%- className %>PageListVO result = <%- className %>Convert.toPageListVo(<%- convertParamStr2 %>);
 
+            <%_ if (multiMeta.length > 0) {
+                multiMeta.forEach(m => { -%>
+
+                    // 查询主表人员部门多选记录
+                    List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+                    List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                    result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
+            <%_ })} -%>
+
+            <%_ tableRelation.children.forEach(children => {
+                if (children.multiMeta.length > 0) {
+                    let slaveVO = className + 'PageListVO.' + className + 'PageList' + util.capFirst(children.slaveClassName) + 'VO';
+                    let slaveName = util.uncapFirst(children.slaveName); -%>
+
+                    // 查询从表人员部门多选记录
+                    <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
+                    List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
+                    if (CollUtil.isNotEmpty(<%- slaveName %>)) {
+                        List<String> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+                        <%_ children.multiMeta.forEach(m => { -%>
+                        List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
+                        if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+                            for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                                <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
+                            }
+                        }
+                        <%_ }) -%>
+                    }
+                    <%_ } else { -%>
+                    <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
+                    if (<%- slaveName %> != null) {
+                        <%_ children.multiMeta.forEach(m => { -%>
+                        List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
+                        if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                            List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
+                            <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
+                        }
+                        <%_ }) -%>
+                    }
+                    <%_ } -%>
+            <%_ }}) -%>
+
                     // 执行预留后置事件
                     <%- classNameLower %>Plugin.afterOnQuery(result, "pageList", context);
 
@@ -1300,17 +1688,38 @@ tableRelation.children.forEach(children => {
         }
 
         // 删除主表数据
+        List<<%- idType %>> ids = records.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList());
         <%_ if (masterTableInfo.table.logicEnable) { -%>
-        logicRemoveByIds(records.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList()));
+        logicRemoveByIds(ids);
         <%_ } else { -%>
-        mapper.deleteBatchIds(records.stream().map(<%- masterClassPOName %>::getId).collect(Collectors.toList()));
+        mapper.deleteBatchIds(ids);
         <%_ } -%>
+        <%_ if (multiMeta.length > 0) { -%>
+        // 删除人员部门多选记录
+        List<String> refIds = ids.stream().map(t -> String.valueOf(t)).collect(Collectors.toList());
+        <%_ multiMeta.forEach(m => { -%>
+        <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        <%_ })} -%>
 
     <%_ tableRelation.children.forEach(child => {
-        if (child.relationType !== 'LIST_REF' && child.relationType !== 'REF_REF') {
-            return true
+        const slaveTableInfo = fn.getTable(child.slaveClassName)
+    if (child.multiMeta.length > 0) { -%>
+        // 删除从表人员部门多选记录
+        <%_ child.multiMeta.forEach(m => { -%>
+        LambdaQueryWrapper<<%- util.capFirst(child.slaveClassName) + 'PO' %>> <%- m.propertyName %>Wrapper = Wrappers.<<%- util.capFirst(child.slaveClassName) + 'PO' %>>lambdaQuery().in(<%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>, ids);
+            <%_ if (slaveTableInfo.table.logicEnable) { -%>
+        List<<%- util.capFirst(child.slaveClassName) + 'PO' %>> <%- m.propertyName %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) %>Mapper.logicSelectList(<%- m.propertyName %>Wrapper);
+            <%_ } else { -%>
+        List<<%- util.capFirst(child.slaveClassName) + 'PO' %>> <%- m.propertyName %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) %>Mapper.selectList(<%- m.propertyName %>Wrapper);
+            <%_ } -%>
+        if (CollUtil.isNotEmpty(<%- m.propertyName %>POList)) {
+            List<String> <%- m.propertyName %>RefIds = <%- m.propertyName %>POList.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- m.propertyName %>RefIds);
         }
-        const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
+    <%_ })} -%>
+        <%_ if (child.relationType !== 'LIST_REF' && child.relationType !== 'REF_REF') {
+            return true
+        } -%>
     <%_ if (child.dataDomain === 'REF') { -%>
         // 级联更新关联表数据
         this.update<%- child.slaveClassName %>By<%- util.capFirst(child.slavePropertyName) %>(records.stream().map(<%- masterClassPOName %>::get<%- util.capFirst(child.masterPropertyName) %>).collect(Collectors.toList()));
@@ -1378,8 +1787,51 @@ tableRelation.children.forEach(children => {
         }
 }); -%>
 
-        // 转换VO
+        // 转换VOfindById(
         <%- className %>ListOneVO result = <%- className %>Convert.toListOneVo(<%- convertParamStr3 %>);
+
+<%_ if (multiMeta.length > 0) {
+    multiMeta.forEach(m => { -%>
+        // 查询主表人员部门多选记录
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+        List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
+<%_ })} -%>
+
+<%_ tableRelation.children.forEach(children => {
+    if (children.multiMeta.length > 0) {
+        let slaveVO = className + 'ListOneVO.' + className + 'ListOne' + util.capFirst(children.slaveClassName) + 'VO';
+        let slaveName = util.uncapFirst(children.slaveName); -%>
+        // 查询从表人员部门多选记录
+        <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
+        List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
+        if (CollUtil.isNotEmpty(<%- slaveName %>)) {
+            List<String> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%_ children.multiMeta.forEach(m => { -%>
+
+            List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
+            if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+                for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                    <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
+                }
+            }
+            <%_ }) -%>
+        }
+        <%_ } else { -%>
+        <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
+        if (<%- slaveName %> != null) {
+            <%_ children.multiMeta.forEach(m => { -%>
+
+            List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
+            if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
+                <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
+            }
+            <%_ }) -%>
+        }
+        <%_ } -%>
+<%_ }}) -%>
 
         // 执行预留后置事件
         <%- classNameLower %>Plugin.afterOnQuery(result, "listOne", context);
@@ -1473,6 +1925,49 @@ tableRelation.children.forEach(children => {
 
                 <%- className %>ListVO result = <%- className %>Convert.toListVo(<%- convertParamStr4 %>);
 
+        <%_ if (multiMeta.length > 0) {
+            multiMeta.forEach(m => { -%>
+
+                // 查询主表人员部门多选记录
+                List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+                List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
+        <%_ })} -%>
+
+        <%_ tableRelation.children.forEach(children => {
+            if (children.multiMeta.length > 0) {
+                let slaveVO = className + 'ListVO.' + className + 'List' + util.capFirst(children.slaveClassName) + 'VO';
+                let slaveName = util.uncapFirst(children.slaveName); -%>
+
+                // 查询从表人员部门多选记录
+                <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF'){ -%>
+                List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
+                if (CollUtil.isNotEmpty(<%- slaveName %>)) {
+                    List<String> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+                    <%_ children.multiMeta.forEach(m => { -%>
+                    List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
+                    if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                        Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+                        for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
+                            <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
+                        }
+                    }
+                    <%_ }) -%>
+                }
+                <%_ } else { -%>
+                <%- slaveVO %> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
+                if (<%- slaveName %> != null) {
+                    <%_ children.multiMeta.forEach(m => { -%>
+                    List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
+                    if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
+                        List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::getId).collect(Collectors.toList());
+                        <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
+                    }
+                    <%_ }) -%>
+                }
+                <%_ } -%>
+        <%_ }}) -%>
+
                 // 执行预留后置事件
                 <%- classNameLower %>Plugin.afterOnQuery(result, "list", context);
 
@@ -1521,6 +2016,11 @@ tableRelation.children.forEach(children => {
         mapper.deleteById(id);
 
 <%_ } -%>
+    <%_ if (multiMeta.length > 0) { -%>
+        // 删除人员部门多选数据
+        <%_ multiMeta.forEach(m => { -%>
+        <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(id));
+        <%_ })} -%>
     <%_ if (masterTableInfo.table.extendJson && masterTableInfo.table.extendJson.enableAuditLog) { -%>
         // 发送审计事件，做数据对比
         <%- masterClassPOName %> finalMasterRecord = masterRecord;
@@ -1530,10 +2030,25 @@ tableRelation.children.forEach(children => {
         }));
     <%_   } -%>
 <%_ tableRelation.children.forEach(child => {
-    if (child.relationType !== 'LIST_REF' && child.relationType !== 'REF_REF') {
+    const slaveTableInfo = fn.getTable(child.slaveClassName)
+    if (child.multiMeta.length > 0) { -%>
+        // 删除从表人员部门多选数据
+    <%_ child.multiMeta.forEach(m => { -%>
+        LambdaQueryWrapper<<%- util.capFirst(child.slaveClassName) + 'PO' %>> <%- m.propertyName %>Wrapper = Wrappers.<<%- util.capFirst(child.slaveClassName) + 'PO' %>>lambdaQuery().eq(<%- util.capFirst(child.slaveClassName) %>PO::get<%- util.capFirst(child.slavePropertyName) %>, id);
+        <%_ if (slaveTableInfo.table.logicEnable) { -%>
+        List<<%- util.capFirst(child.slaveClassName) + 'PO' %>> <%- m.propertyName %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) %>Mapper.logicSelectList(<%- m.propertyName %>Wrapper);
+        <%_ } else { -%>
+        List<<%- util.capFirst(child.slaveClassName) + 'PO' %>> <%- m.propertyName %>POList = <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) %>Mapper.selectList(<%- m.propertyName %>Wrapper);
+        <%_ } -%>
+        if (CollUtil.isNotEmpty(<%- m.propertyName %>POList)) {
+            List<String> refIds = <%- m.propertyName %>POList.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        }
+    <%_ })} -%>
+
+    <%_ if (child.relationType !== 'LIST_REF' && child.relationType !== 'REF_REF') {
         return true
-    }
-    const slaveTableInfo = fn.getTable(child.slaveClassName) -%>
+    } -%>
     <%_ if (child.dataDomain === 'REF') { -%>
         // 级联更新关联表数据
         this.update<%- child.slaveClassName %>By<%- util.capFirst(child.slavePropertyName) %>(masterRecord.get<%- util.capFirst(child.masterPropertyName) %>());
