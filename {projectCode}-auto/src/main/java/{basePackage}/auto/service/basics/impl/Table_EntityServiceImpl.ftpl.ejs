@@ -560,7 +560,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
     <%_} if (apiType == 'NEW_IMPORT') { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public List<<%- pojoClassName %>Form> importExcel(String importMode, List<<%- pojoFormClassName %>> forms) {
+    public List<<%- pojoClassName %>Form> importExcel(String importMode, List<<%- pojoFormClassName %>> forms, ImportResultVO importResultVO) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -680,9 +680,9 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         });
 
         forms.removeAll(failureDataList);
+
         <%_ })
          }  -%>
-
         if (StrUtil.equals(ImportModeEnum.CREATE.getValue(), importMode)) {
 
             List<<%- pojoClassName %>Form> idIsNotNullCollect = forms.stream()
@@ -706,6 +706,10 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
             // 保存数据库
             saveBatch(records);
+
+            importResultVO.setCreateSuccessSize(records.size());
+            importResultVO.setUpdateSuccessSize(0);
+            importResultVO.setFailureSize(failureDataList.size());
 
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.afterOnCreate(records, "importExcelByMode", context);
@@ -753,6 +757,10 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             <%_ } else { -%>
             updateBatchById(records);
             <%_ } -%>
+
+            importResultVO.setCreateSuccessSize(0);
+            importResultVO.setUpdateSuccessSize(records.size());
+            importResultVO.setFailureSize(failureDataList.size());
 
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.afterOnUpdate(records, "importExcelByMode", context);
@@ -804,6 +812,10 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 updateBatchById(updateData);
                 <%_ } -%>
             }
+
+            importResultVO.setCreateSuccessSize(createData.size());
+            importResultVO.setUpdateSuccessSize(updateData.size());
+            importResultVO.setFailureSize(failureDataList.size());
 
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.afterOnSaveOrUpdate(records, "importExcelByMode", context);

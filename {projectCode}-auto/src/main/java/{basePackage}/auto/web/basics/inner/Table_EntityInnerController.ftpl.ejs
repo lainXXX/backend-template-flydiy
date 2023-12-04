@@ -330,22 +330,18 @@ public class <%- className %>InnerController {
 
         // 如果为空则直接返回
         if (CollUtil.isEmpty(importExcelFormList)) {
-            importResultVO.setSuccessSize(0);
+            importResultVO.setCreateSuccessSize(0);
+            importResultVO.setUpdateSuccessSize(0);
             importResultVO.setFailureSize(0);
             importResultVO.setImportExcelFailedData(null);
             return ResponseInfo.<ImportResultVO>success(importResultVO);
         }
 
+        // 过滤空数据
         List<<%- pojoClassName %>Form> excelFormList = importExcelFormList.stream().filter(importExcelForm -> ObjectIsNotNullUtil.isAllFieldNotNull(importExcelForm)).collect(Collectors.toList());
 
-        int total = excelFormList.size();
-
         // 调用Service
-        List<<%- pojoClassName %>Form> failureDataList = <%- classNameLower %>Service.importExcel(importMode, excelFormList);
-
-        importResultVO.setSuccessSize(total - failureDataList.size());
-
-        importResultVO.setFailureSize(failureDataList.size());
+        List<<%- pojoClassName %>Form> failureDataList = <%- classNameLower %>Service.importExcel(importMode, excelFormList, importResultVO);
 
         if (CollUtil.isNotEmpty(failureDataList)) {
 
