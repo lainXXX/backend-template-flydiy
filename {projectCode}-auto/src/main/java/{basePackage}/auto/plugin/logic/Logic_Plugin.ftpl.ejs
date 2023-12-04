@@ -97,7 +97,7 @@ public interface <%- logicPluginType %> {
                 const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, apiClassName, methodName);
                 outParamType = `List<${outObjType}>`;
                 // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-                const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH');
+                const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH') && subType !== 'CONNECTOR';
                 if (isPaginatedApi) {
                     // 如果为分页查询，为分页的包装类
                     outParamType = `PageData<${outObjType}>`;
@@ -107,7 +107,7 @@ public interface <%- logicPluginType %> {
                 const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, apiClassName, methodName);
                 outParamType = `${outObjType}`;
                 // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-                const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH');
+                const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH') && subType !== 'CONNECTOR';
                 if (isPaginatedApi) {
                     // 如果为分页查询，为分页的包装类
                     outParamType = `PageData<${outObjType}>`;
