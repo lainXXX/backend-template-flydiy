@@ -23,6 +23,7 @@ import org.springframework.transaction.support.DefaultTransactionDefinition;
 
 import javax.annotation.PostConstruct;
 import java.util.Date;
+import java.util.HashMap;
 import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
@@ -41,6 +42,7 @@ public class SequenceRuleUtil {
 
     private static DistributedLockTemplate distributedLock = null;
     private static SequenceRuleApi sequenceRuleApi = null;
+    private static final Map<String, String> dbRuleCache = new HashMap<>();
 
     // 默认日期格式
     public static final String DEFAULT_DETAFORMAT = "yyyyMMdd";
@@ -75,7 +77,12 @@ public class SequenceRuleUtil {
     public static String parse(FindSequenceQueryRule query, String projectCode, String tableName, String columnName, String rule, Map<String, Object> formMap) {
 
         // 从MD服务查询序列号规则
-        String dbRule = sequenceRuleApi.findSequenceRule(query).getData();
+        String dbRule = dbRuleCache.get(query.toString());
+        if (StringUtils.isBlank(dbRule)) {
+            dbRule = sequenceRuleApi.findSequenceRule(query).getData();
+            dbRuleCache.put(query.toString(), dbRule);
+        }
+
         if (StringUtils.isNotBlank(dbRule)) {
             rule = dbRule;
         }
