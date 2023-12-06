@@ -1,0 +1,182 @@
+<%_
+const masterClassName = tableRelation.base.masterClassName;
+const masterTableInfo = fn.getTable(masterClassName);
+const SUFFIX_CLASS_NAME = 'Form';
+const LIST_RELATION_TYPE = ['LIST_REF', 'REF_REF'];
+-%>
+package <%- basePackage %>;
+
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import cn.flydiy.cloud.base.data.pojo.form.FORM;
+import cn.flydiy.cloud.plugin.validator.annotation.ParameterFormatStrategy;
+import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import javax.validation.Valid;
+import javax.validation.constraints.*;
+import java.io.Serializable;
+import java.util.*;
+import java.math.BigDecimal;
+<%_ if (pojoCommonImports != null && pojoCommonImports.length > 0) {
+    pojoCommonImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_})
+} -%>
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import cn.flydiy.cloud.web.base.jackson.deserializer.LongJsonDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.IntegerEnumDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.IntegerEnumArrayDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumArrayDeserializer;
+
+/**
+ * Form对象
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%- baseDependence.displayName %>
+ */
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@ApiModel
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
+public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM implements Serializable {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+<%# 添加Form对象属性 -%>
+<%_ masterTableInfo.fields.forEach(field => {
+    let masterFieldType = field.propertyType == 'Enum' ? (masterClassName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+    <%_ if (field.propertyType === 'Long') { -%>
+    @JsonDeserialize(using = LongJsonDeserializer.class)
+    <%_ } -%>
+    <%_ if (field.propertyType == 'Enum' && field.columnConfig.enum) { -%>
+        <%_ if (field.columnConfig.enum.type == 'Integer') { -%>
+    @JsonDeserialize(using = IntegerEnumDeserializer.class)
+        <%_ } else { -%>
+    @JsonDeserialize(using = StringEnumDeserializer.class)
+        <%_ } -%>
+    <%_ } -%>
+    @ApiModelProperty("<%- field.columnDisplayName %>")
+    <%_ if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
+    private List<String> <%- field.propertyName %>;
+    <%_ } else { -%>
+    private <%- masterFieldType %> <%- field.propertyName %>;
+    <%_ } -%>
+
+<%_ }); -%>
+<%_ tableRelation.children.forEach(children => {
+    const slaveTableInfo = fn.getTable(children.slaveClassName);
+    const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
+    let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
+    if (isOneToMany) {
+        relationClassName = `List<${relationClassName}>`;
+-%>
+    @ApiModelProperty("<%- slaveTableInfo.table.tableDisplayName %>")
+    @Valid
+    private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %> = new ArrayList<>();
+
+    <%_ } -%>
+<%_ }); -%>
+<%_ if (tableRelation.base.className + 'SaveOrUpdate' === tableRelationClassName) { -%>
+    @ApiModelProperty("删除的子实体id对象")
+    @Valid
+    private SlaveDeleteIds slaveDeleteIds;
+
+<%_ } -%>
+
+<%# 添加Form子对象的类型及其属性 -%>
+<%_ fn.distinctForm(tableRelation.children).forEach(children => {
+    const slaveTableInfo = fn.getTable(children.slaveClassName);
+    const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
+    let relationClassName = util.capFirst(className) + util.capFirst(children.slaveClassName) + SUFFIX_CLASS_NAME;
+    if (isOneToMany) { -%>
+    @Data
+    @NoArgsConstructor
+    <%_ if (slaveTableInfo.fields != null && slaveTableInfo.fields.length > 0) { -%>
+    @AllArgsConstructor
+    <%_ } -%>
+    public static class <%- relationClassName %> extends FORM {
+
+    <%_ slaveTableInfo.fields.forEach(field => {
+        let slaveParamType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+        <%_ if (field.propertyType === 'Long') { -%>
+        @JsonDeserialize(using = LongJsonDeserializer.class)
+        <%_ } -%>
+        <%_ if (field.propertyType == 'Enum' && field.columnConfig.enum) { -%>
+            <%_ if (field.columnConfig.enum.type == 'String') { -%>
+        @JsonDeserialize(using = StringEnumDeserializer.class)
+            <%_ } -%>
+            <%_ if (field.columnConfig.enum.type == 'Integer') { -%>
+        @JsonDeserialize(using = IntegerEnumDeserializer.class)
+            <%_ } -%>
+        <%_ } -%>
+        @ApiModelProperty("<%- field.columnDisplayName %>")
+        <%_ if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
+        private List<String> <%- field.propertyName %>;
+        <%_ } else { -%>
+        private <%- slaveParamType %> <%- field.propertyName %>;
+        <%_ } -%>
+
+    <%_ }); -%>
+    }
+    <%_ } -%>
+<%_ }) -%>
+
+<%_ if (tableRelation.base.className + 'SaveOrUpdate' === tableRelationClassName) { -%>
+    @Data
+    @NoArgsConstructor
+    <%_ if (tableRelation.children != null && tableRelation.children.length > 0) { -%>
+    @AllArgsConstructor
+    <%_ } -%>
+    public static class SlaveDeleteIds extends FORM {
+    <%_ tableRelation.children.forEach(children => {
+        let field = fn.getPrimaryKey(children.slaveClassName) -%>
+        @ApiModelProperty("删除的子表ids")
+        private List<<%- field.propertyType %>> <%- util.uncapFirst(children.slaveName) %>Ids;
+
+    <%_ }); -%>
+    }
+<%_ } -%>
+    /**
+     * 启动参数
+     */
+    @ApiModelProperty("流程启动参数")
+    private StartParameterCriteria __PROCESSSTARTPARAMETER__ = new StartParameterCriteria();
+
+    @Data
+    public static class StartParameterCriteria implements Serializable{
+
+        /** default serialVersionUID */
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 流程定义标识（最新版本）
+         */
+        @ApiModelProperty(value = "流程定义标识（最新版本）", required = false)
+        private String processDefinitionKey;
+
+        /**
+         * 流程定义ID（指定版本）
+         */
+        @ApiModelProperty(value = "流程定义ID（指定版本）", required = false)
+        private String processDefinitionId;
+
+        /**
+         * 优先级
+         */
+        @ApiModelProperty(value = "优先级", required = false)
+        private Integer priority;
+
+        /**
+         * 申请标题
+         */
+        @ApiModelProperty(value = "申请标题", required = false)
+        private String title;
+
+    }
+}
