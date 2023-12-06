@@ -522,6 +522,12 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         if (projectInfo.templateCode === 'server-runtime') {
             tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessStartForm;`);
             tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessTaskHandleForm;`);
+            tableRelation.children.forEach(children => {
+                if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') {
+                    tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessStartForm.${className}ProcessStart${util.capFirst(children.slaveClassName)}Form;`);
+                    tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessTaskHandleForm.${className}ProcessTaskHandle${util.capFirst(children.slaveClassName)}Form;`);
+                }
+            })
         }
 
         await fs.writeFile(`${autoSourceBasePath}/convert/master/${className}Convert.java`, await ejs.render(
