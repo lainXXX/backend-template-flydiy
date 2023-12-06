@@ -43,7 +43,6 @@ public class <%- className %>Controller {
     @Resource
     private <%- className %>Service <%- classNameLower %>Service;
 
-
     <%_ if (skipControllers.indexOf("CREATE") == -1) { -%>
     /**
      * 单条新增
@@ -72,8 +71,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.save(form));
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ let resouceType = 'Boolean'
     let longType = 'Long' -%>
     <%_ if (skipControllers.indexOf("UPDATE") == -1) { -%>
@@ -104,8 +103,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- resouceType %>>success().data(<%- classNameLower %>Service.update(form));
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("SAVE_OR_UPDATE") == -1) { -%>
     /**
      * 单条新增或更新
@@ -134,8 +133,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.saveOrUpdate(form));
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("BATCH_CREATE") == -1) { -%>
     /**
      * 批量新增
@@ -164,8 +163,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<List<<%- idType %>>>success().data(<%- classNameLower %>Service.saveBatch(forms));
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("BATCH_UPDATE") == -1) { -%>
     /**
      * 批量更新
@@ -194,8 +193,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- resouceType %>>success().data(<%- classNameLower %>Service.updateBatch(forms));
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("DELETE") == -1) { -%>
     /**
      * 根据ID删除
@@ -215,8 +214,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- resouceType %>>success().data(<%- classNameLower %>Service.deleteById(id));
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("BATCH_DELETE") == -1) { -%>
     /**
      * 根据IDS删除
@@ -236,8 +235,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- resouceType %>>success().data(<%- classNameLower %>Service.deleteByIds(ids));
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("FINDONE") == -1) { -%>
         <%_ let auditFields = [];
             let expression = ''
@@ -279,8 +278,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- className +'FindByIdVO' %>>success().data(result);
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("BATCH_FINDONE") == -1) { -%>
         <%_ let auditFields = [];
             let expression = ''
@@ -322,8 +321,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<List<<%- className +'FindByIdsVO' %>>>success().data(results);
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("SEARCH") == -1) { -%>
         <%_ let auditFields = [];
             let expression = ''
@@ -371,8 +370,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<PageData<<%- className + 'PageListVO' %>>>success().data(pageResult);
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("COUNT_SEARCH") == -1) { -%>
     /**
      * 根据条件查询数量
@@ -398,8 +397,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- longType %>>success().data(<%- classNameLower %>Service.listCount(query));
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("DELETE_BY_PARAM") == -1) { -%>
     /**
      * 根据条件删除
@@ -425,8 +424,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- longType %>>success().data(<%- classNameLower %>Service.deleteByParam(query));
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("FINDONE_BY_PARAM") == -1) { -%>
         <%_ let auditFields = [];
             let expression = ''
@@ -474,8 +473,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- className +'ListOneVO' %>>success().data(result);
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("FINDALL") == -1) { -%>
         <%_ let auditFields = [];
             let expression = ''
@@ -523,8 +522,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<List<<%- className + 'ListVO' %>>>success().data(results);
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (workFlow) { -%>
     /**
      * 启动流程
@@ -551,6 +550,110 @@ public class <%- className %>Controller {
 
         // 调用Service
         return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.startMasterFlow(form));
+    }
+
+    <%_ } -%>
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    /**
+     * 启动流程
+     */
+    @ApiOperation(value = "启动流程", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "PROCESS_START")
+            })
+    })
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/process-start"})
+    public ResponseInfo<<%- className %>ProcessStartVO> processStart(@RequestBody <%- className %>ProcessStartForm form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<<%- className %>ProcessStartVO>success().data(<%- classNameLower %>Service.processStart(form));
+    }
+
+    /**
+     * 流程任务操作
+     */
+    @ApiOperation(value = "流程任务操作", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "PROCESS_TASK_HANDLE")
+            })
+    })
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/process-task-handle"})
+    public ResponseInfo<Boolean> processTaskHandle(@RequestBody <%- className %>ProcessTaskHandleForm form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.processTaskHandle(form));
+    }
+
+    /**
+     * 查询审批任务列表
+     */
+    @ApiOperation(value = "查询审批任务列表", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "PROCESS_TASKS")
+            })
+    })
+    @GetMapping({"/api/v1/table-relation/<%- masterClassName %>/process-tasks/{id}"})
+    public ResponseInfo<List<<%- className %>ProcessTasksVO>> processTasks(@PathVariable("id") <%- idType %> id) {
+
+        // 调用Service
+        List<<%- className %>ProcessTasksVO> results = <%- classNameLower %>Service.processTasks(id);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(results);
+
+        return ResponseInfo.<List<<%- className %>ProcessTasksVO>>success().data(results);
+    }
+
+    /**
+     * 查询流程图
+     */
+    @ApiOperation(value = "查询流程图", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "PROCESS_CHART")
+            })
+    })
+    @GetMapping({"/api/v1/table-relation/<%- masterClassName %>/process-chart/{id}"})
+    public ResponseInfo<<%- className %>ProcessChartVO> processChart(@PathVariable("id") <%- idType %> id) {
+
+        // 调用Service
+        <%- className %>ProcessChartVO result = <%- classNameLower %>Service.processChart(id);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(result);
+
+        return ResponseInfo.<<%- className %>ProcessChartVO>success().data(result);
+    }
+
+    /**
+     * 查询流程状态
+     */
+    @ApiOperation(value = "查询流程状态", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "PROCESS_STATUS")
+            })
+    })
+    @GetMapping({"/api/v1/table-relation/<%- masterClassName %>/process-status/{id}"})
+    public ResponseInfo<<%- className %>ProcessStatusVO> processStatus(@PathVariable("id") <%- idType %> id) {
+
+        // 调用Service
+        <%- className %>ProcessStatusVO result = <%- classNameLower %>Service.processStatus(id);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(result);
+
+        return ResponseInfo.<<%- className %>ProcessStatusVO>success().data(result);
     }
     <%_ } -%>
 }

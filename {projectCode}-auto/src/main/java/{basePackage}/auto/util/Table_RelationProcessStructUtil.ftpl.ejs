@@ -1,0 +1,69 @@
+<%_
+const masterClassName = tableRelation.base.masterClassName;
+const masterTableInfo = fn.getTable(masterClassName);
+-%>
+package <%- basePackage %>;
+
+import com.fasterxml.jackson.core.JsonProcessingException;
+import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.node.ArrayNode;
+import com.fasterxml.jackson.databind.node.ObjectNode;
+
+/**
+ * 获取模型结构信息工具类
+ *
+ * @author 飞速低代码平台
+ * @version <%- baseDependence.displayName %>
+ * @link
+ */
+public class <%- className %> {
+
+    // 获取模型结构信息
+    public static String getModelStruct() {
+        ObjectMapper mapper = new ObjectMapper();
+        ObjectNode rootNode = mapper.createObjectNode();
+
+        // 设置 master 部分
+        ObjectNode masterNode = mapper.createObjectNode();
+        masterNode.put("modelCode", "<%- masterTableInfo.table.className %>");
+        masterNode.put("tableName", "<%- masterTableInfo.table.tableName %>");
+
+        // 设置 tableColumn 部分
+        ObjectNode tableColumnNode = mapper.createObjectNode();
+<%_ masterTableInfo.fields.forEach(field =>{ -%>
+        tableColumnNode.putArray("<%- field.columnName %>").add("$.<%- field.columnName %>");
+<%_ }) -%>
+        masterNode.set("tableColumn", tableColumnNode);
+
+        rootNode.set("master", masterNode);
+
+<%_ fn.distinctForm(tableRelation.children).forEach(children => {
+    const slaveTableInfo = fn.getTable(children.slaveClassName);
+    let relationClassName = util.uncapFirst(className) + util.capFirst(children.slaveClassName);
+-%>
+    // 设置 slave 部分
+    ObjectNode <%- relationClassName %>Node = mapper.createObjectNode();
+    <%- relationClassName %>Node.put("modelCode", "<%- slaveTableInfo.table.className %>");
+    <%- relationClassName %>Node.put("tableName", "<%- slaveTableInfo.table.tableName %>");
+
+        // 设置 tableColumn 部分
+        ObjectNode tableColumnNode = mapper.createObjectNode();
+<%_ slaveTableInfo.fields.forEach(field =>{ -%>
+        tableColumnNode.putArray("<%- field.columnName %>").add("$.<%- field.columnName %>");
+<%_ }) -%>
+
+    <%- relationClassName %>Node.set("tableColumn", tableColumnNode);
+
+    rootNode.set("<%- relationClassName %>", <%- relationClassName %>Node);
+
+<%_ }) -%>
+        // 转换为JSON字符串
+        try {
+            return mapper.writeValueAsString(rootNode);
+        } catch (JsonProcessingException e) {
+            // 处理异常
+            e.printStackTrace();
+            return null;
+        }
+    }
+}
