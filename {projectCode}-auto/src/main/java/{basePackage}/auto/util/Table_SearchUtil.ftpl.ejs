@@ -40,6 +40,7 @@ public class <%- className %>SearchUtil {
             let haveDept = false
             let staffs = [];
             let depts = [];
+            let logicField = null;
         -%>
         <%_ if (fields != null && fields.length > 0) {
             let i = 1
@@ -67,7 +68,16 @@ public class <%- className %>SearchUtil {
                     continue;
                 }
             -%>
-                <%_ if (field.searchType == null || field.searchType == '' || field.searchType == undefined) {-%>
+                <%_ if (field.logic) {
+                    logicField = field;
+                        if (field.dataDomainId === 'INT' || field.dataDomainId === 'LONG' || field.dataDomainId === 'TIMESTAMP') {-%>
+        lambdaQueryWrapper.eq("t.<%- field.columnName -%>", 0);
+                        <%_ } else if (field.dataDomainId === 'BOOL'){-%>
+        lambdaQueryWrapper.eq("t.<%- field.columnName -%>", false);
+                        <%_ } else if (field.dataDomainId === 'TEXT'){-%>
+        lambdaQueryWrapper.eq("t.<%- field.columnName -%>", "0");
+                        <%_ }-%>
+                <%_ } else if (field.searchType == null || field.searchType == '' || field.searchType == undefined) { -%>
         lambdaQueryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
 
                 <%_ } else if (field.searchType == 'equals') { -%>
@@ -170,6 +180,19 @@ public class <%- className %>SearchUtil {
             }
             <% })
         } %>
+
+        <%_ if (logicField != null) { -%>
+            if ("<%- logicField.columnName %>".equals(logicQuery.getColumnName())){
+            <%_ if (logicField.dataDomainId === 'INT' || logicField.dataDomainId === 'LONG' || logicField.dataDomainId === 'TIMESTAMP') {-%>
+                lambdaQueryWrapper.eq("t.<%- logicField.columnName -%>", 0);
+            <%_ } else if (logicField.dataDomainId === 'BOOL'){-%>
+                lambdaQueryWrapper.eq("t.<%- logicField.columnName -%>", false);
+            <%_ } else if (logicField.dataDomainId === 'TEXT'){-%>
+                lambdaQueryWrapper.eq("t.<%- logicField.columnName -%>", "0");
+            <%_ }-%>
+                continue;
+            }
+        <%_ } -%>
 
             switch (SearchType.getByCode(logicQuery.getSearchType())) {
 
@@ -330,6 +353,18 @@ public class <%- className %>SearchUtil {
             }
         <% })
         } %>
+        <%_ if (logicField != null) { -%>
+            if ("<%- logicField.columnName %>".equals(logicQuery.getColumnName())){
+            <%_ if (logicField.dataDomainId === 'INT' || logicField.dataDomainId === 'LONG' || logicField.dataDomainId === 'TIMESTAMP') {-%>
+                lambdaQueryWrapper.eq("t.<%- logicField.columnName -%>", 0);
+            <%_ } else if (logicField.dataDomainId === 'BOOL'){-%>
+                lambdaQueryWrapper.eq("t.<%- logicField.columnName -%>", false);
+            <%_ } else if (logicField.dataDomainId === 'TEXT'){-%>
+                lambdaQueryWrapper.eq("t.<%- logicField.columnName -%>", "0");
+            <%_ }-%>
+                continue;
+            }
+        <%_ } -%>
 
             switch (SearchType.getByCode(logicQuery.getSearchType())) {
 
