@@ -366,7 +366,12 @@ export class FN {
 
         let columnDefinition = '@Column(name =' + '"' + field.columnName + '"';
 
-        columnDefinition = columnDefinition + ', nullable = true';
+        // 页面没配置则默认为true
+        if (field.notNull != undefined && field.notNull != null) {
+            columnDefinition = columnDefinition + ', nullable = ' + !field.notNull;
+        } else {
+            columnDefinition = columnDefinition + ', nullable = true';
+        }
 
         if (field.dataMaxLength != undefined && field.dataMaxLength != null) {
             if (field.propertyType === 'Integer' || field.propertyType === 'Long' || field.propertyType === 'BigDecimal') {
