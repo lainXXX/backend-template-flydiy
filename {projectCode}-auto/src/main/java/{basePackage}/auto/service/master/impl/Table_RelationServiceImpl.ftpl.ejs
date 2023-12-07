@@ -2284,7 +2284,7 @@ if (table.table.indexJson) { -%>
             <%_ if(children.relationType != 'LIST_REF' && children.relationType != 'REF_REF') { return true } -%>
             if (form.get<%- util.capFirst(children.slaveName) %>() != null) {
 
-                for (<%- className %>ProcessStartForm.<%- className %>ProcessStart<%- slaveClassName %>Form slaveForm :form.get<%- util.capFirst(children.slaveName) %>()) {
+                for (<%- className %>ProcessStartForm.<%- className %>ProcessStart<%- slaveClassName %>Form slaveForm : form.get<%- util.capFirst(children.slaveName) %>()) {
 
                     <%_ table = fn.getTable(slaveClassName) -%><%#_ 验证字段组合唯一性是否重复 -%>
                     <%_ if (table.table.indexJson) { -%>
@@ -2577,7 +2577,7 @@ if (table.table.indexJson) { -%>
             if (slaveTableInfo.table.logicEnable) { -%>
                         <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicDeleteById(po.getId());
             <%_ } else { -%>
-                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteById(po.getId());
+                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteById(po.getId());
             <%_ } -%>
             <%_ if (children.multiMeta.length > 0) { -%>
                     // 删除人员部门多选记录
@@ -2659,7 +2659,7 @@ if (table.table.indexJson) { -%>
             logger.info("启动流程 ==> processStartForm: {}, startResponseInfo: {}", JSONUtil.toJsonStr(processStartForm), JSONUtil.toJsonStr(startResponseInfo));
 
             if (!startResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode()) || startResponseInfo.getData() != null) {
-                vo = BeanUtil.copyProperties(startResponseInfo.getData(),<%- className %>ProcessStartVO.class);
+                vo = BeanUtil.copyProperties(startResponseInfo.getData(), <%- className %>ProcessStartVO.class);
                 // TODO 这里成功可以判断是否要更新实体上关联的流程状态以及流程实例ID
 
             } else {
@@ -3215,6 +3215,7 @@ if (table.table.indexJson) { -%>
     }
     <%_ }
     }
+
 }); -%>
 <%_ fn.distinctForm(tableRelation.children).forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
