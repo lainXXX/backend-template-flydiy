@@ -159,8 +159,7 @@ if (table.table.indexJson) { -%>
             dataAuditLoggingStorer.onSave(mapper.selectById(finalMasterRecord.getId()));
             <%_ } -%>
         }));
-        <%_   } -%>
-
+        <%_ } -%>
 <%_ tableRelation.children.forEach(children => {
     const slaveClassName = children.slaveClassName
     const slaveClassPOName = children.slaveClassName + 'PO';
@@ -398,7 +397,7 @@ if (table.table.indexJson) { -%>
                 <%_ } else { -%>
                     <%- slaveClassName %>PO rawPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(slavePO.getId());
                 <%_ } -%>
-                <%_   } -%>
+                <%_ } -%>
 <%_ if (slaveTableInfo.table.logicEnable) { -%>
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicUpdateById(slavePO);
 <%_ } else { -%>
@@ -443,13 +442,12 @@ if (table.table.indexJson) { -%>
                 }
 
                 currentNeedSavedIds.add(slavePO.getId());
-            };
+            }
 
             // 获取被移除的从实体
             List<<%- slaveClassName + 'PO' %>> savedPOs = this.get<%- slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
 
             savedPOs.forEach(po -> {
-
                 if (!currentNeedSavedIds.contains(po.getId())) {
                 <%_ if (children.dataDomain === 'REF') { -%>
                      this.update<%- children.slaveClassName %>ById(po.getId());
@@ -482,30 +480,29 @@ if (table.table.indexJson) { -%>
             List<<%- slaveClassName + 'PO' %>> savedPOs = this.get<%- slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
 
             savedPOs.forEach(po -> {
-
-            if (!currentNeedSavedIds.contains(po.getId())) {
-            <%_ if (children.dataDomain === 'REF') { -%>
-                this.update<%- children.slaveClassName %>ById(po.getId());
-            <%_ } else {
-            if (slaveTableInfo.table.logicEnable) { -%>
-                <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicDeleteById(po.getId());
-            <%_ } else { -%>
-                <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteById(po.getId());
-            <%_ } -%>
-            <%_ if (children.multiMeta.length > 0) { -%>
-                // 删除人员部门多选记录
-            <%_ children.multiMeta.forEach(m => { -%>
-                <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
-            <%_ })} -%>
-            <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) { -%>
-            // 发送审计事件，做数据对比
-            applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
-            // 写审计日志
-            dataAuditLoggingStorer.onDelete(po);
-            }));
-            <%_   } -%>
-            <%_} -%>
-            }
+                if (!currentNeedSavedIds.contains(po.getId())) {
+                <%_ if (children.dataDomain === 'REF') { -%>
+                    this.update<%- children.slaveClassName %>ById(po.getId());
+                <%_ } else {
+                if (slaveTableInfo.table.logicEnable) { -%>
+                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicDeleteById(po.getId());
+                <%_ } else { -%>
+                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteById(po.getId());
+                <%_ } -%>
+                <%_ if (children.multiMeta.length > 0) { -%>
+                    // 删除人员部门多选记录
+                <%_ children.multiMeta.forEach(m => { -%>
+                    <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
+                <%_ })} -%>
+                <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) { -%>
+                // 发送审计事件，做数据对比
+                applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+                // 写审计日志
+                dataAuditLoggingStorer.onDelete(po);
+                }));
+                <%_   } -%>
+                <%_} -%>
+                }
             });
         }
 <%_ }); -%>
@@ -565,18 +562,15 @@ if (childIdType == 'String') {
 }
 if (b) { -%>
         if (StringUtils.isBlank(form.getId())) {
-
 <%_ } else { -%>
         if (form.getId() == null) {
-
-<%_ }  -%>
+<%_ }-%>
             // 主从表新增
 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
             masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
 <%_ }  -%>
             mapper.insert(masterRecord);
             <%_ if (multiMeta.length > 0) { -%>
-
             // 保存主表人员部门多选记录
             <%_ multiMeta.forEach(m => { -%>
             if (CollUtil.isNotEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
@@ -770,7 +764,7 @@ if (b) { -%>
                     // 如果没有ID，则执行新增操作，否则更新
 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
                     slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
-<%_ }  -%>
+<%_ } -%>
                     if (slavePO.getId() == null) {
                         <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
                     <%_ if (children.multiMeta.length > 0) { -%>
@@ -793,7 +787,7 @@ if (b) { -%>
                         <%_ } -%>
 
                         }));
-                        <%_   } -%>
+                        <%_ } -%>
                     } else {
                     <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
                     <%_ if (slaveTableInfo.table.logicEnable) { -%>
@@ -842,7 +836,7 @@ if (b) { -%>
                             // 写审计日志
                             dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes);
                         }));
-                            <%_   } -%>
+                            <%_ } -%>
                     }
 
                     currentNeedSavedIds.add(slavePO.getId());
@@ -2224,26 +2218,25 @@ if (table.table.indexJson) { -%>
         // 流程执行预留前置事件
         <%- classNameLower %>Plugin.beforeOnProcessStartForm(form, "processStart", context);
 
-<%# 验证字段组合唯一性是否重复 -%>
-<%_ table = fn.getTable(masterClassName);
-if (table.table.indexJson) { -%>
-
-// 验证字段组合唯一性是否重复
-<%_ table.table.indexJson.forEach((complexIndex, cidx) => {
-    let pairStr = "";
-    complexIndex.columns.forEach((col, idx) => {
-        let field = fn.getField(masterClassName, col);
-        const uniqueName = util.capFirst(field.propertyName);
-        const uniqueValue = 'form.get' + uniqueName + '()'
-        if (pairStr) {
-            pairStr = pairStr + ',';
-        }
-        pairStr = pairStr + 'Pair.of(' + masterClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-    });  -%>
+        <%# 验证字段组合唯一性是否重复 -%>
+        <%_ table = fn.getTable(masterClassName);
+        if (table.table.indexJson) { -%>
+        // 验证字段组合唯一性是否重复
+            <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+                let pairStr = "";
+                complexIndex.columns.forEach((col, idx) => {
+                    let field = fn.getField(masterClassName, col);
+                    const uniqueName = util.capFirst(field.propertyName);
+                    const uniqueValue = 'form.get' + uniqueName + '()'
+                    if (pairStr) {
+                        pairStr = pairStr + ',';
+                    }
+                    pairStr = pairStr + 'Pair.of(' + masterClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+                });  -%>
         DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
 
-<%_ });
-} -%>
+            <%_ }); -%>
+        <%_ } -%>
         // 表单转换PO
         <%- masterClassPOName %> masterRecord = <%- className %>Convert.toPo(form);
 
@@ -2261,31 +2254,33 @@ if (table.table.indexJson) { -%>
 
             mapper.insert(masterRecord);
 
-    <%_ if (multiMeta.length > 0) { -%>
-        // 保存主表人员部门多选记录
-    <%_ multiMeta.forEach(m => { -%>
+            <%_ if (multiMeta.length > 0) { -%>
+            // 保存主表人员部门多选记录
+                <%_ multiMeta.forEach(m => { -%>
             if (CollUtil.isNotEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
                 <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(masterRecord.getId()));
             }
-    <%_ })} -%>
-        <%_ if (masterTableInfo.table.extendJson && masterTableInfo.table.extendJson.enableAuditLog) {-%>
-        // 发送审计事件
-        <%- masterClassPOName %> finalMasterRecord = masterRecord;
-        applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
-            // 写审计日志
-            <%_ if (masterTableInfo.table.logicEnable) { -%>
-            dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalMasterRecord.getId()));
-            <%_ } else { -%>
-            dataAuditLoggingStorer.onSave(mapper.selectById(finalMasterRecord.getId()));
-            <%_ } -%>
-        }));
-        <%_   } -%>
 
-<%_ tableRelation.children.forEach(children => {
-    const slaveClassName = children.slaveClassName
-    const slaveClassPOName = children.slaveClassName + 'PO';
-    const slaveTableInfo = fn.getTable(slaveClassName);
--%><%# 一对多的主从关系 -%>
+                <%_ })
+            } -%>
+        <%_ if (masterTableInfo.table.extendJson && masterTableInfo.table.extendJson.enableAuditLog) {-%>
+            // 发送审计事件
+            <%- masterClassPOName %> finalMasterRecord = masterRecord;
+            applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+                // 写审计日志
+                <%_ if (masterTableInfo.table.logicEnable) { -%>
+                dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalMasterRecord.getId()));
+                <%_ } else { -%>
+                dataAuditLoggingStorer.onSave(mapper.selectById(finalMasterRecord.getId()));
+                <%_ } -%>
+            }));
+
+        <%_ } -%>
+        <%_ tableRelation.children.forEach(children => {
+            const slaveClassName = children.slaveClassName
+            const slaveClassPOName = children.slaveClassName + 'PO';
+            const slaveTableInfo = fn.getTable(slaveClassName);
+        -%><%# 一对多的主从关系 -%>
             <%_ if(children.relationType != 'LIST_REF' && children.relationType != 'REF_REF') { return true } -%>
             if (form.get<%- util.capFirst(children.slaveName) %>() != null) {
 
@@ -2344,7 +2339,7 @@ if (table.table.indexJson) { -%>
 
         } else {
 
-             // 执行预留前置事件
+            // 执行预留前置事件
             <%- classNameLower %>Plugin.beforeOnUpdate(records, "processStart", context);
 
             // 校验id
@@ -2369,20 +2364,20 @@ if (table.table.indexJson) { -%>
             // 更新主表
             masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
 
-<%_ if (masterTableInfo.table.extendJson && masterTableInfo.table.extendJson.enableAuditLog) {-%>
-        <%_ if (masterTableInfo.table.logicEnable) { -%>
-        <%- masterClassPOName %> <%- className %>RawPo = mapper.logicSelectById(masterRecord.getId());
-        <%_ } else { -%>
-        <%- masterClassPOName %> <%- className %>RawPo = mapper.selectById(masterRecord.getId());
-        <%_ } -%>
-<%_   } -%>
-<%_ if (masterTableInfo.table.logicEnable) { -%>
+            <%_ if (masterTableInfo.table.extendJson && masterTableInfo.table.extendJson.enableAuditLog) {-%>
+                    <%_ if (masterTableInfo.table.logicEnable) { -%>
+            <%- masterClassPOName %> <%- className %>RawPo = mapper.logicSelectById(masterRecord.getId());
+                    <%_ } else { -%>
+            <%- masterClassPOName %> <%- className %>RawPo = mapper.selectById(masterRecord.getId());
+                    <%_ } -%>
+            <%_ } -%>
+            <%_ if (masterTableInfo.table.logicEnable) { -%>
             int updateFlag = mapper.logicUpdateById(masterRecord);
 
-<%_ } else { -%>
+            <%_ } else { -%>
             int updateFlag = mapper.updateById(masterRecord);
 
-<%_ } -%>
+        <%_ } -%>
         <%_ if (multiMeta.length > 0) {
             multiMeta.forEach(m => { -%>
             if (CollUtil.isEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
@@ -2403,9 +2398,10 @@ if (table.table.indexJson) { -%>
                     <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(masterRecord.getId()));
                 }
             }
+
         <%_ })} -%>
-<%_ if (masterTableInfo.table.extendJson && masterTableInfo.table.extendJson.enableAuditLog) {-%>
-        // 发送审计事件，做数据对比
+        <%_ if (masterTableInfo.table.extendJson && masterTableInfo.table.extendJson.enableAuditLog) {-%>
+            // 发送审计事件，做数据对比
             <%- masterClassPOName %> finalMasterRecord = masterRecord;
             applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
             <%_ if (masterTableInfo.table.logicEnable) { -%>
@@ -2417,54 +2413,54 @@ if (table.table.indexJson) { -%>
                 // 写审计日志
                 dataAuditLoggingStorer.onUpdate(<%- className %>RawPo, <%- className %>NowPo, <%- className %>Changes);
             }));
-<%_   } -%>
-<%_ tableRelation.children.forEach(children => {
-    const slaveName = children.slaveName;
-    const slaveClassName = children.slaveClassName;
-    const slaveTableInfo = fn.getTable(slaveClassName);
-    const slaveClassPOName = children.slaveClassName + 'PO';
-    if (children.relationType !== 'LIST_REF' && children.relationType !== 'REF_REF') {
-        return true;
-    } -%>
+        <%_ } -%>
+        <%_ tableRelation.children.forEach(children => {
+            const slaveName = children.slaveName;
+            const slaveClassName = children.slaveClassName;
+            const slaveTableInfo = fn.getTable(slaveClassName);
+            const slaveClassPOName = children.slaveClassName + 'PO';
+            if (children.relationType !== 'LIST_REF' && children.relationType !== 'REF_REF') {
+                return true;
+            } -%>
             // 更新从表
-            if (form.get<%- util.capFirst(slaveName) %>() != null && form.get<%- util.capFirst(slaveName) %>().size() >0) {
-<%_
-    let field = fn.getPrimaryKey(slaveClassName);
-    childIdType = field.propertyType; -%>
+            if (form.get<%- util.capFirst(slaveName) %>() != null && form.get<%- util.capFirst(slaveName) %>().size() > 0) {
+                <%_
+                    let field = fn.getPrimaryKey(slaveClassName);
+                    childIdType = field.propertyType; -%>
 
                 List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
 
-                for (<%- className %>ProcessStartForm.<%- className %>ProcessStart<%- slaveClassName %>Form slaveForm :form.get<%- util.capFirst(slaveName) %>()) {
+                for (<%- className %>ProcessStartForm.<%- className %>ProcessStart<%- slaveClassName %>Form slaveForm : form.get<%- util.capFirst(slaveName) %>()) {
 
-<%# 验证字段组合唯一性是否重复 -%>
-<%_ table = fn.getTable(slaveClassName);
-    if (table.table.indexJson) { -%>
-        // 验证字段组合唯一性是否重复
-        <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
-            let pairStr = "";
-            complexIndex.columns.forEach((col, idx) => {
-                let field = fn.getField(slaveClassName, col);
-                const uniqueName = util.capFirst(field.propertyName);
-                const uniqueValue = 'slaveForm.get' + uniqueName + '()'
-                if(pairStr) {
-                    pairStr = pairStr + ',';
-                }
-                    pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-                });  -%>
+                    <%# 验证字段组合唯一性是否重复 -%>
+                    <%_ table = fn.getTable(slaveClassName);
+                        if (table.table.indexJson) { -%>
+                            // 验证字段组合唯一性是否重复
+                            <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+                                let pairStr = "";
+                                complexIndex.columns.forEach((col, idx) => {
+                                    let field = fn.getField(slaveClassName, col);
+                                    const uniqueName = util.capFirst(field.propertyName);
+                                    const uniqueValue = 'slaveForm.get' + uniqueName + '()'
+                                    if(pairStr) {
+                                        pairStr = pairStr + ',';
+                                    }
+                                        pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+                                    }); -%>
                     DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
 
-        <%_ });
-    }  -%>
+                            <%_ }); -%>
+                        <%_ } -%>
                     <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
 
-<%_ if (children.masterPropertyName === 'id') { -%>
+                    <%_ if (children.masterPropertyName === 'id') { -%>
                     slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
-<%_ } -%>
+
+                    <%_ } -%>
                     // 如果没有ID，则执行新增操作，否则更新
                     slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
 
                     if (slavePO.getId() == null) {
-
                         <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
                         <%_ if (children.multiMeta.length > 0) { -%>
                         // 保存从表人员部门多选记录
@@ -2485,23 +2481,21 @@ if (table.table.indexJson) { -%>
                         <%_ } -%>
                         }));
                         <%_ } -%>
-
                     } else {
-
-                    <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
-                    <%_ if (slaveTableInfo.table.logicEnable) { -%>
+                        <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
+                        <%_ if (slaveTableInfo.table.logicEnable) { -%>
                         <%- slaveClassName %>PO rawPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(slavePO.getId());
-                    <%_ } else { -%>
+                        <%_ } else { -%>
                         <%- slaveClassName %>PO rawPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(slavePO.getId());
-                    <%_ } -%>
-                    <%_   } -%>
-    <%_ if (slaveTableInfo.table.logicEnable) { -%>
+                        <%_ } -%>
+                        <%_ } -%>
+                        <%_ if (slaveTableInfo.table.logicEnable) { -%>
                         <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicUpdateById(slavePO);
-    <%_ } else { -%>
-                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.updateById(slavePO);
-    <%_ } -%>
-                        <%_ if (children.multiMeta.length > 0) {
 
+                        <%_ } else { -%>
+                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.updateById(slavePO);
+                        <%_ } -%>
+                        <%_ if (children.multiMeta.length > 0) {
                             children.multiMeta.forEach(m => { -%>
                         if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
                             // 删除所有的人员部门多选数据
@@ -2512,40 +2506,38 @@ if (table.table.indexJson) { -%>
                             List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
                             if (CollUtil.isNotEmpty(deleteIds)) {
                                 <%- m.multiMapper %>.deleteBatchIds(deleteIds);
-                            }
-
-                            // 新增人员部门多选数据
-                            List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
-                            List<String> insertIds = CollUtil.subtractToList(slavePO.get<%- util.capFirst(m.propertyName) %>(), multiIds);
-                            if (CollUtil.isNotEmpty(insertIds)) {
-                                <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(slavePO.getId()));
-                            }
                         }
+                        // 新增人员部门多选数据
+                        List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                        List<String> insertIds = CollUtil.subtractToList(slavePO.get<%- util.capFirst(m.propertyName) %>(), multiIds);
+                        if (CollUtil.isNotEmpty(insertIds)) {
+                            <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(slavePO.getId()));
+                        }
+                    }
                         <%_ })} -%>
                     <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
-                        // 发送审计事件，做数据对比
-                        <%- slaveClassName %>PO finalSlavePO = slavePO;
-                        applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+                    // 发送审计事件，做数据对比
+                    <%- slaveClassName %>PO finalSlavePO = slavePO;
+                    applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                     <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                            <%- slaveClassName %>PO nowPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(finalSlavePO.getId());
+                        <%- slaveClassName %>PO nowPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(finalSlavePO.getId());
                     <%_ } else { -%>
-                            <%- slaveClassName %>PO nowPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(finalSlavePO.getId());
+                        <%- slaveClassName %>PO nowPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(finalSlavePO.getId());
                     <%_ } -%>
-                            List<Change> changes = t.apply(rawPo, nowPo);
-                            // 写审计日志
-                            dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes);
-                        }));
-                    <%_   } -%>
+                        List<Change> changes = t.apply(rawPo, nowPo);
+                        // 写审计日志
+                        dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes);
+                    }));
+                    <%_ } -%>
                     }
 
                     currentNeedSavedIds.add(slavePO.getId());
-                };
+                }
 
                 // 获取被移除的从实体
                 List<<%- slaveClassName + 'PO' %>> savedPOs = this.get<%- slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
 
                 savedPOs.forEach(po -> {
-
                     if (!currentNeedSavedIds.contains(po.getId())) {
                     <%_ if (children.dataDomain === 'REF') { -%>
                          this.update<%- children.slaveClassName %>ById(po.getId());
@@ -2578,32 +2570,31 @@ if (table.table.indexJson) { -%>
                 List<<%- slaveClassName + 'PO' %>> savedPOs = this.get<%- slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
 
                 savedPOs.forEach(po -> {
-
-                if (!currentNeedSavedIds.contains(po.getId())) {
-                <%_ if (children.dataDomain === 'REF') { -%>
-                    this.update<%- children.slaveClassName %>ById(po.getId());
-                <%_ } else {
-                if (slaveTableInfo.table.logicEnable) { -%>
-                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicDeleteById(po.getId());
-                <%_ } else { -%>
-                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteById(po.getId());
-                <%_ } -%>
-                <%_ if (children.multiMeta.length > 0) { -%>
+                    if (!currentNeedSavedIds.contains(po.getId())) {
+            <%_ if (children.dataDomain === 'REF') { -%>
+                        this.update<%- children.slaveClassName %>ById(po.getId());
+            <%_ } else {
+            if (slaveTableInfo.table.logicEnable) { -%>
+                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicDeleteById(po.getId());
+            <%_ } else { -%>
+                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteById(po.getId());
+            <%_ } -%>
+            <%_ if (children.multiMeta.length > 0) { -%>
                     // 删除人员部门多选记录
-                <%_ children.multiMeta.forEach(m => { -%>
+            <%_ children.multiMeta.forEach(m => { -%>
                     <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
-                <%_ })} -%>
-                <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) { -%>
-                // 发送审计事件，做数据对比
-                applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
-                // 写审计日志
-                dataAuditLoggingStorer.onDelete(po);
-                }));
-                <%_   } -%>
-                <%_} -%>
+            <%_ })} -%>
+            <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) { -%>
+                    // 发送审计事件，做数据对比
+                    applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+                        // 写审计日志
+                        dataAuditLoggingStorer.onDelete(po);
+                    }));
+            <%_ } -%>
+            <%_ } -%>
+                    }
+                });
             }
-            });
-        }
 <%_ }); -%>
 
             // 执行预留后置事件
@@ -2635,7 +2626,9 @@ if (table.table.indexJson) { -%>
         processStatusQuery.setBusinessRefScope(businessRefScope);
         ResponseInfo<ProcessStatusDTO> processStatusResponseInfo = processEngineFeignClient.getStatus(processStatusQuery);
         context.put("processStatusResponseInfo", processStatusResponseInfo);
+
         logger.info("启动流程前置校验 ==> processStatusQuery: {}, processStatusResponseInfo: {}", JSONUtil.toJsonStr(processStatusQuery), JSONUtil.toJsonStr(processStatusResponseInfo));
+
         if (!processStatusResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode()) || processStatusResponseInfo.getData() != null) {
             // 缺省值为TRUE
             if (Optional.ofNullable(processStatusResponseInfo.getData().getIsExist()).orElse(Boolean.TRUE)) {
@@ -2662,7 +2655,9 @@ if (table.table.indexJson) { -%>
             processStartForm.setProcessDefinitionKey(form.get__PROCESSSTARTPARAMETER__().getProcessDefinitionKey());
             ResponseInfo<ProcessStartedResultDTO> startResponseInfo = processEngineFeignClient.start(processStartForm);
             context.put("startResponseInfo", startResponseInfo);
+
             logger.info("启动流程 ==> processStartForm: {}, startResponseInfo: {}", JSONUtil.toJsonStr(processStartForm), JSONUtil.toJsonStr(startResponseInfo));
+
             if (!startResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode()) || startResponseInfo.getData() != null) {
                 vo = BeanUtil.copyProperties(startResponseInfo.getData(),<%- className %>ProcessStartVO.class);
                 // TODO 这里成功可以判断是否要更新实体上关联的流程状态以及流程实例ID
@@ -2676,7 +2671,6 @@ if (table.table.indexJson) { -%>
 
                 return null;
             }
-
         } else {
             // 事务回滚
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
@@ -2736,13 +2730,15 @@ if (table.table.indexJson) { -%>
         // 更新主表
         masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
 
-<%_ if (masterTableInfo.table.extendJson && masterTableInfo.table.extendJson.enableAuditLog) {-%>
+    <%_ if (masterTableInfo.table.extendJson && masterTableInfo.table.extendJson.enableAuditLog) {-%>
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         <%- masterClassPOName %> <%- className %>RawPo = mapper.logicSelectById(masterRecord.getId());
+
         <%_ } else { -%>
         <%- masterClassPOName %> <%- className %>RawPo = mapper.selectById(masterRecord.getId());
+
         <%_ } -%>
-<%_   } -%>
+    <%_ } -%>
 <%_ if (masterTableInfo.table.logicEnable) { -%>
         int updateFlag = mapper.logicUpdateById(masterRecord);
 
@@ -2793,182 +2789,179 @@ if (table.table.indexJson) { -%>
     if (children.relationType !== 'LIST_REF' && children.relationType !== 'REF_REF') {
         return true;
     } -%>
-            // 更新从表
-            if (form.get<%- util.capFirst(slaveName) %>() != null && form.get<%- util.capFirst(slaveName) %>().size() >0) {
-    <%_
-    let field = fn.getPrimaryKey(slaveClassName);
-    childIdType = field.propertyType; -%>
+        // 更新从表
+        if (form.get<%- util.capFirst(slaveName) %>() != null && form.get<%- util.capFirst(slaveName) %>().size() > 0) {
+        <%_
+        let field = fn.getPrimaryKey(slaveClassName);
+        childIdType = field.propertyType; -%>
 
-                List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
+            List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
 
-                for (<%- className %>ProcessTaskHandleForm.<%- className %>ProcessTaskHandle<%- slaveClassName %>Form slaveForm :form.get<%- util.capFirst(slaveName) %>()) {
+            for (<%- className %>ProcessTaskHandleForm.<%- className %>ProcessTaskHandle<%- slaveClassName %>Form slaveForm : form.get<%- util.capFirst(slaveName) %>()) {
 
-    <%# 验证字段组合唯一性是否重复 -%>
-    <%_ table = fn.getTable(slaveClassName);
-    if (table.table.indexJson) { -%>
-        // 验证字段组合唯一性是否重复
-        <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
-            let pairStr = "";
-            complexIndex.columns.forEach((col, idx) => {
-                let field = fn.getField(slaveClassName, col);
-                const uniqueName = util.capFirst(field.propertyName);
-                const uniqueValue = 'slaveForm.get' + uniqueName + '()'
-                if(pairStr) {
-                    pairStr = pairStr + ',';
-                }
-                    pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-                });  -%>
-                    DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
+            <%# 验证字段组合唯一性是否重复 -%>
+            <%_ table = fn.getTable(slaveClassName);
+            if (table.table.indexJson) { -%>
+                // 验证字段组合唯一性是否重复
+                <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+                    let pairStr = "";
+                    complexIndex.columns.forEach((col, idx) => {
+                        let field = fn.getField(slaveClassName, col);
+                        const uniqueName = util.capFirst(field.propertyName);
+                        const uniqueValue = 'slaveForm.get' + uniqueName + '()'
+                        if(pairStr) {
+                            pairStr = pairStr + ',';
+                        }
+                            pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+                        });  -%>
+                DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
 
-        <%_ });
-    }  -%>
-                    <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
+                <%_ });
+            } -%>
+                <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
 
     <%_ if (children.masterPropertyName === 'id') { -%>
-                    slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
+                slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
     <%_ } -%>
-                    // 如果没有ID，则执行新增操作，否则更新
-                    slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
+                // 如果没有ID，则执行新增操作，否则更新
+                slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
 
-                    if (slavePO.getId() == null) {
+                if (slavePO.getId() == null) {
 
-                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
-                        <%_ if (children.multiMeta.length > 0) { -%>
-                        // 保存从表人员部门多选记录
-                            <%_ children.multiMeta.forEach(m => { -%>
-                        if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
-                            <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
-                        }
-                        <%_ })} -%>
-                        <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
-                        // 发送审计事件
-                        <%- slaveClassName %>PO finalSlavePO = slavePO;
-                        applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
-                            // 写审计日志
-                        <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                            dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(finalSlavePO.getId()));
-                        <%_ } else { -%>
-                            dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(finalSlavePO.getId()));
-                        <%_ } -%>
-                        }));
-                        <%_ } -%>
+                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
+                    <%_ if (children.multiMeta.length > 0) { -%>
+                    // 保存从表人员部门多选记录
+                        <%_ children.multiMeta.forEach(m => { -%>
+                    if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
+                        <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                    }
+                    <%_ })} -%>
+                    <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
+                    // 发送审计事件
+                    <%- slaveClassName %>PO finalSlavePO = slavePO;
+                    applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+                        // 写审计日志
+                    <%_ if (slaveTableInfo.table.logicEnable) { -%>
+                        dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(finalSlavePO.getId()));
+                    <%_ } else { -%>
+                        dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(finalSlavePO.getId()));
+                    <%_ } -%>
+                    }));
+                    <%_ } -%>
 
+                } else {
+
+                    <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
+                    <%_ if (slaveTableInfo.table.logicEnable) { -%>
+                    <%- slaveClassName %>PO rawPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(slavePO.getId());
+                    <%_ } else { -%>
+                    <%- slaveClassName %>PO rawPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(slavePO.getId());
+                    <%_ } -%>
+                    <%_ } -%>
+                    <%_ if (slaveTableInfo.table.logicEnable) { -%>
+                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicUpdateById(slavePO);
+                    <%_ } else { -%>
+                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.updateById(slavePO);
+                    <%_ } -%>
+                    <%_ if (children.multiMeta.length > 0) {
+                        children.multiMeta.forEach(m => { -%>
+                    if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
+                        // 删除所有的人员部门多选数据
+                        <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
                     } else {
-
-                    <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
-                    <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                        <%- slaveClassName %>PO rawPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(slavePO.getId());
-                    <%_ } else { -%>
-                        <%- slaveClassName %>PO rawPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(slavePO.getId());
-                    <%_ } -%>
-                    <%_   } -%>
-    <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicUpdateById(slavePO);
-    <%_ } else { -%>
-                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.updateById(slavePO);
-    <%_ } -%>
-                        <%_ if (children.multiMeta.length > 0) {
-
-                    children.multiMeta.forEach(m => { -%>
-                        if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
-                            // 删除所有的人员部门多选数据
-                            <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
-                        } else {
-                            // 删除人员部门多选数据
-                            List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
-                            List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
-                            if (CollUtil.isNotEmpty(deleteIds)) {
-                                <%- m.multiMapper %>.deleteBatchIds(deleteIds);
-                            }
-
-                            // 新增人员部门多选数据
-                            List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
-                            List<String> insertIds = CollUtil.subtractToList(slavePO.get<%- util.capFirst(m.propertyName) %>(), multiIds);
-                            if (CollUtil.isNotEmpty(insertIds)) {
-                                <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(slavePO.getId()));
-                            }
+                        // 删除人员部门多选数据
+                        List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
+                        List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
+                        if (CollUtil.isNotEmpty(deleteIds)) {
+                            <%- m.multiMapper %>.deleteBatchIds(deleteIds);
                         }
+
+                        // 新增人员部门多选数据
+                        List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                        List<String> insertIds = CollUtil.subtractToList(slavePO.get<%- util.capFirst(m.propertyName) %>(), multiIds);
+                        if (CollUtil.isNotEmpty(insertIds)) {
+                            <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(slavePO.getId()));
+                        }
+                    }
                         <%_ })} -%>
                     <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
-                        // 发送审计事件，做数据对比
-                        <%- slaveClassName %>PO finalSlavePO = slavePO;
-                        applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+                    // 发送审计事件，做数据对比
+                    <%- slaveClassName %>PO finalSlavePO = slavePO;
+                    applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                     <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                            <%- slaveClassName %>PO nowPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(finalSlavePO.getId());
+                        <%- slaveClassName %>PO nowPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(finalSlavePO.getId());
                     <%_ } else { -%>
-                            <%- slaveClassName %>PO nowPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(finalSlavePO.getId());
+                        <%- slaveClassName %>PO nowPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(finalSlavePO.getId());
                     <%_ } -%>
-                            List<Change> changes = t.apply(rawPo, nowPo);
-                            // 写审计日志
-                            dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes);
-                        }));
+                        List<Change> changes = t.apply(rawPo, nowPo);
+                        // 写审计日志
+                        dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes);
+                    }));
                     <%_   } -%>
-                    }
+                }
 
-                    currentNeedSavedIds.add(slavePO.getId());
-                };
+                currentNeedSavedIds.add(slavePO.getId());
+            }
 
-                // 获取被移除的从实体
-                List<<%- slaveClassName + 'PO' %>> savedPOs = this.get<%- slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
+            // 获取被移除的从实体
+            List<<%- slaveClassName + 'PO' %>> savedPOs = this.get<%- slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
 
-                savedPOs.forEach(po -> {
-
-                    if (!currentNeedSavedIds.contains(po.getId())) {
-                    <%_ if (children.dataDomain === 'REF') { -%>
-                         this.update<%- children.slaveClassName %>ById(po.getId());
-                    <%_ } else {
-                        if (slaveTableInfo.table.logicEnable) { -%>
-                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicDeleteById(po.getId());
-                        <%_ } else { -%>
-                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteById(po.getId());
-                        <%_ } -%>
-                        <%_ if (children.multiMeta.length > 0) { -%>
-                        // 删除从表人员部门多选数据
-                            <%_ children.multiMeta.forEach(m => { -%>
-                        <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
-                        <%_ })} -%>
-                        <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) { -%>
-                        // 发送审计事件，做数据对比
-                        applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
-                            // 写审计日志
-                            dataAuditLoggingStorer.onDelete(po);
-                        }));
-                        <%_   } -%>
-                    <%_} -%>
-                    }
-                });
-            } else {
-                //从表为空全部删除
-                // 获取被移除的从实体
-                List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
-                // 获取被移除的从实体
-                List<<%- slaveClassName + 'PO' %>> savedPOs = this.get<%- slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
-
-                savedPOs.forEach(po -> {
-
+            savedPOs.forEach(po -> {
                 if (!currentNeedSavedIds.contains(po.getId())) {
                 <%_ if (children.dataDomain === 'REF') { -%>
-                    this.update<%- children.slaveClassName %>ById(po.getId());
+                     this.update<%- children.slaveClassName %>ById(po.getId());
                 <%_ } else {
-                if (slaveTableInfo.table.logicEnable) { -%>
+                    if (slaveTableInfo.table.logicEnable) { -%>
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicDeleteById(po.getId());
-                <%_ } else { -%>
+                    <%_ } else { -%>
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteById(po.getId());
-                <%_ } -%>
-                <%_ if (children.multiMeta.length > 0) { -%>
-                    // 删除人员部门多选记录
-                <%_ children.multiMeta.forEach(m => { -%>
+                    <%_ } -%>
+                    <%_ if (children.multiMeta.length > 0) { -%>
+                    // 删除从表人员部门多选数据
+                        <%_ children.multiMeta.forEach(m => { -%>
                     <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
-                <%_ })} -%>
-                <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) { -%>
+                    <%_ })} -%>
+                    <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) { -%>
+                    // 发送审计事件，做数据对比
+                    applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+                        // 写审计日志
+                        dataAuditLoggingStorer.onDelete(po);
+                    }));
+                    <%_   } -%>
+                <%_} -%>
+                }
+            });
+        } else {
+            //从表为空全部删除
+            // 获取被移除的从实体
+            List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
+            // 获取被移除的从实体
+            List<<%- slaveClassName + 'PO' %>> savedPOs = this.get<%- slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
+
+            savedPOs.forEach(po -> {
+                if (!currentNeedSavedIds.contains(po.getId())) {
+            <%_ if (children.dataDomain === 'REF') { -%>
+                    this.update<%- children.slaveClassName %>ById(po.getId());
+            <%_ } else {
+            if (slaveTableInfo.table.logicEnable) { -%>
+                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicDeleteById(po.getId());
+            <%_ } else { -%>
+                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteById(po.getId());
+            <%_ } -%>
+            <%_ if (children.multiMeta.length > 0) { -%>
+                // 删除人员部门多选记录
+            <%_ children.multiMeta.forEach(m => { -%>
+                    <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(po.getId()));
+            <%_ })} -%>
+            <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) { -%>
                 // 发送审计事件，做数据对比
                 applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
-                // 写审计日志
-                dataAuditLoggingStorer.onDelete(po);
+                    // 写审计日志
+                    dataAuditLoggingStorer.onDelete(po);
                 }));
-                <%_   } -%>
-                <%_} -%>
-            }
+            <%_ } -%>
+            <%_} -%>
+                }
             });
         }
 <%_ }); -%>
@@ -3009,7 +3002,9 @@ if (table.table.indexJson) { -%>
         taskHandleForm.setComment(BeanUtil.copyProperties(form.get__TASKHANDLEPARAMETER__().getComment(), TaskHandleForm.Comment.class));
         ResponseInfo<Boolean> taskHandleResponseInfo = processEngineFeignClient.taskHandle(taskHandleForm);
         context.put("taskHandleResponseInfo", taskHandleResponseInfo);
+
         logger.info("流程任务操作 ==> taskHandleForm: {}, taskHandleResponseInfo: {}", JSONUtil.toJsonStr(taskHandleForm), JSONUtil.toJsonStr(taskHandleResponseInfo));
+
         if (!taskHandleResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode()) || taskHandleResponseInfo.getData() != null) {
             // 缺省值为FALSE
             if (Optional.ofNullable(taskHandleResponseInfo.getData()).orElse(Boolean.FALSE)) {
@@ -3025,7 +3020,6 @@ if (table.table.indexJson) { -%>
                 <%- classNameLower %>Plugin.afterOnProcessTaskHandleForm(form, "processTaskHandle", context);
                 return Boolean.FALSE;
             }
-
         } else {
             // 事务回滚
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
@@ -3060,7 +3054,9 @@ if (table.table.indexJson) { -%>
         taskListQuery.setBusinessRefType(bussinessRefType);
         taskListQuery.setBusinessRefScope(businessRefScope);
         ResponseInfo<List<TaskListDTO>> getTasksResponseInfo = processEngineFeignClient.getTasks(taskListQuery);
+
         logger.info("查询审批任务列表 ==> taskListQuery: {}, getTasksResponseInfo: {}", JSONUtil.toJsonStr(taskListQuery), JSONUtil.toJsonStr(getTasksResponseInfo));
+
         if (!getTasksResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode()) || getTasksResponseInfo.getData() != null) {
             List<TaskListDTO> data = getTasksResponseInfo.getData();
             if (CollUtil.isNotEmpty(data)) {
@@ -3093,7 +3089,9 @@ if (table.table.indexJson) { -%>
         processChartQuery.setBusinessRefType(bussinessRefType);
         processChartQuery.setBusinessRefScope(businessRefScope);
         ResponseInfo<ProcessChartDTO> getChartResponseInfo = processEngineFeignClient.getChart(processChartQuery);
+
         logger.debug("查询流程图 ==> processChartQuery: {}, getChartResponseInfo: {}", JSONUtil.toJsonStr(processChartQuery), JSONUtil.toJsonStr(getChartResponseInfo));
+
         if (!getChartResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode()) || getChartResponseInfo.getData() != null) {
             ProcessChartDTO data = getChartResponseInfo.getData();
             if (data != null) {
@@ -3126,7 +3124,9 @@ if (table.table.indexJson) { -%>
         processStatusQuery.setBusinessRefType(businessRefType);
         processStatusQuery.setBusinessRefScope(businessRefScope);
         ResponseInfo<ProcessStatusDTO> processStatusResponseInfo = processEngineFeignClient.getStatus(processStatusQuery);
+
         logger.info("查询流程状态 ==> processStatusQuery: {}, processStatusResponseInfo: {}", JSONUtil.toJsonStr(processStatusQuery), JSONUtil.toJsonStr(processStatusResponseInfo));
+
         if (!processStatusResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode()) || processStatusResponseInfo.getData() != null) {
             ProcessStatusDTO data = processStatusResponseInfo.getData();
             if (data != null) {
@@ -3149,7 +3149,7 @@ if (table.table.indexJson) { -%>
         const fieldType = field ? field.propertyType : idType;
         const slaveTableInfo = fn.getTable(children.slaveClassName);
 -%>
-    /*
+    /**
      * 级联查找关联表数据
      */
     private List<<%- util.capFirst(children.slaveClassName) + 'PO' %>> get<%- children.slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(<%- fieldType %> id) {
@@ -3165,7 +3165,7 @@ if (table.table.indexJson) { -%>
 
 <%# 引用关系：级联更新关联id为空 -%>
 <%_ if (children.dataDomain === 'REF') { -%>
-    /*
+    /**
      * 根据关联字段级联更新关联表数据
      */
     private int update<%- children.slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(<%- fieldType %> <%- children.slavePropertyName %>) {
@@ -3175,7 +3175,7 @@ if (table.table.indexJson) { -%>
         return <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
 
-    /*
+    /**
      * 根据关联字段级联更新关联表数据
      */
     private int update<%- children.slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(List<<%- fieldType %>> <%- children.slavePropertyName %>s) {
@@ -3186,7 +3186,7 @@ if (table.table.indexJson) { -%>
     }
 
 <%_ } else { -%>
-    /*
+    /**
      * 级联删除关联表数据
      */
     private int <%- deleteMethodName %>(<%- fieldType %> id) {
@@ -3200,7 +3200,7 @@ if (table.table.indexJson) { -%>
         <%_ } -%>
     }
 
-    /*
+    /**
      * 级联删除关联表数据
      */
     private int <%- deleteMethodName %>(List<<%- fieldType %>> ids) {
@@ -3213,17 +3213,15 @@ if (table.table.indexJson) { -%>
         return <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.delete(wrapper);
     <%_ } -%>
     }
-
     <%_ }
     }
-
 }); -%>
 <%_ fn.distinctForm(tableRelation.children).forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
     const updateMethodName = slaveTableInfo.table.logicEnable ? 'logicUpdate' : 'update';
     const slaveIdType = fn.getPrimaryKey(children.slaveClassName).propertyType;
 -%>
-    /*
+    /**
      * 根据id级联更新关联表数据
      */
     private int update<%- children.slaveClassName %>ById(<%- slaveIdType %> id) {
@@ -3233,7 +3231,7 @@ if (table.table.indexJson) { -%>
         return <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.<%- updateMethodName %>(null, wrapper);
     }
 
-    /*
+    /**
      * 根据id级联更新关联表数据
      */
     private int update<%- children.slaveClassName %>ById(List<<%- slaveIdType %>> ids) {
