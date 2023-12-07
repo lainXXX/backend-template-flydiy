@@ -2827,7 +2827,6 @@ if (table.table.indexJson) { -%>
                 slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
 
                 if (slavePO.getId() == null) {
-
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
                     <%_ if (children.multiMeta.length > 0) { -%>
                     // 保存从表人员部门多选记录
@@ -2848,9 +2847,7 @@ if (table.table.indexJson) { -%>
                     <%_ } -%>
                     }));
                     <%_ } -%>
-
                 } else {
-
                     <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
                     <%_ if (slaveTableInfo.table.logicEnable) { -%>
                     <%- slaveClassName %>PO rawPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(slavePO.getId());
