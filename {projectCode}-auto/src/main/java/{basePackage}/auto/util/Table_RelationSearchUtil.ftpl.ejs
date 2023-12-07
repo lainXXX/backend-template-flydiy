@@ -70,11 +70,18 @@ public class <%- util.capFirst(utilClassName) %> {
                 continue;
             }
         -%>
-            <%_ if (masterField.logic && masterField.columnName === 'is_deleted') { continue } -%>
-            <%_ if (masterField.searchType == null || masterField.searchType == '' || masterField.searchType == undefined) { -%>
+            <%_ if (masterField.logic) {
+                    if (masterField.dataDomainId === 'INT' || masterField.dataDomainId === 'LONG' || masterField.dataDomainId === 'TIMESTAMP') {-%>
+        lambdaWrapper.eq("t.<%- masterField.columnName -%>", 0);
+                <%_ } else if (masterField.dataDomainId === 'BOOL'){-%>
+        lambdaWrapper.eq("t.<%- masterField.columnName -%>", false);
+                <%_ } else if (masterField.dataDomainId === 'TEXT'){-%>
+        lambdaWrapper.eq("t.<%- masterField.columnName -%>", "0");
+                <%_ }-%>
+                <%_ } else if (masterField.searchType == null || masterField.searchType == '' || masterField.searchType == undefined) { -%>
         lambdaWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>()), "<%- 't.' + masterField.columnName -%>", query.get<%- util.capFirst(masterField.propertyName) %>());
 
-                <%_} else if (masterField.searchType == 'equals') { -%>
+                <%_ } else if (masterField.searchType == 'equals') { -%>
         lambdaWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>()), "<%- 't.' + masterField.columnName -%>", query.get<%- util.capFirst(masterField.propertyName) %>());
 
                 <%_ } else if (masterField.searchType == 'notEquals') { -%>
@@ -137,17 +144,7 @@ public class <%- util.capFirst(utilClassName) %> {
 
                 <%_ } -%>
             <%_ } -%>
-            <%_ let logicField = fn.getLogicField(masterFields) -%>
-            <%_ if (masterTableInfo.table.logicEnable && logicField != null) { -%>
-                <%_ let logicValue = '"0"' -%>
-                    <%_ if (logicField.propertyType === 'Boolean') { -%>
-                        <%_ logicValue = 'false' -%>
-                    <%_ } else if (logicField.propertyType == 'Integer' || logicField.propertyType == 'Long') { -%>
-                        <%_ logicValue = '0' -%>
-                    <%_ } -%>
-        lambdaWrapper.eq("<%- 't.' + logicField.columnName -%>", <%- logicValue %>);
 
-            <%_ } -%>
         <%_ } -%>
         <%_ if (children != null && children.length > 0) { -%>
             <%_ fn.distinctVO(children).forEach(child => { -%>
@@ -189,12 +186,19 @@ public class <%- util.capFirst(utilClassName) %> {
                 continue;
             }
         -%>
-                <%_ if (slaveField.logic && slaveField.columnName === 'is_deleted') { continue } -%>
-                <%_ if (slaveField.searchType == null || slaveField.searchType == '' || slaveField.searchType == undefined) { -%>
+                <%_ if (slaveField.logic) {
+                        if (slaveField.dataDomainId === 'INT' || slaveField.dataDomainId === 'LONG' || slaveField.dataDomainId === 'TIMESTAMP') {-%>
+        lambdaWrapper.eq("t.<%- slaveField.columnName -%>", 0);
+                    <%_ } else if (slaveField.dataDomainId === 'BOOL'){-%>
+        lambdaWrapper.eq("t.<%- slaveField.columnName -%>", false);
+                    <%_ } else if (slaveField.dataDomainId === 'TEXT'){-%>
+        lambdaWrapper.eq("t.<%- slaveField.columnName -%>", "0");
+                    <%_ }-%>
+
+                <%_ } else if (slaveField.searchType == null || slaveField.searchType == '' || slaveField.searchType == undefined) { -%>
         lambdaWrapper.eq(ObjectUtil.isNotEmpty(slaveQuery.get<%- util.capFirst(slaveField.propertyName) %>()), "<%- t + '.' + slaveField.columnName -%>", slaveQuery.get<%- util.capFirst(slaveField.propertyName) %>());
 
-                <%_ } -%>
-                <%_ if (slaveField.searchType == 'equals') { -%>
+                <%_ } else if (slaveField.searchType == 'equals') { -%>
         lambdaWrapper.eq(ObjectUtil.isNotEmpty(slaveQuery.get<%- util.capFirst(slaveField.propertyName) %>()), "<%- t + '.' + slaveField.columnName -%>", slaveQuery.get<%- util.capFirst(slaveField.propertyName) %>());
 
                 <%_ } else if (slaveField.searchType == 'notEquals') { -%>
@@ -249,17 +253,6 @@ public class <%- util.capFirst(utilClassName) %> {
 
                 <%_ } -%>
             <%_ } -%>
-            <%_ let logicField = fn.getLogicField(slaveFields) -%>
-            <%_ if (slaveTableInfo.table.logicEnable && logicField != null) { -%>
-                <%_ let logicValue = '"0"' -%>
-                    <%_ if (logicField.propertyType === 'Boolean') { -%>
-                        <%_ logicValue = 'false' -%>
-                    <%_ } else if (logicField.propertyType == 'Integer' || logicField.propertyType == 'Long') { -%>
-                        <%_ logicValue = '0' -%>
-                    <%_ } -%>
-        lambdaWrapper.eq("<%- t + '.' + logicField.columnName -%>", <%- logicValue %>);
-
-            <%_ } -%>
         <%_ } -%>
     }
 
@@ -278,17 +271,6 @@ public class <%- util.capFirst(utilClassName) %> {
 
         lambdaWrapper.selectAll(<%- util.capFirst(masterClassName) %>PO.class, "t");
 
-        <%_ let logicField = fn.getLogicField(masterFields) -%>
-        <%_ if (masterTableInfo.table.logicEnable && logicField != null) { -%>
-            <%_ let logicValue = '"0"' -%>
-                <%_ if (logicField.propertyType === 'Boolean') { -%>
-                    <%_ logicValue = 'false' -%>
-                <%_ } else if (logicField.propertyType == 'Integer' || logicField.propertyType == 'Long') { -%>
-                    <%_ logicValue = '0' -%>
-                <%_ } -%>
-        lambdaWrapper.eq("<%- 't.' + logicField.columnName -%>", <%- logicValue %>);
-
-        <%_ } -%>
         if (CollUtil.isNotEmpty(masterQueryRule.<%- 'get' + util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRuleList' %>())) {
 
             for (<%- util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRule' %> queryRule : masterQueryRule.<%- 'get' + util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRuleList' %>()) {
@@ -307,6 +289,19 @@ public class <%- util.capFirst(utilClassName) %> {
                 }
             <% })
             } %>
+            <%_ let logicField = fn.getLogicField(masterFields) -%>
+            <%_ if (logicField != null) { -%>
+                if ("<%- logicField.columnName %>".equals(queryRule.getColumnName())){
+                <%_ if (logicField.dataDomainId === 'INT' || logicField.dataDomainId === 'LONG' || logicField.dataDomainId === 'TIMESTAMP') {-%>
+                    lambdaWrapper.eq("t.<%- logicField.columnName -%>", 0);
+                <%_ } else if (logicField.dataDomainId === 'BOOL'){-%>
+                    lambdaWrapper.eq("t.<%- logicField.columnName -%>", false);
+                <%_ } else if (logicField.dataDomainId === 'TEXT'){-%>
+                    lambdaWrapper.eq("t.<%- logicField.columnName -%>", "0");
+                <%_ }-%>
+                    continue;
+                }
+            <%_ } -%>
 
                 String masterColumnName = String.format("t.%s", queryRule.getColumnName());
 
@@ -466,17 +461,7 @@ public class <%- util.capFirst(utilClassName) %> {
 
         lambdaWrapper.selectAll(<%- util.capFirst(masterClassName) %>PO.class, "t");
 
-        <%_ logicField = fn.getLogicField(masterFields) -%>
-        <%_ if (masterTableInfo.table.logicEnable && logicField != null) { -%>
-        <%_ logicValue = '"0"' -%>
-        <%_ if (logicField.propertyType === 'Boolean') { -%>
-        <%_ logicValue = 'false' -%>
-        <%_ } else if (logicField.propertyType == 'Integer' || logicField.propertyType == 'Long') { -%>
-        <%_ logicValue = '0' -%>
-        <%_ } -%>
-        lambdaWrapper.eq("<%- 't.' + logicField.columnName -%>", <%- logicValue %>);
 
-        <%_ } -%>
         if (CollUtil.isNotEmpty(masterQueryRule.<%- 'get' + util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRuleList' %>())) {
 
             for (<%- util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRule' %> queryRule : masterQueryRule.<%- 'get' + util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRuleList' %>()) {
@@ -495,7 +480,19 @@ public class <%- util.capFirst(utilClassName) %> {
             }
         <% })
         } %>
-
+            <%_ logicField = fn.getLogicField(masterFields) -%>
+            <%_ if (logicField != null) { -%>
+                if ("<%- logicField.columnName %>".equals(queryRule.getColumnName())){
+                <%_ if (logicField.dataDomainId === 'INT' || logicField.dataDomainId === 'LONG' || logicField.dataDomainId === 'TIMESTAMP') {-%>
+                    lambdaWrapper.eq("t.<%- logicField.columnName -%>", 0);
+                <%_ } else if (logicField.dataDomainId === 'BOOL'){-%>
+                    lambdaWrapper.eq("t.<%- logicField.columnName -%>", false);
+                <%_ } else if (logicField.dataDomainId === 'TEXT'){-%>
+                    lambdaWrapper.eq("t.<%- logicField.columnName -%>", "0");
+                <%_ }-%>
+                    continue;
+                }
+            <%_ } -%>
                 if (SearchType.getByCode(queryRule.getSearchType()) == SearchType.ORDER_BY_ASC || SearchType.getByCode(queryRule.getSearchType()) == SearchType.ORDER_BY_DESC) {
                     continue;
                 }
@@ -666,18 +663,20 @@ public class <%- util.capFirst(utilClassName) %> {
 
        <%_ const slaveTableInfo = fn.getTable(child.slaveClassName); -%>
         <%_ let slaveFields = slaveTableInfo.fields -%>
-        <%_ let logicField = fn.getLogicField(slaveFields) -%>
-        <%_ if (slaveTableInfo.table.logicEnable && logicField != null) { -%>
-            <%_ let logicValue = '"0"' -%>
-            <%_ if (logicField.propertyType === 'Boolean') { -%>
-                <%_ logicValue = 'false' -%>
-            <%_ } else if (logicField.propertyType == 'Integer' || logicField.propertyType == 'Long') { -%>
-                <%_ logicValue = '0' -%>
-            <%_ } -%>
-        lambdaWrapper.eq("<%- t + '.' + logicField.columnName -%>", <%- logicValue %>);
-
-        <%_ } -%>
         for (<%- util.capFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %> <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %> : queryRule) {
+        <%_ logicField = fn.getLogicField(slaveFields) -%>
+        <%_ if (logicField != null) { -%>
+            if ("<%- logicField.columnName %>".equals(<%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getColumnName())){
+            <%_ if (logicField.dataDomainId === 'INT' || logicField.dataDomainId === 'LONG' || logicField.dataDomainId === 'TIMESTAMP') {-%>
+                lambdaWrapper.eq(String.format("<%- t + '.%s' %>", <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getColumnName()), 0);
+            <%_ } else if (logicField.dataDomainId === 'BOOL'){-%>
+                lambdaWrapper.eq(String.format("<%- t + '.%s' %>", <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getColumnName()), false);
+            <%_ } else if (logicField.dataDomainId === 'TEXT'){-%>
+                lambdaWrapper.eq(String.format("<%- t + '.%s' %>", <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getColumnName()), "0");
+            <%_ }-%>
+                continue;
+            }
+        <%_ } -%>
 
             String slaveColumnName = String.format("<%- t + '.%s' %>", <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getColumnName());
 
