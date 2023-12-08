@@ -33,7 +33,7 @@ public class <%- className %> {
         // 设置 tableColumn 部分
         ObjectNode tableColumnNode = mapper.createObjectNode();
 <%_ masterTableInfo.fields.forEach(field =>{ -%>
-        tableColumnNode.putArray("<%- field.columnName %>").add("$.<%- field.columnName %>");
+        tableColumnNode.putArray("<%- field.propertyName %>").add("$.<%- field.propertyName %>");
 <%_ }) -%>
         masterNode.set("tableColumn", tableColumnNode);
 
@@ -51,7 +51,7 @@ public class <%- className %> {
         // 设置 tableColumn 部分
         ObjectNode <%- slaveTableClassName %>ColumnNode = mapper.createObjectNode();
 <%_ slaveTableInfo.fields.forEach(field =>{ -%>
-        <%- slaveTableClassName %>ColumnNode.putArray("<%- field.columnName %>").add("$.<%- field.columnName %>");
+        <%- slaveTableClassName %>ColumnNode.putArray("<%- field.propertyName %>").add("$.<%- field.propertyName %>");
 <%_ }) -%>
 
         <%- slaveTableClassName %>Node.set("<%- slaveTableClassName %>ColumnNode", <%- slaveTableClassName %>ColumnNode);
