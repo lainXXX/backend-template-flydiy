@@ -24,7 +24,7 @@ import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
 import cn.flydiy.cloud.base.exception.plugin.ValidatorException;
 import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
-import cn.flydiy.cloud.data.mybatis.query.MPJLambdaQueryWrapper;
+import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
@@ -98,7 +98,7 @@ masterTableInfo.fields.forEach(field => {
 
         Page<<%- masterClassPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
 
-        MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         Page<<%- masterClassPOName %>> pageResult = mapper.logicSelectPage(page, lambdaWrapper);
@@ -265,7 +265,7 @@ tableRelation.children.forEach(children => {
 
         Page<<%- masterClassPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
 
-        MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         Page<<%- masterClassPOName %>> pageResult = mapper.logicSelectPage(page, lambdaWrapper);
@@ -412,7 +412,7 @@ tableRelation.children.forEach(children => {
         // 预留钩子事件
         <%- classNameLower %>Plugin.beforeOnQueryRule(query, "listCount", context);
 
-        MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
 
         lambdaWrapper.getSelectColumns().clear();
 
@@ -440,7 +440,7 @@ tableRelation.children.forEach(children => {
         <%- classNameLower %>Plugin.beforeOnDelete(query, "deleteByParam", context);
 
         // 查询数据
-        MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         List<<%- masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
@@ -506,7 +506,7 @@ tableRelation.children.forEach(children => {
         <%- classNameLower %>Plugin.beforeOnDelete(query, "deleteByParam", context);
 
         // 查询数据
-        MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         List<<%- masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
@@ -577,7 +577,7 @@ tableRelation.children.forEach(children => {
         <%- classNameLower %>Plugin.beforeOnQueryRule(query, "listOne", context);
 
         // 查询数据
-        MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         List<<%- masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
@@ -683,7 +683,7 @@ tableRelation.children.forEach(children => {
         List<<%- className + 'ListVO' %>> results = new ArrayList<>();
 
         // 查询数据
-        MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
 
         List<<%- masterClassPOName %>> records = new ArrayList<>();
 
