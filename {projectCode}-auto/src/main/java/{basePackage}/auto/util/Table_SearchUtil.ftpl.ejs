@@ -2,7 +2,7 @@ package <%- basePackage %>;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
-import cn.flydiy.cloud.data.mybatis.query.MPJLambdaQueryWrapper;
+import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
 <%_ if (searchUtilImprots != null && searchUtilImprots.length > 0) { -%>
     <%_ searchUtilImprots.forEach(searchUtilImprot => { -%>
 <%- searchUtilImprot %>
@@ -14,7 +14,7 @@ import java.util.Arrays;
 import java.util.List;
 
 /**
- * 数据表模型MPJLambdaQueryWrapper构造工具类
+ * 数据表模型MPJLambdaWrapper构造工具类
  *
  * @author 飞速低代码平台
  * @version <%- baseDependence.displayName %>
@@ -26,11 +26,11 @@ public class <%- className %>SearchUtil {
      * 默认接口查询条件构造
      *
      * @param query
-     * @return MPJLambdaQueryWrapper对象
+     * @return MPJLambdaWrapper对象
      */
-    public static MPJLambdaQueryWrapper<<%- poClassName + 'PO' %>> constructWrapper(<%- className + 'Query' %> query) {
+    public static MPJLambdaWrapper<<%- poClassName + 'PO' %>> constructWrapper(<%- className + 'Query' %> query) {
 
-        MPJLambdaQueryWrapper<<%- poClassName + 'PO' %>> lambdaQueryWrapper = new MPJLambdaQueryWrapper<>();
+        MPJLambdaWrapper<<%- poClassName + 'PO' %>> lambdaQueryWrapper = new MPJLambdaWrapper<>();
 
         lambdaQueryWrapper.selectAll(<%- poClassName + 'PO.class' %>, "t");
 
@@ -152,11 +152,11 @@ public class <%- className %>SearchUtil {
      * 逻辑节点接口查询条件构造
      *
      * @param logicQueryList
-     * @return MPJLambdaQueryWrapper对象
+     * @return MPJLambdaWrapper对象
      */
-    public static MPJLambdaQueryWrapper<<%- poClassName + 'PO' %>> parseWhereSql(List<<%- className + 'QueryRule' %>> logicQueryList) {
+    public static MPJLambdaWrapper<<%- poClassName + 'PO' %>> parseWhereSql(List<<%- className + 'QueryRule' %>> logicQueryList) {
 
-        MPJLambdaQueryWrapper<<%- poClassName + 'PO' %>> lambdaQueryWrapper = new MPJLambdaQueryWrapper<>();
+        MPJLambdaWrapper<<%- poClassName + 'PO' %>> lambdaQueryWrapper = new MPJLambdaWrapper<>();
 
         lambdaQueryWrapper.selectAll(<%- poClassName + 'PO.class' %>, "t");
 
@@ -324,11 +324,11 @@ public class <%- className %>SearchUtil {
     * 逻辑节点接口查询条件构造
     *
     * @param logicQueryList
-    * @return MPJLambdaQueryWrapper对象
+    * @return MPJLambdaWrapper对象
     */
-    public static MPJLambdaQueryWrapper<<%- poClassName + 'PO' %>> parseWhereSql(List<<%- className + 'QueryRule' %>> logicQueryList, Boolean isSort) {
+    public static MPJLambdaWrapper<<%- poClassName + 'PO' %>> parseWhereSql(List<<%- className + 'QueryRule' %>> logicQueryList, Boolean isSort) {
 
-        MPJLambdaQueryWrapper<<%- poClassName + 'PO' %>> lambdaQueryWrapper = new MPJLambdaQueryWrapper<>();
+        MPJLambdaWrapper<<%- poClassName + 'PO' %>> lambdaQueryWrapper = new MPJLambdaWrapper<>();
 
         if (CollUtil.isEmpty(logicQueryList)) {
             return lambdaQueryWrapper;
@@ -493,7 +493,7 @@ public class <%- className %>SearchUtil {
     }
 <%_ let sort = 2
     if (haveStaff) {-%>
-    public static void parseWhereStaffSql(List<<%- className + 'QueryRule' %>> logicQueryList, MPJLambdaQueryWrapper<<%- poClassName + 'PO' %>> lambdaQueryWrapper){
+    public static void parseWhereStaffSql(List<<%- className + 'QueryRule' %>> logicQueryList, MPJLambdaWrapper<<%- poClassName + 'PO' %>> lambdaQueryWrapper){
         for (<%- className + 'QueryRule' %> logicQuery : logicQueryList) {
         <%_     staffs.forEach(staff=>{-%>
             if (logicQuery.getColumnName().equals("<%- staff.columnName %>") && ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
@@ -512,7 +512,7 @@ public class <%- className %>SearchUtil {
 
  <%_}
     if (haveDept) {-%>
-    public static void parseWhereDeptSql(List<<%- className + 'QueryRule' %>> logicQueryList, MPJLambdaQueryWrapper<<%- poClassName + 'PO' %>> lambdaQueryWrapper){
+    public static void parseWhereDeptSql(List<<%- className + 'QueryRule' %>> logicQueryList, MPJLambdaWrapper<<%- poClassName + 'PO' %>> lambdaQueryWrapper){
         for (<%- className + 'QueryRule' %> logicQuery : logicQueryList) {
     <%_ depts.forEach(dept=>{-%>
             if (logicQuery.getColumnName().equals("<%- dept.columnName %>") && ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
