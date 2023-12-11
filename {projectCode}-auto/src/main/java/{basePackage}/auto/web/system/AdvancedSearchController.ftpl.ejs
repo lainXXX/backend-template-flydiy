@@ -1,0 +1,80 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.request.PageQuery;
+import cn.flydiy.cloud.base.response.ResponseInfo;
+import cn.flydiy.cloud.base.response.data.PageData;
+import <%- projectInfo.basePackage %>.auto.pojo.form.system.AdvancedSearchForm;
+import <%- projectInfo.basePackage %>.auto.pojo.query.system.AdvancedSearchQuery;
+import <%- projectInfo.basePackage %>.auto.pojo.vo.system.AdvancedSearchVO;
+import <%- projectInfo.basePackage %>.auto.service.system.AdvancedSearchService;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import org.springframework.web.bind.annotation.*;
+
+import javax.annotation.Resource;
+
+/**
+ * Controller控制器
+ *
+ * @author 飞速低代码平台
+ * @version 后端-默认模板
+ * @link
+ */
+@Api(tags = "AdvancedSearchController")
+@RestController
+public class AdvancedSearchController {
+
+    @Resource
+    private AdvancedSearchService advancedSearchService;
+
+    /**
+     * 分页列表查询
+     */
+    @ApiOperation("分页列表查询")
+    @PostMapping("/api/v1/advanced-search/page-list")
+    public ResponseInfo<PageData<AdvancedSearchVO>> pageList(@RequestBody AdvancedSearchQuery query, PageQuery pageDTO) {
+        PageData<AdvancedSearchVO> pageList = advancedSearchService.pageList(query, pageDTO);
+        return ResponseInfo.success(pageList);
+    }
+
+    /**
+     * 单条新增
+     */
+    @ApiOperation("单条新增")
+    @PostMapping("/api/v1/advanced-search/save")
+    public ResponseInfo<Boolean> save(@RequestBody AdvancedSearchForm form) {
+        Boolean save = advancedSearchService.save(form);
+        return ResponseInfo.success(save);
+    }
+
+    /**
+     * 单条更新
+     */
+    @ApiOperation("单条更新")
+    @PostMapping("/api/v1/advanced-search/update")
+    public ResponseInfo<Boolean> update(@RequestBody AdvancedSearchForm form) {
+        Boolean update = advancedSearchService.update(form);
+        return ResponseInfo.success(update);
+    }
+
+    /**
+     * 根据id查询
+     */
+    @ApiOperation("根据id查询")
+    @GetMapping("/api/v1/advanced-search/find-by-id")
+    public ResponseInfo<AdvancedSearchVO> findById(@RequestParam(value = "id") String id) {
+        AdvancedSearchVO byId = advancedSearchService.findById(id);
+        return ResponseInfo.success(byId);
+    }
+
+    /**
+     * 根据id删除
+     */
+    @ApiOperation("根据id删除")
+    @GetMapping("/api/v1/advanced-search/delete-by-id")
+    public ResponseInfo<Boolean> deleteById(@RequestParam(value = "id") String id) {
+        Boolean deleteById = advancedSearchService.deleteById(id);
+        return ResponseInfo.success(deleteById);
+    }
+
+}

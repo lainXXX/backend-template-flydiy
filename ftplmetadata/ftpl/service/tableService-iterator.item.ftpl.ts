@@ -1,6 +1,6 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
 import {TableInfo_6_0} from "../../hook/entity/6.0/model-6.0";
-import {ApiDefinition_6_0, OutParam_6_0} from "../../hook/entity/6.0/logic-6.0";
+import {ApiDefinition_6_0, OutParam_6_0, StaffDeptMulti_6_0} from "../../hook/entity/6.0/logic-6.0";
 import {MainIteratorItemHandler} from "../../handler.interface";
 import {TableServiceExt, TableServiceOption} from "./tableService-iterator.ftpl";
 import {FN} from "../../function/util/fn.util";
@@ -258,6 +258,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             }
 
             if (apiType == 'PROCESS_START') {
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}ProcessStructUtil;`);
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStartVO;`);
                 entityServiceImplImprots.push(`import cn.flydiy.cloud.common.io.PropertiesUtils;`);
@@ -308,6 +309,43 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         }
 
         // serviceImpl
+        let multiMeta: StaffDeptMulti_6_0[] = [];
+        let enableStaffMulti = false;
+        let enableDeptMulti = false;
+        table.fields.forEach(field => {
+            if (field.dataDomainId === 'STAFF_MULTIPLE') {
+                let staffMulti = new StaffDeptMulti_6_0();
+                staffMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
+                staffMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
+                staffMulti.propertyName = util.toCamelCase(field.columnName, false);
+                staffMulti.type = 'STAFF_MULTIPLE';
+                staffMulti.multiMapper = 'multiUserRefMapper';
+                staffMulti.poName = 'MultiUserRefPO';
+                staffMulti.multiField = "userId";
+                multiMeta.push(staffMulti);
+                enableStaffMulti = true;
+            } else if (field.dataDomainId === 'DEPT_MULTIPLE') {
+                let deptMulti = new StaffDeptMulti_6_0();
+                deptMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
+                deptMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
+                deptMulti.propertyName = util.toCamelCase(field.columnName, false);
+                deptMulti.type = 'DEPT_MULTIPLE';
+                deptMulti.multiMapper = 'multiDeptRefMapper';
+                deptMulti.poName = 'MultiDeptRefPO';
+                deptMulti.multiField = "deptId";
+                multiMeta.push(deptMulti);
+                enableDeptMulti = true;
+            }
+        })
+        if (enableStaffMulti) {
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiUserRefMapper;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiUserRefPO;`);
+        }
+        if (enableDeptMulti) {
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiDeptRefMapper;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
+        }
+
         await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceImpl.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_EntityServiceImpl.ftpl.ejs`),
             {
@@ -318,6 +356,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 projectInfo: projectInfo,
                 className: className,
                 poClassName: poClassName,
+                multiMeta: multiMeta,
+                enableStaffMulti: enableStaffMulti,
+                enableDeptMulti: enableDeptMulti,
                 table: table,
                 idType: idType,
                 baseDependence: baseDependence,
@@ -336,6 +377,15 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
+
+        if (enableStaffMulti) {
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiUserRefMapper;`);
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiUserRefPO;`);
+        }
+        if (enableDeptMulti) {
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiDeptRefMapper;`);
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
+        }
 
         table.apiDefinitions.forEach(apiDefinition => {
 
@@ -361,6 +411,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 projectInfo: projectInfo,
                 className: className,
                 poClassName: poClassName,
+                multiMeta: multiMeta,
+                enableStaffMulti: enableStaffMulti,
+                enableDeptMulti: enableDeptMulti,
                 table: table,
                 idType: idType,
                 baseDependence: baseDependence,
@@ -800,6 +853,27 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                                     tableFormImports: commonImports,
                                     util: util,
                                 }));
+
+                        //生成获取模型结构信息工具类(util获取结构生成)
+                        let inParamUtilType = util.capFirst(entityName) + 'ProcessStructUtil';
+                        await fs.writeFile(`${autoSourceBasePath}/util/${inParamUtilType}.java`,
+                            await ejs.render(
+                                await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_ProcessStructUtil.ftpl.ejs`),
+                                {
+                                    basePackage: projectInfo.basePackage + ".auto.util",
+                                    apiDefinition: apiDefinition,
+                                    projectInfo: projectInfo,
+                                    entityName: entityName,
+                                    poClassName: poClassName,
+                                    moduleType: moduleType,
+                                    table: table,
+                                    // tables: tables,
+                                    baseDependence: baseDependence,
+                                    className: inParamUtilType,
+                                    tableFormImports: commonImports,
+                                    util: util,
+                                }));
+
                     }
                     //新版流程任务操作（form生成）
                     if (base.apiType == 'PROCESS_TASK_HANDLE') {
@@ -1074,6 +1148,23 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                         poClassName: poClassName,
                         baseDependence: baseDependence,
                         apiClassName: inParamType,
+                        tableQueryImports: commonImports,
+                        util: util,
+                    }));
+
+            let inParamTypeUniversalSelection = util.capFirst(entityName) + 'UniversalSelectionQuery';
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamTypeUniversalSelection}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_UniversalSelectionQuery.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        apiDefinition: basicQueryApiDefinition,
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        baseDependence: baseDependence,
+                        apiClassName: inParamTypeUniversalSelection,
+                        baseQuery: inParamType,
                         tableQueryImports: commonImports,
                         util: util,
                     }));

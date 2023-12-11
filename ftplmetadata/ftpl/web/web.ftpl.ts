@@ -177,6 +177,9 @@ export class WebFtpl extends MainHandler {
                 if (apiType == 'PROCESS_STATUS') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
                 }
+                if (apiType == 'UNIVERSAL_SELECTION') {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
+                }
                 if (apiType == 'EXPORT') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
 
@@ -474,6 +477,16 @@ export class WebFtpl extends MainHandler {
     await fs.writeFile(`${autoSourceBasePath}/extend/package-info.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/extend/package-info.ftpl.ejs`),
         {basePackage: basePackage}));
+
+    basePackage = projectInfo.basePackage + ".auto.web.system";
+    await fs.writeFile(`${autoSourceBasePath}/web/system/AdvancedSearchController.java`, await ejs.renderFtplEjs(
+        `/${autoEjsBasePath}/web/system/AdvancedSearchController.ftpl.ejs`,
+        {
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            basePackage: basePackage,
+            util: util,
+        }));
 
 }
 }

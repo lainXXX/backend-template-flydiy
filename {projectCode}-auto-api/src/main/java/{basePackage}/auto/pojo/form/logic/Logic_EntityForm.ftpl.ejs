@@ -89,6 +89,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
     <%_ } else if (inputParam.dictCode != null && inputParam.dictCode != '') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", dict = "<%- inputParam.dictCode %>")
+    <%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
     <%_ } else if (inputParam.enumField || inputParam.propertyType == 'Enum') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", enumImportMethod = "getCodeByDesc")
     <%_ } else { -%>
@@ -127,6 +128,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     @Excel(name = "<%- inputParam.propertyDisplayName %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
 <%_ } else if (inputParam.dictCode != null && inputParam.dictCode != '') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", dict = "<%- inputParam.dictCode %>")
+<%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
 <%_ } else if (inputParam.enumField || inputParam.propertyType == 'Enum') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", enumImportMethod = "getCodeByDesc")
 <%_ } else { -%>
@@ -176,7 +178,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     @Valid
     <%_
             // 添加入参的子对象属性
-            if (inputParam.array) {
+            if (inputParam.array && inputParam.dataDomainId !== 'STAFF_MULTIPLE' && inputParam.dataDomainId !== 'DEPT_MULTIPLE') {
                 let listType = `List<${logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME}>`;
     -%>
     <%_ if (inputParam.children == null || inputParam.children.length === 0) {-%>
@@ -203,7 +205,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
             }
         } else {
             let paramType = inputParam.propertyType == 'Enum' ? (entityName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType  -%>
-        <%_ if (inputParam.array) {  -%>
+        <%_ if (inputParam.array && inputParam.dataDomainId !== 'STAFF_MULTIPLE' && inputParam.dataDomainId !== 'DEPT_MULTIPLE') {  -%>
     <%_ if ( inputParam.relatedPropertyName != undefined && inputParam.relatedPropertyName != null ) { -%>
     @Meta(rawModel = "<%- inputParam.refModelCode %>",rawField = "<%- inputParam.relatedPropertyName %>")
     <%_ } -%>
@@ -291,7 +293,7 @@ inputParams.forEach(inputParam => {
         @Valid
         <%_
         // 添加入参的子对象属性
-            if (children.array) {
+            if (children.array && children.dataDomainId !== 'STAFF_MULTIPLE' && children.dataDomainId !== 'DEPT_MULTIPLE') {
             let listType = `List<${logicClassNamePrefix  + children.realTypeName + SUFFIX_CLASS_NAME}>`;
         -%>
         <%_ if (children.children == null || children.children.length === 0) {-%>
@@ -339,7 +341,7 @@ inputParams.forEach(inputParam => {
         @Meta(rawModel = "<%- children.refModelCode %>",rawField = "<%- children.relatedPropertyName %>")
         <%_ } -%>
         @JsonProperty(value = "<%- children.propertyName %>")
-        <%_ if (children.array) {-%>
+        <%_ if (children.array && children.dataDomainId !== 'STAFF_MULTIPLE' && children.dataDomainId !== 'DEPT_MULTIPLE') {-%>
         private List<<%- children.propertyType %>> <%- children.propertyName %> = new ArrayList<>();
         <%_ } else { -%>
         private <%- children.propertyType %> <%- children.propertyName %>;
@@ -405,13 +407,13 @@ inputParams.forEach(inputParam => {
             <%_ } -%>
                 @JsonProperty(value = "<%- sonChildren.propertyName %>")
                 <%_ if (sonChildren.dataDomainId === 'Object') { -%>
-            <%_  if (sonChildren.array) { -%>
+            <%_  if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE') { -%>
                 private List<Object> <%- sonChildren.propertyName %>;
              <%_ } else { -%>
                 private Object <%- sonChildren.propertyName %>;
             <%_ } _%>
             <%_ } else { -%>
-            <%_ if (sonChildren.array) {-%>
+            <%_ if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE') {-%>
                 private List<<%- sonChildren.propertyType %>> <%- sonChildren.propertyName %> = new ArrayList<>();
             <%_ }  else { -%>
                 private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %>;

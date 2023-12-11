@@ -74,17 +74,35 @@ if (table.extendJson && table.extendJson.annotation && table.extendJson.annotati
 @EqualsAndHashCode(callSuper = true)
 @Entity(name = "<%- table.tableName %>")
 @Table(appliesTo = "<%- table.tableName %>", comment = "<%- table.tableDisplayName %>")
-    <%_ if (table.index != null && table.index.length > 0) { -%>
+<%_ if ((table.index == null || table.index.length == 0) && (table.indexJson != null && table.indexJson.length > 0)) { -%>
+@javax.persistence.Table(uniqueConstraints = {
+<%_ } else if (table.index != null && table.index.length > 0) { -%>
 @javax.persistence.Table(indexes = {
-    <%_ table.index.forEach ((item, size) => { -%>
-        <%_ if (size == table.index.length - 1) { -%>
-    @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>", unique = false)
+<%_ } -%>
+<%_ if (table.index != null && table.index.length > 0) {
+     table.index.forEach ((item, size) => {
+         if (size == table.index.length - 1) { -%>
+        @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>")
         <%_ } else { -%>
-    @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>", unique = false),
-        <%_ } -%>
-    <%_ }) -%>
+        @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>"),
+        <%_ }
+     })
+ } -%>
+<%_ if ((table.index != null && table.index.length > 0) && (table.indexJson != null && table.indexJson.length > 0)) { -%>
+}, uniqueConstraints = {
+<%_ } -%>
+<%_ if (table.indexJson != null && table.indexJson.length > 0) {
+     table.indexJson.forEach ((item, size) => {
+         if (size == table.indexJson.length - 1) { -%>
+        @UniqueConstraint(name = "<%- item.indexName %>", columnNames = {"<%- item.columnNames.join('", "') %>"})
+        <%_ } else { -%>
+        @UniqueConstraint(name = "<%- item.indexName %>", columnNames = {"<%- item.columnNames.join('", "') %>"}),
+        <%_ }
+     })
+ } -%>
+<%_ if ((table.index != null && table.index.length > 0) || (table.indexJson != null && table.indexJson.length > 0)) { -%>
 })
-    <%_ } -%>
+<%_ } -%>
 @TableName(value = "<%- table.tableName %>", autoResultMap = true)
     <%_ if (databaseType === 'ORACLE' && primaryKeyField.primaryKeyGenerationType === 'IDENTITY') {
         if (util.startsWith(table.tableName, 't_') || util.startsWith(table.tableName, 'T_')) {
@@ -105,6 +123,21 @@ public class <%- className %>PO extends <%- inheritClass %><%- implementInterfac
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
+<%_ let hasGenerateTable = false;
+fields.forEach(field =>{
+    if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') {
+        if (!hasGenerateTable) {
+            hasGenerateTable = true; -%>
+    /**
+    * 人员部门多选表名唯一标识：表名
+    */
+    public static final String TABLE_SIGN = "<%- table.tableName + table.id %>";
+    <%_ } -%>
+    /**
+    * 人员部门多选字段唯一标识：<%- field.columnDisplayName %>
+    */
+    public static final String <%- util.toUpperCase(field.columnName) + '_SIGN' %> = "<%- field.columnName + field.id %>";
+<%_ }}) -%>
 
 <%_
     let primaryField = null
@@ -135,7 +168,7 @@ public class <%- className %>PO extends <%- inheritClass %><%- implementInterfac
         <%_ }
     } -%>
      <%_
-     if (!annotationCover) {
+     if (!annotationCover && field.dataDomainId !== 'STAFF_MULTIPLE' && field.dataDomainId !== 'DEPT_MULTIPLE') {
          if (field.primaryKey) { -%>
     @Id
             <%_ primaryField = field
@@ -246,7 +279,11 @@ public class <%- className %>PO extends <%- inheritClass %><%- implementInterfac
         let propType = className + util.capFirst(field.propertyName) + 'Enum' -%>
     @Enumerated(EnumType.STRING)
     private <%- propType %> <%- field.propertyName %>;
-    <%_ }else { -%>
+    <%_ } else if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
+    @Transient
+    @TableField(exist = false)
+    private <%- field.propertyType %> <%- field.propertyName %>;
+    <%_ } else { -%>
     private <%- field.propertyType %> <%- field.propertyName %>;
     <%_ } -%>
 

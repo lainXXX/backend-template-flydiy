@@ -1,0 +1,69 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.request.PageQuery;
+import cn.flydiy.cloud.base.response.data.PageData;
+import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.metadata.IPage;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import <%- projectInfo.basePackage %>.auto.convert.system.AdvancedSearchConvert;
+import <%- projectInfo.basePackage %>.auto.dao.AdvancedSearchMapper;
+import <%- projectInfo.basePackage %>.auto.pojo.form.system.AdvancedSearchForm;
+import <%- projectInfo.basePackage %>.auto.pojo.po.AdvancedSearchPO;
+import <%- projectInfo.basePackage %>.auto.pojo.query.system.AdvancedSearchQuery;
+import <%- projectInfo.basePackage %>.auto.pojo.vo.system.AdvancedSearchVO;
+import <%- projectInfo.basePackage %>.auto.service.system.AdvancedSearchService;
+import org.springframework.stereotype.Service;
+
+/**
+ * Service层数据表接口实现
+ *
+ * @author 飞速低代码平台
+ * @version 飞速后端模版
+ * @link
+ */
+@Service
+public class AdvancedSearchServiceImpl extends CrudServiceImpl<AdvancedSearchPO, String, AdvancedSearchMapper> implements AdvancedSearchService {
+
+
+    @Override
+    public PageData<AdvancedSearchVO> pageList(AdvancedSearchQuery query, PageQuery pageDTO) {
+        String code = query.getCode();
+        String name = query.getName();
+        String account = query.getAccount();
+        LambdaQueryWrapper<AdvancedSearchPO> wrapper = Wrappers.lambdaQuery();
+        if (StrUtil.isNotBlank(code)) {
+            wrapper.eq(AdvancedSearchPO::getCode, code);
+        }
+        if (StrUtil.isNotBlank(name)) {
+            wrapper.eq(AdvancedSearchPO::getName, name);
+        }
+        if (StrUtil.isNotBlank(account)) {
+            wrapper.eq(AdvancedSearchPO::getAccount, account);
+        }
+        IPage<AdvancedSearchPO> page = super.page(pageDTO, wrapper);
+        return PageData.of(pageDTO.getPageSize(), pageDTO.getPageSize(), page.getTotal(), AdvancedSearchConvert.toVOs(page.getRecords()));
+    }
+
+    @Override
+    public Boolean save(AdvancedSearchForm form) {
+        return super.save(AdvancedSearchConvert.toPO(form));
+    }
+
+    @Override
+    public Boolean update(AdvancedSearchForm form) {
+        return super.updateById(AdvancedSearchConvert.toPO(form));
+    }
+
+    @Override
+    public AdvancedSearchVO findById(String id) {
+        return AdvancedSearchConvert.toVO(super.getById(id));
+    }
+
+    @Override
+    public Boolean deleteById(String id) {
+        return super.removeById(id);
+    }
+
+}

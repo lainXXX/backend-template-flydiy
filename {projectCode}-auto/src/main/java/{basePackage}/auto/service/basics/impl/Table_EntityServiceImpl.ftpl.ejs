@@ -11,6 +11,7 @@ package <%- basePackage %>;
     <%_ }) -%>
 <%_ } -%>
 
+import com.alibaba.fastjson.JSON;
 import cn.flydiy.cloud.data.mybatis.auditor.DataAuditEvent;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.base.context.User;
@@ -28,6 +29,7 @@ import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.ObjUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.hutool.core.util.NumberUtil;
+import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -62,6 +64,17 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
     @Resource
     private ProcessEngineFeignClient processEngineFeignClient;
     <%_ } -%>
+
+<%_ if (enableStaffMulti) { -%>
+    @Resource
+    private MultiUserRefMapper multiUserRefMapper;
+
+<%_ } -%>
+<%_ if (enableDeptMulti) { -%>
+    @Resource
+    private MultiDeptRefMapper multiDeptRefMapper;
+
+<%_ } -%>
 <%_ if(hasWorkFlow) { -%>
     @Resource
     private FlowCenterFeignClient flowCenterFeignClient;
@@ -155,6 +168,13 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         record = RuntimeDataSocpeFieldFilterUtil.beforeWrite(record);
     <%_ }  -%>
         mapper.insert(record);
+
+    <%_ if (multiMeta.length > 0) {
+        multiMeta.forEach(m => { -%>
+        if (CollUtil.isNotEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
+            <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
+        }
+    <%_ })} -%>
     <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>
         // 发送审计事件
         <%- classPOName %> finalRecord = record;
@@ -250,6 +270,27 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%_ } else { -%>
         updateFlag = mapper.updateById(record);
         <%_ } -%>
+        <%_ if (multiMeta.length > 0) {
+            multiMeta.forEach(m => { -%>
+        if (CollUtil.isEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
+            // 删除所有的人员部门多选数据
+            <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+        } else {
+            // 删除人员部门多选数据
+            List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+            List<String> deleteIds = multiPOList.stream().filter(t -> !form.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
+            if (CollUtil.isNotEmpty(deleteIds)) {
+                <%- m.multiMapper %>.deleteBatchIds(deleteIds);
+            }
+
+            // 新增人员部门多选数据
+            List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+            List<String> insertIds = CollUtil.subtractToList(form.get<%- util.capFirst(m.propertyName) %>(), multiIds);
+            if (CollUtil.isNotEmpty(insertIds)) {
+                <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(record.getId()));
+            }
+        }
+        <%_ })} -%>
         <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>
         if (updateFlag > 0) {
             // 发送审计事件，做数据对比
@@ -336,6 +377,12 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             <%_ } -%>
             // 写入数据库
             mapper.insert(record);
+        <%_ if (multiMeta.length > 0) {
+            multiMeta.forEach(m => { -%>
+            if (CollUtil.isNotEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
+                <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
+            }
+            <%_ })} -%>
         <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) { -%>
             // 发送审计事件
             <%- className + 'PO' %> finalRecord = record;
@@ -362,6 +409,28 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             <%_ } else { -%>
             int updateFlag = mapper.updateById(record);
             <%_ } -%>
+        <%_ if (multiMeta.length > 0) {
+        multiMeta.forEach(m => { -%>
+            if (CollUtil.isEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
+                // 删除关联的人员部门多选数据
+                <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+            } else {
+                // 删除人员部门多选数据
+                List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                List<String> deleteIds = multiPOList.stream().filter(t -> !form.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
+                if (CollUtil.isNotEmpty(deleteIds)) {
+                    <%- m.multiMapper %>.deleteBatchIds(deleteIds);
+                }
+
+                // 新增人员部门多选数据
+                List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                List<String> insertIds = CollUtil.subtractToList(form.get<%- util.capFirst(m.propertyName) %>(), multiIds);
+                if (CollUtil.isNotEmpty(insertIds)) {
+                    <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(record.getId()));
+                }
+            }
+        <%_ })} -%>
+
         <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>
             if (updateFlag > 0) {
                 // 发送审计事件，做数据对比
@@ -407,16 +476,45 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         List<<%- idType %>> ids = new ArrayList<>();
 
         // 表单转换PO
-        List<<%- classPOName %>> records = forms.stream().map(<%- className %>Convert::toPo).collect(Collectors.toList());
+        Map<String, <%- classPOName %>> recordMap = new HashMap<>();
+        List<<%- classPOName %>> records = forms.stream().map(form -> {
+
+            // 表单转换PO
+            <%- classPOName %> record = <%- className %>Convert.toPo(form);
+            recordMap.put(form.toString(), record);
+            return record;
+        }).collect(Collectors.toList());
 
         // 执行预留前置事件（全部）
         <%- classNameLower %>Plugin.beforeOnCreate(records, "<%- methodName %>", context);
 
         // 保存数据库
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-        records = RuntimeDataSocpeFieldFilterUtil.beforeWrite(records);
+        for (Map.Entry<String, <%- classPOName %>> entry : recordMap.entrySet()) {
+            <%- classPOName %> newRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(entry.getValue());
+            recordMap.put(entry.getKey(), newRecord);
+        }
     <%_ }  -%>
         saveBatch(records);
+
+    <%_ if (multiMeta.length > 0) {
+        let first = true; -%>
+        // 保存人员/部门多选
+        for (<%- className + 'Form' %> form : forms) {
+        <%_ multiMeta.forEach(m => {
+            if (first) {
+            first = false; -%>
+            <%- idType %> recordId = recordMap.getOrDefault(form.toString(), new <%- classPOName %>()).getId();
+            if (ObjUtil.isEmpty(recordId)) {
+                continue;
+            }
+            <%_ } -%>
+            if (CollUtil.isNotEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
+                <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(recordId));
+            }
+        <%_ }) -%>
+        }
+    <%_ } -%>
 
         records.forEach(record -> {
             ids.add(record.getId());
@@ -732,6 +830,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         }
 
         // 表单转换PO
+        Map<String, <%- classPOName %>> recordMap = new HashMap<>();
         List<<%- classPOName %>> records = forms.stream().map(form -> {
 
             // 获取提交表单的ID
@@ -742,7 +841,9 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             }
 
             // 表单转换PO
-            return <%- className %>Convert.toPo(form);
+            <%- classPOName %> record = <%- className %>Convert.toPo(form);
+            recordMap.put(form.toString(), record);
+            return record;
 
         }).collect(Collectors.toList());
 
@@ -758,6 +859,35 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%_ } else { -%>
         updateBatchById(records);
         <%_ } -%>
+    <%_ if (multiMeta.length > 0) { -%>
+        // 更新人员/部门多选
+        for (<%- className + 'Form' %> form : forms) {
+            <%_ multiMeta.forEach(m => { -%>
+            if (CollUtil.isEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
+                // 删除所有的人员部门多选数据
+                <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+            } else {
+                <%- idType %> recordId = recordMap.getOrDefault(form.toString(), new <%- classPOName %>()).getId();
+                if (ObjUtil.isEmpty(recordId)) {
+                    continue;
+                }
+                // 删除人员部门多选数据
+                List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                List<String> deleteIds = multiPOList.stream().filter(t -> !form.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
+                if (CollUtil.isNotEmpty(deleteIds)) {
+                    <%- m.multiMapper %>.deleteBatchIds(deleteIds);
+                }
+
+                // 新增人员部门多选数据
+                List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                List<String> insertIds = CollUtil.subtractToList(form.get<%- util.capFirst(m.propertyName) %>(), multiIds);
+                if (CollUtil.isNotEmpty(insertIds)) {
+                    <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(recordId));
+                }
+            }
+        <%_ }) -%>
+        }
+    <%_ } -%>
 
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.afterOnUpdate(records, "<%- methodName %>", context);
@@ -802,6 +932,12 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%_ } else { -%>
         mapper.deleteBatchIds(ids);
         <%_ } -%>
+        <%_ if (multiMeta.length > 0) { -%>
+        // 删除人员部门多选数据
+        List<String> refIds = ids.stream().map(t -> String.valueOf(t)).collect(Collectors.toList());
+        <%_ multiMeta.forEach(m => { -%>
+        <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        <%_ })} -%>
 
         // 执行预留前置事件（已被删除的数据）
         <%- classNameLower %>Plugin.afterOnDelete(records, "<%- methodName %>", context);
@@ -835,6 +971,15 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 转换VO
         <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
 
+        <%_ if (multiMeta.length > 0) { -%>
+        // 查询人员部门多选记录
+        <%_ multiMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(id));
+        List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
+
+        <%_ })} -%>
+
         // 执行预留后置事件
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
 
@@ -867,6 +1012,15 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
             if (record != null) {
                 <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
+            <%_ if (multiMeta.length > 0) { -%>
+
+                // 查询人员部门多选记录
+                <%_ multiMeta.forEach(m => { -%>
+                List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+                List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
+
+            <%_ })} -%>
 
                 // 执行预留后置事件（单条）
                 <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
@@ -913,7 +1067,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         IPage<<%- classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
 
         // 构造QueryWrapper
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+        MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         <%_ if (table.table.logicEnable) { -%>
         IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
@@ -946,6 +1100,18 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 return result;
 
             }).collect(Collectors.toList());
+
+            <%_ if (multiMeta.length > 0) { -%>
+            // 查询人员部门多选记录
+            List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%_ multiMeta.forEach(m => { -%>
+            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+            for (<%- className + 'VO' %> result : results) {
+                List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                result.set<%- util.capFirst(m.propertyName) %>(multiIds);
+            }
+            <%_ })} -%>
 
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
@@ -993,7 +1159,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         IPage<<%- classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
 
-        // 构造QueryWrapper
+        // 构造MPJLambdaWrapper
         LambdaQueryWrapper<<%- classPOName %>> queryWrapper = Wrappers.<<%-classPOName%>>lambdaQuery().and(t -> {
             <%_ for (let columnId of fuzzyConfig) {
                 let tableField = fn.getCurrentTableFieldById( columnId); -%>
@@ -1031,6 +1197,18 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
             }).collect(Collectors.toList());
 
+            <%_ if (multiMeta.length > 0) { -%>
+            // 查询人员部门多选记录
+            List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%_ multiMeta.forEach(m => { -%>
+            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+            for (<%- className + 'VO' %> result : results) {
+                List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                result.set<%- util.capFirst(m.propertyName) %>(multiIds);
+            }
+            <%_ })} -%>
+
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
 
@@ -1056,8 +1234,10 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
 
-        // 构造QueryWrapper
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+        // 构造MPJLambdaWrapper
+        MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+
+        queryWrapper.getSelectColumns().clear();
 
         <%_ if (table.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
@@ -1084,8 +1264,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件（查询参数）
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
 
-        // 构造QueryWrapper
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+        // 构造MPJLambdaWrapper
+        MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         // 查询要删除数据
         <%_ if (table.table.logicEnable) { -%>
@@ -1113,11 +1293,18 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         }
 
         // 删除数据
+        List<<%- idType %>> ids = records.stream().map(<%- classPOName %>::getId).collect(Collectors.toList());
         <%_ if (table.table.logicEnable) { -%>
-        logicRemoveByIds(records.stream().map(<%- classPOName %>::getId).collect(Collectors.toList()));
+        logicRemoveByIds(ids);
         <%_ } else { -%>
-        mapper.deleteBatchIds(records.stream().map(<%- classPOName %>::getId).collect(Collectors.toList()));
+        mapper.deleteBatchIds(ids);
         <%_ } -%>
+        <%_ if (multiMeta.length > 0) { -%>
+        // 删除人员部门多选数据
+        List<String> refIds = ids.stream().map(t -> String.valueOf(t)).collect(Collectors.toList());
+        <%_ multiMeta.forEach(m => { -%>
+        <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        <%_ })} -%>
 
         // 执行预留后置事件（已被删除的数据）
         <%- classNameLower %>Plugin.afterOnDelete(records, "<%- methodName %>", context);
@@ -1138,7 +1325,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
 
         // 构造QueryWrapper
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+        MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         // 查询数据
         <%_ if (table.table.logicEnable) { -%>
@@ -1160,6 +1347,14 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         // 转换VO
         <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
+        <%_ if (multiMeta.length > 0) { -%>
+
+        // 查询人员部门多选记录
+        <%_ multiMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+        List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
+        <%_ })} -%>
 
         // 执行预留后置事件
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
@@ -1220,6 +1415,18 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         }).collect(Collectors.toList());
 
+        <%_ if (multiMeta.length > 0) { -%>
+        // 查询人员部门多选记录
+        List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+        <%_ multiMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+        for (<%- className + 'VO' %> result : results) {
+            List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+            result.set<%- util.capFirst(m.propertyName) %>(multiIds);
+        }
+        <%_ })} -%>
+
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
 
@@ -1241,8 +1448,10 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
 
-        // 构造QueryWrapper
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+        // 构造MPJLambdaWrapper
+        MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+
+        queryWrapper.getSelectColumns().clear();
 
         List<<%- classPOName %>> records = new ArrayList<>();
         // 查询数据
@@ -1250,7 +1459,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         Long count = mapper.logicSelectCount(queryWrapper);
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         for (int i = 1; i <= pageIndexMax; i++) {
-
+            queryWrapper.selectAll(<%- className %>PO.class, "t");
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
             IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
             records.addAll(pageResult.getRecords());
@@ -1260,7 +1469,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         Long count = mapper.selectCount(queryWrapper);
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         for (int i = 1; i <= pageIndexMax; i++) {
-
+            queryWrapper.selectAll(<%- className %>PO.class, "t");
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
             IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
             records.addAll(pageResult.getRecords());
@@ -1291,6 +1500,20 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         }).collect(Collectors.toList());
 
+        <%_ if (multiMeta.length > 0) { -%>
+        // 查询人员部门多选记录
+        List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+        <%_ multiMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        if (CollUtil.isNotEmpty(<%- m.propertyName %>POList)) {
+            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+            for (<%- className + 'VO' %> result : results) {
+                List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                result.set<%- util.capFirst(m.propertyName) %>(multiIds);
+            }
+        }
+        <%_ })} -%>
+
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
 
@@ -1309,8 +1532,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
 
-        // 构造QueryWrapper
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+        // 构造MPJLambdaWrapper
+        MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         List<<%- classPOName %>> records = new ArrayList<>();
 
@@ -1378,8 +1601,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
 
-        // 构造QueryWrapper
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+        // 构造MPJLambdaWrapper
+        MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         IPage<<%- classPOName %>> page = new Page<>(pageIndex, pageSize);
 
@@ -1524,6 +1747,18 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 return result;
 
             }).collect(Collectors.toList());
+            <%_ if (multiMeta.length > 0) { -%>
+
+            // 查询人员部门多选记录
+            List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%_ multiMeta.forEach(m => { -%>
+            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+            for (<%- className + 'VO' %> result : results) {
+                List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                result.set<%- util.capFirst(m.propertyName) %>(multiIds);
+            }
+            <%_ })} -%>
 
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
@@ -1555,6 +1790,14 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         // 转换
         <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
+        <%_ if (multiMeta.length > 0) { -%>
+
+        // 查询人员部门多选记录
+        <%_ multiMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
+        List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
+        <%_ })} -%>
 
         // 执行预留后置事件
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
@@ -1602,6 +1845,18 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             return result;
 
         }).collect(Collectors.toList());
+        <%_ if (multiMeta.length > 0) { -%>
+
+        // 查询人员部门多选记录
+        List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+        <%_ multiMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+        for (<%- className + 'VO' %> result : results) {
+            List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+            result.set<%- util.capFirst(m.propertyName) %>(multiIds);
+        }
+        <%_ })} -%>
 
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
@@ -1816,6 +2071,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         String businessRefType = BusinessRefTypeEnum.FORM.getValue();// 目前还是表单驱动
         String businessRefScope = String.format("F:%s:%s", applicationName, tableName); // 格式：F:服务名称:表名称
         Map<String, Object> businessRefData = BeanUtil.beanToMap(record);
+        businessRefData.put("__struct__", JSON.parse(<%- className %>ProcessStructUtil.getModelStruct()));
 
         // 访问流程引擎校验业务是否已经提交过，已启动就不能重新启动了
         ProcessStatusQuery processStatusQuery = new ProcessStatusQuery();
@@ -1941,6 +2197,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         String businessRefId = form.getId().toString();
         String bussinessRefType = BusinessRefTypeEnum.FORM.getValue();// 目前还是表单驱动
         String businessRefScope = String.format("F:%s:%s", applicationName, tableName); // 格式：F:服务名称:表名称
+        Map<String, Object> businessRefData = BeanUtil.beanToMap(nowRecord);
+        businessRefData.put("__struct__", JSON.parse(<%- className %>ProcessStructUtil.getModelStruct()));
 
         // 访问流程引擎操作流程任务
         TaskHandleForm taskHandleForm = new TaskHandleForm();
@@ -1950,7 +2208,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         taskHandleForm.setBusinessRefId(businessRefId);
         taskHandleForm.setBusinessRefType(bussinessRefType);
         taskHandleForm.setBusinessRefScope(businessRefScope);
-        taskHandleForm.setBusinessRefData(JSONUtil.parseObj(nowRecord));
+        taskHandleForm.setBusinessRefData(businessRefData);
         taskHandleForm.setAction(TaskHandleActionEnum.getActionByName(form.get__TASKHANDLEPARAMETER__().getAction()));
         taskHandleForm.setTargetUsers(form.get__TASKHANDLEPARAMETER__().getTargetUsers());
         taskHandleForm.setTargetNode(form.get__TASKHANDLEPARAMETER__().getTargetNode());
@@ -2257,6 +2515,16 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
     }
 
 <%_ }
+    if (apiType === 'UNIVERSAL_SELECTION') { -%>
+    @Override
+    public List<<%- className %>VO> selectByUniqueKeyArray(List<Object> uniqueKeyArray, String fieldCode) {
+        QueryWrapper<<%- classPOName %>> queryWrapper = new QueryWrapper<>();
+        queryWrapper.in(fieldCode, uniqueKeyArray);
+        List<<%- classPOName %>> records = mapper.selectList(queryWrapper);
+        // po转vo
+        return records.stream().map(<%- className %>Convert::toVo).collect(Collectors.toList());
+    }
+    <%_ }
     if (apiType === 'TREE_LIST' && enableTreeList) { -%>
     @Override
     public List<<%- className %>VO> treeList(<%- className %>Query query) {
@@ -2268,8 +2536,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件
         <%- classNameLower %>Plugin.beforeOnTreeList(query,"treeList", context);
 
-        // 构造QueryWrapper
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+        // 构造MPJLambdaWrapper
+        MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         // 查询数据
         List<<%- classPOName %>> records = new ArrayList<>();
@@ -2332,8 +2600,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件
         <%- classNameLower %>Plugin.beforeOnTreeList(query,"treeList", context);
 
-        // 构造QueryWrapper
-        QueryWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+        // 构造MPJLambdaWrapper
+        MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         // 查询数据
         List<<%- classPOName %>> records = new ArrayList<>();
@@ -2420,6 +2688,12 @@ if (isDelete) { -%>
     <%_ } else { -%>
         mapper.deleteById(id);
     <%_ } -%>
+    <%_ if (multiMeta.length > 0) { -%>
+        // 删除人员部门多选数据
+    <%_ multiMeta.forEach(m => { -%>
+        <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(id));
+    <%_ })} -%>
+
         <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>
         // 发送审计事件，做数据对比
         <%- classPOName %> finalRecord = record;

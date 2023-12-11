@@ -109,7 +109,7 @@ public class <%- className %>Convert {
                 if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                    return;
                 }
-                if (item.columnConfig && item.columnConfig.enum) {
+                if (item.columnConfig && item.columnConfig.enum && item.dataDomainId === 'ENUM') {
         -%>
         if (source.get<%- util.capFirst(item.propertyName) %>() != null) {
             target.set<%- util.capFirst(item.propertyName) %>(source.get<%- util.capFirst(item.propertyName) %>().getCode());
@@ -353,7 +353,7 @@ public class <%- className %>Convert {
         queryRuleList.add(queryRule<%- num %>);
 
         <%_ num = num + 1 -%>
-        <%_if ( item.propertyType === 'String' || item.propertyType === 'Long' || item.propertyType === 'Date' || item.propertyType === 'Integer' ) { -%>
+        <%_if ( item.propertyType === 'String' || item.propertyType === 'Long' || item.propertyType === 'Date' || item.propertyType === 'Integer' || item.propertyType === 'List<String>') { -%>
         <%- className %>QueryRule queryRule<%- num %> = new <%- className %>QueryRule();
 
         queryRule<%- num %>.setColumnName("<%- item.columnName %>");
