@@ -2445,14 +2445,20 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         Map variables =  new ObjectMapper().convertValue(processHandlerParamsVo.getFormData(), Map.class);
 
         // 从入参中获取流程的业务key，该业务key即为启动流程的实体对象的主键
-        Serializable id = processHandlerParamsVo.getBussinessId();
+        String id = processHandlerParamsVo.getBussinessId();
 
         if (id == null) {
             throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"businessKey不允许为空"});
         }
 
         // 获取实体对象
+        <%_ if (idType === 'Long') { -%>
+        <%- classPOName %> record = mapper.selectById(Long.parseLong(id));
+        <%_ } else if (idType === 'Integer') { -%>
+        <%- classPOName %> record = mapper.selectById(Integer.parseInt(id));
+        <%_ } else { -%>
         <%- classPOName %> record = mapper.selectById(id);
+        <%_ } -%>
         BeanUtil.copyProperties(variables, record, true);
         record.setLastModifiedDate(new Date());
 

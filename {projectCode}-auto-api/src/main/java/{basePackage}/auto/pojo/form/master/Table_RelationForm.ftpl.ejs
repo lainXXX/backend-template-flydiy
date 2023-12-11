@@ -78,8 +78,11 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 -%>
     @ApiModelProperty("<%- slaveTableInfo.table.tableDisplayName %>")
     @Valid
+        <%_ if (tableRelation.base.className + 'Update' === tableRelationClassName || tableRelation.base.className + 'UpdateBatch' === tableRelationClassName) { -%>
+    private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %>;
+        <%_ } else { -%>
     private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %> = new ArrayList<>();
-
+        <%_ } -%>
     <%_ } -%>
 <%_ }); -%>
 <%_ if (tableRelation.base.className + 'SaveOrUpdate' === tableRelationClassName) { -%>
