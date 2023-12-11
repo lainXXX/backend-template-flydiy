@@ -2,6 +2,7 @@ package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.constant.Constant;
 import cn.flydiy.cloud.base.response.ResponseInfo;
+import cn.flydiy.cloud.base.response.data.PageData;
 import cn.hutool.core.util.EnumUtil;
 import cn.hutool.core.util.ReflectUtil;
 import io.swagger.annotations.Api;
@@ -59,5 +60,36 @@ public class EnumController {
             log.error(String.format("没有找到[%s]对应的枚举值", code));
         }
         return ResponseInfo.<List<EnumMeta>>success().data(result);
+    }
+
+    @ApiOperation("领域模型查询枚举值")
+    @GetMapping({"/api/v1/domain/enum/get/{code}", Constant.INNER_PATH_PREFIX + "/api/v1/domain/enum/get/{code}"})
+    public ResponseInfo<PageData<EnumMeta>> getDomainEnumValues(@PathVariable("code") String code) {
+
+        PageData<EnumMeta> pageResultVO = new PageData<>();
+        try {
+            Class aClass = Class.forName(String.format("<%-projectInfo.basePackage %>.auto.enums.%sEnum", code));
+            if (EnumUtil.isEnum(aClass)) {
+                List<EnumMeta> result = new ArrayList();
+                Enum[] enumConstants = (Enum[]) aClass.getEnumConstants();
+                if (enumConstants != null && enumConstants.length > 0) {
+                    for (Enum enumConstant : enumConstants) {
+                        EnumMeta meta = new EnumMeta();
+                        Object name = enumConstant.name();
+                        Object enumCode = ReflectUtil.getFieldValue(enumConstant, "code");
+                        Object desc = ReflectUtil.getFieldValue(enumConstant, "desc");
+                        meta.setValue(String.valueOf(name));
+                        meta.setCode(String.valueOf(enumCode));
+                        meta.setDesc(String.valueOf(desc));
+                        result.add(meta);
+                    }
+                }
+                pageResultVO.setRows(result);
+                return ResponseInfo.<PageData<EnumMeta>>success().data(pageResultVO);
+            }
+        } catch (Exception ex) {
+            log.error(String.format("没有找到[%s]对应的枚举值", code));
+        }
+        return ResponseInfo.<PageData<EnumMeta>>success().data(pageResultVO);
     }
 }
