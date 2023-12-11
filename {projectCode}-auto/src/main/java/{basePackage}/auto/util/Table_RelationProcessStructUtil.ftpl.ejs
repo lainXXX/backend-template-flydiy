@@ -1,6 +1,7 @@
 <%_
 const masterClassName = tableRelation.base.masterClassName;
 const masterTableInfo = fn.getTable(masterClassName);
+const children = fn.distinctForm(tableRelation.children);
 -%>
 package <%- basePackage %>;
 
@@ -32,18 +33,33 @@ public class <%- className %> {
 
         // 设置 tableColumn 部分
         ObjectNode tableColumnNode = mapper.createObjectNode();
-<%_ masterTableInfo.fields.forEach(field =>{ -%>
-        tableColumnNode.putArray("<%- field.propertyName %>").add("$.<%- field.propertyName %>");
+<%_ masterTableInfo.fields.forEach(field => {
+    let tableColumnNodeContext = `tableColumnNode.putArray("${field.propertyName}").add("$.${field.propertyName}")`
+    if (children != null && children.length > 0) {
+        children.forEach(child => {
+            let childTableInfo = fn.getTable(child.slaveClassName);
+            let childClassName = childTableInfo.table.className;
+            childTableInfo.fields.forEach(childField => {
+                if (childField.propertyName === field.propertyName) {
+                    tableColumnNodeContext = tableColumnNodeContext + `.add("$.${childClassName}.${childField.propertyName}")`
+                }
+            })
+        })
+-%>
+    <%_ } -%>
+        <%- tableColumnNodeContext %>;
 <%_ }) -%>
         masterNode.set("tableColumn", tableColumnNode);
 
         rootNode.set("master", masterNode);
 
+<%_ if (children != null && children.length > 0) { -%>
+        // 设置 slaves 部分
+        ArrayNode slavesArrayNode = mapper.createArrayNode();
 <%_ fn.distinctForm(tableRelation.children).forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
     let slaveTableClassName = util.uncapFirst(slaveTableInfo.table.className);
 -%>
-        // 设置 slave 部分
         ObjectNode <%- slaveTableClassName %>Node = mapper.createObjectNode();
         <%- slaveTableClassName %>Node.put("modelCode", "<%- slaveTableInfo.table.className %>");
         <%- slaveTableClassName %>Node.put("tableName", "<%- slaveTableInfo.table.tableName %>");
@@ -54,11 +70,13 @@ public class <%- className %> {
         <%- slaveTableClassName %>ColumnNode.putArray("<%- field.propertyName %>").add("$.<%- field.propertyName %>");
 <%_ }) -%>
 
-        <%- slaveTableClassName %>Node.set("<%- slaveTableClassName %>ColumnNode", <%- slaveTableClassName %>ColumnNode);
-
-        rootNode.set("<%- slaveTableClassName %>", <%- slaveTableClassName %>Node);
+        <%- slaveTableClassName %>Node.set("tableColumn", <%- slaveTableClassName %>ColumnNode);
+        slavesArrayNode.add(<%- slaveTableClassName %>Node);
 
 <%_ }) -%>
+        rootNode.set("slaves", slavesArrayNode);
+<%_ } -%>
+
         // 转换为JSON字符串
         try {
             return mapper.writeValueAsString(rootNode);
