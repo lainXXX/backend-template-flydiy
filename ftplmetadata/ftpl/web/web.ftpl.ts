@@ -438,6 +438,7 @@ export class WebFtpl extends MainHandler {
     basePackage = projectInfo.basePackage + ".auto.web.common";
     let enumImports: string[] = [];
     enumImports.push(`import ${projectInfo.basePackage}.auto.enums.EnumMeta;`);
+    enumImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.EnumMetaForm;`);
     await fs.writeFile(`${autoSourceBasePath}/web/common/EnumController.java`, await ejs.renderFtplEjs(
         `/${autoEjsBasePath}/web/common/EnumController.ftpl.ejs`,
         {
