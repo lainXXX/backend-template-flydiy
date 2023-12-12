@@ -30,6 +30,7 @@ import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
+import java.util.stream.Collectors;
 
 public class ExcelTranslateUtil {
 
@@ -60,7 +61,7 @@ public class ExcelTranslateUtil {
             <%_ } else  {-%>
             KernelByUserNamesQuery kernelByUserNamesQuery = new KernelByUserNamesQuery();
             <%_ } -%>
-            kernelByUserNamesQuery.setUserNames(userNames);
+            kernelByUserNamesQuery.setUserNames(userNames.stream().distinct().collect(Collectors.toList()));
             <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
             List<EmpUserListVO> KernelUserVOS = kernelUserApiService.getListByUsernames(kernelByUserNamesQuery);
             <%_ } else  {-%>
