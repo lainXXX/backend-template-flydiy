@@ -5,6 +5,8 @@ import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.hutool.core.util.EnumUtil;
 import cn.hutool.core.util.ReflectUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
@@ -14,6 +16,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 <%_ if (enumImports != null && enumImports.length > 0) { -%>
     <%_ enumImports.forEach(eImport => { -%>
 <%- eImport %>
@@ -64,8 +67,9 @@ public class EnumController {
 
     @ApiOperation("领域模型查询枚举值")
     @GetMapping({"/api/v1/domain/enum/get/{code}", Constant.INNER_PATH_PREFIX + "/api/v1/domain/enum/get/{code}"})
-    public ResponseInfo<PageData<EnumMeta>> getDomainEnumValues(@PathVariable("code") String code) {
+    public ResponseInfo<PageData<EnumMeta>> getDomainEnumValues(@PathVariable("code") EnumMetaForm enumMetaForm) {
 
+        String code = enumMetaForm.getEnumCode();
         PageData<EnumMeta> pageResultVO = new PageData<>();
         try {
             Class aClass = Class.forName(String.format("<%-projectInfo.basePackage %>.auto.enums.%sEnum", code));
@@ -83,6 +87,14 @@ public class EnumController {
                         meta.setDesc(String.valueOf(desc));
                         result.add(meta);
                     }
+                }
+                if (CollUtil.isNotEmpty(enumMetaForm.getUniques())) {
+                    //查枚举项详情
+                    result = result.stream().filter(enumMeta -> enumMetaForm.getUniques().stream().anyMatch(unique -> unique.equals(enumMeta.getCode())))
+                            .collect(Collectors.toList());
+                } else if (enumMetaForm.getQuery() != null && StrUtil.isNotBlank(enumMetaForm.getQuery().getDesc())) {
+                    result = result.stream().filter(enumMeta -> enumMetaForm.getQuery().getDesc().equals(enumMeta.getDesc()))
+                            .collect(Collectors.toList());
                 }
                 pageResultVO.setRows(result);
                 return ResponseInfo.<PageData<EnumMeta>>success().data(pageResultVO);
