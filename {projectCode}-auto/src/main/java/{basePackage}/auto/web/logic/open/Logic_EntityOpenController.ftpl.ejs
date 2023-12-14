@@ -355,6 +355,9 @@ api.apiDefinitions.forEach(apiDefinition => {
         // 解析Excel
         List<<%- pojoClassName %>Form> importExcelFormList = excelTemplate.importExcel(file, 0, 1, <%- pojoClassName %>Form.class);
 
+        // 过滤空数据
+        List<<%- pojoClassName %>Form> excelFormList = importExcelFormList.stream().filter(importExcelForm -> ObjectIsNotNullUtil.isAllFieldNotNull(importExcelForm)).collect(Collectors.toList());
+
         // 如果为空则直接返回
         if (CollUtil.isEmpty(importExcelFormList)) {
             importResultVO.setCreateSuccessSize(0);
@@ -363,9 +366,6 @@ api.apiDefinitions.forEach(apiDefinition => {
             importResultVO.setImportExcelFailedData(null);
             return ResponseInfo.<ImportResultVO>success(importResultVO);
         }
-
-        // 过滤空数据
-        List<<%- pojoClassName %>Form> excelFormList = importExcelFormList.stream().filter(importExcelForm -> ObjectIsNotNullUtil.isAllFieldNotNull(importExcelForm)).collect(Collectors.toList());
 
         // 调用Service
         List<<%- pojoClassName %>Form> failureDataList = <%- logicServiceTypeVarName %>.<%- methodName %>(importMode, excelFormList, importResultVO);
