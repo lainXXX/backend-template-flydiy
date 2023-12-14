@@ -40,12 +40,13 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
     <%_let table; -%>
     <%_ table = fn.getTable(tableRelation.base.masterClassName); -%>
     <%_ if (table != null) { -%>
-        <%_ table.fields.forEach(item => { -%>
+        <%_ table.fields.forEach(item => {
+            if (item.dataDomainId === 'STAFF_MULTIPLE' || item.dataDomainId === 'DEPT_MULTIPLE') { return; } -%>
     @ApiModelProperty("<%- item.columnDisplayName %>")
                 <%_ if (util.capFirst(item.propertyType) == 'Java.time.Instant') { -%>
     private InstantFilter <%- util.uncapFirst(item.propertyName) %>;
         
-                <%_ } else if (item.propertyType == 'Enum' || item.dataDomainId == 'ARRAY' || item.dataDomainId == 'DEPT_MULTIPLE') { -%>
+                <%_ } else if (item.propertyType == 'Enum' || item.dataDomainId == 'ARRAY') { -%>
     private StringFilter <%- util.uncapFirst(item.propertyName) %>;
         
                 <%_ } else { -%>
