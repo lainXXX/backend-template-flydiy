@@ -257,6 +257,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                     staffMulti.tableName = slaveTableInfo.table.className + 'PO.TABLE_SIGN';
                     staffMulti.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
                     staffMulti.propertyName = util.toCamelCase(field.columnName, false);
+                    staffMulti.varName = util.uncapFirst(child.slavePropertyName) + util.toCamelCase(field.columnName, true) + 'Staff';
                     staffMulti.type = 'STAFF_MULTIPLE';
                     staffMulti.multiMapper = 'multiUserRefMapper';
                     staffMulti.poName = 'MultiUserRefPO';
@@ -268,6 +269,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                     deptMulti.tableName = slaveTableInfo.table.className + 'PO.TABLE_SIGN';
                     deptMulti.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
                     deptMulti.propertyName = util.toCamelCase(field.columnName, false);
+                    deptMulti.varName = util.uncapFirst(child.slavePropertyName) + util.toCamelCase(field.columnName, true) + 'Dept';
                     deptMulti.type = 'DEPT_MULTIPLE';
                     deptMulti.multiMapper = 'multiDeptRefMapper';
                     deptMulti.poName = 'MultiDeptRefPO';
@@ -287,6 +289,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 staffMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
                 staffMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
                 staffMulti.propertyName = util.toCamelCase(field.columnName, false);
+                staffMulti.varName = util.toCamelCase(field.columnName, false) + 'Staff';
                 staffMulti.type = 'STAFF_MULTIPLE';
                 staffMulti.multiMapper = 'multiUserRefMapper';
                 staffMulti.poName = 'MultiUserRefPO';
@@ -298,6 +301,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 deptMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
                 deptMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
                 deptMulti.propertyName = util.toCamelCase(field.columnName, false);
+                deptMulti.varName =  util.toCamelCase(field.columnName, false) + 'Dept';
                 deptMulti.type = 'DEPT_MULTIPLE';
                 deptMulti.multiMapper = 'multiDeptRefMapper';
                 deptMulti.poName = 'MultiDeptRefPO';
