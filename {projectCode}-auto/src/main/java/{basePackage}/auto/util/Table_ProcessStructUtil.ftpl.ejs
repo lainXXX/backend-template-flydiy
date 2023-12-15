@@ -27,12 +27,11 @@ public class <%- className %> {
         // 设置 tableColumn 部分
         ObjectNode tableColumnNode = mapper.createObjectNode();
 <%_ table.fields.forEach(field =>{ -%>
-        tableColumnNode.putArray("<%- field.columnName %>").add("$.<%- field.columnName %>");
+        tableColumnNode.putArray("<%- field.propertyName %>").add("$.<%- field.propertyName %>");
 <%_ }) -%>
         masterNode.set("tableColumn", tableColumnNode);
 
         rootNode.set("master", masterNode);
-
 
         // 转换为JSON字符串
         try {

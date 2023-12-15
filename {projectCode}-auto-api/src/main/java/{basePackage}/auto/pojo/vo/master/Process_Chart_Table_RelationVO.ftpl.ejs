@@ -1,0 +1,51 @@
+package <%- basePackage %>;
+
+import lombok.EqualsAndHashCode;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import cn.flydiy.cloud.base.data.pojo.vo.VO;
+import javax.validation.constraints.*;
+import java.io.Serializable;
+import java.util.*;
+import java.math.BigDecimal;
+import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+
+/**
+ * 流程图信息
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%- baseDependence.displayName %>
+ */
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+@ApiModel(value = "<%- util.capFirst(className) %>VO", description = "流程图信息")
+public class <%- util.capFirst(className) %>VO extends VO implements Serializable {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+   /**
+     * 图表标题
+     */
+    @ApiModelProperty(value = "图表标题", required = true)
+    private String title;
+
+    /**
+     * 图表base64
+     */
+    @ApiModelProperty(value = "图表base64", required = true)
+    private String chartBase64;
+
+
+    /**
+     * 图表结构
+     */
+    @ApiModelProperty(value = "图表结构",required = false)
+    private Object chartStructure;
+
+}

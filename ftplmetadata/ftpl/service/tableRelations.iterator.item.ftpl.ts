@@ -80,6 +80,14 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         if (workFlow) {
             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm;`);
         }
+        if (projectInfo.templateCode === 'server-runtime') {
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessStartForm;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessTaskHandleForm;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessStartVO;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessTasksVO;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessChartVO;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessStatusVO;`);
+        }
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}Service;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveForm;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateForm;`);
@@ -121,6 +129,14 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         let tableRelationServiceImports: string[] = [];
         if (workFlow) {
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}StartMasterFlowForm;`);
+        }
+        if (projectInfo.templateCode === 'server-runtime') {
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessStartForm;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessTaskHandleForm;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessStartVO;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessTasksVO;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessChartVO;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessStatusVO;`);
         }
         let newClassName = className.substring(0, className.length - 6)
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
@@ -192,6 +208,28 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.*;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`);
 
+        if (projectInfo.templateCode === 'server-runtime') {
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.form.TaskHandleForm;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.enums.TaskHandleActionEnum;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.TaskListQuery;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.TaskListDTO;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessChartQuery;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessChartDTO;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.common.io.PropertiesUtils;`);
+            tableRelationServiceImports.push(`import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.feign.ProcessEngineFeignClient;;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.enums.BusinessRefTypeEnum;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessStatusQuery;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessStartedResultDTO;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessStatusDTO;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.form.ProcessStartForm;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.base.enums.StatusCodeEnum;`);
+            tableRelationServiceImports.push(`import cn.hutool.json.JSONUtil;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.base.response.ResponseInfo;`);
+            tableRelationServiceImports.push(`import org.springframework.transaction.interceptor.TransactionAspectSupport;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.${className}ProcessStructUtil;`);
+        }
+
         let importName = null;
         let childrens = tableRelation.children;
         childrens.forEach(children => {
@@ -219,6 +257,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                     staffMulti.tableName = slaveTableInfo.table.className + 'PO.TABLE_SIGN';
                     staffMulti.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
                     staffMulti.propertyName = util.toCamelCase(field.columnName, false);
+                    staffMulti.varName = util.uncapFirst(child.slavePropertyName) + util.toCamelCase(field.columnName, true) + 'Staff';
                     staffMulti.type = 'STAFF_MULTIPLE';
                     staffMulti.multiMapper = 'multiUserRefMapper';
                     staffMulti.poName = 'MultiUserRefPO';
@@ -230,6 +269,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                     deptMulti.tableName = slaveTableInfo.table.className + 'PO.TABLE_SIGN';
                     deptMulti.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
                     deptMulti.propertyName = util.toCamelCase(field.columnName, false);
+                    deptMulti.varName = util.uncapFirst(child.slavePropertyName) + util.toCamelCase(field.columnName, true) + 'Dept';
                     deptMulti.type = 'DEPT_MULTIPLE';
                     deptMulti.multiMapper = 'multiDeptRefMapper';
                     deptMulti.poName = 'MultiDeptRefPO';
@@ -249,6 +289,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 staffMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
                 staffMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
                 staffMulti.propertyName = util.toCamelCase(field.columnName, false);
+                staffMulti.varName = util.toCamelCase(field.columnName, false) + 'Staff';
                 staffMulti.type = 'STAFF_MULTIPLE';
                 staffMulti.multiMapper = 'multiUserRefMapper';
                 staffMulti.poName = 'MultiUserRefPO';
@@ -260,6 +301,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 deptMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
                 deptMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
                 deptMulti.propertyName = util.toCamelCase(field.columnName, false);
+                deptMulti.varName =  util.toCamelCase(field.columnName, false) + 'Dept';
                 deptMulti.type = 'DEPT_MULTIPLE';
                 deptMulti.multiMapper = 'multiDeptRefMapper';
                 deptMulti.poName = 'MultiDeptRefPO';
@@ -376,6 +418,11 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.${className}QueryRule;`);
 
+        if (projectInfo.templateCode === 'server-runtime') {
+            tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessStartForm;`);
+            tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessTaskHandleForm;`);
+        }
+
         await fs.writeFile(`${autoSourceBasePath}/plugin/master/${className}Plugin.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/master/Table_RelationPlugin.ftpl.ejs`),
             {
@@ -476,6 +523,17 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
 
         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
 
+        if (projectInfo.templateCode === 'server-runtime') {
+            tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessStartForm;`);
+            tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessTaskHandleForm;`);
+            tableRelation.children.forEach(children => {
+                if (children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') {
+                    tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessStartForm.${className}ProcessStart${util.capFirst(children.slaveClassName)}Form;`);
+                    tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessTaskHandleForm.${className}ProcessTaskHandle${util.capFirst(children.slaveClassName)}Form;`);
+                }
+            })
+        }
+
         await fs.writeFile(`${autoSourceBasePath}/convert/master/${className}Convert.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/convert/master/Table_RelationConvert.ftpl.ejs`),
             {
@@ -531,6 +589,26 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 tableClassNamePrefix: tableClassNamePrefix,
                 tableRelationClassNamePrefix: tableRelationClassNamePrefix
             }));
+
+        if (projectInfo.templateCode === 'server-runtime') {
+            let processStructUtilClassName = className + 'ProcessStructUtil';
+            await fs.writeFile(`${autoSourceBasePath}/util/${processStructUtilClassName}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_RelationProcessStructUtil.ftpl.ejs`),
+                    {
+                        tableRelation: tableRelation,
+                        projectInfo: projectInfo,
+                        className: processStructUtilClassName,
+                        idType: idType,
+                        masterPrimaryKeyField: masterPrimaryKeyField,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        util: util,
+                        fn: fn,
+                        tableClassNamePrefix: tableClassNamePrefix,
+                        tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                    }));
+        }
 
         // dao
         basePackage = projectInfo.basePackage + ".auto.dao";
@@ -708,6 +786,52 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                         tableRelationClassNamePrefix: tableRelationClassNamePrefix,
                         tableRelationClassName: startFlowTableRelationClassName
                     }));
+        }
+
+        if (projectInfo.templateCode === 'server-runtime') {
+
+            let processTaskHandleClassName = className + 'ProcessTaskHandle';
+            let processTaskHandleRelationClassName = tableRelationClassName + 'ProcessTaskHandle';
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/master/${processTaskHandleClassName}Form.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Process_Task_Handle_Table_RelationForm.ftpl.ejs`),
+                    {
+                        tableRelation: tableRelation,
+                        projectInfo: projectInfo,
+                        className: processTaskHandleClassName,
+                        idType: idType,
+                        masterPrimaryKeyField: masterPrimaryKeyField,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        pojoCommonImports: pojoCommonImports,
+                        util: util,
+                        fn: fn,
+                        tableClassNamePrefix: tableClassNamePrefix,
+                        tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                        tableRelationClassName: processTaskHandleRelationClassName
+                    }));
+
+            let startProcessClassName = className + 'ProcessStart';
+            let startProcessRelationClassName = tableRelationClassName + 'ProcessStart';
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/master/${startProcessClassName}Form.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Start_Process_Table_RelationForm.ftpl.ejs`),
+                    {
+                        tableRelation: tableRelation,
+                        projectInfo: projectInfo,
+                        className: startProcessClassName,
+                        idType: idType,
+                        masterPrimaryKeyField: masterPrimaryKeyField,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        pojoCommonImports: pojoCommonImports,
+                        util: util,
+                        fn: fn,
+                        tableClassNamePrefix: tableClassNamePrefix,
+                        tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                        tableRelationClassName: startProcessRelationClassName
+                    }));
+
         }
 
         // query
@@ -968,7 +1092,83 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
                 }));
 
+        if (projectInfo.templateCode === 'server-runtime') {
 
+            let processChartClassNameVO = className + 'ProcessChart';
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${processChartClassNameVO}VO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Process_Chart_Table_RelationVO.ftpl.ejs`),
+                    {
+                        tableRelation: tableRelation,
+                        projectInfo: projectInfo,
+                        className: processChartClassNameVO,
+                        idType: idType,
+                        masterPrimaryKeyField: masterPrimaryKeyField,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        tableRelationVOImports: tableRelationVOImports,
+                        util: util,
+                        fn: fn,
+                        tableClassNamePrefix: tableClassNamePrefix,
+                        tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                    }));
 
+            let processStatusClassNameVO = className + 'ProcessStatus';
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${processStatusClassNameVO}VO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Process_Status_Table_RelationVO.ftpl.ejs`),
+                    {
+                        tableRelation: tableRelation,
+                        projectInfo: projectInfo,
+                        className: processStatusClassNameVO,
+                        idType: idType,
+                        masterPrimaryKeyField: masterPrimaryKeyField,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        tableRelationVOImports: tableRelationVOImports,
+                        util: util,
+                        fn: fn,
+                        tableClassNamePrefix: tableClassNamePrefix,
+                        tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                    }));
+
+            let processTasksClassNameVO = className + 'ProcessTasks';
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${processTasksClassNameVO}VO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Process_Tasks_Table_RelationVO.ftpl.ejs`),
+                    {
+                        tableRelation: tableRelation,
+                        projectInfo: projectInfo,
+                        className: processTasksClassNameVO,
+                        idType: idType,
+                        masterPrimaryKeyField: masterPrimaryKeyField,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        tableRelationVOImports: tableRelationVOImports,
+                        util: util,
+                        fn: fn,
+                        tableClassNamePrefix: tableClassNamePrefix,
+                        tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                    }));
+
+            let startProcessClassNameVO = className + 'ProcessStart';
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${startProcessClassNameVO}VO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Start_Process_Table_RelationVO.ftpl.ejs`),
+                    {
+                        tableRelation: tableRelation,
+                        projectInfo: projectInfo,
+                        className: startProcessClassNameVO,
+                        idType: idType,
+                        masterPrimaryKeyField: masterPrimaryKeyField,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        tableRelationVOImports: tableRelationVOImports,
+                        util: util,
+                        fn: fn,
+                        tableClassNamePrefix: tableClassNamePrefix,
+                        tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                    }));
+        }
     }
 }

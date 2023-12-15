@@ -247,6 +247,11 @@ export class StaffDeptMulti_6_0 {
     propertyName: string;
 
     /**
+     * 变量名
+     */
+    varName: string;
+
+    /**
      * 人员多选Mapper
      */
     multiMapper: string;

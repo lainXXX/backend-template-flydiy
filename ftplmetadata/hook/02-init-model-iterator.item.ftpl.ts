@@ -363,6 +363,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
             inputParam60.array = false;
             inputParam60.children = [];
             inputParam60.notNull = false;
+            inputParam60.dataDomainId = field.dataDomainId;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
             downloadTemplate.inputParams.push(inputParam60);
@@ -422,6 +423,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
             inputParam60.array = false;
             inputParam60.children = [];
             inputParam60.notNull = false;
+            inputParam60.dataDomainId = field.dataDomainId;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
             if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
@@ -469,6 +471,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
             inputParam60.array = false;
             inputParam60.children = [];
             inputParam60.notNull = false;
+            inputParam60.dataDomainId = field.dataDomainId;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
             if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
@@ -531,6 +534,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
             inputParam60.array = false;
             inputParam60.children = [];
             inputParam60.notNull = false;
+            inputParam60.dataDomainId = field.dataDomainId;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
             if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
@@ -653,6 +657,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
             inputParam60.array = false;
             inputParam60.children = [];
             inputParam60.notNull = false;
+            inputParam60.dataDomainId = field.dataDomainId;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
             if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
@@ -700,6 +705,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
             inputParam60.array = false;
             inputParam60.children = [];
             inputParam60.notNull = false;
+            inputParam60.dataDomainId = field.dataDomainId;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
             if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
@@ -932,6 +938,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
             inputParam60.notNull = false;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
+            inputParam60.dataDomainId = field.dataDomainId;
             if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
                 inputParam60.enumType = field.columnConfig.enum.type
             }
@@ -1050,6 +1057,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
             inputParam60.array = false;
             inputParam60.children = [];
             inputParam60.notNull = false;
+            inputParam60.dataDomainId = field.dataDomainId;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
             if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
@@ -1195,6 +1203,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
             inputParam60.array = false;
             inputParam60.children = [];
             inputParam60.notNull = false;
+            inputParam60.dataDomainId = field.dataDomainId;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
             if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
@@ -1556,6 +1565,7 @@ private getProcessStatusFlowApi(className: string, fields: Field_6_0[]): ApiDefi
             inputParam60.array = false;
             inputParam60.children = [];
             inputParam60.notNull = false;
+            inputParam60.dataDomainId = field.dataDomainId;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
             if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
@@ -1605,6 +1615,7 @@ private getProcessStatusFlowApi(className: string, fields: Field_6_0[]): ApiDefi
             inputParam60.notNull = false;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
+            inputParam60.dataDomainId = field.dataDomainId;
             downloadTemplate.inputParams.push(inputParam60);
 
             const outParam60 = new OutParam_6_0();
@@ -1709,6 +1720,7 @@ private getProcessStatusFlowApi(className: string, fields: Field_6_0[]): ApiDefi
             inputParam60.notNull = false;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
+            inputParam60.dataDomainId = field.dataDomainId;
             downloadTemplate.inputParams.push(inputParam60);
 
             const outParam60 = new OutParam_6_0();
@@ -1793,6 +1805,7 @@ private getProcessStatusFlowApi(className: string, fields: Field_6_0[]): ApiDefi
             inputParam60.array = false;
             inputParam60.children = [];
             inputParam60.notNull = false;
+            inputParam60.dataDomainId = field.dataDomainId;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
             downloadTemplate.inputParams.push(inputParam60);
@@ -1853,6 +1866,7 @@ private getProcessStatusFlowApi(className: string, fields: Field_6_0[]): ApiDefi
             inputParam60.array = false;
             inputParam60.children = [];
             inputParam60.notNull = false;
+            inputParam60.dataDomainId = field.dataDomainId;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
             downloadTemplate.inputParams.push(inputParam60);
@@ -1913,6 +1927,7 @@ private getProcessStatusFlowApi(className: string, fields: Field_6_0[]): ApiDefi
             inputParam60.array = false;
             inputParam60.children = [];
             inputParam60.notNull = false;
+            inputParam60.dataDomainId = field.dataDomainId;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
             if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
@@ -1961,6 +1976,7 @@ private getProcessStatusFlowApi(className: string, fields: Field_6_0[]): ApiDefi
             inputParam60.array = false;
             inputParam60.children = [];
             inputParam60.notNull = false;
+            inputParam60.dataDomainId = field.dataDomainId;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
             if (field.propertyType == 'Enum' && field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {

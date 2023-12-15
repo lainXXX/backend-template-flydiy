@@ -293,6 +293,10 @@ api.apiDefinitions.forEach(apiDefinition => {
         if ((base.isExprot || base.apiType === 'EXPORT') && base.apiType !== 'NEW_EXPORT' && base.apiType !== 'ADVANCE_EXPORT') {
             inParamTypeList.push(`HttpServletResponse response`);
         }
+    if (base.apiType === 'NEW_IMPORT') {
+        inParamTypeList.push(`ImportResultVO importResultVO`);
+        inCallParamList.push(`     * @param importResultVO 导入结果`);
+    }
         inParamType = inParamTypeList.join(', ');
         inCallParams = inCallParamList.join(BREAK_LINE);
 
