@@ -1547,12 +1547,15 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 构造MPJLambdaWrapper
         MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
+        queryWrapper.getSelectColumns().clear();
+
         List<<%- classPOName %>> records = new ArrayList<>();
 
         // 查询数据
         <%_ if (table.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
+        queryWrapper.selectAll(<%- className %>PO.class, "t");
         for (int i = 1; i <= pageIndexMax; i++) {
 
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
@@ -1563,6 +1566,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%_ } else { -%>
         Long count = mapper.selectCount(queryWrapper);
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
+        queryWrapper.selectAll(<%- className %>PO.class, "t");
         for (int i = 1; i <= pageIndexMax; i++) {
 
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
@@ -2551,11 +2555,14 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 构造MPJLambdaWrapper
         MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
+        queryWrapper.getSelectColumns().clear();
+
         // 查询数据
         List<<%- classPOName %>> records = new ArrayList<>();
 
         <%_ if (table.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
+        queryWrapper.selectAll(<%- className %>PO.class, "t");
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         for (int i = 1; i <= pageIndexMax; i++) {
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
@@ -2564,6 +2571,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         }
         <%_ } else { -%>
         Long count = mapper.selectCount(queryWrapper);
+        queryWrapper.selectAll(<%- className %>PO.class, "t");
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         for (int i = 1; i <= pageIndexMax; i++) {
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
@@ -2615,11 +2623,14 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 构造MPJLambdaWrapper
         MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
+        queryWrapper.getSelectColumns().clear();
+
         // 查询数据
         List<<%- classPOName %>> records = new ArrayList<>();
 
         <%_ if (table.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
+        queryWrapper.selectAll(<%- className %>PO.class, "t");
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         for (int i = 1; i <= pageIndexMax; i++) {
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
@@ -2628,6 +2639,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         }
         <%_ } else { -%>
         Long count = mapper.selectCount(queryWrapper);
+        queryWrapper.selectAll(<%- className %>PO.class, "t");
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         for (int i = 1; i <= pageIndexMax; i++) {
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
