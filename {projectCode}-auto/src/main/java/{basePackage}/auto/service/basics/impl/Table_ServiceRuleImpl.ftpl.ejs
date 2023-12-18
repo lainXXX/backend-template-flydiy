@@ -515,9 +515,9 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
 
         <%_ if (table.table.logicEnable) { -%>
-        Long total = mapper.logicSelectCount(queryWrapper);
+        Long total = mapper.logicSelectCount(<%- className%>SearchUtil.parseWhereSql(queryRuleList, true));
         <%_ } else { -%>
-        Long total = mapper.selectCount(queryWrapper);
+        Long total = mapper.selectCount(<%- className%>SearchUtil.parseWhereSql(queryRuleList, true));
         <%_ } -%>
 
         // 导出数据
