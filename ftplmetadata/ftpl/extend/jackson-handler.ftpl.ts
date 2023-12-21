@@ -7,11 +7,13 @@ export function register() {
 
 export class JacksonHandlerFtpl extends MainHandler {
     private projectInfo: any;
+    private workInfo: any;
     private baseDependence: any;
     private projectCode: any;
     private basePackage: any;
     init(MD: any): void {
         this.projectInfo = MD.projectInfo;
+        this.workInfo = MD.work[0];
         this.baseDependence = MD.projectInfo.baseDependence;
         this.projectCode = MD.projectCode;
         this.basePackage = MD.basePackage;
@@ -19,6 +21,7 @@ export class JacksonHandlerFtpl extends MainHandler {
     async action(): Promise<void> {
 
     const projectInfo = this.projectInfo;
+    const workInfo = this.workInfo;
     const baseDependence = this.baseDependence;
     const templateCode = projectInfo.templateCode;
 
@@ -62,5 +65,23 @@ export class JacksonHandlerFtpl extends MainHandler {
             auditorRefHandlerImports: auditorRefHandlerImports,
             util: util,
         }));
+
+    if (templateCode === 'server-runtime') {
+        let appCode = workInfo.code;
+        let dictRefHandlerImports: string[] = [];
+        dictRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.runtimesystem.RuntimeSystemDictApi;`);
+        dictRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.GetDictByCodesQuery;`);
+        dictRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.GetDictByCodesVO;`);
+        await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/DictRenderToRefHandlerImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/DictRenderToRefHandlerImpl.ftpl.ejs`),
+            {
+                templateCode: templateCode,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                appCode: appCode,
+                dictRefHandlerImports: dictRefHandlerImports,
+                util: util,
+            }));
+    }
 }
 }

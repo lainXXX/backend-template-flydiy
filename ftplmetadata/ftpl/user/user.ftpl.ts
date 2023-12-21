@@ -115,6 +115,19 @@ export class UserFtpl extends MainHandler {
                     util: util
                 }));
 
+            let dictApiImports: string[] = [];
+            dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.GetDictByCodesQuery;`);
+            dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.GetDictByCodesVO;`);
+            await fs.writeFile(`${autoSourceApiBasePath}/api/runtimesystem/RuntimeSystemDictApi.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/runtimesystem/RuntimeSystemDictApi.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    dictApiImports: dictApiImports,
+                    util: util
+                }));
+
             basePackage = projectInfo.basePackage + ".auto.pojo.form.system";
 
             let enumsBasePackage = projectInfo.basePackage + ".auto.enums.*";
