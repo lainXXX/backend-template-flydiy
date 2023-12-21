@@ -105,6 +105,12 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
 
+        let dictFields = masterTableInfo.fields.filter(t => "DICT" == t.dataDomainId).map(k => k.propertyName);
+        tableRelation.children.forEach(chd => {
+            const slaveTableInfo = fn.getTable(chd.slaveClassName);
+            let slaveDictArr = slaveTableInfo.fields.filter(t => "DICT" == t.dataDomainId).map(k => k.propertyName);
+            dictFields = dictFields.concat(slaveDictArr);
+        });
 
         await fs.writeFile(`${autoSourceBasePath}/web/master/${className}Controller.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/web/master/Table_RelationController.ftpl.ejs`),
@@ -120,7 +126,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 skipControllers: skipControllers,
                 tableRelationControllerImports: tableRelationControllerImports,
                 util: util,
-                auditorFields: auditorFields
+                auditorFields: auditorFields,
+                dictFields: dictFields
             }));
 
         // service

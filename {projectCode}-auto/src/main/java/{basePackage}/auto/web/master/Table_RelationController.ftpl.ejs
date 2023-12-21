@@ -249,6 +249,19 @@ public class <%- className %>Controller {
         }
         if (auditFields != null && auditFields.length > 0) {
             expression = auditFields.join(', ');
+        }
+
+        let dictArr = [];
+        let dictExpression = '';
+        if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictFields) {
+                dictArr.push('"$.data.' + item + '"')
+                dictArr.push('"$.data.*.' + item + '"')
+                dictArr.push('"$.data.*[*].' + item + '"')
+            }
+        }
+        if (dictArr != null && dictArr.length > 0) {
+            dictExpression = dictArr.join(', ');
         } -%>
     /**
      * 根据ID查询
@@ -264,7 +277,12 @@ public class <%- className %>Controller {
     @GetMapping({"/api/v1/table-relation/<%- masterClassName %>/{id}"})
     @RenderToRefs(
             value = {
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { %>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } %>
             }
     )
     public ResponseInfo<<%- className +'FindByIdVO' %>> findById(@PathVariable("id") <%- idType %> id) {
@@ -292,7 +310,20 @@ public class <%- className %>Controller {
         }
         if (auditFields != null && auditFields.length > 0) {
             expression = auditFields.join(', ');
-        } -%>
+        }
+        let dictArr = [];
+        let dictExpression = '';
+        if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictFields) {
+                dictArr.push('"$.data[*].' + item + '"')
+                dictArr.push('"$.data[*].*.' + item + '"')
+                dictArr.push('"$.data[*].*[*].' + item + '"')
+            }
+        }
+        if (dictArr != null && dictArr.length > 0) {
+            dictExpression = dictArr.join(', ');
+        }
+        -%>
     /**
      * 根据IDS查询
      */
@@ -307,7 +338,12 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/find-by-ids"})
     @RenderToRefs(
             value = {
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { %>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } %>
             }
     )
     public ResponseInfo<List<<%- className +'FindByIdsVO' %>>> findByIds(@RequestBody List<<%- idType %>> ids) {
@@ -335,7 +371,20 @@ public class <%- className %>Controller {
         }
         if (auditFields != null && auditFields.length > 0) {
             expression = auditFields.join(', ');
-        } -%>
+        }
+        let dictArr = [];
+        let dictExpression = '';
+        if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictFields) {
+                dictArr.push('"$.data.rows[*].' + item + '"')
+                dictArr.push('"$.data.rows[*].*.' + item + '"')
+                dictArr.push('"$.data.rows[*].*[*].' + item + '"')
+            }
+        }
+        if (dictArr != null && dictArr.length > 0) {
+            dictExpression = dictArr.join(', ');
+        }
+        -%>
     /**
      * 分页列表查询
      */
@@ -350,7 +399,12 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/page-list"})
     @RenderToRefs(
             value = {
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { %>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } %>
             }
     )
     public ResponseInfo<PageData<<%- className + 'PageListVO' %>>> pageList(PageQuery pageQuery, @RequestBody <%- className %>PageListQuery query) {
@@ -438,7 +492,20 @@ public class <%- className %>Controller {
         }
         if (auditFields != null && auditFields.length > 0) {
             expression = auditFields.join(', ');
-        } -%>
+        }
+        let dictArr = [];
+        let dictExpression = '';
+        if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictFields) {
+                dictArr.push('"$.data.' + item + '"')
+                dictArr.push('"$.data.*.' + item + '"')
+                dictArr.push('"$.data.*[*].' + item + '"')
+            }
+        }
+        if (dictArr != null && dictArr.length > 0) {
+            dictExpression = dictArr.join(', ');
+        }
+        -%>
     /**
      * 单条记录查询
      */
@@ -453,7 +520,12 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list-one"})
     @RenderToRefs(
             value = {
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { %>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } %>
             }
     )
     public ResponseInfo<<%- className +'ListOneVO' %>> listOne(@RequestBody <%- className %>ListOneQuery query) {
@@ -487,7 +559,20 @@ public class <%- className %>Controller {
         }
         if (auditFields != null && auditFields.length > 0) {
             expression = auditFields.join(', ');
-        } -%>
+        }
+        let dictArr = [];
+        let dictExpression = '';
+        if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictFields) {
+                dictArr.push('"$.data[*].' + item + '"')
+                dictArr.push('"$.data[*].*.' + item + '"')
+                dictArr.push('"$.data[*].*[*].' + item + '"')
+            }
+        }
+        if (dictArr != null && dictArr.length > 0) {
+            dictExpression = dictArr.join(', ');
+        }
+        -%>
     /**
      * 不分页列表查询
      */
@@ -502,7 +587,12 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list"})
     @RenderToRefs(
             value = {
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { %>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } %>
             }
     )
     public ResponseInfo<List<<%- className + 'ListVO' %>>> list(@RequestBody <%- className %>ListQuery query) {
