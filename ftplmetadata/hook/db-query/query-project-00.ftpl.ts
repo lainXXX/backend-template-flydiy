@@ -103,7 +103,7 @@ export class QueryProjectInfoFtpl extends DatabaseMetadataHandler {
             "wk.icon, " +
             "wk.description, " +
             "wk.gitlab_tpl_group, " +
-            "wk.gitlab_code_group " +
+            "wk.gitlab_code_group, " +
             "group_concat(wur.user_account) as appMember " +
             "FROM t_work wk LEFT JOIN t_work_user_ref wur ON wk.id = wur.work_id " +
             "WHERE " +
