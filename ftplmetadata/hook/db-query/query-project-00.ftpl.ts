@@ -91,6 +91,7 @@ export class QueryProjectInfoFtpl extends DatabaseMetadataHandler {
         // 应用ID
         const workId = project[0].workId;
 
+
         /**
          * 获取应用信息
          */
