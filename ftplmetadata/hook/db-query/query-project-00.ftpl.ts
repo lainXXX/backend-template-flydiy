@@ -108,7 +108,7 @@ export class QueryProjectInfoFtpl extends DatabaseMetadataHandler {
             "FROM t_work wk LEFT JOIN t_work_user_ref wur ON wk.id = wur.work_id " +
             "WHERE " +
             "(wk.id = ? " +
-            "AND wk.is_deleted = '0')" +
+            "AND wk.is_deleted = '0') " +
             "GROUP BY wk.id",
             [
                 workId
