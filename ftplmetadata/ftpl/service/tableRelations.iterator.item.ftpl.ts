@@ -1,6 +1,10 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
 import {MainIteratorItemHandler} from "../../handler.interface";
-import {ColumnConfig_6_0, TableRelation_6_0} from "../../hook/entity/6.0/model-6.0";
+import {
+    ColumnConfig_6_0,
+    EnumRefData_6_0,
+    TableRelation_6_0
+} from "../../hook/entity/6.0/model-6.0";
 import {TableRelationExt, TableRelationOption} from "./tableRelations.iterator.ftpl";
 import {FN} from "../../function/util/fn.util";
 import {StaffDeptMulti_6_0} from "../../hook/entity/6.0/logic-6.0";
@@ -112,6 +116,27 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             dictFields = dictFields.concat(slaveDictArr);
         });
 
+        let enumFields = masterTableInfo.fields.filter(t => "ENUM" == t.dataDomainId).map(k => k.propertyName);
+        let enumRefData: EnumRefData_6_0[] = [];
+        const masterEnumRefData: EnumRefData_6_0 = new EnumRefData_6_0();
+        masterEnumRefData.classType = "master";
+        masterEnumRefData.className = util.capFirst(masterClassName);
+        masterEnumRefData.enumFields = enumFields;
+        enumRefData.push(masterEnumRefData);
+        tableRelation.children.forEach(children => {
+            const slaveTableInfo = fn.getTable(children.slaveClassName);
+            let slaveEnumFields = slaveTableInfo.fields.filter(t => "ENUM" == t.dataDomainId).map(k => k.propertyName);
+            const slaveEnumRefData: EnumRefData_6_0 = new EnumRefData_6_0();
+            slaveEnumRefData.classType = "oneToMany";
+            slaveEnumRefData.className = util.capFirst(children.slaveClassName);
+            slaveEnumRefData.enumFields = slaveEnumFields;
+            const isOneToMany = ['LIST_REF', 'REF_REF'].includes(children.relationType);
+            if (!isOneToMany) {
+                slaveEnumRefData.classType = "manyToOne";
+            }
+            enumRefData.push(slaveEnumRefData);
+        });
+
         await fs.writeFile(`${autoSourceBasePath}/web/master/${className}Controller.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/web/master/Table_RelationController.ftpl.ejs`),
             {
@@ -126,6 +151,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 skipControllers: skipControllers,
                 tableRelationControllerImports: tableRelationControllerImports,
                 util: util,
+                enumRefData: enumRefData,
                 auditorFields: auditorFields,
                 dictFields: dictFields
             }));

@@ -131,6 +131,12 @@ export class ColumnConfigEnumValue_6_0 {
     desc: string; // 枚举值描述
 }
 
+export class EnumRefData_6_0 {
+    classType: string; // 类型
+    className: string; // 类名
+    enumFields: string[]; // 枚举字段
+}
+
 export class SqlDetail_6_0 {
     sqlType: string;//sql语法,MYBATIS:mybatis语法 , SQL:sql语法
     sqlStatemen: string;//原始的SQL语句
