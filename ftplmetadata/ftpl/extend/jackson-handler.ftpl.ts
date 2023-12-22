@@ -56,6 +56,16 @@ export class JacksonHandlerFtpl extends MainHandler {
 
     }
 
+    await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/EnumRenderToRefHandlerImpl.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/EnumRenderToRefHandlerImpl.ftpl.ejs`),
+        {
+            templateCode: templateCode,
+            baseDependence: baseDependence,
+            basePackage: basePackage,
+            auditorRefHandlerImports: auditorRefHandlerImports,
+            util: util,
+        }));
+
     await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/AuditorRenderToRefHandlerImpl.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/AuditorRenderToRefHandlerImpl.ftpl.ejs`),
         {

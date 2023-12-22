@@ -212,6 +212,7 @@ export class WebFtpl extends MainHandler {
 
             basePackage = projectInfo.basePackage + ".auto.web.basics.normal";
             let dictFields: string[] = tableInfo.fields.filter(t => "DICT" == t.dataDomainId).map(k => k.propertyName);
+            let enumFields: string[] = tableInfo.fields.filter(t => "ENUM" == t.dataDomainId).map(k => k.propertyName);
 
             await fs.writeFile(`${autoSourceBasePath}/web/basics/normal/${className}Controller.java`, await ejs.renderFtplEjs(
                 `/${autoEjsBasePath}/web/basics/normal/Table_EntityController.ftpl.ejs`,
@@ -228,6 +229,7 @@ export class WebFtpl extends MainHandler {
                     skipControllers: skipControllers,
                     util: util,
                     tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
+                    enumFields: enumFields,
                     auditorFields: auditorFields,
                     dictFields: dictFields
                 }));
@@ -249,6 +251,7 @@ export class WebFtpl extends MainHandler {
                     skipControllers: skipControllers,
                     util: util,
                     tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
+                    enumFields: enumFields,
                     auditorFields: auditorFields,
                     dictFields: dictFields
                 }));
