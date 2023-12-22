@@ -1,0 +1,52 @@
+package com.flydiy.example.auto.extend.web.jackson;
+
+import cn.flydiy.cloud.base.response.ResponseInfo;
+import cn.flydiy.cloud.core.utils.SpringContext;
+import cn.flydiy.cloud.web.jackson.RenderToRefHandler;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
+import com.flydiy.example.auto.enums.EnumMeta;
+import com.flydiy.example.auto.web.common.EnumController;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.concurrent.atomic.AtomicBoolean;
+
+/**
+ * 枚举渲染引用处理器实现
+ *
+ * @author 飞速低代码平台
+ * @version 后端-适配新运行态模板（测试）
+ * @link
+ */
+@Component
+public class EnumRenderToRefHandlerImpl implements RenderToRefHandler {
+
+    private AtomicBoolean getUserFlag = new AtomicBoolean(true);
+
+    @Override
+    public String type() {
+        return "enum";
+    }
+
+    @Override
+    public Object render(Map<String, Set<String>> input) {
+        Map<String, Object> enumMap = MapUtil.newHashMap();
+        EnumController enumController = SpringContext.getBean(EnumController.class);
+        for (String code : input.keySet()) {
+            ResponseInfo<List<EnumMeta>> responseInfo = enumController.getEnumValues(code);
+            if (responseInfo == null || CollUtil.isEmpty(responseInfo.getData())) {
+                continue;
+            }
+            Map<String, Object> enumCodeMap = MapUtil.newHashMap();
+            for (EnumMeta enumMeta : responseInfo.getData()) {
+                enumCodeMap.put(enumMeta.getCode(), enumMeta);
+            }
+            enumMap.put(code, enumCodeMap);
+        }
+        return enumMap;
+    }
+
+}
