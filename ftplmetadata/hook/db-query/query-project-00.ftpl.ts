@@ -97,17 +97,19 @@ export class QueryProjectInfoFtpl extends DatabaseMetadataHandler {
         const work = await this.ds.query(
             // id,code,name,icon,description,gitlab_tpl_group,gitlab_code_group
             "SELECT " +
-            "id, " +
-            "code, " +
-            "name, " +
-            "icon, " +
-            "description, " +
-            "gitlab_tpl_group, " +
-            "gitlab_code_group " +
-            "FROM t_work " +
+            "wk.id, " +
+            "wk.code, " +
+            "wk.name, " +
+            "wk.icon, " +
+            "wk.description, " +
+            "wk.gitlab_tpl_group, " +
+            "wk.gitlab_code_group " +
+            "group_concat(wur.user_account) as appMember " +
+            "FROM t_work wk LEFT JOIN t_work_user_ref wur ON wk.id = wur.work_id " +
             "WHERE " +
-            "id = ? " +
-            "AND is_deleted = '0'",
+            "(wk.id = ? " +
+            "AND wk.is_deleted = '0')" +
+            "GROUP BY wk.id",
             [
                 workId
             ]
