@@ -85,6 +85,8 @@ public class <%- className %>Controller {
     const url = base.url
     let auditFields = [];
     let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
     if (auditorFields != null && auditorFields.length > 0) {
         for (const item of auditorFields) {
             if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
@@ -98,6 +100,38 @@ public class <%- className %>Controller {
     }
     if (auditFields != null && auditFields.length > 0) {
         expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                dictArr.push('"$.data.' + item + '"')
+            } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                dictArr.push('"$.data[*].' + item + '"')
+            } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                dictArr.push('"$.data.rows[*].' + item + '"')
+            }
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.' + item + '", tag = "' + className + util.capFirst(item) + '")')
+            } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+            } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+            }
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
     }
     if (skipControllers.indexOf(apiType) >= 0) {
         return
@@ -220,7 +254,15 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'FINDONE') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<<%- className %>VO> <%- methodName %>(@PathVariable("id") <%- idType %> id) {
@@ -237,7 +279,15 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'BATCH_FINDONE') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody List<<%- idType %>> ids) {
@@ -371,7 +421,15 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'SEARCH') { -%>
     @RenderToRefs(
             value = {
-                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                    <%_ if (dictExpression == '') { -%>
+                        @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                    <%_ } else { -%>
+                        @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                        @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                    <%_ } -%>
             }
     )
     public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- className %>Query query) {
@@ -394,7 +452,15 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'FUZZY_SEARCH') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- className %>FuzzyQuery query) {
@@ -443,7 +509,15 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'FINDONE_BY_PARAM') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<<%- className %>VO> <%- methodName %>(@RequestBody <%- className %>Query query) {
@@ -466,7 +540,15 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'FINDALL') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody <%- className %>Query query) {
@@ -489,7 +571,15 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'FUZZY_FINDALL') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody <%- className %>FuzzyQuery query) {
@@ -600,7 +690,15 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'ADVANCE_SEARCH') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- pojoClassName %>Criteria query) {
@@ -623,7 +721,15 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'ADVANCE_FINDONE_BY_PARAM') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<<%- className %>VO> <%- methodName %>(@RequestBody <%- pojoClassName %>Criteria query) {
@@ -646,7 +752,15 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'ADVANCE_FINDALL') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody <%- pojoClassName %>Criteria query) {
@@ -741,7 +855,15 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'UNIVERSAL_SELECTION') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- className %>UniversalSelectionQuery query) {
@@ -783,7 +905,15 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'TREE_LIST') {//暂只考虑一个模型只会有一个字段作自我引用，接口路径统一为：/api/v1/table/xxxxx/tree-list-%>
     @RenderToRefs(
             value = {
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<List<<%- className %>VO>> treeList(@RequestBody <%- className %>Query query) {
