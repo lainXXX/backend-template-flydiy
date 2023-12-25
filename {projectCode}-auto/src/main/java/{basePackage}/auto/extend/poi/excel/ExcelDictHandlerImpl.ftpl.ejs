@@ -43,6 +43,11 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
      */
     private final String ROOT_PARENT_ID = "00000000000000000000000000000000";
 
+    /**
+     * 字典下拉数据最大长度
+     */
+    private static final int MAX_EXPLICIT_LIST_LENGTH = 257;
+
     private AtomicBoolean loadDataFlag = new AtomicBoolean(true);
 
     private List<DictTypePO> dictTypeList = new Vector<DictTypePO>();
@@ -58,6 +63,8 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
     public List<Map> getList(String dict) {
 
         List<Map> mapList = new ArrayList<>();
+
+        StringBuilder stringBuilder = new StringBuilder();
 
         if (loadDataFlag.get() || CollUtil.isEmpty(dictTypeList) || CollUtil.isEmpty(dictDataList)) {
             getDictionary();
@@ -93,8 +100,17 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
                 Map<String, Object> map = new HashMap<>();
                 map.put("dictKey",dictDataPO.getCode());
                 map.put("dictValue", dictDataPO.getName());
+                stringBuilder.append(dictDataPO.getName());
                 mapList.add(map);
             }
+        }
+
+        if (stringBuilder.toString().length() > MAX_EXPLICIT_LIST_LENGTH) {
+            mapList.clear();
+            Map<String, Object> map = new HashMap<>();
+            map.put("dictKey", "字典数据内容太长，超出下拉列表长度限制！");
+            map.put("dictValue", "字典数据内容太长，超出下拉列表长度限制！");
+            mapList.add(map);
         }
 
         return mapList;
