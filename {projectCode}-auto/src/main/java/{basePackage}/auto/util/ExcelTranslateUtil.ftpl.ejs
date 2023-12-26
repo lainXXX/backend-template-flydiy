@@ -31,13 +31,13 @@ import java.util.*;
 public class ExcelTranslateUtil {
 
     /**
-    * 将一个 VO（View Object）列表转换为另一个类型的列表。
-    *
-    * @param list       要转换的 VO（View Object）列表
-    * @param pojoClass  目标类型的 Class 对象，用于指定转换后的类型
-    * @param <T>        泛型类型参数，代表 VO 的类型
-    * @return 转换后的与目标类型相匹配的列表
-    */
+     * 将一个 VO（View Object）列表转换为另一个类型的列表
+     *
+     * @param list       要转换的 VO（View Object）列表
+     * @param pojoClass  目标类型的 Class 对象，用于指定转换后的类型
+     * @param <T>        泛型类型参数，代表 VO 的类型
+     * @return 转换后的与目标类型相匹配的列表
+     */
     public static <T extends VO> List<T> translate(List<T> list, Class<T> pojoClass) {
         Set userNames = new HashSet<String>();
         JSONArray jsonArray = JSONUtil.parseArray(JSONUtil.toJsonStr(list));
@@ -146,16 +146,15 @@ public class ExcelTranslateUtil {
     }
 
     /**
-    * 导出 Excel 数据为字节数组。
-    *
-    * @param exportParams  导出配置参数，包括导出文件名、表格标题等信息。
-    * @param colList       Excel 表格列的配置列表，包括列名、字段名等信息。
-    * @param results       要导出的数据列表。
-    * @param pojoClass     数据对象的类型，用于指定数据列表中对象的类型。
-    * @param <T>           泛型类型参数，代表数据对象的类型。
-    * @return 包含导出数据的字节数组，可以用于生成 Excel 文件。
-    *
-    */
+     * 导出 Excel 数据为字节数组
+     *
+     * @param exportParams  导出配置参数，包括导出文件名、表格标题等信息
+     * @param colList       Excel 表格列的配置列表，包括列名、字段名等信息
+     * @param results       要导出的数据列表
+     * @param pojoClass     数据对象的类型，用于指定数据列表中对象的类型
+     * @param <T>           泛型类型参数，代表数据对象的类型
+     * @return 包含导出数据的字节数组，可以用于生成 Excel 文件
+     */
     public static <T extends VO> byte[] export(ExportParams exportParams, List<ExcelExportEntity> colList, List<T> results, Class<T> pojoClass) {
         results = translate(results, pojoClass);
 
