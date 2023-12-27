@@ -282,6 +282,24 @@ public class <%- className %>Controller {
         if (enumArr != null && enumArr.length > 0) {
             enumExpression = enumArr.join(', ');
         }
+
+        let refArr = [];
+        let refExpression = '';
+        if (refRefData != null && refRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of refRefData) {
+                let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
+                const masterFieldArr = [];
+                for (const mf of item.masterField) {
+                    masterFieldArr.push('"$.data.' + mf + '", "$.data.*.' + mf + '", "$.data.*[*].' + mf + '"');
+                }
+                let expr = masterFieldArr.join(', ');
+                refArr.push('@RenderToRef.ExpressionWithTag(tag = "' + tag + '", expression = {' + expr + '})');
+            }
+        }
+        if (refArr != null && refArr.length > 0) {
+            refExpression = refArr.join(', ');
+        }
+
         -%>
     /**
      * 根据ID查询
@@ -297,15 +315,16 @@ public class <%- className %>Controller {
     @GetMapping({"/api/v1/table-relation/<%- masterClassName %>/{id}"})
     @RenderToRefs(
             value = {
+                <%_ if (dictExpression != '') { -%>
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
+                <%_ } -%>
+                <%_ if (refExpression != '') { -%>
+                    @RenderToRef(type = "ref", expressionWithTag = {<%- refExpression %>}),
+                <%_ } -%>
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
-                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
-                <%_ } else { %>
-                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
-                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
-                <%_ } %>
             }
     )
     public ResponseInfo<<%- className +'FindByIdVO' %>> findById(@PathVariable("id") <%- idType %> id) {
@@ -347,6 +366,23 @@ public class <%- className %>Controller {
             dictExpression = dictArr.join(', ');
         }
 
+        let refArr = [];
+        let refExpression = '';
+        if (refRefData != null && refRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of refRefData) {
+                let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
+                const masterFieldArr = [];
+                for (const mf of item.masterField) {
+                    masterFieldArr.push('"$.data[*].' + mf + '", "$.data[*].*.' + mf + '", "$.data[*].*[*].' + mf + '"');
+                }
+                let expr = masterFieldArr.join(', ');
+                refArr.push('@RenderToRef.ExpressionWithTag(tag = "' + tag + '", expression = {' + expr + '})');
+            }
+        }
+        if (refArr != null && refArr.length > 0) {
+            refExpression = refArr.join(', ');
+        }
+
         let enumArr = [];
         let enumExpression = '';
         if (enumRefData != null && enumRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
@@ -380,15 +416,16 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/find-by-ids"})
     @RenderToRefs(
             value = {
+                <%_ if (dictExpression != '') { -%>
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
+                <%_ } -%>
+                <%_ if (refExpression != '') { -%>
+                    @RenderToRef(type = "ref", expressionWithTag = {<%- refExpression %>}),
+                <%_ } -%>
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
-                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
-                <%_ } else { %>
-                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
-                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
-                <%_ } %>
             }
     )
     public ResponseInfo<List<<%- className +'FindByIdsVO' %>>> findByIds(@RequestBody List<<%- idType %>> ids) {
@@ -448,6 +485,23 @@ public class <%- className %>Controller {
         if (enumArr != null && enumArr.length > 0) {
             enumExpression = enumArr.join(', ');
         }
+
+        let refArr = [];
+        let refExpression = '';
+        if (refRefData != null && refRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of refRefData) {
+                let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
+                const masterFieldArr = [];
+                for (const mf of item.masterField) {
+                    masterFieldArr.push('"$.data.rows[*].' + mf + '", "$.data.rows[*].*.' + mf + '", "$.data.rows[*].*[*].' + mf + '"');
+                }
+                let expr = masterFieldArr.join(', ');
+                refArr.push('@RenderToRef.ExpressionWithTag(tag = "' + tag + '", expression = {' + expr + '})');
+            }
+        }
+        if (refArr != null && refArr.length > 0) {
+            refExpression = refArr.join(', ');
+        }
         -%>
     /**
      * 分页列表查询
@@ -463,15 +517,16 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/page-list"})
     @RenderToRefs(
             value = {
+                <%_ if (dictExpression != '') { -%>
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
+                <%_ } -%>
+                <%_ if (refExpression != '') { -%>
+                    @RenderToRef(type = "ref", expressionWithTag = {<%- refExpression %>}),
+                <%_ } -%>
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
-                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
-                <%_ } else { %>
-                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
-                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
-                <%_ } %>
             }
     )
     public ResponseInfo<PageData<<%- className + 'PageListVO' %>>> pageList(PageQuery pageQuery, @RequestBody <%- className %>PageListQuery query) {
@@ -591,6 +646,23 @@ public class <%- className %>Controller {
         if (enumArr != null && enumArr.length > 0) {
             enumExpression = enumArr.join(', ');
         }
+
+        let refArr = [];
+        let refExpression = '';
+        if (refRefData != null && refRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of refRefData) {
+                let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
+                const masterFieldArr = [];
+                for (const mf of item.masterField) {
+                    masterFieldArr.push('"$.data.' + mf + '", "$.data.*.' + mf + '", "$.data.*[*].' + mf + '"');
+                }
+                let expr = masterFieldArr.join(', ');
+                refArr.push('@RenderToRef.ExpressionWithTag(tag = "' + tag + '", expression = {' + expr + '})');
+            }
+        }
+        if (refArr != null && refArr.length > 0) {
+            refExpression = refArr.join(', ');
+        }
         -%>
     /**
      * 单条记录查询
@@ -606,15 +678,16 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list-one"})
     @RenderToRefs(
             value = {
+                <%_ if (dictExpression != '') { -%>
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
+                <%_ } -%>
+                <%_ if (refExpression != '') { -%>
+                    @RenderToRef(type = "ref", expressionWithTag = {<%- refExpression %>}),
+                <%_ } -%>
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
-                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
-                <%_ } else { %>
-                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
-                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
-                <%_ } %>
             }
     )
     public ResponseInfo<<%- className +'ListOneVO' %>> listOne(@RequestBody <%- className %>ListOneQuery query) {
@@ -680,6 +753,23 @@ public class <%- className %>Controller {
         if (enumArr != null && enumArr.length > 0) {
             enumExpression = enumArr.join(', ');
         }
+
+        let refArr = [];
+        let refExpression = '';
+        if (refRefData != null && refRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of refRefData) {
+                let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
+                const masterFieldArr = [];
+                for (const mf of item.masterField) {
+                    masterFieldArr.push('"$.data[*].' + mf + '", "$.data[*].*.' + mf + '", "$.data[*].*[*].' + mf + '"');
+                }
+                let expr = masterFieldArr.join(', ');
+                refArr.push('@RenderToRef.ExpressionWithTag(tag = "' + tag + '", expression = {' + expr + '})');
+            }
+        }
+        if (refArr != null && refArr.length > 0) {
+            refExpression = refArr.join(', ');
+        }
         -%>
     /**
      * 不分页列表查询
@@ -695,15 +785,16 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list"})
     @RenderToRefs(
             value = {
+                <%_ if (dictExpression != '') { -%>
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
+                <%_ } -%>
+                <%_ if (refExpression != '') { -%>
+                    @RenderToRef(type = "ref", expressionWithTag = {<%- refExpression %>}),
+                <%_ } -%>
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
-                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
-                <%_ } else { %>
-                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
-                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
-                <%_ } %>
             }
     )
     public ResponseInfo<List<<%- className + 'ListVO' %>>> list(@RequestBody <%- className %>ListQuery query) {
