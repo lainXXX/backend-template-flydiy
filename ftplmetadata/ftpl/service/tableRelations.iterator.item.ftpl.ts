@@ -40,6 +40,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             checkTranslateField:(columnConfig: ColumnConfig_6_0)=>FN.checkTranslateField(associationModels,columnConfig),
             getFieldById:(tableId: any, fieldId: any)=>FN.getFieldById(associationModels, tableId, fieldId),
             getTableById:(id: any)=>FN.getTableById(associationModels,id),
+            getTableInfoById: ext.getTableInfoById,
+            getFieldInfoById: ext.getFieldInfoById,
             distinct: FN.distinct,
             distinctVO: FN.distinctVO,
             distinctForm: FN.distinctForm,
@@ -117,7 +119,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             dictFields = dictFields.concat(slaveDictArr);
         });
 
-        // 引用refData
+        // 主表引用refData
         let refRefData: RefRefData_6_0[] = [];
         let refFields = masterTableInfo.fields.filter(t => "REF" == t.dataDomainId);
         refFields.forEach(field => {
@@ -127,7 +129,9 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             // 主表多字段引用从表同一个字段
             let existsDataArr: RefRefData_6_0[] = refRefData.filter(t => (slaveTable.table.className == t.modelName && slaveField.columnName == t.fieldName));
             if (existsDataArr != null && existsDataArr.length > 0) {
-                existsDataArr[0].masterField.push(field.propertyName);
+                if (!existsDataArr[0].masterField.includes(field.propertyName)) {
+                    existsDataArr[0].masterField.push(field.propertyName);
+                }
                 return;
             }
 
@@ -138,7 +142,38 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             refData.fieldName = slaveField.columnName;
             refData.mapperName = util.uncapFirst(projectInfo.tableClassNamePrefix + slaveTable.table.className) + 'Mapper';
             refData.logicEnabled = slaveTable.table.logicEnable;
+            refData.isChildren = false;
             refRefData.push(refData);
+        });
+
+        // 从表引用refData
+        tableRelation.children.forEach(child => {
+            const slaveTableInfo = fn.getTable(child.slaveClassName);
+            let slaveRefFields = slaveTableInfo.fields.filter(t => "REF" == t.dataDomainId);
+            slaveRefFields.forEach(field => {
+                // 从表引用字段关联的表信息
+                const refTable = fn.getTableInfoById(field.refModelId);
+                const refField = fn.getFieldInfoById(field.refModelId, field.refModelColumnId);
+
+                // 从表多字段引用同一个字段
+                let existsDataArr: RefRefData_6_0[] = refRefData.filter(t => (refTable.table.className == t.modelName && refField.columnName == t.fieldName));
+                if (existsDataArr != null && existsDataArr.length > 0) {
+                    if (!existsDataArr[0].masterField.includes(field.propertyName)) {
+                        existsDataArr[0].masterField.push(field.propertyName);
+                    }
+                    return;
+                }
+
+                const refData: RefRefData_6_0 = new RefRefData_6_0();
+                refData.masterField = [];
+                refData.masterField.push(field.propertyName)
+                refData.modelName = util.capFirst(refTable.table.className);
+                refData.fieldName = refField.columnName;
+                refData.mapperName = util.uncapFirst(projectInfo.tableClassNamePrefix + refTable.table.className) + 'Mapper';
+                refData.logicEnabled = refTable.table.logicEnable;
+                refData.isChildren = true;
+                refRefData.push(refData);
+            });
         });
 
         let enumFields = masterTableInfo.fields.filter(t => "ENUM" == t.dataDomainId).map(k => k.propertyName);
