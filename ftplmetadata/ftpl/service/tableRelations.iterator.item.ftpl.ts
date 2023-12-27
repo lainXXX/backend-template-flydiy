@@ -2,7 +2,7 @@ import {ejs, fs, util} from '@flydiy/sandbox';
 import {MainIteratorItemHandler} from "../../handler.interface";
 import {
     ColumnConfig_6_0,
-    EnumRefData_6_0,
+    EnumRefData_6_0, RefRefData_6_0,
     TableRelation_6_0
 } from "../../hook/entity/6.0/model-6.0";
 import {TableRelationExt, TableRelationOption} from "./tableRelations.iterator.ftpl";
@@ -109,11 +109,36 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
 
+        // 字典refData
         let dictFields = masterTableInfo.fields.filter(t => "DICT" == t.dataDomainId).map(k => k.propertyName);
         tableRelation.children.forEach(chd => {
             const slaveTableInfo = fn.getTable(chd.slaveClassName);
             let slaveDictArr = slaveTableInfo.fields.filter(t => "DICT" == t.dataDomainId).map(k => k.propertyName);
             dictFields = dictFields.concat(slaveDictArr);
+        });
+
+        // 引用refData
+        let refRefData: RefRefData_6_0[] = [];
+        let refFields = masterTableInfo.fields.filter(t => "REF" == t.dataDomainId);
+        refFields.forEach(field => {
+            const slaveTable = fn.getTableById(field.refModelId);
+            const slaveField = fn.getFieldById(field.refModelId, field.refModelColumnId);
+
+            // 主表多字段引用从表同一个字段
+            let existsDataArr: RefRefData_6_0[] = refRefData.filter(t => (slaveTable.table.className == t.modelName && slaveField.columnName == t.fieldName));
+            if (existsDataArr != null && existsDataArr.length > 0) {
+                existsDataArr[0].masterField.push(field.propertyName);
+                return;
+            }
+
+            const refData: RefRefData_6_0 = new RefRefData_6_0();
+            refData.masterField = [];
+            refData.masterField.push(field.propertyName)
+            refData.modelName = util.capFirst(slaveTable.table.className);
+            refData.fieldName = slaveField.columnName;
+            refData.mapperName = util.uncapFirst(projectInfo.tableClassNamePrefix + slaveTable.table.className) + 'Mapper';
+            refData.logicEnabled = slaveTable.table.logicEnable;
+            refRefData.push(refData);
         });
 
         let enumFields = masterTableInfo.fields.filter(t => "ENUM" == t.dataDomainId).map(k => k.propertyName);
@@ -153,7 +178,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 util: util,
                 enumRefData: enumRefData,
                 auditorFields: auditorFields,
-                dictFields: dictFields
+                dictFields: dictFields,
+                refRefData: refRefData
             }));
 
         // service

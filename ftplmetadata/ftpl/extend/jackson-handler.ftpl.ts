@@ -92,6 +92,15 @@ export class JacksonHandlerFtpl extends MainHandler {
                 dictRefHandlerImports: dictRefHandlerImports,
                 util: util,
             }));
+
+        await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/RefRenderToRefHandlerImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/RefRenderToRefHandlerImpl.ftpl.ejs`),
+            {
+                templateCode: templateCode,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                util: util,
+            }));
     }
 }
 }

@@ -81,7 +81,8 @@ export class Field_6_0 {
     columnConfig: ColumnConfig_6_0; // 字段配置
     enumType: string; // 如果是枚举字段，记录枚举类型
     isSysColumn: boolean; // 是否为系统内置字段
-
+    refModelId: string;//引用模型ID
+    refModelColumnId: string;//引用模型字段ID
     dictCode: string; // 字典类型
 }
 
@@ -135,6 +136,14 @@ export class EnumRefData_6_0 {
     classType: string; // 类型
     className: string; // 类名
     enumFields: string[]; // 枚举字段
+}
+
+export class RefRefData_6_0 {
+    masterField: string[]; // 主表字段名
+    modelName: string; // 从表模型名
+    fieldName: string; // 从表字段名
+    mapperName: string; // 从表mapper名称
+    logicEnabled: boolean; // 从表开启逻辑删除
 }
 
 export class SqlDetail_6_0 {
