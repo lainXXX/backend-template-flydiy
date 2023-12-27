@@ -35,7 +35,7 @@ public class RefRenderToRefHandlerImpl implements RenderToRefHandler {
     @Override
     public Object render(Map<String, Set<String>> input) {
 
-        Map<String, Object> resultMap = MapUtil.newHashMap();
+        Map<String, Map<String, Object>> resultMap = MapUtil.newHashMap();
         for (String tag : input.keySet()) {
             Set<String> conditionSet = input.get(tag);
             if (CollUtil.isEmpty(conditionSet)) {
@@ -76,10 +76,24 @@ public class RefRenderToRefHandlerImpl implements RenderToRefHandler {
             }
 
             // 转换数据结构
-            for (Object dataRow : dataRows) {
-                Object id = BeanUtil.getFieldValue(dataRow, "id");
-                String key = modelName + StrUtil.DOT + id;
-                resultMap.putIfAbsent(key, dataRow);
+            Map<String, Object> fieldMap = resultMap.get(modelName);
+            if (MapUtil.isEmpty(fieldMap)) {
+
+                fieldMap = MapUtil.newHashMap();
+                for (Object dataRow : dataRows) {
+                    Object id = BeanUtil.getFieldValue(dataRow, "id");
+                    fieldMap.putIfAbsent(String.valueOf(id), dataRow);
+                }
+                resultMap.putIfAbsent(modelName, fieldMap);
+            } else {
+
+                for (Object dataRow : dataRows) {
+                    Object id = BeanUtil.getFieldValue(dataRow, "id");
+                    Object basePO = fieldMap.get(id);
+                    if (basePO == null) {
+                        fieldMap.putIfAbsent(String.valueOf(id), dataRow);
+                    }
+                }
             }
         }
 

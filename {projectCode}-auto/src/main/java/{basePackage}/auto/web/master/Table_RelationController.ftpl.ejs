@@ -288,11 +288,15 @@ public class <%- className %>Controller {
         if (refRefData != null && refRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
             for (const item of refRefData) {
                 let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
-                const masterFieldArr = [];
+                const exprArr = [];
                 for (const mf of item.masterField) {
-                    masterFieldArr.push('"$.data.' + mf + '", "$.data.*.' + mf + '", "$.data.*[*].' + mf + '"');
+                    if (item.isChildren) {
+                        exprArr.push('"$.data.*.' + mf + '"');
+                    } else {
+                        exprArr.push('"$.data.' + mf + '"');
+                    }
                 }
-                let expr = masterFieldArr.join(', ');
+                let expr = exprArr.join(', ');
                 refArr.push('@RenderToRef.ExpressionWithTag(tag = "' + tag + '", expression = {' + expr + '})');
             }
         }
@@ -371,11 +375,15 @@ public class <%- className %>Controller {
         if (refRefData != null && refRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
             for (const item of refRefData) {
                 let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
-                const masterFieldArr = [];
+                const exprArr = [];
                 for (const mf of item.masterField) {
-                    masterFieldArr.push('"$.data[*].' + mf + '", "$.data[*].*.' + mf + '", "$.data[*].*[*].' + mf + '"');
+                    if (item.isChildren) {
+                        exprArr.push('"$.data[*].*.' + mf + '"');
+                    } else {
+                        exprArr.push('"$.data[*].' + mf + '"');
+                    }
                 }
-                let expr = masterFieldArr.join(', ');
+                let expr = exprArr.join(', ');
                 refArr.push('@RenderToRef.ExpressionWithTag(tag = "' + tag + '", expression = {' + expr + '})');
             }
         }
@@ -491,11 +499,15 @@ public class <%- className %>Controller {
         if (refRefData != null && refRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
             for (const item of refRefData) {
                 let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
-                const masterFieldArr = [];
+                const exprArr = [];
                 for (const mf of item.masterField) {
-                    masterFieldArr.push('"$.data.rows[*].' + mf + '", "$.data.rows[*].*.' + mf + '", "$.data.rows[*].*[*].' + mf + '"');
+                    if (item.isChildren) {
+                        exprArr.push('"$.data.rows[*].*.' + mf + '"');
+                    } else {
+                        exprArr.push('"$.data.rows[*].' + mf + '"');
+                    }
                 }
-                let expr = masterFieldArr.join(', ');
+                let expr = exprArr.join(', ');
                 refArr.push('@RenderToRef.ExpressionWithTag(tag = "' + tag + '", expression = {' + expr + '})');
             }
         }
@@ -652,11 +664,15 @@ public class <%- className %>Controller {
         if (refRefData != null && refRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
             for (const item of refRefData) {
                 let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
-                const masterFieldArr = [];
+                const exprArr = [];
                 for (const mf of item.masterField) {
-                    masterFieldArr.push('"$.data.' + mf + '", "$.data.*.' + mf + '", "$.data.*[*].' + mf + '"');
+                    if (item.isChildren) {
+                        exprArr.push('"$.data.*.' + mf + '"');
+                    } else {
+                        exprArr.push('"$.data.' + mf + '"');
+                    }
                 }
-                let expr = masterFieldArr.join(', ');
+                let expr = exprArr.join(', ');
                 refArr.push('@RenderToRef.ExpressionWithTag(tag = "' + tag + '", expression = {' + expr + '})');
             }
         }
@@ -759,11 +775,15 @@ public class <%- className %>Controller {
         if (refRefData != null && refRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
             for (const item of refRefData) {
                 let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
-                const masterFieldArr = [];
+                const exprArr = [];
                 for (const mf of item.masterField) {
-                    masterFieldArr.push('"$.data[*].' + mf + '", "$.data[*].*.' + mf + '", "$.data[*].*[*].' + mf + '"');
+                    if (item.isChildren) {
+                        exprArr.push('"$.data[*].*.' + mf + '"');
+                    } else {
+                        exprArr.push('"$.data[*].' + mf + '"');
+                    }
                 }
-                let expr = masterFieldArr.join(', ');
+                let expr = exprArr.join(', ');
                 refArr.push('@RenderToRef.ExpressionWithTag(tag = "' + tag + '", expression = {' + expr + '})');
             }
         }

@@ -20,6 +20,8 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
     }
     fn : {
         getPrimaryKey:any,
+        getTableInfoById:any
+        getFieldInfoById:any
     }
 
     init(MD: any){
@@ -36,6 +38,8 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
 
         this.fn = {
             getPrimaryKey:(className: any) => FN.getPrimaryKey(this.in.tables,className),
+            getTableInfoById:(id: any)=>FN.getTableById(this.in.tables,id),
+            getFieldInfoById:(tableId: any, fieldId: any)=>FN.getFieldById(this.in.tables, tableId, fieldId),
         }
 
     }
@@ -101,6 +105,8 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
                 masterPrimaryKeyField:this.fn.getPrimaryKey(tableRelation.base.masterClassName),
                 table:tables.find(table=>table.table.id == tableRelation.base.id),
                 associationModels:associationModels,
+                getTableInfoById:this.fn.getTableInfoById,
+                getFieldInfoById:this.fn.getFieldInfoById
             }
 
             return new IteratorItem(tableRelation, ext);
@@ -126,4 +132,6 @@ export class TableRelationExt{
     masterPrimaryKeyField: any;
     table: any;
     associationModels:any;
+    getTableInfoById: any;
+    getFieldInfoById: any;
 }
