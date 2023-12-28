@@ -166,21 +166,22 @@ public class <%- className %>SearchUtil {
 
         for (<%- className + 'QueryRule' %> logicQuery : logicQueryList) {
 
-        <%  if (haveStaff) {
-            staffs.forEach(staff =>{ %>
+        <%_  if (haveStaff) {
+            staffs.forEach(staff =>{ -%>
             if ("<%- staff.columnName %>".equals(logicQuery.getColumnName())) {
                 continue;
             }
-        <% })
-        } %>
-        <% if (haveDept) {
-            depts.forEach(dept =>{ %>
+
+        <%_ })
+        } -%>
+        <%_ if (haveDept) {
+            depts.forEach(dept => { -%>
             if ("<%- dept.columnName %>".equals(logicQuery.getColumnName())) {
                 continue;
             }
-            <% })
-        } %>
 
+            <%_ })
+        } -%>
         <%_ if (logicField != null) { -%>
             if ("<%- logicField.columnName %>".equals(logicQuery.getColumnName())){
             <%_ if (logicField.dataDomainId === 'INT' || logicField.dataDomainId === 'LONG' || logicField.dataDomainId === 'TIMESTAMP') {-%>
@@ -192,8 +193,8 @@ public class <%- className %>SearchUtil {
             <%_ }-%>
                 continue;
             }
-        <%_ } -%>
 
+        <%_ } -%>
             switch (SearchType.getByCode(logicQuery.getSearchType())) {
 
                 case EQ:
@@ -310,22 +311,22 @@ public class <%- className %>SearchUtil {
                     break;
             }
         }
-    <%_if (haveStaff) { %>
+    <%_if (haveStaff) { -%>
         parseWhereStaffSql(logicQueryList, lambdaQueryWrapper);
-    <% } %>
-    <%_if (haveDept) { %>
+    <%_ } -%>
+    <%_ if (haveDept) { -%>
         parseWhereDeptSql(logicQueryList, lambdaQueryWrapper);
-    <% } %>
+    <%_ } -%>
         lambdaQueryWrapper.distinct();
         return lambdaQueryWrapper;
     }
 
     /**
-    * 逻辑节点接口查询条件构造
-    *
-    * @param logicQueryList
-    * @return MPJLambdaWrapper对象
-    */
+     * 逻辑节点接口查询条件构造
+     *
+     * @param logicQueryList
+     * @return MPJLambdaWrapper对象
+     */
     public static MPJLambdaWrapper<<%- poClassName + 'PO' %>> parseWhereSql(List<<%- className + 'QueryRule' %>> logicQueryList, Boolean isSort) {
 
         MPJLambdaWrapper<<%- poClassName + 'PO' %>> lambdaQueryWrapper = new MPJLambdaWrapper<>();
@@ -339,20 +340,22 @@ public class <%- className %>SearchUtil {
             if (SearchType.getByCode(logicQuery.getSearchType()) == SearchType.ORDER_BY_ASC || SearchType.getByCode(logicQuery.getSearchType()) == SearchType.ORDER_BY_DESC) {
                 continue;
             }
-        <% if (haveStaff) {
-        staffs.forEach(staff =>{ %>
+        <%_ if (haveStaff) {
+        staffs.forEach(staff => { -%>
             if ("<%- staff.columnName %>".equals(logicQuery.getColumnName())) {
                 continue;
             }
-        <% })
-        } %>
-        <% if (haveDept) {
-        depts.forEach(dept =>{ %>
+
+        <%_ })
+        } -%>
+        <%_ if (haveDept) {
+        depts.forEach(dept =>{ -%>
             if ("<%- dept.columnName %>".equals(logicQuery.getColumnName())) {
                 continue;
             }
-        <% })
-        } %>
+
+        <%_ })
+        } -%>
         <%_ if (logicField != null) { -%>
             if ("<%- logicField.columnName %>".equals(logicQuery.getColumnName())){
             <%_ if (logicField.dataDomainId === 'INT' || logicField.dataDomainId === 'LONG' || logicField.dataDomainId === 'TIMESTAMP') {-%>
@@ -364,8 +367,8 @@ public class <%- className %>SearchUtil {
             <%_ }-%>
                 continue;
             }
-        <%_ } -%>
 
+        <%_ } -%>
             switch (SearchType.getByCode(logicQuery.getSearchType())) {
 
                 case EQ:
@@ -482,17 +485,17 @@ public class <%- className %>SearchUtil {
                     break;
             }
         }
-        <%_if (haveStaff) { %>
+        <%_ if (haveStaff) { -%>
         parseWhereStaffSql(logicQueryList, lambdaQueryWrapper);
-        <% } %>
-        <%_if (haveStaff) { %>
+        <%_ } -%>
+        <%_ if (haveStaff) { -%>
         parseWhereDeptSql(logicQueryList, lambdaQueryWrapper);
-        <% } %>
+        <%_ } -%>
         lambdaQueryWrapper.distinct();
         return lambdaQueryWrapper;
     }
 <%_ let sort = 2
-    if (haveStaff) {-%>
+    if (haveStaff) { -%>
     public static void parseWhereStaffSql(List<<%- className + 'QueryRule' %>> logicQueryList, MPJLambdaWrapper<<%- poClassName + 'PO' %>> lambdaQueryWrapper){
         for (<%- className + 'QueryRule' %> logicQuery : logicQueryList) {
         <%_     staffs.forEach(staff=>{-%>
@@ -510,8 +513,8 @@ public class <%- className %>SearchUtil {
         }
     }
 
- <%_}
-    if (haveDept) {-%>
+ <%_ }
+    if (haveDept) { -%>
     public static void parseWhereDeptSql(List<<%- className + 'QueryRule' %>> logicQueryList, MPJLambdaWrapper<<%- poClassName + 'PO' %>> lambdaQueryWrapper){
         for (<%- className + 'QueryRule' %> logicQuery : logicQueryList) {
     <%_ depts.forEach(dept=>{-%>

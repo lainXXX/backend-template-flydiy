@@ -115,13 +115,16 @@ export class UserFtpl extends MainHandler {
                     util: util
                 }));
 
-            await fs.writeFile(`${autoSourceApiBasePath}/api/runtimesystem/RuntimeSystemTenantApi.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/runtimesystem/RuntimeSystemTenantApi.ftpl.ejs`),
+            let dictApiImports: string[] = [];
+            dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.GetDictByCodesQuery;`);
+            dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.GetDictByCodesVO;`);
+            await fs.writeFile(`${autoSourceApiBasePath}/api/runtimesystem/RuntimeSystemDictApi.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/runtimesystem/RuntimeSystemDictApi.ftpl.ejs`),
                 {
                     projectInfo: projectInfo,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
-                    runtimeSystemTenantApiImports: runtimeSystemApiImports,
+                    dictApiImports: dictApiImports,
                     util: util
                 }));
 

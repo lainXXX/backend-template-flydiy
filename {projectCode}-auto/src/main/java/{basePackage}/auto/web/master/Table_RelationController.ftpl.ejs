@@ -249,7 +249,62 @@ public class <%- className %>Controller {
         }
         if (auditFields != null && auditFields.length > 0) {
             expression = auditFields.join(', ');
-        } -%>
+        }
+
+        let dictArr = [];
+        let dictExpression = '';
+        if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictFields) {
+                dictArr.push('"$.data.' + item + '"')
+                dictArr.push('"$.data.*.' + item + '"')
+                dictArr.push('"$.data.*[*].' + item + '"')
+            }
+        }
+        if (dictArr != null && dictArr.length > 0) {
+            dictExpression = dictArr.join(', ');
+        }
+
+        let enumArr = [];
+        let enumExpression = '';
+        if (enumRefData != null && enumRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of enumRefData) {
+                for (const enumField of item.enumFields) {
+                    if (item.classType === 'master') {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    } else if (item.classType === 'oneToMany') {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.*.' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    } else {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.*[*].' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    }
+                }
+            }
+        }
+        if (enumArr != null && enumArr.length > 0) {
+            enumExpression = enumArr.join(', ');
+        }
+
+        let refArr = [];
+        let refExpression = '';
+        if (refRefData != null && refRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of refRefData) {
+                let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
+                const exprArr = [];
+                for (const mf of item.masterField) {
+                    if (item.isChildren) {
+                        exprArr.push('"$.data.*.' + mf + '"');
+                    } else {
+                        exprArr.push('"$.data.' + mf + '"');
+                    }
+                }
+                let expr = exprArr.join(', ');
+                refArr.push('@RenderToRef.ExpressionWithTag(tag = "' + tag + '", expression = {' + expr + '})');
+            }
+        }
+        if (refArr != null && refArr.length > 0) {
+            refExpression = refArr.join(', ');
+        }
+
+        -%>
     /**
      * 根据ID查询
      */
@@ -264,6 +319,15 @@ public class <%- className %>Controller {
     @GetMapping({"/api/v1/table-relation/<%- masterClassName %>/{id}"})
     @RenderToRefs(
             value = {
+                <%_ if (dictExpression != '') { -%>
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
+                <%_ } -%>
+                <%_ if (refExpression != '') { -%>
+                    @RenderToRef(type = "ref", expressionWithTag = {<%- refExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
@@ -292,7 +356,60 @@ public class <%- className %>Controller {
         }
         if (auditFields != null && auditFields.length > 0) {
             expression = auditFields.join(', ');
-        } -%>
+        }
+        let dictArr = [];
+        let dictExpression = '';
+        if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictFields) {
+                dictArr.push('"$.data[*].' + item + '"')
+                dictArr.push('"$.data[*].*.' + item + '"')
+                dictArr.push('"$.data[*].*[*].' + item + '"')
+            }
+        }
+        if (dictArr != null && dictArr.length > 0) {
+            dictExpression = dictArr.join(', ');
+        }
+
+        let refArr = [];
+        let refExpression = '';
+        if (refRefData != null && refRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of refRefData) {
+                let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
+                const exprArr = [];
+                for (const mf of item.masterField) {
+                    if (item.isChildren) {
+                        exprArr.push('"$.data[*].*.' + mf + '"');
+                    } else {
+                        exprArr.push('"$.data[*].' + mf + '"');
+                    }
+                }
+                let expr = exprArr.join(', ');
+                refArr.push('@RenderToRef.ExpressionWithTag(tag = "' + tag + '", expression = {' + expr + '})');
+            }
+        }
+        if (refArr != null && refArr.length > 0) {
+            refExpression = refArr.join(', ');
+        }
+
+        let enumArr = [];
+        let enumExpression = '';
+        if (enumRefData != null && enumRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of enumRefData) {
+                for (const enumField of item.enumFields) {
+                    if (item.classType === 'master') {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    } else if (item.classType === 'oneToMany') {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].*.' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    } else {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].*[*].' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    }
+                }
+            }
+        }
+        if (enumArr != null && enumArr.length > 0) {
+            enumExpression = enumArr.join(', ');
+        }
+        -%>
     /**
      * 根据IDS查询
      */
@@ -307,6 +424,15 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/find-by-ids"})
     @RenderToRefs(
             value = {
+                <%_ if (dictExpression != '') { -%>
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
+                <%_ } -%>
+                <%_ if (refExpression != '') { -%>
+                    @RenderToRef(type = "ref", expressionWithTag = {<%- refExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
@@ -335,7 +461,60 @@ public class <%- className %>Controller {
         }
         if (auditFields != null && auditFields.length > 0) {
             expression = auditFields.join(', ');
-        } -%>
+        }
+        let dictArr = [];
+        let dictExpression = '';
+        if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictFields) {
+                dictArr.push('"$.data.rows[*].' + item + '"')
+                dictArr.push('"$.data.rows[*].*.' + item + '"')
+                dictArr.push('"$.data.rows[*].*[*].' + item + '"')
+            }
+        }
+        if (dictArr != null && dictArr.length > 0) {
+            dictExpression = dictArr.join(', ');
+        }
+
+        let enumArr = [];
+        let enumExpression = '';
+        if (enumRefData != null && enumRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of enumRefData) {
+                for (const enumField of item.enumFields) {
+                    if (item.classType === 'master') {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    } else if (item.classType === 'oneToMany') {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].*.' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    } else {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].*[*].' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    }
+                }
+            }
+        }
+        if (enumArr != null && enumArr.length > 0) {
+            enumExpression = enumArr.join(', ');
+        }
+
+        let refArr = [];
+        let refExpression = '';
+        if (refRefData != null && refRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of refRefData) {
+                let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
+                const exprArr = [];
+                for (const mf of item.masterField) {
+                    if (item.isChildren) {
+                        exprArr.push('"$.data.rows[*].*.' + mf + '"');
+                    } else {
+                        exprArr.push('"$.data.rows[*].' + mf + '"');
+                    }
+                }
+                let expr = exprArr.join(', ');
+                refArr.push('@RenderToRef.ExpressionWithTag(tag = "' + tag + '", expression = {' + expr + '})');
+            }
+        }
+        if (refArr != null && refArr.length > 0) {
+            refExpression = refArr.join(', ');
+        }
+        -%>
     /**
      * 分页列表查询
      */
@@ -350,6 +529,15 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/page-list"})
     @RenderToRefs(
             value = {
+                <%_ if (dictExpression != '') { -%>
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
+                <%_ } -%>
+                <%_ if (refExpression != '') { -%>
+                    @RenderToRef(type = "ref", expressionWithTag = {<%- refExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
@@ -438,7 +626,60 @@ public class <%- className %>Controller {
         }
         if (auditFields != null && auditFields.length > 0) {
             expression = auditFields.join(', ');
-        } -%>
+        }
+        let dictArr = [];
+        let dictExpression = '';
+        if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictFields) {
+                dictArr.push('"$.data.' + item + '"')
+                dictArr.push('"$.data.*.' + item + '"')
+                dictArr.push('"$.data.*[*].' + item + '"')
+            }
+        }
+        if (dictArr != null && dictArr.length > 0) {
+            dictExpression = dictArr.join(', ');
+        }
+
+        let enumArr = [];
+        let enumExpression = '';
+        if (enumRefData != null && enumRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of enumRefData) {
+                for (const enumField of item.enumFields) {
+                    if (item.classType === 'master') {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    } else if (item.classType === 'oneToMany') {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.*.' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    } else {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.*[*].' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    }
+                }
+            }
+        }
+        if (enumArr != null && enumArr.length > 0) {
+            enumExpression = enumArr.join(', ');
+        }
+
+        let refArr = [];
+        let refExpression = '';
+        if (refRefData != null && refRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of refRefData) {
+                let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
+                const exprArr = [];
+                for (const mf of item.masterField) {
+                    if (item.isChildren) {
+                        exprArr.push('"$.data.*.' + mf + '"');
+                    } else {
+                        exprArr.push('"$.data.' + mf + '"');
+                    }
+                }
+                let expr = exprArr.join(', ');
+                refArr.push('@RenderToRef.ExpressionWithTag(tag = "' + tag + '", expression = {' + expr + '})');
+            }
+        }
+        if (refArr != null && refArr.length > 0) {
+            refExpression = refArr.join(', ');
+        }
+        -%>
     /**
      * 单条记录查询
      */
@@ -453,6 +694,15 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list-one"})
     @RenderToRefs(
             value = {
+                <%_ if (dictExpression != '') { -%>
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
+                <%_ } -%>
+                <%_ if (refExpression != '') { -%>
+                    @RenderToRef(type = "ref", expressionWithTag = {<%- refExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
@@ -487,7 +737,60 @@ public class <%- className %>Controller {
         }
         if (auditFields != null && auditFields.length > 0) {
             expression = auditFields.join(', ');
-        } -%>
+        }
+        let dictArr = [];
+        let dictExpression = '';
+        if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictFields) {
+                dictArr.push('"$.data[*].' + item + '"')
+                dictArr.push('"$.data[*].*.' + item + '"')
+                dictArr.push('"$.data[*].*[*].' + item + '"')
+            }
+        }
+        if (dictArr != null && dictArr.length > 0) {
+            dictExpression = dictArr.join(', ');
+        }
+
+        let enumArr = [];
+        let enumExpression = '';
+        if (enumRefData != null && enumRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of enumRefData) {
+                for (const enumField of item.enumFields) {
+                    if (item.classType === 'master') {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    } else if (item.classType === 'oneToMany') {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].*.' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    } else {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].*[*].' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    }
+                }
+            }
+        }
+        if (enumArr != null && enumArr.length > 0) {
+            enumExpression = enumArr.join(', ');
+        }
+
+        let refArr = [];
+        let refExpression = '';
+        if (refRefData != null && refRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of refRefData) {
+                let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
+                const exprArr = [];
+                for (const mf of item.masterField) {
+                    if (item.isChildren) {
+                        exprArr.push('"$.data[*].*.' + mf + '"');
+                    } else {
+                        exprArr.push('"$.data[*].' + mf + '"');
+                    }
+                }
+                let expr = exprArr.join(', ');
+                refArr.push('@RenderToRef.ExpressionWithTag(tag = "' + tag + '", expression = {' + expr + '})');
+            }
+        }
+        if (refArr != null && refArr.length > 0) {
+            refExpression = refArr.join(', ');
+        }
+        -%>
     /**
      * 不分页列表查询
      */
@@ -502,6 +805,15 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list"})
     @RenderToRefs(
             value = {
+                <%_ if (dictExpression != '') { -%>
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
+                <%_ } -%>
+                <%_ if (refExpression != '') { -%>
+                    @RenderToRef(type = "ref", expressionWithTag = {<%- refExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )

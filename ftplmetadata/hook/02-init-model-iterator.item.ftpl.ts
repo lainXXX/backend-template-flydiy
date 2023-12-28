@@ -163,6 +163,8 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
                 field.orderType = column.orderType;
                 field.dataDomainId = column.dataDomainId;
                 field.dictCode = column.dictCode;
+                field.refModelId = column.refModelId;
+                field.refModelColumnId = column.refModelColumnId;
                 if (column.dataDomainId === 'REF' || column.dataDomainId === 'MASTER_SLAVE') {
                     for (const modelColumn of modelColumns) {
                         if (modelColumn.id === column.refModelColumnId) {

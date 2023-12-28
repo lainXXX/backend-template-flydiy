@@ -163,6 +163,11 @@ export class SystemPojoFtpl extends MainHandler {
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/FlowTaskVO.ftpl.ejs`),
                     {basePackage: basePackage}));
+
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/GetDictByCodesVO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/GetDictByCodesVO.ftpl.ejs`),
+                    {basePackage: basePackage}));
         }
 
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/ImportResultVO.java`,
@@ -230,6 +235,13 @@ export class SystemPojoFtpl extends MainHandler {
                         basePackage: basePackage,
                         util: util
                     }));
+        }
+
+        if (projectInfo.templateCode === 'server-runtime') {
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/GetDictByCodesQuery.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/GetDictByCodesQuery.ftpl.ejs`),
+                    {basePackage: basePackage}));
         }
 
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/AdvancedSearchQuery.java`,
