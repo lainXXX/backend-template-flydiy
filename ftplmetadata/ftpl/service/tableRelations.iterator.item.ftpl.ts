@@ -40,8 +40,6 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             checkTranslateField:(columnConfig: ColumnConfig_6_0)=>FN.checkTranslateField(associationModels,columnConfig),
             getFieldById:(tableId: any, fieldId: any)=>FN.getFieldById(associationModels, tableId, fieldId),
             getTableById:(id: any)=>FN.getTableById(associationModels,id),
-            getTableInfoById: ext.getTableInfoById,
-            getFieldInfoById: ext.getFieldInfoById,
             distinct: FN.distinct,
             distinctVO: FN.distinctVO,
             distinctForm: FN.distinctForm,
@@ -152,8 +150,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             let slaveRefFields = slaveTableInfo.fields.filter(t => "REF" == t.dataDomainId);
             slaveRefFields.forEach(field => {
                 // 从表引用字段关联的表信息
-                const refTable = fn.getTableInfoById(field.refModelId);
-                const refField = fn.getFieldInfoById(field.refModelId, field.refModelColumnId);
+                const refTable = fn.getTableById(field.refModelId);
+                const refField = fn.getFieldById(field.refModelId, field.refModelColumnId);
 
                 // 从表多字段引用同一个字段
                 let existsDataArr: RefRefData_6_0[] = refRefData.filter(t => (refTable.table.className == t.modelName && refField.columnName == t.fieldName));
