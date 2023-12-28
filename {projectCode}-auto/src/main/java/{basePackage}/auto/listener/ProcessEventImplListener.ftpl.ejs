@@ -1,0 +1,68 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.plugin.process.engine.support.event.ProcessEventListener;
+import cn.flydiy.cloud.plugin.process.engine.support.pojo.form.ProcessEventForm;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.extension.toolkit.SqlRunner;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
+import org.springframework.stereotype.Component;
+
+import java.util.List;
+
+/**
+* 新版流程回调监听器
+*
+* @author 飞速低代码平台
+* @link
+* @version <%- baseDependence.displayName %>
+*/
+@Component
+public class ProcessEventImplListener implements ProcessEventListener {
+
+    private static final Logger logger = LoggerFactory.getLogger(ProcessEventImplListener.class);
+
+    @Override
+    public Boolean receive(ProcessEventForm eventForm) {
+
+        logger.info("回调进入了这个方法 receive 入参：{}", JSONUtil.toJsonStr(eventForm));
+        String tenantId = eventForm.getTenantId();
+        String businessRefId = eventForm.getBusinessRefId();
+        String businessRefType = eventForm.getBusinessRefType();
+        // 引用的范围（"F:mod300144812:t_leave"）
+        String businessRefScope = eventForm.getBusinessRefScope();
+        String processDefinitionKey = eventForm.getProcessDefinitionKey();
+        String processInstanceId = eventForm.getProcessInstanceId();
+        String processStatus = eventForm.getProcessStatus();
+        Boolean isActived = eventForm.getIsActived();
+        JSONObject extendJson = eventForm.getExtendJson();
+
+        // 获取到需要更新的模型，从引用范围里面截取
+        if (StrUtil.isBlank(businessRefScope) || !StrUtil.startWith(businessRefScope, "F:")) {
+            return Boolean.TRUE;
+        }
+        // 获取到表名
+        List<String> split = StrUtil.split(businessRefScope, StrUtil.COLON);
+        if (split.size() != 3) {
+            return Boolean.TRUE;
+        }
+        String tableName = split.get(2);
+        // TODO 这里你要判断下模型是否拥有流程状态的字段，有的话进行更新
+        boolean hasProcessStatusFields = true;
+        if (hasProcessStatusFields) {
+            logger.info("更新流程状态的sql参数 tableName：{}, processStatus：{}, businessRefId：{}, tenantId：{} ", tableName, processStatus, businessRefId, tenantId);
+            String updateSql = "UPDATE " + tableName + " SET flow_status = {1} WHERE id = {2} AND tenant_id = {3}";
+            return SqlRunner.db().update(updateSql,
+                    tableName,
+                    processStatus,
+                    businessRefId,
+                    tenantId
+            );
+        }
+
+
+        return Boolean.FALSE;
+    }
+}

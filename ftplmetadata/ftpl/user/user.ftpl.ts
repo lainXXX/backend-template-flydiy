@@ -161,6 +161,17 @@ export class UserFtpl extends MainHandler {
                         util: util
                     }));
 
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/TenantListDTO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/TenantListDTO.ftpl.ejs`),
+                    {
+                        projectInfo: projectInfo,
+                        tables: tables,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        util: util
+                    }));
+
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/EmpUserListVO.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/EmpUserListVO.ftpl.ejs`),
@@ -188,6 +199,16 @@ export class UserFtpl extends MainHandler {
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/EmpUserListQuery.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/EmpUserListQuery.ftpl.ejs`),
+                    {
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        util: util,
+                    }));
+
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/TenantListQuery.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/TenantListQuery.ftpl.ejs`),
                     {
                         projectInfo: projectInfo,
                         baseDependence: baseDependence,
