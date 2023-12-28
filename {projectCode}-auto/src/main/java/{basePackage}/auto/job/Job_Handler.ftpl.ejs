@@ -20,6 +20,8 @@ import org.springframework.http.HttpMethod;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.stereotype.Component;
 import cn.flydiy.cloud.base.response.ResponseInfo;
+import cn.flydiy.cloud.core.utils.SpringContext;
+import cn.hutool.core.collection.CollUtil;
 import cn.flydiy.cloud.plugin.job.handler.annotation.JobHandler;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 import cn.flydiy.cloud.base.context.User;
@@ -71,14 +73,14 @@ import cn.flydiy.cloud.common.utils.SecurityUtils;
 @Component
 @JobHandler(
     value = "<%- className %>",
-    description = "<%- base.description %>",
+    description = "<%- base.name %>",
     param = "",
     cron = "<%- base.cron %>",
     author = "",
     alarmEmail = "",
     timeout = 0,
     retryCount = 0,
-    blockStrategy = ExecutorBlockStrategyEnum.SERIAL_EXECUTION,
+    blockStrategy = ExecutorBlockStrategyEnum.DISCARD_LATER,
     routeStrategy = ExecutorRouteStrategyEnum.ROUND,
     triggerMode = TriggerModeEnum.RPC
 )
@@ -171,7 +173,20 @@ sqlServices.forEach(service => {
   -%>
     @Override
     public ResponseInfo<String> execute(String param) throws Exception {
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+        TenantListQuery tenantListQuery = new TenantListQuery();
+        RuntimeSystemTenantApi runtimeSystemTenantApi = SpringContext.getBean(RuntimeSystemTenantApi.class);
+        ResponseInfo<List<TenantListDTO>> list = runtimeSystemTenantApi.list(tenantListQuery);
+        List<TenantListDTO> tenantListDTOS = list.getData();
+        if (CollUtil.isNotEmpty(tenantListDTOS)) {
+            tenantListDTOS.forEach(tenantListDTO->{
+            TenantContext.setTenantId(tenantListDTO.getId());
+            <%- base.sourceCode %>
+            });
+        }
+    <%_ } else {-%>
         <%- base.sourceCode %>
+    <%_ } -%>
         return null;
     }
 }
