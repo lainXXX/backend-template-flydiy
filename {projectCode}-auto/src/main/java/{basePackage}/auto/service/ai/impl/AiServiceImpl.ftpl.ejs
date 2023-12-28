@@ -15,44 +15,61 @@ import java.io.InputStream;
 import java.time.Duration;
 
 /**
- * 连接器Service层接口定义
+ * 调用AI服务实现类
  *
  * @author 飞速低代码平台
  * @link
- * @version 飞速后端模版
+ * @version <%- baseDependence.displayName %>
  */
 @Service
 public class AiServiceImpl implements AiService {
 
 <%_ aicompoments.forEach(aicompoment => { -%>
+    /**
+     * 发起AI算法请求并获取响应数据。
+     *
+     * @return AI算法的响应数据
+     * @throws RuntimeException 如果请求或处理过程中出现异常
+     */
     @Override
     public String <%- aicompoment.name %>(<%= fn.handleConnectorInputParams(aicompoment.inputParams) %>) {
 
         try {
+            // 从请求上下文中获取Authorization头信息
             String authorization = RequestContext.getContext().getRequest().getHeader("Authorization");
+            // 创建OkHttpClient实例，并设置超时时间
             OkHttpClient client = new OkHttpClient().newBuilder()
                 .callTimeout(Duration.ofSeconds(100))
                 .readTimeout(Duration.ofSeconds(100))
                 .writeTimeout(Duration.ofSeconds(100))
                 .build();
+            // 构建请求体，使用Multipart形式提交表单数据
             RequestBody body = new MultipartBody.Builder().setType(MultipartBody.FORM)
             <%_ aicompoment.inputParams.forEach(inputParam => { -%>
                 .addFormDataPart("<%= inputParam.propertyName %>", <%= inputParam.propertyName %>)
             <%_ }); -%>
                 .build();
+            // 构建HTTP请求，设置URL、请求方法、请求头和请求体
             Request request = new Request.Builder()
                 .url("<%- aicompoment.baseUrl %><%- aicompoment.url %>")
                 .method("<%- aicompoment.requestType %>", body)
                 .header("Authorization",authorization)
                 .build();
+            // 执行HTTP请求并获取响应
             Response response = client.newCall(request).execute();
+            // 从响应中获取输入流
             InputStream inputStream = response.body().byteStream();
+            // 将输入流转换为字符串json
             String s = readInputStream(inputStream);
+            // 解析响应字符串为JSON对象
             JSONObject jsonObject = JSON.parseObject(s);
+            // 获取响应中的状态码
             Object statusCode = jsonObject.get("code");
+            // 检查状态码是否为200，如果不是则抛出异常
             if (ObjectUtil.isEmpty(statusCode) || Integer.parseInt(statusCode.toString()) != 200) {
                 throw new RuntimeException("AI算法<%- aicompoment.displayName %>出错，请检查！" + jsonObject.toString());
             }
+            // 返回响应中的"data"字段对应的字符串数据
             return jsonObject.get("data").toString();
         } catch (Exception ex) {
             throw new RuntimeException("<%- projectInfo.name %>出错，请检查！"+ ex.getMessage());
@@ -60,6 +77,12 @@ public class AiServiceImpl implements AiService {
     }
 <%_ }); -%>
 
+    /**
+     * 从输入流中读取数据并返回字符串json表示形式的内容。
+     *
+     * @param is 输入流
+     * @return 从输入流读取的字符串内容，如果读取失败则返回 "获取失败"
+     */
     public static String readInputStream(InputStream is) {
         try {
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -70,9 +93,6 @@ public class AiServiceImpl implements AiService {
             }
             is.close();
             baos.close();
-            // 或者用这种方法
-            // byte[] result=baos.toByteArray();
-            // return new String(result);
             return baos.toString();
         } catch (Exception e) {
             e.printStackTrace();
