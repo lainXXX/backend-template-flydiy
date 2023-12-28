@@ -1,0 +1,42 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.data.pojo.domain.Command;
+import cn.flydiy.cloud.base.data.pojo.query.QUERY;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+/**
+ * Query对象
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@ApiModel(value = "TenantListQuery", description = "根据条件查询租户列表请求参数")
+public class TenantListQuery extends QUERY implements Command<TenantListQuery> {
+    private static final long serialVersionUID = -7318461607517317808L;
+
+    /**
+     * 租户编码（模糊搜索，右边匹配）
+     */
+    @ApiModelProperty(value = "租户编码（模糊搜索，右边匹配）", required = false)
+    private String codeLikeRight;
+
+    /**
+     * 租户名称（模糊查询）
+     */
+    @ApiModelProperty(value = "租户名称（模糊查询）", required = false)
+    private String nameLike;
+
+    /**
+     * 状态
+     */
+    @ApiModelProperty(value = "状态", required = false)
+    private String status;
+
+
+}

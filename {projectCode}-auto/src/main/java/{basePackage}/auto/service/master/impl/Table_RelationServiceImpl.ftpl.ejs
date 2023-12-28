@@ -2634,9 +2634,8 @@ if (table.table.indexJson) { -%>
             if (Optional.ofNullable(processStatusResponseInfo.getData().getIsExist()).orElse(Boolean.TRUE)) {
                 // 事务回滚
                 TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
-                // 流程执行预留后置事件
-                <%- classNameLower %>Plugin.afterOnProcessStartForm(form, "processStart", context);
-                return null;
+
+                throw new RuntimeException("流程已经启动，无需重复启动流程!");
             }
 
             // 访问流程引擎关联业务开启流程
@@ -2667,19 +2666,13 @@ if (table.table.indexJson) { -%>
                 // 事务回滚
                 TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
 
-                // 执行预留后置事件
-                <%- classNameLower %>Plugin.afterOnProcessStartForm(form, "processStart", context);
-
-                return null;
+                throw new RuntimeException("启动流程失败!");
             }
         } else {
             // 事务回滚
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
 
-            // 执行预留后置事件
-            <%- classNameLower %>Plugin.afterOnProcessStartForm(form, "processStart", context);
-
-            return null;
+            throw new RuntimeException("流程状态查询失败!");
         }
 
         // 执行预留后置事件
