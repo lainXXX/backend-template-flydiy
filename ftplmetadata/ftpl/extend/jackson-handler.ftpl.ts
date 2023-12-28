@@ -56,15 +56,20 @@ export class JacksonHandlerFtpl extends MainHandler {
 
     }
 
-    await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/EnumRenderToRefHandlerImpl.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/EnumRenderToRefHandlerImpl.ftpl.ejs`),
-        {
-            templateCode: templateCode,
-            baseDependence: baseDependence,
-            basePackage: basePackage,
-            auditorRefHandlerImports: auditorRefHandlerImports,
-            util: util,
-        }));
+    if (templateCode === 'server-runtime') {
+        let enumRefHandlerImports: string[] = [];
+        enumRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.enums.EnumMeta;`);
+        enumRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.web.common.EnumController;`);
+        await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/EnumRenderToRefHandlerImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/EnumRenderToRefHandlerImpl.ftpl.ejs`),
+            {
+                templateCode: templateCode,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                enumRefHandlerImports: enumRefHandlerImports,
+                util: util,
+            }));
+    }
 
     await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/AuditorRenderToRefHandlerImpl.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/AuditorRenderToRefHandlerImpl.ftpl.ejs`),
