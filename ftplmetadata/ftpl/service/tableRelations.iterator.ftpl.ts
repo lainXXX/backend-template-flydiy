@@ -19,9 +19,7 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
         modelColumns : ModelColumn_7_0[],
     }
     fn : {
-        getPrimaryKey:any,
-        getTableInfoById:any
-        getFieldInfoById:any
+        getPrimaryKey:any
     }
 
     init(MD: any){
@@ -37,9 +35,7 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
         }
 
         this.fn = {
-            getPrimaryKey:(className: any) => FN.getPrimaryKey(this.in.tables,className),
-            getTableInfoById:(id: any)=>FN.getTableById(this.in.tables,id),
-            getFieldInfoById:(tableId: any, fieldId: any)=>FN.getFieldById(this.in.tables, tableId, fieldId),
+            getPrimaryKey:(className: any) => FN.getPrimaryKey(this.in.tables,className)
         }
 
     }
@@ -100,13 +96,23 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
                     associationModelIds.push(modelColumn.refModelId)
                 }
             }
+
+            // 这里还要再遍历一次，找到从表关联的模型
+            for (const modelColumn of this.in.modelColumns) {
+                for (const modelId of associationModelIds) {
+                    if (modelColumn.modelId === modelId && modelColumn.refModelId) {
+                        if (!associationModelIds.includes(modelColumn.refModelId)) {
+                            associationModelIds.push(modelColumn.refModelId)
+                        }
+                    }
+                }
+            }
+
             const associationModels = tables.filter(table => associationModelIds.includes(table.table.id))
             const ext:TableRelationExt = {
                 masterPrimaryKeyField:this.fn.getPrimaryKey(tableRelation.base.masterClassName),
                 table:tables.find(table=>table.table.id == tableRelation.base.id),
                 associationModels:associationModels,
-                getTableInfoById:this.fn.getTableInfoById,
-                getFieldInfoById:this.fn.getFieldInfoById
             }
 
             return new IteratorItem(tableRelation, ext);
@@ -132,6 +138,4 @@ export class TableRelationExt{
     masterPrimaryKeyField: any;
     table: any;
     associationModels:any;
-    getTableInfoById: any;
-    getFieldInfoById: any;
 }
