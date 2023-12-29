@@ -729,6 +729,23 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 failureDataList.addAll(idIsNullCollect);
             }
 
+            List<<%- pojoClassName %>Form> notExistData = new ArrayList<>();
+
+            forms.stream().forEach(importExcelForm -> {
+                <%_ if (table.table.logicEnable) { -%>
+                <%- classPOName %> <%- util.uncapFirst(classPOName) %> = logicGetById(importExcelForm.getId());
+                <%_ } else { -%>
+                <%- classPOName %> <%- util.uncapFirst(classPOName) %> = getById(importExcelForm.getId());
+                <%_ } -%>
+                if (ObjUtil.isEmpty(<%- util.uncapFirst(classPOName) %>)) {
+                    importExcelForm.setErrorMessage_System("数据不存在，更新失败！");
+                    failureDataList.add(importExcelForm);
+                    notExistData.add(importExcelForm);
+                }
+            });
+
+            forms.removeAll(notExistData);
+
             <%_ if (table.table.optimisticLock) { -%>
             // 检查乐观锁
             List<<%- pojoClassName %>Form> checkOptimisticLockFailureData = new ArrayList<>();
@@ -743,8 +760,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             });
 
             forms.removeAll(checkOptimisticLockFailureData);
-            <%_ } -%>
 
+            <%_ } -%>
             // 表单转换PO
             List<<%- classPOName %>> records = forms.stream().map(<%- className %>Convert::toPo).collect(Collectors.toList());
 
@@ -767,6 +784,28 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         } else if (StrUtil.equals(ImportModeEnum.CREATE_OR_UPDATE.getValue(), importMode)) {
 
+            List<<%- pojoClassName %>Form> updateDataList = forms.stream()
+                    .filter(importExcelForm ->
+                            ObjUtil.isNotEmpty(importExcelForm.getId())
+                    ).collect(Collectors.toList());
+
+            List<<%- pojoClassName %>Form> notExistData = new ArrayList<>();
+
+            updateDataList.stream().forEach(importExcelForm -> {
+                <%_ if (table.table.logicEnable) { -%>
+                <%- classPOName %> <%- util.uncapFirst(classPOName) %> = logicGetById(importExcelForm.getId());
+                <%_ } else { -%>
+                <%- classPOName %> <%- util.uncapFirst(classPOName) %> = getById(importExcelForm.getId());
+                <%_ } -%>
+                if (ObjUtil.isEmpty(<%- util.uncapFirst(classPOName) %>)) {
+                    importExcelForm.setErrorMessage_System("数据不存在，更新失败！");
+                    failureDataList.add(importExcelForm);
+                    notExistData.add(importExcelForm);
+                }
+            });
+
+            forms.removeAll(notExistData);
+
             <%_ if (table.table.optimisticLock) { -%>
             // 检查乐观锁
             List<<%- pojoClassName %>Form> excelFormList = forms.stream()
@@ -786,6 +825,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             });
 
             forms.removeAll(checkOptimisticLockFailureData);
+
             <%_ } -%>
             // 表单转换PO
             List<<%- classPOName %>> records = forms.stream().map(<%- className %>Convert::toPo).collect(Collectors.toList());
