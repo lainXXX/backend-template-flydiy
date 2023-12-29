@@ -2118,6 +2118,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             processStartForm.setBusinessRefType(businessRefType);
             processStartForm.setBusinessRefScope(businessRefScope);
             processStartForm.setBusinessRefData(businessRefData);
+            processStartForm.setBusinessRefStage(null);//默认不需要指定阶段
             // 额外参数
             processStartForm.setPriority(form.get__PROCESSSTARTPARAMETER__().getPriority());
             processStartForm.setTitle(form.get__PROCESSSTARTPARAMETER__().getTitle());
@@ -2147,6 +2148,70 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留后置事件
         <%- classNameLower %>Plugin.afterOnProcessStartForm(form, "<%- methodName %>", context);
 
+        return vo;
+    }
+
+    @Override
+    public <%- className %>ProcessStartVO processStart(<%- classPOName %> record, String title, String processDefinitionKey, String processDefinitionId, Integer priority) {
+
+        <%- className %>ProcessStartVO vo = null;
+        // 获取当前登录用户信息
+        User loginUser = SecurityUtils.getLoginUser().orElseThrow(() -> new RuntimeException("获取当前用户失败"));
+        String applicationName = Optional.ofNullable(PropertiesUtils.getInstance().getProperty("spring.application.name")).orElseThrow(() -> new RuntimeException("获取当前服务名称失败"));
+        String tableName = Optional.ofNullable(TableInfoHelper.getTableInfo(<%- classPOName %>.class)).map(v -> v.getTableName()).orElseThrow(() -> new RuntimeException("获取当前表名称失败"));
+
+        // 准备API所需的数据
+        String userId = loginUser.getUsername();
+        String orgId = Optional.ofNullable(loginUser.getAssignedOrg()).map(v -> v.getOrgId()).orElse(null);
+        String tenantId = loginUser.getTenantCode();
+        String businessRefId = record.getId().toString();
+        String businessRefType = BusinessRefTypeEnum.FORM.getValue();// 目前还是表单驱动
+        String businessRefScope = String.format("F:%s:%s", applicationName, tableName); // 格式：F:服务名称:表名称
+        Map<String, Object> businessRefData = BeanUtil.beanToMap(record);
+        businessRefData.put("__struct__", JSONUtil.parse(<%- className %>ProcessStructUtil.getModelStruct()));
+
+        // 访问流程引擎校验业务是否已经提交过，已启动就不能重新启动了
+        ProcessStatusQuery processStatusQuery = new ProcessStatusQuery();
+        processStatusQuery.setTenantId(tenantId);
+        processStatusQuery.setUserId(userId);
+        processStatusQuery.setBusinessRefId(record.getId().toString());
+        processStatusQuery.setBusinessRefType(businessRefType);
+        processStatusQuery.setBusinessRefScope(businessRefScope);
+        ResponseInfo<ProcessStatusDTO> processStatusResponseInfo = processEngineFeignClient.getStatus(processStatusQuery);
+        logger.info("启动流程前置校验 ==> processStatusQuery: {}, processStatusResponseInfo: {}", JSONUtil.toJsonStr(processStatusQuery), JSONUtil.toJsonStr(processStatusResponseInfo));
+        if (!processStatusResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode()) || processStatusResponseInfo.getData() != null) {
+            // 缺省值为TRUE
+            if (Optional.ofNullable(processStatusResponseInfo.getData().getIsExist()).orElse(Boolean.TRUE)) {
+                throw new RuntimeException("流程已经启动，无需重复启动流程!");
+            }
+
+            // 访问流程引擎关联业务开启流程
+            ProcessStartForm processStartForm = new ProcessStartForm();
+            processStartForm.setTenantId(tenantId);
+            processStartForm.setUserId(userId);
+            processStartForm.setOrgId(orgId);
+            processStartForm.setNamespace("app:" + PropertiesUtils.getInstance().getProperty("lowcode.work.name"));
+            processStartForm.setBusinessRefId(businessRefId);
+            processStartForm.setBusinessRefType(businessRefType);
+            processStartForm.setBusinessRefScope(businessRefScope);
+            processStartForm.setBusinessRefData(businessRefData);
+            // 额外参数
+            processStartForm.setPriority(priority);
+            processStartForm.setTitle(title);
+            processStartForm.setProcessDefinitionId(processDefinitionId);
+            processStartForm.setProcessDefinitionKey(processDefinitionKey);
+            ResponseInfo<ProcessStartedResultDTO> startResponseInfo = processEngineFeignClient.start(processStartForm);
+            logger.info("启动流程 ==> processStartForm: {}, startResponseInfo: {}", JSONUtil.toJsonStr(processStartForm), JSONUtil.toJsonStr(startResponseInfo));
+            if (!startResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode()) || startResponseInfo.getData() != null) {
+                vo = BeanUtil.copyProperties(startResponseInfo.getData(),<%- className %>ProcessStartVO.class);
+                // TODO 这里成功可以判断是否要更新实体上关联的流程状态以及流程实例ID
+
+            } else {
+                throw new RuntimeException("启动流程失败!");
+            }
+        } else {
+            throw new RuntimeException("流程状态查询失败!");
+        }
         return vo;
     }
 
