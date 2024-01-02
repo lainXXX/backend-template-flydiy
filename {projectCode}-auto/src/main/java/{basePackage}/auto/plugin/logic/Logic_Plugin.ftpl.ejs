@@ -426,21 +426,19 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param query 查询对象（条件）
      * @param methodName 方法名称
      * @param context    上下文
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName %>Query query, String methodName, Map<String, Object> context) {}
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- diyInParamType %>, String methodName, Map<String, Object> context) {}
 
     /**
      * 查询数据之前的操作
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param query 查询对象（条件）
      * @param methodName 方法名称
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName %>Query query, String methodName) {}
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- diyInParamType %>, String methodName) {}
 
         <%_ }
         if (apiType == 'FUZZY_SEARCH' || apiType == 'FUZZY_FINDALL') { -%>
@@ -594,21 +592,21 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param results    多个结果（VO）
+     * @param outData    结果（VO）
      * @param methodName 方法名称
      * @param context    上下文
      */
-    default void <%- 'afterOn' + methodNameUpper %>(List<<%- pojoClassName + 'VO' %>> results, String methodName, Map<String, Object> context) {}
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName, Map<String, Object> context) {}
 
     /**
      * 查询数据之后的操作（多条记录）
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param results    多个结果（VO）
+     * @param outData    结果（VO）
      * @param methodName 方法名称
      */
-    default void <%- 'afterOn' + methodNameUpper %>(List<<%- pojoClassName + 'VO' %>> results, String methodName) {}
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) {}
 
         <%_ }
         if (apiType == 'FUZZY_SEARCH' || apiType == 'FUZZY_FINDALL') { -%>
