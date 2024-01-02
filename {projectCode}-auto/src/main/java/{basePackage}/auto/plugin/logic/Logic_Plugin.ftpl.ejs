@@ -100,7 +100,7 @@ public interface <%- logicPluginType %> {
                 const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH') && subType !== 'CONNECTOR';
                 if (isPaginatedApi) {
                     // 如果为分页查询，为分页的包装类
-                    outParamType = `PageData<${outObjType}>`;
+                    outParamType = `List<${outObjType}>`;
                 }
             } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT) {
                 // 出参对象的命名
@@ -110,7 +110,7 @@ public interface <%- logicPluginType %> {
                 const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH') && subType !== 'CONNECTOR';
                 if (isPaginatedApi) {
                     // 如果为分页查询，为分页的包装类
-                    outParamType = `PageData<${outObjType}>`;
+                    outParamType = `List<${outObjType}>`;
                 }
             } else if (outParam && outParam.array) {
                 outParamType = `List<${outParam.propertyType}>`;
@@ -582,7 +582,6 @@ public interface <%- logicPluginType %> {
             || apiType == 'BATCH_FINDONE'
             || apiType == 'SEARCH'
             || apiType == 'ADVANCE_SEARCH'
-            || apiType == 'ADVANCE_FINDONE_BY_PARAM'
             || apiType == 'ADVANCE_FINDALL'
             || apiType == 'ADVANCE_EXPORT'
             || apiType == 'PROCESS_TASKS') { -%>
