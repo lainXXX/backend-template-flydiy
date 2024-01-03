@@ -147,6 +147,18 @@ export class RefRefData_6_0 {
     isChildren: boolean; // 是否从表
 }
 
+export class StaffRefData_6_0 {
+    fieldName: string; // 属性名
+    isSlave: boolean; // 是否从表
+    isRadio: boolean; // 是否人员单选
+}
+
+export class DeptRefData_6_0 {
+    fieldName: string; // 属性名
+    isSlave: boolean; // 是否从表
+    isRadio: boolean; // 是否人员单选
+}
+
 export class SqlDetail_6_0 {
     sqlType: string;//sql语法,MYBATIS:mybatis语法 , SQL:sql语法
     sqlStatemen: string;//原始的SQL语句
