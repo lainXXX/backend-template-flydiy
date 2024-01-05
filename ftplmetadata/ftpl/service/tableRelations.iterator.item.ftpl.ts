@@ -181,7 +181,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             const refData: StaffRefData_6_0 = new StaffRefData_6_0();
             refData.fieldName = field.propertyName;
             refData.isSlave = false;
-            refData.isRadio = "DEPT_RADIO" == field.dataDomainId;
+            refData.isRadio = "STAFF_RADIO" == field.dataDomainId;
             staffRefData.push(refData);
         });
 
@@ -193,7 +193,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 const refData: StaffRefData_6_0 = new StaffRefData_6_0();
                 refData.fieldName = field.propertyName;
                 refData.isSlave = true;
-                refData.isRadio = "DEPT_RADIO" == field.dataDomainId;
+                refData.isRadio = "STAFF_RADIO" == field.dataDomainId;
                 staffRefData.push(refData);
             });
         });
