@@ -110,10 +110,10 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
 
         // 字典refData
-        let dictFields = masterTableInfo.fields.filter(t => "DICT" == t.dataDomainId).map(k => k.propertyName);
+        let dictFields = masterTableInfo.fields.filter(t => "DICT" == t.dataDomainId || "DICT_NUM" == t.dataDomainId).map(k => k.propertyName);
         tableRelation.children.forEach(chd => {
             const slaveTableInfo = fn.getTable(chd.slaveClassName);
-            let slaveDictArr = slaveTableInfo.fields.filter(t => "DICT" == t.dataDomainId).map(k => k.propertyName);
+            let slaveDictArr = slaveTableInfo.fields.filter(t => "DICT" == t.dataDomainId || "DICT_NUM" == t.dataDomainId).map(k => k.propertyName);
             dictFields = dictFields.concat(slaveDictArr);
         });
 
