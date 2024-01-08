@@ -304,6 +304,52 @@ public class <%- className %>Controller {
             refExpression = refArr.join(', ');
         }
 
+        let staffArr = [];
+        let staffExpression = '';
+        if (staffRefData != null && staffRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of staffRefData) {
+                if (item.isSlave && item.isRadio) {
+                    // 从表人员单选
+                    staffArr.push('"$.data.*.' + item.fieldName + '"');
+                } else if (item.isSlave && !item.isRadio) {
+                    // 从表人员多选
+                    staffArr.push('"$.data.*.' + item.fieldName + '[*]"');
+                } else if (!item.isSlave && item.isRadio) {
+                    // 主表人员单选
+                    staffArr.push('"$.data.' + item.fieldName + '"');
+                } else {
+                    // 主表人员多选
+                    staffArr.push('"$.data.' + item.fieldName + '[*]"');
+                }
+            }
+        }
+        if (staffArr != null && staffArr.length > 0) {
+            staffExpression = staffArr.join(', ');
+        }
+
+        let deptArr = [];
+        let deptExpression = '';
+        if (deptRefData != null && deptRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of deptRefData) {
+                if (item.isSlave && item.isRadio) {
+                    // 从表部门单选
+                    deptArr.push('"$.data.*.' + item.fieldName + '"');
+                } else if (item.isSlave && !item.isRadio) {
+                    // 从表部门多选
+                    deptArr.push('"$.data.*.' + item.fieldName + '[*]"');
+                } else if (!item.isSlave && item.isRadio) {
+                    // 主表部门单选
+                    deptArr.push('"$.data.' + item.fieldName + '"');
+                } else {
+                    // 主表部门多选
+                    deptArr.push('"$.data.' + item.fieldName + '[*]"');
+                }
+            }
+        }
+        if (deptArr != null && deptArr.length > 0) {
+            deptExpression = deptArr.join(', ');
+        }
+
         -%>
     /**
      * 根据ID查询
@@ -319,6 +365,12 @@ public class <%- className %>Controller {
     @GetMapping({"/api/v1/table-relation/<%- masterClassName %>/{id}"})
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (dictExpression != '') { -%>
                     @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
                 <%_ } -%>
@@ -409,6 +461,53 @@ public class <%- className %>Controller {
         if (enumArr != null && enumArr.length > 0) {
             enumExpression = enumArr.join(', ');
         }
+
+        let staffArr = [];
+        let staffExpression = '';
+        if (staffRefData != null && staffRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of staffRefData) {
+                if (item.isSlave && item.isRadio) {
+                    // 从表人员单选
+                    staffArr.push('"$.data[*].*.' + item.fieldName + '"');
+                } else if (item.isSlave && !item.isRadio) {
+                    // 从表人员多选
+                    staffArr.push('"$.data[*].*.' + item.fieldName + '[*]"');
+                } else if (!item.isSlave && item.isRadio) {
+                    // 主表人员单选
+                    staffArr.push('"$.data[*].' + item.fieldName + '"');
+                } else {
+                    // 主表人员多选
+                    staffArr.push('"$.data[*].' + item.fieldName + '[*]"');
+                }
+            }
+        }
+        if (staffArr != null && staffArr.length > 0) {
+            staffExpression = staffArr.join(', ');
+        }
+
+        let deptArr = [];
+        let deptExpression = '';
+        if (deptRefData != null && deptRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of deptRefData) {
+                if (item.isSlave && item.isRadio) {
+                    // 从表部门单选
+                    deptArr.push('"$.data[*].*.' + item.fieldName + '"');
+                } else if (item.isSlave && !item.isRadio) {
+                    // 从表部门多选
+                    deptArr.push('"$.data[*].*.' + item.fieldName + '[*]"');
+                } else if (!item.isSlave && item.isRadio) {
+                    // 主表部门单选
+                    deptArr.push('"$.data[*].' + item.fieldName + '"');
+                } else {
+                    // 主表部门多选
+                    deptArr.push('"$.data[*].' + item.fieldName + '[*]"');
+                }
+            }
+        }
+        if (deptArr != null && deptArr.length > 0) {
+            deptExpression = deptArr.join(', ');
+        }
+
         -%>
     /**
      * 根据IDS查询
@@ -424,6 +523,12 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/find-by-ids"})
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (dictExpression != '') { -%>
                     @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
                 <%_ } -%>
@@ -514,6 +619,53 @@ public class <%- className %>Controller {
         if (refArr != null && refArr.length > 0) {
             refExpression = refArr.join(', ');
         }
+
+        let staffArr = [];
+        let staffExpression = '';
+        if (staffRefData != null && staffRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of staffRefData) {
+                if (item.isSlave && item.isRadio) {
+                    // 从表人员单选
+                    staffArr.push('"$.data.rows[*].*.' + item.fieldName + '"');
+                } else if (item.isSlave && !item.isRadio) {
+                    // 从表人员多选
+                    staffArr.push('"$.data.rows[*].*.' + item.fieldName + '[*]"');
+                } else if (!item.isSlave && item.isRadio) {
+                    // 主表人员单选
+                    staffArr.push('"$.data.rows[*].' + item.fieldName + '"');
+                } else {
+                    // 主表人员多选
+                    staffArr.push('"$.data.rows[*].' + item.fieldName + '[*]"');
+                }
+            }
+        }
+        if (staffArr != null && staffArr.length > 0) {
+            staffExpression = staffArr.join(', ');
+        }
+
+        let deptArr = [];
+        let deptExpression = '';
+        if (deptRefData != null && deptRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of deptRefData) {
+                if (item.isSlave && item.isRadio) {
+                    // 从表部门单选
+                    deptArr.push('"$.data.rows[*].*.' + item.fieldName + '"');
+                } else if (item.isSlave && !item.isRadio) {
+                    // 从表部门多选
+                    deptArr.push('"$.data.rows[*].*.' + item.fieldName + '[*]"');
+                } else if (!item.isSlave && item.isRadio) {
+                    // 主表部门单选
+                    deptArr.push('"$.data.rows[*].' + item.fieldName + '"');
+                } else {
+                    // 主表部门多选
+                    deptArr.push('"$.data.rows[*].' + item.fieldName + '[*]"');
+                }
+            }
+        }
+        if (deptArr != null && deptArr.length > 0) {
+            deptExpression = deptArr.join(', ');
+        }
+
         -%>
     /**
      * 分页列表查询
@@ -529,6 +681,12 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/page-list"})
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (dictExpression != '') { -%>
                     @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
                 <%_ } -%>
@@ -679,6 +837,53 @@ public class <%- className %>Controller {
         if (refArr != null && refArr.length > 0) {
             refExpression = refArr.join(', ');
         }
+
+        let staffArr = [];
+        let staffExpression = '';
+        if (staffRefData != null && staffRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of staffRefData) {
+                if (item.isSlave && item.isRadio) {
+                    // 从表人员单选
+                    staffArr.push('"$.data.*.' + item.fieldName + '"');
+                } else if (item.isSlave && !item.isRadio) {
+                    // 从表人员多选
+                    staffArr.push('"$.data.*.' + item.fieldName + '[*]"');
+                } else if (!item.isSlave && item.isRadio) {
+                    // 主表人员单选
+                    staffArr.push('"$.data.' + item.fieldName + '"');
+                } else {
+                    // 主表人员多选
+                    staffArr.push('"$.data.' + item.fieldName + '[*]"');
+                }
+            }
+        }
+        if (staffArr != null && staffArr.length > 0) {
+            staffExpression = staffArr.join(', ');
+        }
+
+        let deptArr = [];
+        let deptExpression = '';
+        if (deptRefData != null && deptRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of deptRefData) {
+                if (item.isSlave && item.isRadio) {
+                    // 从表部门单选
+                    deptArr.push('"$.data.*.' + item.fieldName + '"');
+                } else if (item.isSlave && !item.isRadio) {
+                    // 从表部门多选
+                    deptArr.push('"$.data.*.' + item.fieldName + '[*]"');
+                } else if (!item.isSlave && item.isRadio) {
+                    // 主表部门单选
+                    deptArr.push('"$.data.' + item.fieldName + '"');
+                } else {
+                    // 主表部门多选
+                    deptArr.push('"$.data.' + item.fieldName + '[*]"');
+                }
+            }
+        }
+        if (deptArr != null && deptArr.length > 0) {
+            deptExpression = deptArr.join(', ');
+        }
+
         -%>
     /**
      * 单条记录查询
@@ -694,6 +899,12 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list-one"})
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (dictExpression != '') { -%>
                     @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
                 <%_ } -%>
@@ -790,6 +1001,53 @@ public class <%- className %>Controller {
         if (refArr != null && refArr.length > 0) {
             refExpression = refArr.join(', ');
         }
+
+        let staffArr = [];
+        let staffExpression = '';
+        if (staffRefData != null && staffRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of staffRefData) {
+                if (item.isSlave && item.isRadio) {
+                    // 从表人员单选
+                    staffArr.push('"$.data[*].*.' + item.fieldName + '"');
+                } else if (item.isSlave && !item.isRadio) {
+                    // 从表人员多选
+                    staffArr.push('"$.data[*].*.' + item.fieldName + '[*]"');
+                } else if (!item.isSlave && item.isRadio) {
+                    // 主表人员单选
+                    staffArr.push('"$.data[*].' + item.fieldName + '"');
+                } else {
+                    // 主表人员多选
+                    staffArr.push('"$.data[*].' + item.fieldName + '[*]"');
+                }
+            }
+        }
+        if (staffArr != null && staffArr.length > 0) {
+            staffExpression = staffArr.join(', ');
+        }
+
+        let deptArr = [];
+        let deptExpression = '';
+        if (deptRefData != null && deptRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of deptRefData) {
+                if (item.isSlave && item.isRadio) {
+                    // 从表部门单选
+                    deptArr.push('"$.data[*].*.' + item.fieldName + '"');
+                } else if (item.isSlave && !item.isRadio) {
+                    // 从表部门多选
+                    deptArr.push('"$.data[*].*.' + item.fieldName + '[*]"');
+                } else if (!item.isSlave && item.isRadio) {
+                    // 主表部门单选
+                    deptArr.push('"$.data[*].' + item.fieldName + '"');
+                } else {
+                    // 主表部门多选
+                    deptArr.push('"$.data[*].' + item.fieldName + '[*]"');
+                }
+            }
+        }
+        if (deptArr != null && deptArr.length > 0) {
+            deptExpression = deptArr.join(', ');
+        }
+
         -%>
     /**
      * 不分页列表查询
@@ -805,6 +1063,12 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list"})
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (dictExpression != '') { -%>
                     @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
                 <%_ } -%>

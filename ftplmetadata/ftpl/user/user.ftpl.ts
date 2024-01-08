@@ -138,6 +138,21 @@ export class UserFtpl extends MainHandler {
                     util: util
                 }));
 
+            let multipleApiImports: string[] = [];
+            multipleApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.PlatformSelectEmpUserFindByUserIdQuery;`);
+            multipleApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.PlatformSelectOrgByOrgIdQuery;`);
+            multipleApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.EmpUserGetOneVO;`);
+            multipleApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.OrgGetOneVO;`);
+            await fs.writeFile(`${autoSourceApiBasePath}/api/runtimesystem/RuntimeSystemMultipleApi.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/runtimesystem/RuntimeSystemMultipleApi.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    multipleApiImports: multipleApiImports,
+                    util: util
+                }));
+
             basePackage = projectInfo.basePackage + ".auto.pojo.form.system";
 
             let enumsBasePackage = projectInfo.basePackage + ".auto.enums.*";
@@ -204,6 +219,28 @@ export class UserFtpl extends MainHandler {
                         util: util
                     }));
 
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/EmpUserGetOneVO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/EmpUserGetOneVO.ftpl.ejs`),
+                    {
+                        projectInfo: projectInfo,
+                        tables: tables,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        util: util
+                    }));
+
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/OrgGetOneVO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/OrgGetOneVO.ftpl.ejs`),
+                    {
+                        projectInfo: projectInfo,
+                        tables: tables,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        util: util
+                    }));
+
             basePackage = projectInfo.basePackage + ".auto.pojo.query.system";
 
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/EmpUserListQuery.java`,
@@ -239,6 +276,27 @@ export class UserFtpl extends MainHandler {
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/OrgListQuery.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/OrgListQuery.ftpl.ejs`),
+                    {
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        util: util,
+                    }));
+
+
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/PlatformSelectEmpUserFindByUserIdQuery.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/PlatformSelectEmpUserFindByUserIdQuery.ftpl.ejs`),
+                    {
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        util: util,
+                    }));
+
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/PlatformSelectOrgByOrgIdQuery.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/PlatformSelectOrgByOrgIdQuery.ftpl.ejs`),
                     {
                         projectInfo: projectInfo,
                         baseDependence: baseDependence,

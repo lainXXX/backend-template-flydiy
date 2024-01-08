@@ -1,8 +1,8 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
 import {MainIteratorItemHandler} from "../../handler.interface";
 import {
-    ColumnConfig_6_0,
-    EnumRefData_6_0, RefRefData_6_0,
+    ColumnConfig_6_0, DeptRefData_6_0,
+    EnumRefData_6_0, Field_6_0, RefRefData_6_0, StaffRefData_6_0,
     TableRelation_6_0
 } from "../../hook/entity/6.0/model-6.0";
 import {TableRelationExt, TableRelationOption} from "./tableRelations.iterator.ftpl";
@@ -174,6 +174,54 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             });
         });
 
+        // 人员多选refData
+        let staffRefData: StaffRefData_6_0[] = [];
+        let staffFields = masterTableInfo.fields.filter(t => "STAFF_MULTIPLE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId);
+        staffFields.forEach(field => {
+            const refData: StaffRefData_6_0 = new StaffRefData_6_0();
+            refData.fieldName = field.propertyName;
+            refData.isSlave = false;
+            refData.isRadio = "STAFF_RADIO" == field.dataDomainId;
+            staffRefData.push(refData);
+        });
+
+        // 人员多选从表字段
+        tableRelation.children.forEach(child => {
+            const slaveTableInfo = fn.getTable(child.slaveClassName);
+            let slaveStaffFields = slaveTableInfo.fields.filter(t => "STAFF_MULTIPLE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId);
+            slaveStaffFields.forEach(field => {
+                const refData: StaffRefData_6_0 = new StaffRefData_6_0();
+                refData.fieldName = field.propertyName;
+                refData.isSlave = true;
+                refData.isRadio = "STAFF_RADIO" == field.dataDomainId;
+                staffRefData.push(refData);
+            });
+        });
+
+        // 部门多选refData
+        let deptRefData: DeptRefData_6_0[] = [];
+        let deptFields = masterTableInfo.fields.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId);
+        deptFields.forEach(field => {
+            const refData: DeptRefData_6_0 = new DeptRefData_6_0();
+            refData.fieldName = field.propertyName;
+            refData.isSlave = false;
+            refData.isRadio = "DEPT_RADIO" == field.dataDomainId;
+            deptRefData.push(refData);
+        });
+
+        // 部门多选从表字段
+        tableRelation.children.forEach(child => {
+            const slaveTableInfo = fn.getTable(child.slaveClassName);
+            let slaveDeptFields = slaveTableInfo.fields.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId);
+            slaveDeptFields.forEach(field => {
+                const refData: DeptRefData_6_0 = new DeptRefData_6_0();
+                refData.fieldName = field.propertyName;
+                refData.isSlave = true;
+                refData.isRadio = "DEPT_RADIO" == field.dataDomainId;
+                deptRefData.push(refData);
+            });
+        });
+
         let enumFields = masterTableInfo.fields.filter(t => "ENUM" == t.dataDomainId).map(k => k.propertyName);
         let enumRefData: EnumRefData_6_0[] = [];
         const masterEnumRefData: EnumRefData_6_0 = new EnumRefData_6_0();
@@ -212,7 +260,9 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 enumRefData: enumRefData,
                 auditorFields: auditorFields,
                 dictFields: dictFields,
-                refRefData: refRefData
+                refRefData: refRefData,
+                staffRefData: staffRefData,
+                deptRefData: deptRefData
             }));
 
         // service
