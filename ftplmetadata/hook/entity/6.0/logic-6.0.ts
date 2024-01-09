@@ -143,6 +143,11 @@ export class InputParam_6_0 extends ApiParamBase<InputParam_6_0> {
      * 字典类型
      */
     dataDomainId: string;
+
+    /**
+     * 表字段类型
+     */
+    columnType: string;
 }
 
 /**
@@ -163,6 +168,11 @@ export class OutParam_6_0 extends ApiParamBase<OutParam_6_0> {
      * 数据域id
      */
     dataDomainId: string;
+
+    /**
+     * 表字段类型
+     */
+    columnType: string;
 }
 
 export class ApiParamConfigEnum {

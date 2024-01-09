@@ -768,6 +768,12 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                 result.dictCode = modelColumn.dictCode;
             }
             result.propertyType = paramV7.codeFieldType;
+        } else if (paramV7.dataDomainId == 'DATETIME') {
+            const modelColumn = modelColumnMap[paramV7.entityAttrId];
+            if (modelColumn != null && modelColumn != undefined) {
+                result.columnType = modelColumn.dataType;
+            }
+            result.propertyType = paramV7.codeFieldType;
         } else {
             result.propertyType = paramV7.codeFieldType;
         }
@@ -838,6 +844,12 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
             const modelColumn = modelColumnMap[paramV7.entityAttrId];
             if (modelColumn != null && modelColumn != undefined) {
                 result.dictCode = modelColumn.dictCode;
+            }
+            result.propertyType = paramV7.codeFieldType;
+        } else if (paramV7.dataDomainId == 'DATETIME') {
+            const modelColumn = modelColumnMap[paramV7.entityAttrId];
+            if (modelColumn != null && modelColumn != undefined) {
+                result.columnType = modelColumn.dataType;
             }
             result.propertyType = paramV7.codeFieldType;
         } else {
