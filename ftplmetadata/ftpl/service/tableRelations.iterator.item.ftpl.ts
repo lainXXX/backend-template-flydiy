@@ -1,7 +1,7 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
 import {MainIteratorItemHandler} from "../../handler.interface";
 import {
-    ColumnConfig_6_0, DeptRefData_6_0,
+    ColumnConfig_6_0, DeptRefData_6_0, DictRefData_6_0,
     EnumRefData_6_0, Field_6_0, RefRefData_6_0, StaffRefData_6_0,
     TableRelation_6_0
 } from "../../hook/entity/6.0/model-6.0";
@@ -110,16 +110,32 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
 
         // 字典refData
-        let dictFields = masterTableInfo.fields.filter(t => "DICT" == t.dataDomainId).map(k => k.propertyName);
-        tableRelation.children.forEach(chd => {
-            const slaveTableInfo = fn.getTable(chd.slaveClassName);
-            let slaveDictArr = slaveTableInfo.fields.filter(t => "DICT" == t.dataDomainId).map(k => k.propertyName);
-            dictFields = dictFields.concat(slaveDictArr);
+        let dictRefData: DictRefData_6_0[] = [];
+        let dictFields = masterTableInfo.fields.filter(t => "DICT" == t.dataDomainId || "DICT_NUM" == t.dataDomainId).map(k => k.propertyName);
+        dictFields.forEach(field => {
+            const refData: DictRefData_6_0 = new DictRefData_6_0();
+            refData.fieldName = field;
+            refData.classType = "master";
+            dictRefData.push(refData);
+        });
+        tableRelation.children.forEach(child => {
+            const slaveTableInfo = fn.getTable(child.slaveClassName);
+            let slaveDictArr = slaveTableInfo.fields.filter(t => "DICT" == t.dataDomainId || "DICT_NUM" == t.dataDomainId).map(k => k.propertyName);
+            slaveDictArr.forEach(field => {
+                const refData: DictRefData_6_0 = new DictRefData_6_0();
+                refData.fieldName = field;
+                refData.classType = "oneToMany";
+                const isOneToMany = ['LIST_REF', 'REF_REF'].includes(child.relationType);
+                if (isOneToMany) {
+                    refData.classType = "manyToOne";
+                }
+                dictRefData.push(refData);
+            });
         });
 
         // 主表引用refData
         let refRefData: RefRefData_6_0[] = [];
-        let refFields = masterTableInfo.fields.filter(t => "REF" == t.dataDomainId);
+        let refFields = masterTableInfo.fields.filter(t => "REF" == t.dataDomainId || "MASTER_SLAVE" == t.dataDomainId);
         refFields.forEach(field => {
             const slaveTable = fn.getTableById(field.refModelId);
             const slaveField = fn.getFieldById(field.refModelId, field.refModelColumnId);
@@ -140,14 +156,14 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             refData.fieldName = slaveField.columnName;
             refData.mapperName = util.uncapFirst(projectInfo.tableClassNamePrefix + slaveTable.table.className) + 'Mapper';
             refData.logicEnabled = slaveTable.table.logicEnable;
-            refData.isChildren = false;
+            refData.classType = "master";
             refRefData.push(refData);
         });
 
         // 从表引用refData
         tableRelation.children.forEach(child => {
             const slaveTableInfo = fn.getTable(child.slaveClassName);
-            let slaveRefFields = slaveTableInfo.fields.filter(t => "REF" == t.dataDomainId);
+            let slaveRefFields = slaveTableInfo.fields.filter(t => "REF" == t.dataDomainId || "MASTER_SLAVE" == t.dataDomainId);
             slaveRefFields.forEach(field => {
                 // 从表引用字段关联的表信息
                 const refTable = fn.getTableById(field.refModelId);
@@ -169,7 +185,11 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 refData.fieldName = refField.columnName;
                 refData.mapperName = util.uncapFirst(projectInfo.tableClassNamePrefix + refTable.table.className) + 'Mapper';
                 refData.logicEnabled = refTable.table.logicEnable;
-                refData.isChildren = true;
+                refData.classType = "oneToMany";
+                const isOneToMany = ['LIST_REF', 'REF_REF'].includes(child.relationType);
+                if (isOneToMany) {
+                    refData.classType = "manyToOne";
+                }
                 refRefData.push(refData);
             });
         });
@@ -259,7 +279,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 util: util,
                 enumRefData: enumRefData,
                 auditorFields: auditorFields,
-                dictFields: dictFields,
+                dictRefData: dictRefData,
                 refRefData: refRefData,
                 staffRefData: staffRefData,
                 deptRefData: deptRefData
