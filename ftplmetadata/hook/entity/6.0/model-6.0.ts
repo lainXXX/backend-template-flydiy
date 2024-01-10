@@ -154,14 +154,14 @@ export class RefRefData_6_0 {
 
 export class StaffRefData_6_0 {
     fieldName: string; // 属性名
-    isSlave: boolean; // 是否从表
     isRadio: boolean; // 是否人员单选
+    classType: string; // 类型
 }
 
 export class DeptRefData_6_0 {
     fieldName: string; // 属性名
-    isSlave: boolean; // 是否从表
     isRadio: boolean; // 是否人员单选
+    classType: string; // 类型
 }
 
 export class SqlDetail_6_0 {

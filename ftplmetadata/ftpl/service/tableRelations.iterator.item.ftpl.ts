@@ -200,7 +200,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         staffFields.forEach(field => {
             const refData: StaffRefData_6_0 = new StaffRefData_6_0();
             refData.fieldName = field.propertyName;
-            refData.isSlave = false;
+            refData.classType = "master";
             refData.isRadio = "STAFF_RADIO" == field.dataDomainId;
             staffRefData.push(refData);
         });
@@ -212,8 +212,12 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             slaveStaffFields.forEach(field => {
                 const refData: StaffRefData_6_0 = new StaffRefData_6_0();
                 refData.fieldName = field.propertyName;
-                refData.isSlave = true;
                 refData.isRadio = "STAFF_RADIO" == field.dataDomainId;
+                refData.classType = "oneToMany";
+                const isOneToMany = ['LIST_REF', 'REF_REF'].includes(child.relationType);
+                if (isOneToMany) {
+                    refData.classType = "manyToOne";
+                }
                 staffRefData.push(refData);
             });
         });
@@ -224,7 +228,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         deptFields.forEach(field => {
             const refData: DeptRefData_6_0 = new DeptRefData_6_0();
             refData.fieldName = field.propertyName;
-            refData.isSlave = false;
+            refData.classType = "master";
             refData.isRadio = "DEPT_RADIO" == field.dataDomainId;
             deptRefData.push(refData);
         });
@@ -236,8 +240,12 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             slaveDeptFields.forEach(field => {
                 const refData: DeptRefData_6_0 = new DeptRefData_6_0();
                 refData.fieldName = field.propertyName;
-                refData.isSlave = true;
+                refData.classType = "oneToMany";
                 refData.isRadio = "DEPT_RADIO" == field.dataDomainId;
+                const isOneToMany = ['LIST_REF', 'REF_REF'].includes(child.relationType);
+                if (isOneToMany) {
+                    refData.classType = "manyToOne";
+                }
                 deptRefData.push(refData);
             });
         });
