@@ -135,7 +135,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
 
         // 主表引用refData
         let refRefData: RefRefData_6_0[] = [];
-        let refFields = masterTableInfo.fields.filter(t => "REF" == t.dataDomainId || "MASTER_SLAVE" == t.dataDomainId);
+        let refFields = masterTableInfo.fields.filter(t => "REF" == t.dataDomainId);
         refFields.forEach(field => {
             const slaveTable = fn.getTableById(field.refModelId);
             const slaveField = fn.getFieldById(field.refModelId, field.refModelColumnId);
@@ -163,7 +163,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         // 从表引用refData
         tableRelation.children.forEach(child => {
             const slaveTableInfo = fn.getTable(child.slaveClassName);
-            let slaveRefFields = slaveTableInfo.fields.filter(t => "REF" == t.dataDomainId || "MASTER_SLAVE" == t.dataDomainId);
+            let slaveRefFields = slaveTableInfo.fields.filter(t => "REF" == t.dataDomainId);
             slaveRefFields.forEach(field => {
                 // 从表引用字段关联的表信息
                 const refTable = fn.getTableById(field.refModelId);
