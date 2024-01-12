@@ -1,7 +1,7 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
 import {MainIteratorItemHandler} from "../../handler.interface";
 import {
-    ColumnConfig_6_0, DeptRefData_6_0,
+    ColumnConfig_6_0, DeptRefData_6_0, DictRefData_6_0,
     EnumRefData_6_0, Field_6_0, RefRefData_6_0, StaffRefData_6_0,
     TableRelation_6_0
 } from "../../hook/entity/6.0/model-6.0";
@@ -110,11 +110,27 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
 
         // 字典refData
-        let dictFields = masterTableInfo.fields.filter(t => "DICT" == t.dataDomainId).map(k => k.propertyName);
-        tableRelation.children.forEach(chd => {
-            const slaveTableInfo = fn.getTable(chd.slaveClassName);
-            let slaveDictArr = slaveTableInfo.fields.filter(t => "DICT" == t.dataDomainId).map(k => k.propertyName);
-            dictFields = dictFields.concat(slaveDictArr);
+        let dictRefData: DictRefData_6_0[] = [];
+        let dictFields = masterTableInfo.fields.filter(t => "DICT" == t.dataDomainId || "DICT_NUM" == t.dataDomainId).map(k => k.propertyName);
+        dictFields.forEach(field => {
+            const refData: DictRefData_6_0 = new DictRefData_6_0();
+            refData.fieldName = field;
+            refData.classType = "master";
+            dictRefData.push(refData);
+        });
+        tableRelation.children.forEach(child => {
+            const slaveTableInfo = fn.getTable(child.slaveClassName);
+            let slaveDictArr = slaveTableInfo.fields.filter(t => "DICT" == t.dataDomainId || "DICT_NUM" == t.dataDomainId).map(k => k.propertyName);
+            slaveDictArr.forEach(field => {
+                const refData: DictRefData_6_0 = new DictRefData_6_0();
+                refData.fieldName = field;
+                refData.classType = "oneToMany";
+                const isOneToMany = ['LIST_REF', 'REF_REF'].includes(child.relationType);
+                if (isOneToMany) {
+                    refData.classType = "manyToOne";
+                }
+                dictRefData.push(refData);
+            });
         });
 
         // 主表引用refData
@@ -140,7 +156,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             refData.fieldName = slaveField.columnName;
             refData.mapperName = util.uncapFirst(projectInfo.tableClassNamePrefix + slaveTable.table.className) + 'Mapper';
             refData.logicEnabled = slaveTable.table.logicEnable;
-            refData.isChildren = false;
+            refData.classType = "master";
             refRefData.push(refData);
         });
 
@@ -169,7 +185,11 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 refData.fieldName = refField.columnName;
                 refData.mapperName = util.uncapFirst(projectInfo.tableClassNamePrefix + refTable.table.className) + 'Mapper';
                 refData.logicEnabled = refTable.table.logicEnable;
-                refData.isChildren = true;
+                refData.classType = "oneToMany";
+                const isOneToMany = ['LIST_REF', 'REF_REF'].includes(child.relationType);
+                if (isOneToMany) {
+                    refData.classType = "manyToOne";
+                }
                 refRefData.push(refData);
             });
         });
@@ -180,7 +200,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         staffFields.forEach(field => {
             const refData: StaffRefData_6_0 = new StaffRefData_6_0();
             refData.fieldName = field.propertyName;
-            refData.isSlave = false;
+            refData.classType = "master";
             refData.isRadio = "STAFF_RADIO" == field.dataDomainId;
             staffRefData.push(refData);
         });
@@ -192,8 +212,12 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             slaveStaffFields.forEach(field => {
                 const refData: StaffRefData_6_0 = new StaffRefData_6_0();
                 refData.fieldName = field.propertyName;
-                refData.isSlave = true;
                 refData.isRadio = "STAFF_RADIO" == field.dataDomainId;
+                refData.classType = "oneToMany";
+                const isOneToMany = ['LIST_REF', 'REF_REF'].includes(child.relationType);
+                if (isOneToMany) {
+                    refData.classType = "manyToOne";
+                }
                 staffRefData.push(refData);
             });
         });
@@ -204,7 +228,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         deptFields.forEach(field => {
             const refData: DeptRefData_6_0 = new DeptRefData_6_0();
             refData.fieldName = field.propertyName;
-            refData.isSlave = false;
+            refData.classType = "master";
             refData.isRadio = "DEPT_RADIO" == field.dataDomainId;
             deptRefData.push(refData);
         });
@@ -216,8 +240,12 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             slaveDeptFields.forEach(field => {
                 const refData: DeptRefData_6_0 = new DeptRefData_6_0();
                 refData.fieldName = field.propertyName;
-                refData.isSlave = true;
+                refData.classType = "oneToMany";
                 refData.isRadio = "DEPT_RADIO" == field.dataDomainId;
+                const isOneToMany = ['LIST_REF', 'REF_REF'].includes(child.relationType);
+                if (isOneToMany) {
+                    refData.classType = "manyToOne";
+                }
                 deptRefData.push(refData);
             });
         });
@@ -259,7 +287,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 util: util,
                 enumRefData: enumRefData,
                 auditorFields: auditorFields,
-                dictFields: dictFields,
+                dictRefData: dictRefData,
                 refRefData: refRefData,
                 staffRefData: staffRefData,
                 deptRefData: deptRefData
@@ -398,7 +426,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                     let staffMulti = new StaffDeptMulti_6_0();
                     staffMulti.tableName = slaveTableInfo.table.className + 'PO.TABLE_SIGN';
                     staffMulti.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
-                    staffMulti.propertyName = util.toCamelCase(field.columnName, false);
+                    staffMulti.propertyName = util.toCamelCase(field.propertyName, false);
                     staffMulti.varName = util.uncapFirst(child.slavePropertyName) + util.toCamelCase(field.columnName, true) + 'Staff';
                     staffMulti.type = 'STAFF_MULTIPLE';
                     staffMulti.multiMapper = 'multiUserRefMapper';
@@ -410,7 +438,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                     let deptMulti = new StaffDeptMulti_6_0();
                     deptMulti.tableName = slaveTableInfo.table.className + 'PO.TABLE_SIGN';
                     deptMulti.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
-                    deptMulti.propertyName = util.toCamelCase(field.columnName, false);
+                    deptMulti.propertyName = util.toCamelCase(field.propertyName, false);
                     deptMulti.varName = util.uncapFirst(child.slavePropertyName) + util.toCamelCase(field.columnName, true) + 'Dept';
                     deptMulti.type = 'DEPT_MULTIPLE';
                     deptMulti.multiMapper = 'multiDeptRefMapper';
@@ -430,7 +458,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 let staffMulti = new StaffDeptMulti_6_0();
                 staffMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
                 staffMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
-                staffMulti.propertyName = util.toCamelCase(field.columnName, false);
+                staffMulti.propertyName = util.toCamelCase(field.propertyName, false);
                 staffMulti.varName = util.toCamelCase(field.columnName, false) + 'Staff';
                 staffMulti.type = 'STAFF_MULTIPLE';
                 staffMulti.multiMapper = 'multiUserRefMapper';
@@ -442,7 +470,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 let deptMulti = new StaffDeptMulti_6_0();
                 deptMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
                 deptMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
-                deptMulti.propertyName = util.toCamelCase(field.columnName, false);
+                deptMulti.propertyName = util.toCamelCase(field.propertyName, false);
                 deptMulti.varName =  util.toCamelCase(field.columnName, false) + 'Dept';
                 deptMulti.type = 'DEPT_MULTIPLE';
                 deptMulti.multiMapper = 'multiDeptRefMapper';

@@ -253,11 +253,15 @@ public class <%- className %>Controller {
 
         let dictArr = [];
         let dictExpression = '';
-        if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
-            for (const item of dictFields) {
-                dictArr.push('"$.data.' + item + '"')
-                dictArr.push('"$.data.*.' + item + '"')
-                dictArr.push('"$.data.*[*].' + item + '"')
+        if (dictRefData != null && dictRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictRefData) {
+                if (item.classType === 'master') {
+                    dictArr.push('"$.data.' + item.fieldName + '"');
+                } else if (item.classType === 'oneToMany') {
+                    dictArr.push('"$.data.*.' + item.fieldName + '"');
+                } else {
+                    dictArr.push('"$.data.*[*].' + item.fieldName + '"');
+                }
             }
         }
         if (dictArr != null && dictArr.length > 0) {
@@ -290,10 +294,12 @@ public class <%- className %>Controller {
                 let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
                 const exprArr = [];
                 for (const mf of item.masterField) {
-                    if (item.isChildren) {
+                    if (item.classType === 'master') {
+                        exprArr.push('"$.data.' + mf + '"');
+                    } else if (item.classType === 'oneToMany') {
                         exprArr.push('"$.data.*.' + mf + '"');
                     } else {
-                        exprArr.push('"$.data.' + mf + '"');
+                        exprArr.push('"$.data.*[*].' + mf + '"');
                     }
                 }
                 let expr = exprArr.join(', ');
@@ -308,18 +314,12 @@ public class <%- className %>Controller {
         let staffExpression = '';
         if (staffRefData != null && staffRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
             for (const item of staffRefData) {
-                if (item.isSlave && item.isRadio) {
-                    // 从表人员单选
-                    staffArr.push('"$.data.*.' + item.fieldName + '"');
-                } else if (item.isSlave && !item.isRadio) {
-                    // 从表人员多选
-                    staffArr.push('"$.data.*.' + item.fieldName + '[*]"');
-                } else if (!item.isSlave && item.isRadio) {
-                    // 主表人员单选
-                    staffArr.push('"$.data.' + item.fieldName + '"');
+                if (item.classType === 'master') {
+                    staffArr.push('"$.data.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    staffArr.push('"$.data.*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
                 } else {
-                    // 主表人员多选
-                    staffArr.push('"$.data.' + item.fieldName + '[*]"');
+                    staffArr.push('"$.data.*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
                 }
             }
         }
@@ -331,18 +331,12 @@ public class <%- className %>Controller {
         let deptExpression = '';
         if (deptRefData != null && deptRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
             for (const item of deptRefData) {
-                if (item.isSlave && item.isRadio) {
-                    // 从表部门单选
-                    deptArr.push('"$.data.*.' + item.fieldName + '"');
-                } else if (item.isSlave && !item.isRadio) {
-                    // 从表部门多选
-                    deptArr.push('"$.data.*.' + item.fieldName + '[*]"');
-                } else if (!item.isSlave && item.isRadio) {
-                    // 主表部门单选
-                    deptArr.push('"$.data.' + item.fieldName + '"');
+                if (item.classType === 'master') {
+                    deptArr.push('"$.data.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    deptArr.push('"$.data.*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
                 } else {
-                    // 主表部门多选
-                    deptArr.push('"$.data.' + item.fieldName + '[*]"');
+                    deptArr.push('"$.data.*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
                 }
             }
         }
@@ -411,11 +405,15 @@ public class <%- className %>Controller {
         }
         let dictArr = [];
         let dictExpression = '';
-        if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
-            for (const item of dictFields) {
-                dictArr.push('"$.data[*].' + item + '"')
-                dictArr.push('"$.data[*].*.' + item + '"')
-                dictArr.push('"$.data[*].*[*].' + item + '"')
+        if (dictRefData != null && dictRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictRefData) {
+                if (item.classType === 'master') {
+                    dictArr.push('"$.data[*].' + item.fieldName + '"');
+                } else if (item.classType === 'oneToMany') {
+                    dictArr.push('"$.data[*].*.' + item.fieldName + '"');
+                } else {
+                    dictArr.push('"$.data[*].*[*].' + item.fieldName + '"');
+                }
             }
         }
         if (dictArr != null && dictArr.length > 0) {
@@ -429,10 +427,12 @@ public class <%- className %>Controller {
                 let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
                 const exprArr = [];
                 for (const mf of item.masterField) {
-                    if (item.isChildren) {
+                    if (item.classType === 'master') {
+                        exprArr.push('"$.data[*].' + mf + '"');
+                    } else if (item.classType === 'oneToMany') {
                         exprArr.push('"$.data[*].*.' + mf + '"');
                     } else {
-                        exprArr.push('"$.data[*].' + mf + '"');
+                        exprArr.push('"$.data[*].*[*].' + mf + '"');
                     }
                 }
                 let expr = exprArr.join(', ');
@@ -466,18 +466,12 @@ public class <%- className %>Controller {
         let staffExpression = '';
         if (staffRefData != null && staffRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
             for (const item of staffRefData) {
-                if (item.isSlave && item.isRadio) {
-                    // 从表人员单选
-                    staffArr.push('"$.data[*].*.' + item.fieldName + '"');
-                } else if (item.isSlave && !item.isRadio) {
-                    // 从表人员多选
-                    staffArr.push('"$.data[*].*.' + item.fieldName + '[*]"');
-                } else if (!item.isSlave && item.isRadio) {
-                    // 主表人员单选
-                    staffArr.push('"$.data[*].' + item.fieldName + '"');
+                if (item.classType === 'master') {
+                    staffArr.push('"$.data[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    staffArr.push('"$.data[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
                 } else {
-                    // 主表人员多选
-                    staffArr.push('"$.data[*].' + item.fieldName + '[*]"');
+                    staffArr.push('"$.data[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
                 }
             }
         }
@@ -489,18 +483,12 @@ public class <%- className %>Controller {
         let deptExpression = '';
         if (deptRefData != null && deptRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
             for (const item of deptRefData) {
-                if (item.isSlave && item.isRadio) {
-                    // 从表部门单选
-                    deptArr.push('"$.data[*].*.' + item.fieldName + '"');
-                } else if (item.isSlave && !item.isRadio) {
-                    // 从表部门多选
-                    deptArr.push('"$.data[*].*.' + item.fieldName + '[*]"');
-                } else if (!item.isSlave && item.isRadio) {
-                    // 主表部门单选
-                    deptArr.push('"$.data[*].' + item.fieldName + '"');
+                if (item.classType === 'master') {
+                    deptArr.push('"$.data[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    deptArr.push('"$.data[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
                 } else {
-                    // 主表部门多选
-                    deptArr.push('"$.data[*].' + item.fieldName + '[*]"');
+                    deptArr.push('"$.data[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
                 }
             }
         }
@@ -569,11 +557,15 @@ public class <%- className %>Controller {
         }
         let dictArr = [];
         let dictExpression = '';
-        if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
-            for (const item of dictFields) {
-                dictArr.push('"$.data.rows[*].' + item + '"')
-                dictArr.push('"$.data.rows[*].*.' + item + '"')
-                dictArr.push('"$.data.rows[*].*[*].' + item + '"')
+        if (dictRefData != null && dictRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictRefData) {
+                if (item.classType === 'master') {
+                    dictArr.push('"$.data.rows[*].' + item.fieldName + '"');
+                } else if (item.classType === 'oneToMany') {
+                    dictArr.push('"$.data.rows[*].*.' + item.fieldName + '"');
+                } else {
+                    dictArr.push('"$.data.rows[*].*[*].' + item.fieldName + '"');
+                }
             }
         }
         if (dictArr != null && dictArr.length > 0) {
@@ -606,10 +598,12 @@ public class <%- className %>Controller {
                 let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
                 const exprArr = [];
                 for (const mf of item.masterField) {
-                    if (item.isChildren) {
+                    if (item.classType === 'master') {
+                        exprArr.push('"$.data.rows[*].' + mf + '"');
+                    } else if (item.classType === 'oneToMany') {
                         exprArr.push('"$.data.rows[*].*.' + mf + '"');
                     } else {
-                        exprArr.push('"$.data.rows[*].' + mf + '"');
+                        exprArr.push('"$.data.rows[*].*[*].' + mf + '"');
                     }
                 }
                 let expr = exprArr.join(', ');
@@ -624,18 +618,12 @@ public class <%- className %>Controller {
         let staffExpression = '';
         if (staffRefData != null && staffRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
             for (const item of staffRefData) {
-                if (item.isSlave && item.isRadio) {
-                    // 从表人员单选
-                    staffArr.push('"$.data.rows[*].*.' + item.fieldName + '"');
-                } else if (item.isSlave && !item.isRadio) {
-                    // 从表人员多选
-                    staffArr.push('"$.data.rows[*].*.' + item.fieldName + '[*]"');
-                } else if (!item.isSlave && item.isRadio) {
-                    // 主表人员单选
-                    staffArr.push('"$.data.rows[*].' + item.fieldName + '"');
+                if (item.classType === 'master') {
+                    staffArr.push('"$.data.rows[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    staffArr.push('"$.data.rows[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
                 } else {
-                    // 主表人员多选
-                    staffArr.push('"$.data.rows[*].' + item.fieldName + '[*]"');
+                    staffArr.push('"$.data.rows[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
                 }
             }
         }
@@ -647,18 +635,12 @@ public class <%- className %>Controller {
         let deptExpression = '';
         if (deptRefData != null && deptRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
             for (const item of deptRefData) {
-                if (item.isSlave && item.isRadio) {
-                    // 从表部门单选
-                    deptArr.push('"$.data.rows[*].*.' + item.fieldName + '"');
-                } else if (item.isSlave && !item.isRadio) {
-                    // 从表部门多选
-                    deptArr.push('"$.data.rows[*].*.' + item.fieldName + '[*]"');
-                } else if (!item.isSlave && item.isRadio) {
-                    // 主表部门单选
-                    deptArr.push('"$.data.rows[*].' + item.fieldName + '"');
+                if (item.classType === 'master') {
+                    deptArr.push('"$.data.rows[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    deptArr.push('"$.data.rows[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
                 } else {
-                    // 主表部门多选
-                    deptArr.push('"$.data.rows[*].' + item.fieldName + '[*]"');
+                    deptArr.push('"$.data.rows[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
                 }
             }
         }
@@ -787,11 +769,15 @@ public class <%- className %>Controller {
         }
         let dictArr = [];
         let dictExpression = '';
-        if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
-            for (const item of dictFields) {
-                dictArr.push('"$.data.' + item + '"')
-                dictArr.push('"$.data.*.' + item + '"')
-                dictArr.push('"$.data.*[*].' + item + '"')
+        if (dictRefData != null && dictRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictRefData) {
+                if (item.classType === 'master') {
+                    dictArr.push('"$.data.' + item.fieldName + '"');
+                } else if (item.classType === 'oneToMany') {
+                    dictArr.push('"$.data.*.' + item.fieldName + '"');
+                } else {
+                    dictArr.push('"$.data.*[*].' + item.fieldName + '"');
+                }
             }
         }
         if (dictArr != null && dictArr.length > 0) {
@@ -824,10 +810,12 @@ public class <%- className %>Controller {
                 let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
                 const exprArr = [];
                 for (const mf of item.masterField) {
-                    if (item.isChildren) {
+                    if (item.classType === 'master') {
+                        exprArr.push('"$.data.' + mf + '"');
+                    } else if (item.classType === 'oneToMany') {
                         exprArr.push('"$.data.*.' + mf + '"');
                     } else {
-                        exprArr.push('"$.data.' + mf + '"');
+                        exprArr.push('"$.data.*[*].' + mf + '"');
                     }
                 }
                 let expr = exprArr.join(', ');
@@ -842,18 +830,12 @@ public class <%- className %>Controller {
         let staffExpression = '';
         if (staffRefData != null && staffRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
             for (const item of staffRefData) {
-                if (item.isSlave && item.isRadio) {
-                    // 从表人员单选
-                    staffArr.push('"$.data.*.' + item.fieldName + '"');
-                } else if (item.isSlave && !item.isRadio) {
-                    // 从表人员多选
-                    staffArr.push('"$.data.*.' + item.fieldName + '[*]"');
-                } else if (!item.isSlave && item.isRadio) {
-                    // 主表人员单选
-                    staffArr.push('"$.data.' + item.fieldName + '"');
+                if (item.classType === 'master') {
+                    staffArr.push('"$.data.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    staffArr.push('"$.data.*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
                 } else {
-                    // 主表人员多选
-                    staffArr.push('"$.data.' + item.fieldName + '[*]"');
+                    staffArr.push('"$.data.*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
                 }
             }
         }
@@ -865,18 +847,12 @@ public class <%- className %>Controller {
         let deptExpression = '';
         if (deptRefData != null && deptRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
             for (const item of deptRefData) {
-                if (item.isSlave && item.isRadio) {
-                    // 从表部门单选
-                    deptArr.push('"$.data.*.' + item.fieldName + '"');
-                } else if (item.isSlave && !item.isRadio) {
-                    // 从表部门多选
-                    deptArr.push('"$.data.*.' + item.fieldName + '[*]"');
-                } else if (!item.isSlave && item.isRadio) {
-                    // 主表部门单选
-                    deptArr.push('"$.data.' + item.fieldName + '"');
+                if (item.classType === 'master') {
+                    deptArr.push('"$.data.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    deptArr.push('"$.data.*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
                 } else {
-                    // 主表部门多选
-                    deptArr.push('"$.data.' + item.fieldName + '[*]"');
+                    deptArr.push('"$.data.*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
                 }
             }
         }
@@ -951,11 +927,15 @@ public class <%- className %>Controller {
         }
         let dictArr = [];
         let dictExpression = '';
-        if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
-            for (const item of dictFields) {
-                dictArr.push('"$.data[*].' + item + '"')
-                dictArr.push('"$.data[*].*.' + item + '"')
-                dictArr.push('"$.data[*].*[*].' + item + '"')
+        if (dictRefData != null && dictRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictRefData) {
+                if (item.classType === 'master') {
+                    dictArr.push('"$.data[*].' + item.fieldName + '"');
+                } else if (item.classType === 'oneToMany') {
+                    dictArr.push('"$.data[*].*.' + item.fieldName + '"');
+                } else {
+                    dictArr.push('"$.data[*].*[*].' + item.fieldName + '"');
+                }
             }
         }
         if (dictArr != null && dictArr.length > 0) {
@@ -988,10 +968,12 @@ public class <%- className %>Controller {
                 let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
                 const exprArr = [];
                 for (const mf of item.masterField) {
-                    if (item.isChildren) {
+                    if (item.classType === 'master') {
+                        exprArr.push('"$.data[*].' + mf + '"');
+                    } else if (item.classType === 'oneToMany') {
                         exprArr.push('"$.data[*].*.' + mf + '"');
                     } else {
-                        exprArr.push('"$.data[*].' + mf + '"');
+                        exprArr.push('"$.data[*].*[*].' + mf + '"');
                     }
                 }
                 let expr = exprArr.join(', ');
@@ -1006,18 +988,12 @@ public class <%- className %>Controller {
         let staffExpression = '';
         if (staffRefData != null && staffRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
             for (const item of staffRefData) {
-                if (item.isSlave && item.isRadio) {
-                    // 从表人员单选
-                    staffArr.push('"$.data[*].*.' + item.fieldName + '"');
-                } else if (item.isSlave && !item.isRadio) {
-                    // 从表人员多选
-                    staffArr.push('"$.data[*].*.' + item.fieldName + '[*]"');
-                } else if (!item.isSlave && item.isRadio) {
-                    // 主表人员单选
-                    staffArr.push('"$.data[*].' + item.fieldName + '"');
+                if (item.classType === 'master') {
+                    staffArr.push('"$.data[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    staffArr.push('"$.data[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
                 } else {
-                    // 主表人员多选
-                    staffArr.push('"$.data[*].' + item.fieldName + '[*]"');
+                    staffArr.push('"$.data[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
                 }
             }
         }
@@ -1029,18 +1005,12 @@ public class <%- className %>Controller {
         let deptExpression = '';
         if (deptRefData != null && deptRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
             for (const item of deptRefData) {
-                if (item.isSlave && item.isRadio) {
-                    // 从表部门单选
-                    deptArr.push('"$.data[*].*.' + item.fieldName + '"');
-                } else if (item.isSlave && !item.isRadio) {
-                    // 从表部门多选
-                    deptArr.push('"$.data[*].*.' + item.fieldName + '[*]"');
-                } else if (!item.isSlave && item.isRadio) {
-                    // 主表部门单选
-                    deptArr.push('"$.data[*].' + item.fieldName + '"');
+                if (item.classType === 'master') {
+                    deptArr.push('"$.data[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    deptArr.push('"$.data[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
                 } else {
-                    // 主表部门多选
-                    deptArr.push('"$.data[*].' + item.fieldName + '[*]"');
+                    deptArr.push('"$.data[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
                 }
             }
         }
