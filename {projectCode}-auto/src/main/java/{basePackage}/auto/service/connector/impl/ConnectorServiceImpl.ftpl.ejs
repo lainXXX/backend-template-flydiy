@@ -97,6 +97,12 @@ public class ConnectorServiceImpl implements ConnectorService {
 
 <%_ }); -%>
 
+    /**
+     * 从输入流中读取数据并返回字符串json表示形式的内容。
+     *
+     * @param is 输入流
+     * @return 从输入流读取的字符串json内容，如果读取失败则返回 "获取失败"
+     */
     public static String readInputStream(InputStream is) {
         try {
             ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -107,9 +113,6 @@ public class ConnectorServiceImpl implements ConnectorService {
             }
             is.close();
             baos.close();
-            // 或者用这种方法
-            // byte[] result=baos.toByteArray();
-            // return new String(result);
             return baos.toString();
         } catch (Exception e) {
             e.printStackTrace();

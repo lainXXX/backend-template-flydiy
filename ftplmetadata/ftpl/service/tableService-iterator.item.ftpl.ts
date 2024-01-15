@@ -321,7 +321,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 let staffMulti = new StaffDeptMulti_6_0();
                 staffMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
                 staffMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
-                staffMulti.propertyName = util.toCamelCase(field.columnName, false);
+                staffMulti.propertyName = util.toCamelCase(field.propertyName, false);
                 staffMulti.type = 'STAFF_MULTIPLE';
                 staffMulti.multiMapper = 'multiUserRefMapper';
                 staffMulti.poName = 'MultiUserRefPO';
@@ -332,7 +332,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 let deptMulti = new StaffDeptMulti_6_0();
                 deptMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
                 deptMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
-                deptMulti.propertyName = util.toCamelCase(field.columnName, false);
+                deptMulti.propertyName = util.toCamelCase(field.propertyName, false);
                 deptMulti.type = 'DEPT_MULTIPLE';
                 deptMulti.multiMapper = 'multiDeptRefMapper';
                 deptMulti.poName = 'MultiDeptRefPO';
