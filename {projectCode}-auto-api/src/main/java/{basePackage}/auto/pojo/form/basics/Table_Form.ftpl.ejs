@@ -103,9 +103,13 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
         <%_ if (inputParam.propertyType === 'STAFF_MULTIPLE' && inputParam.array) { -%>
-    private List<String> <%- inputParam.propertyName %>;
+    private List<String> <%- inputParam.propertyName %> = new ArrayList<>();
         <%_ } else { -%>
+    <%_ if (paramType === 'List<String>') { -%>
+    private <%- paramType %> <%- inputParam.propertyName %> = new ArrayList<>();
+    <% } else { -%>
     private <%- paramType %> <%- inputParam.propertyName %>;
+    <%_ } -%>
         <%_ } -%>
     <%_ }) -%>
 }
