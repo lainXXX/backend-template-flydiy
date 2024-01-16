@@ -76,7 +76,7 @@ inputParams.forEach(inputParam => {
     /**
      * id集合
      */
-    private List<<%- inputParam.propertyType %>> ids;
+    private List<<%- inputParam.propertyType %>> ids  = new ArrayList<>();
 
 <%_}
     // 添加入参的固定值规则
@@ -158,12 +158,15 @@ inputParams.forEach(inputParam => {
     } else { -%>
         <%_ if (inputParam.array && inputParam.dataDomainId !== 'STAFF_MULTIPLE' && inputParam.dataDomainId !== 'DEPT_MULTIPLE') { -%>
     @JsonProperty(value = "<%- inputParam.propertyName %>")
-    private List<<%- inputParam.propertyType %>> <%- inputParam.propertyName %>;
+    private List<<%- inputParam.propertyType %>> <%- inputParam.propertyName %> = new ArrayList<>();
 
         <% } else { -%>
     @JsonProperty(value = "<%- inputParam.propertyName %>")
+    <%_ if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
+    private <%- inputParam.propertyType %> <%- inputParam.propertyName %> = new ArrayList<>();
+    <% } else { -%>
     private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
-
+    <%_ } -%>
         <%_ } -%>
     <%_
         }
@@ -271,10 +274,14 @@ if (inputParam.propertyType === 'Object') {
         <%_ } -%>
         @JsonProperty(value = "<%- children.propertyName %>")
         <%_   if (children.array && children.dataDomainId !== 'STAFF_MULTIPLE' && children.dataDomainId !== 'DEPT_MULTIPLE') { -%>
-        private List<<%- children.propertyType %>> <%- children.propertyName %>;
+        private List<<%- children.propertyType %>> <%- children.propertyName %> = new ArrayList<>();
 
     <%_ } else { -%>
+    <%_ if (children.dataDomainId === 'STAFF_MULTIPLE' || children.dataDomainId === 'DEPT_MULTIPLE') { -%>
+        private <%- children.propertyType %> <%- children.propertyName %> = new ArrayList<>();
+    <% } else { -%>
         private <%- children.propertyType %> <%- children.propertyName %>;
+    <%_ } -%>
 
     <%_ }
         }
@@ -341,15 +348,19 @@ if (inputParam.propertyType === 'Object') {
             @JsonProperty(value = "<%- sonChildren.name %>")
         <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
             <%_  if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE') { -%>
-            private List<Object> <%- sonChildren.name %>;
+            private List<Object> <%- sonChildren.name %> = new ArrayList<>();
              <%_ } else { -%>
             private Object <%- sonChildren.name %>;
             <%_ } _%>
         <%_ } else { -%>
        <%_   if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE') { -%>
-             private List<<%- sonChildren.propertyType %>> <%- sonChildren.propertyName %>;
+             private List<<%- sonChildren.propertyType %>> <%- sonChildren.propertyName %> = new ArrayList<>();
        <%_ } else { -%>
-             private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %>;
+        <%_ if (sonChildren.dataDomainId === 'STAFF_MULTIPLE' || sonChildren.dataDomainId === 'DEPT_MULTIPLE') { -%>
+            private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %> = new ArrayList<>();
+        <% } else { -%>
+            private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %>;
+        <%_ } -%>
        <%_ } _%>
         <%_ }
         })
