@@ -58,9 +58,7 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
-<%_
-if (apiType == 'EXPORT' || apiType == 'DOWNLOAD_TEMPLATE' || base.apiType == 'ADVANCE_EXPORT') {
-    tables.forEach(entityMetadata => {
+<%_ tables.forEach(entityMetadata => {
         if (entityMetadata.table.className == poClassName) {
             entityMetadata.fields.forEach(field => {
                 let enumReplace = [];
@@ -99,10 +97,18 @@ if (apiType == 'EXPORT' || apiType == 'DOWNLOAD_TEMPLATE' || base.apiType == 'AD
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ } -%>
     @JsonProperty(value = "<%- field.propertyName %>")
+    <%_ if (field.columnConfig != null && field.columnConfig.translate != null && base.apiType != 'DOWNLOAD_TEMPLATE') {
+        const translate = field.columnConfig.translate;
+        const bindField = fn.getCurrentTableFieldById(translate.modelColumn)
+        const refTable = fn.getTableById(translate.refModel)
+        const refField = fn.getFieldById(translate.refModel, translate.refColumn)
+        const showField = fn.getFieldById(translate.refModel, translate.refColumnShow)
+    -%>
+    @TranslateField(bindField = "<%-bindField.propertyName %>", refMapper = "<%-util.uncapFirst(refTable.table.className) %>Mapper", refField ="<%-refField.columnName %>" , showField = "<%-showField.propertyName %>", logicEnabled = <%-refTable.table.logicEnable %>)
+    <%_ } -%>
     private <%- propType %> <%- field.propertyName %>;
 
         <%_ })
         }
-    });
-} -%>
+    }); -%>
 }

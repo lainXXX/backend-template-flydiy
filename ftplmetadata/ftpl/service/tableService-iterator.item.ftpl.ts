@@ -798,6 +798,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                         outParamType = util.capFirst(tableClassNamePrefix) + FN.getModelOutputObjectRealType(apiType, base.className, methodName);
                         basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
 
+                        commonImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
+
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
                             await ejs.render(
                                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_Export_VO.ftpl.ejs`),
@@ -806,7 +808,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                                     apiDefinition: apiDefinition,
                                     entityName: entityName,
                                     poClassName: poClassName,
-                                    // tables: tables,
+                                    fn: fn2,
                                     table: table,
                                     projectInfo: projectInfo,
                                     baseDependence: baseDependence,
