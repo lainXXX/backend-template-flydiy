@@ -84,6 +84,7 @@ export class Field_6_0 {
     refModelId: string;//引用模型ID
     refModelColumnId: string;//引用模型字段ID
     dictCode: string; // 字典类型
+    refModelDisplayIds: string[]; // 关联模型显示字段IDS
 }
 
 export class ExtendJson_6_0 {
