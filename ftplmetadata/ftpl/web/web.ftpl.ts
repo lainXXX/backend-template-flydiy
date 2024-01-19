@@ -213,8 +213,8 @@ export class WebFtpl extends MainHandler {
             basePackage = projectInfo.basePackage + ".auto.web.basics.normal";
             let dictFields: string[] = tableInfo.fields.filter(t => "DICT" == t.dataDomainId).map(k => k.propertyName);
             let enumFields: string[] = tableInfo.fields.filter(t => "ENUM" == t.dataDomainId).map(k => k.propertyName);
-            let staffFields: string[] = tableInfo.fields.filter(t => "STAFF_MULTIPLE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId).map(k => k.propertyName);
-            let deptFields: string[] = tableInfo.fields.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId).map(k => k.propertyName);
+            let staffFields: string[] = tableInfo.fields.filter(t => "STAFF_MULTIPLE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId);
+            let deptFields: string[] = tableInfo.fields.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId);
 
             await fs.writeFile(`${autoSourceBasePath}/web/basics/normal/${className}Controller.java`, await ejs.renderFtplEjs(
                 `/${autoEjsBasePath}/web/basics/normal/Table_EntityController.ftpl.ejs`,
