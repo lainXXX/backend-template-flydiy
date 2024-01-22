@@ -2174,6 +2174,11 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 vo = BeanUtil.copyProperties(startResponseInfo.getData(),<%- className %>ProcessStartVO.class);
                 // TODO 这里成功可以判断是否要更新实体上关联的流程状态以及流程实例ID
 
+                if ("10000".equals(startResponseInfo.getStatusCode())) {
+                    // 事务回滚
+                    TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                }
+
             } else {
                 // 事务回滚
                 TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
@@ -2250,6 +2255,11 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                                 || startResponseInfo.getData() != null) {
                 vo = BeanUtil.copyProperties(startResponseInfo.getData(),<%- className %>ProcessStartVO.class);
                 // TODO 这里成功可以判断是否要更新实体上关联的流程状态以及流程实例ID
+
+                if ("10000".equals(startResponseInfo.getStatusCode())) {
+                    // 事务回滚
+                    TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                }
 
             } else {
                 throw new RuntimeException("启动流程失败!");
