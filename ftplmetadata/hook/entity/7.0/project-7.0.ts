@@ -12,6 +12,8 @@ export class Project_7_0 {
     description: string;
     templateCode: string;
     templateName: string;
+    frameworkVersion: string;
+    parentFrameworkVersion: string;
     workId: string;
 }
 
