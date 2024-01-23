@@ -70,9 +70,11 @@ export class QueryProjectInfoFtpl extends DatabaseMetadataHandler {
             "t2.template_id AS templateId, " +
             "t2.gitlab_project_id AS gitlabProjectId, " +
             "t2.branch, " +
+            "t2.framework_version as frameworkVersion, " +
             "t3.tag, " +
             "t3.sha, " +
             "t3.description, " +
+            "t3.framework_version as parentFrameworkVersion, " +
             "t3.code AS templateCode, " +
             "t3.name AS templateName " +
             "FROM t_project t1 " +
