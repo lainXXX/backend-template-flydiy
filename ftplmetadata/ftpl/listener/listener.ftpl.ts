@@ -100,6 +100,19 @@ export class ListenerFtpl extends MainHandler {
             }));
     }
 
+        // DefaultAutoWorkflowListener
+        if (projectInfo.templateCode === 'server-runtime') {
+            await fs.writeFile(`${autoSourceBasePath}/listener/ProcessEventImplListener.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/listener/ProcessEventImplListener.ftpl.ejs`),
+                {
+                    metadata: allListeners,
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util,
+                }));
+        }
+
     await fs.writeFile(`${autoSourceBasePath}/listener/package-info.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/listener/package-info.ftpl.ejs`),
         {basePackage: basePackage}));

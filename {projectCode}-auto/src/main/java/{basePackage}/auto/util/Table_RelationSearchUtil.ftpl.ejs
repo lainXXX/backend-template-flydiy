@@ -6,7 +6,7 @@ const databaseType = projectInfo.databaseType;
 -%>
 package <%- basePackage %>;
 
-import cn.flydiy.cloud.data.mybatis.query.MPJLambdaQueryWrapper;
+import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 <%_ if (tableRelationUtilImports != null && tableRelationUtilImports.length > 0) { -%>
@@ -33,22 +33,55 @@ public class <%- util.capFirst(utilClassName) %> {
      * 默认接口主表查询条件构造
      *
      * @param query
-     * @return MPJLambdaQueryWrapper
+     * @return MPJLambdaWrapper
      */
-    public static MPJLambdaQueryWrapper<<%- masterClassName + 'PO' %>> constructMasterWrapper(<%- className + 'Query' %> query) {
+    public static MPJLambdaWrapper<<%- masterClassName + 'PO' %>> constructMasterWrapper(<%- className + 'Query' %> query) {
 
-        MPJLambdaQueryWrapper<<%- masterClassName + 'PO' %>> lambdaWrapper = new MPJLambdaQueryWrapper<>();
+        MPJLambdaWrapper<<%- masterClassName + 'PO' %>> lambdaWrapper = new MPJLambdaWrapper<>();
 
         lambdaWrapper.selectAll(<%- masterClassName + 'PO.class' %>, "t");
 
-        <%_ let masterFields = masterTableInfo.fields -%>
+        <%_ let masterFields = masterTableInfo.fields
+            let tableName = masterTableInfo.table.tableName + masterTableInfo.table.id;
+            let masterStaffs = [];
+            let masterDepts = [];
+            let x = 1;
+        -%>
         <%_ if (masterFields != null && masterFields.length > 0) { -%>
-        <%_ for (const masterField of masterFields) { -%>
-            <%_ if (masterField.logic && masterField.columnName === 'is_deleted') { continue } -%>
-            <%_ if (masterField.searchType == null || masterField.searchType == '' || masterField.searchType == undefined) { -%>
+        <%_ for (const masterField of masterFields) {
+            if (masterField.dataDomainId === 'STAFF_MULTIPLE') {
+                masterStaffs.push(masterField);-%>
+        if (CollUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>())) {
+            lambdaWrapper.leftJoin("t_multi_user_ref AS t<%- x %> ON t<%- x %>.ref_id = t.id AND t<%- x %>.table_name = \"<%- tableName %>\" AND t<%- x %>.field_name = \"<%- masterField.columnName + masterField.id %>\" ");
+            lambdaWrapper.in("t<%- x %>.user_id", query.get<%- util.capFirst(masterField.propertyName) %>());
+        }
+
+            <%_ x = x +1;
+                continue;
+            }
+            if (masterField.dataDomainId === 'DEPT_MULTIPLE') {
+                masterDepts.push(masterField);-%>
+        if (CollUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>())) {
+            lambdaWrapper.leftJoin("t_multi_dept_ref AS t<%- x %> ON t<%- x %>.ref_id = t.id AND t<%- x %>.table_name = \"<%- tableName %>\" AND t<%- x %>.field_name = \"<%- masterField.columnName + masterField.id  %>\" ");
+            lambdaWrapper.in("t<%- x %>.dept_id", query.get<%- util.capFirst(masterField.propertyName) %>());
+        }
+
+            <%_ x = x +1;
+                continue;
+            }
+        -%>
+            <%_ if (masterField.logic) {
+                    if (masterField.dataDomainId === 'INT' || masterField.dataDomainId === 'LONG' || masterField.dataDomainId === 'TIMESTAMP') {-%>
+        lambdaWrapper.eq("t.<%- masterField.columnName -%>", 0);
+                <%_ } else if (masterField.dataDomainId === 'BOOL'){-%>
+        lambdaWrapper.eq("t.<%- masterField.columnName -%>", false);
+                <%_ } else if (masterField.dataDomainId === 'TEXT'){-%>
+        lambdaWrapper.eq("t.<%- masterField.columnName -%>", "0");
+                <%_ }-%>
+                <%_ } else if (masterField.searchType == null || masterField.searchType == '' || masterField.searchType == undefined) { -%>
         lambdaWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>()), "<%- 't.' + masterField.columnName -%>", query.get<%- util.capFirst(masterField.propertyName) %>());
 
-                <%_} else if (masterField.searchType == 'equals') { -%>
+                <%_ } else if (masterField.searchType == 'equals') { -%>
         lambdaWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>()), "<%- 't.' + masterField.columnName -%>", query.get<%- util.capFirst(masterField.propertyName) %>());
 
                 <%_ } else if (masterField.searchType == 'notEquals') { -%>
@@ -111,17 +144,7 @@ public class <%- util.capFirst(utilClassName) %> {
 
                 <%_ } -%>
             <%_ } -%>
-            <%_ let logicField = fn.getLogicField(masterFields) -%>
-            <%_ if (masterTableInfo.table.logicEnable && logicField != null) { -%>
-                <%_ let logicValue = '"0"' -%>
-                    <%_ if (logicField.propertyType === 'Boolean') { -%>
-                        <%_ logicValue = 'false' -%>
-                    <%_ } else if (logicField.propertyType == 'Integer' || logicField.propertyType == 'Long') { -%>
-                        <%_ logicValue = '0' -%>
-                    <%_ } -%>
-        lambdaWrapper.eq("<%- 't.' + logicField.columnName -%>", <%- logicValue %>);
 
-            <%_ } -%>
         <%_ } -%>
         <%_ if (children != null && children.length > 0) { -%>
             <%_ fn.distinctVO(children).forEach(child => { -%>
@@ -136,7 +159,7 @@ public class <%- util.capFirst(utilClassName) %> {
         return lambdaWrapper;
     }
 
-    <%_ let x = 1; -%>
+
     <%_ if (children != null && children.length > 0) { -%>
         <%_ fn.distinctVO(children).forEach(child => { -%>
             <%_ const slaveTableInfo = fn.getTable(child.slaveClassName); -%>
@@ -149,19 +172,33 @@ public class <%- util.capFirst(utilClassName) %> {
      * @param slaveQuery
      * @param lambdaWrapper
      */
-    private static void <%- slaveConstructName %>(<%- relationClassName %> slaveQuery, MPJLambdaQueryWrapper<<%- masterClassName + 'PO' %>> lambdaWrapper) {
+    private static void <%- slaveConstructName %>(<%- relationClassName %> slaveQuery, MPJLambdaWrapper<<%- masterClassName + 'PO' %>> lambdaWrapper) {
 
         lambdaWrapper.leftJoin(<%- util.capFirst(child.slaveClassName) %>PO.class, "<%- t %>", <%- util.capFirst(child.slaveClassName) %>PO::<%- 'get' + util.capFirst(child.slavePropertyName) %>, <%- util.capFirst(masterClassName) %>PO::<%- 'get' + util.capFirst(child.masterPropertyName) %>);
 
         <%_ let slaveFields = slaveTableInfo.fields -%>
         <%_ if (slaveFields != null && slaveFields.length > 0) { -%>
             <%_ for (const slaveField of slaveFields) { -%>
-                <%_ if (slaveField.logic && slaveField.columnName === 'is_deleted') { continue } -%>
-                <%_ if (slaveField.searchType == null || slaveField.searchType == '' || slaveField.searchType == undefined) { -%>
+        <%_ if (slaveField.dataDomainId === 'STAFF_MULTIPLE') {
+                continue;
+            }
+            if (slaveField.dataDomainId === 'DEPT_MULTIPLE') {
+                continue;
+            }
+        -%>
+                <%_ if (slaveField.logic) {
+                        if (slaveField.dataDomainId === 'INT' || slaveField.dataDomainId === 'LONG' || slaveField.dataDomainId === 'TIMESTAMP') {-%>
+        lambdaWrapper.eq("t.<%- slaveField.columnName -%>", 0);
+                    <%_ } else if (slaveField.dataDomainId === 'BOOL'){-%>
+        lambdaWrapper.eq("t.<%- slaveField.columnName -%>", false);
+                    <%_ } else if (slaveField.dataDomainId === 'TEXT'){-%>
+        lambdaWrapper.eq("t.<%- slaveField.columnName -%>", "0");
+                    <%_ }-%>
+
+                <%_ } else if (slaveField.searchType == null || slaveField.searchType == '' || slaveField.searchType == undefined) { -%>
         lambdaWrapper.eq(ObjectUtil.isNotEmpty(slaveQuery.get<%- util.capFirst(slaveField.propertyName) %>()), "<%- t + '.' + slaveField.columnName -%>", slaveQuery.get<%- util.capFirst(slaveField.propertyName) %>());
 
-                <%_ } -%>
-                <%_ if (slaveField.searchType == 'equals') { -%>
+                <%_ } else if (slaveField.searchType == 'equals') { -%>
         lambdaWrapper.eq(ObjectUtil.isNotEmpty(slaveQuery.get<%- util.capFirst(slaveField.propertyName) %>()), "<%- t + '.' + slaveField.columnName -%>", slaveQuery.get<%- util.capFirst(slaveField.propertyName) %>());
 
                 <%_ } else if (slaveField.searchType == 'notEquals') { -%>
@@ -216,17 +253,6 @@ public class <%- util.capFirst(utilClassName) %> {
 
                 <%_ } -%>
             <%_ } -%>
-            <%_ let logicField = fn.getLogicField(slaveFields) -%>
-            <%_ if (slaveTableInfo.table.logicEnable && logicField != null) { -%>
-                <%_ let logicValue = '"0"' -%>
-                    <%_ if (logicField.propertyType === 'Boolean') { -%>
-                        <%_ logicValue = 'false' -%>
-                    <%_ } else if (logicField.propertyType == 'Integer' || logicField.propertyType == 'Long') { -%>
-                        <%_ logicValue = '0' -%>
-                    <%_ } -%>
-        lambdaWrapper.eq("<%- t + '.' + logicField.columnName -%>", <%- logicValue %>);
-
-            <%_ } -%>
         <%_ } -%>
     }
 
@@ -239,27 +265,46 @@ public class <%- util.capFirst(utilClassName) %> {
      * @param masterQueryRule
      * @return
      */
-    public static MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> parseWhereSql(<%- util.capFirst(tableRelationClassNamePrefix + masterClassName) + 'MasterQueryRule' %> masterQueryRule) {
+    public static MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> parseWhereSql(<%- util.capFirst(tableRelationClassNamePrefix + masterClassName) + 'MasterQueryRule' %> masterQueryRule) {
         
-        MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = new MPJLambdaQueryWrapper<>();
+        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = new MPJLambdaWrapper<>();
 
         lambdaWrapper.selectAll(<%- util.capFirst(masterClassName) %>PO.class, "t");
 
-        <%_ let logicField = fn.getLogicField(masterFields) -%>
-        <%_ if (masterTableInfo.table.logicEnable && logicField != null) { -%>
-            <%_ let logicValue = '"0"' -%>
-                <%_ if (logicField.propertyType === 'Boolean') { -%>
-                    <%_ logicValue = 'false' -%>
-                <%_ } else if (logicField.propertyType == 'Integer' || logicField.propertyType == 'Long') { -%>
-                    <%_ logicValue = '0' -%>
-                <%_ } -%>
-        lambdaWrapper.eq("<%- 't.' + logicField.columnName -%>", <%- logicValue %>);
-
-        <%_ } -%>
         if (CollUtil.isNotEmpty(masterQueryRule.<%- 'get' + util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRuleList' %>())) {
 
             for (<%- util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRule' %> queryRule : masterQueryRule.<%- 'get' + util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRuleList' %>()) {
 
+            <%_  if (masterStaffs.length > 0) {
+            masterStaffs.forEach(staff =>{ -%>
+                if ("<%- staff.columnName %>".equals(queryRule.getColumnName())) {
+                    continue;
+                }
+
+            <%_ })
+            } -%>
+            <%_ if (masterDepts.length > 0) {
+            masterDepts.forEach(dept =>{ %>
+                if ("<%- dept.columnName %>".equals(queryRule.getColumnName())) {
+                    continue;
+                }
+
+            <%_ })
+            } -%>
+            <%_ let logicField = fn.getLogicField(masterFields) -%>
+            <%_ if (logicField != null) { -%>
+                if ("<%- logicField.columnName %>".equals(queryRule.getColumnName())){
+                <%_ if (logicField.dataDomainId === 'INT' || logicField.dataDomainId === 'LONG' || logicField.dataDomainId === 'TIMESTAMP') {-%>
+                    lambdaWrapper.eq("t.<%- logicField.columnName -%>", 0);
+                <%_ } else if (logicField.dataDomainId === 'BOOL'){-%>
+                    lambdaWrapper.eq("t.<%- logicField.columnName -%>", false);
+                <%_ } else if (logicField.dataDomainId === 'TEXT'){-%>
+                    lambdaWrapper.eq("t.<%- logicField.columnName -%>", "0");
+                <%_ }-%>
+                    continue;
+                }
+
+            <%_ } -%>
                 String masterColumnName = String.format("t.%s", queryRule.getColumnName());
 
                 switch (Objects.requireNonNull(SearchType.getByCode(queryRule.getSearchType()))) {
@@ -395,163 +440,186 @@ public class <%- util.capFirst(utilClassName) %> {
 
             <%_ }) -%>
         <%_ } -%>
+        <%_ if (masterStaffs.length > 0) { -%>
+            parseWhereStaffSql(masterQueryRule, lambdaWrapper);
+        <%_ } -%>
+        <%_ if (masterDepts.length > 0) { -%>
+            parseWhereDeptSql(masterQueryRule, lambdaWrapper);
+        <%_ } -%>
         lambdaWrapper.distinct();
 
         return lambdaWrapper;
     }
 
     /**
-    * 构造逻辑节点接口主表查询条件
-    *
-    * @param masterQueryRule
-    * @return
-    */
-    public static MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> parseWhereSql(<%- util.capFirst(tableRelationClassNamePrefix + masterClassName) + 'MasterQueryRule' %> masterQueryRule, Boolean isSort) {
+     * 构造逻辑节点接口主表查询条件
+     *
+     * @param masterQueryRule
+     * @return
+     */
+    public static MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> parseWhereSql(<%- util.capFirst(tableRelationClassNamePrefix + masterClassName) + 'MasterQueryRule' %> masterQueryRule, Boolean isSort) {
 
-        MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = new MPJLambdaQueryWrapper<>();
+        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = new MPJLambdaWrapper<>();
 
         lambdaWrapper.selectAll(<%- util.capFirst(masterClassName) %>PO.class, "t");
 
-        <%_ logicField = fn.getLogicField(masterFields) -%>
-        <%_ if (masterTableInfo.table.logicEnable && logicField != null) { -%>
-        <%_ logicValue = '"0"' -%>
-        <%_ if (logicField.propertyType === 'Boolean') { -%>
-        <%_ logicValue = 'false' -%>
-        <%_ } else if (logicField.propertyType == 'Integer' || logicField.propertyType == 'Long') { -%>
-        <%_ logicValue = '0' -%>
-        <%_ } -%>
-        lambdaWrapper.eq("<%- 't.' + logicField.columnName -%>", <%- logicValue %>);
 
-        <%_ } -%>
         if (CollUtil.isNotEmpty(masterQueryRule.<%- 'get' + util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRuleList' %>())) {
 
-        for (<%- util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRule' %> queryRule : masterQueryRule.<%- 'get' + util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRuleList' %>()) {
+            for (<%- util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRule' %> queryRule : masterQueryRule.<%- 'get' + util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRuleList' %>()) {
 
-        if (SearchType.getByCode(queryRule.getSearchType()) == SearchType.ORDER_BY_ASC || SearchType.getByCode(queryRule.getSearchType()) == SearchType.ORDER_BY_DESC) {
-            continue;
-        }
-        String masterColumnName = String.format("t.%s", queryRule.getColumnName());
+        <%_ if (masterStaffs.length > 0) {
+        masterStaffs.forEach(staff => { -%>
+            if ("<%- staff.columnName %>".equals(queryRule.getColumnName())) {
+                continue;
+            }
+        <%_ })
+        } -%>
+        <%_ if (masterDepts.length > 0) {
+        masterDepts.forEach(dept => { -%>
+            if ("<%- dept.columnName %>".equals(queryRule.getColumnName())) {
+                continue;
+            }
+        <%_ })
+        } -%>
+            <%_ logicField = fn.getLogicField(masterFields) -%>
+            <%_ if (logicField != null) { -%>
+                if ("<%- logicField.columnName %>".equals(queryRule.getColumnName())){
+                <%_ if (logicField.dataDomainId === 'INT' || logicField.dataDomainId === 'LONG' || logicField.dataDomainId === 'TIMESTAMP') {-%>
+                    lambdaWrapper.eq("t.<%- logicField.columnName -%>", 0);
+                <%_ } else if (logicField.dataDomainId === 'BOOL'){-%>
+                    lambdaWrapper.eq("t.<%- logicField.columnName -%>", false);
+                <%_ } else if (logicField.dataDomainId === 'TEXT'){-%>
+                    lambdaWrapper.eq("t.<%- logicField.columnName -%>", "0");
+                <%_ }-%>
+                    continue;
+                }
+            <%_ } -%>
+                if (SearchType.getByCode(queryRule.getSearchType()) == SearchType.ORDER_BY_ASC || SearchType.getByCode(queryRule.getSearchType()) == SearchType.ORDER_BY_DESC) {
+                    continue;
+                }
+                String masterColumnName = String.format("t.%s", queryRule.getColumnName());
 
-        switch (Objects.requireNonNull(SearchType.getByCode(queryRule.getSearchType()))) {
+                    switch (Objects.requireNonNull(SearchType.getByCode(queryRule.getSearchType()))) {
 
-        case EQ:
-        lambdaWrapper.eq(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
-        break;
+                    case EQ:
+                        lambdaWrapper.eq(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
+                        break;
 
-        case NE:
-        lambdaWrapper.ne(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
-        break;
+                    case NE:
+                        lambdaWrapper.ne(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
+                        break;
 
-        case LIKE:
-        lambdaWrapper.like(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
-        break;
+                    case LIKE:
+                        lambdaWrapper.like(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
+                        break;
 
-        case LIKE_LEFT:
-        lambdaWrapper.likeLeft(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
-        break;
+                    case LIKE_LEFT:
+                        lambdaWrapper.likeLeft(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
+                        break;
 
-        case LIKE_RIGHT:
-        lambdaWrapper.likeRight(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
-        break;
+                    case LIKE_RIGHT:
+                        lambdaWrapper.likeRight(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
+                        break;
 
-        case NOT_LIKE:
-        lambdaWrapper.notLike(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
-        break;
+                    case NOT_LIKE:
+                        lambdaWrapper.notLike(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
+                        break;
 
-        case GT:
-        lambdaWrapper.gt(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
-        break;
+                    case GT:
+                        lambdaWrapper.gt(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
+                        break;
 
-        case LT:
-        lambdaWrapper.lt(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
-        break;
+                    case LT:
+                        lambdaWrapper.lt(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
+                        break;
 
-        case GE:
-        lambdaWrapper.ge(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
-        break;
+                    case GE:
+                        lambdaWrapper.ge(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
+                        break;
 
-        case LE:
-        lambdaWrapper.le(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
-        break;
+                    case LE:
+                        lambdaWrapper.le(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
+                        break;
 
-        case BETWEEN:
-        List<Object> betweenList = new ArrayList<>();
-        if (ObjectUtil.isNotEmpty(queryRule.getSearchValue())) {
-        boolean isList = queryRule.getSearchValue() instanceof List;
-        if (isList) {
-        betweenList = (List<Object>) queryRule.getSearchValue();
-        }
-        }
-        if (CollUtil.isNotEmpty(betweenList) && betweenList.size() == 2) {
-        lambdaWrapper.between(masterColumnName, betweenList.get(0), betweenList.get(1));
-        }
-        break;
+                    case BETWEEN:
+                        List<Object> betweenList = new ArrayList<>();
+                        if (ObjectUtil.isNotEmpty(queryRule.getSearchValue())) {
+                            boolean isList = queryRule.getSearchValue() instanceof List;
+                            if (isList) {
+                                betweenList = (List<Object>) queryRule.getSearchValue();
+                            }
+                        }
+                        if (CollUtil.isNotEmpty(betweenList) && betweenList.size() == 2) {
+                            lambdaWrapper.between(masterColumnName, betweenList.get(0), betweenList.get(1));
+                        }
+                        break;
 
-        case NOT_BETWEEN:
-        List<Object> notBetweenList = new ArrayList<>();
-        if (ObjectUtil.isNotEmpty(queryRule.getSearchValue())) {
-        boolean isList = queryRule.getSearchValue() instanceof List;
-        if (isList) {
-        notBetweenList = (List<Object> )queryRule.getSearchValue();
-        }
-        }
-        if (CollUtil.isNotEmpty(notBetweenList) && notBetweenList.size() == 2) {
-        lambdaWrapper.notBetween(masterColumnName, notBetweenList.get(0), notBetweenList.get(1));
-        }
-        break;
+                    case NOT_BETWEEN:
+                        List<Object> notBetweenList = new ArrayList<>();
+                        if (ObjectUtil.isNotEmpty(queryRule.getSearchValue())) {
+                            boolean isList = queryRule.getSearchValue() instanceof List;
+                            if (isList) {
+                                notBetweenList = (List<Object> )queryRule.getSearchValue();
+                            }
+                        }
+                        if (CollUtil.isNotEmpty(notBetweenList) && notBetweenList.size() == 2) {
+                            lambdaWrapper.notBetween(masterColumnName, notBetweenList.get(0), notBetweenList.get(1));
+                        }
+                        break;
 
-        case IN:
-        List<Object> inList = new ArrayList<>();
-        if (ObjectUtil.isNotEmpty(queryRule.getSearchValue())) {
-        boolean isList = queryRule.getSearchValue() instanceof List;
-        if (isList) {
-        inList = (List<Object>) queryRule.getSearchValue();
-        }
-        }
-        lambdaWrapper.in(CollUtil.isNotEmpty(inList), masterColumnName, inList);
-        break;
+                    case IN:
+                        List<Object> inList = new ArrayList<>();
+                        if (ObjectUtil.isNotEmpty(queryRule.getSearchValue())) {
+                            boolean isList = queryRule.getSearchValue() instanceof List;
+                            if (isList) {
+                                inList = (List<Object>) queryRule.getSearchValue();
+                            }
+                        }
+                        lambdaWrapper.in(CollUtil.isNotEmpty(inList), masterColumnName, inList);
+                        break;
 
-        case NOT_IN:
-        List<Object> notInList = new ArrayList<>();
-        if (ObjectUtil.isNotEmpty(queryRule.getSearchValue())) {
-        boolean isList = queryRule.getSearchValue() instanceof List;
-        if (isList) {
-        notInList = (List<Object>) queryRule.getSearchValue();
-        }
-        }
-        lambdaWrapper.notIn(CollUtil.isNotEmpty(notInList), masterColumnName, notInList);
-        break;
+                    case NOT_IN:
+                        List<Object> notInList = new ArrayList<>();
+                        if (ObjectUtil.isNotEmpty(queryRule.getSearchValue())) {
+                            boolean isList = queryRule.getSearchValue() instanceof List;
+                            if (isList) {
+                                notInList = (List<Object>) queryRule.getSearchValue();
+                            }
+                        }
+                        lambdaWrapper.notIn(CollUtil.isNotEmpty(notInList), masterColumnName, notInList);
+                        break;
 
-        case IS_NULL:
-        lambdaWrapper.isNull(masterColumnName);
-        break;
+                    case IS_NULL:
+                        lambdaWrapper.isNull(masterColumnName);
+                        break;
 
-        case IS_NOT_NULL:
-        lambdaWrapper.isNotNull(masterColumnName);
-        break;
+                    case IS_NOT_NULL:
+                        lambdaWrapper.isNotNull(masterColumnName);
+                        break;
 
-        case IS_NULL_OR_EQ:
-        if (queryRule.getSearchValue() == null) {
-        lambdaWrapper.isNull(masterColumnName);
-        } else {
-        lambdaWrapper.eq(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue())
-        .or()
-        .isNull(masterColumnName);
-        }
-        break;
+                    case IS_NULL_OR_EQ:
+                        if (queryRule.getSearchValue() == null) {
+                            lambdaWrapper.isNull(masterColumnName);
+                        } else {
+                            lambdaWrapper.eq(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue())
+                                .or()
+                                .isNull(masterColumnName);
+                        }
+                        break;
 
-        case ORDER_BY_ASC:
-        lambdaWrapper.orderByAsc(masterColumnName);
-        break;
+                    case ORDER_BY_ASC:
+                        lambdaWrapper.orderByAsc(masterColumnName);
+                        break;
 
-        case ORDER_BY_DESC:
-        lambdaWrapper.orderByDesc(masterColumnName);
-        break;
+                    case ORDER_BY_DESC:
+                        lambdaWrapper.orderByDesc(masterColumnName);
+                        break;
 
-        default:
-        break;
-        }
-        }
+                    default:
+                        break;
+                    }
+            }
         }
         <%_ if (children != null && children.length > 0) { -%>
         <%_ fn.distinctVO(children).forEach(child => {
@@ -565,6 +633,12 @@ public class <%- util.capFirst(utilClassName) %> {
 
         <%_ }) -%>
         <%_ } -%>
+    <%_ if (masterStaffs.length > 0) { -%>
+        parseWhereStaffSql(masterQueryRule, lambdaWrapper);
+    <%_ } -%>
+    <%_ if (masterDepts.length > 0) { -%>
+        parseWhereDeptSql(masterQueryRule, lambdaWrapper);
+    <%_ } -%>
         lambdaWrapper.distinct().getSelectColumns().clear();
 
         return lambdaWrapper;
@@ -585,24 +659,26 @@ public class <%- util.capFirst(utilClassName) %> {
      * @param lambdaWrapper
      * @return
      */
-    private static void parse<%- util.capFirst(tableClassNamePrefix + child.slaveClassName) %>WhereSql(List<<%- util.capFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>> queryRule, MPJLambdaQueryWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper) {
+    private static void parse<%- util.capFirst(tableClassNamePrefix + child.slaveClassName) %>WhereSql(List<<%- util.capFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>> queryRule, MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper) {
 
         lambdaWrapper.leftJoin(<%- util.capFirst(child.slaveClassName) %>PO.class, "<%- t %>", <%- util.capFirst(child.slaveClassName) %>PO::<%- 'get' + util.capFirst(child.slavePropertyName) %>, <%- util.capFirst(masterClassName) %>PO::<%- 'get' + util.capFirst(child.masterPropertyName) %>);
 
        <%_ const slaveTableInfo = fn.getTable(child.slaveClassName); -%>
         <%_ let slaveFields = slaveTableInfo.fields -%>
-        <%_ let logicField = fn.getLogicField(slaveFields) -%>
-        <%_ if (slaveTableInfo.table.logicEnable && logicField != null) { -%>
-            <%_ let logicValue = '"0"' -%>
-            <%_ if (logicField.propertyType === 'Boolean') { -%>
-                <%_ logicValue = 'false' -%>
-            <%_ } else if (logicField.propertyType == 'Integer' || logicField.propertyType == 'Long') { -%>
-                <%_ logicValue = '0' -%>
-            <%_ } -%>
-        lambdaWrapper.eq("<%- t + '.' + logicField.columnName -%>", <%- logicValue %>);
-
-        <%_ } -%>
         for (<%- util.capFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %> <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %> : queryRule) {
+        <%_ logicField = fn.getLogicField(slaveFields) -%>
+        <%_ if (logicField != null) { -%>
+            if ("<%- logicField.columnName %>".equals(<%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getColumnName())){
+            <%_ if (logicField.dataDomainId === 'INT' || logicField.dataDomainId === 'LONG' || logicField.dataDomainId === 'TIMESTAMP') {-%>
+                lambdaWrapper.eq(String.format("<%- t + '.%s' %>", <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getColumnName()), 0);
+            <%_ } else if (logicField.dataDomainId === 'BOOL'){-%>
+                lambdaWrapper.eq(String.format("<%- t + '.%s' %>", <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getColumnName()), false);
+            <%_ } else if (logicField.dataDomainId === 'TEXT'){-%>
+                lambdaWrapper.eq(String.format("<%- t + '.%s' %>", <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getColumnName()), "0");
+            <%_ }-%>
+                continue;
+            }
+        <%_ } -%>
 
             String slaveColumnName = String.format("<%- t + '.%s' %>", <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getColumnName());
 
@@ -722,5 +798,46 @@ public class <%- util.capFirst(utilClassName) %> {
 
             <%_ i = i + 1; -%>
         <%_ }) -%>
-    <%_ } -%> 
+    <%_ } -%>
+    <%_
+    if (masterStaffs.length > 0) {-%>
+    public static void parseWhereStaffSql(<%- util.capFirst(tableRelationClassNamePrefix + masterClassName) + 'MasterQueryRule' %> masterQueryRule, MPJLambdaWrapper<<%- masterClassName + 'PO' %>> lambdaQueryWrapper){
+        for (<%- masterClassName + 'QueryRule' %> logicQuery : masterQueryRule.<%- 'get' + util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRuleList' %>()) {
+    <%_     masterStaffs.forEach(staff => { -%>
+            if (logicQuery.getColumnName().equals("<%- staff.columnName %>") && ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
+                lambdaQueryWrapper.leftJoin("t_multi_user_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name = \"<%- tableName %>\" AND t<%- i %>.field_name = \"<%- staff.columnName + staff.id %>\" ");
+                List<Object> inList<%- i %> = new ArrayList<>();
+                boolean isList<%- i %> = logicQuery.getSearchValue() instanceof List;
+                if (isList<%- i %>) {
+                    inList<%- i %> = (List<Object>) logicQuery.getSearchValue();
+                }
+                lambdaQueryWrapper.in(CollUtil.isNotEmpty(inList<%- i %>), "t<%- i %>.user_id", inList<%- i %>);
+            }
+
+    <%_ i = i +1;
+    }) -%>
+        }
+    }
+
+    <%_}
+    if (masterDepts.length > 0) {-%>
+    public static void parseWhereDeptSql(<%- util.capFirst(tableRelationClassNamePrefix + masterClassName) + 'MasterQueryRule' %> masterQueryRule, MPJLambdaWrapper<<%- masterClassName + 'PO' %>> lambdaQueryWrapper){
+        for (<%- masterClassName + 'QueryRule' %> logicQuery : masterQueryRule.<%- 'get' + util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRuleList' %>()) {
+    <%_ masterDepts.forEach(dept => { -%>
+            if (logicQuery.getColumnName().equals("<%- dept.columnName %>") && ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
+                lambdaQueryWrapper.leftJoin("t_multi_dept_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name = \"<%- tableName %>\" AND t<%- i %>.field_name = \"<%- dept.columnName + dept.id  %>\" ");
+                List<Object> inList<%- i %> = new ArrayList<>();
+                boolean isList<%- i %> = logicQuery.getSearchValue() instanceof List;
+                if (isList<%- i %>) {
+                    inList<%- i %> = (List<Object>) logicQuery.getSearchValue();
+                }
+                lambdaQueryWrapper.in(CollUtil.isNotEmpty(inList<%- i %>), "t<%- i %>.dept_id", inList<%- i %>);
+            }
+
+    <%_ i = i +1;
+    }) -%>
+        }
+    }
+
+    <%_ } -%>
 }

@@ -64,5 +64,14 @@ export class SystemConvertFtpl extends MainHandler {
         await fs.getFtplEjs(`/${autoEjsBasePath}/convert/system/package-info.ftpl.ejs`),
         {basePackage: basePackage}));
 
+    await fs.writeFile(`${autoSourceBasePath}/convert/system/AdvancedSearchConvert.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/convert/system/AdvancedSearchConvert.ftpl.ejs`),
+        {
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            basePackage: basePackage,
+            util: util
+        }));
+
 }
 }

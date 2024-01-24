@@ -1,0 +1,105 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.data.pojo.domain.Command;
+import cn.flydiy.cloud.base.data.pojo.form.FORM;
+import cn.hutool.json.JSONObject;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+
+import java.io.Serializable;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+
+/**
+ * 流程任务操作参数
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version 飞速后端模版
+ */
+@Data
+public class HandleParameterCriteria implements Serializable {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 动作类型（agree:同意（审批人）,revoke:撤销（发起人）,reject:驳回（审批人）,transfer:转审（审批人）,beforeAddsign:加签，在我之前（审批人）,afterAddsign:加签，在我之后（审批人）,cooperationAddsign:协作加签（审批人）,back:退回（审批人）
+     */
+    @ApiModelProperty(value = "动作类型（agree:同意（审批人）,revoke:撤销（发起人）,reject:驳回（审批人）,transfer:转审（审批人）,beforeAddsign:加签，在我之前（审批人）,afterAddsign:加签，在我之后（审批人）,cooperationAddsign:协作加签（审批人）,back:退回（审批人）", required = true)
+    private String action;
+
+    /**
+     * 目标用户（多个）
+     */
+    @ApiModelProperty(value = "目标用户（多个）", required = false)
+    private List<String> targetUsers;
+
+    /**
+     * 退回的目标节点（仅action=back）
+     */
+    @ApiModelProperty(value = "退回的目标节点（仅action=back）", required = false)
+    private String targetNode;
+
+    /**
+     * 评论
+     */
+    @ApiModelProperty(value = "评论", required = false)
+    private Comment comment;
+
+
+    @Data
+    @NoArgsConstructor
+    public static class Comment {
+
+        /**
+         * 文字评论
+         */
+        @ApiModelProperty(value = "文字评论", required = false)
+        protected String text;
+
+        /**
+         * 评论附件
+         */
+        @ApiModelProperty(value = "评论附件", required = false)
+        protected List<Attachment> attachments;
+
+        public Comment(String text, List<Attachment> attachments) {
+            this.text = text;
+            this.attachments = null == attachments ? Collections.emptyList() : attachments;
+        }
+
+        @Data
+        public static class Attachment {
+
+            /**
+             * 文件ID
+             */
+            @ApiModelProperty(value = "文件ID", required = false)
+            private String id;
+
+            /**
+             * 文件名
+             */
+            @ApiModelProperty(value = "文件名", required = false)
+            private String name;
+
+            /**
+             * 文件类型
+             */
+            @ApiModelProperty(value = "文件类型", required = false)
+            private String type;
+
+            /**
+             * 访问地址
+             */
+            @ApiModelProperty(value = "访问地址", required = false)
+            private String url;
+        }
+    }
+
+}

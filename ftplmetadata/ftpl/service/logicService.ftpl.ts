@@ -124,6 +124,7 @@ export class LogicServiceFtpl extends MainHandler {
 
         if (templateCode === 'server-runtime') {
             logicServiceImplImports.push('import cn.flydiy.cloud.common.utils.TenantContext;');
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.api.runtimesystem.RuntimeSystemTenantApi;`);
         }
 
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.dao.*;`);
@@ -137,7 +138,7 @@ export class LogicServiceFtpl extends MainHandler {
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.plugin.logic.${logicPluginType};`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.KernelUserApiService;`);
         logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
-        logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
+        logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.util.HeaderUtil;`);
 
         const apiHasVo = api.apiDefinitions.filter(m=>  m.subType !== 'JOB').some(m => m.outParams.some(item => item.propertyType == "Object"));
         const logicApiHasVo = funcNodes.filter(m => m.apiType && (this.fn.isInputObjectForm(m.apiType) === 'query' || this.fn.isInputObjectForm(m.apiType) === 'advance_query') && m.subType !== 'JOB').some(m=>this.fn.isHaveOutputParams(m.modelId));

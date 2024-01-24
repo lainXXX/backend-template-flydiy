@@ -122,6 +122,11 @@ export class RunnerProjectInfo_7_0 {
      */
     description: string;
 
+    /**
+     * 首页
+     */
+    homePage: string;
+
 }
 
 export class RunnerApp_7_0 {
@@ -192,6 +197,11 @@ export class ServiceApp_7_0 {
      * 描述
      */
     description: string;
+
+    /**
+     * 首页
+     */
+    homePage: string;
 
 }
 

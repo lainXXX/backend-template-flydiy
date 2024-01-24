@@ -5,6 +5,7 @@ import cn.flydiy.cloud.common.utils.DataScopeContext;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.ReflectUtil;
+import cn.hutool.core.util.StrUtil;
 import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
 import com.baomidou.mybatisplus.core.metadata.TableFieldInfo;
@@ -45,7 +46,7 @@ public class RuntimeDataSocpeFieldFilterUtil {
                 if (CollUtil.isNotEmpty(fieldList)) {
                     JSONObject dataScope = dataScopeMap.get(tableInfo.getTableName());
                     Map<String, TableFieldInfo> tableFieldInfoMap = getTableFieldInfoMap(tableInfo);
-                    if (tableFieldInfoMap != null) {
+                    if (tableFieldInfoMap != null && dataScope != null) {
                         JSONArray write = dataScope.getJSONArray("write");
                         List<String> writeList = new ArrayList<>();
                         if (write != null) {
@@ -55,15 +56,18 @@ public class RuntimeDataSocpeFieldFilterUtil {
                         if (CollUtil.isNotEmpty(writeList)) {
                             for (String column: writeList) {
                                 TableFieldInfo tableFieldInfo = tableFieldInfoMap.get(column);
-                                if (tableFieldInfo != null) {
-                                    try {
+                                try {
+                                    if (tableFieldInfo != null) {
                                         Object value = PropertyUtils.getProperty(rawPo, tableFieldInfo.getProperty());
                                         BeanUtils.setProperty(newPo, tableFieldInfo.getProperty(), value);
-                                    } catch (Exception e) {
-                                        // 如果出现错误，就原封不动返回
-                                        log.error(e.getMessage(), e);
-                                        return rawPo;
+                                    } else if (StrUtil.equals(column, tableInfo.getKeyProperty())) {
+                                        Object value = PropertyUtils.getProperty(rawPo, tableInfo.getKeyProperty());
+                                        BeanUtils.setProperty(newPo, tableInfo.getKeyProperty(), value);
                                     }
+                                } catch (Exception e) {
+                                    // 如果出现错误，就原封不动返回
+                                    log.error(e.getMessage(), e);
+                                    return rawPo;
                                 }
                             }
                         } else {
@@ -91,7 +95,7 @@ public class RuntimeDataSocpeFieldFilterUtil {
                 if (CollUtil.isNotEmpty(fieldList)) {
                     JSONObject dataScope = dataScopeMap.get(tableInfo.getTableName());
                     Map<String, TableFieldInfo> tableFieldInfoMap = getTableFieldInfoMap(tableInfo);
-                    if (tableFieldInfoMap != null) {
+                    if (tableFieldInfoMap != null && dataScope != null) {
                         JSONArray write = dataScope.getJSONArray("write");
                         List<String> writeList = new ArrayList<>();
                         if (write != null) {
@@ -102,15 +106,18 @@ public class RuntimeDataSocpeFieldFilterUtil {
                             if (CollUtil.isNotEmpty(writeList)) {
                                 for (String column: writeList) {
                                     TableFieldInfo tableFieldInfo = tableFieldInfoMap.get(column);
-                                    if (tableFieldInfo != null) {
-                                        try {
+                                    try {
+                                        if (tableFieldInfo != null) {
                                             Object value = PropertyUtils.getProperty(rawPo, tableFieldInfo.getProperty());
                                             BeanUtils.setProperty(newPo, tableFieldInfo.getProperty(), value);
-                                        } catch (Exception e) {
-                                            // 如果出现错误，就原封不动返回
-                                            log.error(e.getMessage(), e);
-                                            return rawPos;
+                                        } else if (StrUtil.equals(column, tableInfo.getKeyProperty())) {
+                                            Object value = PropertyUtils.getProperty(rawPo, tableInfo.getKeyProperty());
+                                            BeanUtils.setProperty(newPo, tableInfo.getKeyProperty(), value);
                                         }
+                                    } catch (Exception e) {
+                                        // 如果出现错误，就原封不动返回
+                                        log.error(e.getMessage(), e);
+                                        return rawPos;
                                     }
                                 }
                             } else {

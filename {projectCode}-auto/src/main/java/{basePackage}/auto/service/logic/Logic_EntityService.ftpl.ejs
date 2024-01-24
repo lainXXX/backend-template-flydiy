@@ -129,6 +129,10 @@ api.apiDefinitions.forEach(apiDefinition => {
         if (base.isExprot || base.apiType === 'EXPORT') {
             inParamTypeList.push(`HttpServletResponse response`);
         }
+        if (base.isExprot || base.apiType === 'NEW_IMPORT') {
+            inParamTypeList.push(`ImportResultVO importResultVO`);
+            inCallParamList.push(`     * @param importResultVO 导入结果`);
+        }
         inParamType = inParamTypeList.join(', ');
         inCallParams = inCallParamList.join(BREAK_LINE);
     }
@@ -163,6 +167,17 @@ if (apiType === 'EXPORT') {
      * @return 数据实体id
      */
     Boolean <%- methodName %>(List<<%- pojoClassName + 'Form' %>> form);
+
+<%_ } else if (apiType === 'ADVANCE_EXPORT') { -%>
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param advance      查询入参
+     * @param pageDTO      分页对象
+     * @param exportParams 导出参数
+     * @return ExportResultVO
+     */
+    ExportResultVO <%- methodName %>(String advance, PageQuery pageDTO, ExportParams exportParams);
 
 <%_  } else if (apiType === 'START_WORK_FLOW') { -%>
     /**

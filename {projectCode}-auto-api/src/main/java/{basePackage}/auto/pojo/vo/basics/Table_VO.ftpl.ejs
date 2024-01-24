@@ -74,6 +74,7 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     @ApiModelProperty("<%- outParam.propertyDisplayName %>")
     <%_ if (outParam.propertyType == 'Date') { -%>
     @Excel(name = "<%- outParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss", width = 15)
+    <%_ } else if (outParam.dataDomainId === 'STAFF_MULTIPLE' || outParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
     <%_ } else if (outParam.dataDomainId == 'DICT' || outParam.dataDomainId == 'DICT_NUM') { -%>
     @Excel(name = "<%- outParam.propertyDisplayName %>", dict = "<%- outParam.dictCode %>", addressList = true, width = 15)
     <%_ } else { -%>
@@ -118,6 +119,8 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     <%_ } else if (outParam.propertyType == 'Enum') {
         let enumName = poClassName + util.capFirst(outParam.propertyName) + 'Enum' -%>
     private <%- enumName %> <%- util.toCamelCase(outParam.propertyName, false) %>;
+    <%_ } else if (outParam.propertyType == 'STAFF_MULTIPLE') { -%>
+    private List<String> <%- util.toCamelCase(outParam.propertyName, false) %>;
     <%_ } else { -%>
     @JsonProperty(value = "<%- outParam.propertyName %>")
     private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;

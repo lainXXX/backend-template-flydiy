@@ -86,7 +86,7 @@ public class <%- className %>Convert {
         return target;
     }
     <%_ }
-     if(apiType == 'EXPORT'){ -%>
+     if(apiType == 'EXPORT' || apiType == 'ADVANCE_EXPORT'){ -%>
 
     /**
      * PO转VO对象
@@ -105,18 +105,125 @@ public class <%- className %>Convert {
        <%_let table2 =  fn.getCurrentTable();
         if (table2 != null) {
              table2.fields.forEach(item => {
-               const columnConfig = item.columnConfig;
-               if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                const columnConfig = item.columnConfig;
+                if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                    return;
-               } -%>
+                }
+                if (item.columnConfig && item.columnConfig.enum && item.dataDomainId === 'ENUM') {
+        -%>
+        if (source.get<%- util.capFirst(item.propertyName) %>() != null) {
+            target.set<%- util.capFirst(item.propertyName) %>(source.get<%- util.capFirst(item.propertyName) %>().getCode());
+        }
+        <%_ } else {-%>
         target.set<%- util.capFirst(item.propertyName) %>(source.get<%- util.capFirst(item.propertyName) %>());
+        <%_ } -%>
             <%_ })
         } -%>
 
         return target;
     }
     <%_ }
- }) -%>
+    if(apiType == 'PROCESS_START'){ -%>
+
+    /**
+     * FORM转PO对象
+     *
+     * @param source
+     * @return
+     */
+    public static <%- poClassName %>PO toPo(<%- poClassName %>ProcessStartForm source) {
+
+        <%- poClassName %>PO target = new <%- poClassName %>PO();
+
+        if (source == null) {
+            return target;
+        }
+
+        <%_ tables.forEach(entityMetadata => {
+             if (entityMetadata.table.className === util.capFirst(poClassName)){
+                 entityMetadata.fields.forEach(field => {
+                    const columnConfig = field.columnConfig;
+                    if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                        return;
+                    }
+                 if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+
+        // 序列号规则解析赋值,只在数据新增时生成序列号
+        FindSequenceQueryRule <%- util.uncapFirst(field.propertyName) %>Query = FindSequenceQueryRule.builder()
+                .workId("<%- projectInfo.workId %>")
+                .projectId("<%- projectInfo.id %>")
+                .modelId("<%- entityMetadata.table.id %>")
+                .columnId("<%- field.id %>")
+                .build();
+
+            <%_ if (idType === 'String') { -%>
+        if (StrUtil.isBlank(source.getId())) {
+            <%_ } else { -%>
+        if (null == source.getId()) {
+            <%_ } -%>
+            target.set<%- util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.propertyName) %>Query,"<%-projectInfo.moduleName %>","<%- entityMetadata.table.tableName %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
+        }
+                 <%_}else{-%>
+        target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
+                 <%_}
+                })
+             }
+          }) -%>
+
+        return target;
+    }
+    <%_ }
+        if(apiType == 'PROCESS_TASK_HANDLE'){ -%>
+
+    /**
+     * FORM转PO对象
+     *
+     * @param source
+     * @return
+     */
+    public static <%- poClassName %>PO toPo(<%- poClassName %>ProcessTaskHandleForm source) {
+
+        <%- poClassName %>PO target = new <%- poClassName %>PO();
+
+        if (source == null) {
+            return target;
+        }
+
+        <%_ tables.forEach(entityMetadata => {
+             if (entityMetadata.table.className === util.capFirst(poClassName)){
+                 entityMetadata.fields.forEach(field => {
+                    const columnConfig = field.columnConfig;
+                    if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                        return;
+                    }
+                 if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+
+        // 序列号规则解析赋值,只在数据新增时生成序列号
+        FindSequenceQueryRule <%- util.uncapFirst(field.propertyName) %>Query = FindSequenceQueryRule.builder()
+                .workId("<%- projectInfo.workId %>")
+                .projectId("<%- projectInfo.id %>")
+                .modelId("<%- entityMetadata.table.id %>")
+                .columnId("<%- field.id %>")
+                .build();
+
+            <%_ if (idType === 'String') { -%>
+        if (StrUtil.isBlank(source.getId())) {
+            <%_ } else { -%>
+        if (null == source.getId()) {
+            <%_ } -%>
+            target.set<%- util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.propertyName) %>Query,"<%-projectInfo.moduleName %>","<%- entityMetadata.table.tableName %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
+        }
+                 <%_}else{-%>
+        target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
+                 <%_}
+                })
+             }
+          }) -%>
+
+        return target;
+    }
+    <%_ }
+}) -%>
 
     /**
      * Form转PO对象
@@ -246,7 +353,7 @@ public class <%- className %>Convert {
         queryRuleList.add(queryRule<%- num %>);
 
         <%_ num = num + 1 -%>
-        <%_if ( item.propertyType === 'String' || item.propertyType === 'Long' || item.propertyType === 'Date' || item.propertyType === 'Integer' ) { -%>
+        <%_if ( item.propertyType === 'String' || item.propertyType === 'Long' || item.propertyType === 'Date' || item.propertyType === 'Integer' || item.propertyType === 'List<String>') { -%>
         <%- className %>QueryRule queryRule<%- num %> = new <%- className %>QueryRule();
 
         queryRule<%- num %>.setColumnName("<%- item.columnName %>");

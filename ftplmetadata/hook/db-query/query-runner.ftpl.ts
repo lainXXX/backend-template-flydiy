@@ -102,21 +102,19 @@ export class QueryRunnerFtpl extends DatabaseMetadataHandler {
      */
     const dictDatas: Array<DictData_7_0> = await this.ds.query(
         "SELECT " +
-        "t1.id, " +
-        "t1.work_id AS workId,"+
-        "t1.dict_type_id AS dictTypeId, " +
-        "t1.code, " +
-        "t1.name, " +
-        "t1.parent_id AS parentId, " +
-        "t1.tree_sort AS treeSort, " +
-        "t1.is_sys AS isSys "+
+        "id, " +
+        "work_id AS workId,"+
+        "dict_type_id AS dictTypeId, " +
+        "code, " +
+        "name, " +
+        "parent_id AS parentId, " +
+        "tree_sort AS treeSort, " +
+        "is_sys AS isSys "+
         "FROM " +
-        "t_dict_data t1 " +
-        "INNER JOIN t_dict_type t2 ON t2.id = t1.dict_type_id " +
+        "t_dict_data " +
         "WHERE " +
-        "t1.work_id = ? " +
-        "AND t1.is_deleted = '0' " +
-        "AND t2.is_deleted = '0' ",
+        "work_id = ? " +
+        "AND is_deleted = '0'",
         [
             workId
         ]
@@ -362,16 +360,18 @@ export class QueryRunnerFtpl extends DatabaseMetadataHandler {
 
     const runnerProjectList: Array<RunnerProjectInfo_7_0> = await this.ds.query(
       "select " +
-        "id, " +
-        "code, " +
-        "name, " +
-        "type, " +
-        "description " +
-        "from t_project " +
+        "t1.id, " +
+        "t1.code, " +
+        "t1.name, " +
+        "t1.type, " +
+        "t1.description, " +
+        "t2.id as homePage " +
+        "from t_project t1 " +
+        "LEFT JOIN t_page t2 on t1.id = t2.project_id and t2.is_main = '1'" +
         "where " +
-        "is_deleted = '0' " +
-        "and is_trash = '0' " +
-        "and work_id = ?",
+        "t1.is_deleted = '0' " +
+        "and t1.is_trash = '0' " +
+        "and t1.work_id = ?",
         [
             workId
         ]
@@ -412,6 +412,7 @@ export class QueryRunnerFtpl extends DatabaseMetadataHandler {
                 frontService.type = runnerProject.type;
                 frontService.name = runnerProject.name;
                 frontService.description = runnerProject.description;
+                frontService.homePage = runnerProject.homePage;
                 frontServices.push(frontService);
             }
 

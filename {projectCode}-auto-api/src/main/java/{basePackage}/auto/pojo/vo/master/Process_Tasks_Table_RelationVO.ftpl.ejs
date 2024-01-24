@@ -1,0 +1,128 @@
+package <%- basePackage %>;
+
+import lombok.EqualsAndHashCode;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import cn.flydiy.cloud.base.data.pojo.vo.VO;
+import javax.validation.constraints.*;
+import java.io.Serializable;
+import java.util.*;
+import java.math.BigDecimal;
+import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+
+/**
+ * 流程任务列表信息
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%- baseDependence.displayName %>
+ */
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+@ApiModel(value = "<%- util.capFirst(className) %>VO", description = "流程任务列表信息")
+public class <%- util.capFirst(className) %>VO extends VO implements Serializable {
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 租户ID
+     */
+    @ApiModelProperty(value = "租户ID", required = true)
+    private String tenantId;
+
+    /**
+     * 任务名称，节点名称
+     */
+    @ApiModelProperty(value = "任务名称", required = true)
+    private String taskName;
+
+    /**
+     * 任务定义标识（节点ID）
+     */
+    @ApiModelProperty(value = "任务定义标识（节点ID）", required = true)
+    private String taskDefKey;
+
+    /**
+     * 任务ID
+     */
+    @ApiModelProperty(value = "任务ID", required = true)
+    private String taskId;
+
+    /**
+     * 流程实例ID
+     */
+    @ApiModelProperty(value = "流程实例ID", required = true)
+    private String processinsId;
+
+    /**
+     * 审批意见
+     */
+    @ApiModelProperty(value = "审批意见", required = true)
+    private String commentText;
+
+    /**
+     * 每一次的任务操作类型
+     * 使用ACT_HI_COMMENT表中的type字段
+     */
+    @ApiModelProperty(value = "操作类型", required = true)
+    private String actionType;
+
+    /**
+     * 任务开始时间
+     */
+    @ApiModelProperty(value = "任务开始时间", required = true)
+    private Date startTime;
+
+    /**
+     * 任务完成时间
+     */
+    @ApiModelProperty(value = "任务完成时间", required = true)
+    private Date endTime;
+
+    /**
+     * 任务类型（done：已办，todo：待办）
+     */
+    @ApiModelProperty(value = "任务名称", required = true)
+    private String taskType;
+
+    /**
+     * 任务审批人（已办|代办）
+     */
+    @ApiModelProperty(value = "任务审批人", required = true)
+    private Approver assignees;
+
+    /**
+     * 任务候选人（代办）
+     */
+    @ApiModelProperty(value = "任务候选人（代办）", required = true)
+    private List<Approver> candidates;
+
+    @Data
+    public static class Approver implements Serializable {
+        private static final long serialVersionUID = -9081822036320598520L;
+
+        /**
+         * 用户ID
+         */
+        @ApiModelProperty(value = "用户ID", required = true)
+        private String userId;
+
+        /**
+         * 用户名
+         */
+        @ApiModelProperty(value = "用户名", required = true)
+        private String username;
+
+        /**
+         * 显示名称（可以是昵称、真实姓名）
+         */
+        @ApiModelProperty(value = "显示名称（可以是昵称、真实姓名）", required = true)
+        private String showName;
+
+    }
+}

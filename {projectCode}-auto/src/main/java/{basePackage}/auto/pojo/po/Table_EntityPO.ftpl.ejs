@@ -105,6 +105,21 @@ public class <%- className %>PO extends <%- inheritClass %><%- implementInterfac
 
     /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
+<%_ let hasGenerateTable = false;
+fields.forEach(field =>{
+    if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') {
+        if (!hasGenerateTable) {
+            hasGenerateTable = true; -%>
+    /**
+    * 人员部门多选表名唯一标识：表名
+    */
+    public static final String TABLE_SIGN = "<%- table.tableName + table.id %>";
+    <%_ } -%>
+    /**
+    * 人员部门多选字段唯一标识：<%- field.columnDisplayName %>
+    */
+    public static final String <%- util.toUpperCase(field.columnName) + '_SIGN' %> = "<%- field.columnName + field.id %>";
+<%_ }}) -%>
 
 <%_
     let primaryField = null
@@ -135,7 +150,7 @@ public class <%- className %>PO extends <%- inheritClass %><%- implementInterfac
         <%_ }
     } -%>
      <%_
-     if (!annotationCover) {
+     if (!annotationCover && field.dataDomainId !== 'STAFF_MULTIPLE' && field.dataDomainId !== 'DEPT_MULTIPLE') {
          if (field.primaryKey) { -%>
     @Id
             <%_ primaryField = field
@@ -246,7 +261,11 @@ public class <%- className %>PO extends <%- inheritClass %><%- implementInterfac
         let propType = className + util.capFirst(field.propertyName) + 'Enum' -%>
     @Enumerated(EnumType.STRING)
     private <%- propType %> <%- field.propertyName %>;
-    <%_ }else { -%>
+    <%_ } else if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
+    @Transient
+    @TableField(exist = false)
+    private <%- field.propertyType %> <%- field.propertyName %>;
+    <%_ } else { -%>
     private <%- field.propertyType %> <%- field.propertyName %>;
     <%_ } -%>
 

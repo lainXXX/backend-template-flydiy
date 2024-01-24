@@ -1,6 +1,6 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
 import {TableInfo_6_0} from "../../hook/entity/6.0/model-6.0";
-import {ApiDefinition_6_0, OutParam_6_0} from "../../hook/entity/6.0/logic-6.0";
+import {ApiDefinition_6_0, OutParam_6_0, StaffDeptMulti_6_0} from "../../hook/entity/6.0/logic-6.0";
 import {MainIteratorItemHandler} from "../../handler.interface";
 import {TableServiceExt, TableServiceOption} from "./tableService-iterator.ftpl";
 import {FN} from "../../function/util/fn.util";
@@ -108,18 +108,41 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             if (apiType == 'IMPORT' || apiType == 'NEW_IMPORT') {
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
             }
+            if (apiType == 'NEW_IMPORT') {
+                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ImportResultVO;`);
+            }
             if (apiType == 'EXPORT' || apiType == 'NEW_EXPORT') {
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
+                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+            }
+            if (apiType == 'ADVANCE_EXPORT') {
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
             if (apiType == 'WORK_FLOW_APPROVAL') {
                 entityServiceImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;`);
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
             }
+            if (apiType == 'PROCESS_START') {
+                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
+                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStartVO;`);
+            }
+            if (apiType == 'PROCESS_TASK_HANDLE') {
+                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
+            }
+            if (apiType == 'PROCESS_TASKS') {
+                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+            }
+            if (apiType == 'PROCESS_CHART') {
+                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+            }
+            if (apiType == 'PROCESS_STATUS') {
+                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+            }
             if (apiType == 'ADVANCE_SEARCH'
                 || apiType == 'ADVANCE_FINDONE_BY_PARAM'
                 || apiType == 'ADVANCE_FINDALL'
-                || apiType == 'ADVANCE_COUNT_SEARCH') {
+                || apiType == 'ADVANCE_COUNT_SEARCH'
+                || apiType == 'ADVANCE_EXPORT') {
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
             }
         })
@@ -159,7 +182,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             }
             const pojoClassName = className + util.capFirst(base.methodName)
             const apiType = base.apiType
-            if (apiType == 'EXPORT') {
+            if (apiType == 'EXPORT' || apiType == 'ADVANCE_EXPORT') {
                 serviceRuleImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
         })
@@ -212,18 +235,25 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             if (apiType === 'IMPORT' || apiType == 'NEW_IMPORT') {
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
-
+            }
+            if (apiType == 'NEW_IMPORT') {
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ImportResultVO;`);
+            }
+            if (apiType == 'EXPORT' || apiType == 'NEW_EXPORT') {
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
 
-            if (apiType === 'EXPORT') {
-                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
+            if (apiType == 'ADVANCE_EXPORT') {
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
 
             if (apiType === 'ADVANCE_SEARCH'
                 || apiType === 'ADVANCE_FINDONE_BY_PARAM'
                 || apiType === 'ADVANCE_FINDALL'
-                || apiType === 'ADVANCE_COUNT_SEARCH') {
+                || apiType === 'ADVANCE_COUNT_SEARCH'
+                || apiType === 'ADVANCE_EXPORT'
+            ) {
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
             }
 
@@ -231,6 +261,38 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 hasWorkFlow = true;
             }
 
+            if (apiType == 'PROCESS_START') {
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}ProcessStructUtil;`);
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStartVO;`);
+                entityServiceImplImprots.push(`import cn.flydiy.cloud.common.io.PropertiesUtils;`);
+                entityServiceImplImprots.push(`import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;`);
+                entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.enums.BusinessRefTypeEnum;`);
+                entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessStatusQuery;`);
+                entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessStartedResultDTO;`);
+                entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessStatusDTO;`);
+                entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.form.ProcessStartForm;`);
+                entityServiceImplImprots.push(`import cn.flydiy.cloud.base.enums.StatusCodeEnum;`);
+                entityServiceImplImprots.push(`import cn.hutool.json.JSONUtil;`);
+            }
+            if (apiType == 'PROCESS_TASK_HANDLE') {
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
+                entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.form.TaskHandleForm;`);
+                entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.enums.TaskHandleActionEnum;`);
+            }
+            if (apiType == 'PROCESS_TASKS') {
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.TaskListQuery;`);
+                entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.TaskListDTO;`);
+            }
+            if (apiType == 'PROCESS_CHART') {
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessChartQuery;`);
+                entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessChartDTO;`);
+            }
+            if (apiType == 'PROCESS_STATUS') {
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+            }
             if (enableTreeList && apiType == 'TREE_LIST') {
                 entityServiceImplImprots.push(`import cn.flydiy.cloud.common.utils.TreeUtil;`);
             }
@@ -251,6 +313,43 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         }
 
         // serviceImpl
+        let multiMeta: StaffDeptMulti_6_0[] = [];
+        let enableStaffMulti = false;
+        let enableDeptMulti = false;
+        table.fields.forEach(field => {
+            if (field.dataDomainId === 'STAFF_MULTIPLE') {
+                let staffMulti = new StaffDeptMulti_6_0();
+                staffMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
+                staffMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
+                staffMulti.propertyName = util.toCamelCase(field.propertyName, false);
+                staffMulti.type = 'STAFF_MULTIPLE';
+                staffMulti.multiMapper = 'multiUserRefMapper';
+                staffMulti.poName = 'MultiUserRefPO';
+                staffMulti.multiField = "userId";
+                multiMeta.push(staffMulti);
+                enableStaffMulti = true;
+            } else if (field.dataDomainId === 'DEPT_MULTIPLE') {
+                let deptMulti = new StaffDeptMulti_6_0();
+                deptMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
+                deptMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
+                deptMulti.propertyName = util.toCamelCase(field.propertyName, false);
+                deptMulti.type = 'DEPT_MULTIPLE';
+                deptMulti.multiMapper = 'multiDeptRefMapper';
+                deptMulti.poName = 'MultiDeptRefPO';
+                deptMulti.multiField = "deptId";
+                multiMeta.push(deptMulti);
+                enableDeptMulti = true;
+            }
+        })
+        if (enableStaffMulti) {
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiUserRefMapper;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiUserRefPO;`);
+        }
+        if (enableDeptMulti) {
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiDeptRefMapper;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
+        }
+
         await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceImpl.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_EntityServiceImpl.ftpl.ejs`),
             {
@@ -261,6 +360,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 projectInfo: projectInfo,
                 className: className,
                 poClassName: poClassName,
+                multiMeta: multiMeta,
+                enableStaffMulti: enableStaffMulti,
+                enableDeptMulti: enableDeptMulti,
                 table: table,
                 idType: idType,
                 baseDependence: baseDependence,
@@ -279,6 +381,15 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
+
+        if (enableStaffMulti) {
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiUserRefMapper;`);
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiUserRefPO;`);
+        }
+        if (enableDeptMulti) {
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiDeptRefMapper;`);
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
+        }
 
         table.apiDefinitions.forEach(apiDefinition => {
 
@@ -304,6 +415,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 projectInfo: projectInfo,
                 className: className,
                 poClassName: poClassName,
+                multiMeta: multiMeta,
+                enableStaffMulti: enableStaffMulti,
+                enableDeptMulti: enableDeptMulti,
                 table: table,
                 idType: idType,
                 baseDependence: baseDependence,
@@ -333,18 +447,27 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
             }
 
-            if (apiType == 'EXPORT') {
+            if (apiType == 'EXPORT' || apiType == 'NEW_EXPORT') {
                 entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
             }
 
-            if (apiType == 'EXPORT') {
+            if (apiType == 'EXPORT' || apiType == 'NEW_EXPORT' || apiType == 'ADVANCE_EXPORT') {
                 entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
 
+            if (apiType == 'PROCESS_START') {
+                entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
+                entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStartVO;`);
+            }
+            if (apiType == 'PROCESS_TASK_HANDLE') {
+                entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
+            }
             if (apiType == 'ADVANCE_SEARCH'
                 || apiType == 'ADVANCE_FINDONE_BY_PARAM'
                 || apiType == 'ADVANCE_FINDALL'
-                || apiType == 'ADVANCE_COUNT_SEARCH') {
+                || apiType == 'ADVANCE_COUNT_SEARCH'
+                || apiType == 'ADVANCE_EXPORT'
+            ) {
                 entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
             }
         })
@@ -390,13 +513,19 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
             }
 
-            if (apiType == 'EXPORT') {
+            if (apiType == 'EXPORT' || apiType == 'ADVANCE_EXPORT') {
                 convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
 
             if (enableTreeList && apiType == 'TREE_LIST' && hasTreeList) {
                 treeClassName = treeClassName + methodNameUpper + 'LogicVO';
                 convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.${treeClassName};`);
+            }
+            if (apiType == 'PROCESS_START') {
+                convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
+            }
+            if (apiType == 'PROCESS_TASK_HANDLE') {
+                convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
             }
         })
 
@@ -497,6 +626,13 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         const entityName = util.capFirst(tableClassNamePrefix) + util.capFirst(table.table.className);
         const moduleType = 'ENTITY';
 
+        let hasBasicsVo: boolean = false;
+        let basicVoApiDefinition: ApiDefinition_6_0;
+        let hasBasicsForm: boolean = false;
+        let basicFormApiDefinition: ApiDefinition_6_0;
+        let hasBasicsQuery: boolean = false;
+        let basicQueryApiDefinition: ApiDefinition_6_0;
+
         for (let apiDefinition of apiDefinitions) {
 
             const base = apiDefinition.base;
@@ -507,11 +643,132 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
 
                 // 设置出参类型的命名
                 let outParamType = '';
+                //新版启动流程处理（vo生成）
+                if (base.apiType == 'PROCESS_START') {
+
+                    outParamType = util.capFirst(entityName) + 'ProcessStartVO';
+                    basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
+
+                    // 导包
+                    let tableVOImports: string[] = [];
+                    // 翻译包
+                    tableVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
+                    let voConcatImports = tableVOImports.concat(commonImports);
+
+                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                        await ejs.render(
+                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Start_Process_Table_VO.ftpl.ejs`),
+                            {
+                                enableTreeList: enableTreeList,
+                                basePackage: basePackage,
+                                apiDefinition: apiDefinition,
+                                entityName: entityName,
+                                poClassName: poClassName,
+                                table: table,
+                                projectInfo: projectInfo,
+                                baseDependence: baseDependence,
+                                apiClassName: outParamType,
+                                tableVOImports: voConcatImports,
+                                util: util,
+                                fn: fn2
+                            }));
+                }
+                //新版流程任务列表信息（vo生成）
+                if (base.apiType == 'PROCESS_TASKS') {
+
+                    outParamType = util.capFirst(entityName) + 'ProcessTasksVO';
+                    basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
+
+                    // 导包
+                    let tableVOImports: string[] = [];
+                    // 翻译包
+                    tableVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
+                    let voConcatImports = tableVOImports.concat(commonImports);
+
+                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                        await ejs.render(
+                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Tasks_Table_VO.ftpl.ejs`),
+                            {
+                                enableTreeList: enableTreeList,
+                                basePackage: basePackage,
+                                apiDefinition: apiDefinition,
+                                entityName: entityName,
+                                poClassName: poClassName,
+                                table: table,
+                                projectInfo: projectInfo,
+                                baseDependence: baseDependence,
+                                apiClassName: outParamType,
+                                tableVOImports: voConcatImports,
+                                util: util,
+                                fn: fn2
+                            }));
+                }
+                //新版流程任务列表信息（vo生成）
+                if (base.apiType == 'PROCESS_CHART') {
+
+                    outParamType = util.capFirst(entityName) + 'ProcessChartVO';
+                    basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
+
+                    // 导包
+                    let tableVOImports: string[] = [];
+                    // 翻译包
+                    tableVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
+                    let voConcatImports = tableVOImports.concat(commonImports);
+
+                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                        await ejs.render(
+                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Chart_Table_VO.ftpl.ejs`),
+                            {
+                                enableTreeList: enableTreeList,
+                                basePackage: basePackage,
+                                apiDefinition: apiDefinition,
+                                entityName: entityName,
+                                poClassName: poClassName,
+                                table: table,
+                                projectInfo: projectInfo,
+                                baseDependence: baseDependence,
+                                apiClassName: outParamType,
+                                tableVOImports: voConcatImports,
+                                util: util,
+                                fn: fn2
+                            }));
+                }
+                //新版查询流程状态（vo生成）
+                if (base.apiType == 'PROCESS_STATUS') {
+
+                    outParamType = util.capFirst(entityName) + 'ProcessStatusVO';
+                    basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
+
+                    // 导包
+                    let tableVOImports: string[] = [];
+                    // 翻译包
+                    tableVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
+                    let voConcatImports = tableVOImports.concat(commonImports);
+
+                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                        await ejs.render(
+                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Status_VO.ftpl.ejs`),
+                            {
+                                enableTreeList: enableTreeList,
+                                basePackage: basePackage,
+                                apiDefinition: apiDefinition,
+                                entityName: entityName,
+                                poClassName: poClassName,
+                                table: table,
+                                projectInfo: projectInfo,
+                                baseDependence: baseDependence,
+                                apiClassName: outParamType,
+                                tableVOImports: voConcatImports,
+                                util: util,
+                                fn: fn2
+                            }));
+                }
                 // 存在导出接口时，则更加导出接口生成下载模板相关内容
                 if (outParams.length > 0 || base.apiType == 'IMPORT') {
 
                     // 默认vo对象
-                    if (base.apiType == 'FINDONE'
+                    if (!hasBasicsVo
+                        || base.apiType == 'FINDONE'
                         || base.apiType == 'BATCH_FINDONE'
                         || base.apiType == 'SEARCH'
                         || base.apiType == 'FINDONE_BY_PARAM'
@@ -521,36 +778,12 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                         || base.apiType == 'ADVANCE_FINDALL'
                         || base.apiType == 'ADVANCE_COUNT_SEARCH') {
 
-                        outParamType = util.capFirst(entityName) + 'VO';
-                        basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
-
-                        // 导包
-                        let tableVOImports: string[] = [];
-                        // 翻译包
-                        tableVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
-                        let voConcatImports = tableVOImports.concat(commonImports);
-
-                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
-                            await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_VO.ftpl.ejs`),
-                                {
-                                    enableTreeList: enableTreeList,
-                                    basePackage: basePackage,
-                                    apiDefinition: apiDefinition,
-                                    entityName: entityName,
-                                    poClassName: poClassName,
-                                    table: table,
-                                    projectInfo: projectInfo,
-                                    baseDependence: baseDependence,
-                                    apiClassName: outParamType,
-                                    tableVOImports: voConcatImports,
-                                    util: util,
-                                    fn: fn2
-                                }));
+                        hasBasicsVo = true;
+                        basicVoApiDefinition = apiDefinition;
                     }
 
                     // 导出接口vo对象
-                    if (base.apiType == 'EXPORT' || base.apiType == 'IMPORT' || base.apiType == 'NEW_IMPORT') {
+                    if (base.apiType == 'EXPORT' || base.apiType == 'IMPORT' || base.apiType == 'NEW_IMPORT' || base.apiType == 'ADVANCE_EXPORT') {
 
                         let apiType = base.apiType;
 
@@ -565,6 +798,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                         outParamType = util.capFirst(tableClassNamePrefix) + FN.getModelOutputObjectRealType(apiType, base.className, methodName);
                         basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
 
+                        commonImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
+
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
                             await ejs.render(
                                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_Export_VO.ftpl.ejs`),
@@ -573,7 +808,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                                     apiDefinition: apiDefinition,
                                     entityName: entityName,
                                     poClassName: poClassName,
-                                    // tables: tables,
+                                    fn: fn2,
                                     table: table,
                                     projectInfo: projectInfo,
                                     baseDependence: baseDependence,
@@ -590,7 +825,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 if (inputParams.length > 0) {
 
                     // 默认form对象
-                    if (base.apiType == 'CREATE'
+                    if (!hasBasicsForm
+                        || base.apiType == 'CREATE'
                         || base.apiType == 'UPDATE'
                         || base.apiType == 'UPDATE_OPTIMIZE'
                         || base.apiType == 'BATCH_CREATE'
@@ -598,12 +834,17 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                         || base.apiType == 'SAVE_OR_UPDATE'
                         || base.apiType == 'START_WORK_FLOW') {
 
-                        inParamType = util.capFirst(entityName) + 'Form';
-                        basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
+                        hasBasicsForm = true;
+                        basicFormApiDefinition = apiDefinition;
+                    }
 
+                    //新版启动流程处理（form生成）
+                    if (base.apiType == 'PROCESS_START') {
+                        inParamType = util.capFirst(entityName) + 'ProcessStartForm';
+                        basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
                             await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_Form.ftpl.ejs`),
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Start_Process_Table_Form.ftpl.ejs`),
                                 {
                                     basePackage: basePackage,
                                     apiDefinition: apiDefinition,
@@ -619,7 +860,50 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                                     util: util,
                                 }));
 
+                        //生成获取模型结构信息工具类(util获取结构生成)
+                        let inParamUtilType = util.capFirst(entityName) + 'ProcessStructUtil';
+                        await fs.writeFile(`${autoSourceBasePath}/util/${inParamUtilType}.java`,
+                            await ejs.render(
+                                await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_ProcessStructUtil.ftpl.ejs`),
+                                {
+                                    basePackage: projectInfo.basePackage + ".auto.util",
+                                    apiDefinition: apiDefinition,
+                                    projectInfo: projectInfo,
+                                    entityName: entityName,
+                                    poClassName: poClassName,
+                                    moduleType: moduleType,
+                                    table: table,
+                                    // tables: tables,
+                                    baseDependence: baseDependence,
+                                    className: inParamUtilType,
+                                    tableFormImports: commonImports,
+                                    util: util,
+                                }));
+
                     }
+                    //新版流程任务操作（form生成）
+                    if (base.apiType == 'PROCESS_TASK_HANDLE') {
+                        inParamType = util.capFirst(entityName) + 'ProcessTaskHandleForm';
+                        basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
+                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
+                            await ejs.render(
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Process_Task_Handle_Table_Form.ftpl.ejs`),
+                                {
+                                    basePackage: basePackage,
+                                    apiDefinition: apiDefinition,
+                                    projectInfo: projectInfo,
+                                    entityName: entityName,
+                                    poClassName: poClassName,
+                                    moduleType: moduleType,
+                                    table: table,
+                                    // tables: tables,
+                                    baseDependence: baseDependence,
+                                    apiClassName: inParamType,
+                                    tableFormImports: commonImports,
+                                    util: util,
+                                }));
+                    }
+
 
                     // 默认form对象
                     if (base.apiType == 'WORK_FLOW_APPROVAL') {
@@ -646,30 +930,15 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                     }
 
                     // 默认query对象
-                    if (base.apiType == 'SEARCH'
+                    if (!hasBasicsQuery
+                        || base.apiType == 'SEARCH'
                         || base.apiType == 'COUNT_SEARCH'
                         || base.apiType == 'FINDONE_BY_PARAM'
                         || base.apiType == 'DELETE_BY_PARAM'
                         || base.apiType == 'FINDALL') {
 
-                        inParamType = util.capFirst(entityName) + 'Query';
-                        basePackage = projectInfo.basePackage + ".auto.pojo.query.basics";
-
-                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
-                            await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_Query.ftpl.ejs`),
-                                {
-                                    basePackage: basePackage,
-                                    // tables: tables,
-                                    apiDefinition: apiDefinition,
-                                    projectInfo: projectInfo,
-                                    entityName: entityName,
-                                    poClassName: poClassName,
-                                    baseDependence: baseDependence,
-                                    apiClassName: inParamType,
-                                    tableQueryImports: commonImports,
-                                    util: util,
-                                }));
+                        hasBasicsQuery = true;
+                        basicQueryApiDefinition = apiDefinition;
 
                     }
 
@@ -768,7 +1037,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                     if (base.apiType == 'ADVANCE_FINDALL'
                         || base.apiType == 'ADVANCE_COUNT_SEARCH'
                         || base.apiType == 'ADVANCE_FINDONE_BY_PARAM'
-                        || base.apiType == 'ADVANCE_SEARCH') {
+                        || base.apiType == 'ADVANCE_SEARCH'
+                        || base.apiType == 'ADVANCE_EXPORT') {
 
                         // 导包
                         let advanceQueryImports: string[] = [];
@@ -790,12 +1060,15 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                                     baseDependence: baseDependence,
                                     advanceQueryImports: advanceQueryImports,
                                     apiClassName: inParamType,
+                                    apiType: base.apiType,
+                                    idType: idType,
                                     util: util,
                                     fn: fn2
                                 }));
 
                     }
                 }
+
                 basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
                 inParamType = util.capFirst(entityName) + 'DTO';
                 className = util.capFirst(entityName);
@@ -810,6 +1083,97 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                             util: util,
                         }));
             }
+        }
+
+        if (hasBasicsVo) {
+            let outParamType = util.capFirst(entityName) + 'VO';
+            basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
+
+            // 导包
+            let tableVOImports: string[] = [];
+            // 翻译包
+            tableVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
+            let voConcatImports = tableVOImports.concat(commonImports);
+
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_VO.ftpl.ejs`),
+                    {
+                        enableTreeList: enableTreeList,
+                        basePackage: basePackage,
+                        apiDefinition: basicVoApiDefinition,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        table: table,
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        apiClassName: outParamType,
+                        tableVOImports: voConcatImports,
+                        util: util,
+                        fn: fn2
+                    }));
+        }
+
+        if (hasBasicsForm) {
+            let inParamType = util.capFirst(entityName) + 'Form';
+            basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
+
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_Form.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        apiDefinition: basicFormApiDefinition,
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        moduleType: moduleType,
+                        table: table,
+                        // tables: tables,
+                        baseDependence: baseDependence,
+                        apiClassName: inParamType,
+                        tableFormImports: commonImports,
+                        util: util,
+                    }));
+
+        }
+
+        if (hasBasicsQuery) {
+            let inParamType = util.capFirst(entityName) + 'Query';
+            basePackage = projectInfo.basePackage + ".auto.pojo.query.basics";
+
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_Query.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        // tables: tables,
+                        apiDefinition: basicQueryApiDefinition,
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        baseDependence: baseDependence,
+                        apiClassName: inParamType,
+                        tableQueryImports: commonImports,
+                        util: util,
+                    }));
+
+            let inParamTypeUniversalSelection = util.capFirst(entityName) + 'UniversalSelectionQuery';
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamTypeUniversalSelection}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_UniversalSelectionQuery.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        apiDefinition: basicQueryApiDefinition,
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        baseDependence: baseDependence,
+                        apiClassName: inParamTypeUniversalSelection,
+                        baseQuery: inParamType,
+                        tableQueryImports: commonImports,
+                        util: util,
+                    }));
         }
     }
 }

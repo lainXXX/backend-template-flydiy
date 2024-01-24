@@ -270,7 +270,7 @@ public interface <%- className %>Plugin {
      */
     default void <%- 'afterOn' + methodNameUpper + 'Query' %>(<%- className %>VO result, String methodName, Map<String, Object> context) {}
     <%_ }
-        if (apiType == 'EXPORT') { -%>
+        if (apiType == 'EXPORT' || apiType == 'ADVANCE_EXPORT') { -%>
 
     /**
      * 查询数据之后的操作（单条记录）
@@ -304,7 +304,7 @@ public interface <%- className %>Plugin {
      */
     default void <%- 'afterOn' + methodNameUpper + 'QueryList' %>(List<<%- className + 'VO' %>> results, String methodName, Map<String, Object> context) {}
     <%_ }
-        if (apiType == 'EXPORT') { -%>
+        if (apiType == 'EXPORT' || apiType == 'ADVANCE_EXPORT') { -%>
 
     /**
      * 查询数据之后的操作（多条记录）
@@ -360,7 +360,8 @@ public interface <%- className %>Plugin {
         if (apiType == 'ADVANCE_SEARCH'
             || apiType == 'ADVANCE_FINDONE_BY_PARAM'
             || apiType == 'ADVANCE_FINDALL'
-            || apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+            || apiType == 'ADVANCE_COUNT_SEARCH'
+            || apiType == 'ADVANCE_EXPORT') { -%>
 
     /**
      * 查询数据之前的操作
@@ -398,6 +399,54 @@ public interface <%- className %>Plugin {
      * @param context    上下文
      */
     default void <%- 'beforeOn' + methodNameUpper + 'Form' %>(<%- className %>Form form, String methodName, Map<String, Object> context) {}
+    <%_ }
+        if (apiType == 'PROCESS_START') { -%>
+
+    /**
+     * 启动流程之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>ServiceImpl <%- methodDisplayName %>
+     *
+     * @param form       表单
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'beforeOn' + methodNameUpper + 'Form' %>(<%- className %>ProcessStartForm form, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 启动流程之后的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>ServiceImpl <%- methodDisplayName %>
+     *
+     * @param result    流程启动结果信息
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'afterOn' + methodNameUpper + 'Form' %>(<%- className %>ProcessStartForm form, String methodName, Map<String, Object> context) {}
+         <%_ }
+        if (apiType == 'PROCESS_TASK_HANDLE') { -%>
+
+    /**
+     * 流程任务操作之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>ServiceImpl <%- methodDisplayName %>
+     *
+     * @param form       表单
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'beforeOn' + methodNameUpper + 'Form' %>(<%- className %>ProcessTaskHandleForm form, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 流程任务操作之后的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>ServiceImpl <%- methodDisplayName %>
+     *
+     * @param result    流程启动结果信息
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void <%- 'afterOn' + methodNameUpper + 'Form' %>(<%- className %>ProcessTaskHandleForm form, String methodName, Map<String, Object> context) {}
     <%_ }
         if (apiType == 'UPDATE') { -%>
 

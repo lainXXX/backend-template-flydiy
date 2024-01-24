@@ -147,5 +147,47 @@ public interface <%- className %>Service extends CrudService<<%- masterClassName
      * @return 数据实体id
      */
     <%- idType %> startMasterFlow(<%- className %>StartMasterFlowForm form);
+
+    <%_ } -%>
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    /**
+     * 启动流程
+     *
+     * @param form 启动流程请求参数
+     * @return 流程启动结果
+     */
+    <%- className %>ProcessStartVO processStart(<%- className %>ProcessStartForm form);
+
+    /**
+     * 流程任务操作
+     *
+     * @param form 流程任务操作请求参数
+     * @return 是否成功
+     */
+    Boolean processTaskHandle(<%- className %>ProcessTaskHandleForm form);
+
+    /**
+     * 查询审批任务列表
+     *
+     * @param id 主键
+     * @return 审批任务列表
+     */
+    List<<%- className %>ProcessTasksVO> processTasks(<%- idType %> id);
+
+    /**
+     * 查询流程图
+     *
+     * @param id 主键
+     * @return 流程图信息
+     */
+    <%- className %>ProcessChartVO processChart(<%- idType %> id);
+
+    /**
+     * 查询流程状态
+     *
+     * @param id 主键
+     * @return 流程状态
+     */
+    <%- className %>ProcessStatusVO processStatus(<%- idType %> id);
     <%_ } -%>
 }

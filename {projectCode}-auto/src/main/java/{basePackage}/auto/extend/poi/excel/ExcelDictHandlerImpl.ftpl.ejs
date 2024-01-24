@@ -10,12 +10,13 @@ import cn.hutool.core.util.StrUtil;
     <%_ }) -%>
 <%_ } -%>
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import com.google.common.cache.Cache;
+import com.google.common.cache.CacheBuilder;
 import org.springframework.stereotype.Component;
 
 import javax.annotation.Resource;
+import java.util.concurrent.TimeUnit;
 import java.util.*;
-import java.util.concurrent.atomic.AtomicBoolean;
-import java.util.stream.Collectors;
 
 /**
  * Excel导入导出字典类型处理类
@@ -43,15 +44,23 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
      */
     private final String ROOT_PARENT_ID = "00000000000000000000000000000000";
 
-    private AtomicBoolean loadDataFlag = new AtomicBoolean(true);
+    /**
+     * 字典下拉数据最大长度
+     */
+    private static final int MAX_EXPLICIT_LIST_LENGTH = 257;
 
-    private List<DictTypePO> dictTypeList = new Vector<DictTypePO>();
-
-    private List<DictDataPO> dictDataList = new Vector<DictDataPO>();
+    /**
+     * 字典数据缓存
+     */
+    Cache<String, List<DictDataPO>> dictDataCache = CacheBuilder.newBuilder()
+            .maximumSize(1000)  // 设置缓存的最大大小为1000
+            .expireAfterWrite(1, TimeUnit.HOURS)  // 设置缓存写入后过期时间为1小时
+            .build();  // 构建缓存
 
     /**
      * 返回字典所有值 key: dictKey value: dictValue
-     * @param dict  字典Key
+     *
+     * @param dict 字典Key
      * @return
      */
     @Override
@@ -59,42 +68,32 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
 
         List<Map> mapList = new ArrayList<>();
 
-        if (loadDataFlag.get() || CollUtil.isEmpty(dictTypeList) || CollUtil.isEmpty(dictDataList)) {
-            getDictionary();
-        }
+        StringBuilder stringBuilder = new StringBuilder();
 
-        if (CollUtil.isEmpty(dictTypeList) || CollUtil.isEmpty(dictDataList)) {
+        List<DictDataPO> dictDataList = getDictionary(dict);
+
+        if (CollUtil.isEmpty(dictDataList)) {
             Map<String, Object> map = new HashMap<>();
-            map.put("dictKey", null);
-            map.put("dictValue", null);
+            map.put("dictKey", "字典数据未同步！");
+            map.put("dictValue", "字典数据未同步！");
             mapList.add(map);
             return mapList;
         }
 
-        Optional<DictTypePO> optional = dictTypeList.stream()
-                .filter(dictTypePO ->
-                        StrUtil.equals(dictTypePO.getCode(), dict))
-                .findFirst();
-
-        List<DictDataPO> dictDataPOList = new ArrayList<>();
-
-        if (optional.isPresent()) {
-
-            dictDataPOList = dictDataList.stream()
-                    .filter(dictDataPO ->
-                            StrUtil.equals(dictDataPO.getDictTypeId(), optional.get().getId()))
-                    .collect(Collectors.toList());
-
+        for (DictDataPO dictDataPO : dictDataList) {
+            Map<String, Object> map = new HashMap<>();
+            map.put("dictKey", dictDataPO.getCode());
+            map.put("dictValue", dictDataPO.getName());
+            stringBuilder.append(dictDataPO.getName());
+            mapList.add(map);
         }
 
-        if (CollUtil.isNotEmpty(dictDataPOList)) {
-
-            for (DictDataPO dictDataPO : dictDataPOList) {
-                Map<String, Object> map = new HashMap<>();
-                map.put("dictKey",dictDataPO.getCode());
-                map.put("dictValue", dictDataPO.getName());
-                mapList.add(map);
-            }
+        if (stringBuilder.toString().length() > MAX_EXPLICIT_LIST_LENGTH) {
+            mapList.clear();
+            Map<String, Object> map = new HashMap<>();
+            map.put("dictKey", "字典数据内容太长，超出下拉列表长度限制！");
+            map.put("dictValue", "字典数据内容太长，超出下拉列表长度限制！");
+            mapList.add(map);
         }
 
         return mapList;
@@ -116,28 +115,17 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
             return null;
         }
 
-        if (loadDataFlag.get() || CollUtil.isEmpty(dictTypeList) || CollUtil.isEmpty(dictDataList)) {
-            getDictionary();
-        }
+        List<DictDataPO> dictDataList = getDictionary(dict);
 
-        if (CollUtil.isNotEmpty(dictTypeList)) {
+        if (CollUtil.isNotEmpty(dictDataList)) {
 
-            Optional<DictTypePO> optional = dictTypeList.stream()
-                    .filter(dictTypePO ->
-                            StrUtil.equals(dictTypePO.getCode(), dict))
+            Optional<DictDataPO> dataPO = dictDataList.stream().
+                    filter(dictData ->
+                            StrUtil.equals(dictData.getCode(), value.toString()))
                     .findFirst();
 
-            if (optional.isPresent() && CollUtil.isNotEmpty(dictDataList) && ObjUtil.isNotEmpty(value)) {
-
-                Optional<DictDataPO> dataPO = dictDataList.stream().
-                        filter(dictdatapo ->
-                                StrUtil.equals(dictdatapo.getDictTypeId(), optional.get().getId())
-                                        && StrUtil.equals(dictdatapo.getCode(), value.toString()))
-                        .findFirst();
-
-                if (dataPO.isPresent()) {
-                    return dataPO.get().getName();
-                }
+            if (dataPO.isPresent()) {
+                return dataPO.get().getName();
             }
         }
 
@@ -160,28 +148,17 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
             return null;
         }
 
-        if (loadDataFlag.get() || CollUtil.isEmpty(dictTypeList) || CollUtil.isEmpty(dictDataList)) {
-            getDictionary();
-        }
+        List<DictDataPO> dictDataList = getDictionary(dict);
 
-        if (CollUtil.isNotEmpty(dictTypeList)) {
+        if (CollUtil.isNotEmpty(dictDataList)) {
 
-            Optional<DictTypePO> optional = dictTypeList.stream()
-                    .filter(dictTypePO ->
-                            StrUtil.equals(dictTypePO.getCode(), dict))
+            Optional<DictDataPO> dataPO = dictDataList.stream()
+                    .filter(dictData ->
+                            StrUtil.equals(dictData.getName(), value.toString()))
                     .findFirst();
 
-            if (optional.isPresent() && CollUtil.isNotEmpty(dictDataList) && ObjUtil.isNotEmpty(value)) {
-
-                Optional<DictDataPO> dataPO = dictDataList.stream()
-                        .filter(dictdatapo ->
-                                StrUtil.equals(dictdatapo.getDictTypeId(), optional.get().getId())
-                                        && StrUtil.equals(dictdatapo.getName(), value.toString()))
-                        .findFirst();
-
-                if (dataPO.isPresent()) {
-                    return dataPO.get().getCode();
-                }
+            if (dataPO.isPresent()) {
+                return dataPO.get().getCode();
             }
         }
 
@@ -190,21 +167,36 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
 
     /**
      * 查询字典数据
+     *
+     * @param dictCode 字典编码
+     * @return 字典数据集合
      */
-    private void getDictionary() {
+    private List<DictDataPO> getDictionary(String dictCode) {
 
-        if (CollUtil.isEmpty(dictTypeList) || CollUtil.isEmpty(dictDataList)) {
-
-            dictTypeList = dictTypeMapper.logicSelectList(Wrappers.<DictTypePO>lambdaQuery()
-                    .ne(DictTypePO::getCode, ROOT_CODE)
-                    .ne(DictTypePO::getParentId, ROOT_PARENT_ID));
-
-            dictDataList = dictDataMapper.logicSelectList(Wrappers.<DictDataPO>lambdaQuery()
-                    .ne(DictDataPO::getCode, ROOT_CODE)
-                    .ne(DictDataPO::getParentId, ROOT_PARENT_ID));
-
-            loadDataFlag.set(false);
-
+        if (CollUtil.isNotEmpty(dictDataCache.getIfPresent(dictCode))) {
+            return dictDataCache.getIfPresent(dictCode);
         }
+
+        List<DictTypePO> dictTypeList = dictTypeMapper.logicSelectList(Wrappers.<DictTypePO>lambdaQuery()
+                .eq(DictTypePO::getCode, dictCode)
+                .ne(DictTypePO::getCode, ROOT_CODE)
+                .ne(DictTypePO::getParentId, ROOT_PARENT_ID));
+
+        if (CollUtil.isEmpty(dictTypeList)) {
+            return new ArrayList<>();
+        }
+
+        DictTypePO dictTypePO = CollUtil.getFirst(dictTypeList);
+
+        List<DictDataPO> dictDataList = dictDataMapper.logicSelectList(Wrappers.<DictDataPO>lambdaQuery()
+                .eq(DictDataPO::getDictTypeId, dictTypePO.getId())
+                .ne(DictDataPO::getCode, ROOT_CODE)
+                .ne(DictDataPO::getParentId, ROOT_PARENT_ID));
+
+        if (CollUtil.isNotEmpty(dictDataList)) {
+            dictDataCache.put(dictCode, dictDataList);
+        }
+
+        return dictDataList;
     }
 }

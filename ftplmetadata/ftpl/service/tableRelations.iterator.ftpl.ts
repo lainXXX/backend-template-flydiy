@@ -19,7 +19,7 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
         modelColumns : ModelColumn_7_0[],
     }
     fn : {
-        getPrimaryKey:any,
+        getPrimaryKey:any
     }
 
     init(MD: any){
@@ -35,7 +35,7 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
         }
 
         this.fn = {
-            getPrimaryKey:(className: any) => FN.getPrimaryKey(this.in.tables,className),
+            getPrimaryKey:(className: any) => FN.getPrimaryKey(this.in.tables,className)
         }
 
     }
@@ -96,6 +96,18 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
                     associationModelIds.push(modelColumn.refModelId)
                 }
             }
+
+            // 这里还要再遍历一次，找到从表关联的模型
+            for (const modelColumn of this.in.modelColumns) {
+                for (const modelId of associationModelIds) {
+                    if (modelColumn.modelId === modelId && modelColumn.refModelId) {
+                        if (!associationModelIds.includes(modelColumn.refModelId)) {
+                            associationModelIds.push(modelColumn.refModelId)
+                        }
+                    }
+                }
+            }
+
             const associationModels = tables.filter(table => associationModelIds.includes(table.table.id))
             const ext:TableRelationExt = {
                 masterPrimaryKeyField:this.fn.getPrimaryKey(tableRelation.base.masterClassName),

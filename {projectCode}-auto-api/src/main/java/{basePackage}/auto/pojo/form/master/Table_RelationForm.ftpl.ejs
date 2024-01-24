@@ -62,7 +62,11 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
         <%_ } -%>
     <%_ } -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
+    <%_ if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
+    private List<String> <%- field.propertyName %> = new ArrayList<>();
+    <%_ } else { -%>
     private <%- masterFieldType %> <%- field.propertyName %>;
+    <%_ } -%>
 
 <%_ }); -%>
 <%_ tableRelation.children.forEach(children => {
@@ -74,8 +78,11 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 -%>
     @ApiModelProperty("<%- slaveTableInfo.table.tableDisplayName %>")
     @Valid
+        <%_ if (tableRelation.base.className + 'Update' === tableRelationClassName || tableRelation.base.className + 'UpdateBatch' === tableRelationClassName) { -%>
+    private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %>;
+        <%_ } else { -%>
     private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %> = new ArrayList<>();
-
+        <%_ } -%>
     <%_ } -%>
 <%_ }); -%>
 <%_ if (tableRelation.base.className + 'SaveOrUpdate' === tableRelationClassName) { -%>
@@ -112,7 +119,11 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
             <%_ } -%>
         <%_ } -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
+        <%_ if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
+        private List<String> <%- field.propertyName %> = new ArrayList<>();
+        <%_ } else { -%>
         private <%- slaveParamType %> <%- field.propertyName %>;
+        <%_ } -%>
 
     <%_ }); -%>
     }

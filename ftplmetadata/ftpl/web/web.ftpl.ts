@@ -151,7 +151,8 @@ export class WebFtpl extends MainHandler {
                 if (apiType == 'ADVANCE_SEARCH'
                     || apiType == 'ADVANCE_FINDONE_BY_PARAM'
                     || apiType == 'ADVANCE_FINDALL'
-                    || apiType == 'ADVANCE_COUNT_SEARCH') {
+                    || apiType == 'ADVANCE_COUNT_SEARCH'
+                    || apiType == 'ADVANCE_EXPORT') {
 
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
 
@@ -160,16 +161,38 @@ export class WebFtpl extends MainHandler {
                 if (apiType == 'WORK_FLOW_APPROVAL') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
                 }
-
+                if (apiType == 'PROCESS_START') {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                }
+                if (apiType == 'PROCESS_TASK_HANDLE') {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
+                }
+                if (apiType == 'PROCESS_TASKS') {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                }
+                if (apiType == 'PROCESS_CHART') {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                }
+                if (apiType == 'PROCESS_STATUS') {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                }
+                if (apiType == 'UNIVERSAL_SELECTION') {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
+                }
                 if (apiType == 'EXPORT') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
-                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ExportResultVO;`);
+
                     if (f == false) {
                         basicControllerImports.push('import javax.servlet.http.HttpServletRequest;');
                         basicControllerImports.push('import javax.servlet.http.HttpServletResponse;');
                     }
                     f = true
+                }
+
+                if (apiType == 'EXPORT'|| apiType == 'ADVANCE_EXPORT') {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ExportResultVO;`);
                 }
 
                 if (apiType == 'IMPORT') {
@@ -188,6 +211,10 @@ export class WebFtpl extends MainHandler {
             }
 
             basePackage = projectInfo.basePackage + ".auto.web.basics.normal";
+            let dictFields: string[] = tableInfo.fields.filter(t => "DICT" == t.dataDomainId).map(k => k.propertyName);
+            let enumFields: string[] = tableInfo.fields.filter(t => "ENUM" == t.dataDomainId).map(k => k.propertyName);
+            let staffFields: string[] = tableInfo.fields.filter(t => "STAFF_MULTIPLE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId);
+            let deptFields: string[] = tableInfo.fields.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId);
 
             await fs.writeFile(`${autoSourceBasePath}/web/basics/normal/${className}Controller.java`, await ejs.renderFtplEjs(
                 `/${autoEjsBasePath}/web/basics/normal/Table_EntityController.ftpl.ejs`,
@@ -204,7 +231,11 @@ export class WebFtpl extends MainHandler {
                     skipControllers: skipControllers,
                     util: util,
                     tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
-                    auditorFields: auditorFields
+                    enumFields: enumFields,
+                    auditorFields: auditorFields,
+                    dictFields: dictFields,
+                    staffFields: staffFields,
+                    deptFields: deptFields
                 }));
 
             basePackage = projectInfo.basePackage + ".auto.web.basics.inner";
@@ -224,7 +255,11 @@ export class WebFtpl extends MainHandler {
                     skipControllers: skipControllers,
                     util: util,
                     tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
-                    auditorFields: auditorFields
+                    enumFields: enumFields,
+                    auditorFields: auditorFields,
+                    dictFields: dictFields,
+                    staffFields: staffFields,
+                    deptFields: deptFields
                 }));
         }
     }
@@ -415,6 +450,7 @@ export class WebFtpl extends MainHandler {
     basePackage = projectInfo.basePackage + ".auto.web.common";
     let enumImports: string[] = [];
     enumImports.push(`import ${projectInfo.basePackage}.auto.enums.EnumMeta;`);
+    enumImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.EnumMetaForm;`);
     await fs.writeFile(`${autoSourceBasePath}/web/common/EnumController.java`, await ejs.renderFtplEjs(
         `/${autoEjsBasePath}/web/common/EnumController.ftpl.ejs`,
         {
@@ -454,6 +490,16 @@ export class WebFtpl extends MainHandler {
     await fs.writeFile(`${autoSourceBasePath}/extend/package-info.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/extend/package-info.ftpl.ejs`),
         {basePackage: basePackage}));
+
+    basePackage = projectInfo.basePackage + ".auto.web.system";
+    await fs.writeFile(`${autoSourceBasePath}/web/system/AdvancedSearchController.java`, await ejs.renderFtplEjs(
+        `/${autoEjsBasePath}/web/system/AdvancedSearchController.ftpl.ejs`,
+        {
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            basePackage: basePackage,
+            util: util,
+        }));
 
 }
 }

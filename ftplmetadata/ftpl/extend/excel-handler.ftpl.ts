@@ -6,6 +6,7 @@ export function register() {
 }
 
 export class ExcelHandlerFtpl extends MainHandler {
+    private workInfo: any;
     private projectInfo: any;
     private baseDependence: string;
     private fieldSysList: any;
@@ -13,6 +14,7 @@ export class ExcelHandlerFtpl extends MainHandler {
     private basePackage: any;
 
     init(MD: any): void {
+        this.workInfo = MD.work[0];
         this.projectInfo = MD.projectInfo;
         this.baseDependence = MD.projectInfo.baseDependence;
         this.fieldSysList = MD.fieldSysList;
@@ -22,24 +24,11 @@ export class ExcelHandlerFtpl extends MainHandler {
 
     async action() {
 
+        const workInfo = this.workInfo;
         const projectInfo = this.projectInfo;
         const baseDependence = this.baseDependence;
         const fieldSysList = this.fieldSysList;
         const templateCode = projectInfo.templateCode;
-        let auditFields: string[] = [];
-        let auditFieldList = ''
-
-        if (fieldSysList != null && fieldSysList.length > 0) {
-            for (const item of fieldSysList) {
-                if (item.dataDomainId === 'USER_ID') {
-                    auditFields.push('"' + item.columnDisplayName + '"')
-                }
-            }
-        }
-
-        if (auditFields != null && auditFields.length > 0) {
-            auditFieldList = auditFields.join(', ');
-        }
 
         let basePackage = projectInfo.basePackage + ".auto.extend.poi";
         // Ejs模版文件基础路径
@@ -53,26 +42,47 @@ export class ExcelHandlerFtpl extends MainHandler {
                 basePackage: basePackage
             }));
 
-
         basePackage = projectInfo.basePackage + ".auto.extend.poi.excel";
 
         if (projectInfo.isSyncDict) {
-            let excelHandlerImports: string[] = [];
 
-            excelHandlerImports.push(`import ${projectInfo.basePackage}.auto.dao.DictDataMapper;`);
-            excelHandlerImports.push(`import ${projectInfo.basePackage}.auto.dao.DictTypeMapper;`);
-            excelHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.DictDataPO;`);
-            excelHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.DictTypePO;`);
+            if (projectInfo.templateCode === 'server-runtime') {
 
-            await fs.writeFile(`${autoSourceBasePath}/extend/poi/excel/ExcelDictHandlerImpl.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/extend/poi/excel/ExcelDictHandlerImpl.ftpl.ejs`),
-                {
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    excelHandlerImports: excelHandlerImports,
-                    util: util,
-                }));
+                let appCode = workInfo.code;
+                let runtimeExcelHandlerImports: string[] = [];
+                runtimeExcelHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.runtimesystem.RuntimeSystemDictApi;`);
+                runtimeExcelHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.GetDictByCodesQuery;`);
+                runtimeExcelHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.GetDictByCodesVO;`);
+                await fs.writeFile(`${autoSourceBasePath}/extend/poi/excel/ExcelDictHandlerImpl.java`, await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/extend/poi/excel/RuntimeExcelDictHandlerImpl.ftpl.ejs`),
+                    {
+                        templateCode: templateCode,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        appCode: appCode,
+                        runtimeExcelHandlerImports: runtimeExcelHandlerImports,
+                        util: util,
+                    }));
+
+            } else {
+
+                let excelHandlerImports: string[] = [];
+
+                excelHandlerImports.push(`import ${projectInfo.basePackage}.auto.dao.DictDataMapper;`);
+                excelHandlerImports.push(`import ${projectInfo.basePackage}.auto.dao.DictTypeMapper;`);
+                excelHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.DictDataPO;`);
+                excelHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.DictTypePO;`);
+
+                await fs.writeFile(`${autoSourceBasePath}/extend/poi/excel/ExcelDictHandlerImpl.java`, await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/extend/poi/excel/ExcelDictHandlerImpl.ftpl.ejs`),
+                    {
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        excelHandlerImports: excelHandlerImports,
+                        util: util,
+                    }));
+            }
         }
 
         if (projectInfo.templateCode === 'server-runtime') {

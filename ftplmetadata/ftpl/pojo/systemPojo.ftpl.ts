@@ -65,6 +65,40 @@ export class SystemPojoFtpl extends MainHandler {
                     util: util,
                 }));
 
+        // user multi
+        await fs.writeFile(`${autoSourceBasePath}/pojo/po/MultiUserRefPO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/StaffDeptMultiplePO.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    className: "MultiUserRefPO",
+                    tableName: "t_multi_user_ref",
+                    tableComment: "人员多选表",
+                    fieldName: "userId",
+                    fieldComment: "用户ID",
+                    tableField: "user_id",
+                    util: util,
+                }));
+
+        // dept multi
+        await fs.writeFile(`${autoSourceBasePath}/pojo/po/MultiDeptRefPO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/StaffDeptMultiplePO.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    className: "MultiDeptRefPO",
+                    tableName: "t_multi_dept_ref",
+                    tableComment: "部门多选表",
+                    fieldName: "deptId",
+                    fieldComment: "部门ID",
+                    tableField: "dept_id",
+                    util: util,
+                }));
+
         if (projectInfo.isSyncDict) {
             // dict type
             await fs.writeFile(`${autoSourceBasePath}/pojo/po/DictTypePO.java`,
@@ -88,6 +122,16 @@ export class SystemPojoFtpl extends MainHandler {
                         util: util,
                     }));
         }
+
+        await fs.writeFile(`${autoSourceBasePath}/pojo/po/AdvancedSearchPO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/AdvancedSearchPO.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util,
+                }));
 
         basePackage = projectInfo.basePackage + ".auto.pojo.vo.system";
 
@@ -114,6 +158,18 @@ export class SystemPojoFtpl extends MainHandler {
                     {basePackage: basePackage}));
         }
 
+        if (projectInfo.templateCode === 'server-runtime') {
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/Task.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/FlowTaskVO.ftpl.ejs`),
+                    {basePackage: basePackage}));
+
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/GetDictByCodesVO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/GetDictByCodesVO.ftpl.ejs`),
+                    {basePackage: basePackage}));
+        }
+
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/ImportResultVO.java`,
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/ImportResultVO.ftpl.ejs`),
@@ -122,6 +178,11 @@ export class SystemPojoFtpl extends MainHandler {
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/ExportResultVO.java`,
             await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/ExportResultVO.ftpl.ejs`),
+                {basePackage: basePackage}));
+
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/AdvancedSearchVO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/AdvancedSearchVO.ftpl.ejs`),
                 {basePackage: basePackage}));
 
         basePackage = projectInfo.basePackage + ".auto.pojo.query.system";
@@ -176,6 +237,18 @@ export class SystemPojoFtpl extends MainHandler {
                     }));
         }
 
+        if (projectInfo.templateCode === 'server-runtime') {
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/GetDictByCodesQuery.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/GetDictByCodesQuery.ftpl.ejs`),
+                    {basePackage: basePackage}));
+        }
+
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/AdvancedSearchQuery.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/AdvancedSearchQuery.ftpl.ejs`),
+                {basePackage: basePackage}));
+
         basePackage = projectInfo.basePackage + ".auto.enums";
         await fs.writeFile(`${autoSourceApiBasePath}/enums/DomainSequenceRuleEnum.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/enums/DomainSequenceRuleEnum.ftpl.ejs`),
@@ -190,5 +263,13 @@ export class SystemPojoFtpl extends MainHandler {
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/enums/DictTypeTypeEnum.ftpl.ejs`),
                 {basePackage: basePackage}));
         }
+
+        basePackage = projectInfo.basePackage + ".auto.pojo.form.system";
+
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/system/AdvancedSearchForm.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/system/AdvancedSearchForm.ftpl.ejs`),
+                {basePackage: basePackage}));
+
     }
 }

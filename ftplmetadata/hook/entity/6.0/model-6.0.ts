@@ -1,4 +1,4 @@
-import {ApiDefinition_6_0} from "./logic-6.0";
+import {ApiDefinition_6_0, StaffDeptMulti_6_0} from "./logic-6.0";
 import {ExtendJsonEncryptionConf_7_0} from "../7.0/model-7.0";
 
 export class TableInfo_6_0 {
@@ -16,7 +16,7 @@ export class Table_6_0 {
     inheritClass: string;// 继承类
     implementInterface: string;// 实现接口
     implementContent: string;// 实现内容
-    tableName: string;
+    tableName: string;// 表名
     indexJson: IndexJson_6_0[];
     index: Index_6_0[];
     workTenantId: string;//工作流租户ID
@@ -30,6 +30,7 @@ export class Table_6_0 {
 export class IndexJson_6_0 {
     indexName: string; // 组合索引名
     columns: string[]; // 组合索引字段
+    columnNames: string[]; // 组合索引数据库字段
 }
 
 export class Index_6_0 {
@@ -80,8 +81,10 @@ export class Field_6_0 {
     columnConfig: ColumnConfig_6_0; // 字段配置
     enumType: string; // 如果是枚举字段，记录枚举类型
     isSysColumn: boolean; // 是否为系统内置字段
-
+    refModelId: string;//引用模型ID
+    refModelColumnId: string;//引用模型字段ID
     dictCode: string; // 字典类型
+    refModelDisplayIds: string[]; // 关联模型显示字段IDS
 }
 
 export class ExtendJson_6_0 {
@@ -130,6 +133,38 @@ export class ColumnConfigEnumValue_6_0 {
     desc: string; // 枚举值描述
 }
 
+export class EnumRefData_6_0 {
+    classType: string; // 类型
+    className: string; // 类名
+    enumFields: string[]; // 枚举字段
+}
+
+export class DictRefData_6_0 {
+    fieldName: string; // 从表字段名
+    classType: string; // 类型
+}
+
+export class RefRefData_6_0 {
+    masterField: string[]; // 主表字段名
+    modelName: string; // 从表模型名
+    fieldName: string; // 从表字段名
+    mapperName: string; // 从表mapper名称
+    logicEnabled: boolean; // 从表开启逻辑删除
+    classType: string; // 类型
+}
+
+export class StaffRefData_6_0 {
+    fieldName: string; // 属性名
+    isRadio: boolean; // 是否人员单选
+    classType: string; // 类型
+}
+
+export class DeptRefData_6_0 {
+    fieldName: string; // 属性名
+    isRadio: boolean; // 是否人员单选
+    classType: string; // 类型
+}
+
 export class SqlDetail_6_0 {
     sqlType: string;//sql语法,MYBATIS:mybatis语法 , SQL:sql语法
     sqlStatemen: string;//原始的SQL语句
@@ -160,4 +195,5 @@ export class RelationShip_6_0 {
     slavePropertyName: string;//从表属性名
     slaveName: string;//命名规则：主表属性名+子表类名+子表属性名
     isSelfRef: number;//是否是自我引用,0否，1是
+    multiMeta: StaffDeptMulti_6_0[];// 人员部门多选记录
 }

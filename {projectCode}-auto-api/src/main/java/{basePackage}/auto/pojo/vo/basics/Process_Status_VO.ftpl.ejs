@@ -1,0 +1,78 @@
+<%_
+// 定义页面模版全局变量
+const className = apiClassName;
+const outParams = apiDefinition.outParams;
+const base = apiDefinition.base
+const DATA_DOMAIN_OBJECT = 'Object';
+let field = fn.getCurrentTablePrimaryKey()
+-%>
+package <%- basePackage %>;
+
+import <%- projectInfo.basePackage%>.auto.pojo.vo.system.Task;
+import lombok.EqualsAndHashCode;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import cn.flydiy.cloud.base.data.pojo.vo.VO;
+import javax.validation.constraints.*;
+import java.io.Serializable;
+import java.util.*;
+import java.math.BigDecimal;
+import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+<%_ if (tableVOImports != null && tableVOImports.length > 0) { -%>
+    <%_ tableVOImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_}) -%>
+<%_} -%>
+
+
+/**
+ * <p>描述: 流程图信息 </p>
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version <%- baseDependence.displayName %>
+ */
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+@ApiModel(value = "<%- util.capFirst(className) %>", description = "流程状态信息")
+public class <%- util.capFirst(className) %> extends VO implements Serializable {
+
+
+    /** default serialVersionUID */
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 流程实例ID
+     */
+    @ApiModelProperty(value = "流程实例ID", required = true)
+    private String processInstanceId;
+
+    /**
+     * 流程状态
+     */
+    @ApiModelProperty(value = "流程状态", required = true)
+    private String processStatus;
+
+    /**
+     * 是否激活
+     */
+    @ApiModelProperty(value = "是否激活", required = true)
+    private Boolean isActived;
+
+    /**
+     * 是否存在流程
+     */
+    @ApiModelProperty(value = "是否存在流程", required = true)
+    private Boolean isExist;
+
+    /**
+     * 当前任务
+     */
+    @ApiModelProperty(value = "当前任务", required = false)
+    private Task currentTask;
+
+}

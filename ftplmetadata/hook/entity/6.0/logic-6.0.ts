@@ -81,6 +81,11 @@ export class ApiParamBase<T> {
     enumField: boolean;
 
     /**
+     * 枚举配置
+     */
+    enumConfig: ApiParamConfigEnum;
+
+    /**
      * 如果是枚举字段，记录枚举类型
      */
     enumType: string;
@@ -133,6 +138,16 @@ export class InputParam_6_0 extends ApiParamBase<InputParam_6_0> {
      * 字典类型
      */
     dictCode: string;
+
+    /**
+     * 字典类型
+     */
+    dataDomainId: string;
+
+    /**
+     * 表字段类型
+     */
+    columnType: string;
 }
 
 /**
@@ -153,6 +168,24 @@ export class OutParam_6_0 extends ApiParamBase<OutParam_6_0> {
      * 数据域id
      */
     dataDomainId: string;
+
+    /**
+     * 表字段类型
+     */
+    columnType: string;
+}
+
+export class ApiParamConfigEnum {
+    code: string; // 枚举编码
+    name: string; // 枚举名称
+    desc: string; // 枚举描述
+    type: string; // 枚举类型
+    values: ApiParamEnumValue[];
+}
+
+export class ApiParamEnumValue {
+    value: string; // 枚举值
+    desc: string; // 枚举值描述
 }
 
 /**
@@ -198,3 +231,49 @@ export class ApiOrder_6_0 {
     propertyName: string;//属性名
     relatedPropertyName: string;//DTO主表PO属性名
 }
+
+/**
+ * 人员部门多选
+ */
+export class StaffDeptMulti_6_0 {
+    /**
+     * STAFF_MULTIPLE:人员多选   DEPT_MULTIPLE:部门多选
+     */
+    type: string;
+
+    /**
+     * 主表名
+     */
+    tableName: string;
+
+    /**
+     * 主表字段名
+     */
+    columnName: string;
+
+    /**
+     * API入参字段名
+     */
+    propertyName: string;
+
+    /**
+     * 变量名
+     */
+    varName: string;
+
+    /**
+     * 人员多选Mapper
+     */
+    multiMapper: string;
+
+    /**
+     * 人员多选PO
+     */
+    poName: string;
+
+    /**
+     * 人员多选字段名: userId、deptId
+     */
+    multiField: string;
+}
+

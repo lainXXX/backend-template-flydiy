@@ -77,6 +77,18 @@ export class SystemServiceFtpl extends MainHandler {
             }));
     }
 
+    await fs.writeFile(`${autoSourceBasePath}/service/system/AdvancedSearchService.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/AdvancedSearchService.ftpl.ejs`),
+        {
+            tableRelations: tableRelations,
+            projectInfo: projectInfo,
+            className: className,
+            idType: idType,
+            baseDependence: baseDependence,
+            basePackage: basePackage,
+            util: util,
+        }));
+
     basePackage = projectInfo.basePackage + ".auto.service.system.impl";
 
     let appOperateLogServiceImplImports: string[] = [];
@@ -120,6 +132,18 @@ export class SystemServiceFtpl extends MainHandler {
                 util: util,
             }));
     }
+
+    await fs.writeFile(`${autoSourceBasePath}/service/system/impl/AdvancedSearchServiceImpl.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/AdvancedSearchServiceImpl.ftpl.ejs`),
+        {
+            tableRelations: tableRelations,
+            projectInfo: projectInfo,
+            className: className,
+            idType: idType,
+            baseDependence: baseDependence,
+            basePackage: basePackage,
+            util: util,
+        }));
 }
 
 }

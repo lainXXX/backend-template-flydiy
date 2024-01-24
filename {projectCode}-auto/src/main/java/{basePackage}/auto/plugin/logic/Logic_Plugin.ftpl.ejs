@@ -39,23 +39,14 @@ public interface <%- logicPluginType %> {
             }
             let apiType = base.apiType
             const subType = base.subType;
-            if (subType === 'CONNECTOR' && (apiType === 'DELETE' || apiType === 'FINDONE') ) {
-                apiType = 'NONE'
-            }
+            const inParams = apiDefinition.inputParams.filter(m=>m.propertyName !== 'pageIndex' && m.propertyName !== 'pageSize');
             const methodName = util.uncapFirst(base.methodName);
             const methodNameUpper = util.capFirst(base.methodName);
             const methodDisplayName = util.capFirst(base.methodDisplayName);
             const pojoClassName = logicClassNamePrefix + apiClassName + methodNameUpper + 'Logic';
             const flowClassName = logicClassNamePrefix + apiClassName + methodNameUpper;
             const criteriaClassName = criteriaClassNamePrefix + apiClassName + methodNameUpper + 'Criteria';
-            const inParams = apiDefinition.inputParams;
-            if (subType === 'CONNECTOR' && inParams.length === 0) {
-                apiType = 'NONE'
-            }
             const outParams = apiDefinition.outParams;
-            if (subType === 'CONNECTOR' && outParams.length === 0) {
-                apiType = 'NONE'
-            }
             const inParamTypeList = [];
             const diyInParams = [];
             let inParamType = '';
@@ -106,20 +97,20 @@ public interface <%- logicPluginType %> {
                 const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, apiClassName, methodName);
                 outParamType = `List<${outObjType}>`;
                 // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-                const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH');
+                const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH') && subType !== 'CONNECTOR';
                 if (isPaginatedApi) {
                     // 如果为分页查询，为分页的包装类
-                    outParamType = `PageData<${outObjType}>`;
+                    outParamType = `List<${outObjType}>`;
                 }
             } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT) {
                 // 出参对象的命名
                 const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, apiClassName, methodName);
                 outParamType = `${outObjType}`;
                 // 分页查询接口特殊处理：返回值对象的特殊包装类处理：PageData<>
-                const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH');
+                const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH') && subType !== 'CONNECTOR';
                 if (isPaginatedApi) {
                     // 如果为分页查询，为分页的包装类
-                    outParamType = `PageData<${outObjType}>`;
+                    outParamType = `List<${outObjType}>`;
                 }
             } else if (outParam && outParam.array) {
                 outParamType = `List<${outParam.propertyType}>`;
@@ -127,7 +118,12 @@ public interface <%- logicPluginType %> {
                 outParamType = `${outParam.propertyType}`;
             }
 
-        } -%>
+        }
+
+        if (subType === 'CONNECTOR') {
+            apiType = 'NONE'
+        }
+        -%>
         <%_ if (apiType == 'CREATE') { -%>
     /**
      * 创建数据前的操作
@@ -172,7 +168,7 @@ public interface <%- logicPluginType %> {
     default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) {}
 
         <%_ }
-        if (apiType == 'UPDATE') { -%>
+        if (apiType == 'UPDATE' || apiType == 'PROCESS_TASK_HANDLE') { -%>
     /**
      * 更新数据前的操作
      * 共有一处调用该方法：
@@ -284,7 +280,7 @@ public interface <%- logicPluginType %> {
     default void <%- 'beforeOn' + methodNameUpper %>(List<<%- pojoClassName + 'Form' %>> forms, String methodName) {}
 
         <%_ }
-        if (apiType == 'SAVE_OR_UPDATE') { -%>
+        if (apiType == 'SAVE_OR_UPDATE' || apiType == 'PROCESS_START') { -%>
     /**
      * 新增或更新数据前的操作
      * 共有一处调用该方法：
@@ -328,7 +324,7 @@ public interface <%- logicPluginType %> {
     default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) {}
 
         <%_ }
-        if (apiType == 'FINDONE') { -%>
+        if (apiType == 'FINDONE' || apiType == 'PROCESS_CHART' || apiType == 'PROCESS_STATUS') { -%>
     /**
      * 查询数据之前的操作
      * 共有一处调用该方法：
@@ -351,7 +347,7 @@ public interface <%- logicPluginType %> {
     default void <%- 'beforeOn' + methodNameUpper %>(<%- inParamType %> id, String methodName) {}
 
         <%_ }
-        if (apiType == 'BATCH_FINDONE') { -%>
+        if (apiType == 'BATCH_FINDONE' || apiType == 'PROCESS_TASKS') { -%>
     /**
      * 查询数据之前的操作
      * 共有一处调用该方法：
@@ -430,21 +426,19 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param query 查询对象（条件）
      * @param methodName 方法名称
      * @param context    上下文
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName %>Query query, String methodName, Map<String, Object> context) {}
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- diyInParamType %>, String methodName, Map<String, Object> context) {}
 
     /**
      * 查询数据之前的操作
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param query 查询对象（条件）
      * @param methodName 方法名称
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName %>Query query, String methodName) {}
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- diyInParamType %>, String methodName) {}
 
         <%_ }
         if (apiType == 'FUZZY_SEARCH' || apiType == 'FUZZY_FINDALL') { -%>
@@ -513,7 +507,9 @@ public interface <%- logicPluginType %> {
                 || apiType == 'BATCH_FINDONE'
                 || apiType == 'ADVANCE_SEARCH'
                 || apiType == 'ADVANCE_FINDONE_BY_PARAM'
-                || apiType == 'ADVANCE_FINDALL') { -%>
+                || apiType == 'ADVANCE_FINDALL'
+                || apiType == 'PROCESS_CHART'
+                || apiType == 'PROCESS_STATUS') { -%>
     /**
      * 查询数据之后的操作（单条记录）
      * 共有一处调用该方法：
@@ -586,29 +582,30 @@ public interface <%- logicPluginType %> {
             || apiType == 'BATCH_FINDONE'
             || apiType == 'SEARCH'
             || apiType == 'ADVANCE_SEARCH'
-            || apiType == 'ADVANCE_FINDONE_BY_PARAM'
-            || apiType == 'ADVANCE_FINDALL') { -%>
+            || apiType == 'ADVANCE_FINDALL'
+            || apiType == 'ADVANCE_EXPORT'
+            || apiType == 'PROCESS_TASKS') { -%>
 
     /**
      * 查询数据之后的操作（多条记录）
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param results    多个结果（VO）
+     * @param outData    结果（VO）
      * @param methodName 方法名称
      * @param context    上下文
      */
-    default void <%- 'afterOn' + methodNameUpper %>(List<<%- pojoClassName + 'VO' %>> results, String methodName, Map<String, Object> context) {}
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName, Map<String, Object> context) {}
 
     /**
      * 查询数据之后的操作（多条记录）
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param results    多个结果（VO）
+     * @param outData    结果（VO）
      * @param methodName 方法名称
      */
-    default void <%- 'afterOn' + methodNameUpper %>(List<<%- pojoClassName + 'VO' %>> results, String methodName) {}
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) {}
 
         <%_ }
         if (apiType == 'FUZZY_SEARCH' || apiType == 'FUZZY_FINDALL') { -%>
@@ -707,7 +704,8 @@ if (apiType == 'NEW_IMPORT' ) { -%>
         if (apiType == 'ADVANCE_SEARCH'
             || apiType == 'ADVANCE_FINDONE_BY_PARAM'
             || apiType == 'ADVANCE_FINDALL'
-            || apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+            || apiType == 'ADVANCE_COUNT_SEARCH'
+            || apiType == 'ADVANCE_EXPORT') { -%>
     /**
      * 查询数据之前的操作
      * 共有一处调用该方法：

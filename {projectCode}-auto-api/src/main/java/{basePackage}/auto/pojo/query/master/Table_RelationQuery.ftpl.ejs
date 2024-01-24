@@ -63,11 +63,19 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
         <%_ } -%>
     <%_ } -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
+    <%_ if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
+    private List<String> <%- field.propertyName %> = new ArrayList<>();
+    <%_ } else { -%>
     private <%- masterParamType %> <%- field.propertyName %>;
+    <%_ } -%>
 
     <%_ if (masterParamType === 'String' || masterParamType === 'Long' || masterParamType === 'Date' || masterParamType === 'Integer') { -%>
     @JsonIgnore
-    private List<<%- masterParamType %>> <%- field.propertyName %>_List;
+    private List<<%- masterParamType %>> <%- field.propertyName %>_List = new ArrayList<>();
+
+    <%_ } else if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
+    @JsonIgnore
+    private List<String> <%- field.propertyName %>_List = new ArrayList<>();
 
     <%_ }  -%>
 <%_ }); -%>
@@ -109,11 +117,18 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
             <%_ } -%>
         <%_ } -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
+        <%_ if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
+        private List<String> <%- field.propertyName %> = new ArrayList<>();
+        <%_ } else { -%>
         private <%- slaveParamType %> <%- field.propertyName %>;
-
+        <%_ } -%>
         <%_ if (slaveParamType === 'String' || slaveParamType === 'Long' || slaveParamType === 'Date' || slaveParamType === 'Integer') { -%>
         @JsonIgnore
-        private List<<%- slaveParamType %>> <%- field.propertyName %>_List;
+        private List<<%- slaveParamType %>> <%- field.propertyName %>_List = new ArrayList<>();
+        <%_ } -%>
+        <%_ if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') {  -%>
+        @JsonIgnore
+        private List<String> <%- field.propertyName %>_List = new ArrayList<>();
         <%_ }  -%>
 
         <%_ }); -%>

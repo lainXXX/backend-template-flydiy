@@ -85,6 +85,8 @@ public class <%- className %>Controller {
     const url = base.url
     let auditFields = [];
     let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
     if (auditorFields != null && auditorFields.length > 0) {
         for (const item of auditorFields) {
             if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
@@ -99,10 +101,95 @@ public class <%- className %>Controller {
     if (auditFields != null && auditFields.length > 0) {
         expression = auditFields.join(', ');
     }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                dictArr.push('"$.data.' + item + '"')
+            } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                dictArr.push('"$.data[*].' + item + '"')
+            } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                dictArr.push('"$.data.rows[*].' + item + '"')
+            }
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.' + item + '", tag = "' + className + util.capFirst(item) + '")')
+            } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+            } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+            }
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.dataDomainId == 'STAFF_RADIO') {
+                if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                    staffArr.push('"$.data.' + item.propertyName + '"')
+                } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                    staffArr.push('"$.data[*].' + item.propertyName + '"')
+                } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                    staffArr.push('"$.data.rows[*].' + item.propertyName + '"')
+                }
+            } else {
+                if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                    staffArr.push('"$.data.' + item.propertyName + '[*]"')
+                } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                    staffArr.push('"$.data[*].' + item.propertyName + '[*]"')
+                } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                    staffArr.push('"$.data.rows[*].' + item.propertyName + '[*]"')
+                }
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.dataDomainId == 'DEPT_RADIO') {
+                if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                    deptArr.push('"$.data.' + item.propertyName + '"')
+                } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                    deptArr.push('"$.data[*].' + item.propertyName + '"')
+                } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                    deptArr.push('"$.data.rows[*].' + item.propertyName + '"')
+                }
+            } else {
+                if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                    deptArr.push('"$.data.' + item.propertyName + '[*]"')
+                } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                    deptArr.push('"$.data[*].' + item.propertyName + '[*]"')
+                } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                    deptArr.push('"$.data.rows[*].' + item.propertyName + '[*]"')
+                }
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    }
     if (skipControllers.indexOf(apiType) >= 0) {
         return
     }-%>
-
     /**
      * <%- methodDisplayName %>
      */
@@ -221,7 +308,21 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'FINDONE') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<<%- className %>VO> <%- methodName %>(@PathVariable("id") <%- idType %> id) {
@@ -238,7 +339,21 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'BATCH_FINDONE') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody List<<%- idType %>> ids) {
@@ -316,31 +431,24 @@ public class <%- className %>Controller {
         // 解析Excel
         List<<%- pojoClassName %>Form> importExcelFormList = excelTemplate.importExcel(file, 0, 1, <%- pojoClassName %>Form.class);
 
+        // 过滤空数据
+        List<<%- pojoClassName %>Form> excelFormList = importExcelFormList.stream().filter(importExcelForm -> ObjectIsNotNullUtil.isAllFieldNotNull(importExcelForm)).collect(Collectors.toList());
+
         // 如果为空则直接返回
-        if (CollUtil.isEmpty(importExcelFormList)) {
-            importResultVO.setSuccessSize(0);
+        if (CollUtil.isEmpty(excelFormList)) {
+            importResultVO.setCreateSuccessSize(0);
+            importResultVO.setUpdateSuccessSize(0);
             importResultVO.setFailureSize(0);
             importResultVO.setImportExcelFailedData(null);
             return ResponseInfo.<ImportResultVO>success(importResultVO);
         }
 
-        List<<%- pojoClassName %>Form> excelFormList = importExcelFormList.stream().filter(importExcelForm -> ObjectIsNotNullUtil.isAllFieldNotNull(importExcelForm)).collect(Collectors.toList());
-
-        int total = excelFormList.size();
-
         // 调用Service
-        List<<%- pojoClassName %>Form> failureDataList = <%- classNameLower %>Service.importExcel(importMode, excelFormList);
-
-        importResultVO.setSuccessSize(total - failureDataList.size());
-
-        importResultVO.setFailureSize(failureDataList.size());
+        List<<%- pojoClassName %>Form> failureDataList = <%- classNameLower %>Service.importExcel(importMode, excelFormList, importResultVO);
 
         if (CollUtil.isNotEmpty(failureDataList)) {
 
             ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
-
-            // 表头设置为灰色
-            exportParams.setColor(HSSFColor.HSSFColorPredefined.GREY_50_PERCENT.getIndex());
 
             Workbook workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>Form.class, failureDataList);
 
@@ -379,7 +487,21 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'SEARCH') { -%>
     @RenderToRefs(
             value = {
-                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                    <%_ if (dictExpression == '') { -%>
+                        @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                    <%_ } else { -%>
+                        @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                        @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                    <%_ } -%>
             }
     )
     public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- className %>Query query) {
@@ -402,7 +524,21 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'FUZZY_SEARCH') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- className %>FuzzyQuery query) {
@@ -451,7 +587,21 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'FINDONE_BY_PARAM') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<<%- className %>VO> <%- methodName %>(@RequestBody <%- className %>Query query) {
@@ -474,7 +624,21 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'FINDALL') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody <%- className %>Query query) {
@@ -497,7 +661,21 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'FUZZY_FINDALL') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody <%- className %>FuzzyQuery query) {
@@ -543,10 +721,86 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
     }
 
+    <%_ } else if (apiType === 'PROCESS_START') { -%>
+    public ResponseInfo<<%- className %>ProcessStartVO> <%- methodName %>(@RequestBody <%- className %>ProcessStartForm form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<<%- className %>ProcessStartVO>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
+    }
+
+    <%_ } else if (apiType === 'PROCESS_TASK_HANDLE') { -%>
+    public ResponseInfo<Boolean> <%- methodName %>(@RequestBody <%- className %>ProcessTaskHandleForm form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
+    }
+
+     <%_ } else if (apiType === 'PROCESS_TASKS') { -%>
+    public ResponseInfo<List<<%- className %>ProcessTasksVO>> <%- methodName %>(@PathVariable("id") <%- idType %> id) {
+
+        // 调用Service
+        List<<%- className %>ProcessTasksVO> results = <%- classNameLower %>Service.<%- methodName %>(id);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(results);
+
+        return ResponseInfo.<List<<%- className %>ProcessTasksVO>>success().data(results);
+    }
+
+     <%_ } else if (apiType === 'PROCESS_CHART') { -%>
+    public ResponseInfo<<%- className %>ProcessChartVO> <%- methodName %>(@PathVariable("id") <%- idType %> id) {
+
+        // 调用Service
+        <%- className %>ProcessChartVO result = <%- classNameLower %>Service.<%- methodName %>(id);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(result);
+
+        return ResponseInfo.<<%- className %>ProcessChartVO>success().data(result);
+    }
+
+     <%_ } else if (apiType === 'PROCESS_STATUS') { -%>
+    public ResponseInfo<<%- className %>ProcessStatusVO> <%- methodName %>(@PathVariable("id") <%- idType %> id) {
+
+        // 调用Service
+        <%- className %>ProcessStatusVO result = <%- classNameLower %>Service.<%- methodName %>(id);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(result);
+
+        return ResponseInfo.<<%- className %>ProcessStatusVO>success().data(result);
+    }
+
     <%_ } else if (apiType === 'ADVANCE_SEARCH') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- pojoClassName %>Criteria query) {
@@ -569,7 +823,21 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'ADVANCE_FINDONE_BY_PARAM') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<<%- className %>VO> <%- methodName %>(@RequestBody <%- pojoClassName %>Criteria query) {
@@ -592,7 +860,21 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'ADVANCE_FINDALL') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody <%- pojoClassName %>Criteria query) {
@@ -625,6 +907,49 @@ public class <%- className %>Controller {
         return ResponseInfo.<Long>success().data(<%- classNameLower %>Service.<%- methodName %>(query));
     }
 
+    <%_ } else if (apiType === 'ADVANCE_EXPORT') { -%>
+    public void <%- methodName %>(@RequestBody <%- pojoClassName %>Criteria query, HttpServletRequest request, HttpServletResponse response) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 替换下划线
+        if (CollUtil.isNotEmpty(query.getTitleList())) {
+            query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
+        }
+
+        if (CollUtil.isNotEmpty(query.getIds())) {
+
+            // idList不为空，直接根据ids查询数据
+            List<<%- pojoClassName %>VO> results = <%- classNameLower %>Service.getAdvanceExportDataByIds(query.getIds());
+
+            // 导出数据
+            excelTemplate.exportExcel(response, "<%- methodDisplayName %>", query.getTitleList(), results, <%- pojoClassName %>VO.class);
+
+        } else {
+
+            // 调用Service
+            Long total = <%- classNameLower %>Service.getAdvanceExportTotal(query);
+
+            // 每页最大条数，默认为10000
+            int pageSize = 10000;
+
+            // 导出数据
+            excelTemplate.exportBigExcel(response, "<%- methodDisplayName %>", null, null, query.getTitleList(), <%- pojoClassName %>VO.class, total, pageSize, (index, size) -> {
+
+                List<<%- pojoClassName %>VO> results = <%- classNameLower %>Service.<%- methodName %>(query, index, size);
+
+                // 格式化出参
+                ParameterSupport.formatParameter(results);
+
+                return results;
+            });
+        }
+    }
+
     <%_ } else if (apiType === 'UPDATE_OPTIMIZE') { -%>
     public ResponseInfo<Boolean> <%- methodName %>(@RequestBody <%- className %>Form form) {
 
@@ -641,10 +966,80 @@ public class <%- className %>Controller {
         return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
     }
 
+    <%_ } else if (apiType === 'UNIVERSAL_SELECTION') { -%>
+    @RenderToRefs(
+            value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
+            }
+    )
+    public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- className %>UniversalSelectionQuery query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        PageData<<%- className %>VO> pageResultVO = new PageData<>();
+        if (CollUtil.isNotEmpty(query.getUniques())){
+            List<<%- className %>VO> results = <%- classNameLower %>Service.selectByUniqueKeyArray(query.getUniques(), query.getFieldCode());
+            pageResultVO.setRows(results);
+        <%_ if(enableTreeList) { -%>
+        } else {
+            // 树结构 不懒加载
+            List<<%- className %>VO> treeList = <%- classNameLower %>Service.treeList(query.getQuery());
+            pageResultVO.setRows(treeList);
+        }
+        <%_ } else {-%>
+        } else if (query.getSplitPages()){
+            // 调用分页列表的Service
+            PageData<<%- className %>VO> pageResult = <%- classNameLower %>Service.pageList(query.getQuery(), pageDTO);
+            pageResultVO = pageResult;
+        } else {
+            // 调用不分页列表的Service
+            List<<%- className %>VO> results = <%- classNameLower %>Service.list(query.getQuery());
+            pageResultVO.setRows(results);
+        }
+        <%_ } -%>
+
+        // 格式化出参
+        pageResultVO.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
+
+        return ResponseInfo.<PageData<<%- className %>VO>>success().data(pageResultVO);
+    }
+
     <%_ } else if (apiType === 'TREE_LIST') {//暂只考虑一个模型只会有一个字段作自我引用，接口路径统一为：/api/v1/table/xxxxx/tree-list-%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<List<<%- className %>VO>> treeList(@RequestBody <%- className %>Query query) {

@@ -94,6 +94,8 @@ export class FN {
             case 'WORK_FLOW_APPROVAL':
             case 'NEW_IMPORT':
             case 'IMPORT':
+            case 'PROCESS_START':
+            case 'PROCESS_TASK_HANDLE':
                 if (subParamName) {
                     return logicClassName + logicCode + util.capFirst(subParamName) + 'LogicForm';
                 }
@@ -145,11 +147,14 @@ export class FN {
             case 'WORK_FLOW_APPROVAL':
             case 'NEW_IMPORT' :
             case 'IMPORT':
+            case 'PROCESS_START':
+            case 'PROCESS_TASK_HANDLE':
                 return 'update';
             case 'ADVANCE_SEARCH':
             case 'ADVANCE_FINDONE_BY_PARAM':
             case 'ADVANCE_FINDALL':
             case 'ADVANCE_COUNT_SEARCH':
+            case 'ADVANCE_EXPORT':
                 return 'advance_query';
             default:
                 return 'query';
@@ -183,6 +188,10 @@ export class FN {
             const objectParam = apiDefinition.outParams.find(m => m.propertyType === 'Object');
             return objectParam.children;
         }
+        if (apiDefinition.base.subType === 'MODEL' && apiDefinition.base.apiType === 'PROCESS_STATUS') {
+            const outParam = apiDefinition.outParams.filter(m => m.propertyType === 'Object')[0].children.filter(m=>m.propertyName !== 'currentTask');
+            return outParam;
+        }
 
         if (apiDefinition && apiDefinition.base.subType !== 'CONNECTOR' && (apiDefinition.base.apiType === 'SEARCH' || apiDefinition.base.apiType === 'ADVANCE_SEARCH' || apiDefinition.base.apiType === 'FUZZY_SEARCH')) {
             //处理出参
@@ -213,6 +222,10 @@ export class FN {
         if ((apiDefinition.base.subType === 'CUSTOM' && !apiDefinition.base.isWrapper) || apiDefinition.base.subType === 'CONNECTOR') {
             const objectParam = apiDefinition.inputParams.find(m => m.propertyType === 'Object');
             return objectParam.children;
+        }
+        if (apiDefinition.base.subType === 'MODEL' && apiDefinition.base.apiType === 'PROCESS_TASK_HANDLE') {
+            const inputParam = apiDefinition.inputParams.filter(m => m.propertyType === 'Object')[0].children.filter(m=>m.propertyName !== '__TASKHANDLEPARAMETER__');
+            return inputParam;
         }
 
         if (apiDefinition && (apiDefinition.base.apiType === 'SEARCH' || apiDefinition.base.apiType === 'ADVANCE_SEARCH')) {
@@ -274,6 +287,7 @@ export class FN {
             case 'ADVANCE_FINDALL': // 高级不分页查询，advanceFindall
             case 'ADVANCE_COUNT_SEARCH': // 高级根据条件查询数量，advanceCountSearch
             case 'ADVANCE_FINDONE_BY_PARAM': // 高级单条记录查询，advanceFindoneByParam
+            case 'ADVANCE_EXPORT': // 高级导出，advanceExport
                 if (subParamName) {
                     return logicClassName + logicCode + util.capFirst(subParamName) + 'Criteria';
                 }
@@ -309,7 +323,8 @@ export class FN {
             case 'ADVANCE_SEARCH': // 高级分页列表查询，advanceSearch
             case 'ADVANCE_FINDALL': // 高级不分页查询，advanceFindall
             case 'ADVANCE_COUNT_SEARCH': // 高级根据条件查询数量，advanceCountSearch
-            case 'ADVANCE_FINDONE_BY_PARAM': // 高级单条记录查询，advanceFindoneByParam
+            case 'ADVANCE_FINDONE_BY_PARAM':// 高级单条记录查询，advanceFindoneByParam
+            case 'ADVANCE_EXPORT': // 高级导出，advanceExport
                 if (subParamName) {
                     return logicClassName + logicCode + util.capFirst(subParamName) + 'VO';
                 }
@@ -351,7 +366,12 @@ export class FN {
 
         let columnDefinition = '@Column(name =' + '"' + field.columnName + '"';
 
-        columnDefinition = columnDefinition + ', nullable = true';
+        // 页面没配置则默认为true
+        if (field.notNull != undefined && field.notNull != null) {
+            columnDefinition = columnDefinition + ', nullable = ' + !field.notNull;
+        } else {
+            columnDefinition = columnDefinition + ', nullable = true';
+        }
 
         if (field.dataMaxLength != undefined && field.dataMaxLength != null) {
             if (field.propertyType === 'Integer' || field.propertyType === 'Long' || field.propertyType === 'BigDecimal') {
