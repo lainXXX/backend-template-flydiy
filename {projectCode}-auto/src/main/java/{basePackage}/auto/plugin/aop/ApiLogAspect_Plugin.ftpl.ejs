@@ -1,0 +1,38 @@
+<%_
+// 定义页面模版全局变量
+const DATA_DOMAIN_OBJECT = 'Object';
+const BREAK_LINE = '\r\n';
+const PARAM_INPUT_PREFIX = 'in';
+const PARAM_LIST_SUFFIX = 'es';
+-%>
+package <%- projectInfo.basePackage %>.auto.plugin.aop;
+import <%- projectInfo.basePackage %>.auto.pojo.po.AppOperateLogPO;
+import org.aspectj.lang.ProceedingJoinPoint;
+
+import java.util.Map;
+
+/**
+ * 日志切面预留钩子
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version 后端-默认模板
+ */
+public interface ApiLogAspectPlugin {
+	
+	/***
+	 * 主要用于参数封装
+	 * @param operatorLog
+	 * @param point
+	 */
+    default void beforeOnPointcut(ProceedingJoinPoint point ,AppOperateLogPO operatorLog,Object resObjectInfo ,Map<String, Object> context) {}
+
+     /**
+          * 主要用于洛库处理 比如发送kafka xxxmq之类的
+      * @param operatorLog
+      * @param point
+      */
+    default void afterOnPointcut(AppOperateLogPO operatorLog, Map<String, Object> context) {}
+
+    
+}
