@@ -1,6 +1,7 @@
 package <%- basePackage %>;
 
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import <%- projectInfo.basePackage %>.auto.plugin.aop.ApiLogAspectPlugin;
 import org.springframework.stereotype.Component;
 <%_ if (defaultPlugingImports != null && defaultPlugingImports.length > 0 ) { -%>
     <%_ defaultPlugingImports.forEach(defaultPluging => { -%>
@@ -24,4 +25,8 @@ public class DefaultAutoPlugin {
     public class Default<%- element %>Plugin implements <%- element %>Plugin {}
 
 <%_ }) -%>
+
+    @Component
+    @ConditionalOnMissingBean(value = ApiLogAspectPlugin.class)
+    public class DefaultApiLogAspectPlugin implements ApiLogAspectPlugin {}
 }

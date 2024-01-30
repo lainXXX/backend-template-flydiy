@@ -93,5 +93,10 @@ export class PluginFtpl extends MainHandler {
     await fs.writeFile(`${autoSourceBasePath}/plugin/package-info.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/package-info.ftpl.ejs`),
         {basePackage: basePackage}));
+           // 日志切面钩子函数
+    
+    await fs.writeFile(`${autoSourceBasePath}/plugin/aop/ApiLogAspectPlugin.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/aop/ApiLogAspect_Plugin.ftpl.ejs`),
+        { projectInfo: projectInfo}));
 }
 }

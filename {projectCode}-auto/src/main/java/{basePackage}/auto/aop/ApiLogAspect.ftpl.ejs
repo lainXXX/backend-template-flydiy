@@ -4,16 +4,20 @@ import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
 import cn.hutool.json.JSONUtil;
+import java.util.stream.Collectors;
+import javax.annotation.Resource;
 import com.alibaba.fastjson.JSONObject;
 <%_ aspectImprots.forEach(aspect => { -%>
 <%- aspect %>
 <%_ }) -%>
+import <%- projectInfo.basePackage %>.auto.plugin.aop.ApiLogAspectPlugin;
 import io.jsonwebtoken.lang.Collections;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.Extension;
 import io.swagger.annotations.ExtensionProperty;
 import lombok.extern.log4j.Log4j;
 import lombok.extern.slf4j.Slf4j;
+import java.util.Map;
 import org.apache.commons.lang3.StringUtils;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.Signature;
@@ -56,12 +60,20 @@ public class ApiLogAspect {
     public void pointcut() {
     }
 
+   //本地存储日志开关--默认关闭
+    @Value("${lowcode.applog.localstorage.enable:false}")
+    private Boolean applogLocalstorageEnable;
+    
+   //本地存储日志开关--记录API类型
+    @Value("${lowcode.applog.apitypes:CREATE,UPDATE,BATCH_CREATE,BATCH_UPDATE,DELETE,BATCH_DELETE,IMPORT,DELETE_BY_PARAM,START_WORK_FLOW}")
+    private  String apyTypes;
+    
     @Value("${spring.application.name:}")
     private String systemName;
 
-    //需要记录日志的操作类型
-    private static List<String> API_TYPES = Arrays.asList("CREATE", "UPDATE", "BATCH_CREATE", "BATCH_UPDATE", "DELETE",
-            "BATCH_DELETE", "IMPORT", "DELETE_BY_PARAM", "START_WORK_FLOW");
+    @Resource
+	private ApiLogAspectPlugin apiLogAspectPlugin;
+
 
     /**
      * 操作日志记录切面
@@ -71,7 +83,9 @@ public class ApiLogAspect {
      */
     @Around("pointcut()")
     public Object apiLog(ProceedingJoinPoint point) throws Throwable {
+    Set<String> apiTypes = Arrays.stream(apyTypes.split(",")).collect(Collectors.toSet());
         ResponseInfo responseInfo = null;
+        Object resObjectInfo=null;
         int operatorStatus = 1;
         // 获取参数
         Object obj = getArg(point);
@@ -88,7 +102,10 @@ public class ApiLogAspect {
         String message = "";
         RuntimeException exception = null;
         try {
-            responseInfo = (ResponseInfo) point.proceed();
+            resObjectInfo= point.proceed();
+            if(null!=resObjectInfo && resObjectInfo instanceof ResponseInfo) {
+            	 responseInfo = (ResponseInfo)resObjectInfo;
+            }
         } catch (Throwable e) {
             operatorStatus = 0;
             if (responseInfo != null && responseInfo.getException() != null) {
@@ -103,20 +120,25 @@ public class ApiLogAspect {
             exception = new RuntimeException(e);
         }
 
-        if (!API_TYPES.contains(apiType)) {
+       if (!apiTypes.contains(apiType)) {
             return responseInfo;
         }
 
         String objJson = obj != null ? obj2Json(obj) : "";
         // 构建日志对象
         AppOperateLogPO operatorLog = createApiLog(objJson, apiName, apiType, apiUrl, apiModule, message, operatorStatus, systemName);
-
+        Map<String, Object> context = new HashMap<>();
+        context.put("logObj", operatorLog);
+        apiLogAspectPlugin.beforeOnPointcut(point, operatorLog,resObjectInfo,context);
         if (operatorLog == null) {
             return responseInfo;
         }
-        // 保存日志
-        AsyncManager.me().execute(AsyncFactory.recordOper(operatorLog));
-
+         //默认关闭 可支持手动打开
+        if(applogLocalstorageEnable) {
+        	//本地落表
+            AsyncManager.me().execute(AsyncFactory.recordOper(operatorLog));
+        }
+		apiLogAspectPlugin.afterOnPointcut(operatorLog,context);
         if (exception != null) {
             throw exception;
         }
