@@ -162,24 +162,19 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
             return dictDataCache.getIfPresent(dictCode);
         }
 
-        // 字符串和数字字典统一成字符串
-        List<String> dictCodes = new ArrayList<>();
-        dictCodes.add(dictCode);
-
-        GetDictByCodesQuery query = new GetDictByCodesQuery();
+        ListDictDataByTypeCodeQuery query = new ListDictDataByTypeCodeQuery();
         query.setAppCode("<%- appCode %>");
-        query.setDataCodes(dictCodes);
+        query.setTypeCode(dictCode);
         RuntimeSystemDictApi runtimeSystemDictApi = SpringContext.getBean(RuntimeSystemDictApi.class);
 
         // 调用运行态接口
-        ResponseInfo<PageData<GetDictByCodesVO>> responseInfo = runtimeSystemDictApi.getByCodes(query);
-        PageData<GetDictByCodesVO> data = responseInfo.getData();
-        List<GetDictByCodesVO> dataRows = data.getRows();
+        ResponseInfo<List<GetDictByCodesVO>> responseInfo = runtimeSystemDictApi.listByTypeCode(query);
+        List<GetDictByCodesVO> dataList = responseInfo.getData();
 
-        if (CollUtil.isNotEmpty(dataRows)) {
-            dictDataCache.put(dictCode, dataRows);
+        if (CollUtil.isNotEmpty(dataList)) {
+            dictDataCache.put(dictCode, dataList);
         }
 
-        return dataRows;
+        return dataList;
     }
 }
