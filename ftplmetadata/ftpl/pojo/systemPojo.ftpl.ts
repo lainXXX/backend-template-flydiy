@@ -242,6 +242,11 @@ export class SystemPojoFtpl extends MainHandler {
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/GetDictByCodesQuery.ftpl.ejs`),
                     {basePackage: basePackage}));
+
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/ListDictDataByTypeCodeQuery.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/ListDictDataByTypeCodeQuery.ftpl.ejs`),
+                    {basePackage: basePackage}));
         }
 
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/AdvancedSearchQuery.java`,
