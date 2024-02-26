@@ -99,6 +99,8 @@ async  action(){
     projectInfo.workId = project.workId;
     projectInfo.isSyncDict = true;
     projectInfo.templateCode = project.templateCode;
+    projectInfo.frameworkVersion = project.frameworkVersion;
+    projectInfo.parentFrameworkVersion = project.parentFrameworkVersion;
 
     const baseDependence = new BaseDependence_6_0();
     baseDependence.shaId = project.sha;

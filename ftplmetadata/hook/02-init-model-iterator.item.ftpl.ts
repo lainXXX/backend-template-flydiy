@@ -165,6 +165,12 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
                 field.dictCode = column.dictCode;
                 field.refModelId = column.refModelId;
                 field.refModelColumnId = column.refModelColumnId;
+
+                if (column.refModelDisplayIds != '' && column.refModelDisplayIds != null) {
+                    let refModelDisplayIds = column.refModelDisplayIds.split(',');
+                    field.refModelDisplayIds = refModelDisplayIds;
+                }
+
                 if (column.dataDomainId === 'REF' || column.dataDomainId === 'MASTER_SLAVE') {
                     for (const modelColumn of modelColumns) {
                         if (modelColumn.id === column.refModelColumnId) {

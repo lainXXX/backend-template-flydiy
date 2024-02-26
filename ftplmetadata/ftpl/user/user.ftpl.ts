@@ -127,6 +127,7 @@ export class UserFtpl extends MainHandler {
 
             let dictApiImports: string[] = [];
             dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.GetDictByCodesQuery;`);
+            dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.ListDictDataByTypeCodeQuery;`);
             dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.GetDictByCodesVO;`);
             await fs.writeFile(`${autoSourceApiBasePath}/api/runtimesystem/RuntimeSystemDictApi.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/runtimesystem/RuntimeSystemDictApi.ftpl.ejs`),

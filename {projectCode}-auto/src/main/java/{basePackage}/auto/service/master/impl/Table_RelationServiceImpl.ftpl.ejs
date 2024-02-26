@@ -2653,14 +2653,22 @@ if (table.table.indexJson) { -%>
             processStartForm.setTitle(form.get__PROCESSSTARTPARAMETER__().getTitle());
             processStartForm.setProcessDefinitionId(form.get__PROCESSSTARTPARAMETER__().getProcessDefinitionId());
             processStartForm.setProcessDefinitionKey(form.get__PROCESSSTARTPARAMETER__().getProcessDefinitionKey());
+            processStartForm.setSelfSelectAssignees(form.get__PROCESSSTARTPARAMETER__().getSelfSelectAssignees());
             ResponseInfo<ProcessStartedResultDTO> startResponseInfo = processEngineFeignClient.start(processStartForm);
             context.put("startResponseInfo", startResponseInfo);
 
             logger.info("启动流程 ==> processStartForm: {}, startResponseInfo: {}", JSONUtil.toJsonStr(processStartForm), JSONUtil.toJsonStr(startResponseInfo));
 
-            if (!startResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode()) || startResponseInfo.getData() != null) {
+            if (startResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode())
+                                || 10000 == startResponseInfo.getStatusCode() // 发起人自选
+                                || startResponseInfo.getData() != null) {
                 vo = BeanUtil.copyProperties(startResponseInfo.getData(), <%- className %>ProcessStartVO.class);
                 // TODO 这里成功可以判断是否要更新实体上关联的流程状态以及流程实例ID
+
+                if (10000 == startResponseInfo.getStatusCode()) {
+                    // 事务回滚
+                    TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
+                }
 
             } else {
                 // 事务回滚

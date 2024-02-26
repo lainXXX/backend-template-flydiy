@@ -62,6 +62,7 @@ export class ModelColumn_7_0 {
     bizType: string; // 业务类型
     columnConfig: ColumnConfig_7_0; // 字段配置
     dataType: string; // 数据库数据类型
+    refModelDisplayIds: string; // 关联模型显示字段IDS
 }
 
 export class ExtendJson_7_0 {
