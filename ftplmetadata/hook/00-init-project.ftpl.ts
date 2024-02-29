@@ -99,6 +99,8 @@ async  action(){
     projectInfo.workId = project.workId;
     projectInfo.isSyncDict = true;
     projectInfo.templateCode = project.templateCode;
+    projectInfo.frameworkVersion = project.frameworkVersion;
+    projectInfo.parentFrameworkVersion = project.parentFrameworkVersion;
 
     const baseDependence = new BaseDependence_6_0();
     baseDependence.shaId = project.sha;
@@ -158,6 +160,8 @@ async  action(){
     templateConfig.localPostGreSqlDbPort = properties.get("localPostGreSqlDbPort");
     templateConfig.localDmDbHost = properties.get("localDmDbHost");
     templateConfig.localDmDbPort = properties.get("localDmDbPort");
+    templateConfig.localTiDbHost = properties.get("localTiDbHost");
+    templateConfig.localTiDbPort = properties.get("localTiDbPort");
     templateConfig.mavenPubliclUrl = properties.get("mavenPubliclUrl");
     templateConfig.localNacosHost = properties.get("localNacosHost");
     templateConfig.localDiscoveryEnabled = properties.get("localDiscoveryEnabled");

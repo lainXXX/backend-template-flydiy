@@ -84,6 +84,7 @@ export class Field_6_0 {
     refModelId: string;//引用模型ID
     refModelColumnId: string;//引用模型字段ID
     dictCode: string; // 字典类型
+    refModelDisplayIds: string[]; // 关联模型显示字段IDS
 }
 
 export class ExtendJson_6_0 {
@@ -138,13 +139,30 @@ export class EnumRefData_6_0 {
     enumFields: string[]; // 枚举字段
 }
 
+export class DictRefData_6_0 {
+    fieldName: string; // 从表字段名
+    classType: string; // 类型
+}
+
 export class RefRefData_6_0 {
     masterField: string[]; // 主表字段名
     modelName: string; // 从表模型名
     fieldName: string; // 从表字段名
     mapperName: string; // 从表mapper名称
     logicEnabled: boolean; // 从表开启逻辑删除
-    isChildren: boolean; // 是否从表
+    classType: string; // 类型
+}
+
+export class StaffRefData_6_0 {
+    fieldName: string; // 属性名
+    isRadio: boolean; // 是否人员单选
+    classType: string; // 类型
+}
+
+export class DeptRefData_6_0 {
+    fieldName: string; // 属性名
+    isRadio: boolean; // 是否人员单选
+    classType: string; // 类型
 }
 
 export class SqlDetail_6_0 {

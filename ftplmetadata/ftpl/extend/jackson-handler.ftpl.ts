@@ -106,6 +106,34 @@ export class JacksonHandlerFtpl extends MainHandler {
                 basePackage: basePackage,
                 util: util,
             }));
+
+        let staffRefHandlerImports: string[] = [];
+        staffRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.runtimesystem.RuntimeSystemMultipleApi;`);
+        staffRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.PlatformSelectEmpUserFindByUserIdQuery;`);
+        staffRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.EmpUserGetOneVO;`);
+        await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/StaffMultipleRenderToRefHandlerImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/StaffMultipleRenderToRefHandlerImpl.ftpl.ejs`),
+            {
+                templateCode: templateCode,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                staffRefHandlerImports: staffRefHandlerImports,
+                util: util,
+            }));
+
+        let deptRefHandlerImports: string[] = [];
+        deptRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.runtimesystem.RuntimeSystemMultipleApi;`);
+        deptRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.PlatformSelectOrgByOrgIdQuery;`);
+        deptRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.OrgGetOneVO;`);
+        await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/DeptMultipleRenderToRefHandlerImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/DeptMultipleRenderToRefHandlerImpl.ftpl.ejs`),
+            {
+                templateCode: templateCode,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                deptRefHandlerImports: deptRefHandlerImports,
+                util: util,
+            }));
     }
 }
 }

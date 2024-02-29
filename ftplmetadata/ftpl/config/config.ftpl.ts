@@ -57,9 +57,13 @@ export class ConfigFtpl extends MainHandler {
         await fs.getFtplEjs(`/${autoEjsBasePath}/config/MasterSlaveConfig.ftpl.ejs`),
         {projectInfo: projectInfo, basePackage: basePackage, baseDependence: baseDependence}));
 
+    let frameworkVersion = projectInfo.frameworkVersion;
+    if (frameworkVersion == null || frameworkVersion == undefined || frameworkVersion == '') {
+        frameworkVersion = projectInfo.parentFrameworkVersion;
+    }
     await fs.writeFile(`/.mvn/maven.config`, await ejs.render(
         await fs.getFtplEjs(`/.mvn/maven.config.ftpl.ejs`),
-        {projectInfo: projectInfo, basePackage: basePackage, baseDependence: baseDependence}));
+        {projectInfo: projectInfo, basePackage: basePackage, baseDependence: baseDependence, frameworkVersion: frameworkVersion}));
 
     await fs.writeFile(`${autoSourceBasePath}/config/RestTemplateConfig.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/config/RestTemplateConfig.ftpl.ejs`),

@@ -133,6 +133,60 @@ public class <%- className %>Controller {
     if (enumArr != null && enumArr.length > 0) {
         enumExpression = enumArr.join(', ');
     }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.dataDomainId == 'STAFF_RADIO') {
+                if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                    staffArr.push('"$.data.' + item.propertyName + '"')
+                } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                    staffArr.push('"$.data[*].' + item.propertyName + '"')
+                } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                    staffArr.push('"$.data.rows[*].' + item.propertyName + '"')
+                }
+            } else {
+                if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                    staffArr.push('"$.data.' + item.propertyName + '[*]"')
+                } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                    staffArr.push('"$.data[*].' + item.propertyName + '[*]"')
+                } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                    staffArr.push('"$.data.rows[*].' + item.propertyName + '[*]"')
+                }
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.dataDomainId == 'DEPT_RADIO') {
+                if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                    deptArr.push('"$.data.' + item.propertyName + '"')
+                } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                    deptArr.push('"$.data[*].' + item.propertyName + '"')
+                } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                    deptArr.push('"$.data.rows[*].' + item.propertyName + '"')
+                }
+            } else {
+                if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                    deptArr.push('"$.data.' + item.propertyName + '[*]"')
+                } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                    deptArr.push('"$.data[*].' + item.propertyName + '[*]"')
+                } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                    deptArr.push('"$.data.rows[*].' + item.propertyName + '[*]"')
+                }
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    }
     if (skipControllers.indexOf(apiType) >= 0) {
         return
     }-%>
@@ -254,6 +308,12 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'FINDONE') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
@@ -279,6 +339,12 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'BATCH_FINDONE') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
@@ -421,6 +487,12 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'SEARCH') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
@@ -452,6 +524,12 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'FUZZY_SEARCH') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
@@ -509,6 +587,12 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'FINDONE_BY_PARAM') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
@@ -540,6 +624,12 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'FINDALL') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
@@ -571,6 +661,12 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'FUZZY_FINDALL') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
@@ -690,6 +786,12 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'ADVANCE_SEARCH') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
@@ -721,6 +823,12 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'ADVANCE_FINDONE_BY_PARAM') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
@@ -752,6 +860,12 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'ADVANCE_FINDALL') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
@@ -855,6 +969,12 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'UNIVERSAL_SELECTION') { -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
@@ -905,6 +1025,12 @@ public class <%- className %>Controller {
     <%_ } else if (apiType === 'TREE_LIST') {//暂只考虑一个模型只会有一个字段作自我引用，接口路径统一为：/api/v1/table/xxxxx/tree-list-%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>

@@ -312,3 +312,12 @@ export class LogicSystemParam_7_0 extends LogicParamBase<LogicSystemParam_7_0> {
     systemId!: string;
     type: string = 'INPUT';
 }
+
+/**
+ * 系统函数模型出入参数
+ */
+export class LogicSwaggerSetting{
+    id: string;
+    code: string;
+    domainUrl: string;
+}

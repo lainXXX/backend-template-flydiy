@@ -100,7 +100,7 @@ public interface <%- logicPluginType %> {
                 const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH') && subType !== 'CONNECTOR';
                 if (isPaginatedApi) {
                     // 如果为分页查询，为分页的包装类
-                    outParamType = `PageData<${outObjType}>`;
+                    outParamType = `List<${outObjType}>`;
                 }
             } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT) {
                 // 出参对象的命名
@@ -110,7 +110,7 @@ public interface <%- logicPluginType %> {
                 const isPaginatedApi = (apiType === 'SEARCH' || apiType === 'ADVANCE_SEARCH') && subType !== 'CONNECTOR';
                 if (isPaginatedApi) {
                     // 如果为分页查询，为分页的包装类
-                    outParamType = `PageData<${outObjType}>`;
+                    outParamType = `List<${outObjType}>`;
                 }
             } else if (outParam && outParam.array) {
                 outParamType = `List<${outParam.propertyType}>`;
@@ -426,21 +426,19 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param query 查询对象（条件）
      * @param methodName 方法名称
      * @param context    上下文
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName %>Query query, String methodName, Map<String, Object> context) {}
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- diyInParamType %>, String methodName, Map<String, Object> context) {}
 
     /**
      * 查询数据之前的操作
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param query 查询对象（条件）
      * @param methodName 方法名称
      */
-    default void <%- 'beforeOn' + methodNameUpper %>(<%- pojoClassName %>Query query, String methodName) {}
+    default void <%- 'beforeOn' + methodNameUpper %>(<%- diyInParamType %>, String methodName) {}
 
         <%_ }
         if (apiType == 'FUZZY_SEARCH' || apiType == 'FUZZY_FINDALL') { -%>
@@ -584,7 +582,6 @@ public interface <%- logicPluginType %> {
             || apiType == 'BATCH_FINDONE'
             || apiType == 'SEARCH'
             || apiType == 'ADVANCE_SEARCH'
-            || apiType == 'ADVANCE_FINDONE_BY_PARAM'
             || apiType == 'ADVANCE_FINDALL'
             || apiType == 'ADVANCE_EXPORT'
             || apiType == 'PROCESS_TASKS') { -%>
@@ -594,21 +591,21 @@ public interface <%- logicPluginType %> {
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param results    多个结果（VO）
+     * @param outData    结果（VO）
      * @param methodName 方法名称
      * @param context    上下文
      */
-    default void <%- 'afterOn' + methodNameUpper %>(List<<%- pojoClassName + 'VO' %>> results, String methodName, Map<String, Object> context) {}
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName, Map<String, Object> context) {}
 
     /**
      * 查询数据之后的操作（多条记录）
      * 共有一处调用该方法：
      * 1. <%- logicServiceType %>Impl <%- methodDisplayName %>
      *
-     * @param results    多个结果（VO）
+     * @param outData    结果（VO）
      * @param methodName 方法名称
      */
-    default void <%- 'afterOn' + methodNameUpper %>(List<<%- pojoClassName + 'VO' %>> results, String methodName) {}
+    default void <%- 'afterOn' + methodNameUpper %>(<%- outParamType %> outData, String methodName) {}
 
         <%_ }
         if (apiType == 'FUZZY_SEARCH' || apiType == 'FUZZY_FINDALL') { -%>

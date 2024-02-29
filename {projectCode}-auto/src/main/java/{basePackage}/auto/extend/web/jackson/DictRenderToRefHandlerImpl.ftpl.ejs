@@ -42,9 +42,15 @@ public class DictRenderToRefHandlerImpl implements RenderToRefHandler {
             return dictMap;
         }
 
+        // 字符串和数字字典统一成字符串
+        List<String> dictCodes = new ArrayList<>();
+        for (Object s : dictCodeList) {
+            dictCodes.add(String.valueOf(s));
+        }
+
         GetDictByCodesQuery query = new GetDictByCodesQuery();
         query.setAppCode("<%- appCode %>");
-        query.setDataCodes(new ArrayList<>(dictCodeList));
+        query.setDataCodes(dictCodes);
         RuntimeSystemDictApi runtimeSystemDictApi = SpringContext.getBean(RuntimeSystemDictApi.class);
 
         // 调用运行态接口

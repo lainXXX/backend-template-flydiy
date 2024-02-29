@@ -616,7 +616,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         List<<%- className + 'ExportVO' %>> exportDataList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
 
         // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "newExport", context);
+        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "newExport", context);
 
         pageResultVO.setRows(exportDataList);
 

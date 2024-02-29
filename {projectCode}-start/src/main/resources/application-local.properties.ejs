@@ -63,6 +63,11 @@ spring.datasource.dynamic.datasource.master_1.driver-class-name=dm.jdbc.driver.D
 spring.datasource.dynamic.datasource.master_1.url=jdbc:dm://<%- MD.templateConfig.localDmDbHost %>:<%- MD.templateConfig.localDmDbPort %>
 spring.datasource.dynamic.datasource.master_1.username=<%- moduleNameReplace %>
 spring.datasource.dynamic.datasource.master_1.password=<%- moduleNameReplace %>
+<%_ } else if (MD.projectInfo.databaseType == 'TI') { -%>
+spring.datasource.dynamic.datasource.master_1.driver-class-name=com.mysql.cj.jdbc.Driver
+spring.datasource.dynamic.datasource.master_1.url=jdbc:mysql://<%- MD.templateConfig.localTiDbHost %>:<%- MD.templateConfig.localTiDbPort %>/<%- moduleNameReplace %>?useSSL=false&characterEncoding=UTF-8&&serverTimezone=GMT%2b8&nullCatalogMeansCurrent=true
+spring.datasource.dynamic.datasource.master_1.username=<%- moduleNameReplace %>
+spring.datasource.dynamic.datasource.master_1.password=<%- moduleNameReplace %>
 <%_ } -%>
 spring.dynamic.datasource.type=com.alibaba.druid.pool.DruidDataSource
 spring.dynamic.datasource.druid.max-active=20
@@ -127,6 +132,12 @@ lowcode.job.executor.logretentiondays=30
 lowcode.job.executor.logpath=/job-log/jobhandler
 lowcode.job.executor.http-endpoint=/job
 
+# swagger域名配置
+<%_ MD.logicSwaggerSetting.forEach(swagger => { -%>
+lowcode.swagger-multidomain.<%- swagger.code %>=<%- swagger.domainUrl %>
+<%_})-%>
+
+
 # SEATA配置
 seata.enabled=false
 
@@ -138,7 +149,7 @@ spring.cloud.sentinel.enabled=false
 # 运行态配置
 lowcode.runtime.enabled=true
 # 运行态配置-控制台相关
-lowcode.runtime.admin.address=http://nts-backend-foundation-runtime-system.standard:8080
+#lowcode.runtime.admin.address=http://nts-backend-foundation-runtime-system.standard:8080
 # 运行态配置-上报相关配置
 lowcode.runtime.report.enabled=true
 # 运行态配置-认证相关配置

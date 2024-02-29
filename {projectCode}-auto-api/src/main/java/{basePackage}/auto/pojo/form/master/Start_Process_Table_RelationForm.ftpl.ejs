@@ -63,7 +63,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
     <%_ } -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
     <%_ if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
-    private List<String> <%- field.propertyName %>;
+    private List<String> <%- field.propertyName %> = new ArrayList<>();
     <%_ } else { -%>
     private <%- masterFieldType %> <%- field.propertyName %>;
     <%_ } -%>
@@ -116,7 +116,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
         <%_ } -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
         <%_ if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
-        private List<String> <%- field.propertyName %>;
+        private List<String> <%- field.propertyName %> = new ArrayList<>();
         <%_ } else { -%>
         private <%- slaveParamType %> <%- field.propertyName %>;
         <%_ } -%>
@@ -175,6 +175,12 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
          */
         @ApiModelProperty(value = "申请标题", required = false)
         private String title;
+
+        /**
+         * 自选审批人JSON格式，等同于：Map<String, List<String>>
+         */
+        @ApiModelProperty(value = "自选审批人", required = false)
+        private String selfSelectAssignees;
 
     }
 }

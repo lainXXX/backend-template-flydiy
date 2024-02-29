@@ -20,6 +20,8 @@ export class ProjectInfo_6_0 {
     tableRelationClassNamePrefix: string; // 主从表模型类名前缀
     logicClassNamePrefix: string; // 逻辑类名前缀
     templateCode: string; // 模板编码
+    frameworkVersion: string;
+    parentFrameworkVersion: string;
 }
 
 export type ComponentType = 'auto' | 'ext' | 'auto-api' | 'ext-api';
@@ -67,6 +69,8 @@ export class TemplateConfig_6_0 {
     localPostGreSqlDbPort: string;
     localDmDbHost: string;
     localDmDbPort: string;
+    localTiDbHost: string;
+    localTiDbPort: string;
     mavenPubliclUrl: string;  //nexus私服公共仓库地址
     localNacosHost: string;  //本地nacos配置文件外网地址
     localDiscoveryEnabled: string;//本地nacos配置文件是否注册到注册中心

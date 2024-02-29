@@ -253,11 +253,15 @@ public class <%- className %>Controller {
 
         let dictArr = [];
         let dictExpression = '';
-        if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
-            for (const item of dictFields) {
-                dictArr.push('"$.data.' + item + '"')
-                dictArr.push('"$.data.*.' + item + '"')
-                dictArr.push('"$.data.*[*].' + item + '"')
+        if (dictRefData != null && dictRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictRefData) {
+                if (item.classType === 'master') {
+                    dictArr.push('"$.data.' + item.fieldName + '"');
+                } else if (item.classType === 'oneToMany') {
+                    dictArr.push('"$.data.*.' + item.fieldName + '"');
+                } else {
+                    dictArr.push('"$.data.*[*].' + item.fieldName + '"');
+                }
             }
         }
         if (dictArr != null && dictArr.length > 0) {
@@ -290,10 +294,12 @@ public class <%- className %>Controller {
                 let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
                 const exprArr = [];
                 for (const mf of item.masterField) {
-                    if (item.isChildren) {
+                    if (item.classType === 'master') {
+                        exprArr.push('"$.data.' + mf + '"');
+                    } else if (item.classType === 'oneToMany') {
                         exprArr.push('"$.data.*.' + mf + '"');
                     } else {
-                        exprArr.push('"$.data.' + mf + '"');
+                        exprArr.push('"$.data.*[*].' + mf + '"');
                     }
                 }
                 let expr = exprArr.join(', ');
@@ -302,6 +308,40 @@ public class <%- className %>Controller {
         }
         if (refArr != null && refArr.length > 0) {
             refExpression = refArr.join(', ');
+        }
+
+        let staffArr = [];
+        let staffExpression = '';
+        if (staffRefData != null && staffRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of staffRefData) {
+                if (item.classType === 'master') {
+                    staffArr.push('"$.data.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    staffArr.push('"$.data.*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    staffArr.push('"$.data.*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
+            }
+        }
+        if (staffArr != null && staffArr.length > 0) {
+            staffExpression = staffArr.join(', ');
+        }
+
+        let deptArr = [];
+        let deptExpression = '';
+        if (deptRefData != null && deptRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of deptRefData) {
+                if (item.classType === 'master') {
+                    deptArr.push('"$.data.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    deptArr.push('"$.data.*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    deptArr.push('"$.data.*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
+            }
+        }
+        if (deptArr != null && deptArr.length > 0) {
+            deptExpression = deptArr.join(', ');
         }
 
         -%>
@@ -319,6 +359,12 @@ public class <%- className %>Controller {
     @GetMapping({"/api/v1/table-relation/<%- masterClassName %>/{id}"})
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (dictExpression != '') { -%>
                     @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
                 <%_ } -%>
@@ -359,11 +405,15 @@ public class <%- className %>Controller {
         }
         let dictArr = [];
         let dictExpression = '';
-        if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
-            for (const item of dictFields) {
-                dictArr.push('"$.data[*].' + item + '"')
-                dictArr.push('"$.data[*].*.' + item + '"')
-                dictArr.push('"$.data[*].*[*].' + item + '"')
+        if (dictRefData != null && dictRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictRefData) {
+                if (item.classType === 'master') {
+                    dictArr.push('"$.data[*].' + item.fieldName + '"');
+                } else if (item.classType === 'oneToMany') {
+                    dictArr.push('"$.data[*].*.' + item.fieldName + '"');
+                } else {
+                    dictArr.push('"$.data[*].*[*].' + item.fieldName + '"');
+                }
             }
         }
         if (dictArr != null && dictArr.length > 0) {
@@ -377,10 +427,12 @@ public class <%- className %>Controller {
                 let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
                 const exprArr = [];
                 for (const mf of item.masterField) {
-                    if (item.isChildren) {
+                    if (item.classType === 'master') {
+                        exprArr.push('"$.data[*].' + mf + '"');
+                    } else if (item.classType === 'oneToMany') {
                         exprArr.push('"$.data[*].*.' + mf + '"');
                     } else {
-                        exprArr.push('"$.data[*].' + mf + '"');
+                        exprArr.push('"$.data[*].*[*].' + mf + '"');
                     }
                 }
                 let expr = exprArr.join(', ');
@@ -409,6 +461,41 @@ public class <%- className %>Controller {
         if (enumArr != null && enumArr.length > 0) {
             enumExpression = enumArr.join(', ');
         }
+
+        let staffArr = [];
+        let staffExpression = '';
+        if (staffRefData != null && staffRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of staffRefData) {
+                if (item.classType === 'master') {
+                    staffArr.push('"$.data[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    staffArr.push('"$.data[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    staffArr.push('"$.data[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
+            }
+        }
+        if (staffArr != null && staffArr.length > 0) {
+            staffExpression = staffArr.join(', ');
+        }
+
+        let deptArr = [];
+        let deptExpression = '';
+        if (deptRefData != null && deptRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of deptRefData) {
+                if (item.classType === 'master') {
+                    deptArr.push('"$.data[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    deptArr.push('"$.data[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    deptArr.push('"$.data[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
+            }
+        }
+        if (deptArr != null && deptArr.length > 0) {
+            deptExpression = deptArr.join(', ');
+        }
+
         -%>
     /**
      * 根据IDS查询
@@ -424,6 +511,12 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/find-by-ids"})
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (dictExpression != '') { -%>
                     @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
                 <%_ } -%>
@@ -464,11 +557,15 @@ public class <%- className %>Controller {
         }
         let dictArr = [];
         let dictExpression = '';
-        if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
-            for (const item of dictFields) {
-                dictArr.push('"$.data.rows[*].' + item + '"')
-                dictArr.push('"$.data.rows[*].*.' + item + '"')
-                dictArr.push('"$.data.rows[*].*[*].' + item + '"')
+        if (dictRefData != null && dictRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictRefData) {
+                if (item.classType === 'master') {
+                    dictArr.push('"$.data.rows[*].' + item.fieldName + '"');
+                } else if (item.classType === 'oneToMany') {
+                    dictArr.push('"$.data.rows[*].*.' + item.fieldName + '"');
+                } else {
+                    dictArr.push('"$.data.rows[*].*[*].' + item.fieldName + '"');
+                }
             }
         }
         if (dictArr != null && dictArr.length > 0) {
@@ -501,10 +598,12 @@ public class <%- className %>Controller {
                 let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
                 const exprArr = [];
                 for (const mf of item.masterField) {
-                    if (item.isChildren) {
+                    if (item.classType === 'master') {
+                        exprArr.push('"$.data.rows[*].' + mf + '"');
+                    } else if (item.classType === 'oneToMany') {
                         exprArr.push('"$.data.rows[*].*.' + mf + '"');
                     } else {
-                        exprArr.push('"$.data.rows[*].' + mf + '"');
+                        exprArr.push('"$.data.rows[*].*[*].' + mf + '"');
                     }
                 }
                 let expr = exprArr.join(', ');
@@ -514,6 +613,41 @@ public class <%- className %>Controller {
         if (refArr != null && refArr.length > 0) {
             refExpression = refArr.join(', ');
         }
+
+        let staffArr = [];
+        let staffExpression = '';
+        if (staffRefData != null && staffRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of staffRefData) {
+                if (item.classType === 'master') {
+                    staffArr.push('"$.data.rows[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    staffArr.push('"$.data.rows[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    staffArr.push('"$.data.rows[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
+            }
+        }
+        if (staffArr != null && staffArr.length > 0) {
+            staffExpression = staffArr.join(', ');
+        }
+
+        let deptArr = [];
+        let deptExpression = '';
+        if (deptRefData != null && deptRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of deptRefData) {
+                if (item.classType === 'master') {
+                    deptArr.push('"$.data.rows[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    deptArr.push('"$.data.rows[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    deptArr.push('"$.data.rows[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
+            }
+        }
+        if (deptArr != null && deptArr.length > 0) {
+            deptExpression = deptArr.join(', ');
+        }
+
         -%>
     /**
      * 分页列表查询
@@ -529,6 +663,12 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/page-list"})
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (dictExpression != '') { -%>
                     @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
                 <%_ } -%>
@@ -629,11 +769,15 @@ public class <%- className %>Controller {
         }
         let dictArr = [];
         let dictExpression = '';
-        if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
-            for (const item of dictFields) {
-                dictArr.push('"$.data.' + item + '"')
-                dictArr.push('"$.data.*.' + item + '"')
-                dictArr.push('"$.data.*[*].' + item + '"')
+        if (dictRefData != null && dictRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictRefData) {
+                if (item.classType === 'master') {
+                    dictArr.push('"$.data.' + item.fieldName + '"');
+                } else if (item.classType === 'oneToMany') {
+                    dictArr.push('"$.data.*.' + item.fieldName + '"');
+                } else {
+                    dictArr.push('"$.data.*[*].' + item.fieldName + '"');
+                }
             }
         }
         if (dictArr != null && dictArr.length > 0) {
@@ -666,10 +810,12 @@ public class <%- className %>Controller {
                 let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
                 const exprArr = [];
                 for (const mf of item.masterField) {
-                    if (item.isChildren) {
+                    if (item.classType === 'master') {
+                        exprArr.push('"$.data.' + mf + '"');
+                    } else if (item.classType === 'oneToMany') {
                         exprArr.push('"$.data.*.' + mf + '"');
                     } else {
-                        exprArr.push('"$.data.' + mf + '"');
+                        exprArr.push('"$.data.*[*].' + mf + '"');
                     }
                 }
                 let expr = exprArr.join(', ');
@@ -679,6 +825,41 @@ public class <%- className %>Controller {
         if (refArr != null && refArr.length > 0) {
             refExpression = refArr.join(', ');
         }
+
+        let staffArr = [];
+        let staffExpression = '';
+        if (staffRefData != null && staffRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of staffRefData) {
+                if (item.classType === 'master') {
+                    staffArr.push('"$.data.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    staffArr.push('"$.data.*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    staffArr.push('"$.data.*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
+            }
+        }
+        if (staffArr != null && staffArr.length > 0) {
+            staffExpression = staffArr.join(', ');
+        }
+
+        let deptArr = [];
+        let deptExpression = '';
+        if (deptRefData != null && deptRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of deptRefData) {
+                if (item.classType === 'master') {
+                    deptArr.push('"$.data.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    deptArr.push('"$.data.*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    deptArr.push('"$.data.*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
+            }
+        }
+        if (deptArr != null && deptArr.length > 0) {
+            deptExpression = deptArr.join(', ');
+        }
+
         -%>
     /**
      * 单条记录查询
@@ -694,6 +875,12 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list-one"})
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (dictExpression != '') { -%>
                     @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
                 <%_ } -%>
@@ -740,11 +927,15 @@ public class <%- className %>Controller {
         }
         let dictArr = [];
         let dictExpression = '';
-        if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
-            for (const item of dictFields) {
-                dictArr.push('"$.data[*].' + item + '"')
-                dictArr.push('"$.data[*].*.' + item + '"')
-                dictArr.push('"$.data[*].*[*].' + item + '"')
+        if (dictRefData != null && dictRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictRefData) {
+                if (item.classType === 'master') {
+                    dictArr.push('"$.data[*].' + item.fieldName + '"');
+                } else if (item.classType === 'oneToMany') {
+                    dictArr.push('"$.data[*].*.' + item.fieldName + '"');
+                } else {
+                    dictArr.push('"$.data[*].*[*].' + item.fieldName + '"');
+                }
             }
         }
         if (dictArr != null && dictArr.length > 0) {
@@ -777,10 +968,12 @@ public class <%- className %>Controller {
                 let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
                 const exprArr = [];
                 for (const mf of item.masterField) {
-                    if (item.isChildren) {
+                    if (item.classType === 'master') {
+                        exprArr.push('"$.data[*].' + mf + '"');
+                    } else if (item.classType === 'oneToMany') {
                         exprArr.push('"$.data[*].*.' + mf + '"');
                     } else {
-                        exprArr.push('"$.data[*].' + mf + '"');
+                        exprArr.push('"$.data[*].*[*].' + mf + '"');
                     }
                 }
                 let expr = exprArr.join(', ');
@@ -790,6 +983,41 @@ public class <%- className %>Controller {
         if (refArr != null && refArr.length > 0) {
             refExpression = refArr.join(', ');
         }
+
+        let staffArr = [];
+        let staffExpression = '';
+        if (staffRefData != null && staffRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of staffRefData) {
+                if (item.classType === 'master') {
+                    staffArr.push('"$.data[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    staffArr.push('"$.data[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    staffArr.push('"$.data[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
+            }
+        }
+        if (staffArr != null && staffArr.length > 0) {
+            staffExpression = staffArr.join(', ');
+        }
+
+        let deptArr = [];
+        let deptExpression = '';
+        if (deptRefData != null && deptRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of deptRefData) {
+                if (item.classType === 'master') {
+                    deptArr.push('"$.data[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    deptArr.push('"$.data[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    deptArr.push('"$.data[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
+            }
+        }
+        if (deptArr != null && deptArr.length > 0) {
+            deptExpression = deptArr.join(', ');
+        }
+
         -%>
     /**
      * 不分页列表查询
@@ -805,6 +1033,12 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list"})
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                 <%_ if (dictExpression != '') { -%>
                     @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
                 <%_ } -%>
