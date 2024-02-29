@@ -160,6 +160,8 @@ async  action(){
     templateConfig.localPostGreSqlDbPort = properties.get("localPostGreSqlDbPort");
     templateConfig.localDmDbHost = properties.get("localDmDbHost");
     templateConfig.localDmDbPort = properties.get("localDmDbPort");
+    templateConfig.localTiDbHost = properties.get("localTiDbHost");
+    templateConfig.localTiDbPort = properties.get("localTiDbPort");
     templateConfig.mavenPubliclUrl = properties.get("mavenPubliclUrl");
     templateConfig.localNacosHost = properties.get("localNacosHost");
     templateConfig.localDiscoveryEnabled = properties.get("localDiscoveryEnabled");
