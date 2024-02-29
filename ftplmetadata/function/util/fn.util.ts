@@ -385,11 +385,11 @@ export class FN {
             columnDefinition = columnDefinition + ', scale = ' + field.dataPrecision;
         }
 
-        if (field.columnType == 'DATETIME' && projectInfo.databaseType == 'MYSQL') {
+        if (field.columnType == 'DATETIME' && (projectInfo.databaseType == 'MYSQL' || projectInfo.databaseType == 'TI')) {
             columnDefinition = columnDefinition + ', columnDefinition = "datetime"';
         }
 
-        if (field.columnType == 'DECIMAL' && projectInfo.databaseType == 'MYSQL') {
+        if (field.columnType == 'DECIMAL' && (projectInfo.databaseType == 'MYSQL' || projectInfo.databaseType == 'TI')) {
             if (field.dataMaxLength  == undefined || field.dataMaxLength == null || field.dataPrecision == undefined || field.dataPrecision == null){
                 //防止有脏数据
                 columnDefinition = columnDefinition + ', columnDefinition = "decimal(24,6)"';
