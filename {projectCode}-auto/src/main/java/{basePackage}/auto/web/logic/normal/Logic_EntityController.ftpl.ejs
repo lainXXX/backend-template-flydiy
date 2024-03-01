@@ -28,6 +28,7 @@ import cn.afterturn.easypoi.handler.inter.IExcelDictHandler;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
 import cn.flydiy.cloud.plugin.validator.rule.RequiredRuleSupport;
 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+import cn.flydiy.cloud.runtime.support.datascope.annotation.DataScope;
 import cn.flydiy.cloud.runtime.support.security.authorization.registry.PermissionRegistry;
 <%_ } else { -%>
 import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
@@ -159,6 +160,9 @@ api.apiDefinitions.forEach(apiDefinition => {
                     @ExtensionProperty(name = "apiType", value = "<%- base.apiType %>")
             })
     })
+<%_ if (base.subType === 'MODEL' && projectInfo.templateCode === 'server-runtime') {-%>
+    @DataScope(value = <%- base.refModels %>)
+<%_ } -%>
 <%_// 请求类型：POST、GET、DELETE、PUT
         if (httpType === 'POST') {
         -%>
