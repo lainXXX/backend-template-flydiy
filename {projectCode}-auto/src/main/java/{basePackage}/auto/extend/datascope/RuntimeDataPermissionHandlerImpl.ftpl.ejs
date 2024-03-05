@@ -127,7 +127,7 @@ public class RuntimeDataPermissionHandlerImpl implements DataPermissionHandler {
             *  "write": ["id", "birth_date", "first_name", "customer_id", "last_name", "last_modified_date", "last_modified_by", "created_by", "relationship", "created_date", "phone", "email"],
             *  "filterRule": {
             *      "type": "system",
-            *      "value": "ROLE_SCOPE",
+            *      "value": "MY_ROLE_SCOPE",
             *      "orgIds": ["1", "2", "3"]
             *    }
             * }
@@ -333,7 +333,7 @@ public class RuntimeDataPermissionHandlerImpl implements DataPermissionHandler {
                 joinExpression = getOnlyDepartment(auditOrgBy, alias);
             } else if (StrUtil.equalsIgnoreCase("DEPARTMENT_AND_SUBDEPARTMENT", value)) {
                 joinExpression = getDepartmentAndSubDepartment(auditOrgBy, alias);
-            } else if (StrUtil.equalsIgnoreCase("ROLE_SCOPE", value)) {
+            } else if (StrUtil.equalsIgnoreCase("MY_ROLE_SCOPE", value)) {
                 if (CollUtil.isNotEmpty(orgIdsArray)) {
                     List<String> orgIds = orgIdsArray.stream().map(Object::toString).collect(Collectors.toList());
                     joinExpression = getRoleScope(auditOrgBy, alias, orgIds);
