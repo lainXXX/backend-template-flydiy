@@ -175,6 +175,25 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                 apiBase.controllerCustomAnnotation = controllerCustomAnnotation;
                 apiBase.enableTransaction = logic.enableTransaction === '1';
                 apiBase.isHaveModel = isHaveModel;
+                let refModels = []
+                if (apiBase.subType === 'MODEL') {
+                    if (logic.referenceId !== null && logic.referenceId !== '') {
+                        refModels.push(modelMap[logic.referenceId].code)
+                    }
+                    if (logic.sonModelIds !== null && logic.sonModelIds !== '') {
+                        for (const sonModelId of logic.sonModelIds.split(',')) {
+                            const model = modelMap[modelColumnMap[sonModelId].modelId];
+                            const refModel = modelMap[modelColumnMap[sonModelId].refModelId];
+                            if (model !== undefined && model !== null && !refModels.includes(model.code)) {
+                                refModels.push(model.code)
+                            }
+                            if (refModel !== undefined && refModel !== null && !refModels.includes(refModel.code)) {
+                                refModels.push(refModel.code)
+                            }
+                        };
+                    }
+                }
+                apiBase.refModels = "{" + JSON.stringify(refModels).slice(1, -1) + "}";
                 apiDefinition.base = apiBase;
             }
 
