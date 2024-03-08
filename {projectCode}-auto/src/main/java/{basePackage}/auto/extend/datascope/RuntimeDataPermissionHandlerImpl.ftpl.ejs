@@ -11,11 +11,9 @@ import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.plugins.handler.DataPermissionHandler;
 import com.google.common.collect.ImmutableMap;
 import net.sf.jsqlparser.JSQLParserException;
-import net.sf.jsqlparser.expression.Alias;
-import net.sf.jsqlparser.expression.Expression;
-import net.sf.jsqlparser.expression.LongValue;
-import net.sf.jsqlparser.expression.StringValue;
+import net.sf.jsqlparser.expression.*;
 import net.sf.jsqlparser.expression.operators.conditional.AndExpression;
+import net.sf.jsqlparser.expression.operators.conditional.OrExpression;
 import net.sf.jsqlparser.expression.operators.relational.*;
 import net.sf.jsqlparser.parser.CCJSqlParserUtil;
 import net.sf.jsqlparser.schema.Column;
@@ -315,45 +313,79 @@ public class RuntimeDataPermissionHandlerImpl implements DataPermissionHandler {
             return plainSelectWhere;
         }
 
-        JSONObject filterRule = dataScope.getJSONObject("filterRule");
-        if (filterRule == null) {
+        JSONArray filterRuleList = dataScope.getJSONArray("filterRuleList");
+        if (CollUtil.isEmpty(filterRuleList)) {
             return plainSelectWhere;
         }
-        String type = filterRule.getStr("type");
-        JSONArray orgIdsArray = filterRule.getJSONArray("orgIds");
-        String alias = MapUtil.getStr(tableNameAliasMap, tableName, null);
-        Expression joinExpression = null;
-        // 如果type=system：值为ONLY_SELF（仅自己），ONLY_DEPARTMENT（本部门），DEPARTMENT_AND_SUBDEPARTMENT（本部门及下级部门）
-        // 如果type=custom：值为自定义填写的sql
-        if (StrUtil.equalsIgnoreCase("system", type)) {
-            String value = filterRule.getStr("value");
-            if (StrUtil.equalsIgnoreCase("ONLY_SELF", value)) {
-                joinExpression = getOnlySelf(auditOwnedBy, alias);
-            } else if (StrUtil.equalsIgnoreCase("ONLY_DEPARTMENT", value)) {
-                joinExpression = getOnlyDepartment(auditOrgBy, alias);
-            } else if (StrUtil.equalsIgnoreCase("DEPARTMENT_AND_SUBDEPARTMENT", value)) {
-                joinExpression = getDepartmentAndSubDepartment(auditOrgBy, alias);
-            } else if (StrUtil.equalsIgnoreCase("MY_ROLE_SCOPE", value)) {
-                if (CollUtil.isNotEmpty(orgIdsArray)) {
-                    List<String> orgIds = orgIdsArray.stream().map(Object::toString).collect(Collectors.toList());
-                    joinExpression = getRoleScope(auditOrgBy, alias, orgIds);
+        List<Expression> joinExpressionList = new ArrayList<>();
+        for (int i = 0; i < filterRuleList.size(); i++) {
+            JSONObject filterRule = filterRuleList.getJSONObject(i);
+            if (filterRule == null) {
+                continue;
+            }
+            Expression joinExpression = null;
+            String type = filterRule.getStr("type");
+            JSONArray orgIdsArray = filterRule.getJSONArray("orgIds");
+            String alias = MapUtil.getStr(tableNameAliasMap, tableName, null);
+            // 如果type=system：值为ONLY_SELF（仅自己），ONLY_DEPARTMENT（本部门），DEPARTMENT_AND_SUBDEPARTMENT（本部门及下级部门）
+            // 如果type=custom：值为自定义填写的sql
+            if (StrUtil.equalsIgnoreCase("system", type)) {
+                String value = filterRule.getStr("value");
+                if (StrUtil.equalsIgnoreCase("ONLY_SELF", value)) {
+                    joinExpression = getOnlySelf(auditOwnedBy, alias);
+                } else if (StrUtil.equalsIgnoreCase("ONLY_DEPARTMENT", value)) {
+                    joinExpression = getOnlyDepartment(auditOrgBy, alias);
+                } else if (StrUtil.equalsIgnoreCase("DEPARTMENT_AND_SUBDEPARTMENT", value)) {
+                    joinExpression = getDepartmentAndSubDepartment(auditOrgBy, alias);
+                } else if (StrUtil.equalsIgnoreCase("MY_ROLE_SCOPE", value)) {
+                    if (CollUtil.isNotEmpty(orgIdsArray)) {
+                        List<String> orgIds = orgIdsArray.stream().map(Object::toString).collect(Collectors.toList());
+                        joinExpression = getRoleScope(auditOrgBy, alias, orgIds);
+                    }
                 }
             }
-        }
-        if (StrUtil.equalsIgnoreCase("custom", type)) {
-            // 自定义的时候，value为对象
-            JSONObject valueObject = filterRule.getJSONObject("value");
-            String valueObjectType = valueObject.getStr("type");
-            if (StrUtil.isNotBlank(valueObjectType)) {
-                if (valueObjectType.equalsIgnoreCase("bean")) {
-                    joinExpression = getCustomByProvider(alias, valueObject.getStr("beanName"));
+            if (StrUtil.equalsIgnoreCase("custom", type)) {
+                // 自定义的时候，value为对象
+                JSONObject valueObject = filterRule.getJSONObject("value");
+                String valueObjectType = valueObject.getStr("type");
+                if (StrUtil.isNotBlank(valueObjectType)) {
+                    if (valueObjectType.equalsIgnoreCase("bean")) {
+                        joinExpression = getCustomByProvider(alias, valueObject.getStr("beanName"));
+                    }
                 }
             }
+            if (joinExpression != null) {
+                joinExpressionList.add(joinExpression);
+            }
         }
-        if (joinExpression != null && plainSelectWhere != null) {
-            return new AndExpression(plainSelectWhere, joinExpression);
-        } else if (joinExpression != null && plainSelectWhere == null) {
-            return joinExpression;
+        Parenthesis parenthesis = null;
+        if (CollUtil.isNotEmpty(joinExpressionList)) {
+            if (joinExpressionList.size() == 1) {
+                parenthesis = new Parenthesis(joinExpressionList.get(0));
+            } else {
+                int count = 1;
+                OrExpression orExpression = null;
+                for (Expression expression : joinExpressionList) {
+                    if (count == 1) {
+                        orExpression = new OrExpression();
+                        orExpression.withLeftExpression(expression);
+                    } else if (count == 2) {
+                        orExpression.withRightExpression(expression);
+                    } else {
+                        OrExpression leftExpression = orExpression;
+                        orExpression = new OrExpression();
+                        orExpression.withLeftExpression(leftExpression);
+                        orExpression.withRightExpression(expression);
+                    }
+                    count++;
+                }
+                parenthesis = new Parenthesis(orExpression);
+            }
+        }
+        if (parenthesis != null && plainSelectWhere != null) {
+            return new AndExpression(plainSelectWhere, parenthesis);
+        } else if (parenthesis != null && plainSelectWhere == null) {
+            return parenthesis;
         }
         return plainSelectWhere;
     }
