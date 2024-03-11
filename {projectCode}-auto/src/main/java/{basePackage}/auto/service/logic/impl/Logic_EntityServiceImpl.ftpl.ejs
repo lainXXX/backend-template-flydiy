@@ -459,6 +459,9 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
     <%- serviceCustomAnnotation %>
     <%_ }) -%>
+    <%_ if (!base.isQuery) { -%>
+    @Transactional(rollbackFor = Exception.class)
+    <%_ } -%>
     <%_ if (base.enableTransaction) { -%>
     @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
     <%_ } -%>

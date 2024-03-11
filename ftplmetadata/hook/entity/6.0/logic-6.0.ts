@@ -224,6 +224,7 @@ export class ApiDefinitionBase_6_0 {
     isExprot: boolean = false;//是否包含导出节点
     isHaveModel: boolean;//项目是否有模型
     refModels: string;//逻辑关联模型的表
+    isQuery: boolean;//API类型
 }
 
 export class ApiOrder_6_0 {
