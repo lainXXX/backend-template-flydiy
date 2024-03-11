@@ -188,11 +188,11 @@ public class <%- util.capFirst(utilClassName) %> {
         -%>
                 <%_ if (slaveField.logic) {
                         if (slaveField.dataDomainId === 'INT' || slaveField.dataDomainId === 'LONG' || slaveField.dataDomainId === 'TIMESTAMP') {-%>
-        lambdaWrapper.eq("t.<%- slaveField.columnName -%>", 0);
+        lambdaWrapper.eq("<%- t %>.<%- slaveField.columnName -%>", 0);
                     <%_ } else if (slaveField.dataDomainId === 'BOOL'){-%>
-        lambdaWrapper.eq("t.<%- slaveField.columnName -%>", false);
+        lambdaWrapper.eq("<%- t %>.<%- slaveField.columnName -%>", false);
                     <%_ } else if (slaveField.dataDomainId === 'TEXT'){-%>
-        lambdaWrapper.eq("t.<%- slaveField.columnName -%>", "0");
+        lambdaWrapper.eq("<%- t %>.<%- slaveField.columnName -%>", "0");
                     <%_ }-%>
 
                 <%_ } else if (slaveField.searchType == null || slaveField.searchType == '' || slaveField.searchType == undefined) { -%>
