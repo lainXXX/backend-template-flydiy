@@ -211,6 +211,7 @@ export class LogicServiceFtpl extends MainHandler {
         if (hasSqlModels) {
             logicServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.sql.*;`)
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.*;`)
             logicPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.domain.*;`);
 
         }
