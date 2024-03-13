@@ -174,7 +174,6 @@ export class LogicServiceFtpl extends MainHandler {
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.*;`)
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.*;`)
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.*;`)
-            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.*;`)
         }
 
         const apiHasForm = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'update' && m.base.subType !== 'JOB').some(m => m.inputParams.length);
