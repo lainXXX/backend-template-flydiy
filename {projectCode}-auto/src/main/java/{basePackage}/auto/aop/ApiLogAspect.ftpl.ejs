@@ -208,7 +208,9 @@ public class ApiLogAspect {
         log.setSystemName(systemName);
         log.setOperatorType(apiType);
         log.setUrl(apiUrl);
-        log.setCreatedBy(user.getUsername());
+        if( null !=user ){
+            log.setCreatedBy(user.getUsername());
+        }
         log.setParam(objJson);
         log.setApiName(apiName);
         log.setCreatedDate(createdDate);
@@ -223,13 +225,17 @@ public class ApiLogAspect {
         return json;
     }
 
-    /**
+  /**
      * 获取用户信息
      */
     private User getUser() {
-        User user = SecurityUtils.getLoginUser().get();
-        if (Objects.isNull(user)) {
-            user = User.buildSimpleUser("NOLOGINUSER", null);
+        User user = null;
+        Optional<User> user1 = Optional.ofNullable(SecurityUtils.getLoginUser()).orElse(null);
+        if (user1.isPresent()) {
+            user = SecurityUtils.getLoginUser().get();
+            if (Objects.isNull(user)) {
+                user = User.buildSimpleUser("NOLOGINUSER", null);
+            }
         }
         return user;
     }
