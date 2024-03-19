@@ -58,6 +58,16 @@ public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlMa
     <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("query") <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
 
     <%_ } -%>
+    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'DELETE_BY_PARAM'){ -%>
+    /**
+    * 单条记录查询
+    *
+    * @param query
+    * @return
+    */
+    Long <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("query") <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+
+    <%_ } -%>
     <%_ if(apiDefinitionVO.sqlInfo.apiType === 'EXPORT'){ -%>
     /**
      * 全部查询
