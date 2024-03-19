@@ -19,11 +19,7 @@ import java.util.List;
  * @link
  * @version <%- baseDependence.displayName %>
  */
-<%_ if (data.dataSource == null || data.dataSource == '') { -%>
-@DS("master")
-<%_ } else { -%>
-@DS("<%- data.dataSource %>")
-<%_ } -%>
+
 @Mapper
 public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlMapper {
 
@@ -35,6 +31,11 @@ public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlMa
      * @param query
      * @return
      */
+    <%_ if (apiDefinitionVO.sqlInfo.dataSource == null || apiDefinitionVO.sqlInfo.dataSource == '') { -%>
+    @DS("master")
+    <%_ } else { -%>
+    @DS("<%- apiDefinitionVO.sqlInfo.dataSource %>")
+    <%_ } -%>
     List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("query") <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
 
     <%_ } -%>
@@ -45,6 +46,11 @@ public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlMa
      * @param page
      * @return
      */
+    <%_ if (apiDefinitionVO.sqlInfo.dataSource == null || apiDefinitionVO.sqlInfo.dataSource == '') { -%>
+    @DS("master")
+    <%_ } else { -%>
+    @DS("<%- apiDefinitionVO.sqlInfo.dataSource %>")
+    <%_ } -%>
     Page<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("page") Page<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> page, @Param("query") <%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
 
     <%_ } -%>
@@ -55,6 +61,11 @@ public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlMa
      * @param query
      * @return
      */
+    <%_ if (apiDefinitionVO.sqlInfo.dataSource == null || apiDefinitionVO.sqlInfo.dataSource == '') { -%>
+    @DS("master")
+    <%_ } else { -%>
+    @DS("<%- apiDefinitionVO.sqlInfo.dataSource %>")
+    <%_ } -%>
     <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("query") <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
 
     <%_ } -%>
@@ -75,6 +86,11 @@ public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlMa
      * @param query
      * @return
      */
+    <%_ if (apiDefinitionVO.sqlInfo.dataSource == null || apiDefinitionVO.sqlInfo.dataSource == '') { -%>
+    @DS("master")
+    <%_ } else { -%>
+    @DS("<%- apiDefinitionVO.sqlInfo.dataSource %>")
+    <%_ } -%>
     List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("query") <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
 
     /**
@@ -83,6 +99,11 @@ public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlMa
      * @param query
      * @return
      */
+    <%_ if (apiDefinitionVO.sqlInfo.dataSource == null || apiDefinitionVO.sqlInfo.dataSource == '') { -%>
+    @DS("master")
+    <%_ } else { -%>
+    @DS("<%- apiDefinitionVO.sqlInfo.dataSource %>")
+    <%_ } -%>
     Long <%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) + 'Count' %>(@Param("query") <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
 
     /**
@@ -91,6 +112,11 @@ public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlMa
      * @param page
      * @return
      */
+    <%_ if (apiDefinitionVO.sqlInfo.dataSource == null || apiDefinitionVO.sqlInfo.dataSource == '') { -%>
+    @DS("master")
+    <%_ } else { -%>
+    @DS("<%- apiDefinitionVO.sqlInfo.dataSource %>")
+    <%_ } -%>
     Page<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("page") Page<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> page, @Param("query") <%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
 
     <%_ } -%>
