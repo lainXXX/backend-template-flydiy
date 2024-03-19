@@ -104,7 +104,7 @@ public class SequenceRuleUtil {
         log.info("lockId:{}", lockId);
 
         // 获取锁超时时间为3秒
-        sequenceValue = (String) distributedLock.execute(lockId, 3000, new Callback() {
+        sequenceValue = (String) distributedLock.execute(lockId, 10000, 1000, new Callback() {
 
             @Override
             public String onGetLock() {
@@ -113,7 +113,7 @@ public class SequenceRuleUtil {
 
             @Override
             public Object onTimeout() {
-                log.error("序列号获取失败， 分布式锁获取超时，请稍后再试！！projectId:{},table:{},col:{},rule:{}", sequenceInfo.getProjectCode(), sequenceInfo.getTableName(), sequenceInfo.getColumnName(), sequenceInfo.getRule());
+                log.error("序列号获取失败，分布式锁获取超时，请稍后再试！！projectId:{},table:{},col:{},rule:{}", sequenceInfo.getProjectCode(), sequenceInfo.getTableName(), sequenceInfo.getColumnName(), sequenceInfo.getRule());
                 throw new RuntimeException("序列号获取失败， 分布式锁获取超时，请稍后再试！！");
             }
 

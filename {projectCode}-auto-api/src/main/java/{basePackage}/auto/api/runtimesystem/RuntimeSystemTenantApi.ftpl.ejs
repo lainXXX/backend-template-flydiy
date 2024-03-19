@@ -1,0 +1,33 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.response.ResponseInfo;
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.RequestBody;
+<%_ if (runtimeSystemTenantApiImports != null && runtimeSystemTenantApiImports.length > 0) { -%>
+<%_ runtimeSystemTenantApiImports.forEach(runtimeSystemTenantApiImport => { -%>
+<%- runtimeSystemTenantApiImport %>
+<%_ }) -%>
+<%_ } -%>
+import java.util.List;
+
+import static cn.flydiy.cloud.base.constant.Constant.INNER_PATH_PREFIX;
+
+/**
+ * 运行态
+ *
+ * @author 飞速低代码平台
+ * @version 飞速后端模版
+ * @link
+ */
+@FeignClient(name = "nts-foundation-runtime-system")
+public interface RuntimeSystemTenantApi {
+    @PostMapping(
+            value = INNER_PATH_PREFIX + "/api/v7/tenant/list",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    ResponseInfo<List<TenantListDTO>> list(@RequestBody TenantListQuery query);
+
+}

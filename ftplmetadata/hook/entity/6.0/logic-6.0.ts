@@ -143,6 +143,11 @@ export class InputParam_6_0 extends ApiParamBase<InputParam_6_0> {
      * 字典类型
      */
     dataDomainId: string;
+
+    /**
+     * 表字段类型
+     */
+    columnType: string;
 }
 
 /**
@@ -163,6 +168,11 @@ export class OutParam_6_0 extends ApiParamBase<OutParam_6_0> {
      * 数据域id
      */
     dataDomainId: string;
+
+    /**
+     * 表字段类型
+     */
+    columnType: string;
 }
 
 export class ApiParamConfigEnum {
@@ -213,6 +223,7 @@ export class ApiDefinitionBase_6_0 {
     cron: string;//定时任务表达式
     isExprot: boolean = false;//是否包含导出节点
     isHaveModel: boolean;//项目是否有模型
+    refModels: string;//逻辑关联模型的表
 }
 
 export class ApiOrder_6_0 {
@@ -245,6 +256,11 @@ export class StaffDeptMulti_6_0 {
      * API入参字段名
      */
     propertyName: string;
+
+    /**
+     * 变量名
+     */
+    varName: string;
 
     /**
      * 人员多选Mapper

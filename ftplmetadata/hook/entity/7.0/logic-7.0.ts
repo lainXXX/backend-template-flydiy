@@ -20,6 +20,7 @@ export class LogicInfo_7_0 {
     description: string;//逻辑描述
     cron: string;//定时任务表达式
     urlPrefix:string;//swagger导入逻辑须带请求前缀
+    sonModelIds: string;//子模型ids
 
     /**
      * 逻辑图形数据
@@ -311,4 +312,13 @@ export class LogicSystem_7_0 {
 export class LogicSystemParam_7_0 extends LogicParamBase<LogicSystemParam_7_0> {
     systemId!: string;
     type: string = 'INPUT';
+}
+
+/**
+ * 系统函数模型出入参数
+ */
+export class LogicSwaggerSetting{
+    id: string;
+    code: string;
+    domainUrl: string;
 }

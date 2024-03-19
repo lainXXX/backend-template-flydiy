@@ -70,9 +70,11 @@ export class QueryProjectInfoFtpl extends DatabaseMetadataHandler {
             "t2.template_id AS templateId, " +
             "t2.gitlab_project_id AS gitlabProjectId, " +
             "t2.branch, " +
+            "t2.framework_version as frameworkVersion, " +
             "t3.tag, " +
             "t3.sha, " +
             "t3.description, " +
+            "t3.framework_version as parentFrameworkVersion, " +
             "t3.code AS templateCode, " +
             "t3.name AS templateName " +
             "FROM t_project t1 " +
@@ -91,23 +93,26 @@ export class QueryProjectInfoFtpl extends DatabaseMetadataHandler {
         // 应用ID
         const workId = project[0].workId;
 
+
         /**
          * 获取应用信息
          */
         const work = await this.ds.query(
             // id,code,name,icon,description,gitlab_tpl_group,gitlab_code_group
             "SELECT " +
-            "id, " +
-            "code, " +
-            "name, " +
-            "icon, " +
-            "description, " +
-            "gitlab_tpl_group, " +
-            "gitlab_code_group " +
-            "FROM t_work " +
+            "wk.id, " +
+            "wk.code, " +
+            "wk.name, " +
+            "wk.icon, " +
+            "wk.description, " +
+            "wk.gitlab_tpl_group, " +
+            "wk.gitlab_code_group, " +
+            "group_concat(wur.user_account) as appMember " +
+            "FROM t_work wk LEFT JOIN t_work_user_ref wur ON wk.id = wur.work_id " +
             "WHERE " +
-            "id = ? " +
-            "AND is_deleted = '0'",
+            "(wk.id = ? " +
+            "AND wk.is_deleted = '0') " +
+            "GROUP BY wk.id",
             [
                 workId
             ]

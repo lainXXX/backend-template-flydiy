@@ -86,7 +86,15 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
      */
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
     <%_ if (importPropType === 'Date') { -%>
+         <%_ if (inputParam.columnType == 'DATE') { -%>
+    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd", exportFormat = "yyyy-MM-dd")
+                    <%_ } else if (inputParam.columnType == 'TIME') { -%>
+    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", importFormat = "HH:mm:ss", exportFormat = "HH:mm:ss")
+                    <%_ } else if (inputParam.columnType == 'DATETIME') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
+                    <%_ } else { -%>
+    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
+                    <%_ } -%>
     <%_ } else if (inputParam.dictCode != null && inputParam.dictCode != '') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", dict = "<%- inputParam.dictCode %>")
     <%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
@@ -107,7 +115,11 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         <%_ } -%>
     <%_ } -%>
     @JsonProperty(value = "<%- inputParam.propertyName %>")
+<%_ if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
+    private <%- importPropType %> <%- inputParam.propertyName %> = new ArrayList<>();
+<% } else { -%>
     private <%- importPropType %> <%- inputParam.propertyName %>;
+<%_ } -%>
 
 <%_})
 } else {
@@ -210,13 +222,18 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     @Meta(rawModel = "<%- inputParam.refModelCode %>",rawField = "<%- inputParam.relatedPropertyName %>")
     <%_ } -%>
     @JsonProperty(value = "<%- inputParam.propertyName %>")
-    private List<<%- paramType %>> <%- inputParam.propertyName %>;
+    private List<<%- paramType %>> <%- inputParam.propertyName %> = new ArrayList<>();
         <%_ } else { -%>
     <%_ if ( inputParam.relatedPropertyName != undefined && inputParam.relatedPropertyName != null ) { -%>
     @Meta(rawModel = "<%- inputParam.refModelCode %>",rawField = "<%- inputParam.relatedPropertyName %>")
     <%_ } -%>
     @JsonProperty(value = "<%- inputParam.propertyName %>")
+    <%_ if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
+    private <%- paramType %> <%- inputParam.propertyName %> = new ArrayList<>();
+    <% } else { -%>
     private <%- paramType %> <%- inputParam.propertyName %>;
+    <%_ } -%>
+
     <%_ } -%>
 
 <%_ }
@@ -260,7 +277,7 @@ inputParams.forEach(inputParam => {
          */
         @ApiModelProperty("<%- children.propertyDisplayName %>")
         @JsonProperty(value = "<%- children.propertyName %>")
-        private List<<%- children.propertyType %>> <%- children.propertyName %>;
+        private List<<%- children.propertyType %>> <%- children.propertyName %> = new ArrayList<>();
 
     <%_ }); -%>
     }
@@ -344,7 +361,11 @@ inputParams.forEach(inputParam => {
         <%_ if (children.array && children.dataDomainId !== 'STAFF_MULTIPLE' && children.dataDomainId !== 'DEPT_MULTIPLE') {-%>
         private List<<%- children.propertyType %>> <%- children.propertyName %> = new ArrayList<>();
         <%_ } else { -%>
+        <%_ if (children.dataDomainId === 'STAFF_MULTIPLE' || children.dataDomainId === 'DEPT_MULTIPLE') { -%>
+        private <%- children.propertyType %> <%- children.propertyName %> = new ArrayList<>();
+        <% } else { -%>
         private <%- children.propertyType %> <%- children.propertyName %>;
+        <%_ } -%>
         <%_ } -%>
 
 <%_     }
@@ -408,7 +429,7 @@ inputParams.forEach(inputParam => {
                 @JsonProperty(value = "<%- sonChildren.propertyName %>")
                 <%_ if (sonChildren.dataDomainId === 'Object') { -%>
             <%_  if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE') { -%>
-                private List<Object> <%- sonChildren.propertyName %>;
+                private List<Object> <%- sonChildren.propertyName %> = new ArrayList<>();
              <%_ } else { -%>
                 private Object <%- sonChildren.propertyName %>;
             <%_ } _%>
@@ -416,7 +437,11 @@ inputParams.forEach(inputParam => {
             <%_ if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE') {-%>
                 private List<<%- sonChildren.propertyType %>> <%- sonChildren.propertyName %> = new ArrayList<>();
             <%_ }  else { -%>
+            <%_ if (sonChildren.dataDomainId === 'STAFF_MULTIPLE' || sonChildren.dataDomainId === 'DEPT_MULTIPLE') { -%>
+                private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %> = new ArrayList<>();
+            <% } else { -%>
                 private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %>;
+            <%_ } -%>
             <%_ } _%>
             <%_ } _%>
 

@@ -115,6 +115,45 @@ export class UserFtpl extends MainHandler {
                     util: util
                 }));
 
+            await fs.writeFile(`${autoSourceApiBasePath}/api/runtimesystem/RuntimeSystemTenantApi.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/runtimesystem/RuntimeSystemTenantApi.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    runtimeSystemTenantApiImports: runtimeSystemApiImports,
+                    util: util
+                }));
+
+            let dictApiImports: string[] = [];
+            dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.GetDictByCodesQuery;`);
+            dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.ListDictDataByTypeCodeQuery;`);
+            dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.GetDictByCodesVO;`);
+            await fs.writeFile(`${autoSourceApiBasePath}/api/runtimesystem/RuntimeSystemDictApi.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/runtimesystem/RuntimeSystemDictApi.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    dictApiImports: dictApiImports,
+                    util: util
+                }));
+
+            let multipleApiImports: string[] = [];
+            multipleApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.PlatformSelectEmpUserFindByUserIdQuery;`);
+            multipleApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.PlatformSelectOrgByOrgIdQuery;`);
+            multipleApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.EmpUserGetOneVO;`);
+            multipleApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.OrgGetOneVO;`);
+            await fs.writeFile(`${autoSourceApiBasePath}/api/runtimesystem/RuntimeSystemMultipleApi.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/runtimesystem/RuntimeSystemMultipleApi.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    multipleApiImports: multipleApiImports,
+                    util: util
+                }));
+
             basePackage = projectInfo.basePackage + ".auto.pojo.form.system";
 
             let enumsBasePackage = projectInfo.basePackage + ".auto.enums.*";
@@ -148,6 +187,17 @@ export class UserFtpl extends MainHandler {
                         util: util
                     }));
 
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/TenantListDTO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/TenantListDTO.ftpl.ejs`),
+                    {
+                        projectInfo: projectInfo,
+                        tables: tables,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        util: util
+                    }));
+
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/EmpUserListVO.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/EmpUserListVO.ftpl.ejs`),
@@ -170,11 +220,43 @@ export class UserFtpl extends MainHandler {
                         util: util
                     }));
 
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/EmpUserGetOneVO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/EmpUserGetOneVO.ftpl.ejs`),
+                    {
+                        projectInfo: projectInfo,
+                        tables: tables,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        util: util
+                    }));
+
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/OrgGetOneVO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/OrgGetOneVO.ftpl.ejs`),
+                    {
+                        projectInfo: projectInfo,
+                        tables: tables,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        util: util
+                    }));
+
             basePackage = projectInfo.basePackage + ".auto.pojo.query.system";
 
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/EmpUserListQuery.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/EmpUserListQuery.ftpl.ejs`),
+                    {
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        util: util,
+                    }));
+
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/TenantListQuery.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/TenantListQuery.ftpl.ejs`),
                     {
                         projectInfo: projectInfo,
                         baseDependence: baseDependence,
@@ -195,6 +277,27 @@ export class UserFtpl extends MainHandler {
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/OrgListQuery.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/OrgListQuery.ftpl.ejs`),
+                    {
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        util: util,
+                    }));
+
+
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/PlatformSelectEmpUserFindByUserIdQuery.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/PlatformSelectEmpUserFindByUserIdQuery.ftpl.ejs`),
+                    {
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        util: util,
+                    }));
+
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/PlatformSelectOrgByOrgIdQuery.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/PlatformSelectOrgByOrgIdQuery.ftpl.ejs`),
                     {
                         projectInfo: projectInfo,
                         baseDependence: baseDependence,

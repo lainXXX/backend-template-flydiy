@@ -43,7 +43,6 @@ public class <%- className %>Controller {
     @Resource
     private <%- className %>Service <%- classNameLower %>Service;
 
-
     <%_ if (skipControllers.indexOf("CREATE") == -1) { -%>
     /**
      * 单条新增
@@ -72,8 +71,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.save(form));
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ let resouceType = 'Boolean'
     let longType = 'Long' -%>
     <%_ if (skipControllers.indexOf("UPDATE") == -1) { -%>
@@ -104,8 +103,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- resouceType %>>success().data(<%- classNameLower %>Service.update(form));
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("SAVE_OR_UPDATE") == -1) { -%>
     /**
      * 单条新增或更新
@@ -134,8 +133,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.saveOrUpdate(form));
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("BATCH_CREATE") == -1) { -%>
     /**
      * 批量新增
@@ -164,8 +163,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<List<<%- idType %>>>success().data(<%- classNameLower %>Service.saveBatch(forms));
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("BATCH_UPDATE") == -1) { -%>
     /**
      * 批量更新
@@ -194,8 +193,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- resouceType %>>success().data(<%- classNameLower %>Service.updateBatch(forms));
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("DELETE") == -1) { -%>
     /**
      * 根据ID删除
@@ -215,8 +214,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- resouceType %>>success().data(<%- classNameLower %>Service.deleteById(id));
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("BATCH_DELETE") == -1) { -%>
     /**
      * 根据IDS删除
@@ -236,8 +235,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- resouceType %>>success().data(<%- classNameLower %>Service.deleteByIds(ids));
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("FINDONE") == -1) { -%>
         <%_ let auditFields = [];
             let expression = ''
@@ -250,7 +249,102 @@ public class <%- className %>Controller {
         }
         if (auditFields != null && auditFields.length > 0) {
             expression = auditFields.join(', ');
-        } -%>
+        }
+
+        let dictArr = [];
+        let dictExpression = '';
+        if (dictRefData != null && dictRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictRefData) {
+                if (item.classType === 'master') {
+                    dictArr.push('"$.data.' + item.fieldName + '"');
+                } else if (item.classType === 'oneToMany') {
+                    dictArr.push('"$.data.*.' + item.fieldName + '"');
+                } else {
+                    dictArr.push('"$.data.*[*].' + item.fieldName + '"');
+                }
+            }
+        }
+        if (dictArr != null && dictArr.length > 0) {
+            dictExpression = dictArr.join(', ');
+        }
+
+        let enumArr = [];
+        let enumExpression = '';
+        if (enumRefData != null && enumRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of enumRefData) {
+                for (const enumField of item.enumFields) {
+                    if (item.classType === 'master') {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    } else if (item.classType === 'oneToMany') {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.*.' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    } else {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.*[*].' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    }
+                }
+            }
+        }
+        if (enumArr != null && enumArr.length > 0) {
+            enumExpression = enumArr.join(', ');
+        }
+
+        let refArr = [];
+        let refExpression = '';
+        if (refRefData != null && refRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of refRefData) {
+                let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
+                const exprArr = [];
+                for (const mf of item.masterField) {
+                    if (item.classType === 'master') {
+                        exprArr.push('"$.data.' + mf + '"');
+                    } else if (item.classType === 'oneToMany') {
+                        exprArr.push('"$.data.*.' + mf + '"');
+                    } else {
+                        exprArr.push('"$.data.*[*].' + mf + '"');
+                    }
+                }
+                let expr = exprArr.join(', ');
+                refArr.push('@RenderToRef.ExpressionWithTag(tag = "' + tag + '", expression = {' + expr + '})');
+            }
+        }
+        if (refArr != null && refArr.length > 0) {
+            refExpression = refArr.join(', ');
+        }
+
+        let staffArr = [];
+        let staffExpression = '';
+        if (staffRefData != null && staffRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of staffRefData) {
+                if (item.classType === 'master') {
+                    staffArr.push('"$.data.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    staffArr.push('"$.data.*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    staffArr.push('"$.data.*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
+            }
+        }
+        if (staffArr != null && staffArr.length > 0) {
+            staffExpression = staffArr.join(', ');
+        }
+
+        let deptArr = [];
+        let deptExpression = '';
+        if (deptRefData != null && deptRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of deptRefData) {
+                if (item.classType === 'master') {
+                    deptArr.push('"$.data.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    deptArr.push('"$.data.*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    deptArr.push('"$.data.*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
+            }
+        }
+        if (deptArr != null && deptArr.length > 0) {
+            deptExpression = deptArr.join(', ');
+        }
+
+        -%>
     /**
      * 根据ID查询
      */
@@ -265,6 +359,21 @@ public class <%- className %>Controller {
     @GetMapping({"/api/v1/table-relation/<%- masterClassName %>/{id}"})
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression != '') { -%>
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
+                <%_ } -%>
+                <%_ if (refExpression != '') { -%>
+                    @RenderToRef(type = "ref", expressionWithTag = {<%- refExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
@@ -279,8 +388,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- className +'FindByIdVO' %>>success().data(result);
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("BATCH_FINDONE") == -1) { -%>
         <%_ let auditFields = [];
             let expression = ''
@@ -293,7 +402,101 @@ public class <%- className %>Controller {
         }
         if (auditFields != null && auditFields.length > 0) {
             expression = auditFields.join(', ');
-        } -%>
+        }
+        let dictArr = [];
+        let dictExpression = '';
+        if (dictRefData != null && dictRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictRefData) {
+                if (item.classType === 'master') {
+                    dictArr.push('"$.data[*].' + item.fieldName + '"');
+                } else if (item.classType === 'oneToMany') {
+                    dictArr.push('"$.data[*].*.' + item.fieldName + '"');
+                } else {
+                    dictArr.push('"$.data[*].*[*].' + item.fieldName + '"');
+                }
+            }
+        }
+        if (dictArr != null && dictArr.length > 0) {
+            dictExpression = dictArr.join(', ');
+        }
+
+        let refArr = [];
+        let refExpression = '';
+        if (refRefData != null && refRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of refRefData) {
+                let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
+                const exprArr = [];
+                for (const mf of item.masterField) {
+                    if (item.classType === 'master') {
+                        exprArr.push('"$.data[*].' + mf + '"');
+                    } else if (item.classType === 'oneToMany') {
+                        exprArr.push('"$.data[*].*.' + mf + '"');
+                    } else {
+                        exprArr.push('"$.data[*].*[*].' + mf + '"');
+                    }
+                }
+                let expr = exprArr.join(', ');
+                refArr.push('@RenderToRef.ExpressionWithTag(tag = "' + tag + '", expression = {' + expr + '})');
+            }
+        }
+        if (refArr != null && refArr.length > 0) {
+            refExpression = refArr.join(', ');
+        }
+
+        let enumArr = [];
+        let enumExpression = '';
+        if (enumRefData != null && enumRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of enumRefData) {
+                for (const enumField of item.enumFields) {
+                    if (item.classType === 'master') {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    } else if (item.classType === 'oneToMany') {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].*.' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    } else {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].*[*].' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    }
+                }
+            }
+        }
+        if (enumArr != null && enumArr.length > 0) {
+            enumExpression = enumArr.join(', ');
+        }
+
+        let staffArr = [];
+        let staffExpression = '';
+        if (staffRefData != null && staffRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of staffRefData) {
+                if (item.classType === 'master') {
+                    staffArr.push('"$.data[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    staffArr.push('"$.data[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    staffArr.push('"$.data[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
+            }
+        }
+        if (staffArr != null && staffArr.length > 0) {
+            staffExpression = staffArr.join(', ');
+        }
+
+        let deptArr = [];
+        let deptExpression = '';
+        if (deptRefData != null && deptRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of deptRefData) {
+                if (item.classType === 'master') {
+                    deptArr.push('"$.data[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    deptArr.push('"$.data[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    deptArr.push('"$.data[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
+            }
+        }
+        if (deptArr != null && deptArr.length > 0) {
+            deptExpression = deptArr.join(', ');
+        }
+
+        -%>
     /**
      * 根据IDS查询
      */
@@ -308,6 +511,21 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/find-by-ids"})
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression != '') { -%>
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
+                <%_ } -%>
+                <%_ if (refExpression != '') { -%>
+                    @RenderToRef(type = "ref", expressionWithTag = {<%- refExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
@@ -322,8 +540,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<List<<%- className +'FindByIdsVO' %>>>success().data(results);
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("SEARCH") == -1) { -%>
         <%_ let auditFields = [];
             let expression = ''
@@ -336,7 +554,101 @@ public class <%- className %>Controller {
         }
         if (auditFields != null && auditFields.length > 0) {
             expression = auditFields.join(', ');
-        } -%>
+        }
+        let dictArr = [];
+        let dictExpression = '';
+        if (dictRefData != null && dictRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictRefData) {
+                if (item.classType === 'master') {
+                    dictArr.push('"$.data.rows[*].' + item.fieldName + '"');
+                } else if (item.classType === 'oneToMany') {
+                    dictArr.push('"$.data.rows[*].*.' + item.fieldName + '"');
+                } else {
+                    dictArr.push('"$.data.rows[*].*[*].' + item.fieldName + '"');
+                }
+            }
+        }
+        if (dictArr != null && dictArr.length > 0) {
+            dictExpression = dictArr.join(', ');
+        }
+
+        let enumArr = [];
+        let enumExpression = '';
+        if (enumRefData != null && enumRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of enumRefData) {
+                for (const enumField of item.enumFields) {
+                    if (item.classType === 'master') {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    } else if (item.classType === 'oneToMany') {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].*.' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    } else {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].*[*].' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    }
+                }
+            }
+        }
+        if (enumArr != null && enumArr.length > 0) {
+            enumExpression = enumArr.join(', ');
+        }
+
+        let refArr = [];
+        let refExpression = '';
+        if (refRefData != null && refRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of refRefData) {
+                let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
+                const exprArr = [];
+                for (const mf of item.masterField) {
+                    if (item.classType === 'master') {
+                        exprArr.push('"$.data.rows[*].' + mf + '"');
+                    } else if (item.classType === 'oneToMany') {
+                        exprArr.push('"$.data.rows[*].*.' + mf + '"');
+                    } else {
+                        exprArr.push('"$.data.rows[*].*[*].' + mf + '"');
+                    }
+                }
+                let expr = exprArr.join(', ');
+                refArr.push('@RenderToRef.ExpressionWithTag(tag = "' + tag + '", expression = {' + expr + '})');
+            }
+        }
+        if (refArr != null && refArr.length > 0) {
+            refExpression = refArr.join(', ');
+        }
+
+        let staffArr = [];
+        let staffExpression = '';
+        if (staffRefData != null && staffRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of staffRefData) {
+                if (item.classType === 'master') {
+                    staffArr.push('"$.data.rows[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    staffArr.push('"$.data.rows[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    staffArr.push('"$.data.rows[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
+            }
+        }
+        if (staffArr != null && staffArr.length > 0) {
+            staffExpression = staffArr.join(', ');
+        }
+
+        let deptArr = [];
+        let deptExpression = '';
+        if (deptRefData != null && deptRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of deptRefData) {
+                if (item.classType === 'master') {
+                    deptArr.push('"$.data.rows[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    deptArr.push('"$.data.rows[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    deptArr.push('"$.data.rows[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
+            }
+        }
+        if (deptArr != null && deptArr.length > 0) {
+            deptExpression = deptArr.join(', ');
+        }
+
+        -%>
     /**
      * 分页列表查询
      */
@@ -351,6 +663,21 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/page-list"})
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression != '') { -%>
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
+                <%_ } -%>
+                <%_ if (refExpression != '') { -%>
+                    @RenderToRef(type = "ref", expressionWithTag = {<%- refExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
@@ -371,8 +698,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<PageData<<%- className + 'PageListVO' %>>>success().data(pageResult);
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("COUNT_SEARCH") == -1) { -%>
     /**
      * 根据条件查询数量
@@ -398,8 +725,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- longType %>>success().data(<%- classNameLower %>Service.listCount(query));
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("DELETE_BY_PARAM") == -1) { -%>
     /**
      * 根据条件删除
@@ -425,8 +752,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- longType %>>success().data(<%- classNameLower %>Service.deleteByParam(query));
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("FINDONE_BY_PARAM") == -1) { -%>
         <%_ let auditFields = [];
             let expression = ''
@@ -439,7 +766,101 @@ public class <%- className %>Controller {
         }
         if (auditFields != null && auditFields.length > 0) {
             expression = auditFields.join(', ');
-        } -%>
+        }
+        let dictArr = [];
+        let dictExpression = '';
+        if (dictRefData != null && dictRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictRefData) {
+                if (item.classType === 'master') {
+                    dictArr.push('"$.data.' + item.fieldName + '"');
+                } else if (item.classType === 'oneToMany') {
+                    dictArr.push('"$.data.*.' + item.fieldName + '"');
+                } else {
+                    dictArr.push('"$.data.*[*].' + item.fieldName + '"');
+                }
+            }
+        }
+        if (dictArr != null && dictArr.length > 0) {
+            dictExpression = dictArr.join(', ');
+        }
+
+        let enumArr = [];
+        let enumExpression = '';
+        if (enumRefData != null && enumRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of enumRefData) {
+                for (const enumField of item.enumFields) {
+                    if (item.classType === 'master') {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    } else if (item.classType === 'oneToMany') {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.*.' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    } else {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.*[*].' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    }
+                }
+            }
+        }
+        if (enumArr != null && enumArr.length > 0) {
+            enumExpression = enumArr.join(', ');
+        }
+
+        let refArr = [];
+        let refExpression = '';
+        if (refRefData != null && refRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of refRefData) {
+                let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
+                const exprArr = [];
+                for (const mf of item.masterField) {
+                    if (item.classType === 'master') {
+                        exprArr.push('"$.data.' + mf + '"');
+                    } else if (item.classType === 'oneToMany') {
+                        exprArr.push('"$.data.*.' + mf + '"');
+                    } else {
+                        exprArr.push('"$.data.*[*].' + mf + '"');
+                    }
+                }
+                let expr = exprArr.join(', ');
+                refArr.push('@RenderToRef.ExpressionWithTag(tag = "' + tag + '", expression = {' + expr + '})');
+            }
+        }
+        if (refArr != null && refArr.length > 0) {
+            refExpression = refArr.join(', ');
+        }
+
+        let staffArr = [];
+        let staffExpression = '';
+        if (staffRefData != null && staffRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of staffRefData) {
+                if (item.classType === 'master') {
+                    staffArr.push('"$.data.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    staffArr.push('"$.data.*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    staffArr.push('"$.data.*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
+            }
+        }
+        if (staffArr != null && staffArr.length > 0) {
+            staffExpression = staffArr.join(', ');
+        }
+
+        let deptArr = [];
+        let deptExpression = '';
+        if (deptRefData != null && deptRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of deptRefData) {
+                if (item.classType === 'master') {
+                    deptArr.push('"$.data.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    deptArr.push('"$.data.*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    deptArr.push('"$.data.*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
+            }
+        }
+        if (deptArr != null && deptArr.length > 0) {
+            deptExpression = deptArr.join(', ');
+        }
+
+        -%>
     /**
      * 单条记录查询
      */
@@ -454,6 +875,21 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list-one"})
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression != '') { -%>
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
+                <%_ } -%>
+                <%_ if (refExpression != '') { -%>
+                    @RenderToRef(type = "ref", expressionWithTag = {<%- refExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
@@ -474,8 +910,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<<%- className +'ListOneVO' %>>success().data(result);
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (skipControllers.indexOf("FINDALL") == -1) { -%>
         <%_ let auditFields = [];
             let expression = ''
@@ -488,7 +924,101 @@ public class <%- className %>Controller {
         }
         if (auditFields != null && auditFields.length > 0) {
             expression = auditFields.join(', ');
-        } -%>
+        }
+        let dictArr = [];
+        let dictExpression = '';
+        if (dictRefData != null && dictRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of dictRefData) {
+                if (item.classType === 'master') {
+                    dictArr.push('"$.data[*].' + item.fieldName + '"');
+                } else if (item.classType === 'oneToMany') {
+                    dictArr.push('"$.data[*].*.' + item.fieldName + '"');
+                } else {
+                    dictArr.push('"$.data[*].*[*].' + item.fieldName + '"');
+                }
+            }
+        }
+        if (dictArr != null && dictArr.length > 0) {
+            dictExpression = dictArr.join(', ');
+        }
+
+        let enumArr = [];
+        let enumExpression = '';
+        if (enumRefData != null && enumRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of enumRefData) {
+                for (const enumField of item.enumFields) {
+                    if (item.classType === 'master') {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    } else if (item.classType === 'oneToMany') {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].*.' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    } else {
+                        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].*[*].' + enumField + '", tag = "' + item.className + util.capFirst(enumField) + '")')
+                    }
+                }
+            }
+        }
+        if (enumArr != null && enumArr.length > 0) {
+            enumExpression = enumArr.join(', ');
+        }
+
+        let refArr = [];
+        let refExpression = '';
+        if (refRefData != null && refRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of refRefData) {
+                let tag = item.modelName + ',' + item.fieldName + ',' + item.mapperName + ',' + item.logicEnabled;
+                const exprArr = [];
+                for (const mf of item.masterField) {
+                    if (item.classType === 'master') {
+                        exprArr.push('"$.data[*].' + mf + '"');
+                    } else if (item.classType === 'oneToMany') {
+                        exprArr.push('"$.data[*].*.' + mf + '"');
+                    } else {
+                        exprArr.push('"$.data[*].*[*].' + mf + '"');
+                    }
+                }
+                let expr = exprArr.join(', ');
+                refArr.push('@RenderToRef.ExpressionWithTag(tag = "' + tag + '", expression = {' + expr + '})');
+            }
+        }
+        if (refArr != null && refArr.length > 0) {
+            refExpression = refArr.join(', ');
+        }
+
+        let staffArr = [];
+        let staffExpression = '';
+        if (staffRefData != null && staffRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of staffRefData) {
+                if (item.classType === 'master') {
+                    staffArr.push('"$.data[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    staffArr.push('"$.data[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    staffArr.push('"$.data[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
+            }
+        }
+        if (staffArr != null && staffArr.length > 0) {
+            staffExpression = staffArr.join(', ');
+        }
+
+        let deptArr = [];
+        let deptExpression = '';
+        if (deptRefData != null && deptRefData.length > 0 && projectInfo.templateCode === 'server-runtime') {
+            for (const item of deptRefData) {
+                if (item.classType === 'master') {
+                    deptArr.push('"$.data[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else if (item.classType === 'oneToMany') {
+                    deptArr.push('"$.data[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                } else {
+                    deptArr.push('"$.data[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                }
+            }
+        }
+        if (deptArr != null && deptArr.length > 0) {
+            deptExpression = deptArr.join(', ');
+        }
+
+        -%>
     /**
      * 不分页列表查询
      */
@@ -503,6 +1033,21 @@ public class <%- className %>Controller {
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/list"})
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression != '') { -%>
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>}),
+                <%_ } -%>
+                <%_ if (refExpression != '') { -%>
+                    @RenderToRef(type = "ref", expressionWithTag = {<%- refExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
@@ -523,8 +1068,8 @@ public class <%- className %>Controller {
         return ResponseInfo.<List<<%- className + 'ListVO' %>>>success().data(results);
 
     }
-    <%_ } -%>
 
+    <%_ } -%>
     <%_ if (workFlow) { -%>
     /**
      * 启动流程
@@ -551,6 +1096,110 @@ public class <%- className %>Controller {
 
         // 调用Service
         return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.startMasterFlow(form));
+    }
+
+    <%_ } -%>
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    /**
+     * 启动流程
+     */
+    @ApiOperation(value = "启动流程", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "PROCESS_START")
+            })
+    })
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/process-start"})
+    public ResponseInfo<<%- className %>ProcessStartVO> processStart(@RequestBody <%- className %>ProcessStartForm form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<<%- className %>ProcessStartVO>success().data(<%- classNameLower %>Service.processStart(form));
+    }
+
+    /**
+     * 流程任务操作
+     */
+    @ApiOperation(value = "流程任务操作", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "PROCESS_TASK_HANDLE")
+            })
+    })
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/process-task-handle"})
+    public ResponseInfo<Boolean> processTaskHandle(@RequestBody <%- className %>ProcessTaskHandleForm form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.processTaskHandle(form));
+    }
+
+    /**
+     * 查询审批任务列表
+     */
+    @ApiOperation(value = "查询审批任务列表", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "PROCESS_TASKS")
+            })
+    })
+    @GetMapping({"/api/v1/table-relation/<%- masterClassName %>/process-tasks/{id}"})
+    public ResponseInfo<List<<%- className %>ProcessTasksVO>> processTasks(@PathVariable("id") <%- idType %> id) {
+
+        // 调用Service
+        List<<%- className %>ProcessTasksVO> results = <%- classNameLower %>Service.processTasks(id);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(results);
+
+        return ResponseInfo.<List<<%- className %>ProcessTasksVO>>success().data(results);
+    }
+
+    /**
+     * 查询流程图
+     */
+    @ApiOperation(value = "查询流程图", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "PROCESS_CHART")
+            })
+    })
+    @GetMapping({"/api/v1/table-relation/<%- masterClassName %>/process-chart/{id}"})
+    public ResponseInfo<<%- className %>ProcessChartVO> processChart(@PathVariable("id") <%- idType %> id) {
+
+        // 调用Service
+        <%- className %>ProcessChartVO result = <%- classNameLower %>Service.processChart(id);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(result);
+
+        return ResponseInfo.<<%- className %>ProcessChartVO>success().data(result);
+    }
+
+    /**
+     * 查询流程状态
+     */
+    @ApiOperation(value = "查询流程状态", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "PROCESS_STATUS")
+            })
+    })
+    @GetMapping({"/api/v1/table-relation/<%- masterClassName %>/process-status/{id}"})
+    public ResponseInfo<<%- className %>ProcessStatusVO> processStatus(@PathVariable("id") <%- idType %> id) {
+
+        // 调用Service
+        <%- className %>ProcessStatusVO result = <%- classNameLower %>Service.processStatus(id);
+
+        // 格式化出参
+        ParameterSupport.formatParameter(result);
+
+        return ResponseInfo.<<%- className %>ProcessStatusVO>success().data(result);
     }
     <%_ } -%>
 }

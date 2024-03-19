@@ -36,6 +36,7 @@ import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.common.collection.MapUtils;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
+import cn.flydiy.cloud.common.io.PropertiesUtils;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
@@ -51,6 +52,9 @@ import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.date.DateField;
 import cn.hutool.core.util.NumberUtil;
 import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.codec.Base64;
+import cn.hutool.crypto.SecureUtil;
+import cn.hutool.crypto.digest.DigestUtil;
 import org.apache.commons.beanutils.BeanUtils;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
@@ -293,6 +297,10 @@ api.apiDefinitions.forEach(apiDefinition => {
         if ((base.isExprot || base.apiType === 'EXPORT') && base.apiType !== 'NEW_EXPORT' && base.apiType !== 'ADVANCE_EXPORT') {
             inParamTypeList.push(`HttpServletResponse response`);
         }
+    if (base.apiType === 'NEW_IMPORT') {
+        inParamTypeList.push(`ImportResultVO importResultVO`);
+        inCallParamList.push(`     * @param importResultVO 导入结果`);
+    }
         inParamType = inParamTypeList.join(', ');
         inCallParams = inCallParamList.join(BREAK_LINE);
 

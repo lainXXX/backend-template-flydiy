@@ -85,16 +85,16 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
             <%_ } -%>
         <%_ } -%>
         <%_ if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
-    private List<String> <%- util.toCamelCase(inputParam.propertyName, false) %>;
+    private List<String> <%- util.toCamelCase(inputParam.propertyName, false) %> = new ArrayList<>();
         <%_ } else { -%>
     private <%- paramType %> <%- util.toCamelCase(inputParam.propertyName, false) %>;
         <%_ } -%>
 
                 <%_ if (paramType === 'String' || paramType === 'Long' || paramType === 'Date' || paramType === 'Integer') { -%>
-    private List<<%- paramType %>> <%- util.toCamelCase(inputParam.propertyName, false) %>_List;
+    private List<<%- paramType %>> <%- util.toCamelCase(inputParam.propertyName, false) %>_List = new ArrayList<>();
 
-                <%_ } else if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
-    private List<String> <%- util.toCamelCase(inputParam.propertyName, false) %>_List;
+                <%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
+    private List<String> <%- util.toCamelCase(inputParam.propertyName, false) %>_List = new ArrayList<>();
 
                 <%_ }  -%>
     <%_ }) -%>

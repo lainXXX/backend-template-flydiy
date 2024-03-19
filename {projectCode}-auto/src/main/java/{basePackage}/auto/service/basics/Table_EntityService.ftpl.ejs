@@ -331,6 +331,19 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @return 流程启动结果
      */
     <%- className %>ProcessStartVO <%- methodName %>(<%- className %>ProcessStartForm form);
+
+    /**
+     * 新版启动流程（直接启动）
+     *
+     * @param record 关联的流程的记录
+     * @param title  申请标题（非必填，没有默认取流程名称）
+     * @param processDefinitionKey 流程定义KEY（即流程标识）必填，二选一
+     * @param processDefinitionId 流程定义ID（即指定某个流程版本）必填，二选一
+     * @param priority 优先级（非必填）
+     * @return 流程启动结果
+     */
+    <%- className %>ProcessStartVO <%- methodName %>(<%- classPOName %> record, String title, String processDefinitionKey, String processDefinitionId, Integer priority);
+
     <%_ } -%>
     <%_ if (apiType == 'PROCESS_TASK_HANDLE') { -%>
 
@@ -375,11 +388,12 @@ table.apiDefinitions.forEach(apiDefinition => {
     /**
      * 根据模式导入
      *
-     * @param forms      导入数据
-     * @param importMode 导入模式
-     * @return 是否导入成功
+     * @param forms          导入数据
+     * @param importMode     导入模式
+     * @param importResultVO 导入结果
+     * @return 导入失败数据详情
      */
-    List<<%- pojoClassName %>Form> importExcel(String importMode, List<<%- pojoClassName %>Form> forms);
+    List<<%- pojoClassName %>Form> importExcel(String importMode, List<<%- pojoClassName %>Form> forms, ImportResultVO importResultVO);
     <%_ }
     if (apiType == 'UNIVERSAL_SELECTION') { -%>
 

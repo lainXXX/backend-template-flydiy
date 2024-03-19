@@ -2,17 +2,19 @@ package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.constant.Constant;
 import cn.flydiy.cloud.base.response.ResponseInfo;
+import cn.flydiy.cloud.base.response.data.PageData;
 import cn.hutool.core.util.EnumUtil;
 import cn.hutool.core.util.ReflectUtil;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import lombok.extern.slf4j.Slf4j;
-import org.springframework.web.bind.annotation.GetMapping;
-import org.springframework.web.bind.annotation.PathVariable;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
 
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 <%_ if (enumImports != null && enumImports.length > 0) { -%>
     <%_ enumImports.forEach(eImport => { -%>
 <%- eImport %>
@@ -31,7 +33,9 @@ import java.util.List;
 @Api(tags = "获取公共枚举")
 @RestController
 public class EnumController {
-
+    /**
+     * 查询枚举值
+     */
     @ApiOperation("查询枚举值")
     @GetMapping({"/api/v1/enum/get/{code}", Constant.INNER_PATH_PREFIX + "/api/v1/enum/get/{code}"})
     public ResponseInfo<List<EnumMeta>> getEnumValues(@PathVariable("code") String code) {
@@ -59,5 +63,47 @@ public class EnumController {
             log.error(String.format("没有找到[%s]对应的枚举值", code));
         }
         return ResponseInfo.<List<EnumMeta>>success().data(result);
+    }
+    /**
+     * 领域模型查询枚举值
+     */
+    @ApiOperation("领域模型查询枚举值")
+    @PostMapping({"/api/v1/domain/enum/getEnumValuesForDomain", Constant.INNER_PATH_PREFIX + "/api/v1/domain/enum/getEnumValuesForDomain"})
+    public ResponseInfo<PageData<EnumMeta>> getEnumValuesForDomain(@RequestBody EnumMetaForm enumMetaForm) {
+
+        String code = enumMetaForm.getEnumCode();
+        PageData<EnumMeta> pageResultVO = new PageData<>();
+        try {
+            Class aClass = Class.forName(String.format("<%-projectInfo.basePackage %>.auto.enums.%sEnum", code));
+            if (EnumUtil.isEnum(aClass)) {
+                List<EnumMeta> result = new ArrayList();
+                Enum[] enumConstants = (Enum[]) aClass.getEnumConstants();
+                if (enumConstants != null && enumConstants.length > 0) {
+                    for (Enum enumConstant : enumConstants) {
+                        EnumMeta meta = new EnumMeta();
+                        Object name = enumConstant.name();
+                        Object enumCode = ReflectUtil.getFieldValue(enumConstant, "code");
+                        Object desc = ReflectUtil.getFieldValue(enumConstant, "desc");
+                        meta.setValue(String.valueOf(name));
+                        meta.setCode(String.valueOf(enumCode));
+                        meta.setDesc(String.valueOf(desc));
+                        result.add(meta);
+                    }
+                }
+                if (CollUtil.isNotEmpty(enumMetaForm.getUniques())) {
+                    //查枚举项详情
+                    result = result.stream().filter(enumMeta -> enumMetaForm.getUniques().stream().anyMatch(unique -> unique.equals(enumMeta.getCode())))
+                            .collect(Collectors.toList());
+                } else if (enumMetaForm.getQuery() != null && StrUtil.isNotBlank(enumMetaForm.getQuery().getDesc())) {
+                    result = result.stream().filter(enumMeta -> enumMetaForm.getQuery().getDesc().equals(enumMeta.getDesc()))
+                            .collect(Collectors.toList());
+                }
+                pageResultVO.setRows(result);
+                return ResponseInfo.<PageData<EnumMeta>>success().data(pageResultVO);
+            }
+        } catch (Exception ex) {
+            log.error(String.format("没有找到[%s]对应的枚举值", code));
+        }
+        return ResponseInfo.<PageData<EnumMeta>>success().data(pageResultVO);
     }
 }

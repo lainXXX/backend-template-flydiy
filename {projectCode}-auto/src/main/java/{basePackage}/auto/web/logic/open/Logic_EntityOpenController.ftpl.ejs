@@ -28,6 +28,7 @@ import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
 import cn.flydiy.cloud.plugin.validator.rule.RequiredRuleSupport;
 import cn.afterturn.easypoi.handler.inter.IExcelDictHandler;
 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+import cn.flydiy.cloud.runtime.support.datascope.annotation.DataScope;
 import cn.flydiy.cloud.runtime.support.security.authorization.registry.PermissionRegistry;
 <%_ } else { -%>
 import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
@@ -158,7 +159,9 @@ api.apiDefinitions.forEach(apiDefinition => {
                     @ExtensionProperty(name = "apiType", value = "<%- base.apiType %>")
             })
     })
-
+<%_ if (base.subType === 'MODEL' && projectInfo.templateCode === 'server-runtime') {-%>
+    @DataScope(value = <%- base.refModels %>)
+<%_ } -%>
 <%_// 请求类型：POST、GET、DELETE、PUT
         if (httpType === 'POST') {
         -%>
@@ -355,24 +358,20 @@ api.apiDefinitions.forEach(apiDefinition => {
         // 解析Excel
         List<<%- pojoClassName %>Form> importExcelFormList = excelTemplate.importExcel(file, 0, 1, <%- pojoClassName %>Form.class);
 
+        // 过滤空数据
+        List<<%- pojoClassName %>Form> excelFormList = importExcelFormList.stream().filter(importExcelForm -> ObjectIsNotNullUtil.isAllFieldNotNull(importExcelForm)).collect(Collectors.toList());
+
         // 如果为空则直接返回
         if (CollUtil.isEmpty(importExcelFormList)) {
-            importResultVO.setSuccessSize(0);
+            importResultVO.setCreateSuccessSize(0);
+            importResultVO.setUpdateSuccessSize(0);
             importResultVO.setFailureSize(0);
             importResultVO.setImportExcelFailedData(null);
             return ResponseInfo.<ImportResultVO>success(importResultVO);
         }
 
-        List<<%- pojoClassName %>Form> excelFormList = importExcelFormList.stream().filter(importExcelForm -> ObjectIsNotNullUtil.isAllFieldNotNull(importExcelForm)).collect(Collectors.toList());
-
-        int total = excelFormList.size();
-
         // 调用Service
-        List<<%- pojoClassName %>Form> failureDataList = <%- logicServiceTypeVarName %>.<%- methodName %>(importMode, excelFormList);
-
-        importResultVO.setSuccessSize(total - failureDataList.size());
-
-        importResultVO.setFailureSize(failureDataList.size());
+        List<<%- pojoClassName %>Form> failureDataList = <%- logicServiceTypeVarName %>.<%- methodName %>(importMode, excelFormList, importResultVO);
 
         if (CollUtil.isNotEmpty(failureDataList)) {
 

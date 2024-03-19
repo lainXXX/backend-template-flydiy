@@ -5,9 +5,9 @@ import cn.flydiy.cloud.common.utils.SecurityUtils;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
-import cn.hutool.extra.spring.SpringUtil;
 import cn.hutool.json.JSONArray;
 import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.plugins.handler.DataPermissionHandler;
 import com.google.common.collect.ImmutableMap;
 import net.sf.jsqlparser.JSQLParserException;
@@ -16,13 +16,11 @@ import net.sf.jsqlparser.expression.Expression;
 import net.sf.jsqlparser.expression.LongValue;
 import net.sf.jsqlparser.expression.StringValue;
 import net.sf.jsqlparser.expression.operators.conditional.AndExpression;
-import net.sf.jsqlparser.expression.operators.relational.EqualsTo;
-import net.sf.jsqlparser.expression.operators.relational.ExistsExpression;
+import net.sf.jsqlparser.expression.operators.relational.*;
 import net.sf.jsqlparser.parser.CCJSqlParserUtil;
 import net.sf.jsqlparser.schema.Column;
 import net.sf.jsqlparser.schema.Table;
 import net.sf.jsqlparser.statement.select.*;
-import org.checkerframework.checker.units.qual.A;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.beans.factory.annotation.Autowired;
@@ -73,53 +71,68 @@ public class RuntimeDataPermissionHandlerImpl implements DataPermissionHandler {
         if (null != dataScope) {
             // 目前上下文信息用的是JSONArray
             /**
-             * 例子：
-             * [{
-             *  "name": "CommunicationRecord",
-             *  "tableName": "t_communication_record",
-             *  "auditOwnedBy": "owned_by",
-             *  "auditOrgBy": "org_by",
-             *  "read": ["communication_date", "last_modified_by", "created_date", "created_by", "customer_id", "last_modified_date", "notes", "id", "communication_type"],
-             *  "write": ["communication_date", "last_modified_by", "created_date", "created_by", "customer_id", "last_modified_date", "notes", "id", "communication_type"],
-             *  "filterRule": {
-             *      "type": "system",
-             *      "value": "ONLY_SELF"
-             *        }
-             * }, {
-             *  "name": "Customer",
-             *  "tableName": "t_customer",
-             *  "auditOwnedBy": "owned_by",
-             *  "auditOrgBy": "org_by",
-             *  "read": ["created_date", "first_name", "last_name", "address", "email", "phone", "id", "last_modified_date", "last_modified_by", "created_by"],
-             *  "write": ["created_date", "first_name", "last_name", "address", "email", "phone", "id", "last_modified_date", "last_modified_by", "created_by"],
-             *  "filterRule": {
-             *      "type": "system",
-             *      "value": "ONLY_DEPARTMENT"
-             *    }
-             * }, {
-             *  "name": "Customer2",
-             *  "tableName": "t_customer2",
-             *  "auditOwnedBy": "owned_by",
-             *  "auditOrgBy": "org_by",
-             *  "read": ["created_date", "first_name", "last_name", "address", "email", "phone", "id", "last_modified_date", "last_modified_by", "created_by"],
-             *  "write": ["created_date", "first_name", "last_name", "address", "email", "phone", "id", "last_modified_date", "last_modified_by", "created_by"],
-             *  "filterRule": {
-             *      "type": "custom",
-             *      "value": { "type": "bean", "beanName": "xxxx"} || { "type": "sql", "sql": "xxxx"}
-             *    }
-             * }, {
-             *  "name": "CustomerFamilyMembers",
-             *  "tableName": "t_customer_family_member",
-             *  "auditOwnedBy": "owned_by",
-             *  "auditOrgBy": "org_by",
-             *  "read": ["id", "birth_date", "first_name", "customer_id", "last_name", "last_modified_date", "last_modified_by", "created_by", "relationship", "created_date", "phone", "email"],
-             *  "write": ["id", "birth_date", "first_name", "customer_id", "last_name", "last_modified_date", "last_modified_by", "created_by", "relationship", "created_date", "phone", "email"],
-             *  "filterRule": {
-             *      "type": "system",
-             *      "value": "DEPARTMENT_AND_SUBDEPARTMENT"
-             *    }
-             * }]
-             */
+            * 例子：
+            * [{
+            *  "name": "CommunicationRecord",
+            *  "tableName": "t_communication_record",
+            *  "auditOwnedBy": "owned_by",
+            *  "auditOrgBy": "org_by",
+            *  "read": ["communication_date", "last_modified_by", "created_date", "created_by", "customer_id", "last_modified_date", "notes", "id", "communication_type"],
+            *  "write": ["communication_date", "last_modified_by", "created_date", "created_by", "customer_id", "last_modified_date", "notes", "id", "communication_type"],
+            *  "filterRule": {
+            *      "type": "system",
+            *      "value": "ONLY_SELF"
+            *        }
+            * }, {
+            *  "name": "Customer",
+            *  "tableName": "t_customer",
+            *  "auditOwnedBy": "owned_by",
+            *  "auditOrgBy": "org_by",
+            *  "read": ["created_date", "first_name", "last_name", "address", "email", "phone", "id", "last_modified_date", "last_modified_by", "created_by"],
+            *  "write": ["created_date", "first_name", "last_name", "address", "email", "phone", "id", "last_modified_date", "last_modified_by", "created_by"],
+            *  "filterRule": {
+            *      "type": "system",
+            *      "value": "ONLY_DEPARTMENT",
+            *      "orgIds": ["1", "2", "3"]
+            *    }
+            * }, {
+            *  "name": "Customer2",
+            *  "tableName": "t_customer2",
+            *  "auditOwnedBy": "owned_by",
+            *  "auditOrgBy": "org_by",
+            *  "read": ["created_date", "first_name", "last_name", "address", "email", "phone", "id", "last_modified_date", "last_modified_by", "created_by"],
+            *  "write": ["created_date", "first_name", "last_name", "address", "email", "phone", "id", "last_modified_date", "last_modified_by", "created_by"],
+            *  "filterRule": {
+            *      "type": "custom",
+            *      "value": { "type": "bean", "beanName": "xxxx"} || { "type": "sql", "sql": "xxxx"}
+            *    }
+            * }, {
+            *  "name": "CustomerFamilyMembers",
+            *  "tableName": "t_customer_family_member",
+            *  "auditOwnedBy": "owned_by",
+            *  "auditOrgBy": "org_by",
+            *  "read": ["id", "birth_date", "first_name", "customer_id", "last_name", "last_modified_date", "last_modified_by", "created_by", "relationship", "created_date", "phone", "email"],
+            *  "write": ["id", "birth_date", "first_name", "customer_id", "last_name", "last_modified_date", "last_modified_by", "created_by", "relationship", "created_date", "phone", "email"],
+            *  "filterRule": {
+            *      "type": "system",
+            *      "value": "DEPARTMENT_AND_SUBDEPARTMENT"
+            *    }
+            * },
+            * {
+            *  "name": "CustomerFamilyMembers",
+            *  "tableName": "t_customer_family_member",
+            *  "auditOwnedBy": "owned_by",
+            *  "auditOrgBy": "org_by",
+            *  "read": ["id", "birth_date", "first_name", "customer_id", "last_name", "last_modified_date", "last_modified_by", "created_by", "relationship", "created_date", "phone", "email"],
+            *  "write": ["id", "birth_date", "first_name", "customer_id", "last_name", "last_modified_date", "last_modified_by", "created_by", "relationship", "created_date", "phone", "email"],
+            *  "filterRule": {
+            *      "type": "system",
+            *      "value": "MY_ROLE_SCOPE",
+            *      "orgIds": ["1", "2", "3"]
+            *    }
+            * }
+            * ]
+            */
             if (dataScope instanceof JSONArray) {
                 try {
                     JSONArray dataScopeList = (JSONArray)dataScope;
@@ -307,6 +320,7 @@ public class RuntimeDataPermissionHandlerImpl implements DataPermissionHandler {
             return plainSelectWhere;
         }
         String type = filterRule.getStr("type");
+        JSONArray orgIdsArray = filterRule.getJSONArray("orgIds");
         String alias = MapUtil.getStr(tableNameAliasMap, tableName, null);
         Expression joinExpression = null;
         // 如果type=system：值为ONLY_SELF（仅自己），ONLY_DEPARTMENT（本部门），DEPARTMENT_AND_SUBDEPARTMENT（本部门及下级部门）
@@ -319,6 +333,11 @@ public class RuntimeDataPermissionHandlerImpl implements DataPermissionHandler {
                 joinExpression = getOnlyDepartment(auditOrgBy, alias);
             } else if (StrUtil.equalsIgnoreCase("DEPARTMENT_AND_SUBDEPARTMENT", value)) {
                 joinExpression = getDepartmentAndSubDepartment(auditOrgBy, alias);
+            } else if (StrUtil.equalsIgnoreCase("MY_ROLE_SCOPE", value)) {
+                if (CollUtil.isNotEmpty(orgIdsArray)) {
+                    List<String> orgIds = orgIdsArray.stream().map(Object::toString).collect(Collectors.toList());
+                    joinExpression = getRoleScope(auditOrgBy, alias, orgIds);
+                }
             }
         }
         if (StrUtil.equalsIgnoreCase("custom", type)) {
@@ -424,6 +443,27 @@ public class RuntimeDataPermissionHandlerImpl implements DataPermissionHandler {
         );
         existsExpression.setRightExpression(getSubSelect(sql));
         return existsExpression;
+    }
+
+    /**
+     * 数据过滤规则为角色范围时，获取角色范围的表达式
+     *
+     * @param auditOrgBy 审计字段-当前组织
+     * @param alias 表别名
+     * @param orgIds 组织ID集合
+     * @return 表达式
+     */
+    private Expression getRoleScope(String auditOrgBy, String alias, List<String> orgIds) {
+        InExpression inExpression = new InExpression();
+        if (CollUtil.isNotEmpty(orgIds)) {
+            Column column = new Column(auditOrgBy);
+            if (StrUtil.isNotBlank(alias)) {
+                column = new Column(alias + StrUtil.DOT + auditOrgBy);
+            }
+            ItemsList itemsList = new ExpressionList(orgIds.stream().map(StringValue::new).collect(Collectors.toList()));
+            inExpression = new InExpression(column, itemsList);
+        }
+        return inExpression;
     }
 
     /**

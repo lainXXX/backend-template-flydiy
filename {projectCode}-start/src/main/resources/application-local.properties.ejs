@@ -127,6 +127,12 @@ lowcode.job.executor.logretentiondays=30
 lowcode.job.executor.logpath=/job-log/jobhandler
 lowcode.job.executor.http-endpoint=/job
 
+# swagger域名配置
+<%_ MD.logicSwaggerSetting.forEach(swagger => { -%>
+lowcode.swagger-multidomain.<%- swagger.code %>=<%- swagger.domainUrl %>
+<%_})-%>
+
+
 # SEATA配置
 seata.enabled=false
 
@@ -138,7 +144,7 @@ spring.cloud.sentinel.enabled=false
 # 运行态配置
 lowcode.runtime.enabled=true
 # 运行态配置-控制台相关
-lowcode.runtime.admin.address=http://nts-backend-foundation-runtime-system.standard:8080
+#lowcode.runtime.admin.address=http://nts-backend-foundation-runtime-system.standard:8080
 # 运行态配置-上报相关配置
 lowcode.runtime.report.enabled=true
 # 运行态配置-认证相关配置
@@ -169,6 +175,11 @@ mybatis-plus-ext.inner-interceptor.tenant.lowcode-line-handle.props.extension-ig
 # 追加一定要带租户id的表（这里是指针对在某个地方指定过忽略的表）
 mybatis-plus-ext.inner-interceptor.tenant.lowcode-line-handle.props.overriding-ignore-tables=
 ###############################################租户相关#########################################################
+
+###############################################流程相关#########################################################
+# 流程回调使用
+mybatis-plus.global-config.enable-sql-runner=true
+###############################################流程相关#########################################################
 <%_ } -%>
 <%_ if (MD.projectInfo.templateCode === 'server-runtime') { -%>
 # 运行态域名配置

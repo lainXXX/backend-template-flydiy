@@ -77,7 +77,15 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE' || base.ap
     }
     if (outParam.propertyType !== 'Object') { -%>
     <%_ if (fieldType === 'Date') { -%>
+        <%_ if (outParam.columnType == 'DATE') { -%>
+    @Excel(name = "<%- util.toCamelCase(outParam.propertyDisplayName, false) %>", exportFormat = "yyyy-MM-dd", width = 15)
+                    <%_ } else if (outParam.columnType == 'TIME') { -%>
+    @Excel(name = "<%- util.toCamelCase(outParam.propertyDisplayName, false) %>", exportFormat = "HH:mm:ss", width = 15)
+                    <%_ } else if (outParam.columnType == 'DATETIME') { -%>
     @Excel(name = "<%- util.toCamelCase(outParam.propertyDisplayName, false) %>", exportFormat = "yyyy-MM-dd HH:mm:ss", width = 15)
+                    <%_ } else { -%>
+    @Excel(name = "<%- util.toCamelCase(outParam.propertyDisplayName, false) %>", exportFormat = "yyyy-MM-dd HH:mm:ss", width = 15)
+                    <%_ } -%>
     <%_ } else if (outParam.dataDomainId === 'STAFF_MULTIPLE' || outParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
     <%_ } else if (outParam.dictCode != null && outParam.dictCode != '') { -%>
     @Excel(name = "<%- util.toCamelCase(outParam.propertyDisplayName, false) %>", dict = "<%- outParam.dictCode %>", addressList = true, width = 15)
@@ -296,9 +304,9 @@ outParams.forEach(outParam => {
             <%_ } -%>
             <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
             <%_  if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE') { -%>
-            private List<Object> <%- sonChildren.name %>;
+            private List<Object> <%- sonChildren.propertyName %>;
              <%_ } else { -%>
-            private Object <%- sonChildren.name %>;
+            private Object <%- sonChildren.propertyName %>;
             <%_ } _%>
             <%_ } else { -%>
                 <%_ if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE') {-%>

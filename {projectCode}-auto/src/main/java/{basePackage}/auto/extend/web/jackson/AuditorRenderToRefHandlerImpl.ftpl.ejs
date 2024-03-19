@@ -27,17 +27,6 @@ import java.util.*;
 @Component
 public class AuditorRenderToRefHandlerImpl implements RenderToRefHandler {
 
-    private AtomicBoolean getUserFlag = new AtomicBoolean(true);
-
-    /**
-     * 用户列表
-     */
-    <%_ if (templateCode === 'server-runtime') { -%>
-    private List<EmpUserListVO> userList = new Vector<>();
-    <%_ } else { -%>
-    private List<KernelUserVO> userList = new Vector<>();
-    <%_ } -%>
-
     @Override
     public String type() {
         return "auditor";
@@ -48,80 +37,57 @@ public class AuditorRenderToRefHandlerImpl implements RenderToRefHandler {
 
         Map<String, Object> auditorMap = MapUtil.newHashMap();
 
-        if (CollUtil.isNotEmpty(usernameList)) {
+        KernelUserApiService kernelUserApiService = SpringContext.getBean(KernelUserApiService.class);
 
-            if (getUserFlag.get()) {
-                getUserList(usernameList);
-            }
-            
-            <%_ if (templateCode === 'server-runtime') { -%>
-            // 返回引用数据
-            if (CollUtil.isNotEmpty(userList)) {
+        <%_ if (templateCode === 'server-runtime') { -%>
+        EmpByUserNamesQuery empByUserNamesQuery = new EmpByUserNamesQuery();
 
-                for (EmpUserListVO user : userList) {
+        empByUserNamesQuery.setUserNames(new ArrayList<>(usernameList));
 
-                    if (usernameList.contains(user.getUsername())) {
+        List<EmpUserListVO> userList = kernelUserApiService.getListByUsernames(empByUserNamesQuery);
 
-                        auditorMap.put(user.getUsername(), ImmutableMap.of(
-                                "id", user.getId(),
-                                "userName", user.getUsername(),
-                                "realName",  StrUtil.isNotBlank(user.getRealName()) ? user.getRealName() : user.getUsername(),
-                                "userType", user.getUserType()
-                        ));
-                    }
+        // 返回引用数据
+        if (CollUtil.isNotEmpty(userList)) {
+
+            for (EmpUserListVO user : userList) {
+
+                if (usernameList.contains(user.getUsername())) {
+
+                    auditorMap.put(user.getUsername(), ImmutableMap.of(
+                            "id", user.getId(),
+                            "userName", user.getUsername(),
+                            "realName",  StrUtil.isNotBlank(user.getRealName()) ? user.getRealName() : user.getUsername(),
+                            "userType", user.getUserType()
+                    ));
                 }
             }
-
-            <%_ } else { -%>
-            // 返回引用数据
-            if (CollUtil.isNotEmpty(userList)) {
-
-                for (KernelUserVO user : userList) {
-
-                    if (usernameList.contains(user.getUserName())) {
-
-                        auditorMap.put(user.getUserName(), ImmutableMap.of(
-                                "id", user.getId(),
-                                "userName", user.getUserName(),
-                                "realName",  StrUtil.isNotBlank(user.getRealName()) ? user.getRealName() : user.getUserName(),
-                                "userType", user.getUserType()
-                        ));
-                    }
-                }
-            }
-
-            <%_ } -%>
         }
 
+        <%_ } else { -%>
+        KernelByUserNamesQuery kernelByUserNamesQuery = new KernelByUserNamesQuery();
+
+        kernelByUserNamesQuery.setUserNames(new ArrayList<>(usernameList));
+
+        List<KernelUserVO> userList = kernelUserApiService.getListByUsernames(kernelByUserNamesQuery);
+
+        // 返回引用数据
+        if (CollUtil.isNotEmpty(userList)) {
+
+            for (KernelUserVO user : userList) {
+
+                if (usernameList.contains(user.getUserName())) {
+
+                    auditorMap.put(user.getUserName(), ImmutableMap.of(
+                            "id", user.getId(),
+                            "userName", user.getUserName(),
+                            "realName",  StrUtil.isNotBlank(user.getRealName()) ? user.getRealName() : user.getUserName(),
+                            "userType", user.getUserType()
+                    ));
+                }
+            }
+        }
+
+        <%_ } -%>
         return auditorMap;
-    }
-            
-    /**
-     * 获取用户列表
-     */
-    private void getUserList(Set<String> usernameList) {
-
-        if (CollUtil.isEmpty(userList)) {
-
-            KernelUserApiService kernelUserApiService = SpringContext.getBean(KernelUserApiService.class);
-
-            <%_ if (templateCode === 'server-runtime') { -%>
-            EmpByUserNamesQuery empByUserNamesQuery = new EmpByUserNamesQuery();
-
-            empByUserNamesQuery.setUserNames(new ArrayList<>(usernameList));
-
-            userList = kernelUserApiService.getListByUsernames(empByUserNamesQuery);
-
-            <%_ } else { -%>
-            KernelByUserNamesQuery kernelByUserNamesQuery = new KernelByUserNamesQuery();
-
-            kernelByUserNamesQuery.setUserNames(new ArrayList<>(usernameList));
-
-            userList = kernelUserApiService.getListByUsernames(kernelByUserNamesQuery);
-
-            <%_ } -%>
-            getUserFlag.set(false);
-
-        }
     }
 }

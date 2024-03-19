@@ -1,0 +1,47 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.constant.Constant;
+import cn.flydiy.cloud.base.response.ResponseInfo;
+import cn.flydiy.cloud.base.response.data.PageData;
+<%_ if (dictApiImports != null && dictApiImports.length > 0) { -%>
+    <%_ dictApiImports.forEach(dictApiImport => { -%>
+<%- dictApiImport %>
+    <%_ }) -%>
+<%_ } -%>
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.http.MediaType;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+
+import java.util.List;
+
+/**
+ * 运行态
+ *
+ * @author 飞速低代码平台
+ * @version 飞速后端模版
+ * @link
+ */
+@FeignClient(name = "nts-foundation-runtime-system")
+public interface RuntimeSystemDictApi {
+
+    /**
+     * 根据应用编码和字典编码查询字典数据(领域驱动专用)
+     */
+    @PostMapping(
+            value = Constant.INNER_PATH_PREFIX + "/api/v7/dictData/getByCodes",
+            consumes = MediaType.APPLICATION_JSON_VALUE,
+            produces = MediaType.APPLICATION_JSON_VALUE
+    )
+    ResponseInfo<PageData<GetDictByCodesVO>> getByCodes(@RequestBody GetDictByCodesQuery query);
+
+    /**
+     * 根据应用编码和字典类型编码查询字典数据(领域驱动专用)
+     */
+    @PostMapping(
+            value = Constant.INNER_PATH_PREFIX + "/api/v7/dictData/listByTypeCode",
+            produces = MediaType.APPLICATION_JSON_VALUE,
+            consumes = MediaType.APPLICATION_JSON_VALUE)
+    ResponseInfo<List<GetDictByCodesVO>> listByTypeCode(@RequestBody ListDictDataByTypeCodeQuery query);
+
+}

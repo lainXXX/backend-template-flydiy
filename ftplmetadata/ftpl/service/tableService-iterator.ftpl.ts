@@ -94,6 +94,14 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<TableInfo_6_0,
             let associationModelIds : string[] =[]
             associationModelIds.push(table.table.id);
             for (const modelColumn of this.in.modelColumns) {
+                if (modelColumn.columnConfig
+                    && modelColumn.columnConfig.translate
+                    && modelColumn.columnConfig.translate.modelColumn
+                    && modelColumn.columnConfig.translate.refModel
+                    && modelColumn.columnConfig.translate.refColumn
+                    && modelColumn.columnConfig.translate.refColumnShow) {
+                    associationModelIds.push(modelColumn.columnConfig.translate.refModel)
+                }
                 if (modelColumn.refModelId === table.table.id) {
                     associationModelIds.push(modelColumn.modelId)
                 } else if (modelColumn.modelId === table.table.id && modelColumn.refModelId) {
