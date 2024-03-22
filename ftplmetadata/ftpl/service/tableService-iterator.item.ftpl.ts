@@ -146,7 +146,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
-        entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}DTO;`);
+        if (table.table.enableWorkflow === '1') {
+            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}DTO;`);
+        }
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}FuzzyQuery;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
 
@@ -209,7 +211,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${className}Plugin;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
-        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}DTO;`);
+        if (table.table.enableWorkflow === '1') {
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}DTO;`);
+        }
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}FuzzyQuery;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
@@ -1067,6 +1071,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 inParamType = util.capFirst(entityName) + 'DTO';
                 className = util.capFirst(entityName);
 
+                if (table.table.enableWorkflow === '1'){
                 await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
                     await ejs.render(
                         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_DTO.ftpl.ejs`),
@@ -1076,6 +1081,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                             poClassName: poClassName,
                             util: util,
                         }));
+                }
+
             }
         }
 

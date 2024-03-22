@@ -49,6 +49,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         table.workKey = model.workflowCode;
         table.workName = model.workflowName;
         table.workTenantId = '';
+        table.enableWorkflow = model.enableWorkflow;
         const indexList: Index_6_0[] = [];
         // 组合唯一索引，一个实体可能有多个
         const uniIndexMap: Map<string, string[]> = new Map();

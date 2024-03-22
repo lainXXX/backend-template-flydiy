@@ -22,6 +22,7 @@ export class Table_6_0 {
     workTenantId: string;//工作流租户ID
     workName: string;//工作流名称
     workKey: string;//工作流key
+    enableWorkflow: string;//开启流程
     extendJson: ExtendJson_6_0; // 拓展注解对象
     fuzzyMatchConfig: string[]; // 模糊匹配相关字段配置
     refModelCodes : string
