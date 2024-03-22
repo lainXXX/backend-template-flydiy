@@ -141,6 +141,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                 apiBase.mainType = logic.mainType;
                 apiBase.subType = logic.subType;
                 apiBase.apiType = this.convertApiType(logic.apiType);
+                apiBase.isQuery = this.isQuery(logic.apiType);
                 apiBase.className = util.capFirst(logic.className);
                 apiBase.httpType = logic.methodType;
                 apiBase.url = logic.url;
@@ -1026,6 +1027,40 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                 break;
         }
         return apiType;
+    }
+
+    /**
+     * 转换api类型
+     * @param apiType
+     */
+    private isQuery(apiType: string): boolean {
+        switch (apiType) {
+            case 'SEARCH':
+            case 'FIND_BY_ID':
+            case 'BATCH_FINDONE':
+            case 'FINDONE_BY_PARAM':
+            case 'FINDALL':
+            case 'COUNT_SEARCH':
+            case 'EXPORT':
+            case 'NEW_EXPORT':
+            case 'DOWNLOAD_TEMPLATE':
+            case 'PROCESS_TASKS':
+            case 'PROCESS_CHART':
+            case 'PROCESS_STATUS':
+            case 'TREE_LIST':
+            case 'FUZZY_SEARCH':
+            case 'FUZZY_FINDALL':
+            case 'ADVANCE_SEARCH':
+            case 'ADVANCE_FINDONE_BY_PARAM':
+            case 'ADVANCE_FINDALL':
+            case 'ADVANCE_COUNT_SEARCH':
+            case 'ADVANCE_EXPORT':
+            case 'NONE':
+                return true;
+            default:
+                return false;
+        }
+
     }
 
     /**
