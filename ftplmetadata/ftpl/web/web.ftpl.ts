@@ -210,30 +210,10 @@ export class WebFtpl extends MainHandler {
                 skipControllers = tableInfo.table.extendJson.skipControllers;
             }
 
-            basePackage = projectInfo.basePackage + ".auto.web.basics.normal";
+            basePackage = projectInfo.basePackage + ".auto.web.model";
 
-            await fs.writeFile(`${autoSourceBasePath}/web/basics/normal/${className}Controller.java`, await ejs.renderFtplEjs(
-                `/${autoEjsBasePath}/web/basics/normal/Table_EntityController.ftpl.ejs`,
-                {
-                    enableTreeList: enableTreeList,
-                    projectInfo: projectInfo,
-                    className: className,
-                    originalClassName: originalClassName,
-                    table: tableInfo,
-                    idType: idType,
-                    baseDependence: baseDependence,
-                    basicControllerImports: basicControllerImports,
-                    basePackage: basePackage,
-                    skipControllers: skipControllers,
-                    util: util,
-                    tableClassNamePrefix: util.capFirst(tableClassNamePrefix),
-                    auditorFields: auditorFields
-                }));
-
-            basePackage = projectInfo.basePackage + ".auto.web.basics.inner";
-
-            await fs.writeFile(`${autoSourceBasePath}/web/basics/inner/${className}InnerController.java`, await ejs.renderFtplEjs(
-                `/${autoEjsBasePath}/web/basics/inner/Table_EntityInnerController.ftpl.ejs`,
+            await fs.writeFile(`${autoSourceBasePath}/web/model/${className}Controller.java`, await ejs.renderFtplEjs(
+                `/${autoEjsBasePath}/web/model/Table_EntityController.ftpl.ejs`,
                 {
                     enableTreeList: enableTreeList,
                     projectInfo: projectInfo,
