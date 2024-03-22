@@ -554,18 +554,18 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         searchUtilImprots.push(`import  ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
 
         // util
-        await fs.writeFile(`${autoSourceBasePath}/util/${className}SearchUtil.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_SearchUtil.ftpl.ejs`),
-            {
-                basePackage: basePackage,
-                searchUtilImprots: searchUtilImprots,
-                projectInfo: projectInfo,
-                className: className,
-                poClassName: poClassName,
-                table: table,
-                baseDependence: baseDependence,
-                util: util
-            }));
+        // await fs.writeFile(`${autoSourceBasePath}/util/${className}SearchUtil.java`, await ejs.render(
+        //     await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_SearchUtil.ftpl.ejs`),
+        //     {
+        //         basePackage: basePackage,
+        //         searchUtilImprots: searchUtilImprots,
+        //         projectInfo: projectInfo,
+        //         className: className,
+        //         poClassName: poClassName,
+        //         table: table,
+        //         baseDependence: baseDependence,
+        //         util: util
+        //     }));
 
         basePackage = projectInfo.basePackage + ".auto.pojo.query.basics.rule";
 

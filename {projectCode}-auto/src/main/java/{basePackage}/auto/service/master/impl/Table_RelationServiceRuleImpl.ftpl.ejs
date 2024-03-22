@@ -5,6 +5,7 @@ const masterClassName = tableRelation.base.masterClassName
 const masterTableInfo = fn.getTable(masterClassName)
 const masterClassPOName = masterClassName + 'PO';
 const childrens = tableRelation.children;
+const searchUtil = util.capFirst(tableClassNamePrefix) + masterTableInfo.table.className + 'SearchUtil';
 -%>
 package <%- basePackage %>;
 
@@ -98,7 +99,7 @@ masterTableInfo.fields.forEach(field => {
 
         Page<<%- masterClassPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
 
-        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- searchUtil %>.parseWhereSql(query);
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         Page<<%- masterClassPOName %>> pageResult = mapper.logicSelectPage(page, lambdaWrapper);
@@ -265,7 +266,7 @@ tableRelation.children.forEach(children => {
 
         Page<<%- masterClassPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
 
-        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- searchUtil %>.parseWhereSql(query);
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         Page<<%- masterClassPOName %>> pageResult = mapper.logicSelectPage(page, lambdaWrapper);
@@ -412,7 +413,7 @@ tableRelation.children.forEach(children => {
         // 预留钩子事件
         <%- classNameLower %>Plugin.beforeOnQueryRule(query, "listCount", context);
 
-        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- searchUtil %>.parseWhereSql(query);
 
         lambdaWrapper.getSelectColumns().clear();
 
@@ -440,7 +441,7 @@ tableRelation.children.forEach(children => {
         <%- classNameLower %>Plugin.beforeOnDelete(query, "deleteByParam", context);
 
         // 查询数据
-        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- searchUtil %>.parseWhereSql(query);
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         List<<%- masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
@@ -506,7 +507,7 @@ tableRelation.children.forEach(children => {
         <%- classNameLower %>Plugin.beforeOnDelete(query, "deleteByParam", context);
 
         // 查询数据
-        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- searchUtil %>.parseWhereSql(query);
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         List<<%- masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
@@ -577,7 +578,7 @@ tableRelation.children.forEach(children => {
         <%- classNameLower %>Plugin.beforeOnQueryRule(query, "listOne", context);
 
         // 查询数据
-        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- searchUtil %>.parseWhereSql(query);
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         List<<%- masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
@@ -683,14 +684,14 @@ tableRelation.children.forEach(children => {
         List<<%- className + 'ListVO' %>> results = new ArrayList<>();
 
         // 查询数据
-        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- searchUtil %>.parseWhereSql(query);
 
         List<<%- masterClassPOName %>> records = new ArrayList<>();
 
         lambdaWrapper.getSelectColumns().clear();
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
-        Long count = mapper.logicSelectCount(<%- className %>SearchUtil.parseWhereSql(query, true));
+        Long count = mapper.logicSelectCount(<%- searchUtil %>.parseWhereSql(query, true));
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         for (int i = 1; i <= pageIndexMax; i++) {
             IPage<<%- masterClassPOName %>> page = new Page<>(i, 10000L);
@@ -699,7 +700,7 @@ tableRelation.children.forEach(children => {
             records.addAll(pageResult.getRecords());
         }
         <%_ } else { -%>
-        Long count = mapper.selectCount(<%- className %>SearchUtil.parseWhereSql(query, true));
+        Long count = mapper.selectCount(<%- searchUtil %>.parseWhereSql(query, true));
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         for (int i = 1; i <= pageIndexMax; i++) {
             IPage<<%- masterClassPOName %>> page = new Page<>(i, 10000L);

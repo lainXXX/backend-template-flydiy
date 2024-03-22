@@ -61,6 +61,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         let className = util.capFirst(tableRelationClassNamePrefix) + tableRelation.base.className;
         let masterClassName = tableRelation.base.masterClassName;
         const masterTableInfo = fn.getTable(masterClassName)
+        const searchUtil = util.capFirst(tableClassNamePrefix) + masterTableInfo.table.className + 'SearchUtil';
 
         // 是否生成basic的controller
         let skipControllers: string[] = [];
@@ -186,7 +187,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         tableRelationServiceImports.push('import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;');
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.DataCheckUtil;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.DataCheckUtil.Pair;`);
-        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.${searchUtil};`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.MasterRefUtil;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}Service;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.*;`);
@@ -298,7 +299,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             }));
 
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.util.MasterRefUtil;`);
-        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
+        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.util.${searchUtil};`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}ServiceRule;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.*;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`);
@@ -514,7 +515,14 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             })
         }
 
-        let utilClassName = className + 'SearchUtil';
+        // 单表导入
+        const poClassName = masterTableInfo.table.className;
+        let basicClassName = util.capFirst(tableClassNamePrefix) + masterTableInfo.table.className;
+        tableRelationUtilImports.push(`import  ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
+        tableRelationUtilImports.push(`import  ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${basicClassName}QueryRule;`);
+        tableRelationUtilImports.push(`import  ${projectInfo.basePackage}.auto.pojo.query.basics.${basicClassName}Query;`);
+
+        let utilClassName = basicClassName + 'SearchUtil';
         await fs.writeFile(`${autoSourceBasePath}/util/${utilClassName}.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_RelationSearchUtil.ftpl.ejs`),
             {
@@ -529,7 +537,9 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 util: util,
                 fn: fn,
                 tableClassNamePrefix: tableClassNamePrefix,
-                tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                poClassName: poClassName,
+                table: table
             }));
 
         // dao
