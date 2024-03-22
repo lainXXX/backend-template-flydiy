@@ -39,6 +39,26 @@ public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlPl
      */
     default void afterOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> list, String methodName, Map<String, Object> context) {}
     <%_ }
+    if (apiDefinitionVO.sqlInfo.apiType == 'DELETE_BY_PARAM') { -%>
+
+    /**
+    * 删除数据之前的操作
+    *
+    * @param query      查询Query对象
+    * @param methodName 方法名
+    * @param context    上下文
+    */
+    default void beforeOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query, String methodName, Map<String, Object> context) {}
+
+    /**
+    * 删除数据之后的操作
+    *
+    * @param list       结果集
+    * @param methodName 方法名
+    * @param context    上下文
+    */
+    default void afterOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(Long count, String methodName, Map<String, Object> context) {}
+        <%_ }
 
     if (apiDefinitionVO.sqlInfo.apiType == 'FINDONE_BY_PARAM') { -%>
     /**

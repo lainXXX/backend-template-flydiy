@@ -244,5 +244,26 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
     }
 
     <%_ } -%>
+    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'DELETE_BY_PARAM'){ -%>
+    @Override
+    public Long <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 前置钩子
+        <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin.beforeOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(query, "<%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>", context);
+
+        // 执行查询逻辑
+        Long sqlDeleteCount = <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(query);
+
+        // 后置钩子
+        <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin.afterOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(sqlDeleteCount, "<%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>", context);
+
+        return sqlDeleteCount;
+    }
+
+    <%_ } -%>
     <%_ }) -%>
 }

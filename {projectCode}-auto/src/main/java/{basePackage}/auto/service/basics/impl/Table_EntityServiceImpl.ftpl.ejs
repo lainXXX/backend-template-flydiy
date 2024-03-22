@@ -1180,10 +1180,6 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         <%_ const fuzzyConfig = table.table.fuzzyMatchConfig; -%>
         <%_ if (fuzzyConfig && fuzzyConfig.length > 0) { -%>
-        // 不传入参，则默认返回空数据
-        if (StrUtil.isBlank(query.getKeyword())) {
-            return new PageData<>();
-        }
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -1212,12 +1208,16 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         IPage<<%- classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
 
         // 构造MPJLambdaWrapper
-        LambdaQueryWrapper<<%- classPOName %>> queryWrapper = Wrappers.<<%-classPOName%>>lambdaQuery().and(t -> {
-            <%_ for (let columnId of fuzzyConfig) {
+        LambdaQueryWrapper<<%- classPOName %>> queryWrapper = Wrappers.<<%-classPOName%>>lambdaQuery();
+        if (StrUtil.isNotBlank(query.getKeyword())) {
+            queryWrapper.and(t -> {
+                <%_ for (let columnId of fuzzyConfig) {
                 let tableField = fn.getCurrentTableFieldById( columnId); -%>
-            t.or().like(<%-classPOName%>::get<%-util.toCamelCase(tableField.columnName, true) %>, query.getKeyword());
+                t.or().like(<%-classPOName%>::get<%-util.toCamelCase(tableField.columnName, true) %>, query.getKeyword());
             <%_ } -%>
-        });
+            });
+        }
+
 
         IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
         List<<%- classPOName %>> records = pageResult.getRecords();
@@ -1421,10 +1421,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         <%_ const fuzzyConfig = table.table.fuzzyMatchConfig; -%>
         <%_ if (fuzzyConfig && fuzzyConfig.length > 0) { -%>
-        // 不传入参，则默认返回空数据
-        if (StrUtil.isBlank(query.getKeyword())) {
-            return new ArrayList<>();
-        }
+
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -1434,12 +1431,16 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
 
         // 构造QueryWrapper
-        LambdaQueryWrapper<<%- classPOName %>> queryWrapper = Wrappers.<<%-classPOName%>>lambdaQuery().and(t -> {
+        LambdaQueryWrapper<<%- classPOName %>> queryWrapper = Wrappers.<<%-classPOName%>>lambdaQuery();
+        if (StrUtil.isNotBlank(query.getKeyword())) {
+            queryWrapper.and(t -> {
             <%_ for (let columnId of fuzzyConfig) {
-                let tableField = fn.getCurrentTableFieldById( columnId); -%>
-            t.or().like(<%-classPOName%>::get<%-util.toCamelCase(tableField.columnName, true) %>, query.getKeyword());
+            let tableField = fn.getCurrentTableFieldById( columnId); -%>
+                t.or().like(<%-classPOName%>::get<%-util.toCamelCase(tableField.columnName, true) %>, query.getKeyword());
             <%_ } -%>
-        });
+            });
+        }
+
 
         // 查询数据
         List<<%- classPOName %>> records = mapper.selectList(queryWrapper);
