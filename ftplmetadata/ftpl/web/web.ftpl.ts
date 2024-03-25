@@ -139,6 +139,7 @@ export class WebFtpl extends MainHandler {
             });
 
             let f = false
+            let hasImportCriteria = false;
             tableInfo.apiDefinitions.forEach(apiDefinition => {
 
                 const base = apiDefinition.base
@@ -150,13 +151,13 @@ export class WebFtpl extends MainHandler {
                 const pojoClassName = className + util.capFirst(base.methodName)
                 const apiType = base.apiType
 
-                if (apiType == 'ADVANCE_SEARCH'
+                if (!hasImportCriteria && (apiType == 'ADVANCE_SEARCH'
                     || apiType == 'ADVANCE_FINDONE_BY_PARAM'
                     || apiType == 'ADVANCE_FINDALL'
                     || apiType == 'ADVANCE_COUNT_SEARCH'
-                    || apiType == 'ADVANCE_EXPORT') {
+                    || apiType == 'ADVANCE_EXPORT')) {
 
-                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}Criteria;`);
 
                 }
 

@@ -289,9 +289,9 @@ export class FN {
             case 'ADVANCE_FINDONE_BY_PARAM': // 高级单条记录查询，advanceFindoneByParam
             case 'ADVANCE_EXPORT': // 高级导出，advanceExport
                 if (subParamName) {
-                    return logicClassName + logicCode + util.capFirst(subParamName) + 'Criteria';
+                    return logicClassName + util.capFirst(subParamName) + 'Criteria';
                 }
-                return logicClassName + logicCode + 'Criteria';
+                return logicClassName + 'Criteria';
             default:
                 if (subParamName) {
                     return logicClassName + logicCode + util.capFirst(subParamName) + 'Query';

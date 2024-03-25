@@ -96,6 +96,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         }
 
         let basePackage = projectInfo.basePackage + ".auto.service.basics";
+        let hasImportCriteria = false;
         let entityServiceImprots: string[] = [];
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
         table.apiDefinitions.forEach(apiDefinition => {
@@ -135,12 +136,13 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             if (apiType == 'PROCESS_STATUS') {
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
-            if (apiType == 'ADVANCE_SEARCH'
+            if (!hasImportCriteria && (apiType == 'ADVANCE_SEARCH'
                 || apiType == 'ADVANCE_FINDONE_BY_PARAM'
                 || apiType == 'ADVANCE_FINDALL'
                 || apiType == 'ADVANCE_COUNT_SEARCH'
-                || apiType == 'ADVANCE_EXPORT') {
-                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
+                || apiType == 'ADVANCE_EXPORT')) {
+                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}Criteria;`);
+                hasImportCriteria = true;
             }
         })
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
@@ -221,6 +223,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
 
         let hasWorkFlow = false;
+        let alreadyImportCriteriaQuery = false;
 
         table.apiDefinitions.forEach(apiDefinition => {
 
@@ -248,13 +251,13 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
 
-            if (apiType === 'ADVANCE_SEARCH'
+            if (!alreadyImportCriteriaQuery && (apiType === 'ADVANCE_SEARCH'
                 || apiType === 'ADVANCE_FINDONE_BY_PARAM'
                 || apiType === 'ADVANCE_FINDALL'
                 || apiType === 'ADVANCE_COUNT_SEARCH'
-                || apiType === 'ADVANCE_EXPORT'
-            ) {
-                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
+                || apiType === 'ADVANCE_EXPORT')) {
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}Criteria;`);
+                alreadyImportCriteriaQuery = true;
             }
 
             if (apiType === 'START_WORK_FLOW' || apiType === 'WORK_FLOW_APPROVAL') {
@@ -434,6 +437,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${className}QueryRule;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
 
+        let hasImportCriteriaQuery = false;
         table.apiDefinitions.forEach(apiDefinition => {
 
             if (apiDefinition.base.status == 'UNFINISH') {
@@ -462,13 +466,13 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             if (apiType == 'PROCESS_TASK_HANDLE') {
                 entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
             }
-            if (apiType == 'ADVANCE_SEARCH'
+            if (!hasImportCriteriaQuery && (apiType == 'ADVANCE_SEARCH'
                 || apiType == 'ADVANCE_FINDONE_BY_PARAM'
                 || apiType == 'ADVANCE_FINDALL'
                 || apiType == 'ADVANCE_COUNT_SEARCH'
-                || apiType == 'ADVANCE_EXPORT'
-            ) {
-                entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
+                || apiType == 'ADVANCE_EXPORT')) {
+                entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}Criteria;`);
+                hasImportCriteriaQuery = true;
             }
         })
 
@@ -632,6 +636,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         let basicFormApiDefinition: ApiDefinition_6_0;
         let hasBasicsQuery: boolean = false;
         let basicQueryApiDefinition: ApiDefinition_6_0;
+        let hasGenAdvanceQuery: boolean = false;
 
         for (let apiDefinition of apiDefinitions) {
 
@@ -1038,32 +1043,36 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                         || base.apiType == 'ADVANCE_SEARCH'
                         || base.apiType == 'ADVANCE_EXPORT') {
 
-                        // 导包
-                        let advanceQueryImports: string[] = [];
-                        advanceQueryImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
+                        // 优化生成类太多问题，这里进行5合1处理
+                        if (!hasGenAdvanceQuery) {
+                            // 导包
+                            let advanceQueryImports: string[] = [];
+                            advanceQueryImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
 
-                        // 入参对象的命名
-                        inParamType = util.capFirst(tableClassNamePrefix) + FN.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
-                        basePackage = projectInfo.basePackage + ".auto.pojo.criteria";
+                            // 入参对象的命名
+                            inParamType = util.capFirst(tableClassNamePrefix) + FN.getModelInputObjectRealType(base.apiType, base.className, base.methodName);
+                            basePackage = projectInfo.basePackage + ".auto.pojo.criteria";
 
-                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
-                            await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_AdvanceQuery.ftpl.ejs`),
-                                {
-                                    basePackage: basePackage,
-                                    // tables: tables,
-                                    apiDefinition: apiDefinition,
-                                    projectInfo: projectInfo,
-                                    poClassName: poClassName,
-                                    baseDependence: baseDependence,
-                                    advanceQueryImports: advanceQueryImports,
-                                    apiClassName: inParamType,
-                                    apiType: base.apiType,
-                                    idType: idType,
-                                    util: util,
-                                    fn: fn2
-                                }));
+                            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
+                                await ejs.render(
+                                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_AdvanceQuery.ftpl.ejs`),
+                                    {
+                                        basePackage: basePackage,
+                                        // tables: tables,
+                                        apiDefinition: apiDefinition,
+                                        projectInfo: projectInfo,
+                                        poClassName: poClassName,
+                                        baseDependence: baseDependence,
+                                        advanceQueryImports: advanceQueryImports,
+                                        apiClassName: inParamType,
+                                        // apiType: base.apiType,
+                                        idType: idType,
+                                        util: util,
+                                        fn: fn2
+                                    }));
 
+                            hasGenAdvanceQuery = true;
+                        }
                     }
                 }
 

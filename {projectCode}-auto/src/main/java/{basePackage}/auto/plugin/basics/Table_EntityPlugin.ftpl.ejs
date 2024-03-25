@@ -159,6 +159,7 @@ public interface <%- className %>Plugin {
      */
     default void beforeOnDeleteByIds(List<<%- idType %>> ids, String methodName, Map<String, Object> context) {}
 <%_ let isQueryCount = false
+    let hasGenCriteriaQuery = false;
     let isCreateOrUpdate = false
     metadata.apiDefinitions.forEach(apiDefinition => {
         if(apiDefinition.base.status == 'UNFINISH') { return true }
@@ -357,11 +358,13 @@ public interface <%- className %>Plugin {
      */
     default void <%- 'beforeOn' + methodNameUpper + 'FormList' %>(List<<%- pojoClassName + 'Form' %>> forms, String methodName, Map<String, Object> context) {}
     <%_ }
-        if (apiType == 'ADVANCE_SEARCH'
+        if (!hasGenCriteriaQuery &&
+            (apiType == 'ADVANCE_SEARCH'
             || apiType == 'ADVANCE_FINDONE_BY_PARAM'
             || apiType == 'ADVANCE_FINDALL'
             || apiType == 'ADVANCE_COUNT_SEARCH'
-            || apiType == 'ADVANCE_EXPORT') { -%>
+            || apiType == 'ADVANCE_EXPORT')) {
+        hasGenCriteriaQuery = true; -%>
 
     /**
      * 查询数据之前的操作
@@ -372,7 +375,7 @@ public interface <%- className %>Plugin {
      * @param methodName 方法名称
      * @param context    上下文
      */
-    default void beforeOnQuery(<%- pojoClassName %>Criteria query, String methodName, Map<String, Object> context) {}
+    default void beforeOnQuery(<%- className %>Criteria query, String methodName, Map<String, Object> context) {}
     <%_ } -%>
     <%_ if (apiType == 'CREATE') { -%>
 
