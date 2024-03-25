@@ -2,6 +2,7 @@ import {Iterator, IteratorItem, MainIteratorHandler} from "../../handler.interfa
 import {ColumnConfig_6_0, FieldSys_6_0, TableRelation_6_0} from "../../hook/entity/6.0/model-6.0";
 import {FN} from "../../function/util/fn.util";
 import {ModelColumn_7_0} from "../../hook/entity/7.0/model-7.0";
+import {LogicInfo_7_0} from "../../hook/entity/7.0/logic-7.0";
 
 export function register() {
     return new TableRelationsIteratorFtpl();
@@ -17,6 +18,7 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
         basePackage : string,
         fieldSysList : any,
         modelColumns : ModelColumn_7_0[],
+        logicInfos:  Array<LogicInfo_7_0>,
     }
     fn : {
         getPrimaryKey:any,
@@ -32,6 +34,7 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
             basePackage : MD.basePackage,
             fieldSysList : MD.fieldSysList,
             modelColumns : MD.modelColumns as ModelColumn_7_0[],
+            logicInfos: MD.logicInfos as Array<LogicInfo_7_0>,
         }
 
         this.fn = {
@@ -86,6 +89,14 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
             autoEjsApiBasePath: autoEjsApiBasePath,
         }
 
+        const hasTreeListMapping = {}
+        this.in.logicInfos.forEach((api)=>{
+            if (api.apiType === 'TREE_LIST') {
+                //是否有创建树形逻辑接口
+                hasTreeListMapping[api.referenceId] = true
+            }
+        })
+
         const itemList = tableRelations.map((tableRelation) => {
             let associationModelIds : string[] =[]
             associationModelIds.push(tableRelation.base.id);
@@ -98,6 +109,7 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
             }
             const associationModels = tables.filter(table => associationModelIds.includes(table.table.id))
             const ext:TableRelationExt = {
+                hasTreeList: !!hasTreeListMapping[tableRelation.base.id],
                 masterPrimaryKeyField:this.fn.getPrimaryKey(tableRelation.base.masterClassName),
                 table:tables.find(table=>table.table.id == tableRelation.base.id),
                 associationModels:associationModels,
@@ -123,6 +135,7 @@ export class TableRelationOption{
 
 }
 export class TableRelationExt{
+    hasTreeList: boolean //是否有创建树形逻辑接口
     masterPrimaryKeyField: any;
     table: any;
     associationModels:any;

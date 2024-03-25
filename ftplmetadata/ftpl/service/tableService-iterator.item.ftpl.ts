@@ -530,24 +530,24 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         })
 
         // convert
-        await fs.writeFile(`${autoSourceBasePath}/convert/basics/${className}Convert.java`, await ejs.renderFtplEjs(
-            `/${autoEjsBasePath}/convert/basics/Table_EntityConvert.ftpl.ejs`,
-            {
-                hasTreeList: hasTreeList,
-                enableTreeList: enableTreeList,
-                basePackage: basePackage,
-                convertImprots: convertImprots,
-                fn: fn2,
-                apiDefinitions: table.apiDefinitions,
-                projectInfo: projectInfo,
-                idType: idType,
-                table: table,
-                className: className,
-                poClassName: poClassName,
-                baseDependence: baseDependence,
-                util: util,
-                treeClassName: treeClassName
-            }));
+        // await fs.writeFile(`${autoSourceBasePath}/convert/basics/${className}Convert.java`, await ejs.renderFtplEjs(
+        //     `/${autoEjsBasePath}/convert/basics/Table_EntityConvert.ftpl.ejs`,
+        //     {
+        //         hasTreeList: hasTreeList,
+        //         enableTreeList: enableTreeList,
+        //         basePackage: basePackage,
+        //         convertImprots: convertImprots,
+        //         fn: fn2,
+        //         apiDefinitions: table.apiDefinitions,
+        //         projectInfo: projectInfo,
+        //         idType: idType,
+        //         table: table,
+        //         className: className,
+        //         poClassName: poClassName,
+        //         baseDependence: baseDependence,
+        //         util: util,
+        //         treeClassName: treeClassName
+        //     }));
 
         basePackage = projectInfo.basePackage + ".auto.util";
 

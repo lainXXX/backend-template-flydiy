@@ -214,17 +214,39 @@ export class WebFtpl extends MainHandler {
 
             basePackage = projectInfo.basePackage + ".auto.web.model";
 
+            // master controller
+            let classNameMaster = util.capFirst(tableRelationClassNamePrefix) + tableInfo.table.className + 'Master';
+            let tableRelationControllerImports: string[] = [];
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.master.${classNameMaster}Service;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${classNameMaster}SaveForm;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${classNameMaster}UpdateForm;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${classNameMaster}SaveBatchForm;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${classNameMaster}UpdateBatchForm;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${classNameMaster}SaveOrUpdateForm;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${classNameMaster}DeleteByParamQuery;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${classNameMaster}PageListQuery;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${classNameMaster}ListOneQuery;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${classNameMaster}ListQuery;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${classNameMaster}ListCountQuery;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${classNameMaster}FindByIdsVO;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${classNameMaster}FindByIdVO;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${classNameMaster}ListVO;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${classNameMaster}ListOneVO;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${classNameMaster}PageListVO;`);
+
             await fs.writeFile(`${autoSourceBasePath}/web/model/${className}Controller.java`, await ejs.renderFtplEjs(
                 `/${autoEjsBasePath}/web/model/Table_EntityController.ftpl.ejs`,
                 {
                     enableTreeList: enableTreeList,
                     projectInfo: projectInfo,
                     className: className,
+                    classNameMaster: classNameMaster,
                     originalClassName: originalClassName,
                     table: tableInfo,
                     idType: idType,
                     baseDependence: baseDependence,
                     basicControllerImports: basicControllerImports,
+                    tableRelationControllerImports: tableRelationControllerImports,
                     basePackage: basePackage,
                     skipControllers: skipControllers,
                     util: util,
