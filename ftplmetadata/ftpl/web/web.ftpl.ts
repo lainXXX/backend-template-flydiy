@@ -275,6 +275,14 @@ export class WebFtpl extends MainHandler {
                 util: util,
             }));
     }
+    await fs.writeFile(`${autoSourceBasePath}/web/system/AiAppController.java`, await ejs.renderFtplEjs(
+        `/${autoEjsBasePath}/web/system/AiAppController.ftpl.ejs`,
+        {
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            basePackage: basePackage,
+            util: util,
+        }));
 
     if (apis !== null && apis.length !== 0) {
         // entityController
