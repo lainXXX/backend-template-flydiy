@@ -40,6 +40,12 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             distinctVO: FN.distinctVO,
             distinctForm: FN.distinctForm,
             getLogicField: FN.getLogicField,
+            getCurrentTable: () => {
+                return table;
+            },
+            getCurrentTablePrimaryKey: () => {
+                return ext.masterPrimaryKeyField;
+            },
         }
         const table = ext.table;
 
@@ -99,22 +105,22 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
 
 
-        await fs.writeFile(`${autoSourceBasePath}/web/master/${className}Controller.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/web/master/Table_RelationController.ftpl.ejs`),
-            {
-                table: table,
-                tableRelation: tableRelation,
-                projectInfo: projectInfo,
-                className: className,
-                idType: idType,
-                workFlow: workFlow,
-                baseDependence: baseDependence,
-                basePackage: basePackage,
-                skipControllers: skipControllers,
-                tableRelationControllerImports: tableRelationControllerImports,
-                util: util,
-                auditorFields: auditorFields
-            }));
+        // await fs.writeFile(`${autoSourceBasePath}/web/master/${className}Controller.java`, await ejs.render(
+        //     await fs.getFtplEjs(`/${autoEjsBasePath}/web/master/Table_RelationController.ftpl.ejs`),
+        //     {
+        //         table: table,
+        //         tableRelation: tableRelation,
+        //         projectInfo: projectInfo,
+        //         className: className,
+        //         idType: idType,
+        //         workFlow: workFlow,
+        //         baseDependence: baseDependence,
+        //         basePackage: basePackage,
+        //         skipControllers: skipControllers,
+        //         tableRelationControllerImports: tableRelationControllerImports,
+        //         util: util,
+        //         auditorFields: auditorFields
+        //     }));
 
         // service
         basePackage = projectInfo.basePackage + ".auto.service.master";
@@ -191,7 +197,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.util.MasterRefUtil;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}Service;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.*;`);
-        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.basics.*;`);
 
         let importName = null;
         let childrens = tableRelation.children;
@@ -302,7 +308,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.util.${searchUtil};`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}ServiceRule;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.*;`);
-        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`);
+        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.convert.basics.*;`);
 
         importName = null;
         childrens = tableRelation.children;
@@ -477,9 +483,73 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
 
         tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
 
-        await fs.writeFile(`${autoSourceBasePath}/convert/master/${className}Convert.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/convert/master/Table_RelationConvert.ftpl.ejs`),
+        //是否有创建树形逻辑接口
+        let hasTreeList = ext.hasTreeList;
+
+        let convertClassName = util.capFirst(tableClassNamePrefix) + table.table.className;
+        let convertPoClassName = table.table.className;
+        let treeClassName = null;
+
+        // 是否有树形接口
+        let enableTreeList = false;
+        table.fields.forEach(field => {
+            if (field.enableTreeList === '1') {
+                enableTreeList = true;
+            }
+        })
+
+        basePackage = projectInfo.basePackage + ".auto.convert.basics";
+
+        let convertImprots: string[] = [];
+        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${convertPoClassName}PO;`);
+        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${convertClassName}Form;`);
+        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${convertClassName}VO;`);
+        convertImprots.push(`import ${projectInfo.basePackage}.auto.util.SequenceRuleUtil;`);
+        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.FindSequenceQueryRule;`);
+        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
+        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.*;`);
+
+        table.apiDefinitions.forEach(element => {
+
+            if (element.base.status == 'UNFINISH') {
+                return true
+            }
+
+            const methodNameUpper = util.capFirst(element.base.methodName)
+            const pojoClassName = convertClassName + methodNameUpper
+            const apiType = element.base.apiType
+
+            if (apiType == 'IMPORT' || apiType == 'NEW_IMPORT') {
+                convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
+            }
+
+            if (apiType == 'EXPORT' || apiType == 'ADVANCE_EXPORT') {
+                convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+            }
+
+            if (enableTreeList && apiType == 'TREE_LIST' && hasTreeList) {
+                treeClassName = treeClassName + methodNameUpper + 'LogicVO';
+                convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.${treeClassName};`);
+            }
+            if (apiType == 'PROCESS_START') {
+                convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
+            }
+            if (apiType == 'PROCESS_TASK_HANDLE') {
+                convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
+            }
+        })
+
+        await fs.writeFile(`${autoSourceBasePath}/convert/basics/${convertClassName}Convert.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/convert/basics/Table_EntityConvert.ftpl.ejs`),
             {
+                hasTreeList: hasTreeList,
+                enableTreeList: enableTreeList,
+                convertImprots: convertImprots,
+                apiDefinitions: table.apiDefinitions,
+                table: table,
+                convertClassName: convertClassName,
+                poClassName: convertPoClassName,
+                treeClassName: treeClassName,
                 tableRelation: tableRelation,
                 projectInfo: projectInfo,
                 className: className,

@@ -122,7 +122,7 @@ if (table.table.indexJson) { -%>
 <%_ });
 } -%>
         // 表单转换PO
-        <%- masterClassPOName %> masterRecord = <%- className %>Convert.toPo(form);
+        <%- masterClassPOName %> masterRecord = <%- masterClassName %>Convert.toPo(form);
 
         // 使用集合透传给钩子
         List<<%- masterClassPOName %>> records = new ArrayList<>();
@@ -185,7 +185,7 @@ if (table.table.indexJson) { -%>
 
                 <%_ }) -%>
                 <%_ } -%>
-                <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
+                <%- slaveClassName %>PO slavePO = <%- masterClassName %>Convert.toPo(slaveForm);
 
                 slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
 
@@ -253,7 +253,7 @@ if (table.table.indexJson) { -%>
     <%_ })
 }  -%>
         // 表单转换PO
-        <%- masterClassPOName %> masterRecord = <%- className %>Convert.toPo(form);
+        <%- masterClassPOName %> masterRecord = <%- masterClassName %>Convert.toPo(form);
 
         // 使用集合透传给钩子
         List<<%- masterClassPOName %>> records = new ArrayList<>();
@@ -357,7 +357,7 @@ if (table.table.indexJson) { -%>
 
         <%_ });
     }  -%>
-                <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
+                <%- slaveClassName %>PO slavePO = <%- masterClassName %>Convert.toPo(slaveForm);
 
 <%_ if (children.masterPropertyName === 'id') { -%>
                 slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
@@ -543,7 +543,7 @@ if (table.table.indexJson) { -%>
         <%_ });
 }  -%>
         // 表单转换PO
-        <%- masterClassPOName %> masterRecord = <%- className %>Convert.toPo(form);
+        <%- masterClassPOName %> masterRecord = <%- masterClassName %>Convert.toPo(form);
 
         // 使用集合透传给钩子
         List<<%- masterClassPOName %>> records = new ArrayList<>();
@@ -624,7 +624,7 @@ if (b) { -%>
         <%_ });
     } -%>
 
-                    <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
+                    <%- slaveClassName %>PO slavePO = <%- masterClassName %>Convert.toPo(slaveForm);
 
                     slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
 
@@ -757,7 +757,7 @@ if (b) { -%>
 
         <%_ });
     }  -%>
-                    <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
+                    <%- slaveClassName %>PO slavePO = <%- masterClassName %>Convert.toPo(slaveForm);
 
     <%_ if (children.masterPropertyName === 'id') { -%>
                     slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
@@ -897,7 +897,7 @@ if (b) { -%>
 
         forms.forEach(form -> {
 
-            <%- masterClassPOName %> masterRecord = <%- util.capFirst(classNameLower) %>Convert.toPo(form);
+            <%- masterClassPOName %> masterRecord = <%- masterClassName %>Convert.toPo(form);
 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
             masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
 <%_ }  -%>
@@ -940,7 +940,7 @@ if (b) { -%>
         <%_ });
     } -%>
 
-                    <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
+                    <%- slaveClassName %>PO slavePO = <%- masterClassName %>Convert.toPo(slaveForm);
 
                     slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
 
@@ -989,7 +989,7 @@ if (b) { -%>
 
         forms.forEach(form -> {
 
-            <%- masterClassPOName %> masterRecord = <%- util.capFirst(classNameLower) %>Convert.toPo(form);
+            <%- masterClassPOName %> masterRecord = <%- masterClassName %>Convert.toPo(form);
             <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
             masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
             <%_ }  -%>
@@ -1059,7 +1059,7 @@ if (b) { -%>
         <%_ });
     } -%>
 
-                        <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
+                        <%- slaveClassName %>PO slavePO = <%- masterClassName %>Convert.toPo(slaveForm);
 
     <%_ if (children.masterPropertyName === 'id') { -%>
                         slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
@@ -1300,7 +1300,7 @@ tableRelation.children.forEach(children => {
 }) -%>
 
         // 转换VO
-        <%- className %>FindByIdVO result = <%- className %>Convert.toFindByIdVo(<%- convertParamStr %>);
+        <%- className %>FindByIdVO result = <%- masterClassName %>Convert.toFindByIdVo(<%- convertParamStr %>);
 
 <%_ if (multiMeta.length > 0) {
     multiMeta.forEach(m => { -%>
@@ -1414,7 +1414,7 @@ tableRelation.children.forEach(children => {
         <%_ convertParamStr2 = convertParamStr2 + ", " + util.uncapFirst(children.slaveName) + "PO"
         }
         }); -%>
-                <%- className %>FindByIdsVO result = <%- className %>Convert.toFindByIdsVo(<%- convertParamStr2 %>);
+                <%- className %>FindByIdsVO result = <%- masterClassName %>Convert.toFindByIdsVo(<%- convertParamStr2 %>);
 
         <%_ if (multiMeta.length > 0) {
             multiMeta.forEach(m => { -%>
@@ -1566,7 +1566,7 @@ tableRelation.children.forEach(children => {
     }
 }); -%>
 
-                    <%- className %>PageListVO result = <%- className %>Convert.toPageListVo(<%- convertParamStr2 %>);
+                    <%- className %>PageListVO result = <%- masterClassName %>Convert.toPageListVo(<%- convertParamStr2 %>);
 
             <%_ if (multiMeta.length > 0) {
                 multiMeta.forEach(m => { -%>
@@ -1789,7 +1789,7 @@ tableRelation.children.forEach(children => {
 }); -%>
 
         // 转换VOfindById(
-        <%- className %>ListOneVO result = <%- className %>Convert.toListOneVo(<%- convertParamStr3 %>);
+        <%- className %>ListOneVO result = <%- masterClassName %>Convert.toListOneVo(<%- convertParamStr3 %>);
 
 <%_ if (multiMeta.length > 0) {
     multiMeta.forEach(m => { -%>
@@ -1924,7 +1924,7 @@ tableRelation.children.forEach(children => {
     }
 }); -%>
 
-                <%- className %>ListVO result = <%- className %>Convert.toListVo(<%- convertParamStr4 %>);
+                <%- className %>ListVO result = <%- masterClassName %>Convert.toListVo(<%- convertParamStr4 %>);
 
         <%_ if (multiMeta.length > 0) {
             multiMeta.forEach(m => { -%>
@@ -2083,7 +2083,7 @@ tableRelation.children.forEach(children => {
         <%- classNameLower %>Plugin.beforeOnCreateStartMasterFlowForm(form, "startMasterFlow", context);
 
         // 表单转换PO
-        <%- masterClassPOName %> masterRecord = <%- className %>Convert.toPo(form);
+        <%- masterClassPOName %> masterRecord = <%- masterClassName %>Convert.toPo(form);
 
         // 使用集合透传给钩子
         List<<%- masterClassPOName %>> records = new ArrayList<>();
@@ -2162,7 +2162,7 @@ if (table.table.indexJson) { -%>
                 DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
         <%_ });
     }  -%>
-                    <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
+                    <%- slaveClassName %>PO slavePO = <%- masterClassName %>Convert.toPo(slaveForm);
     <%_ if (children.masterPropertyName === 'id') { -%>
                     slavePO.set<%- util.capFirst(children.slavePropertyName) %>(mRecord.get<%- util.capFirst(children.masterPropertyName) %>());
     <%_ } -%>
