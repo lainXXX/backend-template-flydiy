@@ -25,10 +25,19 @@ public class AiAppServiceImpl implements AiAppService {
 
     @Override
     public ComposeChatApiVO composeChat(ComposeChatApiQuery query) {
-
         try {
-
             ResponseInfo<ComposeChatApiVO> responseInfo = aiSystemApi.composeChat("00000000000000000000000000000000" ,query);
+            return responseInfo.getData();
+
+        } catch (Exception ex) {
+            throw new RuntimeException("智能编排对话出错！" + ex.getMessage());
+        }
+    }
+
+    @Override
+    public String logicNodeComposeChat(ComposeChatApiQuery query) {
+        try {
+            ResponseInfo<String> responseInfo = aiSystemApi.logicNodeComposeChat("00000000000000000000000000000000" ,query);
             return responseInfo.getData();
 
         } catch (Exception ex) {

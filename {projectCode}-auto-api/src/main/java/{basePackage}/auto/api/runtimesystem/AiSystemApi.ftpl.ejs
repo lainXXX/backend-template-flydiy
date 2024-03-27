@@ -27,10 +27,16 @@ import java.util.List;
 public interface AiSystemApi {
 
     /**
-     * 智能编排对话
+     * 智能编排对话(前端组件使用)
      */
     @PostMapping(value = Constant.INNER_PATH_PREFIX + "/api/v1/compose/chat")
     ResponseInfo<ComposeChatApiVO> composeChat(@RequestHeader(name = CommonConstants.TENANT_HEADER, required = true) @NotBlank(message = "租户ID不能为空") String tenantId, @RequestBody ComposeChatApiQuery query);
+
+    /**
+    * 智能编排对话(逻辑节点调用)
+    */
+    @PostMapping(value = Constant.INNER_PATH_PREFIX + "/api/v1/logic-node/compose/chat")
+    ResponseInfo<String> logicNodeComposeChat(@RequestHeader(name = CommonConstants.TENANT_HEADER, required = true) @NotBlank(message = "租户ID不能为空") String tenantId, @RequestBody ComposeChatApiQuery query);
 
 
 }
