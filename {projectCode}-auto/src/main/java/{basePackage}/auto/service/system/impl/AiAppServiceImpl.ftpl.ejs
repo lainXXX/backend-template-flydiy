@@ -1,0 +1,48 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.response.ResponseInfo;
+import org.springframework.stereotype.Service;
+<%_ if (aiAppServiceImplImports != null && aiAppServiceImplImports.length > 0) { -%>
+<%_ aiAppServiceImplImports.forEach(aiAppServiceImplImport => { -%>
+<%- aiAppServiceImplImport %>
+<%_ }) -%>
+<%_ } -%>
+
+import javax.annotation.Resource;
+
+/**
+ * Service层数据表接口实现
+ *
+ * @author 飞速低代码平台
+ * @version 飞速后端模版
+ * @link
+ */
+@Service
+public class AiAppServiceImpl implements AiAppService {
+
+    @Resource
+    private AiSystemApi aiSystemApi;
+
+    @Override
+    public ComposeChatApiVO composeChat(ComposeChatApiQuery query) {
+        try {
+            ResponseInfo<ComposeChatApiVO> responseInfo = aiSystemApi.composeChat("00000000000000000000000000000000" ,query);
+            return responseInfo.getData();
+
+        } catch (Exception ex) {
+            throw new RuntimeException("智能编排对话出错！" + ex.getMessage());
+        }
+    }
+
+    @Override
+    public String logicNodeComposeChat(ComposeChatApiQuery query) {
+        try {
+            ResponseInfo<String> responseInfo = aiSystemApi.logicNodeComposeChat("00000000000000000000000000000000" ,query);
+            return responseInfo.getData();
+
+        } catch (Exception ex) {
+            throw new RuntimeException("智能编排对话出错！" + ex.getMessage());
+        }
+    }
+
+}

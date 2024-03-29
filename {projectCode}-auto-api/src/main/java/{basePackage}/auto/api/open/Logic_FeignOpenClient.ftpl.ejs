@@ -156,8 +156,14 @@ api.apiDefinitions.forEach(apiDefinition => {
         inParamType = inParamTypeList.join(', ');
         inCallParams = inCallParamList.join(', ');
     }
--%>
+    if (projectInfo.templateCode === 'server-runtime') {-%>
+    public <%- outParamType %> <%- methodName %>(@RequestBody(required = false) String tenantId, <%- inParamType %>);
+
+
+    <%_  } else {-%>
     public <%- outParamType %> <%- methodName %>(<%- inParamType %>);
 
+
+    <%_ } -%>
 <%_ }); -%>
 }
