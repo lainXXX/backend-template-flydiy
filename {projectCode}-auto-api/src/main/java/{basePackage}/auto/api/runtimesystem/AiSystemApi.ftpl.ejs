@@ -1,0 +1,42 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.constant.CommonConstants;
+import cn.flydiy.cloud.base.constant.Constant;
+import cn.flydiy.cloud.base.response.ResponseInfo;
+<%_ if (aiSystemApiImports != null && aiSystemApiImports.length > 0) { -%>
+    <%_ aiSystemApiImports.forEach(aiSystemApiImport => { -%>
+<%- aiSystemApiImport %>
+    <%_ }) -%>
+<%_ } -%>
+import org.springframework.cloud.openfeign.FeignClient;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestHeader;
+import org.springframework.web.bind.annotation.RequestBody;
+
+import javax.validation.constraints.NotBlank;
+import java.util.List;
+
+/**
+ *
+ *
+ * @author 飞速低代码平台
+ * @version 飞速后端模版
+ * @link
+ */
+@FeignClient(name = "ai-platform-server")
+public interface AiSystemApi {
+
+    /**
+     * 智能编排对话(前端组件使用)
+     */
+    @PostMapping(value = Constant.INNER_PATH_PREFIX + "/api/v1/compose/chat")
+    ResponseInfo<ComposeChatApiVO> composeChat(@RequestHeader(name = CommonConstants.TENANT_HEADER, required = true) @NotBlank(message = "租户ID不能为空") String tenantId, @RequestBody ComposeChatApiQuery query);
+
+    /**
+    * 智能编排对话(逻辑节点调用)
+    */
+    @PostMapping(value = Constant.INNER_PATH_PREFIX + "/api/v1/logic-node/compose/chat")
+    ResponseInfo<String> logicNodeComposeChat(@RequestHeader(name = CommonConstants.TENANT_HEADER, required = true) @NotBlank(message = "租户ID不能为空") String tenantId, @RequestBody ComposeChatApiQuery query);
+
+
+}
