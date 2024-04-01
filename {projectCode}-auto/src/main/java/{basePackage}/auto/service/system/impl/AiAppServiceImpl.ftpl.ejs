@@ -2,6 +2,7 @@ package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import org.springframework.stereotype.Service;
+import cn.hutool.json.JSONObject;
 <%_ if (aiAppServiceImplImports != null && aiAppServiceImplImports.length > 0) { -%>
 <%_ aiAppServiceImplImports.forEach(aiAppServiceImplImport => { -%>
 <%- aiAppServiceImplImport %>
@@ -24,9 +25,9 @@ public class AiAppServiceImpl implements AiAppService {
     private AiSystemApi aiSystemApi;
 
     @Override
-    public ComposeChatApiVO composeChat(ComposeChatApiQuery query) {
+    public JSONObject composeChat(ComposeChatApiQuery query) {
         try {
-            ResponseInfo<ComposeChatApiVO> responseInfo = aiSystemApi.composeChat("00000000000000000000000000000000" ,query);
+            ResponseInfo<JSONObject> responseInfo = aiSystemApi.composeChat("00000000000000000000000000000000", query);
             return responseInfo.getData();
 
         } catch (Exception ex) {
@@ -37,11 +38,22 @@ public class AiAppServiceImpl implements AiAppService {
     @Override
     public String logicNodeComposeChat(ComposeChatApiQuery query) {
         try {
-            ResponseInfo<String> responseInfo = aiSystemApi.logicNodeComposeChat("00000000000000000000000000000000" ,query);
+            ResponseInfo<String> responseInfo = aiSystemApi.logicNodeComposeChat("00000000000000000000000000000000", query);
             return responseInfo.getData();
 
         } catch (Exception ex) {
             throw new RuntimeException("智能编排对话出错！" + ex.getMessage());
+        }
+    }
+
+    @Override
+    public AiAppDetailVO findByIdAiAppDetail(String id) {
+        try {
+            ResponseInfo<AiAppDetailVO> responseInfo = aiSystemApi.findByIdAiAppDetail("00000000000000000000000000000000", id);
+            return responseInfo.getData();
+
+        } catch (Exception ex) {
+            throw new RuntimeException("根据id查询智能编排应用详情！" + ex.getMessage());
         }
     }
 
