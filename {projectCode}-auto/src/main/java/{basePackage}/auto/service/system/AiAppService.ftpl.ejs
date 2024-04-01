@@ -5,7 +5,7 @@ package <%- basePackage %>;
 <%- aiAppServiceImport %>
 <%_ }) -%>
 <%_ } -%>
-
+import cn.hutool.json.JSONObject;
 import java.util.List;
 
 /**
@@ -23,7 +23,7 @@ public interface AiAppService {
      * @param query
      * @return
      */
-    ComposeChatApiVO composeChat(ComposeChatApiQuery query);
+    JSONObject composeChat(ComposeChatApiQuery query);
 
     /**
      * 智能编排对话接口
@@ -32,5 +32,14 @@ public interface AiAppService {
      * @return
      */
     String logicNodeComposeChat(ComposeChatApiQuery query);
+
+    /**
+     * 智能编排对话接口
+     *
+     * @param query
+     * @return
+     */
+    AiAppDetailVO findByIdAiAppDetail(String id);
+
 
 }
