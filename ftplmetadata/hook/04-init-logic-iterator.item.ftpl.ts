@@ -1047,6 +1047,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
             case 'PROCESS_TASKS':
             case 'PROCESS_CHART':
             case 'PROCESS_STATUS':
+            case 'PROCESS_START':
             case 'TREE_LIST':
             case 'FUZZY_SEARCH':
             case 'FUZZY_FINDALL':
