@@ -1,0 +1,80 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.data.pojo.vo.VO;
+import cn.hutool.json.JSONObject;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
+import lombok.NoArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.io.Serializable;
+import java.util.Date;
+import java.util.List;
+
+/**
+ * VO对象
+ *
+ * @author 飞速低代码平台
+ * @version 飞速后端模版
+ * @link
+ */
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@ApiModel
+public class AiAppDetailVO extends VO implements Serializable{
+
+    /**
+    * default serialVersionUID
+    */
+    private static final long serialVersionUID = 1L;
+
+    @ApiModelProperty("主键")
+    private String id;
+
+    @ApiModelProperty("应用名称")
+    private String name;
+
+    @ApiModelProperty("应用类型")
+    private String type;
+
+    @ApiModelProperty("应用图标")
+    private String icon;
+
+    @ApiModelProperty("应用描述")
+    private String description;
+
+    @ApiModelProperty("应用标签")
+    private String label;
+
+    @ApiModelProperty("应用状态")
+    private String state;
+
+    @ApiModelProperty("开场白配置")
+    private String onboarding;
+
+    @ApiModelProperty(value = "应用变量配置")
+    private List<AiAppVariableConfigVO> appVariableConfigVOList;
+
+    @Data
+    @AllArgsConstructor
+    @NoArgsConstructor
+    @ApiModel
+    public static class AiAppVariableConfigVO extends VO implements Serializable {
+
+        /**
+        * default serialVersionUID
+        */
+        private static final long serialVersionUID = 1L;
+
+        @ApiModelProperty("变量名称")
+        private String name;
+
+        @ApiModelProperty("数据类型")
+        private String dataType;
+
+    }
+
+}

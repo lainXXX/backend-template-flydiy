@@ -8,10 +8,12 @@ import cn.flydiy.cloud.base.response.ResponseInfo;
 <%- aiSystemApiImport %>
     <%_ }) -%>
 <%_ } -%>
+import cn.hutool.json.JSONObject;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
 import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RequestParam;
 
 import javax.validation.constraints.NotBlank;
 import java.util.List;
@@ -30,13 +32,19 @@ public interface AiSystemApi {
      * 智能编排对话(前端组件使用)
      */
     @PostMapping(value = Constant.INNER_PATH_PREFIX + "/api/v1/compose/chat")
-    ResponseInfo<ComposeChatApiVO> composeChat(@RequestHeader(name = CommonConstants.TENANT_HEADER, required = true) @NotBlank(message = "租户ID不能为空") String tenantId, @RequestBody ComposeChatApiQuery query);
+    ResponseInfo<JSONObject> composeChat(@RequestHeader(name = CommonConstants.TENANT_HEADER, required = true) @NotBlank(message = "租户ID不能为空") String tenantId, @RequestBody ComposeChatApiQuery query);
 
     /**
     * 智能编排对话(逻辑节点调用)
     */
     @PostMapping(value = Constant.INNER_PATH_PREFIX + "/api/v1/logic-node/compose/chat")
     ResponseInfo<String> logicNodeComposeChat(@RequestHeader(name = CommonConstants.TENANT_HEADER, required = true) @NotBlank(message = "租户ID不能为空") String tenantId, @RequestBody ComposeChatApiQuery query);
+
+    /**
+    * 根据id查询智能编排应用详情（智能问答调用）
+    */
+    @PostMapping(Constant.INNER_PATH_PREFIX + "/api/v1/find-by-id/ai-app-detail")
+    ResponseInfo<AiAppDetailVO> findByIdAiAppDetail(@RequestHeader(name = CommonConstants.TENANT_HEADER, required = true) @NotBlank(message = "租户ID不能为空") String tenantId, @RequestParam String id);
 
 
 }
