@@ -593,6 +593,39 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                     connectorAINodes.push(connectorAINode);
                 });
 
+                const newConnectorData = this.getAllNodeDataByNodeType<ConnectorNodeData>('NConnectorLogicNode', metadata.nodes);
+                newConnectorData.map(m => {
+                    const connectorAINode = new ConnectorAINode_7_0();
+                    connectorAINode.logicId = logic.id;
+                    connectorAINode.id = m.id;
+                    connectorAINode.logicCode = logic.code;
+                    connectorAINode.logicName = logic.name;
+                    connectorAINode.logicClassName = logic.className;
+                    connectorAINode.name = m.methodName;
+                    connectorAINode.className = util.capFirst(logic.className) + 'ConnectorAI';
+                    connectorAINode.refType = m.refType ? m.refType : 'Sql';
+                    connectorAINode.connectorId = m.connectorId;
+                    connectorAINode.displayName = m.displayName;
+                    connectorAINode.requestType = m.requestType;
+                    const nodeInPutVariable = variables.find(
+                        variable=>
+                            variable.nodeId === connectorAINode.id
+                            && variable.refParamType === 'INPUT'
+                            && variable.dataDomainId === 'OBJECT')
+                    if (nodeInPutVariable) {
+                        connectorAINode.nodeInputParams = nodeInPutVariable.children;
+                    }
+                    const nodeOutPutVariable = variables.find(
+                        variable=>
+                            variable.nodeId === connectorAINode.id
+                            && variable.refParamType === 'OUTPUT'
+                            && variable.dataDomainId === 'OBJECT')
+                    if (nodeOutPutVariable) {
+                        connectorAINode.nodeOutputParams = nodeOutPutVariable.children;
+                    }
+                    connectorAINodes.push(connectorAINode);
+                });
+
                 apiDefinition.connectorAINodes = connectorAINodes;
 
                 // 获取逻辑中的所有ai节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
