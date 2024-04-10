@@ -280,7 +280,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     }
     if (apiType === 'EXPORT') {
         if (projectInfo.templateCode === 'server-runtime') {-%>
-    public void <%- methodName %>(@RequestBody(required = false) String tenantId, @RequestBody <%- pojoClassName %>Query query, HttpServletRequest request, HttpServletResponse response) {
+    public void <%- methodName %>(@RequestParam(required = false) String tenantId, @RequestBody <%- pojoClassName %>Query query, HttpServletRequest request, HttpServletResponse response) {
         if (StrUtil.isBlank(tenantId)) {
             tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
             if (StrUtil.isBlank(tenantId)) {
@@ -310,7 +310,7 @@ api.apiDefinitions.forEach(apiDefinition => {
 
 <%_ } else if (apiType === 'NEW_EXPORT') {
     if (projectInfo.templateCode === 'server-runtime') {-%>
-    public ResponseInfo<ExportResultVO> <%- methodName %>(@RequestBody(required = false) String tenantId, PageQuery pageDTO, @RequestBody <%- pojoClassName %>Query query) {
+    public ResponseInfo<ExportResultVO> <%- methodName %>(@RequestParam(required = false) String tenantId, PageQuery pageDTO, @RequestBody <%- pojoClassName %>Query query) {
         if (StrUtil.isBlank(tenantId)) {
             tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
             if (StrUtil.isBlank(tenantId)) {
@@ -352,7 +352,7 @@ api.apiDefinitions.forEach(apiDefinition => {
 
 <%_ } else if (apiType === 'DOWNLOAD_TEMPLATE') {
 if (projectInfo.templateCode === 'server-runtime') {-%>
-    public void <%- methodName %>(@RequestBody(required = false) String tenantId, @RequestBody <%- pojoClassName %>Query query, HttpServletResponse response) {
+    public void <%- methodName %>(@RequestParam(required = false) String tenantId, @RequestBody <%- pojoClassName %>Query query, HttpServletResponse response) {
         if (StrUtil.isBlank(tenantId)) {
             tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
             if (StrUtil.isBlank(tenantId)) {
@@ -375,7 +375,7 @@ if (projectInfo.templateCode === 'server-runtime') {-%>
 
 <%_ } else if (apiType === 'IMPORT') {
 if (projectInfo.templateCode === 'server-runtime') {-%>
-    public <%-  outParamType %> <%- methodName %>(@RequestBody(required = false) String tenantId, MultipartFile file) {
+    public <%-  outParamType %> <%- methodName %>(@RequestParam(required = false) String tenantId, MultipartFile file) {
         if (StrUtil.isBlank(tenantId)) {
             tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
             if (StrUtil.isBlank(tenantId)) {
@@ -396,7 +396,7 @@ if (projectInfo.templateCode === 'server-runtime') {-%>
 
 <%_ } else if (apiType === 'NEW_IMPORT') {
 if (projectInfo.templateCode === 'server-runtime') {-%>
-    public ResponseInfo<ImportResultVO> <%- methodName %>(@RequestBody(required = false) String tenantId, @RequestParam MultipartFile file, @RequestParam String importMode) {
+    public ResponseInfo<ImportResultVO> <%- methodName %>(@RequestParam(required = false) String tenantId, @RequestParam MultipartFile file, @RequestParam String importMode) {
         if (StrUtil.isBlank(tenantId)) {
             tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
             if (StrUtil.isBlank(tenantId)) {
@@ -455,7 +455,7 @@ if (projectInfo.templateCode === 'server-runtime') {-%>
 
 <%_ } else if (apiType === 'ADVANCE_EXPORT') {
 if (projectInfo.templateCode === 'server-runtime') {-%>
-    public ResponseInfo<ExportResultVO> <%- methodName %>(@RequestBody(required = false) String tenantId, PageQuery pageDTO, @RequestBody String advance) {
+    public ResponseInfo<ExportResultVO> <%- methodName %>(@RequestParam(required = false) String tenantId, PageQuery pageDTO, @RequestBody String advance) {
 
         if (StrUtil.isBlank(tenantId)) {
             tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
@@ -481,7 +481,7 @@ if (projectInfo.templateCode === 'server-runtime') {-%>
 
 <%_ } else if (apiType === 'START_WORK_FLOW') {
 if (projectInfo.templateCode === 'server-runtime') {-%>
-    public ResponseInfo<Object> <%- methodName %>(@RequestBody(required = false) String tenantId, @RequestBody <%- util.capFirst(logicClassNamePrefix + className) + util.capFirst(methodName) -%>DTO <%- inObject %>) {
+    public ResponseInfo<Object> <%- methodName %>(@RequestParam(required = false) String tenantId, @RequestBody <%- util.capFirst(logicClassNamePrefix + className) + util.capFirst(methodName) -%>DTO <%- inObject %>) {
 
         if (StrUtil.isBlank(tenantId)) {
             tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
@@ -521,7 +521,7 @@ if (projectInfo.templateCode === 'server-runtime') {-%>
     )
         <%_ }
         if (projectInfo.templateCode === 'server-runtime') {-%>
-    public <%- outParamType %> <%- methodName %>(@RequestBody(required = false) String tenantId, <%- inParamType %>) {
+    public <%- outParamType %> <%- methodName %>(@RequestParam(required = false) String tenantId, <%- inParamType %>) {
 
         if (StrUtil.isBlank(tenantId)) {
             tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
