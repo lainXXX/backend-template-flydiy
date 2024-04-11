@@ -29,6 +29,7 @@ import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
 import java.math.BigDecimal;
+import java.time.Instant;
 import lombok.Data;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
@@ -109,6 +110,9 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE' || base.ap
     outParams.forEach(outParam => {
         outParam.propertyName = fn.getVarRawName(outParam.propertyName);
         outParam.realTypeName = fn.getVarRawName(outParam.realTypeName);
+        if (outParam.propertyName === 'timestamp') {
+            outParam.propertyType = 'Instant';
+        }
         // 添加Form对象的返回值规则
         if (outParam.returnRule !== null && outParam.returnRule !== '') { -%>
     <%_ outParam.returnRule -%>
