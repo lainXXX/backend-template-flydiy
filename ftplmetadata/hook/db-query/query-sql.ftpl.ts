@@ -110,7 +110,8 @@ export class QuerySqlFtpl extends DatabaseMetadataHandler {
         "   t5.work_id = ? " +
         "   AND t5.project_id = ? " +
         "   AND t5.is_deleted = '0')" +
-        "   GROUP BY t0.id" ,
+        "   GROUP BY t0.id" +
+        "   ORDER BY t0.sort ASC",
         [
             workId,
             projectId
