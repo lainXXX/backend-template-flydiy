@@ -97,16 +97,9 @@ public class <%- logicServiceType + 'Impl' %>  implements <%- logicServiceType %
 
 <%_ } -%>
 <%_
-let connectorlength = 0;
-let aiLength = 0;
+
 // 遍历接口定义，导入调用Service层
 api.apiDefinitions.forEach(apiDefinition => {
-    if (apiDefinition.connectorAINodes != undefined) {
-        connectorlength = apiDefinition.connectorAINodes.length;
-    }
-    if (apiDefinition.aINodes != undefined) {
-        aiLength = apiDefinition.aINodes.length;
-    }
     const base = apiDefinition.base
     if (base.status === 'UNFINISH' || base.subType === "SWAGGER" || base.subType === "JOB" || base.apiType === "DOWNLOAD_TEMPLATE") {
         return true
@@ -152,12 +145,9 @@ api.apiDefinitions.forEach(apiDefinition => {
 });
 -%>
 
-<%_ if (aiLength >0 ) {
--%>
     @Resource
     private AiService aiService;
 
-<%_ } -%>
     @Resource
     private RestTemplate restTemplate;
 
