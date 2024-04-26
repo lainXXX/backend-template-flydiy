@@ -66,7 +66,7 @@ public class ApiLogAspect {
     
    //本地存储日志开关--记录API类型
     @Value("${lowcode.applog.apitypes:CREATE,UPDATE,BATCH_CREATE,BATCH_UPDATE,DELETE,BATCH_DELETE,IMPORT,DELETE_BY_PARAM,START_WORK_FLOW}")
-    private  String apyTypes;
+    private  String apiTypes;
     
     @Value("${spring.application.name:}")
     private String systemName;
@@ -83,7 +83,7 @@ public class ApiLogAspect {
      */
     @Around("pointcut()")
     public Object apiLog(ProceedingJoinPoint point) throws Throwable {
-    Set<String> apiTypes = Arrays.stream(apyTypes.split(",")).collect(Collectors.toSet());
+    Set<String> apiTypeSet = Arrays.stream(apiTypes.split(",")).collect(Collectors.toSet());
         ResponseInfo responseInfo = null;
         Object resObjectInfo=null;
         int operatorStatus = 1;
@@ -120,7 +120,7 @@ public class ApiLogAspect {
             exception = new RuntimeException(e);
         }
 
-       if (!apiTypes.contains(apiType)) {
+        if (!apiTypes.equals("*") && !apiTypeSet.contains(apiType)) {
             return responseInfo;
         }
 
