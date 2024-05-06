@@ -2344,6 +2344,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         taskHandleForm.setTargetUsers(form.get__TASKHANDLEPARAMETER__().getTargetUsers());
         taskHandleForm.setTargetNode(form.get__TASKHANDLEPARAMETER__().getTargetNode());
         taskHandleForm.setComment(BeanUtil.copyProperties(form.get__TASKHANDLEPARAMETER__().getComment(), TaskHandleForm.Comment.class));
+        taskHandleForm.setNextNodeApprovals(BeanUtil.copyToList(form.get__TASKHANDLEPARAMETER__().getNextNodeApprovals(), TaskHandleForm.NextNodeApproval.class));
         ResponseInfo<Boolean> taskHandleResponseInfo = processEngineFeignClient.taskHandle(taskHandleForm);
         context.put("taskHandleResponseInfo", taskHandleResponseInfo);
         logger.info("流程任务操作 ==> taskHandleForm: {}, taskHandleResponseInfo: {}", JSONUtil.toJsonStr(taskHandleForm), JSONUtil.toJsonStr(taskHandleResponseInfo));
