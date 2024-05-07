@@ -26,7 +26,9 @@ export class WebFtpl extends MainHandler {
         isInputObjectForm:any,
         getOutputObjectRealType:any,
         getInputObjectRealType:any,
-        getUnPackageInputParams:any
+        getUnPackageInputParams:any,
+        getUnPackageOutputParams:any,
+        getFieldByModelCodeAndId:any
     }
 
     init(MD: any) {
@@ -45,7 +47,9 @@ export class WebFtpl extends MainHandler {
             isInputObjectForm:FN.isInputObjectForm,
             getInputObjectRealType:FN.getInputObjectRealType,
             getOutputObjectRealType:FN.getOutputObjectRealType,
-            getUnPackageInputParams : FN.getUnPackageInputParams
+            getUnPackageInputParams : FN.getUnPackageInputParams,
+            getUnPackageOutputParams : FN.getUnPackageOutputParams,
+            getFieldByModelCodeAndId: FN.getFieldByModelCodeAndId
         }
     }
 
@@ -355,7 +359,8 @@ export class WebFtpl extends MainHandler {
                         logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
                         util: util,
                         fn: this.fn,
-                        auditorFields: auditorFields
+                        auditorFields: auditorFields,
+                        tables: tables
                     }));
             }
 
