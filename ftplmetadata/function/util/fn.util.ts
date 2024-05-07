@@ -567,6 +567,24 @@ export class FN {
         return null;
     };
 
+    /**
+     * 根据类名和属性名获取字段信息
+     * @param tables
+     * @param modelCode
+     * @param fieldId
+     */
+    static getFieldByModelCodeAndId = (tables:any[], modelCode: any, fieldId: any) => {
+        for (const table of tables) {
+            if (table.table.className === modelCode) {
+                for (const field of table.fields) {
+                    if (field.id === fieldId) {
+                        return field;
+                    }
+                }
+            }
+        }
+        return null;
+    };
 
     /**
      * 获取PO对象包含的翻译字段， 返回的数据会过滤掉关联模型中不存在的字段
