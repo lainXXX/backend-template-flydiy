@@ -124,6 +124,152 @@ api.apiDefinitions.forEach(apiDefinition => {
     if (auditFields != null && auditFields.length > 0) {
         expression = auditFields.join(', ');
     }
+
+    let staffArr = [];
+    let staffExpression = '';
+    let deptArr = [];
+    let deptExpression = '';
+    const outParam = apiDefinition.outParams.find(m => m.propertyType === DATA_DOMAIN_OBJECT);
+    if (outParam && projectInfo.templateCode === 'server-runtime') {
+        const unPackageOutParams = fn.getUnPackageOutputParams(apiDefinition);
+        // 人员多选refData
+        let staffRefData = [];
+        let staffFields = unPackageOutParams.filter(t => "STAFF_MULTIPLE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId);
+        staffFields.forEach(field => {
+            let refData = {};
+            refData.fieldName = field.propertyName;
+            refData.classType = "master";
+            refData.isRadio = "STAFF_RADIO" == field.dataDomainId;
+            staffRefData.push(refData);
+        });
+
+        unPackageOutParams.forEach(outParam => {
+            if(outParam.propertyType === 'Object' && base.apiType !== 'TREE_LIST') {
+                if (outParam.children != null && outParam.children.length > 0) {
+                    let slaveStaffFields = outParam.children.filter(t => "STAFF_MULTIPLE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId);
+                    slaveStaffFields.forEach(field => {
+                        let refData = {};
+                        let refField;
+                        refData.fieldName = field.propertyName;
+                        refData.isRadio = "STAFF_RADIO" == field.dataDomainId;
+                        refData.classType = "oneToMany";
+                        if (outParam.refModelCode != null && outParam.refModelCode != '' && field.entityAttrId != null && field.entityAttrId != '') {
+                            refField = fn.getFieldByModelCodeAndId(tables, outParam.refModelCode, field.entityAttrId)
+                            if (!refField) {
+                                return
+                            }
+                            const isOneToMany = ['LIST_REF', 'REF_REF'].includes(refField.relationType);
+                            if (isOneToMany) {
+                                refData.classType = "manyToOne";
+                            }
+                            staffRefData.push(refData);
+                        }
+                    })
+                }
+            }
+        })
+
+        if (staffRefData != null && staffRefData.length > 0) {
+            for (const item of staffRefData) {
+                if (item.classType === 'master') {
+                    if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                        staffArr.push('"$.data.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                    } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                        staffArr.push('"$.data[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                    } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                        staffArr.push('"$.data.rows[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                    }
+                } else if (item.classType === 'oneToMany') {
+                    if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                        staffArr.push('"$.data.*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                    } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                        staffArr.push('"$.data[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                    } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                        staffArr.push('"$.data.rows[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                    }
+                } else {
+                    if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                        staffArr.push('"$.data.*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                    } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                        staffArr.push('"$.data[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                    } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                        staffArr.push('"$.data.rows[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                    }
+                }
+            }
+        }
+        if (staffArr != null && staffArr.length > 0) {
+            staffExpression = staffArr.join(', ');
+        }
+
+        // 部门多选refData
+        let deptRefData = [];
+        let deptFields = unPackageOutParams.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId);
+        deptFields.forEach(field => {
+            let refData = {};
+            refData.fieldName = field.propertyName;
+            refData.classType = "master";
+            refData.isRadio = "DEPT_RADIO" == field.dataDomainId;
+            deptRefData.push(refData);
+        });
+        unPackageOutParams.forEach(outParam => {
+            if(outParam.propertyType === 'Object' && base.apiType !== 'TREE_LIST') {
+                if (outParam.children != null && outParam.children.length > 0) {
+                    let slaveDeptFields = outParam.children.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId);
+                    slaveDeptFields.forEach(field => {
+                        let refData = {};
+                        let refField;
+                        refData.fieldName = field.propertyName;
+                        refData.isRadio = "DEPT_RADIO" == field.dataDomainId;
+                        refData.classType = "oneToMany";
+                        if (outParam.refModelCode != null && outParam.refModelCode != '' && field.entityAttrId != null && field.entityAttrId != '') {
+                            refField = fn.getFieldByModelCodeAndId(tables, outParam.refModelCode, field.entityAttrId)
+                            if (!refField) {
+                                return
+                            }
+                            const isOneToMany = ['LIST_REF', 'REF_REF'].includes(refField.relationType);
+                            if (isOneToMany) {
+                                refData.classType = "manyToOne";
+                            }
+                            deptRefData.push(refData);
+                        }
+                    })
+                }
+            }
+        })
+        if (deptRefData != null && deptRefData.length > 0) {
+            for (const item of deptRefData) {
+                if (item.classType === 'master') {
+                    if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                        deptArr.push('"$.data.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                    } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                        deptArr.push('"$.data[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                    } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                        deptArr.push('"$.data.rows[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                    }
+                } else if (item.classType === 'oneToMany') {
+                    if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                        deptArr.push('"$.data.*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                    } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                        deptArr.push('"$.data[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                    } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                        deptArr.push('"$.data.rows[*].*.' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                    }
+                } else {
+                    if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
+                        deptArr.push('"$.data.*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                    } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
+                        deptArr.push('"$.data[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                    } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
+                        deptArr.push('"$.data.rows[*].*[*].' + item.fieldName + (item.isRadio ? "": "[*]") + '"');
+                    }
+                }
+            }
+        }
+        if (deptArr != null && deptArr.length > 0) {
+            deptExpression = deptArr.join(', ');
+        }
+    }
 -%>
     /**
      * <%- methodDisplayName %>
@@ -432,6 +578,12 @@ api.apiDefinitions.forEach(apiDefinition => {
         -%>
     @RenderToRefs(
             value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ }
+                if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
