@@ -244,7 +244,7 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
     }
 
     <%_ } -%>
-    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'DELETE_BY_PARAM'){ -%>
+    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'DELETE_BY_PARAM' || apiDefinitionVO.sqlInfo.apiType === 'BATCH_UPDATE'){ -%>
     @Override
     public Long <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query) {
 
@@ -256,12 +256,12 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
         <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin.beforeOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(query, "<%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>", context);
 
         // 执行查询逻辑
-        Long sqlDeleteCount = <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(query);
+        Long sqlCount = <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(query);
 
         // 后置钩子
-        <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin.afterOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(sqlDeleteCount, "<%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>", context);
+        <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin.afterOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(sqlCount, "<%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>", context);
 
-        return sqlDeleteCount;
+        return sqlCount;
     }
 
     <%_ } -%>

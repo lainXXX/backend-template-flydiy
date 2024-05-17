@@ -83,5 +83,15 @@ public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlSe
     Long <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
 
     <%_ } -%>
+    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'BATCH_UPDATE'){ -%>
+    /**
+    * 批量修改
+    *
+    * @param query 修改条件
+    * @return 数据实体集合
+    */
+    Long <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+
+    <%_ } -%>
     <%_ }) -%>
 }

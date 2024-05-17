@@ -11,9 +11,21 @@
     </select>
 
         <%_ } -%>
+    <%_ if (apiDefinition.sqlInfo.apiType === 'BATCH_UPDATE') { -%>
+    <update id="<%-util.uncapFirst(apiDefinition.sqlInfo.name) %>">
+        <%- apiDefinition.sqlInfo.sqlParseStatement.toString() %>
+    </update>
+
+    <%_ } else if (apiDefinition.sqlInfo.apiType === 'DELETE_BY_PARAM') { -%>
+    <delete id="<%-util.uncapFirst(apiDefinition.sqlInfo.name) %>">
+        <%- apiDefinition.sqlInfo.sqlParseStatement.toString() %>
+    </delete>
+
+    <%_ } else {-%>
     <select id="<%-util.uncapFirst(apiDefinition.sqlInfo.name) %>" resultType="<%- apiDefinition.resultType %>VO">
         <%- apiDefinition.sqlInfo.sqlParseStatement.toString() %>
     </select>
+    <%_}-%>
 
     <%_ }) -%>
 </mapper>
