@@ -1547,7 +1547,11 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
 
         // 查询数据
+        <%_ if (table.table.logicEnable) { -%>
+        List<<%- classPOName %>> records = mapper.logicSelectList(queryWrapper);
+        <%_ } else { -%>
         List<<%- classPOName %>> records = mapper.selectList(queryWrapper);
+        <%_ } -%>
 
         if (records == null || records.size() == 0) {
 
@@ -2832,7 +2836,11 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
     public List<<%- className %>VO> selectByUniqueKeyArray(List<Object> uniqueKeyArray, String fieldCode) {
         QueryWrapper<<%- classPOName %>> queryWrapper = new QueryWrapper<>();
         queryWrapper.in(fieldCode, uniqueKeyArray);
+        <%_ if (table.table.logicEnable) { -%>
+        List<<%- classPOName %>> records = mapper.logicSelectList(queryWrapper);
+        <%_ } else { -%>
         List<<%- classPOName %>> records = mapper.selectList(queryWrapper);
+        <%_ } -%>
         // po转vo
         return records.stream().map(<%- className %>Convert::toVo).collect(Collectors.toList());
     }
