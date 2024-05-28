@@ -4,6 +4,7 @@ import cn.flydiy.cloud.base.exception.plugin.ValidatorException;
 import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
 import cn.flydiy.cloud.data.mybatis.mapper.BaseMapper;
 import cn.hutool.core.collection.CollUtil;
+import com.baomidou.mybatisplus.core.conditions.ISqlSegment;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
@@ -11,6 +12,7 @@ import com.baomidou.mybatisplus.core.toolkit.support.SFunction;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.stream.Collectors;
+import static com.baomidou.mybatisplus.core.enums.SqlKeyword.*;
 
 /**
  * DB数据校验工具
@@ -141,5 +143,21 @@ public class DataCheckUtil {
         }
 
         return pairList;
+    }
+
+    /**
+     * @param queryWrapper {@link LambdaQueryWrapper}
+     * @param column       排序字段
+     * @param asc          是否升序
+     * @param <T>          泛型
+     */
+    public static <T> void setWrapperOrderField(LambdaQueryWrapper<T> queryWrapper, String column, boolean asc) {
+        try {
+            ISqlSegment[] sqlSegments = {ORDER_BY, () -> column, asc ? ASC : DESC};
+            queryWrapper.getExpression().add(sqlSegments);
+        } catch (Exception e) {
+            e.printStackTrace();
+            throw new RuntimeException("设置排序出错：" + e.getMessage());
+        }
     }
 }
