@@ -196,6 +196,10 @@ export class LogicVariable_7_0 extends LogicParamBase<LogicVariable_7_0> {
      * 代码属性类型
      */
     codeFieldType: string;
+    /**
+     * 是否自定义变量
+     */
+    isCustom: string;
 }
 
 /**
