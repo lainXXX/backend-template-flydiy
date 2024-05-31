@@ -1219,7 +1219,11 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         }
 
 
+        <%_ if (table.table.logicEnable) { -%>
+        IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+        <%_ } else { -%>
         IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+        <%_ } -%>
         List<<%- classPOName %>> records = pageResult.getRecords();
 
         if (records == null || records.isEmpty()) {
