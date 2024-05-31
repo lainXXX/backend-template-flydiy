@@ -74,6 +74,7 @@ import java.io.Serializable;
 import java.util.*;
 import java.util.stream.Collectors;
 import cn.hutool.core.util.*;
+import lombok.*;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
 
 /**
@@ -548,5 +549,100 @@ if (api.workKey && api.workName && api.workTenantId && false) { -%>
     <%_ } -%>
     }
 
-<%_ } -%>
+<%_ }
+    api.apiDefinitions.forEach(apiDefinition => {
+        if (apiDefinition.customVariables.length>0) {
+            apiDefinition.customVariables.forEach(variable => {-%>
+    @Data
+    <%_ if (variable.children != null && variable.children.length > 0) { -%>
+    @AllArgsConstructor
+    <%_ } -%>
+    @NoArgsConstructor
+    public class <%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name)%>DTO implements Serializable {
+    <%_ if (variable.children != null && variable.children.length > 0) {
+        variable.children.forEach(children => {-%>
+        /**
+         * <%- children.displayName %>
+         */
+        <%_ if (children.dataDomainId === 'OBJECT') {
+                if (children.isArray) {-%>
+        private List<<%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) %>DTO> <%- children.name %> = new ArrayList<>();
+            <%_ } else {-%>
+        private <%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) %>DTO <%- children.name %> = new <%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) %>DTO();
+            <%_ }
+            } else {
+                if (children.isArray) { -%>
+        private List<<%- children.codeFieldType %>> <%- children.name %>;
+            <%_ } else {-%>
+        private <%- children.codeFieldType %> <%- children.name %>;
+            <%_ }
+            }
+        })
+        variable.children.forEach(children => {
+            if (children.dataDomainId === 'OBJECT') {-%>
+        @Data
+        <%_ if (children.children != null && children.children.length > 0) { -%>
+        @AllArgsConstructor
+        <%_ } -%>
+        @NoArgsConstructor
+        public class <%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) %>DTO implements Serializable {
+    <%_ if (children.children != null && children.children.length > 0) {
+            children.children.forEach(sonChildren => {-%>
+            /**
+             * <%- sonChildren.displayName %>
+             */
+            <%_ if (sonChildren.dataDomainId === 'OBJECT') {
+            if (sonChildren.isArray) {-%>
+            private List<<%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) + util.capFirst(sonChildren.name) %>DTO> <%- sonChildren.name %> = new ArrayList<>();
+            <%_ } else {-%>
+            private <%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) + util.capFirst(sonChildren.name) %>DTO <%- sonChildren.name %> = new <%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) + util.capFirst(sonChildren.name)%>DTO();
+            <%_ }
+            } else {
+            if (sonChildren.isArray) { -%>
+            private List<<%- sonChildren.codeFieldType %>> <%- sonChildren.name %>;
+            <%_ } else {-%>
+            private <%- sonChildren.codeFieldType %> <%- sonChildren.name %>;
+            <%_ }
+            }
+            })
+            children.children.forEach(sonChildren => {
+                if (sonChildren.dataDomainId === 'OBJECT') {-%>
+            @Data
+            <%_ if (sonChildren.children != null && sonChildren.children.length > 0) { -%>
+            @AllArgsConstructor
+            <%_ } -%>
+            @NoArgsConstructor
+            public class <%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) + util.capFirst(sonChildren.name)%>DTO implements Serializable {
+            <%_ if (sonChildren.children != null && sonChildren.children.length > 0) {
+                sonChildren.children.forEach(minChildren => {-%>
+                /**
+                 * <%- minChildren.displayName %>
+                 */
+            <%_ if (minChildren.dataDomainId === 'OBJECT') {
+            if (minChildren.isArray) {-%>
+                private List<Object> <%- minChildren.name %> = new ArrayList<>();
+            <%_ } else {-%>
+                private Object <%- minChildren.name %> = new Object();
+            <%_ }
+            } else {
+            if (minChildren.isArray) { -%>
+                private List<<%- minChildren.codeFieldType %>> <%- minChildren.name %>;
+            <%_ } else {-%>
+                private <%- minChildren.codeFieldType %> <%- minChildren.name %>;
+            <%_ }
+            }
+             })
+            } -%>
+            }
+            <%_ }
+            })
+        }-%>
+        }
+        <%_ }
+        })
+    }-%>
+    }
+        <%_})
+        }
+    });-%>
 }

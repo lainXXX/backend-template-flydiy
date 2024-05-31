@@ -117,6 +117,12 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
             m => logicIds.includes(m.logicId)
         ).map(m => this.variableParamConvertV7ToVLogic(m));
 
+        const customVariableAllParams = logicVariables.filter(
+            m => logicIds.includes(m.logicId) && m.isCustom === '1' && m.refObjectId === '' && ((m.parentId === '00000000000000000000000000000000' && m.dataDomainId === 'OBJECT') || m.parentId !== '00000000000000000000000000000000')
+        ).map(m => this.variableParamConvertV7ToVLogic(m));
+        // customVariableAllParams.forEach(variable => {
+        //     console.log("名称" + variable.name + " 数据类型" + variable.codeFieldType + " 系统数据类型" + variable.dataDomainId)
+        // })
         // console.log('--------------apiDefinition.outParams：' + logicClassName + '----logicInPutAllParams：',
         //     logicInPutAllParams.map(m => m.name).join(', ') + '----logicOutPutAllParams：',
         //     logicOutPutAllParams.map(m => m.name).join(', ') + '----logicVariableAllParams：',
@@ -247,6 +253,15 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                     outParams.push(m);
                 });
             apiDefinition.outParams = outParams;
+
+            // 变量处理
+            const customVariables: LogicVariableVO[] = [];
+            customVariableAllParams.filter(m => m.logicId === logic.id && m.parentId === root_parentId)
+                .forEach(m => {
+                    this.handlerNestParamLogic(m, customVariableAllParams);
+                    customVariables.push(m);
+                });
+            apiDefinition.customVariables = customVariables;
 
             // console.log('--------------apiDefinition.outParams：' + logicClassName + '----inputParams：',
             //     inputParams.map(m => m.name).join(', ') + '----outParams：',
@@ -1023,6 +1038,9 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
     // 将扁平的出参列表转换为树状的列表
     private handlerNestParamLogic<T extends LogicParamBase<T>>(parent: T, allNodes: T[]) {
         const children = allNodes.filter(m => m.parentId === parent.id);
+        children.forEach(ccc => {
+            console.log(ccc.id + "名称" + ccc.name)
+        })
         if (children) {
             children.forEach(m => {
                 parent.children.push(m);

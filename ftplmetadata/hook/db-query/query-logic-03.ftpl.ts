@@ -69,6 +69,7 @@ export class QueryLogicVariableFtpl extends DatabaseMetadataHandler {
             "t0.ref_object_type AS refObjectType, " +
             "t0.ref_object_id AS refObjectId, " +
             "t0.node_id AS nodeId, " +
+            "t0.is_custom AS isCustom, " +
             "t0.data_domain_id AS dataDomainId, " +
             "tmp.db_datatype, " +
             "tmp.code_field_type AS codeFieldType " +
