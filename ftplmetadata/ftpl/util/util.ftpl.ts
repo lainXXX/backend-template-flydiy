@@ -84,5 +84,10 @@ export class UtilFtpl extends MainHandler {
             projectInfo: projectInfo
         }));
 
+        let webUtilImports: string[] = [];
+        await fs.writeFile(`${autoSourceBasePath}/util/WebUtil.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/WebUtil.ftpl.ejs`),
+            {basePackage: basePackage, webUtilImports: webUtilImports}));
+
 }
 }
