@@ -86,6 +86,7 @@ export class QueryLogicInfoFtpl extends DatabaseMetadataHandler {
             "t0.enable_transaction AS enableTransaction, " +
             "t0.cron, " +
             "t0.description, " +
+            "t0.repeat_check_http AS repeatCheckHttp, " +
             "t1.metadata, " +
             "t1.source_code AS sourceCode " +
             "FROM t_logic t0 " +

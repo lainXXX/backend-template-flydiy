@@ -96,6 +96,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     const subType = base.subType
     const httpType = base.httpType
     const url = base.url
+    const repeatCheckHttp = base.repeatCheckHttp
     const permission = base.permission;
     let controllerCustomAnnotationList = [];
     if (base.controllerCustomAnnotation != null && base.controllerCustomAnnotation.length > 0) {
@@ -274,7 +275,9 @@ api.apiDefinitions.forEach(apiDefinition => {
     /**
      * <%- methodDisplayName %>
      */
+<%_ if (repeatCheckHttp !== null && repeatCheckHttp !== undefined && repeatCheckHttp.length() > 0) { -%>
     @RepeatCheckHttp(timeout = 3)
+<%_ } -%>
 <%_ controllerCustomAnnotationList.forEach(controllerCustomAnnotation => { -%>
     <%- controllerCustomAnnotation %>
 <%_ }) -%>
