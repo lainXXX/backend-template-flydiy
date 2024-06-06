@@ -38,6 +38,7 @@ export class LogicInfo_7_0 {
     logLevel: string;
     logDescription: string;
     enableTransaction: string; // 是否开启事务
+    repeatCheckHttp: string; //当前逻辑防抖时间
 }
 
 /**
