@@ -29,6 +29,7 @@ import cn.flydiy.cloud.runtime.support.datascope.annotation.DataScope;
 <%_} -%>
 import cn.flydiy.cloud.web.jackson.annotation.RenderToRef;
 import cn.flydiy.cloud.web.jackson.annotation.RenderToRefs;
+import cn.hutool.core.collection.CollUtil;
 
 import javax.annotation.Resource;
 import javax.servlet.http.HttpServletRequest;
@@ -113,7 +114,7 @@ public class <%- className %>Controller {
 
         mapList.add(<%- classNameLower %>Map);
 
-        if (CollUtil.isNotEmpty(list)) {
+        if (CollUtil.isNotEmpty(results)) {
 
             List<<%- idType %>> masterIdList = results.stream().map(<%- util.capFirst(tableRelation.base.masterClassName) %>ExportVO::getId).collect(Collectors.toList());
 
