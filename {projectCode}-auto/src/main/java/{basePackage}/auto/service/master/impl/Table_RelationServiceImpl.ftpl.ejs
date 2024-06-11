@@ -1981,6 +1981,61 @@ tableRelation.children.forEach(children => {
     }
 
     @Override
+    public List<<%- masterClassName + 'ExportVO' %>> export(<%- className %>ExportQuery query) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 预留钩子事件
+        <%- classNameLower %>Plugin.beforeOnQuery(query, "export", context);
+
+        // 执行查询逻辑
+        List<<%- masterClassName + 'ExportVO' %>> results = new ArrayList<>();
+
+        MPJLambdaWrapper<<%- masterClassPOName %>> lambdaWrapper = <%- className %>SearchUtil.constructMasterWrapper(query);
+
+        lambdaWrapper.getSelectColumns().clear();
+
+        List<<%- masterClassPOName %>> records = new ArrayList<>();
+
+        <%_ if (masterTableInfo.table.logicEnable) { -%>
+        Long count = mapper.logicSelectCount(lambdaWrapper);
+        int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
+        for (int i = 1; i <= pageIndexMax; i++) {
+            lambdaWrapper.selectAll(<%- masterClassPOName %>.class, "t");
+            IPage<<%- masterClassPOName %>> page = new Page<>(i, 10000L);
+            IPage<<%- masterClassPOName %>> pageResult = mapper.logicSelectPage(page, lambdaWrapper);
+            records.addAll(pageResult.getRecords());
+        }
+        <%_ } else { -%>
+        Long count = mapper.selectCount(lambdaWrapper);
+        int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
+        for (int i = 1; i <= pageIndexMax; i++) {
+            lambdaWrapper.selectAll(<%- masterClassPOName %>.class, "t");
+            IPage<<%- masterClassPOName %>> page = new Page<>(i, 10000L);
+            IPage<<%- masterClassPOName %>> pageResult = mapper.selectPage(page, lambdaWrapper);
+            records.addAll(pageResult.getRecords());
+        }
+        <%_ } -%>
+
+        if (records == null || records.size() == 0) {
+
+            // 执行预留后置事件（全部）
+            <%- classNameLower %>Plugin.afterOnQuery<%- className %>ListVOList(results, "export", context);
+
+            return results;
+        }
+
+        List<<%- masterClassName + 'ExportVO' %>> = <%- className %>Convert.toExportVO(records);
+
+        // 执行预留后置事件（全部）
+        <%- classNameLower %>Plugin.afterOnQuery<%- className %>ListVOList(results, "export", context);
+
+        return results;
+    }
+
+    @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteById(<%- idType %> id) {
 
