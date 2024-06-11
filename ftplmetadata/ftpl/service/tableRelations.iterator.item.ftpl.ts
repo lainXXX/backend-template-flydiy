@@ -722,6 +722,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             })
         }
 
+        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(tableRelation.base.masterClassName)}ExportVO;`);
+
         await fs.writeFile(`${autoSourceBasePath}/convert/master/${className}Convert.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/convert/master/Table_RelationConvert.ftpl.ejs`),
             {

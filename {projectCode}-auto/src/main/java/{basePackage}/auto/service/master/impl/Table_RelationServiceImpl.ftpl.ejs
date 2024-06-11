@@ -2022,15 +2022,18 @@ tableRelation.children.forEach(children => {
         if (records == null || records.size() == 0) {
 
             // 执行预留后置事件（全部）
-            <%- classNameLower %>Plugin.afterOnQuery<%- className %>ListVOList(results, "export", context);
+            <%- classNameLower %>Plugin.afterOnQuery<%- className %>ExportVOList(results, "export", context);
 
             return results;
         }
 
-        List<<%- masterClassName + 'ExportVO' %>> = <%- className %>Convert.toExportVO(records);
+        records.forEach(record -> {
+            <%- masterClassName + 'ExportVO' %> result = <%- className %>Convert.toExportVo(record);
+            results.add(result);
+        });
 
         // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.afterOnQuery<%- className %>ListVOList(results, "export", context);
+        <%- classNameLower %>Plugin.afterOnQuery<%- className %>ExportVOList(results, "export", context);
 
         return results;
     }
