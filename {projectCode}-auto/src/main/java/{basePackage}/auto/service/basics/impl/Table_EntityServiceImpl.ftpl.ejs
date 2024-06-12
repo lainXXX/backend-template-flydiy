@@ -2904,5 +2904,31 @@ if (table.table.optimisticLock) { -%>
 
         return count;
     }
+
     <%_ } -%>
+<%_ table.fields.forEach(field => {
+    if (field.dataDomainId == "REF") { -%>
+    @Override
+    public List<<%- className %>ExportVO> listByMasterIds(List<<%- field.propertyType %>> masterIds) {
+
+        List<<%- className %>ExportVO> results = new ArrayList<>();
+
+        List<<%- className %>PO> records = mapper.logicSelectList(Wrappers.<<%- className %>PO>lambdaQuery()
+                .in(StudentInfoPO::get<%- util.capFirst(field.propertyName) %>, masterIds));
+
+        if (CollUtil.isEmpty(records)) {
+            return results;
+        }
+
+        records.forEach(record -> {
+
+            <%- className %>ExportVO result = <%- className %>Convert.toExportVo(record);
+
+            results.add(result);
+        });
+
+        return results;
+    }
+<%_ }
+}) -%>
 }
