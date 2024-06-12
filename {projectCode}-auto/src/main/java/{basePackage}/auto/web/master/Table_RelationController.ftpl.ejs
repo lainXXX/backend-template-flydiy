@@ -131,7 +131,7 @@ public class <%- className %>Controller {
 
             <%- util.uncapFirst(children.slaveClassName) %>ExportParams.setDictHandler(excelDictHandler);
 
-            <%- util.uncapFirst(children.slaveClassName) %>ExportParams.setSheetName("<%- slaveTableInfo.tableDisplayName %>");
+            <%- util.uncapFirst(children.slaveClassName) %>ExportParams.setSheetName("<%- slaveTableInfo.table.tableDisplayName %>");
 
             <%- util.uncapFirst(children.slaveClassName) %>Map.put("title", <%- util.uncapFirst(children.slaveClassName) %>ExportParams);
 
@@ -145,7 +145,7 @@ public class <%- className %>Controller {
             }) -%>
         }
 
-        excelTemplate.exportExcel(response, "主从导出", mapList);
+        excelTemplate.exportExcel(response, "<%- tableRelation.base.classDisplayName %>", mapList);
     }
     <%_ } -%>
 
