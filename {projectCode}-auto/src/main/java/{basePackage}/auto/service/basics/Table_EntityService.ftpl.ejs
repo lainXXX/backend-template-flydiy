@@ -466,4 +466,17 @@ table.apiDefinitions.forEach(apiDefinition => {
      */
     Long listCountByUnique(<%- className %>Query query);
     <%_ } -%>
+<%_ table.fields.forEach(field => {
+    if (field.dataDomainId == "REF") { -%>
+
+    /**
+     * 根据关联表查询数据
+     *
+     * @param masterIds 查询入参
+     * @return 数据实体集合
+     */
+    List<<%- className %>ExportVO> listByMasterIds(List<<%- field.propertyType %>> masterIds);
+
+<%_ }
+}) -%>
 }
