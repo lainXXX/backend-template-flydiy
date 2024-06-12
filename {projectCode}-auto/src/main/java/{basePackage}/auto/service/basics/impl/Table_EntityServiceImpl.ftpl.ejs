@@ -2914,7 +2914,7 @@ if (table.table.optimisticLock) { -%>
         List<<%- className %>ExportVO> results = new ArrayList<>();
 
         List<<%- className %>PO> records = mapper.logicSelectList(Wrappers.<<%- className %>PO>lambdaQuery()
-                .in(StudentInfoPO::get<%- util.capFirst(field.propertyName) %>, masterIds));
+                .in(<%- className %>PO::get<%- util.capFirst(field.propertyName) %>, masterIds));
 
         if (CollUtil.isEmpty(records)) {
             return results;
