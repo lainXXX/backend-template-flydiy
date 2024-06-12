@@ -112,12 +112,15 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(tableRelation.base.masterClassName)}ExportVO;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${util.capFirst(tableRelation.base.masterClassName)}Form;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(tableRelation.base.masterClassName)}Service;`);
 
         tableRelation.children.forEach(children => {
             const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
             if (isOneToMany) {
                 tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(children.slaveClassName)}Service;`);
                 tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(children.slaveClassName)}ExportVO;`);
+                tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${util.capFirst(children.slaveClassName)}Form;`);
             }
         });
 

@@ -24,6 +24,8 @@ import lombok.NoArgsConstructor;
 import javax.validation.Valid;
 import javax.validation.constraints.*;
 import java.io.Serializable;
+import cn.afterturn.easypoi.excel.annotation.Excel;
+import cn.afterturn.easypoi.excel.annotation.ExcelTarget;
 import java.util.*;
 <%_ let f = false -%>
 <%_ tables.forEach(entityMetadata => { -%>
@@ -61,6 +63,7 @@ import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumArrayDeserializer
 <%_ } -%>
 @NoArgsConstructor
 @ApiModel
+@ExcelTarget(value = "<%- util.capFirst(className) %>")
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
 public class <%- util.capFirst(className) %> extends FORM implements Serializable {
 
@@ -101,6 +104,24 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         <%_ } -%>
         <%_ if (inputParam.propertyType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
+        <%_ } -%>
+        <%_ if (field.propertyType == 'Date') { -%>
+                <%_ if (field.columnType == 'DATE') { -%>
+    @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd", exportFormat = "yyyy-MM-dd")
+                <%_ } else if (field.columnType == 'TIME') { -%>
+    @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>", importFormat = "HH:mm:ss", exportFormat = "HH:mm:ss")
+                <%_ } else if (field.columnType == 'DATETIME') { -%>
+    @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
+                <%_ } else { -%>
+    @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
+                <%_ } -%>
+        <%_ } else if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
+        <%_ } else if (field.dataDomainId == 'DICT' || field.dataDomainId == 'DICT_NUM') { -%>
+    @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>", dict = "<%- field.dictCode %>")
+        <%_ } else if (field.propertyType == 'Enum') { -%>
+    @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>", enumImportMethod = "getCodeByDesc")
+        <%_ } else { -%>
+    @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>")
         <%_ } -%>
         <%_ if (inputParam.propertyType === 'STAFF_MULTIPLE' && inputParam.array) { -%>
     private List<String> <%- inputParam.propertyName %> = new ArrayList<>();
