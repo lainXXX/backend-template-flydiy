@@ -3,7 +3,9 @@ package <%- basePackage %>;
 import cn.afterturn.easypoi.excel.ExcelExportUtil;
 import cn.afterturn.easypoi.excel.annotation.Excel;
 import cn.afterturn.easypoi.excel.entity.ExportParams;
+import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
 import cn.afterturn.easypoi.excel.entity.params.ExcelExportEntity;
+import cn.afterturn.easypoi.handler.inter.IExcelDictHandler;
 import cn.afterturn.easypoi.util.PoiPublicUtil;
 import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
 import cn.flydiy.cloud.base.data.pojo.vo.VO;
@@ -164,7 +166,12 @@ public class ExcelTranslateUtil {
         results = translate(results, pojoClass);
 
         Workbook workbook = null;
-
+        if (exportParams == null) {
+            exportParams= new ExportParams(null, null, ExcelType.XSSF);
+            IExcelDictHandler excelDictHandler = SpringContext.getBean("excelDictHandler", IExcelDictHandler.class);
+            // 设置字典处理器
+            exportParams.setDictHandler(excelDictHandler);
+        }
         if (CollUtil.isNotEmpty(colList)) {
             workbook = ExcelExportUtil.exportExcel(exportParams, colList, results);
         } else {
