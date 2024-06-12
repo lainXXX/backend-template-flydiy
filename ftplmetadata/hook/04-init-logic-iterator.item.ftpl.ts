@@ -1038,9 +1038,6 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
     // 将扁平的出参列表转换为树状的列表
     private handlerNestParamLogic<T extends LogicParamBase<T>>(parent: T, allNodes: T[]) {
         const children = allNodes.filter(m => m.parentId === parent.id);
-        children.forEach(ccc => {
-            console.log(ccc.id + "名称" + ccc.name)
-        })
         if (children) {
             children.forEach(m => {
                 parent.children.push(m);

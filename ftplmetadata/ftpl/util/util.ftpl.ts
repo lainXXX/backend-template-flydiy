@@ -61,6 +61,9 @@ export class UtilFtpl extends MainHandler {
     await fs.writeFile(`${autoSourceBasePath}/util/HeaderUtil.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/util/HeaderUtil.ftpl.ejs`),
         {basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports}));
+        await fs.writeFile(`${autoSourceBasePath}/util/ExcelToPdfUtil.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/ExcelToPdfUtil.ftpl.ejs`),
+            {basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports}));
 
     await fs.writeFile(`${autoSourceBasePath}/util/ObjectIsNotNullUtil.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/util/ObjectIsNotNullUtil.ftpl.ejs`),
