@@ -148,15 +148,15 @@ spring.cloud.sentinel.enabled=false
 ###############################################新授权相关#########################################################
 # 运行态配置
 lowcode.runtime.enabled=true
-# 运行态配置-控制台相关
-#lowcode.runtime.admin.address=http://nts-backend-foundation-runtime-system.standard:8080
+# 运行态配置-接口前缀（feign调用网关方式）
+lowcode.runtime.admin.address=https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundation-runtime-system
 # 运行态配置-上报相关配置(本地默认关闭)
 lowcode.runtime.report.enabled=false
 # 运行态配置-认证相关配置
 lowcode.runtime.security.authentication.filter.enabled=true
 lowcode.runtime.security.authentication.provider.satoken.enabled=true
-# 运行态配置-授权相关配置
-lowcode.runtime.security.authorization.aspect.enabled=true
+# 运行态配置-授权相关配置(接口鉴权是否打开)
+lowcode.runtime.security.authorization.aspect.enabled=false
 # 运行态配置-内部访问相关配置
 lowcode.runtime.security.inner.aspect.enabled=true
 lowcode.runtime.security.inner.provider.signature.enabled=true
@@ -225,3 +225,6 @@ permission-center=https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundatio
 #spring.shardingsphere.rules.sharding.sharding-algorithms.database-order-no.props.allow-range-query-with-inline-sharding=true
 ###############################################分库分表配置示例#########################################################
 <%_ } -%>
+
+## 免登录接口配置
+#lowcode.runtime.security.authentication.registry.ext-no-auth-urls[0]=/api/v1/*
