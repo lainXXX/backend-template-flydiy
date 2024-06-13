@@ -11,6 +11,18 @@ import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.validator.support.ParameterSupport;
+import io.swagger.annotations.Api;
+import io.swagger.annotations.ApiOperation;
+import io.swagger.annotations.Extension;
+import io.swagger.annotations.ExtensionProperty;
+import org.springframework.web.bind.annotation.*;
+<%_ if (skipControllers.indexOf("IMPORT") == -1) { -%>
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.web.multipart.MultipartFile;
+<%_ } -%>
+<%_ if (skipControllers.indexOf("IMPORT") == -1 || skipControllers.indexOf("EXPORT") == -1) { -%>
 import cn.afterturn.easypoi.handler.inter.IExcelDictHandler;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
 import cn.afterturn.easypoi.excel.entity.ExportParams;
@@ -19,12 +31,9 @@ import cn.afterturn.easypoi.excel.annotation.ExcelTarget;
 import cn.afterturn.easypoi.excel.entity.ImportParams;
 import org.apache.poi.ss.usermodel.Workbook;
 import org.apache.poi.ss.usermodel.WorkbookFactory;
-import org.springframework.web.multipart.MultipartFile;
-import io.swagger.annotations.Api;
-import io.swagger.annotations.ApiOperation;
-import io.swagger.annotations.Extension;
-import io.swagger.annotations.ExtensionProperty;
-import org.springframework.web.bind.annotation.*;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+<%_ } -%>
 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
 import cn.flydiy.cloud.runtime.support.datascope.annotation.DataScope;
 <%_ } -%>
@@ -39,8 +48,6 @@ import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.StrUtil;
 
 import javax.annotation.Resource;
-import javax.servlet.http.HttpServletRequest;
-import javax.servlet.http.HttpServletResponse;
 import java.util.stream.Collectors;
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -60,13 +67,22 @@ import java.util.*;
 public class <%- className %>Controller {
 
     @Resource
+    private <%- className %>Service <%- classNameLower %>Service;
+
+<%_ if (skipControllers.indexOf("IMPORT") == -1) { -%>
+    @Resource
+    private DataSourceTransactionManager dataSourceTransactionManager;
+
+    @Resource
+    private TransactionDefinition transactionDefinition;
+
+<%_ } -%>
+<%_ if (skipControllers.indexOf("IMPORT") == -1 || skipControllers.indexOf("EXPORT") == -1) { -%>
+    @Resource
     private ExcelTemplate excelTemplate;
 
     @Resource
     private IExcelDictHandler excelDictHandler;
-
-    @Resource
-    private <%- className %>Service <%- classNameLower %>Service;
 
     @Resource
     private <%- util.capFirst(tableRelation.base.masterClassName) %>Service <%- util.uncapFirst(tableRelation.base.masterClassName) %>Service;
@@ -80,6 +96,7 @@ public class <%- className %>Controller {
 
     <%_ }
         }) -%>
+<%_ } -%>
 <%_ if (skipControllers.indexOf("IMPORT") == -1) { -%>
     /**
      * 导入
@@ -94,6 +111,9 @@ public class <%- className %>Controller {
         <%_ } -%>
     @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/import-excel"})
     public ResponseInfo<Boolean> importExcel(MultipartFile file) {
+
+        // 手工事务
+        TransactionStatus transactionStatus = dataSourceTransactionManager.getTransaction(transactionDefinition);
 
         try {
 
@@ -132,7 +152,11 @@ public class <%- className %>Controller {
                     <%_ }
                     }) -%>
             }
+
+            dataSourceTransactionManager.commit(transactionStatus);
+
         } catch (Exception e) {
+            dataSourceTransactionManager.rollback(transactionStatus);
             throw new RuntimeException(e);
         }
 
