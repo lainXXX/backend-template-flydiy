@@ -107,21 +107,21 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         <%_ } -%>
         <%_ if (inputParam.propertyType == 'Date') { -%>
                 <%_ if (inputParam.columnType == 'DATE') { -%>
-    @Excel(name = "<%- inputParam.columnDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd", exportFormat = "yyyy-MM-dd")
+    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd", exportFormat = "yyyy-MM-dd")
                 <%_ } else if (inputParam.columnType == 'TIME') { -%>
-    @Excel(name = "<%- inputParam.columnDisplayName.replace(/_/g, '-') %>", importFormat = "HH:mm:ss", exportFormat = "HH:mm:ss")
+    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", importFormat = "HH:mm:ss", exportFormat = "HH:mm:ss")
                 <%_ } else if (inputParam.columnType == 'DATETIME') { -%>
-    @Excel(name = "<%- inputParam.columnDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
                 <%_ } else { -%>
-    @Excel(name = "<%- inputParam.columnDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
                 <%_ } -%>
         <%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
         <%_ } else if (inputParam.dataDomainId == 'DICT' || inputParam.dataDomainId == 'DICT_NUM') { -%>
-    @Excel(name = "<%- inputParam.columnDisplayName.replace(/_/g, '-') %>", dict = "<%- inputParam.dictCode %>")
+    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", dict = "<%- inputParam.dictCode %>")
         <%_ } else if (inputParam.propertyType == 'Enum') { -%>
-    @Excel(name = "<%- inputParam.columnDisplayName.replace(/_/g, '-') %>", enumImportMethod = "getCodeByDesc")
+    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", enumImportMethod = "getCodeByDesc")
         <%_ } else { -%>
-    @Excel(name = "<%- inputParam.columnDisplayName.replace(/_/g, '-') %>")
+    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>")
         <%_ } -%>
         <%_ if (inputParam.propertyType === 'STAFF_MULTIPLE' && inputParam.array) { -%>
     private List<String> <%- inputParam.propertyName %> = new ArrayList<>();
