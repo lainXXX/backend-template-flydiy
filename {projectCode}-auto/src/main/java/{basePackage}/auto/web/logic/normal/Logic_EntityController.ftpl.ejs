@@ -9,6 +9,8 @@ const DATA_DOMAIN_OBJECT = 'Object';
 -%>
 package <%- basePackage %>;
 
+import cn.flydiy.cloud.common.utils.SecurityUtils;
+import cn.flydiy.cloud.common.utils.TenantContext;
 import org.apache.poi.ss.usermodel.Workbook;
 import cn.afterturn.easypoi.excel.ExcelImportUtil;
 import cn.afterturn.easypoi.excel.ExcelExportUtil;
@@ -96,6 +98,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     const subType = base.subType
     const httpType = base.httpType
     const url = base.url
+    const repeatCheckHttp = base.repeatCheckHttp
     const permission = base.permission;
     let controllerCustomAnnotationList = [];
     if (base.controllerCustomAnnotation != null && base.controllerCustomAnnotation.length > 0) {
@@ -274,6 +277,9 @@ api.apiDefinitions.forEach(apiDefinition => {
     /**
      * <%- methodDisplayName %>
      */
+<%_ if (repeatCheckHttp !== null && repeatCheckHttp !== undefined && repeatCheckHttp.length() > 0) { -%>
+    @RepeatCheckHttp(timeout = 3)
+<%_ } -%>
 <%_ controllerCustomAnnotationList.forEach(controllerCustomAnnotation => { -%>
     <%- controllerCustomAnnotation %>
 <%_ }) -%>
@@ -429,6 +435,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     if (apiType === 'EXPORT') {
 -%>
     public void <%- methodName %>(@RequestBody <%- pojoClassName %>Query query, HttpServletRequest request, HttpServletResponse response) {
+        SecurityUtils.getLoginUser().ifPresent(loginUser -> TenantContext.setTenantId(loginUser.getTenantCode()));
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -447,6 +454,7 @@ api.apiDefinitions.forEach(apiDefinition => {
 
 <%_ } else if (apiType === 'NEW_EXPORT') { -%>
     public ResponseInfo<ExportResultVO> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- pojoClassName %>Query query) {
+        SecurityUtils.getLoginUser().ifPresent(loginUser -> TenantContext.setTenantId(loginUser.getTenantCode()));
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -557,6 +565,7 @@ api.apiDefinitions.forEach(apiDefinition => {
 <%_ } else if (apiType === 'START_WORK_FLOW') { -%>
     public ResponseInfo<Object> <%- methodName %>(@RequestBody <%- util.capFirst(logicClassNamePrefix + className) + util.capFirst(methodName) -%>DTO <%- inObject %>) {
     <%_ if(inObject){ -%>
+        SecurityUtils.getLoginUser().ifPresent(loginUser -> TenantContext.setTenantId(loginUser.getTenantCode()));
 
         // 验证入参
         ParameterSupport.validateParameter(<%- inObject %>);
@@ -590,6 +599,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         <%_ } -%>
     public <%-  outParamType %> <%- methodName %>(<%- inParamType %>) {
     <%_  if (inObject) { -%>
+        SecurityUtils.getLoginUser().ifPresent(loginUser -> TenantContext.setTenantId(loginUser.getTenantCode()));
 
         // 验证入参
         ParameterSupport.validateParameter(<%- inObject %>);

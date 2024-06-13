@@ -12,6 +12,7 @@ export class AopFtpl extends MainHandler {
         baseDependence : any,
         projectCode : string,
         basePackage : string,
+        projectId: string
     }
 
     init(MD: any) {
@@ -20,12 +21,14 @@ export class AopFtpl extends MainHandler {
             baseDependence : MD.projectInfo.baseDependence,
             projectCode : MD.projectCode,
             basePackage : MD.basePackage,
+            projectId: MD.projectId
         }
     }
 
     async  action(){
     const projectInfo = this.in.projectInfo;
     const baseDependence = this.in.baseDependence;
+    const projectId = this.in.projectId;
 
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
@@ -45,6 +48,7 @@ export class AopFtpl extends MainHandler {
     let aspectImprots: string[] = [];
     aspectImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.AppOperateLogPO;`);
     aspectImprots.push(`import ${projectInfo.basePackage}.auto.aop.factory.AsyncFactory;`);
+    aspectImprots.push(`import ${projectInfo.basePackage}.auto.aop.annotation.RepeatCheckHttp;`);
 
     await fs.writeFile(`${autoSourceBasePath}/aop/ApiLogAspect.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/aop/ApiLogAspect.ftpl.ejs`),
@@ -56,7 +60,22 @@ export class AopFtpl extends MainHandler {
             util: util
         }));
 
-    await fs.writeFile(`${autoSourceBasePath}/aop/AppOperateLogConfiguration.java`, await ejs.render(
+    let repeatCheckHttpAspectImprots: string[] = [];
+        repeatCheckHttpAspectImprots.push(`import ${projectInfo.basePackage}.auto.aop.annotation.RepeatCheckHttp;`);
+
+    await fs.writeFile(`${autoSourceBasePath}/aop/RepeatCheckHttpAspect.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/aop/RepeatCheckHttpAspect.ftpl.ejs`),
+        {
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            basePackage: basePackage,
+            repeatCheckHttpAspectImprots: repeatCheckHttpAspectImprots,
+            projectId: projectId,
+            util: util
+        }));
+
+
+        await fs.writeFile(`${autoSourceBasePath}/aop/AppOperateLogConfiguration.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/aop/AppOperateLogConfiguration.ftpl.ejs`),
         {
             projectInfo: projectInfo,
@@ -92,5 +111,20 @@ export class AopFtpl extends MainHandler {
             asyncImprots: asyncImports,
             util: util
         }));
+
+    let RepeatCheckHttpImports: string[] = [];
+    // RepeatCheckHttpImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AppOperateLogPO;`);
+    // RepeatCheckHttpImports.push(`import ${projectInfo.basePackage}.auto.dao.AppOperateLogMapper;`);
+    basePackage = projectInfo.basePackage + ".auto.aop.annotation";
+    await fs.writeFile(`${autoSourceBasePath}/aop/annotation/RepeatCheckHttp.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/aop/annotation/RepeatCheckHttp.ftpl.ejs`),
+        {
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            basePackage: basePackage,
+            RepeatCheckHttpImports: RepeatCheckHttpImports,
+            util: util
+        }));
+
 }
 }
