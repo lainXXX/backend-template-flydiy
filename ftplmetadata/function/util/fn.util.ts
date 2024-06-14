@@ -184,10 +184,10 @@ export class FN {
      */
     static getUnPackageOutputParams = (apiDefinition: ApiDefinition_6_0) => {
         // 自定义逻辑需要判断是否启用Wrapper，如果未启用，无需去除包装类
-        if (apiDefinition.base.subType === 'CUSTOM' && !apiDefinition.base.isWrapper) {
-            const objectParam = apiDefinition.outParams.find(m => m.propertyType === 'Object');
-            return objectParam.children;
-        }
+        // if (apiDefinition.base.subType === 'CUSTOM' && !apiDefinition.base.isWrapper) {
+        //     const objectParam = apiDefinition.outParams.find(m => m.propertyType === 'Object');
+        //     return objectParam.children;
+        // }
         if (apiDefinition.base.subType === 'MODEL' && apiDefinition.base.apiType === 'PROCESS_STATUS') {
             const outParam = apiDefinition.outParams.filter(m => m.propertyType === 'Object')[0].children.filter(m=>m.propertyName !== 'currentTask');
             return outParam;
