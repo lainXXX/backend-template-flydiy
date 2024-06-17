@@ -2907,14 +2907,17 @@ if (table.table.optimisticLock) { -%>
 
     <%_ } -%>
 <%_ table.fields.forEach(field => {
-    if (field.dataDomainId == "REF") { -%>
+    if (field.dataDomainId == "REF" || field.dataDomainId == "MASTER_SLAVE") {
+        let refTable = fn.getTableById(field.refModelId)
+        let refField = fn.getFieldById(field.refModelId, field.refModelColumnId)
+-%>
     @Override
-    public List<<%- className %>ExportVO> listByMasterIds(List<<%- field.propertyType %>> masterIds) {
+    public List<<%- className %>ExportVO> listBy<%- util.capFirst(refTable.table.className) + util.capFirst(refField.propertyName) %>s(List<<%- field.propertyType %>> <%- util.uncapFirst(refTable.table.className) + util.capFirst(refField.propertyName) %>s) {
 
         List<<%- className %>ExportVO> results = new ArrayList<>();
 
         List<<%- className %>PO> records = mapper.logicSelectList(Wrappers.<<%- className %>PO>lambdaQuery()
-                .in(<%- className %>PO::get<%- util.capFirst(field.propertyName) %>, masterIds));
+                .in(<%- className %>PO::get<%- util.capFirst(field.propertyName) %>, <%- util.uncapFirst(refTable.table.className) + util.capFirst(refField.propertyName) %>s));
 
         if (CollUtil.isEmpty(records)) {
             return results;
