@@ -447,16 +447,18 @@ table.apiDefinitions.forEach(apiDefinition => {
     Long listCountByUnique(<%- className %>Query query);
     <%_ } -%>
 <%_ table.fields.forEach(field => {
-    if (field.dataDomainId == "REF") { -%>
+    if (field.dataDomainId == "REF" || field.dataDomainId == "MASTER_SLAVE") {
+        let refTable = fn.getTableById(field.refModelId)
+        let refField = fn.getFieldById(field.refModelId, field.refModelColumnId)
+-%>
 
     /**
      * 根据关联表查询数据
      *
-     * @param masterIds 查询入参
+     * @param <%- util.uncapFirst(refTable.table.className) + util.capFirst(refField.propertyName) %>s 查询入参
      * @return 数据实体集合
      */
-    List<<%- className %>ExportVO> listByMasterIds(List<<%- field.propertyType %>> masterIds);
-
+    List<<%- className %>ExportVO> listBy<%- util.capFirst(refTable.table.className) + util.capFirst(refField.propertyName) %>s(List<<%- field.propertyType %>> <%- util.uncapFirst(refTable.table.className) + util.capFirst(refField.propertyName) %>s);
 <%_ }
 }) -%>
 }
