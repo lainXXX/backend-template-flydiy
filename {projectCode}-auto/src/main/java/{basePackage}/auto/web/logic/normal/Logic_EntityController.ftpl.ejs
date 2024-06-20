@@ -435,7 +435,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     if (apiType === 'EXPORT') {
 -%>
     public void <%- methodName %>(@RequestBody <%- pojoClassName %>Query query, HttpServletRequest request, HttpServletResponse response) {
-        SecurityUtils.getLoginUser().ifPresent(loginUser -> TenantContext.setTenantId(loginUser.getTenantCode()));
+        SecurityUtils.getLoginUser().ifPresent(_loginUser_ -> TenantContext.setTenantId(_loginUser_.getTenantCode()));
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -454,7 +454,7 @@ api.apiDefinitions.forEach(apiDefinition => {
 
 <%_ } else if (apiType === 'NEW_EXPORT') { -%>
     public ResponseInfo<ExportResultVO> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- pojoClassName %>Query query) {
-        SecurityUtils.getLoginUser().ifPresent(loginUser -> TenantContext.setTenantId(loginUser.getTenantCode()));
+        SecurityUtils.getLoginUser().ifPresent(_loginUser_ -> TenantContext.setTenantId(_loginUser_.getTenantCode()));
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -565,7 +565,7 @@ api.apiDefinitions.forEach(apiDefinition => {
 <%_ } else if (apiType === 'START_WORK_FLOW') { -%>
     public ResponseInfo<Object> <%- methodName %>(@RequestBody <%- util.capFirst(logicClassNamePrefix + className) + util.capFirst(methodName) -%>DTO <%- inObject %>) {
     <%_ if(inObject){ -%>
-        SecurityUtils.getLoginUser().ifPresent(loginUser -> TenantContext.setTenantId(loginUser.getTenantCode()));
+        SecurityUtils.getLoginUser().ifPresent(_loginUser_ -> TenantContext.setTenantId(_loginUser_.getTenantCode()));
 
         // 验证入参
         ParameterSupport.validateParameter(<%- inObject %>);
@@ -599,7 +599,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         <%_ } -%>
     public <%-  outParamType %> <%- methodName %>(<%- inParamType %>) {
     <%_  if (inObject) { -%>
-        SecurityUtils.getLoginUser().ifPresent(loginUser -> TenantContext.setTenantId(loginUser.getTenantCode()));
+        SecurityUtils.getLoginUser().ifPresent(_loginUser_ -> TenantContext.setTenantId(_loginUser_.getTenantCode()));
 
         // 验证入参
         ParameterSupport.validateParameter(<%- inObject %>);
