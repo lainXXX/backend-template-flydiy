@@ -364,9 +364,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.${newClassName}Mapper;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.${className}QueryRule;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
-        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO;`);
-        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
-        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
+        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.*;`);
 
         await fs.writeFile(`${autoSourceBasePath}/service/master/${className}ServiceRule.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/Table_RelationServiceRule.ftpl.ejs`),
@@ -532,6 +530,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}ServiceRule;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.*;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`);
+        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`);
 
         importName = null;
         childrens = tableRelation.children;
@@ -540,6 +539,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 return true;
             }
             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(tableClassNamePrefix + children.slaveClassName)}Mapper;`);
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(tableClassNamePrefix + children.slaveClassName)}Service;`);
             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(children.slaveClassName)}PO;`);
             importName = children.slaveClassName
         });
