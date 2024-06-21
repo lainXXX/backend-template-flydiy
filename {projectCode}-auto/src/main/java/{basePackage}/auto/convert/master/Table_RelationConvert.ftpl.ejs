@@ -762,7 +762,11 @@ public class <%- className %>Convert {
             if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                 return;
             } -%>
+        <%_ if (field.propertyType == 'Enum') { -%>
+        target.set<%- util.capFirst(field.propertyName) %>(<%- util.uncapFirst(masterClassName) %>PO.get<%- util.capFirst(field.propertyName) %>().getCode());
+        <%_ } else {-%>
         target.set<%- util.capFirst(field.propertyName) %>(<%- util.uncapFirst(masterClassName) %>PO.get<%- util.capFirst(field.propertyName) %>());
+        <%_}-%>
         <%_ }) -%>
 
         return target;
