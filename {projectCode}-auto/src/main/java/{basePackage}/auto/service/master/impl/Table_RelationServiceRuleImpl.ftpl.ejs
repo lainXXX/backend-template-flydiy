@@ -876,8 +876,8 @@ tableRelation.children.forEach(children => {
         List<<%- util.capFirst(tableRelation.base.masterClassName) %>ExportVO> exportVOS = new ArrayList<>();
 
         records.stream().forEach(record -> {
-            <%- util.capFirst(tableRelation.base.masterClassName) %>ExportVO exportVO = new <%- util.capFirst(tableRelation.base.masterClassName) %>ExportVO();
-            BeanUtil.copyProperties(record, exportVO);
+            <%- util.capFirst(tableRelation.base.masterClassName) %>ExportVO exportVO = <%- className %>Convert.toExportVo(record);
+            exportVOS.add(exportVO);
         });
 
         Map<String, Object> <%- className %>Map = new HashMap<>();
