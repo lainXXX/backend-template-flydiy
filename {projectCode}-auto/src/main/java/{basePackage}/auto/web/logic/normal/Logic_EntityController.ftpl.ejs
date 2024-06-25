@@ -97,6 +97,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     const apiType = base.apiType
     const subType = base.subType
     const httpType = base.httpType
+    const moduleType = base.moduleType
     const url = base.url
     const repeatCheckHttp = base.repeatCheckHttp
     const permission = base.permission;
@@ -481,16 +482,30 @@ api.apiDefinitions.forEach(apiDefinition => {
 
     }
 
+<%_ } else if (apiType === 'DOWNLOAD_TEMPLATE' && moduleType === 'DTO') { -%>
+    public void <%- methodName %>(HttpServletResponse response) {
+
+        // 调用Service
+        <%- logicServiceTypeVarName %>.<%- methodName %>(response);
+    }
+
 <%_ } else if (apiType === 'DOWNLOAD_TEMPLATE') { -%>
-    public void <%- methodName %>(@RequestBody <%- pojoClassName %>Query query, HttpServletResponse response) {
+        public void <%- methodName %>(@RequestBody <%- pojoClassName %>Query query, HttpServletResponse response) {
 
         // 替换下划线
         if (CollUtil.isNotEmpty(query.getTitleList())) {
-            query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
+        query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
         }
 
         // 导出表头
         excelTemplate.exportExcel(response,"<%- methodDisplayName %>",query.getTitleList(), new ArrayList<>(), <%- pojoClassName %>VO.class);
+        }
+
+<%_ } else if (apiType === 'IMPORT' && moduleType === 'DTO') { -%>
+    public <%-  outParamType %> <%- methodName %>(MultipartFile file) {
+
+        // 调用Service
+        return <%- returnType %>success().data(<%- logicServiceTypeVarName %>.<%- methodName %>(file));
     }
 
 <%_ } else if (apiType === 'IMPORT') { -%>
@@ -503,7 +518,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         return <%- returnType %>success().data(<%- logicServiceTypeVarName %>.<%- methodName %>(results));
     }
 
-<%_ } else if (apiType === 'NEW_IMPORT') { -%>
+<%_ }  else if (apiType === 'NEW_IMPORT') { -%>
     public ResponseInfo<ImportResultVO> <%- methodName %>(@RequestParam MultipartFile file, @RequestParam String importMode) {
 
         ImportResultVO importResultVO = new ImportResultVO();

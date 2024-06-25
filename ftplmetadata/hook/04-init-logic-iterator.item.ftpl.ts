@@ -171,6 +171,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                 apiBase.logicId = logic.id;
                 apiBase.permission = logic.permission;
                 apiBase.repeatCheckHttp = logic.repeatCheckHttp;
+                apiBase.moduleType = logic.moduleType;
                 apiBase.serviceCustomAnnotationMethod = logic.serviceCustomAnnotationMethod;
                 if (logic.serviceCustomAnnotation != undefined && logic.serviceCustomAnnotation != null && logic.serviceCustomAnnotation != '') {
                     serviceCustomAnnotation = logic.serviceCustomAnnotation.split('\n');

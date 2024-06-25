@@ -30,6 +30,7 @@ import org.springframework.http.HttpMethod;
 import org.springframework.web.client.RestTemplate;
 import org.springframework.data.redis.core.RedisTemplate;
 import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.multipart.MultipartFile;
 import com.alibaba.fastjson.JSON;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
@@ -106,7 +107,8 @@ public class <%- logicServiceType + 'Impl' %>  implements <%- logicServiceType %
 // 遍历接口定义，导入调用Service层
 api.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
-    if (base.status === 'UNFINISH' || base.subType === "SWAGGER" || base.subType === "JOB" || base.apiType === "DOWNLOAD_TEMPLATE") {
+    const moduleType = base.moduleType
+    if (base.status === 'UNFINISH' || base.subType === "SWAGGER" || base.subType === "JOB" || (base.apiType === "DOWNLOAD_TEMPLATE" && moduleType !== 'DTO')) {
         return true
     }
 
@@ -209,7 +211,8 @@ sqlServices.forEach(service => {
 // 遍历接口定义，生成对应的Service方法
 api.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
-    if (base.status === 'UNFINISH' || base.subType === "SWAGGER" || base.subType === "JOB" || base.apiType === "DOWNLOAD_TEMPLATE" || base.subType === "APPLICATION") {
+    const moduleType = base.moduleType
+    if (base.status === 'UNFINISH' || base.subType === "SWAGGER" || base.subType === "JOB" || (base.apiType === "DOWNLOAD_TEMPLATE" && moduleType !== 'DTO')  || base.subType === "APPLICATION") {
         return true
     }
 
@@ -420,7 +423,43 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%_}-%>
     }
 
-    <%_  } else if (apiType === 'NEW_EXPORT') {-%>
+    <%_  } else if (apiType === 'IMPORT' && moduleType === 'DTO') {-%>
+
+    @Override
+    <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
+        <%- serviceCustomAnnotation %>
+    <%_ }) -%>
+    <%_ if (base.enableTransaction) { -%>
+        @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
+    <%_ } -%>
+    public Boolean <%- methodName %>(MultipartFile file) {
+
+    <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
+    throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
+    <%_ } else {-%>
+        <%- base.sourceCode %>
+    <%_}-%>
+    }
+
+    <%_  } else if (apiType === 'DOWNLOAD_TEMPLATE' && moduleType === 'DTO') {-%>
+
+    @Override
+    <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
+        <%- serviceCustomAnnotation %>
+    <%_ }) -%>
+    <%_ if (base.enableTransaction) { -%>
+        @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
+    <%_ } -%>
+    public void <%- methodName %>(HttpServletResponse response) {
+
+    <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
+    throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
+    <%_ } else {-%>
+        <%- base.sourceCode %>
+    <%_}-%>
+    }
+
+    <%_  }else if (apiType === 'NEW_EXPORT') {-%>
 
     @Override
     <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>

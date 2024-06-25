@@ -834,6 +834,7 @@ tableRelation.children.forEach(children => {
 
         return results;
     }
+
     @Override
     public void export(<%- className %>QueryRule query, HttpServletResponse response) {
 
@@ -871,7 +872,7 @@ tableRelation.children.forEach(children => {
 
         <%- className %>ExportParams.setDictHandler(excelDictHandler);
 
-        <%- className %>ExportParams.setSheetName("<%- tableRelation.base.classDisplayName %>");
+        <%- className %>ExportParams.setSheetName("<%- tableRelation.base.masterClassName %>Form");
 
         List<<%- util.capFirst(tableRelation.base.masterClassName) %>ExportVO> exportVOS = new ArrayList<>();
 
@@ -907,7 +908,7 @@ tableRelation.children.forEach(children => {
 
         <%- util.uncapFirst(children.slaveClassName) %>ExportParams.setDictHandler(excelDictHandler);
 
-        <%- util.uncapFirst(children.slaveClassName) %>ExportParams.setSheetName("<%- slaveTableInfo.table.tableDisplayName %>");
+        <%- util.uncapFirst(children.slaveClassName) %>ExportParams.setSheetName("<%- slaveTableInfo.table.tableDisplayName %>Form");
 
         <%- util.uncapFirst(children.slaveClassName) %>Map.put("title", <%- util.uncapFirst(children.slaveClassName) %>ExportParams);
 

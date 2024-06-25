@@ -68,6 +68,7 @@ export class QueryLogicInfoFtpl extends DatabaseMetadataHandler {
             "t0.is_public AS isPublic, " +
             "t0.is_wrapper AS isWrapper, " +
             "t0.method_type AS methodType, " +
+            "t0.module_type AS moduleType, " +
             "t0.url, " +
             "t0.reference_id AS referenceId, " +
             "t0.son_model_ids AS sonModelIds, " +
