@@ -21,6 +21,7 @@ export class LogicInfo_7_0 {
     cron: string;//定时任务表达式
     urlPrefix:string;//swagger导入逻辑须带请求前缀
     sonModelIds: string;//子模型ids
+    moduleType: string;//模型类型
 
     /**
      * 逻辑图形数据
