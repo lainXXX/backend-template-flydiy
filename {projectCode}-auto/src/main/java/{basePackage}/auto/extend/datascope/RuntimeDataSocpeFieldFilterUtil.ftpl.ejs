@@ -62,7 +62,10 @@ public class RuntimeDataSocpeFieldFilterUtil {
                                         BeanUtils.setProperty(newPo, tableFieldInfo.getProperty(), value);
                                     } else if (StrUtil.equals(column, tableInfo.getKeyProperty())) {
                                         Object value = PropertyUtils.getProperty(rawPo, tableInfo.getKeyProperty());
-                                        BeanUtils.setProperty(newPo, tableInfo.getKeyProperty(), value);
+                                        // 防止将空id(将要进行修改操作)经过BeanUtils中的方法赋值默认值0
+                                        if (value != null) {
+                                            BeanUtils.setProperty(newPo, tableInfo.getKeyProperty(), value);
+                                        }
                                     }
                                 } catch (Exception e) {
                                     // 如果出现错误，就原封不动返回
