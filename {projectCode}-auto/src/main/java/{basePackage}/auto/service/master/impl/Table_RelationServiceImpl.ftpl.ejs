@@ -3215,6 +3215,7 @@ if (table.table.indexJson) { -%>
         }
         return null;
     }
+<%_ } -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean importExcel(MultipartFile file) {
@@ -3314,7 +3315,7 @@ if (table.table.indexJson) { -%>
         excelTemplate.exportExcel(response, "<%- tableRelation.base.classDisplayName %>", mapList);
     }
 
-<%_ } -%>
+
 <%# 级联查找及级联删除关联表数据 -%>
 <%_ tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
