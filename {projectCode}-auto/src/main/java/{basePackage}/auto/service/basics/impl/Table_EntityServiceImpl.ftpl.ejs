@@ -2151,7 +2151,11 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 分页查询数据
         IPage<<%- classPOName %>> page = new Page<>(pageIndex, pageSize);
 
+        <%_ if (table.table.logicEnable) { -%>
+        IPage<<%- classPOName %>> pageResult = logicPage(page, query);
+        <%_ } else { -%>
         IPage<<%- classPOName %>> pageResult = page(page, query);
+        <%_ } -%>
 
         List<<%- classPOName %>> records = pageResult.getRecords();
 
