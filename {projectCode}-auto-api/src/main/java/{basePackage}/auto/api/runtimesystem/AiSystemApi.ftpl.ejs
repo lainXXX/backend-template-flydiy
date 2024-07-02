@@ -9,6 +9,7 @@ import cn.flydiy.cloud.base.response.ResponseInfo;
     <%_ }) -%>
 <%_ } -%>
 import cn.hutool.json.JSONObject;
+import feign.Headers;
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestHeader;
@@ -38,7 +39,14 @@ public interface AiSystemApi {
     * 智能编排对话(逻辑节点调用)
     */
     @PostMapping(value = Constant.INNER_PATH_PREFIX + "/api/v1/logic-node/compose/chat")
-    ResponseInfo<String> logicNodeComposeChat(@RequestHeader(name = CommonConstants.TENANT_HEADER, required = true) @NotBlank(message = "租户ID不能为空") String tenantId, @RequestBody ComposeChatApiQuery query);
+    @Headers("NTS-INNER-Access-User: {systemUser}, NTS-INNER-Signature: {systemSignature}, NTS-INNER-Appname: {systemAppname}, NTS-INNER-Timestamp: {systemTimestamp}")
+    ResponseInfo<String> logicNodeComposeChat(
+        @RequestHeader(name = CommonConstants.TENANT_HEADER, required = true) @NotBlank(message = "租户ID不能为空") String tenantId,
+        @RequestBody ComposeChatApiQuery query,
+        @RequestParam("systemUser") String systemUser,
+        @RequestParam("systemSignature") String systemSignature,
+        @RequestParam("systemAppname") String systemAppname,
+        @RequestParam("systemTimestamp") String systemTimestamp);
 
     /**
     * 根据id查询智能编排应用详情（智能问答调用）
