@@ -2,6 +2,8 @@ package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import org.springframework.stereotype.Service;
+import com.flydiy.example.auto.util.HeaderUtil;
+import org.springframework.http.HttpHeaders;
 import cn.hutool.json.JSONObject;
 <%_ if (aiAppServiceImplImports != null && aiAppServiceImplImports.length > 0) { -%>
 <%_ aiAppServiceImplImports.forEach(aiAppServiceImplImport => { -%>
@@ -38,7 +40,12 @@ public class AiAppServiceImpl implements AiAppService {
     @Override
     public String logicNodeComposeChat(String tenantId, ComposeChatApiQuery query) {
         try {
-            ResponseInfo<String> responseInfo = aiSystemApi.logicNodeComposeChat(tenantId, query);
+            HttpHeaders token = HeaderUtil.getToken();
+            String systemTimestamp = token.get("NTS-INNER-Timestamp").get(0);
+            String systemSignature = token.get("NTS-INNER-Signature").get(0);
+            String systemAppname = token.get("NTS-INNER-Appname").get(0);
+            String systemUser = token.get("NTS-INNER-Access-User").get(0);
+            ResponseInfo<String> responseInfo = aiSystemApi.logicNodeComposeChat(tenantId, query, systemUser, systemSignature, systemAppname, systemTimestamp);
             return responseInfo.getData();
 
         } catch (Exception ex) {
