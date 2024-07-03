@@ -283,25 +283,25 @@ public class <%- className %>Controller {
                 if (isOneToMany) {
             -%>
 
-            List<<%- masterField.propertyType %>> <%- util.uncapFirst(masterField.propertyName)%>List = results.stream().map(<%- util.capFirst(tableRelation.base.masterClassName) %>ExportVO::get<%- util.capFirst(masterField.propertyName)%>).collect(Collectors.toList());
+            List<<%- masterField.propertyType %>> <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(masterField.propertyName)%>List = results.stream().map(<%- util.capFirst(tableRelation.base.masterClassName) %>ExportVO::get<%- util.capFirst(masterField.propertyName)%>).collect(Collectors.toList());
 
-            List<<%- util.capFirst(children.slaveClassName) %>ExportVO> <%- util.uncapFirst(children.slaveClassName) + util.capFirst(children.slavePropertyName)%>VOS = <%- util.uncapFirst(children.slaveClassName) %>Service.list<%- util.capFirst(children.slavePropertyName) %>By<%- util.capFirst(tableRelation.base.masterClassName) + util.capFirst(masterField.propertyName) %>s(<%- util.uncapFirst(masterField.propertyName)%>List);
+            List<<%- util.capFirst(children.slaveClassName) %>ExportVO> <%- util.uncapFirst(children.slaveClassName) + util.capFirst(children.slavePropertyName)%>VOS = <%- util.uncapFirst(children.slaveClassName) %>Service.list<%- util.capFirst(children.slavePropertyName) %>By<%- util.capFirst(tableRelation.base.masterClassName) + util.capFirst(masterField.propertyName) %>s(<%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(masterField.propertyName)%>List);
 
-            Map<String, Object> <%- util.uncapFirst(children.slavePropertyName) %>Map = new HashMap<>();
+            Map<String, Object> <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map = new HashMap<>();
 
-            ExportParams <%- util.uncapFirst(children.slavePropertyName) %>ExportParams = new ExportParams();
+            ExportParams <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>ExportParams = new ExportParams();
 
-            <%- util.uncapFirst(children.slavePropertyName) %>ExportParams.setDictHandler(excelDictHandler);
+            <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>ExportParams.setDictHandler(excelDictHandler);
 
-            <%- util.uncapFirst(children.slavePropertyName) %>ExportParams.setSheetName("<%- slaveTableInfo.table.tableDisplayName %>(<%- children.slavePropertyName %>)");
+            <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>ExportParams.setSheetName("<%- slaveTableInfo.table.tableDisplayName %>(<%- children.slavePropertyName %>)");
 
-            <%- util.uncapFirst(children.slavePropertyName) %>Map.put("title", <%- util.uncapFirst(children.slavePropertyName) %>ExportParams);
+            <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map.put("title", <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>ExportParams);
 
-            <%- util.uncapFirst(children.slavePropertyName) %>Map.put("data", <%- util.uncapFirst(children.slaveClassName) + util.capFirst(children.slavePropertyName)%>VOS);
+            <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map.put("data", <%- util.uncapFirst(children.slaveClassName) + util.capFirst(children.slavePropertyName)%>VOS);
 
-            <%- util.uncapFirst(children.slavePropertyName) %>Map.put("entity", <%- util.capFirst(children.slaveClassName) %>ExportVO.class);
+            <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map.put("entity", <%- util.capFirst(children.slaveClassName) %>ExportVO.class);
 
-            mapList.add(<%- util.uncapFirst(children.slavePropertyName) %>Map);
+            mapList.add(<%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map);
 
             <%_ }
             }) -%>
