@@ -276,15 +276,16 @@ public class <%- className %>Controller {
         mapList.add(<%- classNameLower %>Map);
 
         if (CollUtil.isNotEmpty(results)) {
-
-            List<<%- idType %>> masterIdList = results.stream().map(<%- util.capFirst(tableRelation.base.masterClassName) %>ExportVO::getId).collect(Collectors.toList());
-
             <%_ tableRelation.children.forEach(children => {
                 const slaveTableInfo = fn.getTable(children.slaveClassName);
                 const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
+                const masterField = fn.getField(tableRelation.base.masterClassName, children.masterPropertyName);
                 if (isOneToMany) {
             -%>
-            List<<%- util.capFirst(children.slaveClassName) %>ExportVO> <%- util.uncapFirst(children.slavePropertyName)%>VOS = <%- util.uncapFirst(children.slaveClassName) %>Service.list<%- util.capFirst(children.slavePropertyName) %>By<%- util.capFirst(tableRelation.base.masterClassName) %>Ids(masterIdList);
+
+            List<<%- masterField.propertyType %>> <%- util.uncapFirst(masterField.propertyName)%>List = results.stream().map(<%- util.capFirst(tableRelation.base.masterClassName) %>ExportVO::get<%- util.capFirst(masterField.propertyName)%>).collect(Collectors.toList());
+
+            List<<%- util.capFirst(children.slaveClassName) %>ExportVO> <%- util.uncapFirst(children.slaveClassName) + util.capFirst(children.slavePropertyName)%>VOS = <%- util.uncapFirst(children.slaveClassName) %>Service.list<%- util.capFirst(children.slavePropertyName) %>By<%- util.capFirst(tableRelation.base.masterClassName) + util.capFirst(masterField.propertyName) %>s(<%- util.uncapFirst(masterField.propertyName)%>List);
 
             Map<String, Object> <%- util.uncapFirst(children.slavePropertyName) %>Map = new HashMap<>();
 
@@ -296,7 +297,7 @@ public class <%- className %>Controller {
 
             <%- util.uncapFirst(children.slavePropertyName) %>Map.put("title", <%- util.uncapFirst(children.slavePropertyName) %>ExportParams);
 
-            <%- util.uncapFirst(children.slavePropertyName) %>Map.put("data", <%- util.uncapFirst(children.slavePropertyName) %>VOS);
+            <%- util.uncapFirst(children.slavePropertyName) %>Map.put("data", <%- util.uncapFirst(children.slaveClassName) + util.capFirst(children.slavePropertyName)%>VOS);
 
             <%- util.uncapFirst(children.slavePropertyName) %>Map.put("entity", <%- util.capFirst(children.slaveClassName) %>ExportVO.class);
 
