@@ -95,32 +95,6 @@ lowcode.distributed-lock.redis.database=${spring.redis.database}
 lowcode.gateway.host=<%- MD.templateConfig.gatewayHost %>
 lowcode.registry.host=<%- MD.templateConfig.registryHost %>
 
-###############################################授权相关#########################################################
-# 内部访问过滤器配置
-lowcode.security.auth.inner.filter.inner-default.enabled=true
-lowcode.security.auth.inner.filter.inner-default.token=<%- MD.securityConfig.securityInnerDefaultToken %>
-lowcode.security.jwt.secret=<%- MD.securityConfig.jwtPublickey %>
-lowcode.security.apptoken=<%- MD.securityConfig.securityApptoken %>
-# 通用访问过滤器配置
-lowcode.security.auth.filter.mock.enabled=true
-lowcode.security.auth.filter.jwt.enabled=true
-lowcode.security.auth.filter.jwt.public-key=<%- MD.securityConfig.jwtPublickey %>
-lowcode.security.auth.filter.jwt.check-rawusername=false
-lowcode.security.appname=nts-foundation
-## 模拟登录用户，true为开启模拟登录，默认为false，
-## 开启后可从头部或者入参中传入debug-username=xxx
-## 或者通过lowcode.security.debug.user.username预设模拟登录用户
-## lowcode.security.auth.filter.mock.enabled=true
-## 上述mock.enabled设置为true后，配置默认的模拟登录用户名，优先级比接口的入参低
-lowcode.security.auth.filter.mock.username=xxx
-## 鉴权应用名配置，目前服务间鉴权会使用到，建议为${spring.application.name}
-## lowcode.security.appname=${spring.application.name}
-## 默认服务间鉴权token（同一环境的所有服务，该值都必须配置一样）
-lowcode.security.auth.inner.filter.innerDefault.token=xxxx
-# 开启接口权限检查
-lowcode.permission.enabled=true
-###############################################授权相关#########################################################
-
 # 作业调度配置
 lowcode.job.enabled=false
 lowcode.job.admin.addresses=http://nts-backend-foundation-jobcenter.standard:8080
@@ -148,23 +122,34 @@ seata.enabled=false
 spring.cloud.sentinel.enabled=false
 
 <%_ if (MD.projectInfo.templateCode === 'server-runtime') { -%>
-###############################################新授权相关#########################################################
-# 运行态配置
-lowcode.runtime.enabled=true
-# 运行态配置-接口前缀（feign调用网关方式）
-lowcode.runtime.admin.address=https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundation-runtime-system
-# 运行态配置-上报相关配置(本地默认关闭)
-lowcode.runtime.report.enabled=false
-# 运行态配置-认证相关配置
+###############################################新授权相关-运行态配置#########################################################
+# 本地调试-是否开启mock,如果开启mock，那么下面的接口鉴权就会失效
+lowcode.runtime.security.authentication.provider.mock.enabled=false
+# 本地调试-是否开启接口鉴权。如果只是查询接口，只配置username即可
+lowcode.runtime.security.authentication.provider.mock.userinfo.username=线上环境用户登录账号
+lowcode.runtime.security.authentication.provider.mock.userinfo.userId=线上环境用户ID
+lowcode.runtime.security.authentication.provider.mock.userinfo.assignedOrg.orgId=线上环境用户主组织ID
+
+# 登录认证配置是否开启，开启才能解析请求头token
 lowcode.runtime.security.authentication.filter.enabled=true
 lowcode.runtime.security.authentication.provider.satoken.enabled=true
-# 运行态配置-授权相关配置(接口鉴权是否打开)
-lowcode.runtime.security.authorization.aspect.enabled=false
-# 运行态配置-内部访问相关配置
+
+# 接口鉴权是否开启，开启后需要在请求头（Authorization）传token。注：如果开启了mock那么这里开启也没有用，所以需要关闭mock才会生效
+lowcode.runtime.security.authorization.aspect.enabled=true
+
+# 内部调用-feign调用，是否开启内部调用
 lowcode.runtime.security.inner.aspect.enabled=true
 lowcode.runtime.security.inner.provider.signature.enabled=true
-lowcode.runtime.security.inner.provider.signature.token=<%- MD.securityConfig.securityInnerDefaultToken %>
-# 运行态配置-开放接口访问相关配置
+lowcode.runtime.security.inner.provider.signature.token=OJPgw0bWPXDpC*Vb
+lowcode.security.appname=nts-foundation
+# 内部调用-运行态feign接口前缀（feign调用可配置网关方式）
+lowcode.runtime.admin.address=https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundation-runtime-system
+
+lowcode.runtime.enabled=true
+# 运行态配置-上报相关配置(本地默认关闭)
+lowcode.runtime.report.enabled=false
+
+# 运行态配置-开放接口是否开启，开启后运行openapi接口通过签名的方式调用
 lowcode.runtime.security.open.filter.enabled=true
 lowcode.runtime.security.open.provider.signature.enabled=true
 # 运行态配置-数据权限相关配置
@@ -175,7 +160,7 @@ lowcode.runtime.datascope.sync-table.address=http://nts-backend-foundation-synch
 mybatis-plus-ext.inner-interceptor.data-permission.enabled=true
 # 打开ORM的租户拦截器
 mybatis-plus-ext.inner-interceptor.tenant.enabled=true
-###############################################新授权相关#########################################################
+###############################################新授权相关-运行态配置#########################################################
 
 ###############################################租户相关#########################################################
 # 追加忽略没有带租户id的表
