@@ -73,8 +73,11 @@ fn.distinctVO(childrens).forEach(children => { -%>
     @Resource
     private <%- util.capFirst(tableClassNamePrefix) + children.slaveClassName %>Mapper <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper;
 
+    <%_if ((util.capFirst(tableClassNamePrefix) + children.slaveClassName) !==  masterClassName) {-%>
     @Resource
     private <%- util.capFirst(tableClassNamePrefix) + children.slaveClassName %>Service <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Service;
+    <%_ }-%>
+
 
     <%_});
 let optimisticLockName = null
