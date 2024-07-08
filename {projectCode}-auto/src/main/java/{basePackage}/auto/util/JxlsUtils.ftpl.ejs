@@ -1,0 +1,58 @@
+package <%- basePackage %>;
+
+import org.apache.commons.jexl3.JexlBuilder;
+import org.apache.commons.jexl3.JexlEngine;
+import com.google.common.collect.ImmutableMap;
+import org.jxls.common.Context;
+import org.jxls.expression.JexlExpressionEvaluator;
+import org.jxls.transform.Transformer;
+import org.jxls.util.JxlsHelper;
+
+import java.io.IOException;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.text.SimpleDateFormat;
+import java.util.Date;
+import java.util.Map;
+
+public class JxlsUtils {
+    public static void exportExcel(InputStream is, OutputStream os, Map<String, Object> model) throws IOException {
+        Context context = new Context();
+        if (model != null) {
+            for (String key : model.keySet()) {
+                context.putVar(key, model.get(key));
+            }
+        }
+        JxlsHelper jxlsHelper = JxlsHelper.getInstance();
+        Transformer transformer = jxlsHelper.createTransformer(is, os);
+        JexlExpressionEvaluator evaluator = (JexlExpressionEvaluator) transformer.getTransformationConfig()
+                .getExpressionEvaluator();
+        // 添加自定义函数
+        JexlEngine jexl = new JexlBuilder()
+                .namespaces(ImmutableMap.of(
+                        "utils", new JxlsUtils()
+                ))
+                .create();
+        evaluator.setJexlEngine(jexl);
+        jxlsHelper.processTemplate(context, transformer);
+    }
+
+    // 日期格式化
+    public String dateFmt(Date date, String fmt) {
+        if (date == null) {
+            return "";
+        }
+        try {
+            SimpleDateFormat dateFmt = new SimpleDateFormat(fmt);
+            return dateFmt.format(date);
+        } catch (Exception e) {
+            e.printStackTrace();
+        }
+        return "";
+    }
+
+    // if判断
+    public Object ifelse(boolean b, Object o1, Object o2) {
+        return b ? o1 : o2;
+    }
+}
