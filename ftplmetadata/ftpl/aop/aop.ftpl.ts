@@ -1,5 +1,6 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
 import {MainHandler} from "../../handler.interface";
+import {LogicExcelNode_7_0} from "../../hook/entity/7.0/logic-7.0";
 
 export function register() {
     return new AopFtpl();
@@ -12,7 +13,8 @@ export class AopFtpl extends MainHandler {
         baseDependence : any,
         projectCode : string,
         basePackage : string,
-        projectId: string
+        projectId: string,
+        excelFile: []
     }
 
     init(MD: any) {
@@ -21,7 +23,8 @@ export class AopFtpl extends MainHandler {
             baseDependence : MD.projectInfo.baseDependence,
             projectCode : MD.projectCode,
             basePackage : MD.basePackage,
-            projectId: MD.projectId
+            projectId: MD.projectId,
+            excelFile: MD.excelFile
         }
     }
 
@@ -29,11 +32,13 @@ export class AopFtpl extends MainHandler {
     const projectInfo = this.in.projectInfo;
     const baseDependence = this.in.baseDependence;
     const projectId = this.in.projectId;
+    const excelFile: LogicExcelNode_7_0[] = this.in.excelFile;
 
     // Ejs模版文件基础路径
     const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
     // 代码源文件的基础路径
     const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
+    const resourcesSourceBasePath = `${this.in.projectCode}-auto/src/main/resources`;
 
     let basePackage = projectInfo.basePackage + ".auto.aop";
     await fs.writeFile(`${autoSourceBasePath}/aop/AsyncManager.java`, await ejs.render(
@@ -125,6 +130,10 @@ export class AopFtpl extends MainHandler {
             RepeatCheckHttpImports: RepeatCheckHttpImports,
             util: util
         }));
+
+    for (const excel of excelFile) {
+        await fs.writeFile(`${resourcesSourceBasePath}/annex/${excel.exportTemplateName}`, await fs.asset(excel.exportTemplateId))
+    }
 
 }
 }

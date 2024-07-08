@@ -252,6 +252,14 @@ export class LogicFuncNode_7_0 {
 }
 
 /**
+ * 逻辑执自定义导出节点数据
+ */
+export class LogicExcelNode_7_0 {
+    exportTemplateId: string;
+    exportTemplateName: string;
+}
+
+/**
  * 连接器节点数据
  */
 export class ConnectorAINode_7_0 {
