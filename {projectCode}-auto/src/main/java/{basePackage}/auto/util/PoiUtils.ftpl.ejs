@@ -1,0 +1,198 @@
+package <%- basePackage %>;
+
+import cn.afterturn.easypoi.excel.annotation.Excel;
+import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
+import cn.afterturn.easypoi.util.PoiPublicUtil;
+import cn.hutool.core.util.StrUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.apache.poi.hssf.usermodel.*;
+import org.apache.poi.ss.usermodel.*;
+import org.apache.poi.xssf.usermodel.XSSFWorkbook;
+import org.joda.time.DateTime;
+import org.springframework.http.HttpHeaders;
+import org.springframework.http.MediaType;
+
+import java.io.*;
+import java.lang.reflect.Field;
+import java.lang.reflect.InvocationTargetException;
+import java.text.SimpleDateFormat;
+import java.util.*;
+
+@Slf4j
+public class PoiUtils {
+    public static Workbook createWorkbook(ExcelType type) {
+        if (type == ExcelType.XSSF) {
+            Workbook workbook =  new XSSFWorkbook();
+            workbook.createSheet();
+            return workbook;
+        } else {
+            Workbook workbook = new HSSFWorkbook();
+            workbook.createSheet();
+            return workbook;
+        }
+    }
+
+    public static byte[] getWorkbookBytes(Workbook workbook) {
+        HttpHeaders headers = new HttpHeaders();
+        ByteArrayOutputStream baos = new ByteArrayOutputStream();
+//        FileOutputStream baos = null;
+        try {
+//            baos = new FileOutputStream("D:\\data\\test.xls");
+            // 防止乱码
+//            headers.setContentDispositionFormData("attachment", new String(excelName.getBytes(StandardCharsets.UTF_8), "ISO-8859-1"));//ISO-8859-1
+
+            headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
+            workbook.write(baos);
+        } catch (IOException e) {
+            e.printStackTrace();
+        }
+        return baos.toByteArray();
+    }
+
+    public static <T> void exportTitleToExcel(Workbook workbook, int titleRowIndex, List<String> titleFields, Class<T> pojoClass) {
+        Sheet sheet = workbook.getSheetAt(0);
+        // 5、创建样式
+        // 创建标题行的样式
+        CellStyle headerStyle = workbook.createCellStyle();
+        headerStyle.setFillForegroundColor(IndexedColors.GREEN.getIndex()); // 背景颜色
+        headerStyle.setFillPattern(FillPatternType.SOLID_FOREGROUND); // 填充模式
+        // 6、创建标题行 第一行数据
+        // 只循环一次目的是将对象名写入到excel标题上
+        Row row = sheet.createRow(titleRowIndex);
+        HashMap<String, Excel> fieldMap = getFieldExcelAnnotations(pojoClass, titleFields);
+        int i = 0;
+        for (String key : fieldMap.keySet()) {
+            Excel annotation = fieldMap.get(key);
+            String fieldName = annotation != null ? annotation.name() : StrUtil.EMPTY;
+            Cell cell = row.createCell(i);
+            cell.setCellValue(fieldName);
+            cell.setCellStyle(headerStyle);
+            i ++;
+        }
+    }
+
+    /**
+     * 将对象集合导出到excel
+     * @param obj
+     * @param <T>
+     * @return
+     */
+    public static <T> void exportObjectToExcel(Workbook workbook, int rowIndex, T obj, List<String> titleFields, Class<T> pojoClass) {
+        Sheet sheet = workbook.getSheetAt(0);
+
+        // 7、创建后面行
+        HashMap<String, Excel> fieldMap = getFieldExcelAnnotations(pojoClass, titleFields);
+        String[] fieldValues = getFieldValues(obj, fieldMap.keySet());
+        // 由于第一行已经写入了标题，所以这里从第二行开始写
+        Row rows = sheet.createRow(rowIndex);
+        for (int i = 0; i < fieldValues.length; i++) {
+            rows.createCell(i).setCellValue(fieldValues[i]);
+        }
+    }
+
+    /**
+     * 将对象集合导出到excel
+     * @param list
+     * @param <T>
+     * @return
+     */
+    public static <T> void exportListToExcel(Workbook workbook, int rowIndex, List<T> list, List<String> titleFields, Class<T> pojoClass) {
+        Sheet sheet = workbook.getSheetAt(0);
+
+        // 7、创建后面行
+        HashMap<String, Excel> fieldMap = getFieldExcelAnnotations(pojoClass, titleFields);
+        for (int j = 0; j < list.size(); j++) {
+            T t = list.get(j);
+            String[] fieldValues = getFieldValues(t, fieldMap.keySet());
+            // 由于第一行已经写入了标题，所以这里从第二行开始写
+            Row rows = sheet.createRow(rowIndex + j + 1);
+            for (int i = 0; i < fieldValues.length; i++) {
+                rows.createCell(i).setCellValue(fieldValues[i]);
+            }
+        }
+    }
+
+    private static <T> HashMap<String, Excel> getFieldExcelAnnotations(Class<T> pojoClass, List<String> titleFields) {
+        Field[] fields = PoiPublicUtil.getClassFields(pojoClass);
+        HashMap<String, Excel> fieldMap = new LinkedHashMap();
+
+        for (String fieldName: titleFields) {
+            Optional<Field> optField = Arrays.stream(fields).filter(f -> f.getName().equals(fieldName)).findFirst();
+            if (optField.isPresent()) {
+                Field field = optField.get();
+                fieldMap.put(fieldName, field.getAnnotation(Excel.class));
+            }
+        }
+
+        return fieldMap;
+    }
+
+    /**
+     * 获取所有对象属性名称
+     * @param o
+     * @return
+     */
+    private static String[] getFiledNames(Object o) {
+        Field[] fields=o.getClass().getDeclaredFields();
+        String[] fieldNames=new String[fields.length];
+        for(int i=0;i<fields.length;i++){
+            fieldNames[i]=fields[i].getName();
+        }
+        return fieldNames;
+    }
+
+    /**
+     * 获取对象属性值
+     * @param o
+     * @return
+     * @throws NoSuchMethodException
+     * @throws InvocationTargetException
+     * @throws IllegalAccessException
+     */
+    private static String[] getFieldValues(Object o, Set<String> includeFieldNames) {
+        String[] fieldValues = new String[includeFieldNames.size()];
+        try {
+            int i = 0;
+            for (Iterator<String> iterator = includeFieldNames.iterator(); iterator.hasNext(); ) {
+                String fieldName = iterator.next();
+                // 获取字段对象
+                Field field = o.getClass().getDeclaredField(fieldName);
+                // 确保字段是可访问的
+                field.setAccessible(true);
+                // 获取字段值
+                Object fieldValue = field.get(o);
+                if (fieldValue == null) {
+                    i++;
+                    continue;
+                }
+                if (fieldValue instanceof DateTime) {
+                    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+                    fieldValues[i] = sdf.format(fieldValue);
+                } else if (fieldValue instanceof Date) {
+                    SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
+                    fieldValues[i] = sdf.format( (Date)fieldValue);
+                } else {
+                    fieldValues[i] = fieldValue.toString();
+                }
+                i++;
+            }
+        } catch(Exception e) {
+            log.error("获取实体类对象属性异常：", e);
+        }
+        return fieldValues;
+    }
+
+    /**
+     * 判断字符串首字母是否为大写，如果不是转化为大写
+     * @param str
+     * @return
+     */
+    private static String returnFirstCapital(String str) {
+        if (str.charAt(0) >= 'A' && str.charAt(0) <= 'Z') {
+            return str;
+        }
+        char[] ch = str.toCharArray();
+        ch[0] -= 32;
+        return String.valueOf(ch);
+    }
+}
