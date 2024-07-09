@@ -132,7 +132,7 @@ export class AopFtpl extends MainHandler {
         }));
 
     for (const excel of excelFile) {
-        await fs.writeFile(`${resourcesSourceBasePath}/annex/${excel.exportTemplateName}`, await fs.asset(excel.exportTemplateId))
+        await fs.writeFile(`${resourcesSourceBasePath}/static/customExport/${excel.exportTemplateName}`, await fs.asset(excel.exportTemplateId))
     }
 
 }
