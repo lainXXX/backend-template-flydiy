@@ -228,6 +228,7 @@ export class ApiDefinitionBase_6_0 {
     refModels: string;//逻辑关联模型的表
     isQuery: boolean;//API类型
     repeatCheckHttp: string; //当前逻辑防抖时间
+    moduleType: string;//模型类型
 }
 
 export class ApiOrder_6_0 {

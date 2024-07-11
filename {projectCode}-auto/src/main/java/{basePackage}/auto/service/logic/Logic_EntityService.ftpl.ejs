@@ -12,6 +12,7 @@ const PARAM_LIST_SUFFIX = 'es';
 package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.response.ResponseInfo;
+import org.springframework.web.multipart.MultipartFile;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.afterturn.easypoi.excel.entity.ExportParams;
@@ -41,7 +42,8 @@ public interface <%- logicServiceType %> {
 let flag = false
 api.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
-    if (base.status === 'UNFINISH'  || base.subType === "SWAGGER" || base.subType === "JOB" || base.apiType === "DOWNLOAD_TEMPLATE" || base.subType === "APPLICATION") {
+    const moduleType = base.moduleType
+    if (base.status === 'UNFINISH'  || base.subType === "SWAGGER" || base.subType === "JOB" || (base.apiType === "DOWNLOAD_TEMPLATE" && moduleType !== 'DTO') || base.subType === "APPLICATION") {
         return true
     }
 
@@ -159,14 +161,31 @@ if (apiType === 'EXPORT') {
      */
     ExportResultVO <%- methodName %>(<%- pojoClassName %>Query query, PageQuery pageDTO, List<ExcelExportEntity> colList, ExportParams exportParams);
 
-<%_ } else if (apiType === 'IMPORT') { -%>
+<%_ } else if (apiType === 'IMPORT' && moduleType === 'DTO') { -%>
     /**
      * <%- methodDisplayName %>
      *
      * @param  form
      * @return 数据实体id
      */
+    Boolean <%- methodName %>(MultipartFile file);
+
+<%_ } else if (apiType === 'IMPORT') { -%>
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param  file
+     * @return 数据实体id
+     */
     Boolean <%- methodName %>(List<<%- pojoClassName + 'Form' %>> form);
+
+<%_ } else if (apiType === 'DOWNLOAD_TEMPLATE' && moduleType === 'DTO') { -%>
+    /**
+     * <%- methodDisplayName %>
+     *
+     * @param  response
+     */
+    void <%- methodName %>(HttpServletResponse response);
 
 <%_ } else if (apiType === 'ADVANCE_EXPORT') { -%>
     /**
