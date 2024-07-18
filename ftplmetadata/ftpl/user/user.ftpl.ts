@@ -126,6 +126,7 @@ export class UserFtpl extends MainHandler {
 
         let aiAppServiceImplImports: string[] = [];
         aiAppServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
+        aiAppServiceImplImports.push(`import ${projectInfo.basePackage}.auto.util.HeaderUtil;`);
         aiAppServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
         aiAppServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.*;`);
         aiAppServiceImplImports.push(`import ${projectInfo.basePackage}.auto.api.runtimesystem.AiSystemApi;`);
