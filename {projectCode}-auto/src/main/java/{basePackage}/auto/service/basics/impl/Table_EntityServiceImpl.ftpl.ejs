@@ -181,9 +181,9 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
             // 写审计日志
             <%_ if (table.table.logicEnable) { -%>
-            dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalRecord.getId()));
+            dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalRecord.getId()), <%- classPOName %>.class);
             <%_ } else { -%>
-            dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()));
+            dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()), <%- classPOName %>.class);
             <%_ } -%>
         }));
     <%_ } -%>
@@ -303,7 +303,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 <%_ } -%>
                 List<Change> changes = t.apply(rawPo, nowPo);
                 // 写审计日志
-                dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes);
+                dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes, <%- classPOName %>.class);
             }));
         }
         <%_ } -%>
@@ -388,7 +388,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             <%- className + 'PO' %> finalRecord = record;
             applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                 // 写审计日志
-                dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()));
+                dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()), <%- classPOName %>.class);
             }));
         <%_ } -%>
         } else {
@@ -443,7 +443,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 <%_ } -%>
                     List<Change> changes = t.apply(rawPo, nowPo);
                     // 写审计日志
-                    dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes);
+                    dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes, <%- classPOName %>.class);
                 }));
             }
             <%_ } -%>
@@ -3035,7 +3035,7 @@ if (isDelete) { -%>
         <%- classPOName %> finalRecord = record;
         applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
             // 写审计日志
-            dataAuditLoggingStorer.onDelete(finalRecord);
+            dataAuditLoggingStorer.onDelete(finalRecord, <%- classPOName %>.class);
         }));
         <%_ } -%>
 
