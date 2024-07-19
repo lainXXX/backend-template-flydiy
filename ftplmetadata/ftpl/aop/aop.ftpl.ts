@@ -135,5 +135,15 @@ export class AopFtpl extends MainHandler {
         await fs.writeFile(`${resourcesSourceBasePath}/static/customExport/${excel.exportTemplateName}`, await fs.asset(excel.exportTemplateId))
     }
 
+    basePackage = projectInfo.basePackage + ".auto.log";
+    await fs.writeFile(`${autoSourceBasePath}/log/FlyDataAuditLoggingStorer.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/log/FlyDataAuditLoggingStorer.ftpl.ejs`),
+        {
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            basePackage: basePackage,
+            util: util
+        }));
+
 }
 }
