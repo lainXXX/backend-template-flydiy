@@ -148,6 +148,9 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         const fields: Field_6_0[] = [];
         for (const column of modelColumns) {
             if (column.modelId === model.id) {
+                if (column.name === 'id') {
+                    table.idType = column.codeFieldType;
+                }
                 const field = new Field_6_0();
                 field.id = column.id;
                 field.bizType = column.bizType;

@@ -154,9 +154,9 @@ if (table.table.indexJson) { -%>
         applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
             // 写审计日志
             <%_ if (masterTableInfo.table.logicEnable) { -%>
-            dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalMasterRecord.getId()));
+            dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalMasterRecord.getId()), <%- masterClassPOName %>.class);
             <%_ } else { -%>
-            dataAuditLoggingStorer.onSave(mapper.selectById(finalMasterRecord.getId()));
+            dataAuditLoggingStorer.onSave(mapper.selectById(finalMasterRecord.getId()), <%- masterClassPOName %>.class);
             <%_ } -%>
         }));
         <%_ } -%>
@@ -205,13 +205,14 @@ if (table.table.indexJson) { -%>
                 }
                 <%_ })} -%>
                 <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
+                <%- slaveTableInfo.table.idType %> id = slavePO.getId();
                 // 发送审计事件
                 applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                     // 写审计日志
                     <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                    dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(slavePO.getId()));
+                    dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(id), <%- slaveClassName %>PO.class);
                     <%_ } else { -%>
-                    dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(slavePO.getId()));
+                    dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(id), <%- slaveClassName %>PO.class);
                     <%_ } -%>
                 }));
                 <%_   } -%>
@@ -320,7 +321,7 @@ if (table.table.indexJson) { -%>
         <%_ } -%>
             List<Change> <%- className %>Changes = t.apply(<%- className %>RawPo, <%- className %>NowPo);
             // 写审计日志
-            dataAuditLoggingStorer.onUpdate(<%- className %>RawPo, <%- className %>NowPo, <%- className %>Changes);
+            dataAuditLoggingStorer.onUpdate(<%- className %>RawPo, <%- className %>NowPo, <%- className %>Changes, <%- masterClassPOName %>.class);
         }));
 <%_   } -%>
 <%_ tableRelation.children.forEach(children => {
@@ -384,9 +385,9 @@ if (table.table.indexJson) { -%>
                     applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                         // 写审计日志
                     <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                        dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(finalSlavePO.getId()));
+                        dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(finalSlavePO.getId()), <%- slaveClassName %>PO.class);
                     <%_ } else { -%>
-                        dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(finalSlavePO.getId()));
+                        dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(finalSlavePO.getId()), <%- slaveClassName %>PO.class);
                     <%_ } -%>
                     }));
                     <%_   } -%>
@@ -436,7 +437,7 @@ if (table.table.indexJson) { -%>
                 <%_ } -%>
                         List<Change> changes = t.apply(rawPo, nowPo);
                         // 写审计日志
-                        dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes);
+                        dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes, <%- slaveClassName %>PO.class);
                     }));
                 <%_   } -%>
                 }
@@ -466,7 +467,7 @@ if (table.table.indexJson) { -%>
                     // 发送审计事件，做数据对比
                     applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                         // 写审计日志
-                        dataAuditLoggingStorer.onDelete(po);
+                        dataAuditLoggingStorer.onDelete(po, <%- slaveClassName %>PO.class);
                     }));
                     <%_   } -%>
                 <%_} -%>
@@ -498,7 +499,7 @@ if (table.table.indexJson) { -%>
                 // 发送审计事件，做数据对比
                 applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                 // 写审计日志
-                dataAuditLoggingStorer.onDelete(po);
+                dataAuditLoggingStorer.onDelete(po, <%- slaveClassName %>PO.class);
                 }));
                 <%_   } -%>
                 <%_} -%>
@@ -584,9 +585,9 @@ if (b) { -%>
             applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                 // 写审计日志
                 <%_ if (masterTableInfo.table.logicEnable) { -%>
-                dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalMasterRecord.getId()));
+                dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalMasterRecord.getId()), <%- masterClassPOName %>.class);
                 <%_ } else { -%>
-                dataAuditLoggingStorer.onSave(mapper.selectById(finalMasterRecord.getId()));
+                dataAuditLoggingStorer.onSave(mapper.selectById(finalMasterRecord.getId()), <%- masterClassPOName %>.class);
                 <%_ } -%>
             }));
             <%_   } -%>
@@ -644,9 +645,9 @@ if (b) { -%>
                     applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                         // 写审计日志
                     <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                        dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(finalSlavePO.getId()));
+                        dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(finalSlavePO.getId()), <%- slaveClassName %>PO.class);
                     <%_ } else { -%>
-                        dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(finalSlavePO.getId()));
+                        dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(finalSlavePO.getId()), <%- slaveClassName %>PO.class);
                     <%_ } -%>
                     }));
                     <%_   } -%>
@@ -713,7 +714,7 @@ if (b) { -%>
             <%_ } -%>
                 List<Change> <%- className %>Changes = t.apply(<%- className %>RawPo, <%- className %>NowPo);
                 // 写审计日志
-                dataAuditLoggingStorer.onUpdate(<%- className %>RawPo, <%- className %>NowPo, <%- className %>Changes);
+                dataAuditLoggingStorer.onUpdate(<%- className %>RawPo, <%- className %>NowPo, <%- className %>Changes, <%- masterClassPOName %>.class);
             }));
                 <%_   } -%>
 
@@ -781,9 +782,9 @@ if (b) { -%>
                         applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                         // 写审计日志
                         <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                            dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(finalSlavePO.getId()));
+                            dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(finalSlavePO.getId()), <%- slaveClassName %>PO.class);
                         <%_ } else { -%>
-                            dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(finalSlavePO.getId()));
+                            dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(finalSlavePO.getId()), <%- slaveClassName %>PO.class);
                         <%_ } -%>
 
                         }));
@@ -834,7 +835,7 @@ if (b) { -%>
                         <%_ } -%>
                             List<Change> changes = t.apply(rawPo, nowPo);
                             // 写审计日志
-                            dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes);
+                            dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes, <%- slaveClassName %>PO.class);
                         }));
                             <%_ } -%>
                     }
@@ -2083,7 +2084,7 @@ tableRelation.children.forEach(children => {
         <%- masterClassPOName %> finalMasterRecord = masterRecord;
         applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
             // 写审计日志
-            dataAuditLoggingStorer.onDelete(finalMasterRecord);
+            dataAuditLoggingStorer.onDelete(finalMasterRecord, <%- masterClassPOName %>.class);
         }));
     <%_   } -%>
 <%_ tableRelation.children.forEach(child => {
@@ -2327,9 +2328,9 @@ if (table.table.indexJson) { -%>
             applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                 // 写审计日志
                 <%_ if (masterTableInfo.table.logicEnable) { -%>
-                dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalMasterRecord.getId()));
+                dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalMasterRecord.getId()), <%- masterClassPOName %>.class);
                 <%_ } else { -%>
-                dataAuditLoggingStorer.onSave(mapper.selectById(finalMasterRecord.getId()));
+                dataAuditLoggingStorer.onSave(mapper.selectById(finalMasterRecord.getId()), <%- masterClassPOName %>.class);
                 <%_ } -%>
             }));
 
@@ -2378,13 +2379,14 @@ if (table.table.indexJson) { -%>
                     }
                     <%_ })} -%>
                     <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
+                    <%- slaveTableInfo.table.idType %> id = slavePO.getId();
                     // 发送审计事件
                     applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                         // 写审计日志
                         <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                        dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(slavePO.getId()));
+                        dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(id), <%- slaveClassName %>PO.class);
                         <%_ } else { -%>
-                        dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(slavePO.getId()));
+                        dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(id), <%- slaveClassName %>PO.class);
                         <%_ } -%>
                     }));
                     <%_   } -%>
@@ -2469,7 +2471,7 @@ if (table.table.indexJson) { -%>
             <%_ } -%>
                 List<Change> <%- className %>Changes = t.apply(<%- className %>RawPo, <%- className %>NowPo);
                 // 写审计日志
-                dataAuditLoggingStorer.onUpdate(<%- className %>RawPo, <%- className %>NowPo, <%- className %>Changes);
+                dataAuditLoggingStorer.onUpdate(<%- className %>RawPo, <%- className %>NowPo, <%- className %>Changes, <%- masterClassPOName %>.class);
             }));
         <%_ } -%>
         <%_ tableRelation.children.forEach(children => {
@@ -2533,9 +2535,9 @@ if (table.table.indexJson) { -%>
                         applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                             // 写审计日志
                         <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                            dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(finalSlavePO.getId()));
+                            dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(finalSlavePO.getId()), <%- slaveClassName %>PO.class);
                         <%_ } else { -%>
-                            dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(finalSlavePO.getId()));
+                            dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(finalSlavePO.getId()), <%- slaveClassName %>PO.class);
                         <%_ } -%>
                         }));
                         <%_ } -%>
@@ -2584,7 +2586,7 @@ if (table.table.indexJson) { -%>
                     <%_ } -%>
                         List<Change> changes = t.apply(rawPo, nowPo);
                         // 写审计日志
-                        dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes);
+                        dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes, <%- slaveClassName %>PO.class);
                     }));
                     <%_ } -%>
                     }
@@ -2614,7 +2616,7 @@ if (table.table.indexJson) { -%>
                         // 发送审计事件，做数据对比
                         applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                             // 写审计日志
-                            dataAuditLoggingStorer.onDelete(po);
+                            dataAuditLoggingStorer.onDelete(po, <%- slaveClassName %>PO.class);
                         }));
                         <%_   } -%>
                     <%_} -%>
@@ -2646,7 +2648,7 @@ if (table.table.indexJson) { -%>
                     // 发送审计事件，做数据对比
                     applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                         // 写审计日志
-                        dataAuditLoggingStorer.onDelete(po);
+                        dataAuditLoggingStorer.onDelete(po, <%- slaveClassName %>PO.class);
                     }));
             <%_ } -%>
             <%_ } -%>
@@ -2838,7 +2840,7 @@ if (table.table.indexJson) { -%>
         <%_ } -%>
             List<Change> <%- className %>Changes = t.apply(<%- className %>RawPo, <%- className %>NowPo);
             // 写审计日志
-            dataAuditLoggingStorer.onUpdate(<%- className %>RawPo, <%- className %>NowPo, <%- className %>Changes);
+            dataAuditLoggingStorer.onUpdate(<%- className %>RawPo, <%- className %>NowPo, <%- className %>Changes, <%- masterClassPOName %>.class);
         }));
 <%_   } -%>
 <%_ tableRelation.children.forEach(children => {
@@ -2901,9 +2903,9 @@ if (table.table.indexJson) { -%>
                     applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                         // 写审计日志
                     <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                        dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(finalSlavePO.getId()));
+                        dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(finalSlavePO.getId()), <%- slaveClassName %>PO.class);
                     <%_ } else { -%>
-                        dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(finalSlavePO.getId()));
+                        dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(finalSlavePO.getId()), <%- slaveClassName %>PO.class);
                     <%_ } -%>
                     }));
                     <%_ } -%>
@@ -2952,7 +2954,7 @@ if (table.table.indexJson) { -%>
                     <%_ } -%>
                         List<Change> changes = t.apply(rawPo, nowPo);
                         // 写审计日志
-                        dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes);
+                        dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes, <%- slaveClassName %>PO.class);
                     }));
                     <%_   } -%>
                 }
@@ -2982,7 +2984,7 @@ if (table.table.indexJson) { -%>
                     // 发送审计事件，做数据对比
                     applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                         // 写审计日志
-                        dataAuditLoggingStorer.onDelete(po);
+                        dataAuditLoggingStorer.onDelete(po, <%- slaveClassName %>PO.class);
                     }));
                     <%_   } -%>
                 <%_} -%>
@@ -3014,7 +3016,7 @@ if (table.table.indexJson) { -%>
                 // 发送审计事件，做数据对比
                 applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                     // 写审计日志
-                    dataAuditLoggingStorer.onDelete(po);
+                    dataAuditLoggingStorer.onDelete(po, <%- slaveClassName %>PO.class);
                 }));
             <%_ } -%>
             <%_} -%>
