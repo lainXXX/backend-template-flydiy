@@ -1,0 +1,118 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.data.pojo.po.PO;
+import cn.flydiy.cloud.data.mybatis.auditor.log.DataAuditLoggingStorer;
+import com.baomidou.mybatisplus.annotation.TableName;
+import <%- projectInfo.basePackage %>.auto.dao.AppOperateLogMapper;
+import <%- projectInfo.basePackage %>.auto.pojo.po.AppOperateLogPO;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import lombok.extern.slf4j.Slf4j;
+import org.javers.core.diff.Change;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+
+import javax.annotation.Resource;
+import javax.servlet.http.HttpServletRequest;
+import java.util.List;
+import java.util.Map;
+
+
+/**
+ * 日志处理
+ *
+ * @author 飞速低代码平台
+ * @link
+ * @version
+ */
+
+@Slf4j
+@Component
+@ConditionalOnMissingBean({DataAuditLoggingStorer.class})
+public class FlyDataAuditLoggingStorer implements DataAuditLoggingStorer {
+
+    @Value("${spring.application.name:default-app-name}")
+    private String applicationName;
+
+    @Resource
+    private AppOperateLogMapper appOperateLogMapper;
+
+    public void onSave(PO newPo, Class<?> clazz) {
+
+        AppOperateLogPO data = this.getData();
+
+        data.setOperatorType("save");
+
+        if (clazz.isAnnotationPresent(TableName.class)) {
+            TableName aa = clazz.getAnnotation(TableName.class);
+            data.setTableName(aa.value());
+        }
+
+        data.setLog("将要新增的数据: " + newPo.toString());
+
+        appOperateLogMapper.insert(data);
+    }
+
+    public void onUpdate(PO rawPo, PO nowPo, List<Change> changes, Class<?> clazz) {
+
+        AppOperateLogPO data = this.getData();
+
+        data.setOperatorType("save");
+
+        if (clazz.isAnnotationPresent(TableName.class)) {
+            TableName aa = clazz.getAnnotation(TableName.class);
+            data.setTableName(aa.value());
+        }
+
+        data.setLog("源数据: " + rawPo.toString() + ", 更新数据: " + nowPo.toString() + ", 差异数据: " + changes.toString());
+
+        appOperateLogMapper.insert(data);
+    }
+
+    public void onDelete(PO rawPo, Class<?> clazz) {
+
+        AppOperateLogPO data = this.getData();
+
+        data.setOperatorType("save");
+
+        if (clazz.isAnnotationPresent(TableName.class)) {
+            TableName aa = clazz.getAnnotation(TableName.class);
+            data.setTableName(aa.value());
+        }
+
+        data.setLog( "将要删除的数据: " + rawPo.toString());
+
+        appOperateLogMapper.insert(data);
+    }
+
+    public AppOperateLogPO getData(){
+
+        AppOperateLogPO po = new AppOperateLogPO();
+
+        po.setApplicationName(this.applicationName);
+
+        HttpServletRequest request = null;
+
+        ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
+        request = attributes != null ? attributes.getRequest() : null;
+        if (request != null) {
+            po.setUrl(request.getRequestURI());
+
+            // 设置请求参数（Query 参数）
+            StringBuilder params = new StringBuilder("");
+            Map<String, String[]> parameterMap = request.getParameterMap();
+            parameterMap.forEach((key, values) -> {
+                params.append(key).append("=");
+                for (String value : values) {
+                    params.append(value).append(" ");
+                }
+            });
+            po.setParam(params.toString().trim());
+
+        }
+
+        return po;
+    }
+}
+
