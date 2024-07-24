@@ -39,7 +39,6 @@ import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumArrayDeserializer
  * @version <%- baseDependence.displayName %>
  */
 @Data
-@AllArgsConstructor
 @NoArgsConstructor
 @ApiModel
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
@@ -69,7 +68,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
     private <%- masterParamType %> <%- field.propertyName %>;
     <%_ } -%>
 
-    <%_ if (masterParamType === 'String' || masterParamType === 'Long' || masterParamType === 'Date' || masterParamType === 'Integer') { -%>
+    <%_ if (masterParamType === 'String' || masterParamType === 'Long' || masterParamType === 'Date' || masterParamType === 'Integer' || masterParamType === 'BigDecimal') { -%>
     @JsonIgnore
     private List<<%- masterParamType %>> <%- field.propertyName %>_List = new ArrayList<>();
 
@@ -122,7 +121,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
         <%_ } else { -%>
         private <%- slaveParamType %> <%- field.propertyName %>;
         <%_ } -%>
-        <%_ if (slaveParamType === 'String' || slaveParamType === 'Long' || slaveParamType === 'Date' || slaveParamType === 'Integer') { -%>
+        <%_ if (slaveParamType === 'String' || slaveParamType === 'Long' || slaveParamType === 'Date' || slaveParamType === 'Integer' || slaveParamType === 'BigDecimal') { -%>
         @JsonIgnore
         private List<<%- slaveParamType %>> <%- field.propertyName %>_List = new ArrayList<>();
         <%_ } -%>

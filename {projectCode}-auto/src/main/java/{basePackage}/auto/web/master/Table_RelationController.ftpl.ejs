@@ -1,6 +1,7 @@
 <%# 定义页面模版变量 -%>
 <%_
 const classNameLower = util.uncapFirst(className)
+const LIST_RELATION_TYPE = ['LIST_REF', 'REF_REF'];
 const masterClassName = util.uncapFirst(tableRelation.base.masterClassName) + '-master'
 -%>
 package <%- basePackage %>;
@@ -15,6 +16,24 @@ import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.Extension;
 import io.swagger.annotations.ExtensionProperty;
 import org.springframework.web.bind.annotation.*;
+<%_ if (skipControllers.indexOf("IMPORT") == -1) { -%>
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.TransactionStatus;
+import org.springframework.web.multipart.MultipartFile;
+<%_ } -%>
+<%_ if (skipControllers.indexOf("IMPORT") == -1 || skipControllers.indexOf("EXPORT") == -1) { -%>
+import cn.afterturn.easypoi.handler.inter.IExcelDictHandler;
+import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
+import cn.afterturn.easypoi.excel.entity.ExportParams;
+import cn.afterturn.easypoi.excel.ExcelImportUtil;
+import cn.afterturn.easypoi.excel.annotation.ExcelTarget;
+import cn.afterturn.easypoi.excel.entity.ImportParams;
+import org.apache.poi.ss.usermodel.Workbook;
+import org.apache.poi.ss.usermodel.WorkbookFactory;
+import javax.servlet.http.HttpServletRequest;
+import javax.servlet.http.HttpServletResponse;
+<%_ } -%>
 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
 import cn.flydiy.cloud.runtime.support.datascope.annotation.DataScope;
 <%_ } -%>
@@ -25,8 +44,15 @@ import cn.flydiy.cloud.runtime.support.datascope.annotation.DataScope;
 <%_} -%>
 import cn.flydiy.cloud.web.jackson.annotation.RenderToRef;
 import cn.flydiy.cloud.web.jackson.annotation.RenderToRefs;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
 
 import javax.annotation.Resource;
+import java.util.stream.Collectors;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
 import java.util.*;
 
 /**
@@ -42,6 +68,248 @@ public class <%- className %>Controller {
 
     @Resource
     private <%- className %>Service <%- classNameLower %>Service;
+
+<%_ if (skipControllers.indexOf("IMPORT") == -1) { -%>
+    @Resource
+    private DataSourceTransactionManager dataSourceTransactionManager;
+
+    @Resource
+    private TransactionDefinition transactionDefinition;
+
+<%_ } -%>
+<%_ if (skipControllers.indexOf("IMPORT") == -1 || skipControllers.indexOf("EXPORT") == -1) { -%>
+    @Resource
+    private ExcelTemplate excelTemplate;
+
+    @Resource
+    private IExcelDictHandler excelDictHandler;
+
+    @Resource
+    private <%- util.capFirst(tableRelation.base.masterClassName) %>Service <%- util.uncapFirst(tableRelation.base.masterClassName) %>Service;
+
+    <%_
+        let childService = [];
+        tableRelation.children.forEach(children => {
+        const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
+        if (isOneToMany && !childService.includes(children.slaveClassName)) {
+    -%>
+    @Resource
+    private <%- util.capFirst(children.slaveClassName) %>Service <%- util.uncapFirst(children.slaveClassName) %>Service;
+
+    <%_
+            childService.push(children.slaveClassName);
+        }
+        }) -%>
+<%_ } -%>
+<%_ if (skipControllers.indexOf("IMPORT") == -1) { -%>
+    /**
+     * 导入
+     */
+    @ApiOperation(value = "导入", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "IMPORT")
+            })
+    })
+        <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = <%- table.table.refModelCodes %>)
+        <%_ } -%>
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/import-excel"})
+    public ResponseInfo<Boolean> importExcel(MultipartFile file) {
+
+        // 手工事务
+        TransactionStatus transactionStatus = dataSourceTransactionManager.getTransaction(transactionDefinition);
+
+        try {
+
+            Workbook workbook = WorkbookFactory.create(file.getInputStream());
+
+            int numberOfSheets = workbook.getNumberOfSheets();
+
+            for (int i = 0; i < numberOfSheets; i++) {
+
+                String sheetName = workbook.getSheetName(i);
+
+                if (StrUtil.equals(sheetName, <%- util.capFirst(tableRelation.base.masterClassName) %>Form.class.getAnnotation(ExcelTarget.class).value())) {
+
+                    ImportParams importParams = new ImportParams();
+                    importParams.setStartSheetIndex(i);
+                    importParams.setDictHandler(excelDictHandler);
+
+                    List<<%- util.capFirst(tableRelation.base.masterClassName) %>Form> <%- util.uncapFirst(tableRelation.base.masterClassName) %>Forms = ExcelImportUtil.importExcel(file.getInputStream(), <%- util.capFirst(tableRelation.base.masterClassName) %>Form.class, importParams);
+
+                    <%- util.uncapFirst(tableRelation.base.masterClassName) %>Service.saveBatch(<%- util.uncapFirst(tableRelation.base.masterClassName) %>Forms);
+                }
+                <%_ let childImportForms = [];
+                    tableRelation.children.forEach(children => {
+                    const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
+                    if (isOneToMany && !childImportForms.includes(children.slaveClassName)) {
+                -%>
+                else if (StrUtil.equals(sheetName, <%- util.capFirst(children.slaveClassName) %>Form.class.getAnnotation(ExcelTarget.class).value())) {
+
+                    ImportParams importParams = new ImportParams();
+                    importParams.setStartSheetIndex(i);
+                    importParams.setDictHandler(excelDictHandler);
+
+                    List<<%- util.capFirst(children.slaveClassName) %>Form> <%- util.uncapFirst(children.slaveClassName) %>Forms = ExcelImportUtil.importExcel(file.getInputStream(), <%- util.capFirst(children.slaveClassName) %>Form.class, importParams);
+
+                    <%- util.uncapFirst(children.slaveClassName) %>Service.saveBatch(<%- util.uncapFirst(children.slaveClassName) %>Forms);
+                }
+                    <%_ childImportForms.push(children.slaveClassName);
+                        }
+                    }) -%>
+            }
+
+            dataSourceTransactionManager.commit(transactionStatus);
+
+        } catch (Exception e) {
+            dataSourceTransactionManager.rollback(transactionStatus);
+            throw new RuntimeException(e);
+        }
+
+        return ResponseInfo.success(Boolean.TRUE);
+    }
+
+    /**
+     * 下载模板
+     */
+    @ApiOperation(value = "下载模板", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "DOWNLOAD-TEMPLATE")
+            })
+    })
+        <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = <%- table.table.refModelCodes %>)
+        <%_ } -%>
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/download-template"})
+    public void downloadTemplate(@RequestBody <%- className %>ExportQuery query, HttpServletRequest request, HttpServletResponse response) {
+
+        List<Map<String, Object>> mapList = new ArrayList<>();
+
+        ExportParams <%- classNameLower %>ExportParams = new ExportParams();
+
+        <%- classNameLower %>ExportParams.setDictHandler(excelDictHandler);
+
+        <%- classNameLower %>ExportParams.setSheetName("<%- util.capFirst(tableRelation.base.masterClassName) %>Form");
+
+        List<<%- util.capFirst(tableRelation.base.masterClassName) %>ExportVO> results = new ArrayList<>();
+
+        Map<String, Object> <%- classNameLower %>Map = new HashMap<>();
+
+        <%- classNameLower %>Map.put("title", <%- classNameLower %>ExportParams);
+
+        <%- classNameLower %>Map.put("data", results);
+
+        <%- classNameLower %>Map.put("entity", <%- util.capFirst(tableRelation.base.masterClassName) %>ExportVO.class);
+
+        mapList.add(<%- classNameLower %>Map);
+
+        <%_ let childTemplateForms = [];
+            tableRelation.children.forEach(children => {
+            const slaveTableInfo = fn.getTable(children.slaveClassName);
+            const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
+            if (isOneToMany && !childTemplateForms.includes(children.slaveClassName)) {
+        -%>
+        List<<%- util.capFirst(children.slaveClassName) %>ExportVO> <%- util.uncapFirst(children.slaveClassName) %>VOS = new ArrayList<>();
+
+        Map<String, Object> <%- util.uncapFirst(children.slaveClassName) %>Map = new HashMap<>();
+
+        ExportParams <%- util.uncapFirst(children.slaveClassName) %>ExportParams = new ExportParams();
+
+        <%- util.uncapFirst(children.slaveClassName) %>ExportParams.setDictHandler(excelDictHandler);
+
+        <%- util.uncapFirst(children.slaveClassName) %>ExportParams.setSheetName("<%- slaveTableInfo.table.className %>Form");
+
+        <%- util.uncapFirst(children.slaveClassName) %>Map.put("title", <%- util.uncapFirst(children.slaveClassName) %>ExportParams);
+
+        <%- util.uncapFirst(children.slaveClassName) %>Map.put("data", <%- util.uncapFirst(children.slaveClassName) %>VOS);
+
+        <%- util.uncapFirst(children.slaveClassName) %>Map.put("entity", <%- util.capFirst(children.slaveClassName) %>ExportVO.class);
+
+        mapList.add(<%- util.uncapFirst(children.slaveClassName) %>Map);
+
+        <%_ childTemplateForms.push(children.slaveClassName);
+            }
+        }) -%>
+        excelTemplate.exportExcel(response, "<%- tableRelation.base.classDisplayName %>", mapList);
+    }
+    <%_ } -%>
+
+    <%_ if (skipControllers.indexOf("EXPORT") == -1) { -%>
+    /**
+     * 导出
+     */
+    @ApiOperation(value = "导出", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "EXPORT")
+            })
+    })
+        <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = <%- table.table.refModelCodes %>)
+        <%_ } -%>
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/export"})
+    public void export(@RequestBody <%- className %>ExportQuery query, HttpServletRequest request, HttpServletResponse response) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        List<Map<String, Object>> mapList = new ArrayList<>();
+
+        ExportParams <%- classNameLower %>ExportParams = new ExportParams();
+
+        <%- classNameLower %>ExportParams.setDictHandler(excelDictHandler);
+
+        <%- classNameLower %>ExportParams.setSheetName("<%- tableRelation.base.classDisplayName %>");
+
+        List<<%- util.capFirst(tableRelation.base.masterClassName) %>ExportVO> results = <%- classNameLower %>Service.export(query);
+
+        Map<String, Object> <%- classNameLower %>Map = new HashMap<>();
+
+        <%- classNameLower %>Map.put("title", <%- classNameLower %>ExportParams);
+
+        <%- classNameLower %>Map.put("data", results);
+
+        <%- classNameLower %>Map.put("entity", <%- util.capFirst(tableRelation.base.masterClassName) %>ExportVO.class);
+
+        mapList.add(<%- classNameLower %>Map);
+
+        if (CollUtil.isNotEmpty(results)) {
+            <%_ tableRelation.children.forEach(children => {
+                const slaveTableInfo = fn.getTable(children.slaveClassName);
+                const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
+                const masterField = fn.getField(tableRelation.base.masterClassName, children.masterPropertyName);
+                if (isOneToMany) {
+            -%>
+
+            List<<%- masterField.propertyType %>> <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(masterField.propertyName)%>List = results.stream().map(<%- util.capFirst(tableRelation.base.masterClassName) %>ExportVO::get<%- util.capFirst(masterField.propertyName)%>).collect(Collectors.toList());
+
+            List<<%- util.capFirst(children.slaveClassName) %>ExportVO> <%- util.uncapFirst(children.slaveClassName) + util.capFirst(children.slavePropertyName)%>VOS = <%- util.uncapFirst(children.slaveClassName) %>Service.list<%- util.capFirst(children.slavePropertyName) %>By<%- util.capFirst(tableRelation.base.masterClassName) + util.capFirst(masterField.propertyName) %>s(<%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(masterField.propertyName)%>List);
+
+            Map<String, Object> <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map = new HashMap<>();
+
+            ExportParams <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>ExportParams = new ExportParams();
+
+            <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>ExportParams.setDictHandler(excelDictHandler);
+
+            <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>ExportParams.setSheetName("<%- slaveTableInfo.table.tableDisplayName %>(<%- children.slavePropertyName %>)");
+
+            <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map.put("title", <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>ExportParams);
+
+            <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map.put("data", <%- util.uncapFirst(children.slaveClassName) + util.capFirst(children.slavePropertyName)%>VOS);
+
+            <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map.put("entity", <%- util.capFirst(children.slaveClassName) %>ExportVO.class);
+
+            mapList.add(<%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map);
+
+            <%_ }
+            }) -%>
+        }
+
+        excelTemplate.exportExcel(response, "<%- tableRelation.base.classDisplayName %>", mapList);
+    }
+    <%_ } -%>
 
     <%_ if (skipControllers.indexOf("CREATE") == -1) { -%>
     /**

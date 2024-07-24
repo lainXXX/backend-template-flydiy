@@ -181,9 +181,9 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
             // 写审计日志
             <%_ if (table.table.logicEnable) { -%>
-            dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalRecord.getId()));
+            dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalRecord.getId()), <%- classPOName %>.class);
             <%_ } else { -%>
-            dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()));
+            dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()), <%- classPOName %>.class);
             <%_ } -%>
         }));
     <%_ } -%>
@@ -303,7 +303,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 <%_ } -%>
                 List<Change> changes = t.apply(rawPo, nowPo);
                 // 写审计日志
-                dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes);
+                dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes, <%- classPOName %>.class);
             }));
         }
         <%_ } -%>
@@ -388,7 +388,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             <%- className + 'PO' %> finalRecord = record;
             applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                 // 写审计日志
-                dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()));
+                dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()), <%- classPOName %>.class);
             }));
         <%_ } -%>
         } else {
@@ -443,7 +443,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 <%_ } -%>
                     List<Change> changes = t.apply(rawPo, nowPo);
                     // 写审计日志
-                    dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes);
+                    dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes, <%- classPOName %>.class);
                 }));
             }
             <%_ } -%>
@@ -1219,7 +1219,11 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         }
 
 
+        <%_ if (table.table.logicEnable) { -%>
+        IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+        <%_ } else { -%>
         IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+        <%_ } -%>
         List<<%- classPOName %>> records = pageResult.getRecords();
 
         if (records == null || records.isEmpty()) {
@@ -1273,6 +1277,110 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "该查询API缺少配置");
     <%_ } -%>
     }
+
+    @Override
+    public PageData<<%- className + 'VO' %>> <%- methodName %>(<%- className %>FuzzyQuery query, PageQuery pageQuery, Map<String, String> sort) {
+
+        <%_ if (fuzzyConfig && fuzzyConfig.length > 0) { -%>
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+        context.put("pageQuery", pageQuery);
+
+        // 单页最大数量
+        Long maxOutput = query.get_maxOutput_();
+
+        if (ObjUtil.isEmpty(maxOutput)) {
+            maxOutput = 10000L;
+        }
+
+        if (pageQuery.getPageSize() > maxOutput) {
+            throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{maxOutput});
+        }
+
+        // 执行预留前置事件
+        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
+
+        // 分页查询数据
+        PageData<<%- className + 'VO' %>> pageResultVO = new PageData<>();
+        pageResultVO.setPageIndex(pageQuery.getPageIndex());
+        pageResultVO.setPageSize(pageQuery.getPageSize());
+
+        IPage<<%- classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
+
+        // 构造MPJLambdaWrapper
+        LambdaQueryWrapper<<%- classPOName %>> queryWrapper = Wrappers.<<%-classPOName%>>lambdaQuery();
+        if (StrUtil.isNotBlank(query.getKeyword())) {
+            queryWrapper.and(t -> {
+            <%_ for (let columnId of fuzzyConfig) {
+                let tableField = fn.getCurrentTableFieldById( columnId); -%>
+                t.or().like(<%-classPOName%>::get<%-util.toCamelCase(tableField.columnName, true) %>, query.getKeyword());
+            <%_ } -%>
+            });
+        }
+
+        if (null != sort && sort.size() > 0) {
+            sort.forEach((field, type) -> {
+                DataCheckUtil.setWrapperOrderField(queryWrapper, field, type.equals("orderByAsc"));
+            });
+        }
+
+        IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+        List<<%- classPOName %>> records = pageResult.getRecords();
+
+        if (records == null || records.isEmpty()) {
+
+        pageResultVO.setTotal(pageResult.getTotal());
+
+        // 返回空对象
+        List<<%- className + 'VO' %>> results = new ArrayList<>();
+
+        // 执行预留后置事件（全部）
+        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+
+        pageResultVO.setRows(results);
+
+        } else {
+
+        pageResultVO.setTotal(pageResult.getTotal());
+
+        List<<%- className + 'VO' %>> results = records.stream().map(record -> {
+
+        <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
+
+        // 执行预留后置事件（单条）
+        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+
+        return result;
+
+        }).collect(Collectors.toList());
+
+        <%_ if (multiMeta.length > 0) { -%>
+        // 查询人员部门多选记录
+        List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+        <%_ multiMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+        for (<%- className + 'VO' %> result : results) {
+        List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+        result.set<%- util.capFirst(m.propertyName) %>(multiIds);
+        }
+        <%_ })} -%>
+
+        // 执行预留后置事件（全部）
+        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+
+        pageResultVO.setRows(results);
+
+        }
+
+        return pageResultVO;
+        <%_ } else { -%>
+        throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "该查询API缺少配置");
+        <%_ } -%>
+    }
+
 
     <%_ }
     if (apiType == 'COUNT_SEARCH') { -%>
@@ -1443,7 +1551,11 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
 
         // 查询数据
+        <%_ if (table.table.logicEnable) { -%>
+        List<<%- classPOName %>> records = mapper.logicSelectList(queryWrapper);
+        <%_ } else { -%>
         List<<%- classPOName %>> records = mapper.selectList(queryWrapper);
+        <%_ } -%>
 
         if (records == null || records.size() == 0) {
 
@@ -1488,6 +1600,83 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "该查询API缺少配置");
         <%_ } -%>
     }
+
+    @Override
+    public List<<%- className + 'VO' %>> <%- methodName %>(<%- className %>FuzzyQuery query, Map<String, String> sort) {
+
+        <%_ if (fuzzyConfig && fuzzyConfig.length > 0) { -%>
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+
+        // 执行预留前置事件
+        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
+
+        // 构造QueryWrapper
+        LambdaQueryWrapper<<%- classPOName %>> queryWrapper = Wrappers.<<%-classPOName%>>lambdaQuery();
+        if (StrUtil.isNotBlank(query.getKeyword())) {
+        queryWrapper.and(t -> {
+        <%_ for (let columnId of fuzzyConfig) {
+        let tableField = fn.getCurrentTableFieldById( columnId); -%>
+        t.or().like(<%-classPOName%>::get<%-util.toCamelCase(tableField.columnName, true) %>, query.getKeyword());
+        <%_ } -%>
+        });
+        }
+
+        if (null != sort && sort.size() > 0) {
+            sort.forEach((field, type) -> {
+                DataCheckUtil.setWrapperOrderField(queryWrapper, field, type.equals("orderByAsc"));
+            });
+        }
+
+
+        // 查询数据
+        List<<%- classPOName %>> records = mapper.selectList(queryWrapper);
+
+        if (records == null || records.size() == 0) {
+
+        // 返回空集合
+        List<<%- className + 'VO' %>> results = new ArrayList<>();
+
+        // 执行预留后置事件（全部）
+        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+
+            return results;
+        }
+
+        // 转换数据
+        List<<%- className + 'VO' %>> results = records.stream().map(record -> {
+
+        <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
+
+        // 执行预留后置事件（单条）
+        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+
+            return result;
+
+        }).collect(Collectors.toList());
+
+        <%_ if (multiMeta.length > 0) { -%>
+        // 查询人员部门多选记录
+        List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+        <%_ multiMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+        Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+        for (<%- className + 'VO' %> result : results) {
+            List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+            result.set<%- util.capFirst(m.propertyName) %>(multiIds);
+        }
+        <%_ })} -%>
+
+        // 执行预留后置事件（全部）
+        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+
+        return results;
+        <%_ } else { -%>
+        throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "该查询API缺少配置");
+        <%_ } -%>
+    }
+
 
     <%_ }
     if (apiType == 'FINDALL') { -%>
@@ -1962,7 +2151,11 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 分页查询数据
         IPage<<%- classPOName %>> page = new Page<>(pageIndex, pageSize);
 
+        <%_ if (table.table.logicEnable) { -%>
+        IPage<<%- classPOName %>> pageResult = logicPage(page, query);
+        <%_ } else { -%>
         IPage<<%- classPOName %>> pageResult = page(page, query);
+        <%_ } -%>
 
         List<<%- classPOName %>> records = pageResult.getRecords();
 
@@ -2344,6 +2537,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         taskHandleForm.setTargetUsers(form.get__TASKHANDLEPARAMETER__().getTargetUsers());
         taskHandleForm.setTargetNode(form.get__TASKHANDLEPARAMETER__().getTargetNode());
         taskHandleForm.setComment(BeanUtil.copyProperties(form.get__TASKHANDLEPARAMETER__().getComment(), TaskHandleForm.Comment.class));
+        taskHandleForm.setNextNodeApprovals(BeanUtil.copyToList(form.get__TASKHANDLEPARAMETER__().getNextNodeApprovals(), TaskHandleForm.NextNodeApproval.class));
         ResponseInfo<Boolean> taskHandleResponseInfo = processEngineFeignClient.taskHandle(taskHandleForm);
         context.put("taskHandleResponseInfo", taskHandleResponseInfo);
         logger.info("流程任务操作 ==> taskHandleForm: {}, taskHandleResponseInfo: {}", JSONUtil.toJsonStr(taskHandleForm), JSONUtil.toJsonStr(taskHandleResponseInfo));
@@ -2650,7 +2844,11 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
     public List<<%- className %>VO> selectByUniqueKeyArray(List<Object> uniqueKeyArray, String fieldCode) {
         QueryWrapper<<%- classPOName %>> queryWrapper = new QueryWrapper<>();
         queryWrapper.in(fieldCode, uniqueKeyArray);
+        <%_ if (table.table.logicEnable) { -%>
+        List<<%- classPOName %>> records = mapper.logicSelectList(queryWrapper);
+        <%_ } else { -%>
         List<<%- classPOName %>> records = mapper.selectList(queryWrapper);
+        <%_ } -%>
         // po转vo
         return records.stream().map(<%- className %>Convert::toVo).collect(Collectors.toList());
     }
@@ -2837,7 +3035,7 @@ if (isDelete) { -%>
         <%- classPOName %> finalRecord = record;
         applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
             // 写审计日志
-            dataAuditLoggingStorer.onDelete(finalRecord);
+            dataAuditLoggingStorer.onDelete(finalRecord, <%- classPOName %>.class);
         }));
         <%_ } -%>
 
@@ -2891,5 +3089,34 @@ if (table.table.optimisticLock) { -%>
 
         return count;
     }
+
     <%_ } -%>
+<%_ table.fields.forEach(field => {
+    if (field.dataDomainId == "REF" || field.dataDomainId == "MASTER_SLAVE") {
+        let refTable = fn.getTableById(field.refModelId)
+        let refField = fn.getFieldById(field.refModelId, field.refModelColumnId)
+-%>
+    @Override
+    public List<<%- className %>ExportVO> list<%- util.capFirst(field.propertyName) %>By<%- util.capFirst(refTable.table.className) + util.capFirst(refField.propertyName) %>s(List<<%- field.propertyType %>> <%- util.uncapFirst(refTable.table.className) + util.capFirst(refField.propertyName) %>s) {
+
+        List<<%- className %>ExportVO> results = new ArrayList<>();
+
+        List<<%- className %>PO> records = mapper.logicSelectList(Wrappers.<<%- className %>PO>lambdaQuery()
+                .in(<%- className %>PO::get<%- util.capFirst(field.propertyName) %>, <%- util.uncapFirst(refTable.table.className) + util.capFirst(refField.propertyName) %>s));
+
+        if (CollUtil.isEmpty(records)) {
+            return results;
+        }
+
+        records.forEach(record -> {
+
+            <%- className %>ExportVO result = <%- className %>Convert.toExportVo(record);
+
+            results.add(result);
+        });
+
+        return results;
+    }
+<%_ }
+}) -%>
 }

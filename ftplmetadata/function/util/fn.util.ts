@@ -184,10 +184,10 @@ export class FN {
      */
     static getUnPackageOutputParams = (apiDefinition: ApiDefinition_6_0) => {
         // 自定义逻辑需要判断是否启用Wrapper，如果未启用，无需去除包装类
-        if (apiDefinition.base.subType === 'CUSTOM' && !apiDefinition.base.isWrapper) {
-            const objectParam = apiDefinition.outParams.find(m => m.propertyType === 'Object');
-            return objectParam.children;
-        }
+        // if (apiDefinition.base.subType === 'CUSTOM' && !apiDefinition.base.isWrapper) {
+        //     const objectParam = apiDefinition.outParams.find(m => m.propertyType === 'Object');
+        //     return objectParam.children;
+        // }
         if (apiDefinition.base.subType === 'MODEL' && apiDefinition.base.apiType === 'PROCESS_STATUS') {
             const outParam = apiDefinition.outParams.filter(m => m.propertyType === 'Object')[0].children.filter(m=>m.propertyName !== 'currentTask');
             return outParam;
@@ -567,6 +567,24 @@ export class FN {
         return null;
     };
 
+    /**
+     * 根据类名和属性名获取字段信息
+     * @param tables
+     * @param modelCode
+     * @param fieldId
+     */
+    static getFieldByModelCodeAndId = (tables:any[], modelCode: any, fieldId: any) => {
+        for (const table of tables) {
+            if (table.table.className === modelCode) {
+                for (const field of table.fields) {
+                    if (field.id === fieldId) {
+                        return field;
+                    }
+                }
+            }
+        }
+        return null;
+    };
 
     /**
      * 获取PO对象包含的翻译字段， 返回的数据会过滤掉关联模型中不存在的字段

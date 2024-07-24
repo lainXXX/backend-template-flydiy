@@ -71,6 +71,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         if (masterTableInfo.table.extendJson && masterTableInfo.table.extendJson.skipControllers) {
             skipControllers = masterTableInfo.table.extendJson.skipControllers;
         }
+
+        const LIST_RELATION_TYPE = ['LIST_REF', 'REF_REF'];
         // 查询主从表流程字段
 
         // 屏蔽主从表流程
@@ -102,12 +104,25 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}PageListQuery;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListOneQuery;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListQuery;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ExportQuery;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ListCountQuery;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdsVO;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}FindByIdVO;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(tableRelation.base.masterClassName)}ExportVO;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${util.capFirst(tableRelation.base.masterClassName)}Form;`);
+        tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(tableRelation.base.masterClassName)}Service;`);
+
+        tableRelation.children.forEach(children => {
+            const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
+            if (isOneToMany) {
+                tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(children.slaveClassName)}Service;`);
+                tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(children.slaveClassName)}ExportVO;`);
+                tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${util.capFirst(children.slaveClassName)}Form;`);
+            }
+        });
 
         // 字典refData
         let dictRefData: DictRefData_6_0[] = [];
@@ -290,7 +305,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 dictRefData: dictRefData,
                 refRefData: refRefData,
                 staffRefData: staffRefData,
-                deptRefData: deptRefData
+                deptRefData: deptRefData,
+                fn: fn
             }));
 
         // service
@@ -310,7 +326,10 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         }
         let newClassName = className.substring(0, className.length - 6)
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${masterClassName}Service;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.${newClassName}Mapper;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.*;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveForm;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}UpdateForm;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveBatchForm;`);
@@ -327,6 +346,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ExportQuery;`);
+        tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(tableRelation.base.masterClassName)}ExportVO;`);
 
         await fs.writeFile(`${autoSourceBasePath}/service/master/${className}Service.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/Table_RelationService.ftpl.ejs`),
@@ -346,9 +367,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.${newClassName}Mapper;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.${className}QueryRule;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
-        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListVO;`);
-        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
-        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
+        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.*;`);
 
         await fs.writeFile(`${autoSourceBasePath}/service/master/${className}ServiceRule.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/master/Table_RelationServiceRule.ftpl.ejs`),
@@ -387,7 +406,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessChartDTO;`);
             tableRelationServiceImports.push(`import cn.flydiy.cloud.common.io.PropertiesUtils;`);
             tableRelationServiceImports.push(`import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;`);
-            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.feign.ProcessEngineFeignClient;;`);
+            tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.feign.ProcessEngineFeignClient;`);
             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.enums.BusinessRefTypeEnum;`);
             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessStatusQuery;`);
             tableRelationServiceImports.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessStartedResultDTO;`);
@@ -408,6 +427,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             }
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(tableClassNamePrefix + children.slaveClassName)}Mapper;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(children.slaveClassName)}PO;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(children.slaveClassName)}Service;`);
             importName = children.slaveClassName
         });
 
@@ -514,6 +534,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}ServiceRule;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.*;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.convert.master.*;`);
+        tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`);
 
         importName = null;
         childrens = tableRelation.children;
@@ -522,6 +543,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 return true;
             }
             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.${util.capFirst(tableClassNamePrefix + children.slaveClassName)}Mapper;`);
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(tableClassNamePrefix + children.slaveClassName)}Service;`);
             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(children.slaveClassName)}PO;`);
             importName = children.slaveClassName
         });
@@ -587,6 +609,9 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ListOneVO;`);
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}PageListVO;`);
         tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.${className}QueryRule;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ExportQuery;`);
+        tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(tableRelation.base.masterClassName)}ExportVO;`);
+
 
         if (projectInfo.templateCode === 'server-runtime') {
             tableRelationPluginImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessStartForm;`);
@@ -703,6 +728,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 }
             })
         }
+
+        tableRelationConvertImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${util.capFirst(tableRelation.base.masterClassName)}ExportVO;`);
 
         await fs.writeFile(`${autoSourceBasePath}/convert/master/${className}Convert.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/convert/master/Table_RelationConvert.ftpl.ejs`),
@@ -1039,6 +1066,26 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                     tableRelation: tableRelation,
                     projectInfo: projectInfo,
                     className: deleteByParamClassName,
+                    masterQueryName: masterQueryName,
+                    idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    apiQueryImports: apiQueryImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                }));
+
+        let exportClassName = className + 'Export';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${exportClassName}Query.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Table_RelationApiTypeQuery.ftpl.ejs`),
+                {
+                    tableRelation: tableRelation,
+                    projectInfo: projectInfo,
+                    className: exportClassName,
                     masterQueryName: masterQueryName,
                     idType: idType,
                     masterPrimaryKeyField: masterPrimaryKeyField,

@@ -244,6 +244,28 @@ public interface <%- className %>Plugin extends <%- util.capFirst(tableClassName
      */
     default void afterOnQuery<%- className %>PageListVOList(List<<%- className + 'PageListVO' %>> results, String methodName, Map<String, Object> context) {}
 
+    /**
+     * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>ServiceImpl 导出
+     *
+     * @param query      查询对象（条件）
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void beforeOnQuery(<%- className %>ExportQuery query, String methodName, Map<String, Object> context) {}
+
+    /**
+     * 查询数据之后的操作（多条记录）
+     * 共有一处调用该方法：
+     * 1. <%- className %>ServiceImpl 导出
+     *
+     * @param results    多个结果（VO）
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void afterOnQuery<%- className %>ExportVOList(List<<%- masterClassName + 'ExportVO' %>> results, String methodName, Map<String, Object> context) {}
+
     <%_ if (workFlow) { -%>
     /**
      * 保存数据之前的操作

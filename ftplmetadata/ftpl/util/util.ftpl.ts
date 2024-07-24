@@ -58,8 +58,21 @@ export class UtilFtpl extends MainHandler {
     await fs.writeFile(`${autoSourceBasePath}/util/SequenceRuleUtil.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/util/SequenceRuleUtil.ftpl.ejs`),
         {basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports}));
+
     await fs.writeFile(`${autoSourceBasePath}/util/HeaderUtil.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/util/HeaderUtil.ftpl.ejs`),
+        {basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports}));
+
+    await fs.writeFile(`${autoSourceBasePath}/util/JxlsUtils.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/util/JxlsUtils.ftpl.ejs`),
+        {basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports}));
+
+    await fs.writeFile(`${autoSourceBasePath}/util/PoiUtils.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/util/PoiUtils.ftpl.ejs`),
+        {basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports}));
+
+    await fs.writeFile(`${autoSourceBasePath}/util/ExcelToPdfUtil.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/util/ExcelToPdfUtil.ftpl.ejs`),
         {basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports}));
 
     await fs.writeFile(`${autoSourceBasePath}/util/ObjectIsNotNullUtil.java`, await ejs.render(
@@ -83,6 +96,11 @@ export class UtilFtpl extends MainHandler {
             excelTranslateUtilImports: excelTranslateUtilImports,
             projectInfo: projectInfo
         }));
+
+        let webUtilImports: string[] = [];
+        await fs.writeFile(`${autoSourceBasePath}/util/WebUtil.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/WebUtil.ftpl.ejs`),
+            {basePackage: basePackage, webUtilImports: webUtilImports}));
 
 }
 }

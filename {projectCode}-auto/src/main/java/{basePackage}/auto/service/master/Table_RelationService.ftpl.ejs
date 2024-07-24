@@ -9,6 +9,8 @@ import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.CrudService;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
+import org.springframework.web.multipart.MultipartFile;
+import javax.servlet.http.HttpServletResponse;
 <%_ if (tableRelationServiceImports != null && tableRelationServiceImports.length > 0) { -%>
     <%_ tableRelationServiceImports.forEach(tableRelationServiceImport => { -%>
 <%- tableRelationServiceImport %>
@@ -25,6 +27,28 @@ import java.util.List;
  * @version <%- baseDependence.displayName %>
  */
 public interface <%- className %>Service extends CrudService<<%- masterClassName %>PO, <%- idType %>, <%- className.substring(0, className.length - 6) %>Mapper> {
+
+    /**
+     * 导出
+     *
+     * @param query 查询对象
+     * @return 数据实体集合
+     */
+    List<<%- masterClassName + 'ExportVO' %>> export(<%- className %>ExportQuery query);
+
+    /**
+     * 导入
+     *
+     * @param file 文件
+     * @return 是否成功
+     */
+    Boolean importExcel(MultipartFile file);
+
+    /**
+     * 下载模板
+     *
+     */
+    void downloadTemplate(HttpServletResponse response);
 
     /**
      * 根据IDS查询

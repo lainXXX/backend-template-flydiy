@@ -744,6 +744,35 @@ public class <%- className %>Convert {
     }
 
     /**
+     * PO转VO对象
+     *
+     * @param <%- util.uncapFirst(masterClassName) %>PO PO对象
+     * @return VO对象
+     */
+    public static <%- util.capFirst(masterClassName) %>ExportVO toExportVo(<%- util.capFirst(masterClassName) %>PO <%- util.uncapFirst(masterClassName) %>PO ) {
+
+        if (<%- util.uncapFirst(masterClassName) %>PO == null) {
+            return new <%- util.capFirst(masterClassName) %>ExportVO();
+        }
+
+        <%- util.capFirst(masterClassName) %>ExportVO target = new <%- util.capFirst(masterClassName) %>ExportVO();
+
+        <%_ masterTableInfo.fields.forEach(field => {
+            const columnConfig = field.columnConfig;
+            if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                return;
+            } -%>
+        <%_ if (field.propertyType == 'Enum') { -%>
+        target.set<%- util.capFirst(field.propertyName) %>(<%- util.uncapFirst(masterClassName) %>PO.get<%- util.capFirst(field.propertyName) %>().getCode());
+        <%_ } else {-%>
+        target.set<%- util.capFirst(field.propertyName) %>(<%- util.uncapFirst(masterClassName) %>PO.get<%- util.capFirst(field.propertyName) %>());
+        <%_}-%>
+        <%_ }) -%>
+
+        return target;
+    }
+
+    /**
      * Query转QueryRule对象
      *
      * @param query 查询参数
@@ -834,7 +863,7 @@ public class <%- className %>Convert {
             <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRuleList.add(<%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>);
 
         <%_ num = num + 1
-            if (item.propertyType === 'String' || item.propertyType === 'Long' || item.propertyType === 'Date' || item.propertyType === 'Integer' || item.propertyType === 'List<String>') { %>
+            if (item.propertyType === 'String' || item.propertyType === 'Long' || item.propertyType === 'Date' || item.propertyType === 'Integer' || item.propertyType === 'List<String>'|| item.propertyType === 'BigDecimal') { %>
             <%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRule <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %> = new <%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRule();
 
             <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>.setColumnName("<%- item.columnName%>");
@@ -880,7 +909,7 @@ public class <%- className %>Convert {
             <%- util.uncapFirst(tableClassNamePrefix + children.slaveName) %>.add(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule<%- num %>);
 
             <%_ num = num + 1
-            if (item.propertyType === 'String' || item.propertyType === 'Long' || item.propertyType === 'Date' || item.propertyType === 'Integer' || item.propertyType === 'List<String>') {-%>
+            if (item.propertyType === 'String' || item.propertyType === 'Long' || item.propertyType === 'Date' || item.propertyType === 'Integer' || item.propertyType === 'List<String>' || item.propertyType === 'BigDecimal') {-%>
             <%- util.capFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule<%- num %> = new <%- util.capFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule();
 
             <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>QueryRule<%- num %>.setColumnName("<%- item.columnName%>");

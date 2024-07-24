@@ -21,12 +21,20 @@ const moduleName = projectInfo.moduleName;
 -%>
 package <%- basePackage %>;
 
+import cn.flydiy.cloud.base.exception.plugin.PoiException;
+import cn.flydiy.cloud.base.exception.plugin.enums.PoiExceptionEnum;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;
+import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
 import cn.hutool.core.collection.CollUtil;
 import org.springframework.core.ParameterizedTypeReference;
 import org.springframework.http.HttpEntity;
 import org.springframework.http.HttpMethod;
 import org.springframework.web.client.RestTemplate;
+import org.springframework.data.redis.core.RedisTemplate;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import org.springframework.web.multipart.MultipartFile;
 import com.alibaba.fastjson.JSON;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
@@ -70,10 +78,16 @@ import io.seata.spring.annotation.GlobalTransactional;
 
 import javax.servlet.http.HttpServletResponse;
 import javax.annotation.Resource;
+import java.io.ByteArrayOutputStream;
+import java.io.InputStream;
+import java.io.OutputStream;
+import java.math.BigDecimal;
 import java.io.Serializable;
+import java.net.URLEncoder;
 import java.util.*;
 import java.util.stream.Collectors;
 import cn.hutool.core.util.*;
+import lombok.*;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
 
 /**
@@ -97,18 +111,12 @@ public class <%- logicServiceType + 'Impl' %>  implements <%- logicServiceType %
 
 <%_ } -%>
 <%_
-let connectorlength = 0;
-let aiLength = 0;
+
 // 遍历接口定义，导入调用Service层
 api.apiDefinitions.forEach(apiDefinition => {
-    if (apiDefinition.connectorAINodes != undefined) {
-        connectorlength = apiDefinition.connectorAINodes.length;
-    }
-    if (apiDefinition.aINodes != undefined) {
-        aiLength = apiDefinition.aINodes.length;
-    }
     const base = apiDefinition.base
-    if (base.status === 'UNFINISH' || base.subType === "SWAGGER" || base.subType === "JOB" || base.apiType === "DOWNLOAD_TEMPLATE") {
+    const moduleType = base.moduleType
+    if (base.status === 'UNFINISH' || base.subType === "SWAGGER" || base.subType === "JOB" || (base.apiType === "DOWNLOAD_TEMPLATE" && moduleType !== 'DTO')) {
         return true
     }
 
@@ -152,12 +160,9 @@ api.apiDefinitions.forEach(apiDefinition => {
 });
 -%>
 
-<%_ if (aiLength >0 ) {
--%>
     @Resource
     private AiService aiService;
 
-<%_ } -%>
     @Resource
     private RestTemplate restTemplate;
 
@@ -167,8 +172,14 @@ api.apiDefinitions.forEach(apiDefinition => {
     @Resource
     private ExcelTemplate excelTemplate;
 
+    @Autowired
+    private RedisTemplate redisTemplate;
+
     @Resource
     private ConnectorService connectorService;
+
+    @Resource
+    private AiAppService aiAppService;
 
 <%_
 // 数据表的服务层
@@ -208,7 +219,8 @@ sqlServices.forEach(service => {
 // 遍历接口定义，生成对应的Service方法
 api.apiDefinitions.forEach(apiDefinition => {
     const base = apiDefinition.base
-    if (base.status === 'UNFINISH' || base.subType === "SWAGGER" || base.subType === "JOB" || base.apiType === "DOWNLOAD_TEMPLATE" || base.subType === "APPLICATION") {
+    const moduleType = base.moduleType
+    if (base.status === 'UNFINISH' || base.subType === "SWAGGER" || base.subType === "JOB" || (base.apiType === "DOWNLOAD_TEMPLATE" && moduleType !== 'DTO')  || base.subType === "APPLICATION") {
         return true
     }
 
@@ -419,7 +431,43 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%_}-%>
     }
 
-    <%_  } else if (apiType === 'NEW_EXPORT') {-%>
+    <%_  } else if (apiType === 'IMPORT' && moduleType === 'DTO') {-%>
+
+    @Override
+    <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
+        <%- serviceCustomAnnotation %>
+    <%_ }) -%>
+    <%_ if (base.enableTransaction) { -%>
+        @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
+    <%_ } -%>
+    public Boolean <%- methodName %>(MultipartFile file) {
+
+    <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
+    throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
+    <%_ } else {-%>
+        <%- base.sourceCode %>
+    <%_}-%>
+    }
+
+    <%_  } else if (apiType === 'DOWNLOAD_TEMPLATE' && moduleType === 'DTO') {-%>
+
+    @Override
+    <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
+        <%- serviceCustomAnnotation %>
+    <%_ }) -%>
+    <%_ if (base.enableTransaction) { -%>
+        @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
+    <%_ } -%>
+    public void <%- methodName %>(HttpServletResponse response) {
+
+    <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
+    throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
+    <%_ } else {-%>
+        <%- base.sourceCode %>
+    <%_}-%>
+    }
+
+    <%_  }else if (apiType === 'NEW_EXPORT') {-%>
 
     @Override
     <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
@@ -459,9 +507,6 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%_ serviceCustomAnnotationList.forEach(serviceCustomAnnotation => { -%>
     <%- serviceCustomAnnotation %>
     <%_ }) -%>
-    <%_ if (!base.isQuery) { -%>
-    @Transactional(rollbackFor = Exception.class)
-    <%_ } -%>
     <%_ if (base.enableTransaction) { -%>
     @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
     <%_ } -%>
@@ -558,5 +603,100 @@ if (api.workKey && api.workName && api.workTenantId && false) { -%>
     <%_ } -%>
     }
 
-<%_ } -%>
+<%_ }
+    api.apiDefinitions.forEach(apiDefinition => {
+        if (apiDefinition.customVariables.length>0) {
+            apiDefinition.customVariables.forEach(variable => {-%>
+    @Data
+    <%_ if (variable.children != null && variable.children.length > 0) { -%>
+    @AllArgsConstructor
+    <%_ } -%>
+    @NoArgsConstructor
+    public class <%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name)%>DTO implements Serializable {
+    <%_ if (variable.children != null && variable.children.length > 0) {
+        variable.children.forEach(children => {-%>
+        /**
+         * <%- children.displayName %>
+         */
+        <%_ if (children.dataDomainId === 'OBJECT') {
+                if (children.isArray) {-%>
+        private List<<%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) %>DTO> <%- children.name %> = new ArrayList<>();
+            <%_ } else {-%>
+        private <%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) %>DTO <%- children.name %> = new <%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) %>DTO();
+            <%_ }
+            } else {
+                if (children.isArray) { -%>
+        private List<<%- children.codeFieldType %>> <%- children.name %>;
+            <%_ } else {-%>
+        private <%- children.codeFieldType %> <%- children.name %>;
+            <%_ }
+            }
+        })
+        variable.children.forEach(children => {
+            if (children.dataDomainId === 'OBJECT') {-%>
+        @Data
+        <%_ if (children.children != null && children.children.length > 0) { -%>
+        @AllArgsConstructor
+        <%_ } -%>
+        @NoArgsConstructor
+        public class <%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) %>DTO implements Serializable {
+    <%_ if (children.children != null && children.children.length > 0) {
+            children.children.forEach(sonChildren => {-%>
+            /**
+             * <%- sonChildren.displayName %>
+             */
+            <%_ if (sonChildren.dataDomainId === 'OBJECT') {
+            if (sonChildren.isArray) {-%>
+            private List<<%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) + util.capFirst(sonChildren.name) %>DTO> <%- sonChildren.name %> = new ArrayList<>();
+            <%_ } else {-%>
+            private <%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) + util.capFirst(sonChildren.name) %>DTO <%- sonChildren.name %> = new <%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) + util.capFirst(sonChildren.name)%>DTO();
+            <%_ }
+            } else {
+            if (sonChildren.isArray) { -%>
+            private List<<%- sonChildren.codeFieldType %>> <%- sonChildren.name %>;
+            <%_ } else {-%>
+            private <%- sonChildren.codeFieldType %> <%- sonChildren.name %>;
+            <%_ }
+            }
+            })
+            children.children.forEach(sonChildren => {
+                if (sonChildren.dataDomainId === 'OBJECT') {-%>
+            @Data
+            <%_ if (sonChildren.children != null && sonChildren.children.length > 0) { -%>
+            @AllArgsConstructor
+            <%_ } -%>
+            @NoArgsConstructor
+            public class <%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) + util.capFirst(sonChildren.name)%>DTO implements Serializable {
+            <%_ if (sonChildren.children != null && sonChildren.children.length > 0) {
+                sonChildren.children.forEach(minChildren => {-%>
+                /**
+                 * <%- minChildren.displayName %>
+                 */
+            <%_ if (minChildren.dataDomainId === 'OBJECT') {
+            if (minChildren.isArray) {-%>
+                private List<Object> <%- minChildren.name %> = new ArrayList<>();
+            <%_ } else {-%>
+                private Object <%- minChildren.name %> = new Object();
+            <%_ }
+            } else {
+            if (minChildren.isArray) { -%>
+                private List<<%- minChildren.codeFieldType %>> <%- minChildren.name %>;
+            <%_ } else {-%>
+                private <%- minChildren.codeFieldType %> <%- minChildren.name %>;
+            <%_ }
+            }
+             })
+            } -%>
+            }
+            <%_ }
+            })
+        }-%>
+        }
+        <%_ }
+        })
+    }-%>
+    }
+        <%_})
+        }
+    });-%>
 }

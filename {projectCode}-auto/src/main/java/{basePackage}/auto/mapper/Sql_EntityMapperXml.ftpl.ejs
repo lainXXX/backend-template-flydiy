@@ -4,16 +4,33 @@
 
     <!-- 根据业务场景和索引自行优化SQL -->
     <%_ sqlDetails.forEach((apiDefinition, index) => { -%>
-        <%_ if (apiDefinition.sqlInfo.apiType === 'EXPORT') { -%>
+    <%_ if (apiDefinition.sqlInfo.apiType === 'EXPORT' || apiDefinition.sqlInfo.apiType === 'SEARCH') { -%>
     <select id="<%-util.uncapFirst(apiDefinition.sqlInfo.name) + 'Count'%>" resultType="java.lang.Long">
         SELECT COUNT(1)
         FROM (<%- apiDefinition.sqlInfo.sqlParseStatement.toString() %>) as t
     </select>
 
-        <%_ } -%>
+    <%_ } -%>
+    <%_ if (apiDefinition.sqlInfo.apiType === 'BATCH_UPDATE') { -%>
+    <update id="<%-util.uncapFirst(apiDefinition.sqlInfo.name) %>">
+        <%- apiDefinition.sqlInfo.sqlParseStatement.toString() %>
+    </update>
+
+    <%_ } else if (apiDefinition.sqlInfo.apiType === 'DELETE_BY_PARAM') { -%>
+    <delete id="<%-util.uncapFirst(apiDefinition.sqlInfo.name) %>">
+        <%- apiDefinition.sqlInfo.sqlParseStatement.toString() %>
+    </delete>
+
+    <%_ } else if(apiDefinition.sqlInfo.apiType === 'SEARCH') {-%>
+    <select id="<%-util.uncapFirst(apiDefinition.sqlInfo.name) %>" resultType="<%- apiDefinition.resultType %>VO">
+        <%- apiDefinition.sqlInfo.sqlParseStatement.toString() %>
+        LIMIT #{size} OFFSET #{startCount}
+    </select>
+    <%_ } else {-%>
     <select id="<%-util.uncapFirst(apiDefinition.sqlInfo.name) %>" resultType="<%- apiDefinition.resultType %>VO">
         <%- apiDefinition.sqlInfo.sqlParseStatement.toString() %>
     </select>
+    <%_}-%>
 
     <%_ }) -%>
 </mapper>

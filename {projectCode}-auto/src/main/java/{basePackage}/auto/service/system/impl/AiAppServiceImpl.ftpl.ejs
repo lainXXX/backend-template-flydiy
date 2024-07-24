@@ -1,0 +1,66 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.response.ResponseInfo;
+import org.springframework.stereotype.Service;
+import org.springframework.http.HttpHeaders;
+import cn.hutool.json.JSONObject;
+<%_ if (aiAppServiceImplImports != null && aiAppServiceImplImports.length > 0) { -%>
+<%_ aiAppServiceImplImports.forEach(aiAppServiceImplImport => { -%>
+<%- aiAppServiceImplImport %>
+<%_ }) -%>
+<%_ } -%>
+
+import javax.annotation.Resource;
+
+/**
+ * Service层数据表接口实现
+ *
+ * @author 飞速低代码平台
+ * @version 飞速后端模版
+ * @link
+ */
+@Service
+public class AiAppServiceImpl implements AiAppService {
+
+    @Resource
+    private AiSystemApi aiSystemApi;
+
+    @Override
+    public JSONObject composeChat(ComposeChatApiQuery query) {
+        try {
+            ResponseInfo<JSONObject> responseInfo = aiSystemApi.composeChat("00000000000000000000000000000000", query);
+            return responseInfo.getData();
+
+        } catch (Exception ex) {
+            throw new RuntimeException("智能编排对话出错！" + ex.getMessage());
+        }
+    }
+
+    @Override
+    public String logicNodeComposeChat(String tenantId, ComposeChatApiQuery query) {
+        try {
+            HttpHeaders token = HeaderUtil.getToken();
+            String systemTimestamp = token.get("NTS-INNER-Timestamp").get(0);
+            String systemSignature = token.get("NTS-INNER-Signature").get(0);
+            String systemAppname = token.get("NTS-INNER-Appname").get(0);
+            String systemUser = token.get("NTS-INNER-Access-User").get(0);
+            ResponseInfo<String> responseInfo = aiSystemApi.logicNodeComposeChat(tenantId, query, systemUser, systemSignature, systemAppname, systemTimestamp);
+            return responseInfo.getData();
+
+        } catch (Exception ex) {
+            throw new RuntimeException("智能编排对话出错！" + ex.getMessage());
+        }
+    }
+
+    @Override
+    public AiAppDetailVO findByIdAiAppDetail(String id) {
+        try {
+            ResponseInfo<AiAppDetailVO> responseInfo = aiSystemApi.findByIdAiAppDetail("00000000000000000000000000000000", id);
+            return responseInfo.getData();
+
+        } catch (Exception ex) {
+            throw new RuntimeException("根据id查询智能编排应用详情！" + ex.getMessage());
+        }
+    }
+
+}

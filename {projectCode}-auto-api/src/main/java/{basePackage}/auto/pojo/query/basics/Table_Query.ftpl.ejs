@@ -45,7 +45,6 @@ import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumArrayDeserializer
  * @version <%- baseDependence.displayName %>
  */
 @Data
-@AllArgsConstructor
 @NoArgsConstructor
 @ApiModel
 public class <%- util.capFirst(className) %> extends QUERY implements Serializable {
@@ -90,7 +89,7 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
     private <%- paramType %> <%- util.toCamelCase(inputParam.propertyName, false) %>;
         <%_ } -%>
 
-                <%_ if (paramType === 'String' || paramType === 'Long' || paramType === 'Date' || paramType === 'Integer') { -%>
+                <%_ if (paramType === 'String' || paramType === 'Long' || paramType === 'Date' || paramType === 'Integer' || paramType === 'BigDecimal') { -%>
     private List<<%- paramType %>> <%- util.toCamelCase(inputParam.propertyName, false) %>_List = new ArrayList<>();
 
                 <%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>

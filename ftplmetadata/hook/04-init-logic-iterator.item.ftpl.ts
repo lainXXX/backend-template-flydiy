@@ -10,7 +10,20 @@ import {
     InputParam_6_0,
     OutParam_6_0
 } from "./entity/6.0/logic-6.0"
-import {AINode_7_0, ConnectorAINode_7_0, LogicActionNode_7_0, LogicFuncNode_7_0, LogicInfo_7_0, LogicInputParam_7_0, LogicOutputParam_7_0, LogicParamBase, LogicSystem_7_0, LogicSystemParam_7_0, LogicVariable_7_0} from "./entity/7.0/logic-7.0"
+import {
+    AINode_7_0,
+    ConnectorAINode_7_0,
+    LogicActionNode_7_0,
+    LogicExcelNode_7_0,
+    LogicFuncNode_7_0,
+    LogicInfo_7_0,
+    LogicInputParam_7_0,
+    LogicOutputParam_7_0,
+    LogicParamBase,
+    LogicSystem_7_0,
+    LogicSystemParam_7_0,
+    LogicVariable_7_0
+} from "./entity/7.0/logic-7.0"
 import {LogicSqlNode_7_0, SqlInfo_7_0, SqlParam_7_0} from "./entity/7.0/sql-7.0";
 import {FN} from "../function/util/fn.util";
 import {Model_7_0, ModelColumn_7_0} from "./entity/7.0/model-7.0";
@@ -117,6 +130,12 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
             m => logicIds.includes(m.logicId)
         ).map(m => this.variableParamConvertV7ToVLogic(m));
 
+        const customVariableAllParams = logicVariables.filter(
+            m => logicIds.includes(m.logicId) && m.isCustom === '1' && m.refObjectId === '' && ((m.parentId === '00000000000000000000000000000000' && m.dataDomainId === 'OBJECT') || m.parentId !== '00000000000000000000000000000000')
+        ).map(m => this.variableParamConvertV7ToVLogic(m));
+        // customVariableAllParams.forEach(variable => {
+        //     console.log("名称" + variable.name + " 数据类型" + variable.codeFieldType + " 系统数据类型" + variable.dataDomainId)
+        // })
         // console.log('--------------apiDefinition.outParams：' + logicClassName + '----logicInPutAllParams：',
         //     logicInPutAllParams.map(m => m.name).join(', ') + '----logicOutPutAllParams：',
         //     logicOutPutAllParams.map(m => m.name).join(', ') + '----logicVariableAllParams：',
@@ -126,6 +145,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
         const sqlAllModels = sqlInfos.filter(m => logicIds.includes(m.logicId));
         const sqlIds: string[] = sqlAllModels.map(m => m.id);
         const sqlAllParams = sqlParams.filter(m => sqlIds.includes(m.sqlId));
+        const logicExcelNodes: LogicExcelNode_7_0[] = [];
 
         // 设置API接口方法的基本信息、出入参、逻辑图形化中的节点数据
         const apiDefinitions: ApiDefinition_6_0[] = [];
@@ -164,6 +184,8 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                 apiBase.refModelCode = this.fn.getModelCodeByLogicRefId(logic.referenceId);
                 apiBase.logicId = logic.id;
                 apiBase.permission = logic.permission;
+                apiBase.repeatCheckHttp = logic.repeatCheckHttp;
+                apiBase.moduleType = logic.moduleType;
                 apiBase.serviceCustomAnnotationMethod = logic.serviceCustomAnnotationMethod;
                 if (logic.serviceCustomAnnotation != undefined && logic.serviceCustomAnnotation != null && logic.serviceCustomAnnotation != '') {
                     serviceCustomAnnotation = logic.serviceCustomAnnotation.split('\n');
@@ -247,6 +269,15 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                     outParams.push(m);
                 });
             apiDefinition.outParams = outParams;
+
+            // 变量处理
+            const customVariables: LogicVariableVO[] = [];
+            customVariableAllParams.filter(m => m.logicId === logic.id && m.parentId === root_parentId)
+                .forEach(m => {
+                    this.handlerNestParamLogic(m, customVariableAllParams);
+                    customVariables.push(m);
+                });
+            apiDefinition.customVariables = customVariables;
 
             // console.log('--------------apiDefinition.outParams：' + logicClassName + '----inputParams：',
             //     inputParams.map(m => m.name).join(', ') + '----outParams：',
@@ -501,6 +532,13 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                 });
 
                 apiDefinition.funcNodes = funcNodes;
+                const excelData = this.getAllNodeDataByNodeType<FuncNodeData>('CustomExportLogicNode', metadata.nodes);
+                excelData.map(m => {
+                    const excelNode = new LogicExcelNode_7_0();
+                    excelNode.exportTemplateId = m.exportTemplateId;
+                    excelNode.exportTemplateName = m.exportTemplateName;
+                    logicExcelNodes.push(excelNode);
+                });
 
                 // 获取逻辑中的所有Sql节点，包括：节点所使用的模型Id（refObjId）及接口方法Id（refFunId）
                 const sqlNodes: LogicSqlNode_7_0[] = [];
@@ -655,7 +693,8 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
 
         // console.log('--------------apiDefinitions：' + api.className + '----', apiDefinitions.map(m => m.base.methodName).join(', '));
         return {
-            "apis": apis
+            "apis": apis,
+            "excelFile": logicExcelNodes,
         }
     }
 
@@ -1080,6 +1119,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
             case 'PROCESS_TASKS':
             case 'PROCESS_CHART':
             case 'PROCESS_STATUS':
+            case 'PROCESS_START':
             case 'TREE_LIST':
             case 'FUZZY_SEARCH':
             case 'FUZZY_FINDALL':

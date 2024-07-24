@@ -41,6 +41,35 @@ public class Task implements Serializable {
     @ApiModelProperty(value = "支持退回的节点列表", required = true)
     private List<BackNode> backNodes = new ArrayList<>();
 
+    /**
+     * 下一个节点数据
+     */
+    @ApiModelProperty(value = "下一个节点数据", required = false)
+    private List<NextNodeApproval> nextNodeApprovals;
+
+    @Data
+    public static class NextNodeApproval implements Serializable {
+
+        /**
+         * 下一个节点ID
+         */
+        @ApiModelProperty(value = "下一个节点ID", required = false)
+        private String nextNodeId;
+
+        /**
+         * 下一个节点名称
+         */
+        @ApiModelProperty(value = "下一个节点名称", required = false)
+        private String nextNodeName;
+
+        /**
+         * 下一个节点审批人
+         */
+        @ApiModelProperty(value = "下一个节点审批人", required = false)
+        private List<String> approvalUserIds;
+
+    }
+
 
     @Data
     public static class OperationPerm implements Serializable {
@@ -54,16 +83,22 @@ public class Task implements Serializable {
         private Perm agree;
 
         /**
+         * 驳回（审批人）
+         */
+        @ApiModelProperty(value = "驳回", required = true)
+        private Perm reject;
+
+        /**
          * 撤销（发起人）
          */
         @ApiModelProperty(value = "撤销", required = true)
         private Perm revoke;
 
         /**
-         * 驳回（审批人）
+         * 自由流（跳转）
          */
-        @ApiModelProperty(value = "驳回", required = true)
-        private Perm reject;
+        @ApiModelProperty(value = "自由流", required = true)
+        private Perm forward;
 
         /**
          * 转审（审批人）

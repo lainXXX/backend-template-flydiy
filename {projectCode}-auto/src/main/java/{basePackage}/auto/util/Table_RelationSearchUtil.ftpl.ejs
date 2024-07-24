@@ -174,9 +174,31 @@ public class <%- util.capFirst(utilClassName) %> {
      */
     private static void <%- slaveConstructName %>(<%- relationClassName %> slaveQuery, MPJLambdaWrapper<<%- masterClassName + 'PO' %>> lambdaWrapper) {
 
+        <%_ let slaveFields = slaveTableInfo.fields
+            let logicColumnName,logicValue
+            if (slaveFields != null && slaveFields.length > 0) {
+                for (const slaveField of slaveFields) {
+                    if (slaveField.logic) {
+                        if (slaveField.dataDomainId === 'INT' || slaveField.dataDomainId === 'LONG' || slaveField.dataDomainId === 'TIMESTAMP') {
+                            logicColumnName = slaveField.columnName
+                            logicValue = '0'
+                        } else if (slaveField.dataDomainId === 'BOOL') {
+                            logicColumnName = slaveField.columnName
+                            logicValue = 'false'
+                        } else if (slaveField.dataDomainId === 'TEXT') {
+                            logicColumnName = slaveField.columnName
+                            logicValue = '"0"'
+                        }
+                    }
+                }
+            }
+            if (logicColumnName) {
+        -%>
+        lambdaWrapper.leftJoin(<%- util.capFirst(child.slaveClassName) %>PO.class, "<%- t %>", on -> on.eq(<%- util.capFirst(child.slaveClassName) %>PO::<%- 'get' + util.capFirst(child.slavePropertyName) %>, <%- util.capFirst(masterClassName) %>PO::<%- 'get' + util.capFirst(child.masterPropertyName) %>).eq("<%- t %>.<%- logicColumnName -%>", <%- logicValue %>));
+        <%_ } else { -%>
         lambdaWrapper.leftJoin(<%- util.capFirst(child.slaveClassName) %>PO.class, "<%- t %>", <%- util.capFirst(child.slaveClassName) %>PO::<%- 'get' + util.capFirst(child.slavePropertyName) %>, <%- util.capFirst(masterClassName) %>PO::<%- 'get' + util.capFirst(child.masterPropertyName) %>);
+        <%_ } -%>
 
-        <%_ let slaveFields = slaveTableInfo.fields -%>
         <%_ if (slaveFields != null && slaveFields.length > 0) { -%>
             <%_ for (const slaveField of slaveFields) { -%>
         <%_ if (slaveField.dataDomainId === 'STAFF_MULTIPLE') {
@@ -186,16 +208,7 @@ public class <%- util.capFirst(utilClassName) %> {
                 continue;
             }
         -%>
-                <%_ if (slaveField.logic) {
-                        if (slaveField.dataDomainId === 'INT' || slaveField.dataDomainId === 'LONG' || slaveField.dataDomainId === 'TIMESTAMP') {-%>
-        lambdaWrapper.eq("<%- t %>.<%- slaveField.columnName -%>", 0);
-                    <%_ } else if (slaveField.dataDomainId === 'BOOL'){-%>
-        lambdaWrapper.eq("<%- t %>.<%- slaveField.columnName -%>", false);
-                    <%_ } else if (slaveField.dataDomainId === 'TEXT'){-%>
-        lambdaWrapper.eq("<%- t %>.<%- slaveField.columnName -%>", "0");
-                    <%_ }-%>
-
-                <%_ } else if (slaveField.searchType == null || slaveField.searchType == '' || slaveField.searchType == undefined) { -%>
+                <%_  if (slaveField.searchType == null || slaveField.searchType == '' || slaveField.searchType == undefined) { -%>
         lambdaWrapper.eq(ObjectUtil.isNotEmpty(slaveQuery.get<%- util.capFirst(slaveField.propertyName) %>()), "<%- t + '.' + slaveField.columnName -%>", slaveQuery.get<%- util.capFirst(slaveField.propertyName) %>());
 
                 <%_ } else if (slaveField.searchType == 'equals') { -%>

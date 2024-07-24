@@ -2,6 +2,7 @@ package <%- sqlBasePackage %>;
 
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.plugin.poi.ExcelTemplate;
+import cn.hutool.core.collection.CollUtil;
 import com.baomidou.mybatisplus.extension.plugins.pagination.Page;
 import org.springframework.stereotype.Service;
 import cn.flydiy.cloud.plugin.poi.entity.ColHeader;
@@ -91,24 +92,22 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
         context.put("pageData", pageData);
 
         PageData<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> sqlPageData = new PageData<>();
-        Page<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> sqlPage = new Page<>();
-
-        // 转换数据
-        sqlPage.setSize(pageData.getPageSize());
-        sqlPage.setCurrent(pageData.getPageIndex());
+        Long size = pageData.getPageSize();
+        Long startCount = (pageData.getPageIndex()-1) * size;
 
         // 前置钩子
         <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin.beforeOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(query, "<%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>", context);
 
         // 查询数据
-        Page<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> sqlPageVO = <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(sqlPage, query);
+        Long count = <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) + 'Count'%>(query);
+        List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> sqlPageVO = <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(size, startCount, query);
 
         // 转换数据
-        sqlPageData.setPageSize(sqlPageVO.getSize());
-        sqlPageData.setPageIndex(sqlPageVO.getCurrent());
-        sqlPageData.setTotal(sqlPageVO.getTotal());
+        sqlPageData.setPageSize(pageData.getPageSize());
+        sqlPageData.setPageIndex(pageData.getPageIndex());
+        sqlPageData.setTotal(count);
 
-        if (sqlPageVO.getRecords() == null || sqlPageVO.getRecords().isEmpty()) {
+        if (CollUtil.isEmpty(sqlPageVO)) {
 
             sqlPageData.setRows(new ArrayList<>());
 
@@ -116,7 +115,7 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
 
             List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> list = new ArrayList<>();
 
-            sqlPageVO.getRecords().stream().forEach(record -> {
+            sqlPageVO.stream().forEach(record -> {
 
                 if (record == null) {
 
@@ -244,7 +243,7 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
     }
 
     <%_ } -%>
-    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'DELETE_BY_PARAM'){ -%>
+    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'DELETE_BY_PARAM' || apiDefinitionVO.sqlInfo.apiType === 'BATCH_UPDATE'){ -%>
     @Override
     public Long <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query) {
 
@@ -256,12 +255,12 @@ public class <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlServic
         <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin.beforeOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(query, "<%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>", context);
 
         // 执行查询逻辑
-        Long sqlDeleteCount = <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(query);
+        Long sqlCount = <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlMapper.<%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(query);
 
         // 后置钩子
-        <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin.afterOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(sqlDeleteCount, "<%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>", context);
+        <%-util.uncapFirst(logicClassNamePrefix + data.className) %>SqlPlugin.afterOn<%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>Query(sqlCount, "<%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>", context);
 
-        return sqlDeleteCount;
+        return sqlCount;
     }
 
     <%_ } -%>

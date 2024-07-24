@@ -10,6 +10,9 @@ const DATA_DOMAIN_OBJECT = 'Object';
 package <%- basePackage %>;
 
 import org.apache.poi.ss.usermodel.Workbook;
+import cn.flydiy.cloud.base.constant.CommonConstants;
+import cn.flydiy.cloud.common.utils.RequestContext;
+import cn.flydiy.cloud.common.utils.TenantContext;
 import cn.afterturn.easypoi.excel.ExcelImportUtil;
 import cn.afterturn.easypoi.excel.ExcelExportUtil;
 import cn.afterturn.easypoi.excel.entity.ImportParams;
@@ -94,6 +97,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     const methodDisplayName = util.capFirst(base.methodDisplayName)
     const apiType = base.apiType
     const subType = base.subType
+    const moduleType = base.moduleType
     const httpType = base.httpType
     const url = base.url
     const permission = base.permission;
@@ -276,9 +280,20 @@ api.apiDefinitions.forEach(apiDefinition => {
        inCallParams = inCallParamList.join(', ');
     }
     if (apiType === 'EXPORT') {
--%>
+        if (projectInfo.templateCode === 'server-runtime') {-%>
+    public void <%- methodName %>(@RequestParam(required = false) String tenantId, @RequestBody <%- pojoClassName %>Query query, HttpServletRequest request, HttpServletResponse response) {
+        if (StrUtil.isBlank(tenantId)) {
+            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
+            if (StrUtil.isBlank(tenantId)) {
+                throw new RuntimeException("租户tenantId不能为空");
+            }
+        }
+        TenantContext.setTenantId(tenantId);
+        <%_  } else {-%>
     public void <%- methodName %>(@RequestBody <%- pojoClassName %>Query query, HttpServletRequest request, HttpServletResponse response) {
 
+        <%_ }
+-%>
         // 验证入参
         ParameterSupport.validateParameter(query);
 
@@ -294,9 +309,20 @@ api.apiDefinitions.forEach(apiDefinition => {
         <%- logicServiceTypeVarName %>.<%- methodName %>(query, response);
     }
 
-<%_ } else if (apiType === 'NEW_EXPORT') { -%>
+<%_ } else if (apiType === 'NEW_EXPORT') {
+    if (projectInfo.templateCode === 'server-runtime') {-%>
+    public ResponseInfo<ExportResultVO> <%- methodName %>(@RequestParam(required = false) String tenantId, PageQuery pageDTO, @RequestBody <%- pojoClassName %>Query query) {
+        if (StrUtil.isBlank(tenantId)) {
+            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
+            if (StrUtil.isBlank(tenantId)) {
+                throw new RuntimeException("租户tenantId不能为空");
+            }
+        }
+        TenantContext.setTenantId(tenantId);
+    <%_  } else {-%>
     public ResponseInfo<ExportResultVO> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- pojoClassName %>Query query) {
-
+    <%_ }
+-%>
         // 验证入参
         ParameterSupport.validateParameter(query);
 
@@ -325,9 +351,37 @@ api.apiDefinitions.forEach(apiDefinition => {
 
     }
 
-<%_ } else if (apiType === 'DOWNLOAD_TEMPLATE') { -%>
-    public void <%- methodName %>(@RequestBody <%- pojoClassName %>Query query, HttpServletResponse response) {
+<%_ } else if (apiType === 'DOWNLOAD_TEMPLATE' && moduleType === 'DTO') {
+if (projectInfo.templateCode === 'server-runtime') {-%>
+    public void <%- methodName %>(@RequestParam(required = false) String tenantId, HttpServletResponse response) {
+        if (StrUtil.isBlank(tenantId)) {
+            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
+            if (StrUtil.isBlank(tenantId)) {
+                throw new RuntimeException("租户tenantId不能为空");
+            }
+        }
+        TenantContext.setTenantId(tenantId);
+<%_  } else {-%>
+    public void <%- methodName %>(HttpServletResponse response) {
+<%_ } -%>
+        // 调用Service
+        <%- logicServiceTypeVarName %>.<%- methodName %>(response);
+    }
 
+<%_ }else if (apiType === 'DOWNLOAD_TEMPLATE') {
+if (projectInfo.templateCode === 'server-runtime') {-%>
+    public void <%- methodName %>(@RequestParam(required = false) String tenantId, @RequestBody <%- pojoClassName %>Query query, HttpServletResponse response) {
+        if (StrUtil.isBlank(tenantId)) {
+            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
+            if (StrUtil.isBlank(tenantId)) {
+                throw new RuntimeException("租户tenantId不能为空");
+            }
+        }
+        TenantContext.setTenantId(tenantId);
+    <%_  } else {-%>
+    public void <%- methodName %>(@RequestBody <%- pojoClassName %>Query query, HttpServletResponse response) {
+        <%_ }
+-%>
         // 替换下划线
         if (CollUtil.isNotEmpty(query.getTitleList())) {
             query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
@@ -337,9 +391,37 @@ api.apiDefinitions.forEach(apiDefinition => {
         excelTemplate.exportExcel(response,"<%- methodDisplayName %>",query.getTitleList(), new ArrayList<>(), <%- pojoClassName %>VO.class);
     }
 
-<%_ } else if (apiType === 'IMPORT') { -%>
+<%_ } else if (apiType === 'IMPORT'&& moduleType === 'DTO') {
+if (projectInfo.templateCode === 'server-runtime') {-%>
+    public <%-  outParamType %> <%- methodName %>(@RequestParam(required = false) String tenantId, MultipartFile file) {
+        if (StrUtil.isBlank(tenantId)) {
+            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
+            if (StrUtil.isBlank(tenantId)) {
+                throw new RuntimeException("租户tenantId不能为空");
+            }
+        }
+        TenantContext.setTenantId(tenantId);
+<%_  } else {-%>
     public <%-  outParamType %> <%- methodName %>(MultipartFile file) {
+<%_ } -%>
+        // 调用Service
+        return <%- returnType %>success().data(<%- logicServiceTypeVarName %>.<%- methodName %>(file));
+}
 
+<%_ }else if (apiType === 'IMPORT') {
+if (projectInfo.templateCode === 'server-runtime') {-%>
+    public <%-  outParamType %> <%- methodName %>(@RequestParam(required = false) String tenantId, MultipartFile file) {
+        if (StrUtil.isBlank(tenantId)) {
+            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
+            if (StrUtil.isBlank(tenantId)) {
+                throw new RuntimeException("租户tenantId不能为空");
+            }
+        }
+        TenantContext.setTenantId(tenantId);
+    <%_  } else {-%>
+    public <%-  outParamType %> <%- methodName %>(MultipartFile file) {
+    <%_ }
+-%>
         // 导入
         List<<%- pojoClassName + 'Form' %>> results = excelTemplate.importExcel(file,0,1,<%- pojoClassName %>Form.class);
 
@@ -347,9 +429,20 @@ api.apiDefinitions.forEach(apiDefinition => {
         return <%- returnType %>success().data(<%- logicServiceTypeVarName %>.<%- methodName %>(results));
     }
 
-<%_ } else if (apiType === 'NEW_IMPORT') { -%>
+<%_ } else if (apiType === 'NEW_IMPORT') {
+if (projectInfo.templateCode === 'server-runtime') {-%>
+    public ResponseInfo<ImportResultVO> <%- methodName %>(@RequestParam(required = false) String tenantId, @RequestParam MultipartFile file, @RequestParam String importMode) {
+        if (StrUtil.isBlank(tenantId)) {
+            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
+            if (StrUtil.isBlank(tenantId)) {
+                throw new RuntimeException("租户tenantId不能为空");
+            }
+        }
+        TenantContext.setTenantId(tenantId);
+    <%_  } else {-%>
     public ResponseInfo<ImportResultVO> <%- methodName %>(@RequestParam MultipartFile file, @RequestParam String importMode) {
-
+    <%_ }
+-%>
         ImportResultVO importResultVO = new ImportResultVO();
 
         // 调整允许压缩的最小比例
@@ -395,9 +488,21 @@ api.apiDefinitions.forEach(apiDefinition => {
         return ResponseInfo.<ImportResultVO>success(importResultVO);
     }
 
-<%_ } else if (apiType === 'ADVANCE_EXPORT') { -%>
-    public ResponseInfo<ExportResultVO> <%- methodName %>(PageQuery pageDTO, @RequestBody String advance) {
+<%_ } else if (apiType === 'ADVANCE_EXPORT') {
+if (projectInfo.templateCode === 'server-runtime') {-%>
+    public ResponseInfo<ExportResultVO> <%- methodName %>(@RequestParam(required = false) String tenantId, PageQuery pageDTO, @RequestBody String advance) {
 
+        if (StrUtil.isBlank(tenantId)) {
+            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
+            if (StrUtil.isBlank(tenantId)) {
+                throw new RuntimeException("租户tenantId不能为空");
+            }
+        }
+        TenantContext.setTenantId(tenantId);
+    <%_  } else {-%>
+    public ResponseInfo<ExportResultVO> <%- methodName %>(PageQuery pageDTO, @RequestBody String advance) {
+    <%_ }
+-%>
         ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
 
         // 设置字典处理器
@@ -409,8 +514,21 @@ api.apiDefinitions.forEach(apiDefinition => {
 
     }
 
-<%_ } else if (apiType === 'START_WORK_FLOW') { -%>
+<%_ } else if (apiType === 'START_WORK_FLOW') {
+if (projectInfo.templateCode === 'server-runtime') {-%>
+    public ResponseInfo<Object> <%- methodName %>(@RequestParam(required = false) String tenantId, @RequestBody <%- util.capFirst(logicClassNamePrefix + className) + util.capFirst(methodName) -%>DTO <%- inObject %>) {
+
+        if (StrUtil.isBlank(tenantId)) {
+            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
+            if (StrUtil.isBlank(tenantId)) {
+                throw new RuntimeException("租户tenantId不能为空");
+            }
+        }
+        TenantContext.setTenantId(tenantId);
+    <%_  } else {-%>
     public ResponseInfo<Object> <%- methodName %>(@RequestBody <%- util.capFirst(logicClassNamePrefix + className) + util.capFirst(methodName) -%>DTO <%- inObject %>) {
+    <%_ }
+-%>
     <%_ if(inObject){ -%>
 
         // 验证入参
@@ -436,8 +554,21 @@ api.apiDefinitions.forEach(apiDefinition => {
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
             }
     )
-        <%_ } -%>
+        <%_ }
+        if (projectInfo.templateCode === 'server-runtime') {-%>
+    public <%- outParamType %> <%- methodName %>(@RequestParam(required = false) String tenantId, <%- inParamType %>) {
+
+        if (StrUtil.isBlank(tenantId)) {
+            tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
+            if (StrUtil.isBlank(tenantId)) {
+                throw new RuntimeException("租户tenantId不能为空");
+            }
+        }
+        TenantContext.setTenantId(tenantId);
+    <%_  } else {-%>
     public <%-  outParamType %> <%- methodName %>(<%- inParamType %>) {
+        <%_ }
+        -%>
     <%_  if (inObject) { -%>
 
         // 验证入参

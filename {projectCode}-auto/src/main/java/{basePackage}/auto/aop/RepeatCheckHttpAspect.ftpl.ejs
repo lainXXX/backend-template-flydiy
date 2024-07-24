@@ -1,0 +1,119 @@
+package <%- basePackage %>;
+
+/*
+* Project Name: main
+* File Name: RepeatCheckHttpAspect.java
+* Copyright(c)2022-2023,  All rights reserved.
+*/
+
+import cn.hutool.core.util.ObjectUtil;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Pointcut;
+import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import <%- projectInfo.basePackage + ".auto.util" %>.WebUtil;
+import cn.flydiy.cloud.base.exception.plugin.ValidatorException;
+import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
+import org.springframework.data.redis.core.RedisTemplate;
+import java.util.concurrent.TimeUnit;
+
+import javax.servlet.http.HttpServletRequest;
+import java.lang.reflect.Method;
+import java.util.Arrays;
+import java.util.Map;
+<%_ repeatCheckHttpAspectImprots.forEach(aspect => { -%>
+    <%- aspect %>
+<%_ }) -%>
+
+
+@Aspect
+@Component
+public class RepeatCheckHttpAspect {
+
+    @Autowired
+    private RedisTemplate redisTemplate;
+
+    /**
+    * 项目全局配置防抖时间
+    */
+    @Value("${http.repeat.time:500}")
+    private long projectTime;
+
+    /**
+    * 定义切入点
+    */
+    @Pointcut("@annotation(<%- basePackage %>.annotation.RepeatCheckHttp)")
+    public void noRepeat() {
+    }
+
+
+    @Around("noRepeat()")
+    public Object around(ProceedingJoinPoint joinPoint) throws Throwable {
+
+        // 获取方法签名
+        MethodSignature signature = (MethodSignature) joinPoint.getSignature();
+        Method method = signature.getMethod();
+
+        // 获取注解的过期时间
+        RepeatCheckHttp avoidDuplicateSubmit = method.getAnnotation(RepeatCheckHttp.class);
+        long timeout = avoidDuplicateSubmit.timeout();
+
+        if (timeout > 0) {
+            // 注解填写时间则优先按照时间使用
+
+        } else if (projectTime > 0) {
+            timeout = projectTime;
+        } else {
+            // 项目没有配置，或者注解没有填写时间将通过
+            return joinPoint.proceed();
+        }
+
+
+        // 获取request对象
+        HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
+        // 获取ip
+        String ip = WebUtil.getRemoteAddr(request);
+
+        // 获取类名、方法名、参数
+        String className = method.getDeclaringClass().getName();
+        String methodName = method.getName();
+
+        //获取参数请求
+        Map<String, String[]> parameMap = request.getParameterMap();
+        StringBuilder parameStr = new StringBuilder("");
+        // js 会传这个参数variableParameter（时间戳）
+        for (Map.Entry<String, String[]> entry : parameMap.entrySet()) {
+             parameStr.append(Arrays.toString(entry.getValue()));
+        }
+        // 拼接key
+        String lockKey_last = String.format("%s#%s#%s", className, methodName, parameStr);
+        //让key看起来没有那么长
+        int hashCode = Math.abs(lockKey_last.hashCode());
+        // 拼接redisKey,如：127.0.0.1_1898984393
+        String lockKey =  "<%- projectId %>" + ":" + String.format("%s_%d", ip, hashCode);
+
+        // 从redis获取数据
+        Object redisValue = redisTemplate.opsForValue().get(lockKey);
+        // 判断是否存在
+        if (ObjectUtil.isNotNull(redisValue)) {
+            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "请不要重复提交");
+        }
+        // 第一次提交，插入redis
+        try{
+            redisTemplate.opsForValue().set(lockKey, "1", timeout, TimeUnit.MILLISECONDS);
+        } catch (Exception e){
+            // 如果失败，说明存在
+            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "请不要重复提交");
+        }
+
+        // 继续执行方法
+        return joinPoint.proceed();
+    }
+
+}

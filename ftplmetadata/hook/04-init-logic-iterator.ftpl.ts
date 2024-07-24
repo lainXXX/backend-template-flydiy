@@ -35,6 +35,7 @@ export class InitLogicIterator extends MainIteratorHandler<string, LogicInfo_7_0
 
     out = {
         apis: [],
+        excelFile: [],
     };
 
     init(MD: any){

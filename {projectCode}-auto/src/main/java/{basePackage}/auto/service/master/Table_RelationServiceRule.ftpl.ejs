@@ -7,6 +7,7 @@ package <%- basePackage %>;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.data.mybatis.service.CrudService;
+import javax.servlet.http.HttpServletResponse;
 <%_ if (tableRelationServiceRuleImports != null && tableRelationServiceRuleImports.length > 0) { -%>
     <%_ tableRelationServiceRuleImports.forEach(tableRelationServiceRuleImport => { -%>
 <%- tableRelationServiceRuleImport %>
@@ -83,5 +84,13 @@ public interface <%- className %>ServiceRule extends CrudService<<%- masterClass
      * @return 数据实体集合
      */
     PageData<<%- className %>PageListVO> pageList(<%- className %>QueryRule query, PageQuery pageQuery, Long maxOutput);
+
+    /**
+     * 导出
+     *
+     * @param query 查询对象
+     * @return 数据实体集合
+     */
+    void export(<%- className %>QueryRule query, HttpServletResponse response);
 
 }

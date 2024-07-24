@@ -26,7 +26,9 @@ export class WebFtpl extends MainHandler {
         isInputObjectForm:any,
         getOutputObjectRealType:any,
         getInputObjectRealType:any,
-        getUnPackageInputParams:any
+        getUnPackageInputParams:any,
+        getUnPackageOutputParams:any,
+        getFieldByModelCodeAndId:any
     }
 
     init(MD: any) {
@@ -45,7 +47,9 @@ export class WebFtpl extends MainHandler {
             isInputObjectForm:FN.isInputObjectForm,
             getInputObjectRealType:FN.getInputObjectRealType,
             getOutputObjectRealType:FN.getOutputObjectRealType,
-            getUnPackageInputParams : FN.getUnPackageInputParams
+            getUnPackageInputParams : FN.getUnPackageInputParams,
+            getUnPackageOutputParams : FN.getUnPackageOutputParams,
+            getFieldByModelCodeAndId: FN.getFieldByModelCodeAndId
         }
     }
 
@@ -275,6 +279,14 @@ export class WebFtpl extends MainHandler {
                 util: util,
             }));
     }
+    await fs.writeFile(`${autoSourceBasePath}/web/system/AiAppController.java`, await ejs.renderFtplEjs(
+        `/${autoEjsBasePath}/web/system/AiAppController.ftpl.ejs`,
+        {
+            projectInfo: projectInfo,
+            baseDependence: baseDependence,
+            basePackage: basePackage,
+            util: util,
+        }));
 
     if (apis !== null && apis.length !== 0) {
         // entityController
@@ -291,6 +303,7 @@ export class WebFtpl extends MainHandler {
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.extend.poi.excel.*;`);
+            logicControllerImports.push(`import ${projectInfo.basePackage}.auto.aop.annotation.RepeatCheckHttp;`);
 
             if (apiHasVo) {
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
@@ -347,7 +360,8 @@ export class WebFtpl extends MainHandler {
                         logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
                         util: util,
                         fn: this.fn,
-                        auditorFields: auditorFields
+                        auditorFields: auditorFields,
+                        tables: tables
                     }));
             }
 

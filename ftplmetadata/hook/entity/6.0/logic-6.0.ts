@@ -5,6 +5,7 @@ import {
 } from "../7.0/logic-7.0";
 import {LogicSqlNode_7_0} from "../7.0/sql-7.0";
 import {SqlDetail_6_0} from "./sql-6.0";
+import {LogicVariableVO} from "../../logic-generator/logic-vo";
 
 /**
  * API分类，用来生成Controller的类名
@@ -35,6 +36,7 @@ export class ApiDefinition_6_0 {
     sqlDetail: SqlDetail_6_0; // v7.0舍弃
     connectorAINodes: ConnectorAINode_7_0[];
     aINodes: AINode_7_0[];
+    customVariables : LogicVariableVO[];
 }
 
 /**
@@ -225,6 +227,8 @@ export class ApiDefinitionBase_6_0 {
     isHaveModel: boolean;//项目是否有模型
     refModels: string;//逻辑关联模型的表
     isQuery: boolean;//API类型
+    repeatCheckHttp: string; //当前逻辑防抖时间
+    moduleType: string;//模型类型
 }
 
 export class ApiOrder_6_0 {

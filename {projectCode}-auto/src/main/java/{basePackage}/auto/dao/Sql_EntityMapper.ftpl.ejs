@@ -14,7 +14,7 @@ import java.util.List;
 
 /**
  * DAO层SQL接口定义
- * 
+ *
  * @author 飞速低代码平台
  * @link
  * @version <%- baseDependence.displayName %>
@@ -51,7 +51,20 @@ public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlMa
     <%_ } else { -%>
     @DS("<%- apiDefinitionVO.sqlInfo.dataSource %>")
     <%_ } -%>
-    Page<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("page") Page<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> page, @Param("query") <%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+    List<<%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO> <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("size") Long size, @Param("startCount") Long startCount, @Param("query") <%-util.capFirst(data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
+
+    /**
+    * 查询数量
+    *
+    * @param query
+    * @return
+    */
+    <%_ if (apiDefinitionVO.sqlInfo.dataSource == null || apiDefinitionVO.sqlInfo.dataSource == '') { -%>
+    @DS("master")
+    <%_ } else { -%>
+    @DS("<%- apiDefinitionVO.sqlInfo.dataSource %>")
+    <%_ } -%>
+    Long <%- util.uncapFirst(apiDefinitionVO.sqlInfo.name) + 'Count' %>(@Param("query") <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
 
     <%_ } -%>
     <%_ if(apiDefinitionVO.sqlInfo.apiType === 'FINDONE_BY_PARAM'){ -%>
@@ -69,7 +82,7 @@ public interface <%-util.capFirst(logicClassNamePrefix + data.className) %>SqlMa
     <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>VO <%-util.uncapFirst(apiDefinitionVO.sqlInfo.name) %>(@Param("query") <%-util.capFirst(logicClassNamePrefix + data.className) %><%-util.capFirst(apiDefinitionVO.sqlInfo.name) %>SqlQuery query);
 
     <%_ } -%>
-    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'DELETE_BY_PARAM'){ -%>
+    <%_ if(apiDefinitionVO.sqlInfo.apiType === 'DELETE_BY_PARAM' || apiDefinitionVO.sqlInfo.apiType === 'BATCH_UPDATE'){ -%>
     /**
     * 单条记录查询
     *
