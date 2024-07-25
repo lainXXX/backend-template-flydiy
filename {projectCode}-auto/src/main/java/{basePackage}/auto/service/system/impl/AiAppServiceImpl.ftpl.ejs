@@ -37,15 +37,39 @@ public class AiAppServiceImpl implements AiAppService {
     }
 
     @Override
-    public String logicNodeComposeChat(String tenantId, ComposeChatApiQuery query) {
+    public AiAppOutputVO logicNodeComposeChat(String tenantId, ComposeChatApiQuery query) {
         try {
+            query.getContent().setType("UserInput");
+            query.setTenantId(tenantId);
             HttpHeaders token = HeaderUtil.getToken();
             String systemTimestamp = token.get("NTS-INNER-Timestamp").get(0);
             String systemSignature = token.get("NTS-INNER-Signature").get(0);
             String systemAppname = token.get("NTS-INNER-Appname").get(0);
             String systemUser = token.get("NTS-INNER-Access-User").get(0);
-            ResponseInfo<String> responseInfo = aiSystemApi.logicNodeComposeChat(tenantId, query, systemUser, systemSignature, systemAppname, systemTimestamp);
-            return responseInfo.getData();
+            ResponseInfo<ChatOutputVO> responseInfo = aiSystemApi.logicNodeComposeChat(tenantId, query, systemUser, systemSignature, systemAppname, systemTimestamp);
+
+            ChatOutputVO data = responseInfo.getData();
+            AiAppOutputVO aiAppOutputVO = new AiAppOutputVO();
+            ChatOutputVO.ChatOutputAnswer answer = data.getAnswer();
+            JSONObject output = data.getOutput();
+            if (answer != null) {
+                aiAppOutputVO.setUiType(answer.getUiType());
+                aiAppOutputVO.setText(answer.getText());
+                aiAppOutputVO.setAudioUrl(answer.getAudioUrl());
+                aiAppOutputVO.setVideoUrl(answer.getVideoUrl());
+                aiAppOutputVO.setImageUrl(answer.getImageUrl());
+                aiAppOutputVO.setMarkdown(answer.getMarkdown());
+            } else if (output != null){
+                for (String key : output.keySet()) {
+                String outputText = output.get(key).toString();
+                    if (aiAppOutputVO.getText() != null) {
+                        aiAppOutputVO.setText(aiAppOutputVO.getText() + outputText);
+                    } else {
+                        aiAppOutputVO.setText(outputText);
+                    }
+                }
+            }
+            return aiAppOutputVO;
 
         } catch (Exception ex) {
             throw new RuntimeException("智能编排对话出错！" + ex.getMessage());
