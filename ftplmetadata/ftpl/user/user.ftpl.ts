@@ -93,6 +93,28 @@ export class UserFtpl extends MainHandler {
                     util: util
                 }));
 
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/AiAppOutputVO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/AiAppOutputVO.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    tables: tables,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util
+                }));
+
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/ChatOutputVO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/ChatOutputVO.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    tables: tables,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util
+                }));
+
         basePackage = projectInfo.basePackage + ".auto.pojo.query.system";
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/ComposeChatApiQuery.java`,
             await ejs.render(
