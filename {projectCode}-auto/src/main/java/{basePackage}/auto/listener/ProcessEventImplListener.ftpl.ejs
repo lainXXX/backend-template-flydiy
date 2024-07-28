@@ -9,6 +9,7 @@ import com.baomidou.mybatisplus.extension.toolkit.SqlRunner;
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 
 import java.util.List;
 
@@ -20,6 +21,7 @@ import java.util.List;
 * @version <%- baseDependence.displayName %>
 */
 @Component
+@ConditionalOnMissingBean(value = ProcessEventListener.class)
 public class ProcessEventImplListener implements ProcessEventListener {
 
     private static final Logger logger = LoggerFactory.getLogger(ProcessEventImplListener.class);
