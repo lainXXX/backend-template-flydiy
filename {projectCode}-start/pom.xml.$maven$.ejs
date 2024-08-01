@@ -13,6 +13,7 @@
     <packaging><%- MD.projectInfo.packageType %></packaging>
 
     <dependencies>
+        <!-- 以下为本项目模块依赖 start -->
         <dependency>
             <groupId><%- MD.projectInfo.groupName %></groupId>
             <artifactId><%- MD.projectInfo.moduleName %>-auto</artifactId>
@@ -21,6 +22,8 @@
             <groupId><%- MD.projectInfo.groupName %></groupId>
             <artifactId><%- MD.projectInfo.moduleName %>-ext</artifactId>
         </dependency>
+        <!-- 以上为本项目模块依赖 end -->
+        <!-- 以下为数据库驱动 start -->
         <%_ if (MD.projectInfo.databaseType == 'MYSQL' || MD.projectInfo.databaseType == 'TI') { -%>
         <dependency>
             <groupId>mysql</groupId>
@@ -68,16 +71,12 @@
             <artifactId>h2</artifactId>
             <scope>runtime</scope>
         </dependency>
-        <dependency>
-            <groupId>org.liquibase</groupId>
-            <artifactId>liquibase-core</artifactId>
-        </dependency>
+        <!-- 以上为数据库驱动 end -->
         <dependency>
             <groupId>org.springframework.boot</groupId>
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
-
         <%_ if('Y' == MD.templateConfig.logEnableLogback) { -%>
         <dependency>
             <groupId>org.apache.skywalking</groupId>
@@ -85,9 +84,9 @@
             <version>8.6.0</version>
         </dependency>
         <%_ } -%>
-      </dependencies>
+    </dependencies>
 
-      <build>
+    <build>
         <finalName>app</finalName>
         <plugins>
             <plugin>
@@ -103,5 +102,6 @@
                 </executions>
             </plugin>
         </plugins>
-      </build>
+    </build>
+
 </project>
