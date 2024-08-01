@@ -8,6 +8,8 @@
     <version>${revision}</version>
     <packaging>pom</packaging>
 
+    <name>${project.artifactId}</name>
+
     <properties>
         <java.version>1.8</java.version>
         <resource.delimiter>@</resource.delimiter>
@@ -15,6 +17,7 @@
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+        <!-- 项目版本号 -->
         <revision>0.0.1-SNAPSHOT</revision>
     </properties>
 
@@ -29,6 +32,7 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- 框架包（import方式） -->
             <dependency>
                 <groupId>cn.flydiy.cloud</groupId>
                 <artifactId>flycloud-dependencies</artifactId>
@@ -36,6 +40,7 @@
                 <scope>import</scope>
                 <type>pom</type>
             </dependency>
+            <!-- 以下为本项目模块版本声明 start -->
             <dependency>
                 <groupId><%- MD.projectInfo.groupName %></groupId>
                 <artifactId><%- MD.projectInfo.moduleName %>-common</artifactId>
@@ -61,6 +66,7 @@
                 <artifactId><%- MD.projectInfo.moduleName %>-ext</artifactId>
                 <version>${revision}</version>
             </dependency>
+            <!-- 以上为本项目模块版本声明 end -->
         </dependencies>
     </dependencyManagement>
 
@@ -74,21 +80,20 @@
 
     <build>
         <plugins>
-         <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-compiler-plugin</artifactId>
-                    <configuration>
-                        <parameters>true</parameters>
-                        <encoding>${project.build.sourceEncoding}</encoding>
-                        <source>${java.version}</source>
-                        <target>${java.version}</target>
-                        <compilerArgs>
-                            <arg>-Xpkginfo:always</arg>
-                            <arg>-parameters</arg>
-                        </compilerArgs>
-                    </configuration>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <parameters>true</parameters>
+                    <encoding>${project.build.sourceEncoding}</encoding>
+                    <source>${java.version}</source>
+                    <target>${java.version}</target>
+                    <compilerArgs>
+                        <arg>-Xpkginfo:always</arg>
+                        <arg>-parameters</arg>
+                    </compilerArgs>
+                </configuration>
             </plugin>
-
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>flatten-maven-plugin</artifactId>
