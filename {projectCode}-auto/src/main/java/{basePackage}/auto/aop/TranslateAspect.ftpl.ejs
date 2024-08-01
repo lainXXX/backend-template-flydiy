@@ -3,12 +3,11 @@ package <%- basePackage %>;
 import cn.flydiy.cloud.base.response.data.PageData;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.json.JSONUtil;
+import lombok.extern.slf4j.Slf4j;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
 import org.springframework.stereotype.Component;
 <%_ if (translateImports != null && translateImports.length > 0) { -%>
     <%_ translateImports.forEach(transImport => { -%>
@@ -24,12 +23,14 @@ import java.util.List;
  *
  * @author 飞速低代码平台
  */
-@Component
+@Slf4j
 @Aspect
+@Component
 public class TranslateAspect {
 
-    private static final Logger logger = LoggerFactory.getLogger(TranslateAspect.class);
-
+    /**
+     * 切点：所有单表基础方法以及主从表基础方法（查询类型）
+     */
     @Pointcut("(execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.list(..)) || " +
             "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.fuzzyList(..)) || " +
             "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.advanceList(..)) || " +
@@ -51,37 +52,42 @@ public class TranslateAspect {
             "execution(* <%- projectInfo.basePackage %>..auto.service.master.*.listOne(..)) || " +
             "execution(* <%- projectInfo.basePackage %>..auto.service.master.*.advanceListOne(..))) ")
     public void translateAspect() {
+
     }
 
+    /**
+     * 执行翻译替换
+     *
+     * @param joinPoint 切点
+     * @return 修改的后结果
+     * @throws Throwable 异常
+     */
     @Around("translateAspect()")
     public Object translateAroundAspect(ProceedingJoinPoint joinPoint) throws Throwable {
 
-        logger.info("进入查询接口返回值翻译切面:{}, 参数: {}", joinPoint.getSignature().getDeclaringType(), JSONUtil.toJsonStr(joinPoint.getArgs()));
+        log.info("进入查询接口返回值翻译切面: {}, 参数: {}", joinPoint.getSignature().getDeclaringType(), JSONUtil.toJsonStr(joinPoint.getArgs()));
 
         Object result = joinPoint.proceed(joinPoint.getArgs());
 
-        logger.info("开始翻译查询接口返回值:{}, 返回值: {}", joinPoint.getSignature().getDeclaringType(), JSONUtil.toJsonStr(result));
+        log.info("开始翻译查询接口返回值: {}, 返回值: {}", joinPoint.getSignature().getDeclaringType(), JSONUtil.toJsonStr(result));
 
         if (result instanceof List) {
 
-            Collection coll = (Collection) result;
-            coll.forEach(t -> TranslateUtil.translate(t));
+            Collection<?> coll = (Collection<?>) result;
+            coll.forEach(TranslateUtil::translate);
 
         } else if (result instanceof PageData) {
 
-            PageData pageData = (PageData) result;
-            List rows = pageData.getRows();
+            PageData<?> pageData = (PageData<?>) result;
+            List<?> rows = pageData.getRows();
 
             if (CollUtil.isNotEmpty(rows)) {
-                rows.forEach(t -> TranslateUtil.translate(t));
+                rows.forEach(TranslateUtil::translate);
             }
-
         } else {
-
             TranslateUtil.translate(result);
-
         }
-
         return result;
     }
+
 }
