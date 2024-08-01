@@ -2,6 +2,8 @@
 
  ## 目录结构
 
+ - <%- MD.projectInfo.moduleName %>-common: 系统扩展模块。用于存放开发人员手工定制开发的源代码。初始化工程时会自动生成，二次更新时不会覆盖
+
  - <%- MD.projectInfo.moduleName %>-auto: 自动生成模块。用于存放平台自动生成的源代码，每次通过平台提交代码后都会全部覆盖里面的文件，```开发人员不可手动修改！！！```
 
  - <%- MD.projectInfo.moduleName %>-auto-api: 自动生成模块。用于存放平台自动生成的Feign Api，每次通过平台提交代码后都会全部覆盖里面的文件，```开发人员不可手动修改！！！！！```
@@ -184,10 +186,6 @@ public class XXXExtPlugin implements XXXMasterPlugin {
 - 脚本文件路径：<%- MD.projectInfo.moduleName %>-auto/src/main/resources/db
 - 首次部署时，如果选择的是管理后台模版，需要将平台依赖的表结构和数据初始化到当前的业务数据库，文件为schema-gcommon-admin.sql和data-gcommon-admin.sql
 - 平台每次提交代码时，会将数据表模型中的DDL语句自动生成到脚本目录schema-auto.sql中，里面会包括每次的表结构变更，开发人员按需执行里面的DDL语句
-
-### Gradle工程
-- 命令： gradle clean build -x test
-- 文件路径：<%- MD.projectInfo.moduleName %>-start/build/distributions/dist.zip
 
 ### Maven工程
 - 命令： mvn clean package -DskipTests
