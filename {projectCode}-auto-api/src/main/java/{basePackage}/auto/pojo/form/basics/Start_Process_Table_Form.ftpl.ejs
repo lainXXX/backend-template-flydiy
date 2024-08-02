@@ -63,8 +63,11 @@ import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumArrayDeserializer
 public class <%- util.capFirst(className) %> extends FORM implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    <%_ inputParams.forEach(inputParam => {
-        let paramType = inputParam.propertyType == 'Enum' ? (poClassName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType
+    <%_ inputParams.forEach(inputParam => {-%>
+    /**
+     * <%- inputParam.propertyDisplayName %>
+     */
+<%_ let paramType = inputParam.propertyType == 'Enum' ? (poClassName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType
         if (inputParam.buildIn == '0') { -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
         <%_ } else { -%>

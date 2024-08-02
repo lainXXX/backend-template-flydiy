@@ -228,7 +228,6 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     <%_ } -%>
 
     <%_ } -%>
-
 <%_ }
     });
 }
@@ -389,8 +388,11 @@ inputParams.forEach(inputParam => {
             <%_
             const sonChildrens = children.children;
             sonChildrens.forEach(sonChildren => {
-                sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
-            if(!sonChildren.buildIn) { -%>
+                sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);-%>
+                /**
+                 * <%- sonChildren.propertyDisplayName %>
+                 */
+            <%_ if(!sonChildren.buildIn) { -%>
                 @ApiModelProperty("<%- sonChildren.propertyDisplayName %>")
             <%_ } else { -%>
             @ApiModelProperty(hidden = true)

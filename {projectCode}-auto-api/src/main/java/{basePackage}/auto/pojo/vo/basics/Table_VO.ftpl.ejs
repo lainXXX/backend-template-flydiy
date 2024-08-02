@@ -63,8 +63,11 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     <%_
         const translateMap = fn.getTranslateFieldsVO(outParams, poClassName);
     -%>
-    <%_ outParams.forEach(outParam => {
-        if (outParam.returnRule !== null && outParam.returnRule !== '') { -%>
+    <%_ outParams.forEach(outParam => { -%>
+    /**
+     * <%- outParam.propertyDisplayName %>
+     */
+    <%_if (outParam.returnRule !== null && outParam.returnRule !== '') { -%>
     <%- outParam.returnRule %>
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName %>")
