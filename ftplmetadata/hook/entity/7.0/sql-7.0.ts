@@ -21,7 +21,7 @@ export class SqlInfo_7_0 {
     nodeId: string;//nodeId
 }
 
-export class SqlParam_7_0 extends LogicParamBase<SqlParam_7_0>{
+export class SqlParam_7_0 extends LogicParamBase<SqlParam_7_0> {
     id: string; //sql参数ID
     sqlId: string;//sqlId
     parentId: string;//父Id

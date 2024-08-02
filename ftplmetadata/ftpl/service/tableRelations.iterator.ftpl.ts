@@ -8,38 +8,39 @@ export function register() {
 }
 
 export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelation_6_0, TableRelationExt, TableRelationOption> {
-    in : {
-        projectInfo : any,
-        tableRelations : any,
-        baseDependence : any,
-        tables : any,
-        projectCode : string,
-        basePackage : string,
-        fieldSysList : any,
-        modelColumns : ModelColumn_7_0[],
+    in: {
+        projectInfo: any,
+        tableRelations: any,
+        baseDependence: any,
+        tables: any,
+        projectCode: string,
+        basePackage: string,
+        fieldSysList: any,
+        modelColumns: ModelColumn_7_0[],
     }
-    fn : {
-        getPrimaryKey:any
+    fn: {
+        getPrimaryKey: any
     }
 
-    init(MD: any){
+    init(MD: any) {
         this.in = {
-            projectInfo : MD.projectInfo,
-            tableRelations : MD.tableRelations,
-            baseDependence : MD.projectInfo.baseDependence,
-            tables : MD.tables,
-            projectCode : MD.projectCode,
-            basePackage : MD.basePackage,
-            fieldSysList : MD.fieldSysList,
-            modelColumns : MD.modelColumns as ModelColumn_7_0[],
+            projectInfo: MD.projectInfo,
+            tableRelations: MD.tableRelations,
+            baseDependence: MD.projectInfo.baseDependence,
+            tables: MD.tables,
+            projectCode: MD.projectCode,
+            basePackage: MD.basePackage,
+            fieldSysList: MD.fieldSysList,
+            modelColumns: MD.modelColumns as ModelColumn_7_0[],
         }
 
         this.fn = {
-            getPrimaryKey:(className: any) => FN.getPrimaryKey(this.in.tables,className)
+            getPrimaryKey: (className: any) => FN.getPrimaryKey(this.in.tables, className)
         }
 
     }
-    prepare(): Iterator<TableRelation_6_0, TableRelationExt, TableRelationOption>{
+
+    prepare(): Iterator<TableRelation_6_0, TableRelationExt, TableRelationOption> {
 
         const projectInfo = this.in.projectInfo;
         const tableRelations = this.in.tableRelations;
@@ -87,7 +88,7 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
         }
 
         const itemList = tableRelations.map((tableRelation) => {
-            let associationModelIds : string[] =[]
+            let associationModelIds: string[] = []
             associationModelIds.push(tableRelation.base.id);
             for (const modelColumn of this.in.modelColumns) {
                 if (modelColumn.refModelId === tableRelation.base.id) {
@@ -109,10 +110,10 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
             }
 
             const associationModels = tables.filter(table => associationModelIds.includes(table.table.id))
-            const ext:TableRelationExt = {
-                masterPrimaryKeyField:this.fn.getPrimaryKey(tableRelation.base.masterClassName),
-                table:tables.find(table=>table.table.id == tableRelation.base.id),
-                associationModels:associationModels,
+            const ext: TableRelationExt = {
+                masterPrimaryKeyField: this.fn.getPrimaryKey(tableRelation.base.masterClassName),
+                table: tables.find(table => table.table.id == tableRelation.base.id),
+                associationModels: associationModels,
             }
 
             return new IteratorItem(tableRelation, ext);
@@ -121,7 +122,8 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
     }
 
 }
-export class TableRelationOption{
+
+export class TableRelationOption {
     fieldSysList: any;
     projectInfo: any;
     tableClassNamePrefix: any;
@@ -134,8 +136,9 @@ export class TableRelationOption{
     autoEjsApiBasePath: string;
 
 }
-export class TableRelationExt{
+
+export class TableRelationExt {
     masterPrimaryKeyField: any;
     table: any;
-    associationModels:any;
+    associationModels: any;
 }

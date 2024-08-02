@@ -24,7 +24,7 @@ export class Table_6_0 {
     workKey: string;//工作流key
     extendJson: ExtendJson_6_0; // 拓展注解对象
     fuzzyMatchConfig: string[]; // 模糊匹配相关字段配置
-    refModelCodes : string
+    refModelCodes: string
     idType: string //id的类型
 }
 
@@ -93,7 +93,7 @@ export class ExtendJson_6_0 {
     annotation: ExtendJsonAnnotation_6_0; // 自定义注解
     skipControllers: string[]; // 忽略不生成的API
     omitBasicController: boolean // 忽略不生成的BASIC API
-    mapperAnnotation : ExtendJsonMapperAnnotation_6_0; // Mapper自定义注解
+    mapperAnnotation: ExtendJsonMapperAnnotation_6_0; // Mapper自定义注解
     encryptionConf: ExtendJsonEncryptionConf_7_0; //加密信息
     enableAuditLog: boolean; // 开启审计日志
     enableSharding: boolean; // 开启分库分表

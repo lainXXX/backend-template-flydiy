@@ -16,12 +16,12 @@ export function register() {
 
 export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<TableRelation_6_0, TableRelationExt, TableRelationOption> {
 
-    async  action(current: TableRelation_6_0, ext: TableRelationExt, options: TableRelationOption) {
+    async action(current: TableRelation_6_0, ext: TableRelationExt, options: TableRelationOption) {
         await this.runEach(current, ext, options);
         return {};
     }
 
-    private async runEach(tableRelation:TableRelation_6_0, ext:TableRelationExt, options: TableRelationOption){
+    private async runEach(tableRelation: TableRelation_6_0, ext: TableRelationExt, options: TableRelationOption) {
         const fieldSysList = options.fieldSysList;
         const projectInfo = options.projectInfo;
         const tableClassNamePrefix = options.tableClassNamePrefix;
@@ -34,12 +34,12 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         const autoEjsApiBasePath = options.autoEjsApiBasePath;
         const associationModels = ext.associationModels;
         const fn = {
-            getPrimaryKey:(className: any) => FN.getPrimaryKey(associationModels,className),
-            getTable:(className: any)=>FN.getTable(associationModels, className),
-            getField:(className: any, propertyName: any)=>FN.getField(associationModels,className, propertyName),
-            checkTranslateField:(columnConfig: ColumnConfig_6_0)=>FN.checkTranslateField(associationModels,columnConfig),
-            getFieldById:(tableId: any, fieldId: any)=>FN.getFieldById(associationModels, tableId, fieldId),
-            getTableById:(id: any)=>FN.getTableById(associationModels,id),
+            getPrimaryKey: (className: any) => FN.getPrimaryKey(associationModels, className),
+            getTable: (className: any) => FN.getTable(associationModels, className),
+            getField: (className: any, propertyName: any) => FN.getField(associationModels, className, propertyName),
+            checkTranslateField: (columnConfig: ColumnConfig_6_0) => FN.checkTranslateField(associationModels, columnConfig),
+            getFieldById: (tableId: any, fieldId: any) => FN.getFieldById(associationModels, tableId, fieldId),
+            getTableById: (id: any) => FN.getTableById(associationModels, id),
             distinct: FN.distinct,
             distinctVO: FN.distinctVO,
             distinctForm: FN.distinctForm,
@@ -55,7 +55,6 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 }
             }
         }
-
 
 
         // 获取主键类型
@@ -431,7 +430,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             importName = children.slaveClassName
         });
 
-        if (projectInfo.templateCode=== 'server-runtime') {
+        if (projectInfo.templateCode === 'server-runtime') {
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.extend.datascope.RuntimeDataSocpeFieldFilterUtil;`);
         }
 
@@ -491,7 +490,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 deptMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
                 deptMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
                 deptMulti.propertyName = util.toCamelCase(field.propertyName, false);
-                deptMulti.varName =  util.toCamelCase(field.columnName, false) + 'Dept';
+                deptMulti.varName = util.toCamelCase(field.columnName, false) + 'Dept';
                 deptMulti.type = 'DEPT_MULTIPLE';
                 deptMulti.multiMapper = 'multiDeptRefMapper';
                 deptMulti.poName = 'MultiDeptRefPO';

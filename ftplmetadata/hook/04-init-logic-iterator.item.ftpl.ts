@@ -1,7 +1,23 @@
 import {util} from '@flydiy/sandbox';
 
-import {ActionNodeData, DataDomainListVO, FuncNodeData, LogicGetByIdVO, LogicGraphicNodeData, LogicNodeData, SqlNodeData} from "./logic-generator/interface";
-import {DataModelVO, LogicInputParamVO, LogicOutputParamVO, LogicSqlParamVO, LogicSqlVO, LogicSystemVO, LogicVariableVO} from "./logic-generator/logic-vo";
+import {
+    ActionNodeData,
+    DataDomainListVO,
+    FuncNodeData,
+    LogicGetByIdVO,
+    LogicGraphicNodeData,
+    LogicNodeData,
+    SqlNodeData
+} from "./logic-generator/interface";
+import {
+    DataModelVO,
+    LogicInputParamVO,
+    LogicOutputParamVO,
+    LogicSqlParamVO,
+    LogicSqlVO,
+    LogicSystemVO,
+    LogicVariableVO
+} from "./logic-generator/logic-vo";
 import {
     Api_6_0,
     ApiDefinition_6_0,
@@ -40,13 +56,13 @@ export function register() {
 }
 
 export class InitLogicIteratorItem extends MainIteratorItemHandler<string, LogicInfo_7_0[], LogicOption> {
-    fn:{
+    fn: {
         getModelCodeByLogicRefId: any,
         getTableById: any,
     }
 
     // 处理元数据，生成：逻辑基本信息、出入参信息、逻辑执行服务、逻辑Sql模型数据
-    async action(logicClassName : string, logicArray: LogicInfo_7_0[], options: LogicOption) {
+    async action(logicClassName: string, logicArray: LogicInfo_7_0[], options: LogicOption) {
         const logicInputParams: LogicInputParam_7_0[] = options.logicInputParams;
         const logicOutputParams: LogicOutputParam_7_0[] = options.logicOutputParams;
         const logicVariables: LogicVariable_7_0[] = options.logicVariables;
@@ -114,8 +130,8 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
             m => logicIds.includes(m.logicId)
                 && m.dataDomainId !== 'REF'
                 && m.dataDomainId !== 'MASTER_SLAVE'
-                // && !((m.name === 'message' && m.entityAttrId === null))
-                // && !((m.name === 'statusCode' && m.entityAttrId === null))
+            // && !((m.name === 'message' && m.entityAttrId === null))
+            // && !((m.name === 'statusCode' && m.entityAttrId === null))
         ).map(m => this.outParamConvertV7ToV6(m, modelMap, modelColumnMap));
         // 数据-出参列表
         const logicOutPutAllParams = logicOutputParams.filter(
@@ -213,7 +229,8 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                             if (refModel !== undefined && refModel !== null && !refModels.includes(refModel.code)) {
                                 refModels.push(refModel.code)
                             }
-                        };
+                        }
+                        ;
                     }
                 }
                 apiBase.refModels = "{" + JSON.stringify(refModels).slice(1, -1) + "}";
@@ -302,7 +319,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                 // 找到开始节点
                 // const startNode = metadata.nodes.find(m => m.type === 'StartLogicNode');
                 const exportNode = metadata.nodes.filter(m => m.type === 'ExportLogicNode');
-                if (exportNode && exportNode.length>0) {
+                if (exportNode && exportNode.length > 0) {
                     apiDefinition.base.isExprot = true;
                 }
                 // if (startNode) {
@@ -315,7 +332,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                 //         && !(m.name === 'statusCode' && m.entityAttrId === null)
                 // ).map(m => this.inputParamConvertV7ToVLogic(m));
                 // 将扁平的入参列表转换为树状的列表
-                logicInPutAllParams.filter(m =>m.logicId === logic.id && m.parentId === root_parentId)
+                logicInPutAllParams.filter(m => m.logicId === logic.id && m.parentId === root_parentId)
                     .forEach(m => {
                         this.handlerNestParamLogic(m, logicInPutAllParams);
                         inputParams.push(m);
@@ -613,7 +630,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                     connectorAINode.displayName = m.displayName;
                     connectorAINode.requestType = m.requestType;
                     const nodeInPutVariable = variables.find(
-                        variable=>
+                        variable =>
                             variable.nodeId === connectorAINode.id
                             && variable.refParamType === 'INPUT'
                             && variable.dataDomainId === 'OBJECT')
@@ -621,7 +638,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                         connectorAINode.nodeInputParams = nodeInPutVariable.children;
                     }
                     const nodeOutPutVariable = variables.find(
-                        variable=>
+                        variable =>
                             variable.nodeId === connectorAINode.id
                             && variable.refParamType === 'OUTPUT'
                             && variable.dataDomainId === 'OBJECT')
@@ -646,7 +663,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                     connectorAINode.displayName = m.displayName;
                     connectorAINode.requestType = m.requestType;
                     const nodeInPutVariable = variables.find(
-                        variable=>
+                        variable =>
                             variable.nodeId === connectorAINode.id
                             && variable.refParamType === 'INPUT'
                             && variable.dataDomainId === 'OBJECT')
@@ -654,7 +671,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                         connectorAINode.nodeInputParams = nodeInPutVariable.children;
                     }
                     const nodeOutPutVariable = variables.find(
-                        variable=>
+                        variable =>
                             variable.nodeId === connectorAINode.id
                             && variable.refParamType === 'OUTPUT'
                             && variable.dataDomainId === 'OBJECT')

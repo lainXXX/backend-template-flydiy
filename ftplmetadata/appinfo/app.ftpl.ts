@@ -1,3 +1,3 @@
 export async function main(): Promise<void> {
-  console.info('in appinfo.main...');
+    console.info('in appinfo.main...');
 }
