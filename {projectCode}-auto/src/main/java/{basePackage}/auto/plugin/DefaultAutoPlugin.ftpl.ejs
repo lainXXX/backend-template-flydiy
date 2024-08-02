@@ -10,8 +10,8 @@ import org.springframework.stereotype.Component;
 <%_ } -%>
 
 /**
- * 默认钩子事件
- * 
+ * 钩子事件默认实现
+ *
  * @author 飞速低代码平台
  */
 @Component
@@ -20,11 +20,15 @@ public class DefaultAutoPlugin {
 <%_ metadata.forEach(element => { -%>
     @Component
     @ConditionalOnMissingBean(value = <%- element %>Plugin.class)
-    public class Default<%- element %>Plugin implements <%- element %>Plugin {}
+    public class Default<%- element %>Plugin implements <%- element %>Plugin {
+
+    }
 
 <%_ }) -%>
 
     @Component
     @ConditionalOnMissingBean(value = ApiLogAspectPlugin.class)
-    public class DefaultApiLogAspectPlugin implements ApiLogAspectPlugin {}
+    public class DefaultApiLogAspectPlugin implements ApiLogAspectPlugin {
+
+    }
 }
