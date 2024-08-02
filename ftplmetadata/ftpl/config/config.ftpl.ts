@@ -45,6 +45,7 @@ export class ConfigFtpl extends MainHandler {
         // AOP配置类所需的导包
         let aopImports: string[] = [];
         aopImports.push(`import ${projectInfo.basePackage}.auto.aop.ApiLogAspect;`);
+        aopImports.push(`import ${projectInfo.basePackage}.auto.aop.impl.ApiLogAspectImpl;`);
         aopImports.push(`import ${projectInfo.basePackage}.auto.aop.IdempotentAspect;`);
         aopImports.push(`import ${projectInfo.basePackage}.auto.aop.impl.IdempotentAspectImpl;`);
         aopImports.push(`import ${projectInfo.basePackage}.auto.aop.TranslateAspect;`);
