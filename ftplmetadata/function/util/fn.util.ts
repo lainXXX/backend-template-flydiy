@@ -189,7 +189,7 @@ export class FN {
         //     return objectParam.children;
         // }
         if (apiDefinition.base.subType === 'MODEL' && apiDefinition.base.apiType === 'PROCESS_STATUS') {
-            const outParam = apiDefinition.outParams.filter(m => m.propertyType === 'Object')[0].children.filter(m=>m.propertyName !== 'currentTask');
+            const outParam = apiDefinition.outParams.filter(m => m.propertyType === 'Object')[0].children.filter(m => m.propertyName !== 'currentTask');
             return outParam;
         }
 
@@ -224,7 +224,7 @@ export class FN {
             return objectParam.children;
         }
         if (apiDefinition.base.subType === 'MODEL' && apiDefinition.base.apiType === 'PROCESS_TASK_HANDLE') {
-            const inputParam = apiDefinition.inputParams.filter(m => m.propertyType === 'Object')[0].children.filter(m=>m.propertyName !== '__TASKHANDLEPARAMETER__');
+            const inputParam = apiDefinition.inputParams.filter(m => m.propertyType === 'Object')[0].children.filter(m => m.propertyName !== '__TASKHANDLEPARAMETER__');
             return inputParam;
         }
 
@@ -362,9 +362,9 @@ export class FN {
      * 获取Column注解
      * @param field
      */
-    static getColumn = (projectInfo,field: Field_6_0) => {
+    static getColumn = (projectInfo, field: Field_6_0) => {
 
-        let columnDefinition = '@Column(name =' + '"' + field.columnName + '"';
+        let columnDefinition = '@Column(name = ' + '"' + field.columnName + '"';
 
         // 页面没配置则默认为true
         if (field.notNull != undefined && field.notNull != null) {
@@ -390,11 +390,11 @@ export class FN {
         }
 
         if (field.columnType == 'DECIMAL' && (projectInfo.databaseType == 'MYSQL' || projectInfo.databaseType == 'TI')) {
-            if (field.dataMaxLength  == undefined || field.dataMaxLength == null || field.dataPrecision == undefined || field.dataPrecision == null){
+            if (field.dataMaxLength == undefined || field.dataMaxLength == null || field.dataPrecision == undefined || field.dataPrecision == null) {
                 //防止有脏数据
                 columnDefinition = columnDefinition + ', columnDefinition = "decimal(24,6)"';
             } else {
-                columnDefinition = columnDefinition + ', columnDefinition = "decimal('+field.dataMaxLength+','+field.dataPrecision+')"';
+                columnDefinition = columnDefinition + ', columnDefinition = "decimal(' + field.dataMaxLength + ',' + field.dataPrecision + ')"';
             }
         }
 
@@ -498,14 +498,13 @@ export class FN {
     };
 
 
-
     //######### 模型相关方法
 
     /**
      * 通过逻辑获取对应的模型code(标识符)
      * referenceId 引用模型id
      */
-    static getModelCodeByLogicRefId = (models:any[], referenceId: string) => {
+    static getModelCodeByLogicRefId = (models: any[], referenceId: string) => {
         if (referenceId == undefined) {
             return null;
         }
@@ -525,7 +524,7 @@ export class FN {
      * @param tables
      * @param className
      */
-    static getFieldList = (tables:any[],className:string) => {
+    static getFieldList = (tables: any[], className: string) => {
         for (const table of tables) {
             if (table.table.className === className) {
                 return table.fields;
@@ -539,7 +538,7 @@ export class FN {
      * @param tables
      * @param className
      */
-    static getTable =  (tables:any[], className: any) => {
+    static getTable = (tables: any[], className: any) => {
         for (const table of tables) {
             if (table.table.className === className) {
                 return table;
@@ -554,7 +553,7 @@ export class FN {
      * @param tableId
      * @param fieldId
      */
-    static getFieldById = (tables:any[], tableId: any, fieldId: any) => {
+    static getFieldById = (tables: any[], tableId: any, fieldId: any) => {
         for (const table of tables) {
             if (table.table.id === tableId) {
                 for (const field of table.fields) {
@@ -573,7 +572,7 @@ export class FN {
      * @param modelCode
      * @param fieldId
      */
-    static getFieldByModelCodeAndId = (tables:any[], modelCode: any, fieldId: any) => {
+    static getFieldByModelCodeAndId = (tables: any[], modelCode: any, fieldId: any) => {
         for (const table of tables) {
             if (table.table.className === modelCode) {
                 for (const field of table.fields) {
@@ -592,8 +591,8 @@ export class FN {
      * @param tables
      * @param className 当前PO类名
      */
-    private static getTranslateFieldsPO = (tables:any[],className: String) => {
-        const table: TableInfo_6_0 = FN.getTable(tables,className);
+    private static getTranslateFieldsPO = (tables: any[], className: String) => {
+        const table: TableInfo_6_0 = FN.getTable(tables, className);
         if (!table) {
             return null;
         }
@@ -605,8 +604,8 @@ export class FN {
                 const translateConfig: ColumnConfigTranslate_6_0 = t.columnConfig.translate;
 
                 // 检查关联模型 字段 && 显示字段是否存在
-                let field = FN.getFieldById(tables,translateConfig.refModel, translateConfig.refColumn);
-                let showField = FN.getFieldById(tables,translateConfig.refModel, translateConfig.refColumnShow);
+                let field = FN.getFieldById(tables, translateConfig.refModel, translateConfig.refColumn);
+                let showField = FN.getFieldById(tables, translateConfig.refModel, translateConfig.refColumnShow);
                 if (field && showField) {
                     return true;
                 }
@@ -622,8 +621,8 @@ export class FN {
      * @param outParams VO字段数组
      * @param className 当前PO类名
      */
-     static getTranslateFieldsVO = (tables:any[],outParams: OutParam_6_0[], className: String) => {
-        const translateFields: Field_6_0[] = FN.getTranslateFieldsPO(tables,className);
+    static getTranslateFieldsVO = (tables: any[], outParams: OutParam_6_0[], className: String) => {
+        const translateFields: Field_6_0[] = FN.getTranslateFieldsPO(tables, className);
         if (!translateFields || translateFields.length == 0) {
             return new Map();
         }
@@ -648,7 +647,7 @@ export class FN {
      * @param outParams VO字段数组
      * @param className 当前PO类名
      */
-    static checkTranslateField = (tables:any[],columnConfig: ColumnConfig_6_0) => {
+    static checkTranslateField = (tables: any[], columnConfig: ColumnConfig_6_0) => {
 
         // 查询PO中所有的翻译字段
         if (columnConfig
@@ -661,8 +660,8 @@ export class FN {
             const translateConfig: ColumnConfigTranslate_6_0 = columnConfig.translate;
 
             // 检查关联模型 字段 && 显示字段是否存在
-            let field = FN.getFieldById(tables,translateConfig.refModel, translateConfig.refColumn);
-            let showField = FN.getFieldById(tables,translateConfig.refModel, translateConfig.refColumnShow);
+            let field = FN.getFieldById(tables, translateConfig.refModel, translateConfig.refColumn);
+            let showField = FN.getFieldById(tables, translateConfig.refModel, translateConfig.refColumnShow);
             if (field && showField) {
                 return true;
             }
@@ -675,7 +674,7 @@ export class FN {
      * @param tables
      * @param className
      */
-    static getPrimaryKey = (tables:any[],className: any) => {
+    static getPrimaryKey = (tables: any[], className: any) => {
         for (const item of tables) {
             if (item.table.className === className) {
                 for (const field of item.fields) {
@@ -694,7 +693,7 @@ export class FN {
      * @param className
      * @param propertyName
      */
-    static getField = (tables:any[],className: any, propertyName: any) => {
+    static getField = (tables: any[], className: any, propertyName: any) => {
         for (const table of tables) {
             if (table.table.className === className) {
                 for (const field of table.fields) {
@@ -712,7 +711,7 @@ export class FN {
      * @param tables
      * @param id
      */
-    static getTableById= (tables:any[],id: any)=> {
+    static getTableById = (tables: any[], id: any) => {
         for (const table of tables) {
             if (table.table.id === id) {
                 return table;
