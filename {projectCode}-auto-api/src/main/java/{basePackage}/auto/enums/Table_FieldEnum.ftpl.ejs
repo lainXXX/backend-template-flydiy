@@ -20,20 +20,25 @@ import lombok.Getter;
  * 枚举
  *
  * @author 飞速低代码平台
- * @link
- * @version <%- baseDependence.displayName %>
  */
 @Getter
 @AllArgsConstructor
 public enum <%-className %> implements <%-interfaceType %> {
-
     <%_ if (field.columnConfig && field.columnConfig.enum) {
         let enumConfig = field.columnConfig.enum;
         enumConfig.values.forEach(em => {
         let enumName = field.propertyName + "_" + em.value -%>
 <%_ if (enumType == 'Integer') { -%>
+
+    /**
+     * <%-em.desc %>
+     */
     <%-util.toUpperCase(enumName) %>(<%-em.value %>, "<%-util.toUpperCase(enumName) %>", "<%-em.desc %>"),
 <%_ } else { -%>
+
+    /**
+     * <%-em.desc %>
+     */
     <%-util.toUpperCase(enumName) %>("<%-em.value %>", "<%-util.toUpperCase(enumName) %>", "<%-em.desc %>"),
 <%_ } -%>
         <%_ }) -%>
@@ -44,28 +49,17 @@ public enum <%-className %> implements <%-interfaceType %> {
      * 值
      */
     @EnumValue
-    private <%- enumType %> code;
+    private final <%- enumType %> code;
 
     /**
-     * name
+     * 名称
      */
-    private String name;
+    private final String name;
 
     /**
      * 描述
      */
-    private String desc;
-
-    @Override
-    public <%- enumType %> getCode() {
-
-        return this.code;
-    }
-
-    public String getDesc() {
-
-        return this.desc;
-    }
+    private final String desc;
 
     /**
      * 根据描述获取枚举
@@ -74,14 +68,12 @@ public enum <%-className %> implements <%-interfaceType %> {
      * @return 枚举
      */
     public static <%-className %> getCodeByDesc(String desc) {
-
         for (<%-className %> value : <%-className %>.values()) {
-
             if (StrUtil.equals(desc, value.getDesc())) {
                 return value;
             }
-
         }
         return null;
     }
+
 }

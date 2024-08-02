@@ -18,21 +18,20 @@ import java.util.List;
  * Query对象
  *
  * @author 飞速低代码平台
- * @link
- * @version <%- baseDependence.displayName %>
  */
+@ApiModel
 @Data
 <%_ if(data.sqlInputParams != null && data.sqlInputParams.length >0) { -%>
 @AllArgsConstructor
 <% } %>
 @NoArgsConstructor
-@ApiModel
 public class <%-util.capFirst(className) %><%-util.capFirst(data.sqlInfo.name) %>SqlQuery extends QUERY implements Serializable {
-
-    /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 <%_ if(data.sqlInputParams != null && data.sqlInputParams.length >0) { -%>
     <%_ data.sqlInputParams.forEach(function(param){ -%>
+    /**
+     * <%-param.name %>
+     */
         <%_ if (param.codeFieldType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
@@ -55,7 +54,10 @@ public class <%-util.capFirst(className) %><%-util.capFirst(data.sqlInfo.name) %
     <%_ } -%>
      <%_ }}) -%>
 <% } %>
-    @ApiModelProperty(hidden = true)
+    /**
+     * 最大删除数量(内置参数)
+     */
+    @ApiModelProperty(value ="id集合", hidden = true)
     private Long _maxOutput_;
 
 }

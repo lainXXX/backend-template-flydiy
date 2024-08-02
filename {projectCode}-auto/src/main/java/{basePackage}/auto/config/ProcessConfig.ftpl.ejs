@@ -1,0 +1,30 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.plugin.process.engine.support.event.ProcessEventListener;
+<%_ processImports.forEach(processImport => { -%>
+<%- processImport %>
+<%_ }) -%>
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * 流程 配置类
+ *
+ * @author 飞速低代码平台
+ */
+@Slf4j
+@Configuration
+public class ProcessConfig {
+
+    /**
+     * 流程回调事件监听器
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public ProcessEventListener processEventListener() {
+        return new ProcessEventListenerImpl();
+    }
+
+}

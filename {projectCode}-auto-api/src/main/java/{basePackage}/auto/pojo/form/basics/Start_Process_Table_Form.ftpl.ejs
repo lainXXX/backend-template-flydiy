@@ -52,23 +52,22 @@ import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumArrayDeserializer
  * Form对象
  *
  * @author 飞速低代码平台
- * @link
- * @version <%- baseDependence.displayName %>
  */
+@ApiModel
 @Data
 <%_ if (inputParams != null && inputParams.length > 0) { -%>
 @AllArgsConstructor
 <%_ } -%>
 @NoArgsConstructor
-@ApiModel
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
 public class <%- util.capFirst(className) %> extends FORM implements Serializable {
-
-    /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
-    <%_ inputParams.forEach(inputParam => {
-        let paramType = inputParam.propertyType == 'Enum' ? (poClassName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType
+    <%_ inputParams.forEach(inputParam => {-%>
+    /**
+     * <%- inputParam.propertyDisplayName %>
+     */
+<%_ let paramType = inputParam.propertyType == 'Enum' ? (poClassName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType
         if (inputParam.buildIn == '0') { -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
         <%_ } else { -%>
@@ -109,8 +108,6 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
 
     @Data
     public static class StartParameterCriteria implements Serializable{
-
-        /** default serialVersionUID */
         private static final long serialVersionUID = 1L;
 
         /**

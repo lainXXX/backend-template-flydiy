@@ -43,9 +43,8 @@ import lombok.NoArgsConstructor;
  * VO对象
  *
  * @author 飞速低代码平台
- * @link
- * @version <%- baseDependence.displayName %>
  */
+@ApiModel
 @Data
 <%_ if (outParams != null && outParams.length > 0) { -%>
 @AllArgsConstructor
@@ -53,10 +52,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 <%_ } -%>
 @NoArgsConstructor
-@ApiModel
 public class <%- util.capFirst(className) %> extends VO implements Serializable {
-
-    /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
 <%_
@@ -75,8 +71,11 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE' || base.ap
     }
     if (enumReplace != null && enumReplace.length > 0) {
         replaceContext = enumReplace.join(',');
-    }
-    if (outParam.propertyType !== 'Object') { -%>
+    }-%>
+    /**
+     * <%- outParam.propertyDisplayName %>
+     */
+    <%_ if (outParam.propertyType !== 'Object') { -%>
     <%_ if (fieldType === 'Date') { -%>
         <%_ if (outParam.columnType == 'DATE') { -%>
     @Excel(name = "<%- util.toCamelCase(outParam.propertyDisplayName, false) %>", exportFormat = "yyyy-MM-dd", width = 15)
@@ -112,9 +111,13 @@ if (base.apiType === 'EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE' || base.ap
         outParam.realTypeName = fn.getVarRawName(outParam.realTypeName);
         if (outParam.propertyName === 'timestamp') {
             outParam.propertyType = 'Instant';
-        }
-        // 添加Form对象的返回值规则
-        if (outParam.returnRule !== null && outParam.returnRule !== '') { -%>
+        }-%>
+    /**
+     * <%- outParam.propertyDisplayName %>
+     */
+    <%_
+    // 添加Form对象的返回值规则
+    if (outParam.returnRule !== null && outParam.returnRule !== '') { -%>
     <%_ outParam.returnRule -%>
     <%_ } -%>
     @ApiModelProperty("<%- outParam.propertyDisplayName -%>")
@@ -214,8 +217,11 @@ outParams.forEach(outParam => {
         const childrens = outParam.children;
         childrens.forEach(children => {
         children.propertyName = fn.getVarRawName(children.propertyName);
-        children.realTypeName = fn.getVarRawName(children.realTypeName);
-            if (children.propertyType === 'Object') {
+        children.realTypeName = fn.getVarRawName(children.realTypeName); -%>
+        /**
+         * <%- children.propertyDisplayName %>
+         */
+        <%_ if (children.propertyType === 'Object') {
         if (children.array && children.dataDomainId !== 'STAFF_MULTIPLE' && children.dataDomainId !== 'DEPT_MULTIPLE') {
             let listType = `List<${logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME}>`;-%>
         <%_ if (children.children == null || children.children.length === 0) {-%>
@@ -290,8 +296,11 @@ outParams.forEach(outParam => {
         <%_
         const sonChildrens = children.children;
         sonChildrens.forEach(sonChildren => {
-            sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
-        if (sonChildren.returnRule != null && sonChildren.returnRule !== '') { -%>
+            sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);-%>
+            /**
+             * <%- sonChildren.propertyDisplayName %>
+             */
+        <%_ if (sonChildren.returnRule != null && sonChildren.returnRule !== '') { -%>
             <%- sonChildren.returnRule %>
             <%_ } -%>
             @ApiModelProperty("<%- sonChildren.propertyDisplayName %>")

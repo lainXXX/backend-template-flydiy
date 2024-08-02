@@ -69,8 +69,6 @@ import java.util.stream.Collectors;
  * Controller控制器
  *
  * @author 飞速低代码平台
- * @version <%- baseDependence.displayName %>
- * @link
  */
 @Api(tags = "<%- controllerDisplayName %>")
 @RestController
@@ -279,7 +277,7 @@ api.apiDefinitions.forEach(apiDefinition => {
      * <%- methodDisplayName %>
      */
 <%_ if (repeatCheckHttp != null && repeatCheckHttp.length > 0) { -%>
-    @RepeatCheckHttp(timeout = <%- repeatCheckHttp %>)
+    @Idempotent(interval = <%- repeatCheckHttp %>)
 <%_ } -%>
 <%_ controllerCustomAnnotationList.forEach(controllerCustomAnnotation => { -%>
     <%- controllerCustomAnnotation %>
@@ -498,16 +496,16 @@ api.apiDefinitions.forEach(apiDefinition => {
     }
 
 <%_ } else if (apiType === 'DOWNLOAD_TEMPLATE') { -%>
-        public void <%- methodName %>(@RequestBody <%- pojoClassName %>Query query, HttpServletResponse response) {
+    public void <%- methodName %>(@RequestBody <%- pojoClassName %>Query query, HttpServletResponse response) {
 
         // 替换下划线
         if (CollUtil.isNotEmpty(query.getTitleList())) {
-        query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
+            query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
         }
 
         // 导出表头
         excelTemplate.exportExcel(response,"<%- methodDisplayName %>",query.getTitleList(), new ArrayList<>(), <%- pojoClassName %>VO.class);
-        }
+    }
 
 <%_ } else if (apiType === 'IMPORT' && moduleType === 'DTO') { -%>
     public <%-  outParamType %> <%- methodName %>(MultipartFile file) {

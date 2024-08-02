@@ -14,28 +14,28 @@ import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 import org.springframework.context.annotation.Lazy;
 import org.springframework.context.annotation.Primary;
+import lombok.extern.slf4j.Slf4j;
 
 import javax.annotation.Resource;
 import javax.sql.DataSource;
 import java.util.Map;
 
 /**
- * <p>描述: 数据源配置
- * 动态数据源配置（切换为sharding-jdbc数据源 => @DS(DataSourceConfig.SHARDING_DATA_SOURCE_NAME)）
- * </p>
+ * 数据源、动态数据源 配置类
+ * 切换为sharding-jdbc数据源 => @DS(DataSourceConfig.SHARDING_DATA_SOURCE_NAME)
  *
-* @author 飞速低代码平台
-* @link
-* @version 飞速后端模版
+ * @author 飞速低代码平台
  */
+@Slf4j
 @Configuration
 @AutoConfigureBefore({DynamicDataSourceAutoConfiguration.class, SpringBootConfiguration.class})
-public class DataSourceConfiguration {
+public class DataSourceConfig {
 
     /**
      * 分库分表数据源名称
      */
     public static final String SHARDING_DATA_SOURCE_NAME = "sharding";
+
     /**
      * 动态数据源配置项
      */
@@ -73,8 +73,8 @@ public class DataSourceConfiguration {
      * 当spring存在多个数据源时, 自动注入的是首选的对象
      * 设置为主要的数据源之后，就可以支持sharding-jdbc原生的配置方式了
      */
-    @Primary
     @Bean
+    @Primary
     public DataSource dataSource() {
         DynamicRoutingDataSource dataSource = new DynamicRoutingDataSource();
         dataSource.setPrimary(properties.getPrimary());

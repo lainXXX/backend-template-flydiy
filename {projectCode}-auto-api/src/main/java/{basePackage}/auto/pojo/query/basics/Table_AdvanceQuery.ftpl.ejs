@@ -13,6 +13,7 @@ import org.hibernate.validator.constraints.Length;
 import cn.flydiy.cloud.base.data.pojo.criteria.BaseCriteria;
 import cn.flydiy.cloud.base.data.pojo.criteria.filter.*;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import org.hibernate.validator.constraints.Range;
@@ -30,16 +31,13 @@ import java.util.*;
  * Criteria对象
  *
  * @author 飞速低代码平台
- * @link
- * @version <%- baseDependence.displayName %>
  */
+@ApiModel
 @Data
 @NoArgsConstructor
-@ApiModel
+@EqualsAndHashCode(callSuper = true)
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
 public class <%- util.capFirst(className) %> extends BaseCriteria {
-
-    /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
     <%_let table; -%>
@@ -47,6 +45,9 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
     <%_ if (table != null) { -%>
         <%_ table.fields.forEach(item => {
             if (item.dataDomainId === 'STAFF_MULTIPLE' || item.dataDomainId === 'DEPT_MULTIPLE') { return; } -%>
+    /**
+     * <%- item.columnDisplayName %>
+     */
     @ApiModelProperty("<%- item.columnDisplayName %>")
                 <%_ if (util.capFirst(item.propertyType) == 'Java.time.Instant') { -%>
     private InstantFilter <%- util.uncapFirst(item.propertyName) %>;
@@ -60,19 +61,29 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
                 <%_ } -%>
         <%_ }) -%>
     <%_ } -%>
+    /**
+     * OR条件集合
+     */
+    @ApiModelProperty(value ="OR条件集合", hidden=true)
     private List<<%- util.capFirst(className) %>> _OR_;
 
+    /**
+     * AND条件集合
+     */
+    @ApiModelProperty(value ="AND条件集合", hidden=true)
     private List<<%- util.capFirst(className) %>> _AND_;
 
     <%_ if (apiType === 'ADVANCE_EXPORT') { -%>
     /**
      * 自定义表头
      */
+    @ApiModelProperty(value ="自定义表头", hidden=true)
     private List<ColHeader> titleList;
 
     /**
      * id集合
      */
+    @ApiModelProperty(value ="id集合", hidden=true)
     private List<<%- idType %>> ids;
     <%_ } -%>
 }

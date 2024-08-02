@@ -33,8 +33,6 @@ import java.util.*;
  * 操作日志Controller控制器
  *
  * @author 飞速低代码平台
- * @version 飞速后端模版
- * @link
  */
 @Api(tags = "操作日志")
 @RestController
@@ -47,7 +45,10 @@ public class AppOperateLogController {
      * 分页列表查询
      */
     @ApiOperation("分页列表查询")
-    @PostMapping({"/api/v1/t-api-log/page-list", Constant.INNER_PATH_PREFIX + "/api/v1/t-api-log/page-list"})
+    @PostMapping({
+            "/api/v1/t-api-log/page-list",
+            Constant.INNER_PATH_PREFIX + "/api/v1/t-api-log/page-list"
+    })
     <%_ sourceType = 'AppOperateLogPageListVO' -%>
     public ResponseInfo<PageData<<%- sourceType %>>> pageList(PageQuery pageDTO, @RequestBody AppOperateLogPageListQuery query) {
 
@@ -61,10 +62,10 @@ public class AppOperateLogController {
         PageData<<%- sourceType %>> pageResult = appOperateLogService.pageList(query, pageDTO);
 
         // 格式化出参
-        pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
+        pageResult.getRows().forEach(ParameterSupport::formatParameter);
 
+        // 返回结果
         return ResponseInfo.<PageData<<%- sourceType %>>>success().data(pageResult);
-
     }
 
 }

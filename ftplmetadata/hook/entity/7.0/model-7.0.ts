@@ -70,7 +70,7 @@ export class ExtendJson_7_0 {
     annotation: ExtendJsonAnnotation_7_0; // 自定义注解
     skipControllers: string[]; // 忽略不生成的API
     omitBasicController: boolean; // 忽略不生成的BASIC API
-    mapperAnnotation : ExtendJsonMapperAnnotation_7_0; // Mapper自定义注解
+    mapperAnnotation: ExtendJsonMapperAnnotation_7_0; // Mapper自定义注解
     encryptionConf: ExtendJsonEncryptionConf_7_0; //加密信息
     enableAuditLog: boolean; // 开启审计日志
     enableSharding: boolean; // 开启分库分表

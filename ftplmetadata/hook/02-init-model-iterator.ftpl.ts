@@ -11,12 +11,12 @@ export function register() {
 export class InitModelIterator extends MainIteratorHandler<Model_7_0, any, ModelOption> {
 
 
-    in : {
-         models: Model_7_0[] ,
-         modelColumns: ModelColumn_7_0[],
-        modelIndexs:  ModelIndex_7_0[] ,
-        modelSysColumns:  ModelSysColumn_7_0[] ,
-        project : Project_7_0 ,
+    in: {
+        models: Model_7_0[],
+        modelColumns: ModelColumn_7_0[],
+        modelIndexs: ModelIndex_7_0[],
+        modelSysColumns: ModelSysColumn_7_0[],
+        project: Project_7_0,
     }
 
     out = {
@@ -24,13 +24,13 @@ export class InitModelIterator extends MainIteratorHandler<Model_7_0, any, Model
         fieldSysList: [],
     };
 
-    init(MD: any){
+    init(MD: any) {
         this.in = {
-            models: MD.models as Model_7_0[] ,
+            models: MD.models as Model_7_0[],
             modelColumns: MD.modelColumns as ModelColumn_7_0[],
-            modelIndexs: (MD.modelIndexs ? MD.modelIndexs : []) as ModelIndex_7_0[] ,
-            modelSysColumns: MD.modelSysColumns as ModelSysColumn_7_0[] ,
-            project : MD.project[0] as Project_7_0,
+            modelIndexs: (MD.modelIndexs ? MD.modelIndexs : []) as ModelIndex_7_0[],
+            modelSysColumns: MD.modelSysColumns as ModelSysColumn_7_0[],
+            project: MD.project[0] as Project_7_0,
         }
     }
 
@@ -41,14 +41,14 @@ export class InitModelIterator extends MainIteratorHandler<Model_7_0, any, Model
         const modelIndexs: ModelIndex_7_0[] = this.in.modelIndexs;
         const project: Project_7_0 = this.in.project;
 
-        const options:ModelOption = {
-            models:models,
-            modelColumns:modelColumns,
-            modelIndexs:modelIndexs,
-            project:project,
+        const options: ModelOption = {
+            models: models,
+            modelColumns: modelColumns,
+            modelIndexs: modelIndexs,
+            project: project,
         }
 
-        const itemList = models.map((m)=>{
+        const itemList = models.map((m) => {
             return new IteratorItem(m);
         })
 
@@ -79,7 +79,7 @@ export class InitModelIterator extends MainIteratorHandler<Model_7_0, any, Model
     }
 }
 
-export class ModelOption{
+export class ModelOption {
     models: Model_7_0[];
     modelColumns: ModelColumn_7_0[];
     modelIndexs: ModelIndex_7_0[];

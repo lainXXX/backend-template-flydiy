@@ -1,18 +1,20 @@
- # FlyDiy后端开发模版 1.1.2
+# （<%- MD.projectInfo.moduleName %>）
 
- ## 目录结构
+## 目录结构
 
- - <%- MD.projectInfo.moduleName %>-auto: 自动生成模块。用于存放平台自动生成的源代码，每次通过平台提交代码后都会全部覆盖里面的文件，```开发人员不可手动修改！！！```
+- <%- MD.projectInfo.moduleName %>-common: 系统扩展模块。用于存放开发人员手工定制开发的源代码。初始化工程时会自动生成，二次更新时不会覆盖
 
- - <%- MD.projectInfo.moduleName %>-auto-api: 自动生成模块。用于存放平台自动生成的Feign Api，每次通过平台提交代码后都会全部覆盖里面的文件，```开发人员不可手动修改！！！！！```
+- <%- MD.projectInfo.moduleName %>-auto: 自动生成模块。用于存放平台自动生成的源代码，每次通过平台提交代码后都会全部覆盖里面的文件，```开发人员不可手动修改！！！```
 
- - <%- MD.projectInfo.moduleName %>-ext：系统扩展模块。用于存放开发人员手工定制开发的源代码。初始化工程时会自动生成，二次更新时不会覆盖
+- <%- MD.projectInfo.moduleName %>-auto-api: 自动生成模块。用于存放平台自动生成的Feign Api，每次通过平台提交代码后都会全部覆盖里面的文件，```开发人员不可手动修改！！！！！```
 
- - <%- MD.projectInfo.moduleName %>-ext-api: 系统扩展模块。用于存放开发人员手工定制开发的Feign Api。初始化工程时会自动生成，二次更新时不会覆盖
+- <%- MD.projectInfo.moduleName %>-ext：系统扩展模块。用于存放开发人员手工定制开发的源代码。初始化工程时会自动生成，二次更新时不会覆盖
 
- - <%- MD.projectInfo.moduleName %>-start：系统启动模块。用于存放项目的启动类/工程配置等。初始化工程时会自动生成，二次更新时不会覆盖
+- <%- MD.projectInfo.moduleName %>-ext-api: 系统扩展模块。用于存放开发人员手工定制开发的Feign Api。初始化工程时会自动生成，二次更新时不会覆盖
 
- - 其他根目录文件：用于存放项目相构建/部署相关的文件。初始化工程时会自动生成，二次更新时不会覆盖
+- <%- MD.projectInfo.moduleName %>-start：系统启动模块。用于存放项目的启动类/工程配置等。初始化工程时会自动生成，二次更新时不会覆盖
+
+- 其他根目录文件：用于存放项目相构建/部署相关的文件。初始化工程时会自动生成，二次更新时不会覆盖
 
 ## 接口规范
 
@@ -72,6 +74,7 @@ public interface XXXPlugin {
      * @param methodName
      */
     default void beforeOnQuery(XXXQuery query, String methodName) {
+
     }
 
     /**
@@ -80,8 +83,8 @@ public interface XXXPlugin {
      * @param methodName
      */
     default void afterOnQuery(List<XXVO> list, String methodName) {
-    }
 
+    }
 
     /**
      * 创建数据时保存数据库之前的操作
@@ -90,6 +93,7 @@ public interface XXXPlugin {
      * @param methodName
      */
     default void beforeOnCreate(XXXCreateForm form, String methodName) {
+
     }
 
     /**
@@ -99,6 +103,7 @@ public interface XXXPlugin {
      * @param methodName
      */
     default void afterOnCreate(XXXPO po, String methodName) {
+
     }
 
     /**
@@ -108,6 +113,7 @@ public interface XXXPlugin {
      * @param methodName
      */
     default void beforeOnUpdate(XXXUpdateForm form, String methodName) {
+
     }
 
     /**
@@ -117,6 +123,7 @@ public interface XXXPlugin {
      * @param methodName
      */
     default void afterOnUpdate(XXXPO po, String methodName) {
+
     }
 
     /**
@@ -126,6 +133,7 @@ public interface XXXPlugin {
      * @param methodName
      */
     default void beforeOnDelete(XXXPO po, String methodName) {
+
     }
 
     /**
@@ -135,7 +143,9 @@ public interface XXXPlugin {
      * @param methodName
      */
     default void afterOnDelete(XXXPO po, String methodName){
+
     }
+
 }
 ```
 
@@ -149,21 +159,23 @@ public interface XXXPlugin {
 ```java
 @Component
 public class XXXExtPlugin implements XXXMasterPlugin {
+
     @Override
     public void beforeOnCreate(DemoUserCreateForm form, String methodName) {
-        // TODO 保存数据之前的前置操作,比如添加自己的验证规则/设置主键ID的生成策略（当主键）
+        // TODO 保存数据之前的前置操作，比如添加自己的验证规则/设置主键ID的生成策略（当主键）
     }
 
     @Override
     public void afterOnCreate(DemoUserPO po, String methodName) {
         // TODO 保存数据之后的后置操作
     }
+
 }
 ```
 
 ## 本地启动
 
-配置文件默认会使用application-local.yml，不需要做额外的配置就可以启动工程。
+配置文件默认会使用application-local.properties，不需要做额外的配置就可以启动工程。
 
 
 ### Maven工程启动
@@ -175,22 +187,6 @@ public class XXXExtPlugin implements XXXMasterPlugin {
 - swagger文档地址： http://localhost:8080/doc.html#/home
 
 
-## 飞速云部署
-
-工程默认会生成飞速云部署所需要的启动和停止脚本。同时，会将生成的jar包自动打包为飞速云需要的zip文件
-
-## 初始化数据
-
-- 脚本文件路径：<%- MD.projectInfo.moduleName %>-auto/src/main/resources/db
-- 首次部署时，如果选择的是管理后台模版，需要将平台依赖的表结构和数据初始化到当前的业务数据库，文件为schema-gcommon-admin.sql和data-gcommon-admin.sql
-- 平台每次提交代码时，会将数据表模型中的DDL语句自动生成到脚本目录schema-auto.sql中，里面会包括每次的表结构变更，开发人员按需执行里面的DDL语句
-
-### Gradle工程
-- 命令： gradle clean build -x test
-- 文件路径：<%- MD.projectInfo.moduleName %>-start/build/distributions/dist.zip
-
 ### Maven工程
 - 命令： mvn clean package -DskipTests
 - 文件路径：<%- MD.projectInfo.moduleName %>-start/target/dist.zip
-
-

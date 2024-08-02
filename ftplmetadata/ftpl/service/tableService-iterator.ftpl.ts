@@ -11,18 +11,18 @@ export function register() {
 export class TableServiceIteratorFtpl extends MainIteratorHandler<TableInfo_6_0, TableServiceExt, TableServiceOption> {
 
 
-    in : {
+    in: {
         projectInfo: any,
         baseDependence: any,
         tables: TableInfo_6_0[],
-        logicInfos:  Array<LogicInfo_7_0>,
-        projectCode : string,
-        basePackage : string,
+        logicInfos: Array<LogicInfo_7_0>,
+        projectCode: string,
+        basePackage: string,
         modelColumns: ModelColumn_7_0[],
     }
 
-    fn:{
-        getPrimaryKey:any,
+    fn: {
+        getPrimaryKey: any,
     }
 
     init(MD: any) {
@@ -31,13 +31,13 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<TableInfo_6_0,
             baseDependence: MD.projectInfo.baseDependence,
             tables: MD.tables as TableInfo_6_0[],
             logicInfos: MD.logicInfos as Array<LogicInfo_7_0>,
-            projectCode : MD.projectCode,
-            basePackage : MD.basePackage,
-            modelColumns : MD.modelColumns as ModelColumn_7_0[],
+            projectCode: MD.projectCode,
+            basePackage: MD.basePackage,
+            modelColumns: MD.modelColumns as ModelColumn_7_0[],
         }
 
         this.fn = {
-            getPrimaryKey:(className: any) => FN.getPrimaryKey(this.in.tables,className),
+            getPrimaryKey: (className: any) => FN.getPrimaryKey(this.in.tables, className),
         }
 
     }
@@ -82,7 +82,7 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<TableInfo_6_0,
 
 
         const hasTreeListMapping = {}
-        this.in.logicInfos.forEach((api)=>{
+        this.in.logicInfos.forEach((api) => {
             if (api.apiType === 'TREE_LIST') {
                 //是否有创建树形逻辑接口
                 hasTreeListMapping[api.referenceId] = true
@@ -91,7 +91,7 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<TableInfo_6_0,
 
 
         const itemList = tables.map((table) => {
-            let associationModelIds : string[] =[]
+            let associationModelIds: string[] = []
             associationModelIds.push(table.table.id);
             for (const modelColumn of this.in.modelColumns) {
                 if (modelColumn.columnConfig
@@ -110,9 +110,9 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<TableInfo_6_0,
             }
             const associationModels = tables.filter(table => associationModelIds.includes(table.table.id))
 
-            const ext:TableServiceExt = {
+            const ext: TableServiceExt = {
                 hasTreeList: !!hasTreeListMapping[table.table.id],
-                primaryKey : this.fn.getPrimaryKey(table.table.className),
+                primaryKey: this.fn.getPrimaryKey(table.table.className),
                 checkTableExistsEnum: FN.checkTableExistsEnum(table),
                 associationModels: associationModels,
             }
