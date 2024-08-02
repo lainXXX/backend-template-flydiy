@@ -63,7 +63,6 @@ public class IdempotentAspect {
 
     }
 
-
     @Around("idempotent()")
     public Object around(ProceedingJoinPoint joinPoint) throws Throwable {
 
@@ -77,8 +76,10 @@ public class IdempotentAspect {
 
         // 获取请求对象
         HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
+
         // 获取客户端IP
         String ip = ServletUtil.getClientIP(request);
+
         // 获取用户
         String username = SecurityUtils.getUsername();
 
