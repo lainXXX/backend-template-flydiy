@@ -33,7 +33,10 @@ public class AiAppController {
     @PostMapping("/api/v1/compose/chat")
     public ResponseInfo<JSONObject> composeChat(@RequestBody ComposeChatApiQuery query) {
 
+        // 调用Service
         JSONObject vo = aiAppService.composeChat(query);
+
+        // 返回结果
         return ResponseInfo.<JSONObject>success().data(vo);
     }
 
@@ -44,7 +47,10 @@ public class AiAppController {
     @PostMapping("/api/v1/find-by-id/ai-app-detail")
     public ResponseInfo<AiAppDetailVO> findByIdAiAppDetail(@RequestParam String id) {
 
+        // 调用Service
         AiAppDetailVO vo = aiAppService.findByIdAiAppDetail(id);
+
+        // 返回结果
         return ResponseInfo.<AiAppDetailVO>success().data(vo);
     }
 
