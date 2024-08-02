@@ -123,8 +123,8 @@ export class AopFtpl extends MainHandler {
             }));
 
         // 生成审计日志存储接口
-        await fs.writeFile(`${autoSourceBasePath}/log/FlyDataAuditLoggingStorer.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/log/FlyDataAuditLoggingStorer.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceBasePath}/log/DataAuditLoggingDBStorer.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/log/DataAuditLoggingDBStorer.ftpl.ejs`),
             {
                 projectInfo: projectInfo,
                 baseDependence: baseDependence,
