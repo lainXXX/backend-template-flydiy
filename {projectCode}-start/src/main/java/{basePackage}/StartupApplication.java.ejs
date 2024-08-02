@@ -14,12 +14,19 @@ import org.springframework.boot.autoconfigure.domain.EntityScan;
  * 
  * @author 飞速低代码平台
  */
+@EnableSwagger2
 <%_ if (MD.projectInfo.templateCode === 'server-runtime') { -%>
 @EnableProcessEngine
 <%_ } -%>
-@EnableSwagger2
-@EntityScan({"<%- MD.projectInfo.basePackage %>.auto.pojo.po", "<%- MD.projectInfo.basePackage %>.ext.pojo.po"})
-@EnableFeignClients(basePackages = {"<%- MD.projectInfo.basePackage %>.auto.api","<%- MD.projectInfo.basePackage %>.ext.api","<%- MD.projectInfo.basePackage %>.auto.config"})
+@EntityScan(basePackages = {
+        "<%- MD.projectInfo.basePackage %>.auto.pojo.po",
+        "<%- MD.projectInfo.basePackage %>.ext.pojo.po"
+})
+@EnableFeignClients(basePackages = {
+        "<%- MD.projectInfo.basePackage %>.auto.api",
+        "<%- MD.projectInfo.basePackage %>.auto.config"
+        "<%- MD.projectInfo.basePackage %>.ext.api",
+})
 @SpringBootApplication
 public class StartupApplication {
 
