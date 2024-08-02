@@ -303,7 +303,7 @@ export class WebFtpl extends MainHandler {
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.extend.poi.excel.*;`);
-            logicControllerImports.push(`import ${projectInfo.basePackage}.auto.aop.annotation.RepeatCheckHttp;`);
+            logicControllerImports.push(`import ${projectInfo.basePackage}.auto.annotation.Idempotent;`);
 
             if (apiHasVo) {
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
