@@ -1,0 +1,92 @@
+package <%- basePackage %>.impl;
+
+import <%- basePackage %>.TranslateAspect;
+import cn.flydiy.cloud.base.response.data.PageData;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.json.JSONUtil;
+import lombok.extern.slf4j.Slf4j;
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Pointcut;
+<%_ translateImports.forEach(translateImport => { -%>
+<%- translateImport %>
+<%_ }) -%>
+
+import java.util.Collection;
+import java.util.List;
+
+/**
+ * 翻译切面 默认实现
+ *
+ * @author 飞速低代码平台
+ */
+@Slf4j
+@Aspect
+public class TranslateAspectImpl implements TranslateAspect {
+
+    /**
+     * 切点：所有单表基础方法以及主从表基础方法（查询类型）
+     */
+    @Override
+    @Pointcut("(execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.list(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.fuzzyList(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.advanceList(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.advancePageList(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.findById(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.findByIds(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.pageList(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.fuzzyPageList(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.listOne(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.advanceListOne(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.export(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.newExport(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.advanceExport(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..auto.service.master.*.list(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..auto.service.master.*.advanceList(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..auto.service.master.*.advancePageList(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..auto.service.master.*.findByIds(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..auto.service.master.*.pageList(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..auto.service.master.*.listOne(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..auto.service.master.*.advanceListOne(..))) ")
+    public void pointcut() {
+
+    }
+
+    /**
+     * 执行翻译替换
+     *
+     * @param joinPoint 切点
+     * @return 修改的后结果
+     * @throws Throwable 异常
+     */
+    @Around("pointcut()")
+    public Object around(ProceedingJoinPoint joinPoint) throws Throwable {
+
+        log.info("进入查询接口返回值翻译切面: {}, 参数: {}", joinPoint.getSignature().getDeclaringType(), JSONUtil.toJsonStr(joinPoint.getArgs()));
+
+        Object result = joinPoint.proceed(joinPoint.getArgs());
+
+        log.info("开始翻译查询接口返回值: {}, 返回值: {}", joinPoint.getSignature().getDeclaringType(), JSONUtil.toJsonStr(result));
+
+        if (result instanceof List) {
+
+            Collection<?> coll = (Collection<?>) result;
+            coll.forEach(TranslateUtil::translate);
+
+        } else if (result instanceof PageData) {
+
+            PageData<?> pageData = (PageData<?>) result;
+            List<?> rows = pageData.getRows();
+
+            if (CollUtil.isNotEmpty(rows)) {
+                rows.forEach(TranslateUtil::translate);
+            }
+        } else {
+            TranslateUtil.translate(result);
+        }
+
+        return result;
+    }
+
+}

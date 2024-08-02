@@ -42,11 +42,15 @@ export class ConfigFtpl extends MainHandler {
         // 代码源文件的基础路径
         const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
 
+        // AOP配置类所需的导包
         let aopImports: string[] = [];
         aopImports.push(`import ${projectInfo.basePackage}.auto.aop.ApiLogAspect;`);
+        aopImports.push(`import ${projectInfo.basePackage}.auto.aop.impl.ApiLogAspectImpl;`);
         aopImports.push(`import ${projectInfo.basePackage}.auto.aop.IdempotentAspect;`);
+        aopImports.push(`import ${projectInfo.basePackage}.auto.aop.impl.IdempotentAspectImpl;`);
         aopImports.push(`import ${projectInfo.basePackage}.auto.aop.TranslateAspect;`);
-
+        aopImports.push(`import ${projectInfo.basePackage}.auto.aop.impl.TranslateAspectImpl;`);
+        // 生成AOP配置类
         await fs.writeFile(`${autoSourceBasePath}/config/AopConfig.java`, await ejs.render(
         await fs.getFtplEjs(`/${autoEjsBasePath}/config/AopConfig.ftpl.ejs`),
         {

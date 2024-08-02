@@ -17,17 +17,13 @@ import org.springframework.context.annotation.Configuration;
 public class AopConfig {
 
    /**
-    * 根据配置条件创建 ApiLogAspect 的 Bean 实例。
-    *
-    * 如果属性 "enableOperationLog" 的值为 "true"（或未设置，因为 matchIfMissing=false），则创建 ApiLogAspect 实例，
-    * 否则不创建。该条件注解用于根据配置动态决定是否启用操作日志记录。
-    *
-    * @return ApiLogAspect 的 Bean 实例（如果条件匹配），否则返回 null。
+    * API日志切面
     */
     @Bean
+    @ConditionalOnMissingBean
     @ConditionalOnProperty(value = "enableOperationLog", havingValue = "true", matchIfMissing = false)
     public ApiLogAspect apiLogAspect() {
-        return new ApiLogAspect();
+        return new ApiLogAspectImpl();
     }
 
     /**
@@ -36,7 +32,7 @@ public class AopConfig {
     @Bean
     @ConditionalOnMissingBean
     public IdempotentAspect idempotentAspect() {
-        return new IdempotentAspect();
+        return new IdempotentAspectImpl();
     }
 
     /**
@@ -45,7 +41,7 @@ public class AopConfig {
     @Bean
     @ConditionalOnMissingBean
     public TranslateAspect translateAspect() {
-        return new TranslateAspect();
+        return new TranslateAspectImpl();
     }
 
 }
