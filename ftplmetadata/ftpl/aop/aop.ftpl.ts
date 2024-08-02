@@ -50,11 +50,21 @@ export class AopFtpl extends MainHandler {
                 util: util
             }));
 
-        let idempotentAspectImports: string[] = [];
-        idempotentAspectImports.push(`import ${projectInfo.basePackage}.auto.annotation.Idempotent;`);
-
+        // 生成幂等操作切面的接口
         await fs.writeFile(`${autoSourceBasePath}/aop/IdempotentAspect.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/aop/IdempotentAspect.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                util: util,
+            }));
+        // 实现类所需要的导包
+        let idempotentAspectImports: string[] = [];
+        idempotentAspectImports.push(`import ${projectInfo.basePackage}.auto.annotation.Idempotent;`);
+        // 生成幂等操作切面的实现类
+        await fs.writeFile(`${autoSourceBasePath}/aop/impl/IdempotentAspectImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/aop/impl/IdempotentAspectImpl.ftpl.ejs`),
             {
                 projectInfo: projectInfo,
                 baseDependence: baseDependence,
@@ -78,10 +88,21 @@ export class AopFtpl extends MainHandler {
                 util: util
             }));
 
-        let translateImports: string[] = [];
-        translateImports.push(`import ${projectInfo.basePackage}.auto.util.TranslateUtil;`);
+        // 生成翻译切面的接口
         await fs.writeFile(`${autoSourceBasePath}/aop/TranslateAspect.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/aop/TranslateAspect.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                util: util
+            }));
+        // 实现类所需要的导包
+        let translateImports: string[] = [];
+        translateImports.push(`import ${projectInfo.basePackage}.auto.util.TranslateUtil;`);
+        // 生成翻译切面的实现类
+        await fs.writeFile(`${autoSourceBasePath}/aop/impl/TranslateAspectImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/aop/impl/TranslateAspectImpl.ftpl.ejs`),
             {
                 projectInfo: projectInfo,
                 baseDependence: baseDependence,

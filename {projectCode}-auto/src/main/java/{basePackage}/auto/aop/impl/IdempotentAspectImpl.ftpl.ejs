@@ -1,0 +1,124 @@
+package <%- basePackage %>.impl;
+
+import <%- basePackage %>.IdempotentAspect;
+import cn.flydiy.cloud.base.exception.plugin.ValidatorException;
+import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
+import cn.flydiy.cloud.common.limit.AccessSpeedLimit;
+import cn.flydiy.cloud.common.utils.SecurityUtils;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.crypto.SecureUtil;
+import cn.hutool.extra.servlet.ServletUtil;
+<%_ idempotentAspectImports.forEach(idempotentAspectImport => { -%>
+<%- idempotentAspectImport %>
+<%_ }) -%>
+
+import org.aspectj.lang.ProceedingJoinPoint;
+import org.aspectj.lang.annotation.Around;
+import org.aspectj.lang.annotation.Aspect;
+import org.aspectj.lang.annotation.Pointcut;
+import org.aspectj.lang.reflect.MethodSignature;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnClass;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.stereotype.Component;
+import org.springframework.web.context.request.RequestContextHolder;
+import org.springframework.web.context.request.ServletRequestAttributes;
+import redis.clients.jedis.JedisPool;
+
+import javax.servlet.http.HttpServletRequest;
+import java.lang.reflect.Method;
+import java.util.Arrays;
+import java.util.Map;
+
+/**
+ * 幂等切面（防止重复提交）
+ *
+ * @author 飞速低代码平台
+ */
+@Aspect
+public class IdempotentAspectImpl implements IdempotentAspect {
+
+    /**
+     * 速率控制，缓存KEY
+     */
+    private static final String KEY_FORMAT = "IDEMPOTENT_LIMIT:{application}:{ip}:{user}:{action}";
+
+    /**
+     * 应用程序名称
+     */
+    @Value("${spring.application.name:}")
+    private String applicationName;
+
+    @Autowired
+    private JedisPool jedisPool;
+
+    /**
+     * 拦截@Idempotent的方法
+     */
+    @Override
+    @Pointcut("@annotation(<%- projectInfo.basePackage %>.auto.annotation.Idempotent)")
+    public void pointcut() {
+
+    }
+
+    @Override
+    @Around("pointcut()")
+    public Object around(ProceedingJoinPoint joinPoint) throws Throwable {
+
+        // 获取方法签名
+        MethodSignature signature = (MethodSignature) joinPoint.getSignature();
+        Method method = signature.getMethod();
+
+        // 获取注解的配置
+        Idempotent idempotentAnno = method.getAnnotation(Idempotent.class);
+        long interval = idempotentAnno.interval();
+
+        // 获取请求对象
+        HttpServletRequest request = ((ServletRequestAttributes) RequestContextHolder.currentRequestAttributes()).getRequest();
+        // 获取客户端IP
+        String ip = ServletUtil.getClientIP(request);
+        // 获取用户
+        String username = SecurityUtils.getUsername();
+
+        // 获取类名、方法名
+        String className = method.getDeclaringClass().getName();
+        String methodName = method.getName();
+
+        // 获取参数
+        Map<String, String[]> parameterMap = request.getParameterMap();
+        StringBuilder parameterStr = new StringBuilder();
+        // 前端会传这个参数variableParameter（时间戳）
+        for (Map.Entry<String, String[]> entry : parameterMap.entrySet()) {
+            parameterStr.append(Arrays.toString(entry.getValue()));
+        }
+
+        // 动作
+        String action = SecureUtil.md5(String.format("%s#%s#%s", className, methodName, parameterStr));
+
+        // 限速KEY
+        String key = StrUtil.format(KEY_FORMAT, MapUtil.builder()
+                .put("application", applicationName)
+                .put("ip", ip)
+                .put("user", username)
+                .put("action", action)
+                .build());
+
+        // 大于O才限制
+        if (interval > 0) {
+            AccessSpeedLimit accessSpeedLimit = new AccessSpeedLimit(jedisPool);
+            while (true) {
+                if (accessSpeedLimit.tryAccess(key, interval, 1)) {
+                    return joinPoint.proceed();
+                } else {
+                    throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "请不要重复提交");
+                }
+            }
+        }
+
+        // 继续执行方法
+        return joinPoint.proceed();
+    }
+
+}
