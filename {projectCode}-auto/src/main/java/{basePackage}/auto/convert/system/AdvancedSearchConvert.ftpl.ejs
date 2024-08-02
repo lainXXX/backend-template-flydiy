@@ -23,15 +23,19 @@ public class AdvancedSearchConvert {
      * @return VO对象
      */
     public static AdvancedSearchVO toVO(AdvancedSearchPO source) {
+
         AdvancedSearchVO target = new AdvancedSearchVO();
+
         if (source == null) {
             return target;
         }
+
         target.setId(source.getId());
         target.setCode(source.getCode());
         target.setName(source.getName());
         target.setContent(StrUtil.isNotBlank(source.getContent()) ? JSONUtil.parseObj(source.getContent()) : null);
         target.setAccount(source.getAccount());
+
         return target;
     }
 
@@ -42,11 +46,13 @@ public class AdvancedSearchConvert {
      * @return VO对象集合
      */
     public static List<AdvancedSearchVO> toVOs(List<AdvancedSearchPO> poList) {
+
         if (poList == null) {
             return null;
         }
 
         List<AdvancedSearchVO> list = new ArrayList<>(poList.size());
+
         for (AdvancedSearchPO po : poList) {
             list.add(toVO(po));
         }
@@ -61,17 +67,20 @@ public class AdvancedSearchConvert {
      * @return PO对象
      */
     public static AdvancedSearchPO toPO(AdvancedSearchForm source) {
+
         AdvancedSearchPO target = new AdvancedSearchPO();
+
         if (source == null) {
             return target;
         }
+
         target.setId(source.getId());
         target.setCode(source.getCode());
         target.setName(source.getName());
         target.setContent(JSONUtil.toJsonStr(source.getContent()));
         target.setAccount(source.getAccount());
+
         return target;
     }
-
 
 }
