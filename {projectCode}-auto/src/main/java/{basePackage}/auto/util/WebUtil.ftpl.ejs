@@ -1,18 +1,10 @@
 package <%- basePackage %>;
 
-
 <%_ if (webUtilImports != null && webUtilImports.length > 0) { -%>
 <%_ webUtilImports.forEach(webUtil => { -%>
     <%- webUtil %>
 <%_}) -%>
 <%_} -%>
-/*
-* Project Name: main
-* File Name: WebUtil.java
-* Copyright(c)2022-2023,  All rights reserved.
-* 注意：本内容仅限于个人技术整合，禁止外泄以及用于其他的商业目的
-*/
-
 
 import eu.bitwalker.useragentutils.Browser;
 import eu.bitwalker.useragentutils.OperatingSystem;
@@ -22,13 +14,10 @@ import eu.bitwalker.useragentutils.Version;
 import javax.servlet.http.HttpServletRequest;
 
 /**
-* <p>描述: [整体描述] </p>
-* <p>修改时间: [序号][日期YYYY-MM-DD] [更改人姓名][变更描述] </p>
-*
-* @author fuke
-* @version 1.0
-* @date 2023/1/16 17:58
-*/
+ * WEB工具类
+ *
+ * @author 飞速低代码平台
+ */
 public class WebUtil {
 
     /**
@@ -57,8 +46,8 @@ public class WebUtil {
     }
 
     /**
-    * 获取发起请求的浏览器名称
-    */
+     * 获取发起请求的浏览器名称
+     */
     public static String getBrowserName(HttpServletRequest request) {
         String header = request.getHeader("User-Agent");
         UserAgent userAgent = UserAgent.parseUserAgentString(header);
@@ -67,14 +56,14 @@ public class WebUtil {
     }
 
     /**
-    * 获取发起请求的浏览器版本号
-    */
+     * 获取发起请求的浏览器版本号
+     */
     public static String getBrowserVersion(HttpServletRequest request) {
         String header = request.getHeader("User-Agent");
         UserAgent userAgent = UserAgent.parseUserAgentString(header);
-        //获取浏览器信息
+        // 获取浏览器信息
         Browser browser = userAgent.getBrowser();
-        //获取浏览器版本号
+        // 获取浏览器版本号
         Version version = browser.getVersion(header);
 
         if (version == null) {
@@ -85,8 +74,8 @@ public class WebUtil {
     }
 
     /**
-    * 获取发起请求的操作系统名称
-    */
+     * 获取发起请求的操作系统名称
+     */
     public static String getOsName(HttpServletRequest request) {
         String header = request.getHeader("User-Agent");
         UserAgent userAgent = UserAgent.parseUserAgentString(header);

@@ -16,6 +16,7 @@ import cn.flydiy.cloud.common.utils.SecurityUtils;
  * @author 飞速低代码平台
  */
 public class HeaderUtil {
+
     public static HttpHeaders getToken() {
         HttpHeaders headers = new HttpHeaders();
 
@@ -47,19 +48,19 @@ public class HeaderUtil {
         return headers;
     }
 
-        /**
-        * 获取当前应用名称（先从spring.application.name拿，拿不到再从lowcode.security.appname取）
-        * @return 应用名称
-        */
-        private static String getCurrentApp() {
-            String name = PropertiesUtils.getInstance().getProperty("spring.application.name");
+    /**
+     * 获取当前应用名称（先从spring.application.name拿，拿不到再从lowcode.security.appname取）
+     * @return 应用名称
+     */
+    private static String getCurrentApp() {
+        String name = PropertiesUtils.getInstance().getProperty("spring.application.name");
+        if (StrUtil.isBlank(name)) {
+            name = PropertiesUtils.getInstance().getProperty("lowcode.security.appname");
             if (StrUtil.isBlank(name)) {
-                name = PropertiesUtils.getInstance().getProperty("lowcode.security.appname");
-                if (StrUtil.isBlank(name)) {
-                    name = StrUtil.EMPTY;
-                }
+                name = StrUtil.EMPTY;
             }
-            return name;
         }
+        return name;
+    }
 
 }

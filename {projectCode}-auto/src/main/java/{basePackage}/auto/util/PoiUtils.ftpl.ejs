@@ -18,8 +18,14 @@ import java.lang.reflect.InvocationTargetException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
+/**
+ * Poi工具类
+ *
+ * @author 飞速低代码平台
+ */
 @Slf4j
 public class PoiUtils {
+
     public static Workbook createWorkbook(ExcelType type) {
         if (type == ExcelType.XSSF) {
             Workbook workbook =  new XSSFWorkbook();
@@ -35,12 +41,8 @@ public class PoiUtils {
     public static byte[] getWorkbookBytes(Workbook workbook) {
         HttpHeaders headers = new HttpHeaders();
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
-//        FileOutputStream baos = null;
         try {
-//            baos = new FileOutputStream("D:\\data\\test.xls");
             // 防止乱码
-//            headers.setContentDispositionFormData("attachment", new String(excelName.getBytes(StandardCharsets.UTF_8), "ISO-8859-1"));//ISO-8859-1
-
             headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
             workbook.write(baos);
         } catch (IOException e) {
@@ -195,4 +197,5 @@ public class PoiUtils {
         ch[0] -= 32;
         return String.valueOf(ch);
     }
+
 }
