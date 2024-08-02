@@ -1,19 +1,20 @@
 package <%- basePackage %>;
 
-<%_ appOperateLogImports.forEach(aspect => { -%>
-<%- aspect %>
+<%_ aopImports.forEach(aopImport => { -%>
+<%- aopImport %>
 <%_ }) -%>
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * 应用程序操作日志 配置类
+ * 切面 配置类
  *
  * @author 飞速低代码平台
  */
 @Configuration
-public class AppOperateLogConfig {
+public class AopConfig {
 
    /**
     * 根据配置条件创建 ApiLogAspect 的 Bean 实例。
@@ -27,6 +28,24 @@ public class AppOperateLogConfig {
     @ConditionalOnProperty(value = "enableOperationLog", havingValue = "true", matchIfMissing = false)
     public ApiLogAspect apiLogAspect() {
         return new ApiLogAspect();
+    }
+
+    /**
+     * 幂等切面（防止重复提交）
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public IdempotentAspect idempotentAspect() {
+        return new IdempotentAspect();
+    }
+
+    /**
+     * 翻译切面
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public TranslateAspect translateAspect() {
+        return new TranslateAspect();
     }
 
 }

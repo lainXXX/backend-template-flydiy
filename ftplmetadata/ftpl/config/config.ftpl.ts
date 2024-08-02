@@ -42,16 +42,18 @@ export class ConfigFtpl extends MainHandler {
         // 代码源文件的基础路径
         const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
 
-        let appOperateLogImports: string[] = [];
-        appOperateLogImports.push(`import ${projectInfo.basePackage}.auto.aop.ApiLogAspect;`);
+        let aopImports: string[] = [];
+        aopImports.push(`import ${projectInfo.basePackage}.auto.aop.ApiLogAspect;`);
+        aopImports.push(`import ${projectInfo.basePackage}.auto.aop.IdempotentAspect;`);
+        aopImports.push(`import ${projectInfo.basePackage}.auto.aop.TranslateAspect;`);
 
-        await fs.writeFile(`${autoSourceBasePath}/config/AppOperateLogConfig.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/config/AppOperateLogConfig.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceBasePath}/config/AopConfig.java`, await ejs.render(
+        await fs.getFtplEjs(`/${autoEjsBasePath}/config/AopConfig.ftpl.ejs`),
         {
             projectInfo: projectInfo,
             baseDependence: baseDependence,
             basePackage: basePackage,
-            appOperateLogImports: appOperateLogImports,
+            aopImports: aopImports,
             util: util
         }));
 
@@ -64,8 +66,8 @@ export class ConfigFtpl extends MainHandler {
                 }));
         }
 
-        await fs.writeFile(`${autoSourceBasePath}/config/FeignMultipartSupportConfig.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/config/FeignMultipartSupportConfig.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceBasePath}/config/FeignConfig.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/config/FeignConfig.ftpl.ejs`),
             {
                 projectInfo: projectInfo,
                 basePackage: basePackage
