@@ -3,43 +3,31 @@ package <%- basePackage %>;
 import cn.flydiy.cloud.base.context.User;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
-import cn.hutool.json.JSONUtil;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.StrUtil;
 import java.util.stream.Collectors;
 import javax.annotation.Resource;
-import com.alibaba.fastjson.JSONObject;
 <%_ aspectImprots.forEach(aspect => { -%>
 <%- aspect %>
 <%_ }) -%>
 import <%- projectInfo.basePackage %>.auto.plugin.aop.ApiLogAspectPlugin;
-import io.jsonwebtoken.lang.Collections;
 import io.swagger.annotations.ApiOperation;
 import io.swagger.annotations.Extension;
 import io.swagger.annotations.ExtensionProperty;
-import lombok.extern.log4j.Log4j;
 import lombok.extern.slf4j.Slf4j;
 import java.util.Map;
-import org.apache.commons.lang3.StringUtils;
 import org.aspectj.lang.ProceedingJoinPoint;
 import org.aspectj.lang.Signature;
 import org.aspectj.lang.annotation.Around;
 import org.aspectj.lang.annotation.Aspect;
 import org.aspectj.lang.annotation.Pointcut;
 import org.aspectj.lang.reflect.MethodSignature;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
-import org.springframework.boot.web.context.WebServerInitializedEvent;
-import org.springframework.context.event.EventListener;
-import org.springframework.jdbc.core.namedparam.NamedParameterJdbcTemplate;
-import org.springframework.stereotype.Component;
 import org.springframework.web.context.request.RequestContextHolder;
 import org.springframework.web.context.request.ServletRequestAttributes;
 import javax.servlet.http.HttpServletRequest;
 import java.lang.reflect.Method;
 import java.util.*;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.PutMapping;
-import org.springframework.web.bind.annotation.DeleteMapping;
-import org.springframework.web.bind.annotation.RequestMapping;
 
 /**
  * API日志切点
@@ -50,69 +38,83 @@ import org.springframework.web.bind.annotation.RequestMapping;
 @Aspect
 public class ApiLogAspect {
 
-    @Pointcut("(execution(* <%- projectInfo.basePackage %>.*..web..*(..)) || " +
-                "execution(* <%- projectInfo.basePackage %>.*..controller..*(..)) || " +
-                "execution(* <%- projectInfo.basePackage %>..*.web..*(..)) || " +
-                "execution(* <%- projectInfo.basePackage %>..*.controller..*(..)))&& " +
-                "@annotation(io.swagger.annotations.ApiOperation)")
-    public void pointcut() {
-    }
-
-   //本地存储日志开关--默认关闭
+    /**
+     * 本地存储日志开关--默认关闭
+     */
     @Value("${lowcode.applog.localstorage.enable:false}")
     private Boolean applogLocalstorageEnable;
     
-   //本地存储日志开关--记录API类型 CREATE,UPDATE,BATCH_CREATE,BATCH_UPDATE,DELETE,BATCH_DELETE,IMPORT,DELETE_BY_PARAM,START_WORK_FLOW
+    /**
+     * 本地存储日志开关--记录API类型 CREATE,UPDATE,BATCH_CREATE,BATCH_UPDATE,DELETE,BATCH_DELETE,IMPORT,DELETE_BY_PARAM,START_WORK_FLOW
+     */
     @Value("${lowcode.applog.apitypes:*}")
     private  String apiTypes;
-    
+
+    /**
+     * 系统名称
+     */
     @Value("${spring.application.name:}")
     private String systemName;
 
     @Resource
 	private ApiLogAspectPlugin apiLogAspectPlugin;
 
+    /**
+     * 切点：所有标记@ApiOperation注解的接口
+     */
+    @Pointcut("(execution(* <%- projectInfo.basePackage %>.*..web..*(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>.*..controller..*(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..*.web..*(..)) || " +
+            "execution(* <%- projectInfo.basePackage %>..*.controller..*(..)))&& " +
+            "@annotation(io.swagger.annotations.ApiOperation)")
+    public void pointcut() {
+
+    }
 
     /**
      * 操作日志记录切面
      *
-     * @param point
-     * @throws Exception
+     * @param joinPoint 切点
+     * @throws Throwable 异常
      */
     @Around("pointcut()")
-    public Object apiLog(ProceedingJoinPoint point) throws Throwable {
-      Date createdDate = new Date(); 
+    public Object apiLog(ProceedingJoinPoint joinPoint) throws Throwable {
+        Date createdDate = new Date();
      
-        Set<String> apiTypeSet = Arrays.stream(apiTypes.split(",")).collect(Collectors.toSet());
+        Set<String> apiTypeSet = Arrays.stream(apiTypes.split(StrUtil.COMMA)).collect(Collectors.toSet());
     
-        ResponseInfo responseInfo = null;
-        Object resObjectInfo=null;
+        ResponseInfo<?> responseInfo = null;
+        Object resObjectInfo = null;
         int operatorStatus = 1;
-        // 获取参数
-       // Object obj = getArg(point);
-        //获取请求url
+
+        // 获取请求url
         String apiUrl = getUrI();
-        ApiOperation logApiOperation = (ApiOperation) getAnnotation(point, ApiOperation.class);
+        // 注解信息
+        ApiOperation apiOperation = (ApiOperation) getAnnotation(joinPoint);
         // 获取注解中的参数
-        Map<String, String> paramMap = getParamMap(logApiOperation);
-        String apiName = logApiOperation.value();
+        Map<String, String> paramMap = getParamMap(apiOperation);
+        if (apiOperation == null) {
+            return joinPoint.proceed();
+        }
+
+        String apiName = apiOperation.value();
         String apiType = getParamMapValue("apiType", paramMap);
         String apiModule = getParamMapValue("apiModule", paramMap);
 
         // 异常信息
-        String message = "";
+        String message = StrUtil.EMPTY;
         RuntimeException exception = null;
         try {
-            resObjectInfo= point.proceed();
-            if(null!=resObjectInfo && resObjectInfo instanceof ResponseInfo) {
-            	 responseInfo = (ResponseInfo)resObjectInfo;
+            resObjectInfo = joinPoint.proceed();
+            if(null != resObjectInfo && resObjectInfo instanceof ResponseInfo) {
+            	 responseInfo = (ResponseInfo<?>) resObjectInfo;
             }
         } catch (Throwable e) {
             operatorStatus = 0;
             if (responseInfo != null && responseInfo.getException() != null) {
                 message = responseInfo.getMessage();
             }
-            //判断操作是否成功
+            // 判断操作是否成功
             Integer statusHandle = operatorStatusHandle(responseInfo);
             if (statusHandle != null) {
                 operatorStatus = statusHandle;
@@ -121,26 +123,25 @@ public class ApiLogAspect {
             exception = new RuntimeException(e);
         }
 
-       if (!apiTypes.equals("*") && !apiTypeSet.contains(apiType)) {
+        if (!apiTypes.equals("*") && !apiTypeSet.contains(apiType)) {
             return responseInfo;
         }
 
-       // String objJson = obj != null ? obj2Json(obj) : "";
         // 构建日志对象
-        AppOperateLogPO operatorLog = createApiLog("", apiName, apiType, apiUrl, apiModule, message, operatorStatus, systemName,createdDate);
+        AppOperateLogPO operatorLog = createApiLog("", apiName, apiType, apiUrl, apiModule, message, operatorStatus, systemName, createdDate);
         Map<String, Object> context = new HashMap<>();
         context.put("logObj", operatorLog);
         context.put("resObjectInfo", resObjectInfo); 
-        apiLogAspectPlugin.beforeOnPointcut(point, operatorLog,resObjectInfo,context);
+        apiLogAspectPlugin.beforeOnPointcut(joinPoint, operatorLog, resObjectInfo, context);
         if (operatorLog == null) {
             return responseInfo;
         }
-         //默认关闭 可支持手动打开
+        // 默认关闭 可支持手动打开
         if(applogLocalstorageEnable) {
-        	//本地落表
+        	// 本地落表
             AsyncManager.me().execute(AsyncFactory.recordOper(operatorLog));
         }
-		apiLogAspectPlugin.afterOnPointcut(operatorLog,context);
+		apiLogAspectPlugin.afterOnPointcut(operatorLog, context);
         if (exception != null) {
             throw exception;
         }
@@ -150,9 +151,9 @@ public class ApiLogAspect {
     /**
      * 判断操作是否成功
      *
-     * @param responseInfo
+     * @param responseInfo 响应参数
      */
-    private Integer operatorStatusHandle(ResponseInfo responseInfo) {
+    private Integer operatorStatusHandle(ResponseInfo<?> responseInfo) {
         Integer operatorStatus = null;
         if (Objects.nonNull(responseInfo)) {
             Object data = responseInfo.getData();
@@ -170,19 +171,18 @@ public class ApiLogAspect {
      * 从map对象中获取注解参数
      */
     private String getParamMapValue(String bizName, Map<String, String> paramMap) {
-        String value = paramMap.get(bizName);
-        return StringUtils.isNoneBlank(value) ? value : "";
+        return MapUtil.getStr(paramMap, bizName, StrUtil.EMPTY);
     }
 
     /**
      * 获取注解中的参数信息封装成map
      */
-    private Map<String, String> getParamMap(ApiOperation log) {
+    private Map<String, String> getParamMap(ApiOperation anno) {
         HashMap<String, String> paramMap = new HashMap<>();
-        if (log == null) {
+        if (anno == null) {
             return paramMap;
         }
-        Extension[] extensions = log.extensions();
+        Extension[] extensions = anno.extensions();
         for (Extension extension : extensions) {
             if ("apiBaseParams".equals(extension.name())) {
                 for (ExtensionProperty property : extension.properties()) {
@@ -197,8 +197,7 @@ public class ApiLogAspect {
      * 构建日志对象
      */
     private AppOperateLogPO createApiLog(String objJson, String apiName, String apiType, String apiUrl, String apiModule,
-                                         String message, int operatorStatus, String systemName,Date createdDate) throws Exception {
-        User user = getUser();
+                                         String message, int operatorStatus, String systemName, Date createdDate) throws Exception {
         AppOperateLogPO log = new AppOperateLogPO();
         log.setOperatorStatus(operatorStatus);
         log.setError(message);
@@ -206,68 +205,43 @@ public class ApiLogAspect {
         log.setSystemName(systemName);
         log.setOperatorType(apiType);
         log.setUrl(apiUrl);
-        if( null !=user ){
-            log.setCreatedBy(user.getUsername());
-        }
         log.setParam(objJson);
         log.setApiName(apiName);
         log.setCreatedDate(createdDate);
+        User user = getUser();
+        if(null != user) {
+            log.setCreatedBy(user.getUsername());
+        }
         return log;
     }
 
-    /**
-     * 对象转json字符串
-     */
-    private String obj2Json(Object obj) {
-        String json = JSONObject.toJSONString(obj);
-        return json;
-    }
-
-  /**
+   /**
      * 获取用户信息
      */
     private User getUser() {
-        User user = null;
-        Optional<User> user1 = Optional.ofNullable(SecurityUtils.getLoginUser()).orElse(null);
-        if (user1.isPresent()) {
-            user = SecurityUtils.getLoginUser().get();
-            if (Objects.isNull(user)) {
-                user = User.buildSimpleUser("NOLOGINUSER", null);
-            }
-        }
-        return user;
+        return SecurityUtils.getLoginUser().orElse(User.buildSimpleUser("NOLOGINUSER", null));
     }
 
     /**
-     * 获取参数
+     * 获取请求URI
      */
-    private Object getArg(ProceedingJoinPoint point) {
-        Object[] args = point.getArgs();
-        if (Objects.isNull(args) || args.length < 1) {
-            return null;
-        }
-        return args[0];
-    }
-
-    /**
-     * 获取请求url
-     */
-    private String getUrI() {
+    private String getURI() {
         ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
-        HttpServletRequest request = attributes.getRequest();
-        String apiUri = request.getRequestURI();
-        return apiUri;
+        return Optional.ofNullable(attributes)
+                .map(ServletRequestAttributes::getRequest)
+                .map(HttpServletRequest::getRequestURI)
+                .orElse(null);
     }
 
     /**
-     * 获取注解
+     * 获取@ApiOperation注解
      */
-    private Object getAnnotation(ProceedingJoinPoint point, Class clazz) {
+    private ApiOperation getAnnotation(ProceedingJoinPoint point) {
         Signature signature = point.getSignature();
         MethodSignature methodSignature = (MethodSignature) signature;
         Method method = methodSignature.getMethod();
         if (Objects.nonNull(method)) {
-            return method.getAnnotation(clazz);
+            return method.getAnnotation(ApiOperation.class);
         }
         return null;
     }

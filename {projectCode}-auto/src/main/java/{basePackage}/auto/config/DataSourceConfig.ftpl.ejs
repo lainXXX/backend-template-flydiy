@@ -26,12 +26,13 @@ import java.util.Map;
  */
 @Configuration
 @AutoConfigureBefore({DynamicDataSourceAutoConfiguration.class, SpringBootConfiguration.class})
-public class DataSourceConfiguration {
+public class DataSourceConfig {
 
     /**
      * 分库分表数据源名称
      */
     public static final String SHARDING_DATA_SOURCE_NAME = "sharding";
+
     /**
      * 动态数据源配置项
      */
@@ -69,8 +70,8 @@ public class DataSourceConfiguration {
      * 当spring存在多个数据源时, 自动注入的是首选的对象
      * 设置为主要的数据源之后，就可以支持sharding-jdbc原生的配置方式了
      */
-    @Primary
     @Bean
+    @Primary
     public DataSource dataSource() {
         DynamicRoutingDataSource dataSource = new DynamicRoutingDataSource();
         dataSource.setPrimary(properties.getPrimary());
