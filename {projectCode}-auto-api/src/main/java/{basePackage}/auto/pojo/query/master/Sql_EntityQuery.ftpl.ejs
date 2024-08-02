@@ -31,6 +31,9 @@ public class <%-util.capFirst(className) %><%-util.capFirst(data.sqlInfo.name) %
     private static final long serialVersionUID = 1L;
 <%_ if(data.sqlInputParams != null && data.sqlInputParams.length >0) { -%>
     <%_ data.sqlInputParams.forEach(function(param){ -%>
+    /**
+     * <%-param.name %>
+     */
         <%_ if (param.codeFieldType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
@@ -53,6 +56,9 @@ public class <%-util.capFirst(className) %><%-util.capFirst(data.sqlInfo.name) %
     <%_ } -%>
      <%_ }}) -%>
 <% } %>
+    /**
+     * 最大删除数量(内置参数)
+     */
     @ApiModelProperty(hidden = true)
     private Long _maxOutput_;
 

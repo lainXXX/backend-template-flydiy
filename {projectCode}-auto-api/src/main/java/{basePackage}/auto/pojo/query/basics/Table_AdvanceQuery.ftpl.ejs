@@ -45,6 +45,9 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
     <%_ if (table != null) { -%>
         <%_ table.fields.forEach(item => {
             if (item.dataDomainId === 'STAFF_MULTIPLE' || item.dataDomainId === 'DEPT_MULTIPLE') { return; } -%>
+    /**
+     * <%- item.columnDisplayName %>
+     */
     @ApiModelProperty("<%- item.columnDisplayName %>")
                 <%_ if (util.capFirst(item.propertyType) == 'Java.time.Instant') { -%>
     private InstantFilter <%- util.uncapFirst(item.propertyName) %>;

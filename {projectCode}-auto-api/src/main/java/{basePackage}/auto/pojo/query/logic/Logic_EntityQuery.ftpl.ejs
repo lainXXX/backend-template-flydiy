@@ -59,6 +59,10 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
 if ((base.apiType === 'EXPORT' || base.apiType === 'NEW_EXPORT' || base.apiType === 'DOWNLOAD_TEMPLATE') && base.subType !== 'SWAGGER' && base.subType !== 'APPLICATION') {
     const titleType = `List<ColHeader>`;
 -%>
+    /**
+     * 导入，下载模板的表头集合
+     */
+    @ApiModelProperty("导入，下载模板的表头集合")
     private <%- titleType %> titleList;
 
 <%_ } -%>
@@ -73,10 +77,12 @@ inputParams.forEach(inputParam => {
      */
     private List<<%- inputParam.propertyType %>> ids  = new ArrayList<>();
 
-<%_}
+<%_}-%>
+    /**
+     * <%- inputParam.propertyDisplayName %>
+     */
     // 添加入参的固定值规则
-    if(!inputParam.buildIn) {
--%>
+<%_if(!inputParam.buildIn) { -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
 <%_ } else { -%>
     @ApiModelProperty(hidden = true)
@@ -136,16 +142,20 @@ inputParams.forEach(inputParam => {
     @Valid
     <%_ if (inputParam.children == null || inputParam.children.length === 0) {-%>
     private List<<%- 'Object' %>> <%- inputParam.propertyName %> = new ArrayList<>();
+
     <%_ } else { -%>
     private <%- listType %> <%- inputParam.propertyName %> = new ArrayList<>();
+
     <%_ } -%>
 
         <%_ } else { -%>
     @Valid
     <%_ if (inputParam.children == null || inputParam.children.length === 0) {-%>
     private Object <%- inputParam.propertyName %>;
+
     <%_ } else { -%>
     private <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %> <%- inputParam.propertyName %> = new <%- logicClassNamePrefix + inputParam.realTypeName + SUFFIX_CLASS_NAME %>();
+
     <%_ } -%>
 
         <%_
@@ -159,8 +169,10 @@ inputParams.forEach(inputParam => {
     @JsonProperty(value = "<%- inputParam.propertyName %>")
     <%_ if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
     private <%- inputParam.propertyType %> <%- inputParam.propertyName %> = new ArrayList<>();
+
     <% } else { -%>
     private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
+
     <%_ } -%>
         <%_ } -%>
     <%_
@@ -170,7 +182,6 @@ inputParams.forEach(inputParam => {
     @ApiModelProperty(hidden = true)
     @JsonProperty(value = "_isLazy_")
     private Boolean _isLazy_;
-
 <%_ } -%>
 <%_
 // 添加Query对象下子对象属性的Get、Set方法，重写子对象的ToString()方法
@@ -222,22 +233,29 @@ if (inputParam.propertyType === 'Object') {
         @Valid
         <%_ if (children.children == null || children.children.length === 0) {-%>
         private List<<%- 'Object' %>> <%- children.propertyName %> = new ArrayList<>();
+
         <%_ } else { -%>
         private <%- listType %> <%- children.propertyName %> = new ArrayList<>();
+
         <%_ } -%>
 
         <%_ } else { -%>
         @Valid
         <%_ if (children.children == null || children.children.length === 0) {-%>
         private Object <%- children.propertyName %>;
+
         <%_ } else { -%>
         private <%- logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME %> <%- children.propertyName %> = new <%- logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME %>();
+
         <%_ } -%>
 
         <%_
         }
-        } else{
-            if (!children.buildIn) {
+        } else { -%>
+        /**
+         * <%- children.propertyDisplayName %>
+         */
+    <%_ if (!children.buildIn) {
     -%>
         @ApiModelProperty("<%- children.propertyDisplayName %>")
     <%_ } else { -%>
@@ -274,8 +292,10 @@ if (inputParam.propertyType === 'Object') {
     <%_ } else { -%>
     <%_ if (children.dataDomainId === 'STAFF_MULTIPLE' || children.dataDomainId === 'DEPT_MULTIPLE') { -%>
         private <%- children.propertyType %> <%- children.propertyName %> = new ArrayList<>();
+
     <% } else { -%>
         private <%- children.propertyType %> <%- children.propertyName %>;
+
     <%_ } -%>
 
     <%_ }
@@ -309,8 +329,11 @@ if (inputParam.propertyType === 'Object') {
         <%_
         const sonChildrens = children.children;
         sonChildrens.forEach(sonChildren => {
-            sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
-        if (!sonChildren.buildIn) {
+            sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);-%>
+            /**
+             * <%- sonChildren.propertyDisplayName %>
+             */
+        <%_if (!sonChildren.buildIn) {
         -%>
             @ApiModelProperty("<%- sonChildren.propertyDisplayName %>")
         <%_ } else { -%>
@@ -344,17 +367,22 @@ if (inputParam.propertyType === 'Object') {
         <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
             <%_  if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE') { -%>
             private List<Object> <%- sonChildren.propertyName %> = new ArrayList<>();
+
              <%_ } else { -%>
             private Object <%- sonChildren.propertyName %>;
+
             <%_ } _%>
         <%_ } else { -%>
        <%_   if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE') { -%>
              private List<<%- sonChildren.propertyType %>> <%- sonChildren.propertyName %> = new ArrayList<>();
+
        <%_ } else { -%>
         <%_ if (sonChildren.dataDomainId === 'STAFF_MULTIPLE' || sonChildren.dataDomainId === 'DEPT_MULTIPLE') { -%>
             private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %> = new ArrayList<>();
+
         <% } else { -%>
             private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %>;
+
         <%_ } -%>
        <%_ } _%>
         <%_ }

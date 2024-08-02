@@ -53,6 +53,9 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
     <%_ inputParams.forEach(inputParam => {
         let paramType = inputParam.propertyType == 'Enum' ? (poClassName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType; -%>
         <%_ if(inputParam.buildIn === false) { -%>
+    /**
+     * <%- inputParam.propertyDisplayName %>
+     */
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
         <%_ } else { -%>
     @ApiModelProperty(hidden = true)
@@ -88,13 +91,24 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
         <%_ } -%>
 
                 <%_ if (paramType === 'String' || paramType === 'Long' || paramType === 'Date' || paramType === 'Integer' || paramType === 'BigDecimal') { -%>
+    /**
+     * <%- inputParam.propertyDisplayName %>集合(内置参数)
+     */
+    @ApiModelProperty(hidden = true)
     private List<<%- paramType %>> <%- util.toCamelCase(inputParam.propertyName, false) %>_List = new ArrayList<>();
 
                 <%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
+    /**
+     * <%- inputParam.propertyDisplayName %>集合(内置参数)
+     */
+    @ApiModelProperty(hidden = true)
     private List<String> <%- util.toCamelCase(inputParam.propertyName, false) %>_List = new ArrayList<>();
 
                 <%_ }  -%>
     <%_ }) -%>
+    /**
+     * 最大删除数量(内置参数)
+     */
     @ApiModelProperty(hidden = true)
     private Long _maxOutput_;
 
