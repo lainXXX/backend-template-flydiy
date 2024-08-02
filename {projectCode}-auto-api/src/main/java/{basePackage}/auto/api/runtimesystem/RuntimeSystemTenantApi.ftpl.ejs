@@ -15,12 +15,16 @@ import java.util.List;
 import static cn.flydiy.cloud.base.constant.Constant.INNER_PATH_PREFIX;
 
 /**
- * 运行态
+ * 运行态 租户相关接口
  *
  * @author 飞速低代码平台
  */
 @FeignClient(name = "nts-foundation-runtime-system", url = "${lowcode.runtime.admin.address:}")
 public interface RuntimeSystemTenantApi {
+
+    /**
+     * 查询租户列表
+     */
     @PostMapping(
             value = INNER_PATH_PREFIX + "/api/v7/tenant/list",
             consumes = MediaType.APPLICATION_JSON_VALUE,
