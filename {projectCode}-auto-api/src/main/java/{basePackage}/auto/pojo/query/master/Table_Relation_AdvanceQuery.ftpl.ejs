@@ -10,6 +10,7 @@ import org.hibernate.validator.constraints.Range;
 import javax.validation.Valid;
 import javax.validation.constraints.*;
 import lombok.Data;
+import lombok.EqualsAndHashCode;
 import lombok.AllArgsConstructor;
 import lombok.NoArgsConstructor;
 import java.io.Serializable;
@@ -25,13 +26,12 @@ import java.util.*;
  *
  * @author 飞速低代码平台
  */
+@ApiModel
 @Data
 @NoArgsConstructor
-@ApiModel
+@EqualsAndHashCode(callSuper = true)
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
 public class <%- util.capFirst(className) %> extends BaseCriteria {
-
-    /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
     <%_let table; -%>
@@ -56,8 +56,16 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
         <%_ }) -%>
     <%_ } -%>
 
+    /**
+     * OR条件集合
+     */
+    @ApiModelProperty(value ="OR条件集合", hidden=true)
     private List<<%- util.capFirst(className) %>> _OR_;
 
+    /**
+     * AND条件集合
+     */
+    @ApiModelProperty(value ="AND条件集合", hidden=true)
     private List<<%- util.capFirst(className) %>> _AND_;
 
 }
