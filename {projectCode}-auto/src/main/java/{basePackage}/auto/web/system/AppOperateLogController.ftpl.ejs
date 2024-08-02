@@ -45,7 +45,10 @@ public class AppOperateLogController {
      * 分页列表查询
      */
     @ApiOperation("分页列表查询")
-    @PostMapping({"/api/v1/t-api-log/page-list", Constant.INNER_PATH_PREFIX + "/api/v1/t-api-log/page-list"})
+    @PostMapping({
+            "/api/v1/t-api-log/page-list",
+            Constant.INNER_PATH_PREFIX + "/api/v1/t-api-log/page-list"
+    })
     <%_ sourceType = 'AppOperateLogPageListVO' -%>
     public ResponseInfo<PageData<<%- sourceType %>>> pageList(PageQuery pageDTO, @RequestBody AppOperateLogPageListQuery query) {
 
@@ -61,8 +64,8 @@ public class AppOperateLogController {
         // 格式化出参
         pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
 
+        // 返回结果
         return ResponseInfo.<PageData<<%- sourceType %>>>success().data(pageResult);
-
     }
 
 }

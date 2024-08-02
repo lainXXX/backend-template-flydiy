@@ -814,22 +814,23 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
 
         tableRelationDaoImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
 
-        await fs.writeFile(`${autoSourceBasePath}/dao/${className}Mapper.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/dao/Table_RelationMapper.ftpl.ejs`),
-            {
-                tableRelation: tableRelation,
-                projectInfo: projectInfo,
-                className: className,
-                idType: idType,
-                baseDependence: baseDependence,
-                basePackage: basePackage,
-                tableRelationDaoImports: tableRelationDaoImports,
-                util: util,
-                fn: fn,
-                tableClassNamePrefix: tableClassNamePrefix,
-                tableRelationClassNamePrefix: tableRelationClassNamePrefix,
-                table: table
-            }));
+        // 废弃：不生成每个实体的MasterMapper
+        // await fs.writeFile(`${autoSourceBasePath}/dao/${className}Mapper.java`, await ejs.render(
+        //     await fs.getFtplEjs(`/${autoEjsBasePath}/dao/Table_RelationMapper.ftpl.ejs`),
+        //     {
+        //         tableRelation: tableRelation,
+        //         projectInfo: projectInfo,
+        //         className: className,
+        //         idType: idType,
+        //         baseDependence: baseDependence,
+        //         basePackage: basePackage,
+        //         tableRelationDaoImports: tableRelationDaoImports,
+        //         util: util,
+        //         fn: fn,
+        //         tableClassNamePrefix: tableClassNamePrefix,
+        //         tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+        //         table: table
+        //     }));
 
         // xml
         let namespace = `${projectInfo.basePackage}.auto.dao.${className}Mapper`;
