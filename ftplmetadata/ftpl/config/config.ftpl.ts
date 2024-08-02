@@ -42,49 +42,7 @@ export class ConfigFtpl extends MainHandler {
         // 代码源文件的基础路径
         const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
 
-        // AOP配置类所需的导包
-        let aopImports: string[] = [];
-        aopImports.push(`import ${projectInfo.basePackage}.auto.aop.ApiLogAspect;`);
-        aopImports.push(`import ${projectInfo.basePackage}.auto.aop.impl.ApiLogAspectImpl;`);
-        aopImports.push(`import ${projectInfo.basePackage}.auto.aop.IdempotentAspect;`);
-        aopImports.push(`import ${projectInfo.basePackage}.auto.aop.impl.IdempotentAspectImpl;`);
-        aopImports.push(`import ${projectInfo.basePackage}.auto.aop.TranslateAspect;`);
-        aopImports.push(`import ${projectInfo.basePackage}.auto.aop.impl.TranslateAspectImpl;`);
-        // 生成AOP配置类
-        await fs.writeFile(`${autoSourceBasePath}/config/AopConfig.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/config/AopConfig.ftpl.ejs`),
-        {
-            projectInfo: projectInfo,
-            baseDependence: baseDependence,
-            basePackage: basePackage,
-            aopImports: aopImports,
-            util: util
-        }));
-
-        if (shardingProjectProperties.length > 0) {
-            await fs.writeFile(`${autoSourceBasePath}/config/DataSourceConfig.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/config/DataSourceConfig.ftpl.ejs`),
-                {
-                    projectInfo: projectInfo,
-                    basePackage: basePackage
-                }));
-        }
-
-        await fs.writeFile(`${autoSourceBasePath}/config/FeignConfig.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/config/FeignConfig.ftpl.ejs`),
-            {
-                projectInfo: projectInfo,
-                basePackage: basePackage
-            }));
-
-        await fs.writeFile(`${autoSourceBasePath}/config/MasterSlaveConfig.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/config/MasterSlaveConfig.ftpl.ejs`),
-            {
-                projectInfo: projectInfo,
-                basePackage: basePackage,
-                baseDependence: baseDependence
-            }));
-
+        // 生成maven配置，记录框架包版本
         let frameworkVersion = projectInfo.frameworkVersion;
         if (frameworkVersion == null || frameworkVersion == undefined || frameworkVersion == '') {
             frameworkVersion = projectInfo.parentFrameworkVersion;
@@ -98,12 +56,72 @@ export class ConfigFtpl extends MainHandler {
                 frameworkVersion: frameworkVersion
             }));
 
+
+        // AOP配置类所需的导包
+        let aopImports: string[] = [];
+        aopImports.push(`import ${projectInfo.basePackage}.auto.aop.ApiLogAspect;`);
+        aopImports.push(`import ${projectInfo.basePackage}.auto.aop.impl.ApiLogAspectImpl;`);
+        aopImports.push(`import ${projectInfo.basePackage}.auto.aop.IdempotentAspect;`);
+        aopImports.push(`import ${projectInfo.basePackage}.auto.aop.impl.IdempotentAspectImpl;`);
+        aopImports.push(`import ${projectInfo.basePackage}.auto.aop.TranslateAspect;`);
+        aopImports.push(`import ${projectInfo.basePackage}.auto.aop.impl.TranslateAspectImpl;`);
+        // 生成AOP配置类
+        await fs.writeFile(`${autoSourceBasePath}/config/AopConfig.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/config/AopConfig.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                aopImports: aopImports,
+                util: util
+            }));
+
+        if (shardingProjectProperties.length > 0) {
+            await fs.writeFile(`${autoSourceBasePath}/config/DataSourceConfig.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/config/DataSourceConfig.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    basePackage: basePackage
+                }));
+        }
+
+        // 生成Feign配置类
+        await fs.writeFile(`${autoSourceBasePath}/config/FeignConfig.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/config/FeignConfig.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                basePackage: basePackage
+            }));
+
+        // 生成读写分离配置类
+        await fs.writeFile(`${autoSourceBasePath}/config/MasterSlaveConfig.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/config/MasterSlaveConfig.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                basePackage: basePackage,
+                baseDependence: baseDependence
+            }));
+
+        // 生成RestTemplate配置类
         await fs.writeFile(`${autoSourceBasePath}/config/RestTemplateConfig.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/config/RestTemplateConfig.ftpl.ejs`),
             {
                 projectInfo: projectInfo,
                 basePackage: basePackage,
                 baseDependence: baseDependence
+            }));
+
+        // 流程配置类所需的导包
+        let processImports: string[] = [];
+        processImports.push(`import ${projectInfo.basePackage}.auto.listener.ProcessEventListenerImpl;`);
+        // 生成流程配置类
+        await fs.writeFile(`${autoSourceBasePath}/config/ProcessConfig.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/config/ProcessConfig.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                basePackage: basePackage,
+                baseDependence: baseDependence,
+                processImports: processImports
             }));
 
     }
