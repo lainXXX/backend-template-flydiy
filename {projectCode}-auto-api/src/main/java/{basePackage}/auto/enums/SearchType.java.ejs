@@ -1,12 +1,16 @@
 package <%- MD.projectInfo.basePackage %>.auto.enums;
 
 import cn.hutool.core.util.ObjectUtil;
+import lombok.AllArgsConstructor;
+import lombok.Getter;
 
 /**
  * 查询条件枚举类
  *
  * @author 飞速低代码平台
  */
+@Getter
+@AllArgsConstructor
 public enum SearchType {
 
     /**
@@ -105,36 +109,21 @@ public enum SearchType {
     ORDER_BY_DESC("倒序序排序", "orderByDesc"),
     ;
 
-    private String name;
+    /**
+     * 名称
+     */
+    private final String name;
 
-    private String code;
-
-    SearchType(String name, String code) {
-        this.name = name;
-        this.code = code;
-    }
-
-    public String getName() {
-        return name;
-    }
-
-    public void setName(String name) {
-        this.name = name;
-    }
-
-    public String getCode() {
-        return code;
-    }
-
-    public void setCode(String code) {
-        this.code = code;
-    }
+    /**
+     * 编码
+     */
+    private final String code;
 
     /**
      * 获取查询规则
      *
-     * @param code
-     * @return
+     * @param code 编码
+     * @return 查询条件
      */
     public static SearchType getByCode(String code) {
         for (SearchType value : SearchType.values()) {
