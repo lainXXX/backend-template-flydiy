@@ -556,7 +556,7 @@ if (projectInfo.templateCode === 'server-runtime') {-%>
     )
         <%_ }
         if (projectInfo.templateCode === 'server-runtime') {-%>
-    public <%- outParamType %> <%- methodName %>(@RequestParam(required = false) String tenantId, <%- inParamType %>) {
+    public <%- outParamType %> <%- methodName %>(@RequestParam(required = false) String tenantId<%_ if (inParamType && inParamType.trim()) { -%>, <%- inParamType %><% } %>) {
 
         if (StrUtil.isBlank(tenantId)) {
             tenantId = RequestContext.getContext().getRequest().getHeader(CommonConstants.TENANT_HEADER);
@@ -566,7 +566,7 @@ if (projectInfo.templateCode === 'server-runtime') {-%>
         }
         TenantContext.setTenantId(tenantId);
     <%_  } else {-%>
-    public <%-  outParamType %> <%- methodName %>(<%- inParamType %>) {
+    public <%-  outParamType %> <%- methodName %>(<%_ if (inParamType && inParamType.trim()) { -%><%- inParamType %><% } %>) {
         <%_ }
         -%>
     <%_  if (inObject) { -%>
