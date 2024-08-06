@@ -89,7 +89,7 @@ export class WebFtpl extends MainHandler {
             {
                 projectInfo: projectInfo,
                 baseDependence: baseDependence,
-                basePackage: basePackage,
+                basePackage: basePackage + ".system",
                 sequenceRuleImports: sequenceRuleImports,
                 util: util,
             }));
