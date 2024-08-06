@@ -64,17 +64,19 @@ export class SystemServiceFtpl extends MainHandler {
             }));
 
         if (projectInfo.isSyncDict) {
-            await fs.writeFile(`${autoSourceBasePath}/service/system/DictDataService.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/DictDataService.ftpl.ejs`),
-                {
-                    tableRelations: tableRelations,
-                    projectInfo: projectInfo,
-                    className: className,
-                    idType: idType,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    util: util,
-                }));
+            if (projectInfo.templateCode === 'server-runtime') {
+                await fs.writeFile(`${autoSourceBasePath}/service/system/DictDataService.java`, await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/DictDataService.ftpl.ejs`),
+                    {
+                        tableRelations: tableRelations,
+                        projectInfo: projectInfo,
+                        className: className,
+                        idType: idType,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        util: util,
+                    }));
+            }
         }
 
         await fs.writeFile(`${autoSourceBasePath}/service/system/AdvancedSearchService.java`, await ejs.render(
@@ -120,17 +122,19 @@ export class SystemServiceFtpl extends MainHandler {
             }));
 
         if (projectInfo.isSyncDict) {
-            await fs.writeFile(`${autoSourceBasePath}/service/system/impl/DictDataServiceImpl.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/DictDataServiceImpl.ftpl.ejs`),
-                {
-                    tableRelations: tableRelations,
-                    projectInfo: projectInfo,
-                    className: className,
-                    idType: idType,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    util: util,
-                }));
+            if (projectInfo.templateCode === 'server-runtime') {
+                await fs.writeFile(`${autoSourceBasePath}/service/system/impl/DictDataServiceImpl.java`, await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/DictDataServiceImpl.ftpl.ejs`),
+                    {
+                        tableRelations: tableRelations,
+                        projectInfo: projectInfo,
+                        className: className,
+                        idType: idType,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        util: util,
+                    }));
+            }
         }
 
         await fs.writeFile(`${autoSourceBasePath}/service/system/impl/AdvancedSearchServiceImpl.java`, await ejs.render(
