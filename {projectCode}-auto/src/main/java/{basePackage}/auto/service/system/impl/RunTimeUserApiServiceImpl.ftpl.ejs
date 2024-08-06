@@ -3,11 +3,9 @@ package <%- basePackage %>;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import org.springframework.stereotype.Service;
 import cn.flydiy.cloud.common.utils.TenantContext;
-<%_ if (kernelUserApiServiceImplImports != null && kernelUserApiServiceImplImports.length > 0) { -%>
 <%_ kernelUserApiServiceImplImports.forEach(kernelUserApiServiceImplImport => { -%>
 <%- kernelUserApiServiceImplImport %>
 <%_ }) -%>
-<%_ } -%>
 
 import javax.annotation.Resource;
 import java.util.List;
@@ -21,13 +19,13 @@ import java.util.List;
 public class KernelUserApiServiceImpl implements KernelUserApiService {
 
     @Resource
-    RuntimeSystemUserApi runtimeSystemUserApi;
+    private RuntimeEmpApi runtimeEmpApi;
 
     @Override
     public String saveEmpUser(EmpUserSaveForm form) {
         try {
             String tenantId = TenantContext.getTenantId();
-            ResponseInfo<String> responseInfo = runtimeSystemUserApi.saveEmpUserInner(tenantId, form);
+            ResponseInfo<String> responseInfo = runtimeEmpApi.saveEmpUserInner(tenantId, form);
             return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("创建用户出错，请检查！" + ex.getMessage());
@@ -38,7 +36,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     public Boolean updateEmpUser(EmpUserUpdateForm form) {
         try {
             String tenantId = TenantContext.getTenantId();
-            ResponseInfo<Boolean> responseInfo = runtimeSystemUserApi.updateEmpUserInner(tenantId, form);
+            ResponseInfo<Boolean> responseInfo = runtimeEmpApi.updateEmpUserInner(tenantId, form);
             return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("更新用户出错，请检查！" + ex.getMessage());
@@ -49,7 +47,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     public Boolean empUserExists(String userId) {
         try {
             String tenantId = TenantContext.getTenantId();
-            ResponseInfo<Boolean> responseInfo = runtimeSystemUserApi.empUserInnerExists(tenantId, userId);
+            ResponseInfo<Boolean> responseInfo = runtimeEmpApi.empUserInnerExists(tenantId, userId);
             return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("获取该用户是否存在出错，请检查！" + ex.getMessage());
@@ -60,7 +58,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     public EmpUserGetByIdVO getEmpUserById(String userId) {
         try {
             String tenantId = TenantContext.getTenantId();
-            ResponseInfo<EmpUserGetByIdVO> responseInfo = runtimeSystemUserApi.getEmpUserInnerById(tenantId, userId);
+            ResponseInfo<EmpUserGetByIdVO> responseInfo = runtimeEmpApi.getEmpUserInnerById(tenantId, userId);
             return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("根据用户ID获取用户信息出错，请检查！" + ex.getMessage());
@@ -71,7 +69,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     public String getLoginEmpUserId() {
         try {
             String tenantId = TenantContext.getTenantId();
-            ResponseInfo<String> responseInfo = runtimeSystemUserApi.getLoginEmpUserIdInner(tenantId);
+            ResponseInfo<String> responseInfo = runtimeEmpApi.getLoginEmpUserIdInner(tenantId);
             return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("获取当前登录用户的用户ID出错，请检查！" + ex.getMessage());
@@ -82,7 +80,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     public Boolean disableEmpUser(String userId) {
         try {
             String tenantId = TenantContext.getTenantId();
-            ResponseInfo<Boolean> responseInfo = runtimeSystemUserApi.disableEmpUserInner(tenantId, userId);
+            ResponseInfo<Boolean> responseInfo = runtimeEmpApi.disableEmpUserInner(tenantId, userId);
             return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("根据用户ID锁定用户出错，请检查！" + ex.getMessage());
@@ -93,7 +91,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     public Boolean enableEmpUser(String userId) {
         try {
             String tenantId = TenantContext.getTenantId();
-            ResponseInfo<Boolean> responseInfo = runtimeSystemUserApi.enableEmpUserInner(tenantId, userId);
+            ResponseInfo<Boolean> responseInfo = runtimeEmpApi.enableEmpUserInner(tenantId, userId);
             return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("解除用户的锁定状态出错，请检查！" + ex.getMessage());
@@ -104,7 +102,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     public String getEmpUserStatus(String userId) {
         try {
             String tenantId = TenantContext.getTenantId();
-            ResponseInfo<String> responseInfo = runtimeSystemUserApi.getEmpUserInnerStatus(tenantId, userId);
+            ResponseInfo<String> responseInfo = runtimeEmpApi.getEmpUserInnerStatus(tenantId, userId);
             return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("获取用户的锁定状态出错，请检查！" + ex.getMessage());
@@ -115,7 +113,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     public List<EmpUserListVO> getEmpUserList(EmpUserListQuery query) {
         try {
             String tenantId = TenantContext.getTenantId();
-            ResponseInfo<List<EmpUserListVO>> responseInfo = runtimeSystemUserApi.getEmpUserInnerList(tenantId, query);
+            ResponseInfo<List<EmpUserListVO>> responseInfo = runtimeEmpApi.getEmpUserInnerList(tenantId, query);
             return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("用户列表查询出错，请检查！" + ex.getMessage());
@@ -126,7 +124,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     public List<EmpUserListVO> getListByUsernames(EmpByUserNamesQuery query) {
         try {
             String tenantId = TenantContext.getTenantId();
-            ResponseInfo<List<EmpUserListVO>> responseInfo = runtimeSystemUserApi.getInnerListByUsernames(tenantId, query);
+            ResponseInfo<List<EmpUserListVO>> responseInfo = runtimeEmpApi.getInnerListByUsernames(tenantId, query);
             return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("用户列表查询出错，请检查！" + ex.getMessage());
@@ -137,7 +135,7 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     public List<OrgListVO> getOrgList(OrgListQuery query) {
         try {
             String tenantId = TenantContext.getTenantId();
-            ResponseInfo<List<OrgListVO>> responseInfo = runtimeSystemUserApi.getOrgInnerList(tenantId, query);
+            ResponseInfo<List<OrgListVO>> responseInfo = runtimeEmpApi.getOrgInnerList(tenantId, query);
             return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("组织列表查询出错，请检查！" + ex.getMessage());
@@ -148,10 +146,11 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
     public EmpUserGetByIdVO getEmpUserDirectLeaderByUserId(String userId) {
         try {
             String tenantId = TenantContext.getTenantId();
-            ResponseInfo<EmpUserGetByIdVO> responseInfo = runtimeSystemUserApi.getEmpUserInnerDirectLeaderByUserId(tenantId, userId);
+            ResponseInfo<EmpUserGetByIdVO> responseInfo = runtimeEmpApi.getEmpUserInnerDirectLeaderByUserId(tenantId, userId);
             return responseInfo.getData();
         } catch (Exception ex) {
             throw new RuntimeException("获取用户直属领导出错，请检查！" + ex.getMessage());
         }
     }
+
 }

@@ -200,7 +200,7 @@ export class UserFtpl extends MainHandler {
             kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
             kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
             kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.*;`);
-            kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.api.runtimesystem.RuntimeSystemUserApi;`);
+            kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.api.system.RuntimeEmpApi;`);
 
             systemApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
             systemApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
@@ -219,11 +219,11 @@ export class UserFtpl extends MainHandler {
                     util: util,
                 }));
 
-            // RuntimeSystemUserApi
-            basePackage = projectInfo.basePackage + ".auto.api.runtimesystem";
+            // RuntimeEmpApi
+            basePackage = projectInfo.basePackage + ".auto.api.system";
 
-            await fs.writeFile(`${autoSourceApiBasePath}/api/runtimesystem/RuntimeSystemUserApi.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/runtimesystem/RuntimeSystemUserApi.ftpl.ejs`),
+            await fs.writeFile(`${autoSourceApiBasePath}/api/system/RuntimeEmpApi.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/system/RuntimeEmpApi.ftpl.ejs`),
                 {
                     projectInfo: projectInfo,
                     baseDependence: baseDependence,
