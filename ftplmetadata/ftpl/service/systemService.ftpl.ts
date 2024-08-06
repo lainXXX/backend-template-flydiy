@@ -64,7 +64,7 @@ export class SystemServiceFtpl extends MainHandler {
             }));
 
         if (projectInfo.isSyncDict) {
-            if (projectInfo.templateCode === 'server-runtime') {
+            if (projectInfo.templateCode !== 'server-runtime') {
                 await fs.writeFile(`${autoSourceBasePath}/service/system/DictDataService.java`, await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/DictDataService.ftpl.ejs`),
                     {
@@ -122,7 +122,7 @@ export class SystemServiceFtpl extends MainHandler {
             }));
 
         if (projectInfo.isSyncDict) {
-            if (projectInfo.templateCode === 'server-runtime') {
+            if (projectInfo.templateCode !== 'server-runtime') {
                 await fs.writeFile(`${autoSourceBasePath}/service/system/impl/DictDataServiceImpl.java`, await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/DictDataServiceImpl.ftpl.ejs`),
                     {

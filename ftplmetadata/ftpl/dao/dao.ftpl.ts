@@ -91,7 +91,7 @@ export class DaoFtpl extends MainHandler {
 
         // 生成字典相关的Mapper
         if (projectInfo.isSyncDict) {
-            if (projectInfo.templateCode === 'server-runtime') {
+            if (projectInfo.templateCode !== 'server-runtime') {
                 await fs.writeFile(`${autoSourceBasePath}/dao/DictDataMapper.java`, await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsBasePath}/dao/DictDataMapper.ftpl.ejs`),
                     {

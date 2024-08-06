@@ -51,7 +51,7 @@ export class SystemConvertFtpl extends MainHandler {
             }));
 
         if (projectInfo.isSyncDict) {
-            if (projectInfo.templateCode === 'server-runtime') {
+            if (projectInfo.templateCode !== 'server-runtime') {
                 await fs.writeFile(`${autoSourceBasePath}/convert/system/DictDataConvert.java`, await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsBasePath}/convert/system/DictDataConvert.ftpl.ejs`),
                     {

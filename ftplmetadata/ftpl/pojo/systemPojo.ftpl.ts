@@ -101,7 +101,7 @@ export class SystemPojoFtpl extends MainHandler {
 
         if (projectInfo.isSyncDict) {
             // dict type
-            if (projectInfo.templateCode === 'server-runtime') {
+            if (projectInfo.templateCode !== 'server-runtime') {
                 await fs.writeFile(`${autoSourceBasePath}/pojo/po/DictTypePO.java`,
                     await ejs.render(
                         await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/DictTypePO.ftpl.ejs`),
