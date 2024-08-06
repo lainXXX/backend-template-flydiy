@@ -53,7 +53,7 @@ export class UtilFtpl extends MainHandler {
         sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AppSequenceInfoPO;`);
         sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.dao.AppSequenceInfoMapper;`);
         sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.FindSequenceQueryRule;`);
-        sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.api.SequenceRuleApi;`);
+        sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.api.system.SequenceRuleApi;`);
 
         await fs.writeFile(`${autoSourceBasePath}/util/SequenceRuleUtil.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/util/SequenceRuleUtil.ftpl.ejs`),
