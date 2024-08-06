@@ -48,12 +48,12 @@ public class OrgRenderToRefHandlerImpl implements RenderToRefHandler {
             return resultMap;
         }
 
-        RuntimeSystemMultipleApi runtimeSystemApi = SpringUtil.getBean(RuntimeSystemMultipleApi.class);
+        RuntimeOrgApi runtimeOrgApi = SpringUtil.getBean(RuntimeOrgApi.class);
 
         // 部门多选
         PlatformSelectOrgByOrgIdQuery query = new PlatformSelectOrgByOrgIdQuery();
         query.setOrgIds(new ArrayList<>(input));
-        ResponseInfo<List<OrgGetOneVO>> responseInfo = runtimeSystemApi.getOrgByIds(tenantId, query);
+        ResponseInfo<List<OrgGetOneVO>> responseInfo = runtimeOrgApi.getOrgByIds(tenantId, query);
         List<OrgGetOneVO> rspDataList = responseInfo.getData();
         if (CollUtil.isEmpty(rspDataList)) {
             return resultMap;

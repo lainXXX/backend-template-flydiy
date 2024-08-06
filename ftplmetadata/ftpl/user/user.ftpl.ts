@@ -52,12 +52,12 @@ export class UserFtpl extends MainHandler {
         // KernelUserApiService
         basePackage = projectInfo.basePackage + ".auto.api.runtimesystem";
 
-        let aiSystemApiImports: string[] = [];
-        aiSystemApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
-        aiSystemApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
+        let aiApiImports: string[] = [];
+        aiApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
+        aiApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
 
-        await fs.writeFile(`${autoSourceApiBasePath}/api/runtimesystem/AiSystemApi.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/runtimesystem/AiSystemApi.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceApiBasePath}/api/system/AiApi.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/system/AiApi.ftpl.ejs`),
             {
                 tableRelations: tableRelations,
                 projectInfo: projectInfo,
@@ -65,7 +65,7 @@ export class UserFtpl extends MainHandler {
                 idType: idType,
                 baseDependence: baseDependence,
                 basePackage: basePackage,
-                aiSystemApiImports: aiSystemApiImports,
+                aiApiImports: aiApiImports,
                 util: util,
             }));
 
@@ -151,7 +151,7 @@ export class UserFtpl extends MainHandler {
         aiAppServiceImplImports.push(`import ${projectInfo.basePackage}.auto.util.HeaderUtil;`);
         aiAppServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
         aiAppServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.*;`);
-        aiAppServiceImplImports.push(`import ${projectInfo.basePackage}.auto.api.runtimesystem.AiSystemApi;`);
+        aiAppServiceImplImports.push(`import ${projectInfo.basePackage}.auto.api.system.AiApi;`);
 
         await fs.writeFile(`${autoSourceBasePath}/service/system/impl/AiAppServiceImpl.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/AiAppServiceImpl.ftpl.ejs`),
@@ -261,8 +261,8 @@ export class UserFtpl extends MainHandler {
             multipleApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.PlatformSelectOrgByOrgIdQuery;`);
             multipleApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.EmpUserGetOneVO;`);
             multipleApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.OrgGetOneVO;`);
-            await fs.writeFile(`${autoSourceApiBasePath}/api/runtimesystem/RuntimeSystemMultipleApi.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/runtimesystem/RuntimeSystemMultipleApi.ftpl.ejs`),
+            await fs.writeFile(`${autoSourceApiBasePath}/api/system/RuntimeOrgApi.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/system/RuntimeOrgApi.ftpl.ejs`),
                 {
                     projectInfo: projectInfo,
                     baseDependence: baseDependence,

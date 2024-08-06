@@ -3,11 +3,10 @@ package <%- basePackage %>;
 import cn.flydiy.cloud.base.constant.CommonConstants;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.base.constant.Constant;
-<%_ if (multipleApiImports != null && multipleApiImports.length > 0) { -%>
-    <%_ multipleApiImports.forEach(multipleApiImport => { -%>
+<%_ multipleApiImports.forEach(multipleApiImport => { -%>
 <%- multipleApiImport %>
-    <%_ }) -%>
-<%_ } -%>
+<%_ }) -%>
+
 import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.PostMapping;
@@ -17,12 +16,12 @@ import org.springframework.web.bind.annotation.RequestHeader;
 import java.util.List;
 
 /**
- * 运行态 人员多选相关接口
+ * 组织相关接口（系统内置，运行态）
  *
  * @author 飞速低代码平台
  */
 @FeignClient(name = "nts-foundation-runtime-system", url = "${lowcode.runtime.admin.address:}")
-public interface RuntimeSystemMultipleApi {
+public interface RuntimeOrgApi {
 
     /**
      * 根据人员ID批量查询人员信息(领域驱动专用)
@@ -43,4 +42,5 @@ public interface RuntimeSystemMultipleApi {
             produces = MediaType.APPLICATION_JSON_VALUE
     )
     ResponseInfo<List<OrgGetOneVO>> getOrgByIds(@RequestHeader(name = CommonConstants.TENANT_HEADER) String tenantId, @RequestBody PlatformSelectOrgByOrgIdQuery query);
+
 }

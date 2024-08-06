@@ -48,12 +48,12 @@ public class EmpRenderToRefHandlerImpl implements RenderToRefHandler {
             return resultMap;
         }
 
-        RuntimeSystemMultipleApi runtimeSystemApi = SpringUtil.getBean(RuntimeSystemMultipleApi.class);
+        RuntimeOrgApi runtimeOrgApi = SpringUtil.getBean(RuntimeOrgApi.class);
 
         // 人员多选
         PlatformSelectEmpUserFindByUserIdQuery query = new PlatformSelectEmpUserFindByUserIdQuery();
         query.setUserIds(new ArrayList<>(input));
-        ResponseInfo<List<EmpUserGetOneVO>> responseInfo = runtimeSystemApi.getEmpByIds(tenantId, query);
+        ResponseInfo<List<EmpUserGetOneVO>> responseInfo = runtimeOrgApi.getEmpByIds(tenantId, query);
         List<EmpUserGetOneVO> rspDataList = responseInfo.getData();
         if (CollUtil.isEmpty(rspDataList)) {
             return resultMap;

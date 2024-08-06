@@ -3,11 +3,9 @@ package <%- basePackage %>;
 import cn.flydiy.cloud.base.constant.CommonConstants;
 import cn.flydiy.cloud.base.constant.Constant;
 import cn.flydiy.cloud.base.response.ResponseInfo;
-<%_ if (aiSystemApiImports != null && aiSystemApiImports.length > 0) { -%>
-    <%_ aiSystemApiImports.forEach(aiSystemApiImport => { -%>
-<%- aiSystemApiImport %>
-    <%_ }) -%>
-<%_ } -%>
+<%_ aiApiImports.forEach(aiApiImport => { -%>
+<%- aiApiImport %>
+<%_ }) -%>
 import cn.hutool.json.JSONObject;
 import feign.Headers;
 import org.springframework.cloud.openfeign.FeignClient;
@@ -25,7 +23,7 @@ import java.util.List;
  * @author 飞速低代码平台
  */
 @FeignClient(name = "ai-platform-server")
-public interface AiSystemApi {
+public interface AiApi {
 
     /**
      * 智能编排对话(前端组件使用)

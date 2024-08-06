@@ -102,7 +102,7 @@ export class JacksonHandlerFtpl extends MainHandler {
 
             // 生成人员多选渲染引用处理器所需导包
             let empRefHandlerImports: string[] = [];
-            empRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.runtimesystem.RuntimeSystemMultipleApi;`);
+            empRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.system.RuntimeOrgeApi;`);
             empRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.PlatformSelectEmpUserFindByUserIdQuery;`);
             empRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.EmpUserGetOneVO;`);
             // 生成人员多选渲染引用处理器实现类
@@ -118,7 +118,7 @@ export class JacksonHandlerFtpl extends MainHandler {
 
             // 组织（部门）多选渲染引用处理器所需导包
             let orgRefHandlerImports: string[] = [];
-            orgRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.runtimesystem.RuntimeSystemMultipleApi;`);
+            orgRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.system.RuntimeOrgApi;`);
             orgRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.PlatformSelectOrgByOrgIdQuery;`);
             orgRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.OrgGetOneVO;`);
             // 生成组织（部门）多选渲染引用处理器实现类
