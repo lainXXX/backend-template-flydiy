@@ -26,6 +26,12 @@ import java.util.*;
 @Slf4j
 public class PoiUtil {
 
+    /**
+    * 根据指定的Excel类型创建一个新的对象
+    *
+    * @param type 类型
+    * @return Workbook对象
+    */
     public static Workbook createWorkbook(ExcelType type) {
         if (type == ExcelType.XSSF) {
             Workbook workbook = new XSSFWorkbook();
@@ -38,6 +44,12 @@ public class PoiUtil {
         }
     }
 
+    /**
+    * 将Excel转换为字节数组
+    *
+    * @param workbook 要转换的Excel
+    * @return 字节数组
+    */
     public static byte[] getWorkbookBytes(Workbook workbook) {
         HttpHeaders headers = new HttpHeaders();
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
@@ -51,6 +63,15 @@ public class PoiUtil {
         return baos.toByteArray();
     }
 
+    /**
+    * 将对象集合导出到excel
+    *
+    * @param workbook         Excel对象
+    * @param titleRowIndex    标题行
+    * @param titleFields      要导出的字段
+    * @param pojoClass        反射获取字段信息
+    * @param <T>              泛型类
+    */
     public static <T> void exportTitleToExcel(Workbook workbook, int titleRowIndex, List<String> titleFields, Class<T> pojoClass) {
         Sheet sheet = workbook.getSheetAt(0);
         // 5、创建样式
@@ -74,11 +95,15 @@ public class PoiUtil {
     }
 
     /**
-     * 将对象集合导出到excel
-     * @param obj
-     * @param <T>
-     * @return
-     */
+    * 将对象集合导出到excel
+    *
+    * @param workbook    Excel对象
+    * @param rowIndex    开始写入数据行
+    * @param obj         要导出的单个对象
+    * @param titleFields 要导出的字段
+    * @param pojoClass   反射获取字段信息
+    * @param <T>         泛型类
+    */
     public static <T> void exportObjectToExcel(Workbook workbook, int rowIndex, T obj, List<String> titleFields, Class<T> pojoClass) {
         Sheet sheet = workbook.getSheetAt(0);
 
@@ -93,11 +118,14 @@ public class PoiUtil {
     }
 
     /**
-     * 将对象集合导出到excel
-     * @param list
-     * @param <T>
-     * @return
-     */
+    * 将对象集合导出到excel
+    *
+    * @param workbook    Excel对象
+    * @param rowIndex    开始写入数据行
+    * @param titleFields 要导出的字段
+    * @param pojoClass   反射获取字段信息
+    * @param <T>         泛型类
+    */
     public static <T> void exportListToExcel(Workbook workbook, int rowIndex, List<T> list, List<String> titleFields, Class<T> pojoClass) {
         Sheet sheet = workbook.getSheetAt(0);
 
@@ -114,6 +142,14 @@ public class PoiUtil {
         }
     }
 
+    /**
+    * 获取指定类中字段的Excel信息
+    *
+    * @param pojoClass   需要检查注解的类
+    * @param titleFields 包含字段名的列表
+    * @param <T>         泛型类
+    * @return 字段名和对应Excel注解的映射关系
+    */
     private static <T> HashMap<String, Excel> getFieldExcelAnnotations(Class<T> pojoClass, List<String> titleFields) {
         Field[] fields = PoiPublicUtil.getClassFields(pojoClass);
         HashMap<String, Excel> fieldMap = new LinkedHashMap<>();
@@ -131,8 +167,9 @@ public class PoiUtil {
 
     /**
      * 获取所有对象属性名称
-     * @param o
-     * @return
+     *
+     * @param o 需要获取属性名称的对象
+     * @return 对象属性名称
      */
     private static String[] getFiledNames(Object o) {
         Field[] fields=o.getClass().getDeclaredFields();
@@ -145,11 +182,9 @@ public class PoiUtil {
 
     /**
      * 获取对象属性值
-     * @param o
-     * @return
-     * @throws NoSuchMethodException
-     * @throws InvocationTargetException
-     * @throws IllegalAccessException
+     * @param o                 需要获取属性值的对象
+     * @param includeFieldNames 包含需要获取值的字段名的集合
+     * @return 对象属性值
      */
     private static String[] getFieldValues(Object o, Set<String> includeFieldNames) {
         String[] fieldValues = new String[includeFieldNames.size()];
