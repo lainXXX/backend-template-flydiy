@@ -46,7 +46,7 @@ public class PoiUtil {
             headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
             workbook.write(baos);
         } catch (IOException e) {
-            e.printStackTrace();
+            log.error(e.getMessage(), e);
         }
         return baos.toByteArray();
     }
@@ -116,7 +116,7 @@ public class PoiUtil {
 
     private static <T> HashMap<String, Excel> getFieldExcelAnnotations(Class<T> pojoClass, List<String> titleFields) {
         Field[] fields = PoiPublicUtil.getClassFields(pojoClass);
-        HashMap<String, Excel> fieldMap = new LinkedHashMap();
+        HashMap<String, Excel> fieldMap = new LinkedHashMap<>();
 
         for (String fieldName: titleFields) {
             Optional<Field> optField = Arrays.stream(fields).filter(f -> f.getName().equals(fieldName)).findFirst();
