@@ -77,7 +77,7 @@ export class PluginFtpl extends MainHandler {
             }
         }
 
-        // DefaultAutoEntityPlugin
+        // 默认实体钩子函数
         await fs.writeFile(`${autoSourceBasePath}/plugin/DefaultAutoPlugin.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/DefaultAutoPlugin.ftpl.ejs`),
             {
@@ -90,13 +90,19 @@ export class PluginFtpl extends MainHandler {
                 util: util,
             }));
 
-        await fs.writeFile(`${autoSourceBasePath}/plugin/package-info.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/package-info.ftpl.ejs`),
-            {basePackage: basePackage}));
-        // 日志切面钩子函数
 
+        // 日志切面钩子函数
         await fs.writeFile(`${autoSourceBasePath}/plugin/aop/ApiLogAspectPlugin.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/aop/ApiLogAspect_Plugin.ftpl.ejs`),
-            {projectInfo: projectInfo}));
+            {
+                projectInfo: projectInfo
+            }));
+
+        // 生成包信息
+        await fs.writeFile(`${autoSourceBasePath}/plugin/package-info.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/package-info.ftpl.ejs`),
+            {
+                basePackage: basePackage
+            }));
     }
 }

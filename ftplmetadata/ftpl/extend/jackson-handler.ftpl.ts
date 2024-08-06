@@ -102,7 +102,7 @@ export class JacksonHandlerFtpl extends MainHandler {
 
             // 生成人员多选渲染引用处理器所需导包
             let empRefHandlerImports: string[] = [];
-            empRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.system.RuntimeOrgeApi;`);
+            empRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.system.RuntimeOrgApi;`);
             empRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.PlatformSelectEmpUserFindByUserIdQuery;`);
             empRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.EmpUserGetOneVO;`);
             // 生成人员多选渲染引用处理器实现类

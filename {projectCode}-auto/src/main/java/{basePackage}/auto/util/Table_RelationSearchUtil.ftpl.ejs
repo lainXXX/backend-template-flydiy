@@ -506,12 +506,12 @@ public class <%- util.capFirst(utilClassName) %> {
                     continue;
                 }
             <%_ } -%>
-                if (SearchType.getByCode(queryRule.getSearchType()) == SearchType.ORDER_BY_ASC || SearchType.getByCode(queryRule.getSearchType()) == SearchType.ORDER_BY_DESC) {
+                if (SearchTypeEnum.getByCode(queryRule.getSearchType()) == SearchType.ORDER_BY_ASC || SearchType.getByCode(queryRule.getSearchType()) == SearchType.ORDER_BY_DESC) {
                     continue;
                 }
                 String masterColumnName = String.format("t.%s", queryRule.getColumnName());
 
-                    switch (Objects.requireNonNull(SearchType.getByCode(queryRule.getSearchType()))) {
+                    switch (Objects.requireNonNull(SearchTypeEnum.getByCode(queryRule.getSearchType()))) {
 
                     case EQ:
                         lambdaWrapper.eq(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
@@ -693,7 +693,7 @@ public class <%- util.capFirst(utilClassName) %> {
 
             String slaveColumnName = String.format("<%- t + '.%s' %>", <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getColumnName());
 
-            switch (Objects.requireNonNull(SearchType.getByCode(<%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getSearchType()))) {
+            switch (Objects.requireNonNull(SearchTypeEnum.getByCode(<%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getSearchType()))) {
 
                 case EQ:
                     lambdaWrapper.eq(ObjectUtil.isNotEmpty(<%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getSearchValue()), slaveColumnName, <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getSearchValue());

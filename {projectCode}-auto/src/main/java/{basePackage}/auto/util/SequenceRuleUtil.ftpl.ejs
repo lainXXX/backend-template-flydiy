@@ -158,7 +158,7 @@ public class SequenceRuleUtil {
                         continue;
                     }
                     // 解析自增序列号
-                    sequencePart = parseSeq(sequenceInfo,rule + "_" + incseqIndex, type, Integer.parseInt(len));
+                    sequencePart = parseSeq(sequenceInfo, rule + "_" + incseqIndex, type, Integer.parseInt(len));
                     sequenceValue = StringUtils.replace(sequenceValue, rule, sequencePart);//sequencePart替换sequenceValue中的rule
                     incseqIndex++;
                 }
@@ -176,7 +176,7 @@ public class SequenceRuleUtil {
                         continue;
                     }
                     // 解析自减序列号
-                    sequencePart = parseSeq(sequenceInfo,rule + "_" + decseqIndex, type, Integer.parseInt(len));
+                    sequencePart = parseSeq(sequenceInfo, rule + "_" + decseqIndex, type, Integer.parseInt(len));
                     sequenceValue = StringUtils.replace(sequenceValue, rule, sequencePart);//sequencePart替换sequenceValue中的rule
                     decseqIndex++;
                 }
@@ -281,7 +281,7 @@ public class SequenceRuleUtil {
             long startValue = DEFAULT_INC_START_SEQUENCE;//起始值
             long sequenceLimit = Long.parseLong(StringUtils.rightPad("9", len, "9"));//结束值
             // 序列号为自减时的初始数据
-            if (DomainSequenceRuleEnum.DECSEQ.getValue().equals(type)){
+            if (DomainSequenceRuleEnum.DECSEQ.getValue().equals(type)) {
                 startValue = Long.parseLong(StringUtils.rightPad("9", len, "9"));//起始值
                 sequenceLimit = DEFAULT_DEC_END_SEQUENCE;//结束值
             }
@@ -403,7 +403,7 @@ public class SequenceRuleUtil {
             return sequenceValue;
         }
         for (String key : formMap.keySet()) {
-            if (key.equals(field)){
+            if (key.equals(field)) {
                 sequencePart = (String) formMap.get(key);
                 break;
             }

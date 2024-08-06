@@ -751,7 +751,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         basePackage = projectInfo.basePackage + ".auto.util";
 
         let tableRelationUtilImports: string[] = [];
-        tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.enums.SearchType;`);
+        tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.enums.SearchTypeEnum;`);
         tableRelationUtilImports.push(`import ${basePackage}.ObjectIsNotNullUtil;`);
 
         tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.${util.capFirst(tableRelationClassNamePrefix + masterClassName)}MasterQueryRule;`);
