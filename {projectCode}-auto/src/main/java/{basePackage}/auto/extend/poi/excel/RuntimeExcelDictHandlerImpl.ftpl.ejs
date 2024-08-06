@@ -1,7 +1,6 @@
 package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.response.ResponseInfo;
-import cn.flydiy.cloud.base.response.data.PageData;
 import cn.flydiy.cloud.core.utils.SpringContext;
 <%_ if (runtimeExcelHandlerImports != null && runtimeExcelHandlerImports.length > 0) { -%>
     <%_ runtimeExcelHandlerImports.forEach(runtimeExcelHandlerImport => { -%>
@@ -44,7 +43,7 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
      * 返回字典所有值 key: dictKey value: dictValue
      *
      * @param dict 字典Key
-     * @return
+     * @return 字典数据集合
      */
     @Override
     public List<Map> getList(String dict) {
@@ -89,7 +88,7 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
      * @param obj   对象
      * @param name  属性名称
      * @param value 属性值
-     * @return
+     * @return 名称
      */
     @Override
     public String toName(String dict, Object obj, String name, Object value) {
@@ -122,7 +121,7 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
      * @param obj   对象
      * @param name  属性名称
      * @param value 属性值
-     * @return
+     * @return 值
      */
     @Override
     public String toValue(String dict, Object obj, String name, Object value) {
@@ -175,4 +174,5 @@ public class ExcelDictHandlerImpl implements IExcelDictHandler {
 
         return dataList;
     }
+
 }
