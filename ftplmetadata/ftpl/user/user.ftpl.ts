@@ -422,18 +422,6 @@ export class UserFtpl extends MainHandler {
                         util: util,
                     }));
 
-            basePackage = projectInfo.basePackage + ".auto.enums";
-
-            await fs.writeFile(`${autoSourceApiBasePath}/enums/StatusEnum.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/enums/StatusEnum.ftpl.ejs`),
-                    {basePackage: basePackage}));
-
-            await fs.writeFile(`${autoSourceApiBasePath}/enums/YesOrNoEnum.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/enums/YesOrNoEnum.ftpl.ejs`),
-                    {basePackage: basePackage}));
-
         } else {
 
             // KernelUserApiService
