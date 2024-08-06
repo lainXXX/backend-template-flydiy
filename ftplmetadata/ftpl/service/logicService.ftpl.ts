@@ -123,7 +123,7 @@ export class LogicServiceFtpl extends MainHandler {
 
             if (templateCode === 'server-runtime') {
                 logicServiceImplImports.push('import cn.flydiy.cloud.common.utils.TenantContext;');
-                logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.api.runtimesystem.RuntimeSystemTenantApi;`);
+                logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.api.system.RuntimeTenantApi;`);
             }
 
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.dao.*;`);

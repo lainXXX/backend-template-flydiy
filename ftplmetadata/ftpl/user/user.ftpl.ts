@@ -194,7 +194,7 @@ export class UserFtpl extends MainHandler {
             basePackage = projectInfo.basePackage + ".auto.service.system.impl";
 
             let kernelUserApiServiceImplImports: string[] = [];
-            let runtimeSystemApiImports: string[] = [];
+            let systemApiImports: string[] = [];
 
             kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
             kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
@@ -202,9 +202,9 @@ export class UserFtpl extends MainHandler {
             kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.*;`);
             kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.api.runtimesystem.RuntimeSystemUserApi;`);
 
-            runtimeSystemApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
-            runtimeSystemApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
-            runtimeSystemApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
+            systemApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
+            systemApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
+            systemApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
 
             await fs.writeFile(`${autoSourceBasePath}/service/system/impl/KernelUserApiServiceImpl.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/RunTimeUserApiServiceImpl.ftpl.ejs`),
@@ -228,17 +228,17 @@ export class UserFtpl extends MainHandler {
                     projectInfo: projectInfo,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
-                    runtimeSystemApiImports: runtimeSystemApiImports,
+                    systemApiImports: systemApiImports,
                     util: util
                 }));
 
-            await fs.writeFile(`${autoSourceApiBasePath}/api/runtimesystem/RuntimeSystemTenantApi.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/runtimesystem/RuntimeSystemTenantApi.ftpl.ejs`),
+            await fs.writeFile(`${autoSourceApiBasePath}/api/system/RuntimeTenantApi.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/system/RuntimeTenantApi.ftpl.ejs`),
                 {
                     projectInfo: projectInfo,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
-                    runtimeSystemTenantApiImports: runtimeSystemApiImports,
+                    systemApiImports: systemApiImports,
                     util: util
                 }));
 
@@ -246,8 +246,8 @@ export class UserFtpl extends MainHandler {
             dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.GetDictByCodesQuery;`);
             dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.ListDictDataByTypeCodeQuery;`);
             dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.GetDictByCodesVO;`);
-            await fs.writeFile(`${autoSourceApiBasePath}/api/runtimesystem/RuntimeDictApi.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/runtimesystem/RuntimeDictApi.ftpl.ejs`),
+            await fs.writeFile(`${autoSourceApiBasePath}/api/system/RuntimeDictApi.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/system/RuntimeDictApi.ftpl.ejs`),
                 {
                     projectInfo: projectInfo,
                     baseDependence: baseDependence,
