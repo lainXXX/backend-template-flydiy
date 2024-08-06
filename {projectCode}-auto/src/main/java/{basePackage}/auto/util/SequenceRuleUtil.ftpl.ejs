@@ -62,14 +62,15 @@ public class SequenceRuleUtil {
     }
 
     /**
-     * @description: 解析序列号规则
-     * @param: query        规则查询参数
-     * @param: projectCode  模块id
-     * @param: tableName    表名
-     * @param: columnName   字段名
-     * @param: rule         规则内容
-     * @param: formMap      保存的表单数据
-     * @return: java.lang.String
+     * 解析序列号规则
+     *
+     * @param query       规则查询参数
+     * @param projectCode 模块id
+     * @param tableName   表名
+     * @param columnName  字段名
+     * @param rule        规则内容
+     * @param formMap     保存的表单数据
+     * @return 序列号规则
      */
     public static String parse(FindSequenceQueryRule query, String projectCode, String tableName, String columnName, String rule, Map<String, Object> formMap) {
 
@@ -119,10 +120,11 @@ public class SequenceRuleUtil {
     }
 
     /**
-     * @description: 根据序列号规则生成序列号
-     * @param: sequenceInfo  序列号规则
-     * @param: formMap       保存的表单数据
-     * @return: java.lang.String
+     * 根据序列号规则生成序列号
+     *
+     * @param sequenceInfo 序列号规则
+     * @param formMap      保存的表单数据
+     * @return 序列号
      */
     public static String generateSequence(AppSequenceInfoPO sequenceInfo, Map<String, Object> formMap) {
 
@@ -249,12 +251,13 @@ public class SequenceRuleUtil {
     }
 
     /**
-     * @description: 解析自增序列号
-     * @param: sequenceInfo     序列号规则
-     * @param: rule             单片规则
-     * @param: type             类序列号型
-     * @param: len              序列号长度
-     * @return: java.lang.String
+     * 解析自增序列号
+     *
+     * @param sequenceInfo 序列号规则
+     * @param rule         单片规则
+     * @param type         类序列号型
+     * @param len          序列号长度
+     * @return 序列号
      */
     private static String parseSeq(AppSequenceInfoPO sequenceInfo, String rule, String type, int len) {
         // 手动管理事务
@@ -306,12 +309,12 @@ public class SequenceRuleUtil {
     }
 
     /**
-     * @description: 更新当前序列值
-     * @param: sequenceInfoMapper
-     * @param: sequenceInfoPO
-     * @param: nextSequence
-     * @param: type
-     * @return: long
+     * 更新当前序列值
+     *
+     * @param sequenceInfoMapper 序列信息Mapper映射
+     * @param sequenceInfoPO     需要更新的对象
+     * @param type               序列号类型
+     * @return 当前序列值
      */
     private static long updateSequenceInfo(AppSequenceInfoMapper sequenceInfoMapper, AppSequenceInfoPO sequenceInfoPO, String type) {
         long nextSequence = -1;
@@ -349,16 +352,16 @@ public class SequenceRuleUtil {
     }
 
     /**
-     * @description: 保存序列信息
-     * @param: sequenceInfoMapper
-     * @param: startValue
-     * @param: sequenceLimit
-     * @param: nextSequence
-     * @param: sequenceInfo
-     * @param: rule
-     * @param: type
-     * @param: len
-     * @return: void
+     * 保存序列信息
+     *
+     * @param sequenceInfoMapper 序列信息Mapper映射
+     * @param startValue         起始值
+     * @param sequenceLimit      限制最大最小值
+     * @param nextSequence       当前序列值
+     * @param sequenceInfo       序列号规则
+     * @param rule               字段类型规则内容
+     * @param type               类序列号型
+     * @param len                长度
      */
     private static void saveSequenceInfo(AppSequenceInfoMapper sequenceInfoMapper, long startValue, long sequenceLimit,
                                          long nextSequence, AppSequenceInfoPO sequenceInfo, String rule, String type, int len) {
@@ -378,14 +381,15 @@ public class SequenceRuleUtil {
     }
 
     /**
-     * @description: 解析表字段的序列化规则
-     * @param: sequenceRule     序列号规则
-     * @param: formMap          保存的表单数据
-     * @param: sequenceValue    解析的序列号
-     * @param: field            序列号规则的字段
-     * @param: sequencePart     序列号规则片段
-     * @param: rule             字段类型规则内容
-     * @return: java.lang.String
+     * 解析表字段的序列化规则
+     *
+     * @param sequenceInfo  序列号规则
+     * @param formMap       保存的表单数据
+     * @param sequenceValue 解析的序列号
+     * @param field         序列号规则的字段
+     * @param sequencePart  序列号规则片段
+     * @param rule          字段类型规则内容
+     * @return 序列号规则
      */
     private static String parseFieldSequence(AppSequenceInfoPO sequenceInfo, Map<String, Object> formMap,
                                              String sequenceValue, String field, String sequencePart, String rule) {
