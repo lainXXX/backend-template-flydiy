@@ -488,8 +488,8 @@ export class UserFtpl extends MainHandler {
             // AuthcenterUserApi
             basePackage = projectInfo.basePackage + ".auto.api.authcenter";
 
-            await fs.writeFile(`${autoSourceApiBasePath}/api/authcenter/AuthcenterUserApi.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/authcenter/AuthcenterUserApi.ftpl.ejs`),
+            await fs.writeFile(`${autoSourceApiBasePath}/api/system/AuthcenterUserApi.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/system/AuthcenterUserApi.ftpl.ejs`),
                 {
                     projectInfo: projectInfo,
                     baseDependence: baseDependence,
