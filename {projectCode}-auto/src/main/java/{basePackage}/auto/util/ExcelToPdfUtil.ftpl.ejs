@@ -8,6 +8,7 @@ import com.itextpdf.text.pdf.PdfPCell;
 import com.itextpdf.text.pdf.PdfPTable;
 import com.itextpdf.text.pdf.PdfWriter;
 import lombok.experimental.UtilityClass;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.hssf.usermodel.*;
 import org.apache.poi.ooxml.POIXMLDocumentPart;
 import org.apache.poi.ss.usermodel.Font;
@@ -29,18 +30,33 @@ import java.util.Objects;
  *
  * @author 飞速低代码平台
  */
+@Slf4j
 @UtilityClass
 public class ExcelToPdfUtil {
 
+    /**
+    * 将Excel文件转换为PDF文件
+    *
+    * @param excelPath   Excel文件的路径
+    * @param pdfPath     转换后的PDF文件的路径
+    * @param excelSuffix Excel类型 .xls 和 .xlsx
+    */
     public static void excelToPdf(String excelPath, String pdfPath, ExcelType excelSuffix) {
         try (InputStream in = Files.newInputStream(Paths.get(excelPath));
              OutputStream out = Files.newOutputStream(Paths.get(pdfPath))) {
             ExcelToPdfUtil.excelToPdf(in, out, excelSuffix);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error(e.getMessage(), e);
         }
     }
 
+    /**
+    * 将Excel文件转换为PDF文件
+    *
+    * @param excelBytes  Excel文件的字节数组
+    * @param excelSuffix Excel类型 .xls 和 .xlsx
+    * @return 返回PDF文件的字节数组
+    */
     public static byte[] excelToPdf(byte[] excelBytes, ExcelType excelSuffix) {
         try (InputStream in = new ByteArrayInputStream(excelBytes);
              ByteArrayOutputStream out = new ByteArrayOutputStream()) {
@@ -49,7 +65,7 @@ public class ExcelToPdfUtil {
 
             return out.toByteArray();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error(e.getMessage(), e);
         }
 
         return null;
@@ -562,12 +578,5 @@ public class ExcelToPdfUtil {
         }
     }
 
-    public static void main(String[] args) throws Exception {
-        String file_path = "D:\\Project\\flydiy\\template\\template-code\\backexcel\\backexcel-common\\src\\main\\java\\com\\flydiy\\example\\common\\";
-        ExcelToPdfUtil.excelToPdf(file_path + "exceltopdf.xlsx",
-                file_path + "result-pdf.pdf", ExcelType.XSSF);
-
-
-    }
 }
 

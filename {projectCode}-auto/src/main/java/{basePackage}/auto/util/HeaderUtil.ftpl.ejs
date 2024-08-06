@@ -17,6 +17,11 @@ import cn.flydiy.cloud.common.utils.SecurityUtils;
  */
 public class HeaderUtil {
 
+    /**
+    * 获取包含认证信息的HTTP请求头
+    *
+    * @return HttpHeaders对象
+    */
     public static HttpHeaders getToken() {
         HttpHeaders headers = new HttpHeaders();
 
@@ -49,9 +54,10 @@ public class HeaderUtil {
     }
 
     /**
-     * 获取当前应用名称（先从spring.application.name拿，拿不到再从lowcode.security.appname取）
-     * @return 应用名称
-     */
+    * 获取当前应用名称（先从spring.application.name拿，拿不到再从lowcode.security.appname取）
+    *
+    * @return 应用名称
+    */
     private static String getCurrentApp() {
         String name = PropertiesUtils.getInstance().getProperty("spring.application.name");
         if (StrUtil.isBlank(name)) {
