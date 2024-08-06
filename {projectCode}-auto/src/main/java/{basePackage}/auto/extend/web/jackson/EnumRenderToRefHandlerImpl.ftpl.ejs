@@ -25,8 +25,6 @@ import java.util.concurrent.atomic.AtomicBoolean;
 @Component
 public class EnumRenderToRefHandlerImpl implements RenderToRefHandler {
 
-    private AtomicBoolean getUserFlag = new AtomicBoolean(true);
-
     @Override
     public String type() {
         return "enum";
@@ -34,19 +32,26 @@ public class EnumRenderToRefHandlerImpl implements RenderToRefHandler {
 
     @Override
     public Object render(Map<String, Set<String>> input) {
+
         Map<String, Object> enumMap = MapUtil.newHashMap();
+
         EnumController enumController = SpringContext.getBean(EnumController.class);
+
         for (String code : input.keySet()) {
+
             ResponseInfo<List<EnumMeta>> responseInfo = enumController.getEnumValues(code);
             if (responseInfo == null || CollUtil.isEmpty(responseInfo.getData())) {
                 continue;
             }
+
             Map<String, Object> enumCodeMap = MapUtil.newHashMap();
             for (EnumMeta enumMeta : responseInfo.getData()) {
                 enumCodeMap.put(enumMeta.getCode(), enumMeta);
             }
+
             enumMap.put(code, enumCodeMap);
         }
+
         return enumMap;
     }
 
