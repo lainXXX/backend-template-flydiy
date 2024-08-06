@@ -66,11 +66,11 @@ public class PoiUtil {
     /**
      * 将对象集合导出到excel
      *
-     * @param workbook         excel对象
-     * @param titleRowIndex    标题行
-     * @param titleFields      要导出的字段
-     * @param pojoClass        反射获取字段信息
-     * @param <T>              泛型类
+     * @param workbook      excel对象
+     * @param titleRowIndex 标题行
+     * @param titleFields   要导出的字段
+     * @param pojoClass     反射获取字段信息
+     * @param <T>           泛型类
      */
     public static <T> void exportTitleToExcel(Workbook workbook, int titleRowIndex, List<String> titleFields, Class<T> pojoClass) {
         Sheet sheet = workbook.getSheetAt(0);
@@ -90,7 +90,7 @@ public class PoiUtil {
             Cell cell = row.createCell(i);
             cell.setCellValue(fieldName);
             cell.setCellStyle(headerStyle);
-            i ++;
+            i++;
         }
     }
 
@@ -154,7 +154,7 @@ public class PoiUtil {
         Field[] fields = PoiPublicUtil.getClassFields(pojoClass);
         HashMap<String, Excel> fieldMap = new LinkedHashMap<>();
 
-        for (String fieldName: titleFields) {
+        for (String fieldName : titleFields) {
             Optional<Field> optField = Arrays.stream(fields).filter(f -> f.getName().equals(fieldName)).findFirst();
             if (optField.isPresent()) {
                 Field field = optField.get();
@@ -172,9 +172,9 @@ public class PoiUtil {
      * @return 对象属性名称
      */
     private static String[] getFiledNames(Object o) {
-        Field[] fields=o.getClass().getDeclaredFields();
-        String[] fieldNames =new String[fields.length];
-        for (int i = 0;i<fields.length; i++) {
+        Field[] fields = o.getClass().getDeclaredFields();
+        String[] fieldNames = new String[fields.length];
+        for (int i = 0; i < fields.length; i++) {
             fieldNames[i] = fields[i].getName();
         }
         return fieldNames;
@@ -182,6 +182,7 @@ public class PoiUtil {
 
     /**
      * 获取对象属性值
+     *
      * @param o                 需要获取属性值的对象
      * @param includeFieldNames 包含需要获取值的字段名的集合
      * @return 对象属性值
@@ -207,7 +208,7 @@ public class PoiUtil {
                     fieldValues[i] = sdf.format(fieldValue);
                 } else if (fieldValue instanceof Date) {
                     SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-                    fieldValues[i] = sdf.format( (Date) fieldValue);
+                    fieldValues[i] = sdf.format((Date) fieldValue);
                 } else {
                     fieldValues[i] = fieldValue.toString();
                 }
