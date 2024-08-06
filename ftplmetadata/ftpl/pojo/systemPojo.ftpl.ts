@@ -68,7 +68,7 @@ export class SystemPojoFtpl extends MainHandler {
         // user multi
         await fs.writeFile(`${autoSourceBasePath}/pojo/po/MultiUserRefPO.java`,
             await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/StaffDeptMultiplePO.ftpl.ejs`),
+                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/UserDeptMultiplePO.ftpl.ejs`),
                 {
                     projectInfo: projectInfo,
                     baseDependence: baseDependence,
@@ -85,7 +85,7 @@ export class SystemPojoFtpl extends MainHandler {
         // dept multi
         await fs.writeFile(`${autoSourceBasePath}/pojo/po/MultiDeptRefPO.java`,
             await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/StaffDeptMultiplePO.ftpl.ejs`),
+                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/UserDeptMultiplePO.ftpl.ejs`),
                 {
                     projectInfo: projectInfo,
                     baseDependence: baseDependence,
