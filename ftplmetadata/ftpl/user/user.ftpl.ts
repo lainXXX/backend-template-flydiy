@@ -50,7 +50,7 @@ export class UserFtpl extends MainHandler {
         const autoSourceApiBasePath = `${this.projectCode}-auto-api/src/main/java/${this.basePackage}/auto`;
 
         // KernelUserApiService
-        basePackage = projectInfo.basePackage + ".auto.api.runtimesystem";
+        basePackage = projectInfo.basePackage + ".auto.api.system";
 
         let aiApiImports: string[] = [];
         aiApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
