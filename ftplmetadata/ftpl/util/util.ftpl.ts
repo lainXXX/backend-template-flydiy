@@ -47,6 +47,13 @@ export class UtilFtpl extends MainHandler {
                 basePackage: basePackage
             }));
 
+        // 生成对象及其属性是否为空校验工具类
+        await fs.writeFile(`${autoSourceBasePath}/util/ObjectIsNotNullUtil.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/ObjectIsNotNullUtil.ftpl.ejs`),
+            {
+                basePackage: basePackage
+            }));
+
         // 翻译工具类所需的导包
         let translateUtilImports: string[] = [];
         translateUtilImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
@@ -54,7 +61,8 @@ export class UtilFtpl extends MainHandler {
         await fs.writeFile(`${autoSourceBasePath}/util/TranslateUtil.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/util/TranslateUtil.ftpl.ejs`),
             {
-                basePackage: basePackage, translateUtilImports: translateUtilImports
+                basePackage: basePackage,
+                translateUtilImports: translateUtilImports
             }));
 
         // 序列号规则工具类所需的导包
@@ -69,42 +77,40 @@ export class UtilFtpl extends MainHandler {
         await fs.writeFile(`${autoSourceBasePath}/util/SequenceRuleUtil.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/util/SequenceRuleUtil.ftpl.ejs`),
             {
-                basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports
+                basePackage: basePackage,
+                sequenceRuleUtilImports: sequenceRuleUtilImports
             }));
 
         // 生成Header工具类
         await fs.writeFile(`${autoSourceBasePath}/util/HeaderUtil.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/util/HeaderUtil.ftpl.ejs`),
             {
-                basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports
+                basePackage: basePackage,
+                sequenceRuleUtilImports: sequenceRuleUtilImports
             }));
 
         // 生成Jxls工具类
         await fs.writeFile(`${autoSourceBasePath}/util/JxlsUtil.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/util/JxlsUtil.ftpl.ejs`),
             {
-                basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports
+                basePackage: basePackage,
+                sequenceRuleUtilImports: sequenceRuleUtilImports
             }));
 
         // 生成Poi工具类
         await fs.writeFile(`${autoSourceBasePath}/util/PoiUtil.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/util/PoiUtil.ftpl.ejs`),
             {
-                basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports
+                basePackage: basePackage,
+                sequenceRuleUtilImports: sequenceRuleUtilImports
             }));
 
         // 生成Excel转Pdf工具
         await fs.writeFile(`${autoSourceBasePath}/util/ExcelToPdfUtil.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/util/ExcelToPdfUtil.ftpl.ejs`),
             {
-                basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports
-            }));
-
-        // 生成对象及其属性是否为空校验工具类
-        await fs.writeFile(`${autoSourceBasePath}/util/ObjectIsNotNullUtil.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/util/ObjectIsNotNullUtil.ftpl.ejs`),
-            {
-                basePackage: basePackage
+                basePackage: basePackage,
+                sequenceRuleUtilImports: sequenceRuleUtilImports
             }));
 
         // 导出Excel工具类所需的导包
@@ -133,7 +139,8 @@ export class UtilFtpl extends MainHandler {
         await fs.writeFile(`${autoSourceBasePath}/util/WebUtil.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/util/WebUtil.ftpl.ejs`),
             {
-                basePackage: basePackage, webUtilImports: webUtilImports
+                basePackage: basePackage,
+                webUtilImports: webUtilImports
             }));
 
     }
