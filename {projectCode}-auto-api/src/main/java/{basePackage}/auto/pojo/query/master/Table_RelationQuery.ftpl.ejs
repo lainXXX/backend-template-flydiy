@@ -35,21 +35,20 @@ import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumArrayDeserializer
  * Query对象
  *
  * @author 飞速低代码平台
- * @link
- * @version <%- baseDependence.displayName %>
  */
+@ApiModel
 @Data
 @NoArgsConstructor
-@ApiModel
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
 public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY implements Serializable {
-
-    /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
 <%# 添加Query对象的属性 -%>
 <%_ masterTableInfo.fields.forEach(field => {
     let masterParamType = field.propertyType == 'Enum' ? (masterClassName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+    /**
+     * <%- field.columnDisplayName %>
+     */
     <%_ if (field.propertyType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ } -%>
@@ -69,10 +68,18 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
     <%_ } -%>
 
     <%_ if (masterParamType === 'String' || masterParamType === 'Long' || masterParamType === 'Date' || masterParamType === 'Integer' || masterParamType === 'BigDecimal') { -%>
+    /**
+     * <%- field.columnDisplayName %>集合(内置参数)
+     */
+    @ApiModelProperty(value ="<%- field.columnDisplayName %>集合(内置参数)", hidden = true)
     @JsonIgnore
     private List<<%- masterParamType %>> <%- field.propertyName %>_List = new ArrayList<>();
 
     <%_ } else if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
+    /**
+     * <%- field.columnDisplayName %>集合(内置参数)
+     */
+    @ApiModelProperty(value ="<%- field.columnDisplayName %>集合(内置参数)", hidden = true)
     @JsonIgnore
     private List<String> <%- field.propertyName %>_List = new ArrayList<>();
 
@@ -87,7 +94,10 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
     private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %> = new <%- relationClassName %>();
 
 <%_ }); -%>
-    @ApiModelProperty(hidden = true)
+    /**
+     * 最大删除数量(内置参数)
+     */
+    @ApiModelProperty(value ="最大删除数量(内置参数)", hidden = true)
     private Long _maxOutput_;
 
 <%#添加Quer子对象的类型及其属性 -%>
@@ -104,6 +114,9 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
 
         <%_ slaveTableInfo.fields.forEach(field => {
             let slaveParamType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+        /**
+         * <%- field.columnDisplayName %>
+         */
         <%_ if (field.propertyType === 'Long') { -%>
         @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
@@ -122,10 +135,20 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
         private <%- slaveParamType %> <%- field.propertyName %>;
         <%_ } -%>
         <%_ if (slaveParamType === 'String' || slaveParamType === 'Long' || slaveParamType === 'Date' || slaveParamType === 'Integer' || slaveParamType === 'BigDecimal') { -%>
+
+        /**
+         * <%- field.columnDisplayName %>集合(内置参数)
+         */
+        @ApiModelProperty(value ="<%- field.columnDisplayName %>集合(内置参数)", hidden = true)
         @JsonIgnore
         private List<<%- slaveParamType %>> <%- field.propertyName %>_List = new ArrayList<>();
         <%_ } -%>
         <%_ if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') {  -%>
+
+        /**
+         * <%- field.columnDisplayName %>集合(内置参数)
+         */
+        @ApiModelProperty(value ="<%- field.columnDisplayName %>集合(内置参数)", hidden = true)
         @JsonIgnore
         private List<String> <%- field.propertyName %>_List = new ArrayList<>();
         <%_ }  -%>

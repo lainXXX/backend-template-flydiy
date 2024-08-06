@@ -1,0 +1,176 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.data.pojo.vo.VO;
+import cn.hutool.json.JSONObject;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+import java.io.Serializable;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * VO对象
+ *
+ * @author 飞速低代码平台
+ */
+@ApiModel
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+public class ChatOutputVO extends VO implements Serializable{
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 输出类型(智能体,智能体团队)
+     */
+    @ApiModelProperty("输出类型(智能体,智能体团队)")
+    private String type;
+
+    /**
+     * 回复格式
+     */
+    @ApiModelProperty("回复格式")
+    private ChatOutputAnswer answer;
+
+    /**
+     * 显示反馈内容
+     */
+    @ApiModelProperty("显示反馈内容")
+    private ChatOutputFeedback feedback;
+
+    /**
+     * 输出对象
+     */
+    @ApiModelProperty("输出对象")
+    private JSONObject output;
+
+    /**
+     * 输出key
+     */
+    @ApiModelProperty(value = "输出key")
+    private String outputKey;
+
+    /**
+     * 反馈目标执行计划的ID
+     */
+    @ApiModelProperty("反馈目标执行计划的ID")
+    private String explainId;
+
+    /**
+     * 执行计划
+     */
+    @ApiModelProperty("执行计划")
+    private JSONObject explainPlan;
+
+    /**
+     * 会话ID
+     */
+    @ApiModelProperty("会话ID")
+    private String conversationId;
+
+
+    @Data
+    @ApiModel("回复格式")
+    public static class ChatOutputAnswer implements Serializable {
+
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * UI类型
+         */
+        @ApiModelProperty(value = "UI类型")
+        private String uiType;
+
+        /**
+         * 文本
+         */
+        @ApiModelProperty(value = "文本")
+        private String text;
+
+        /**
+         * 音频地址
+         */
+        @ApiModelProperty(value = "音频地址")
+        private String audioUrl;
+
+        /**
+         * 视频地址
+         */
+        @ApiModelProperty(value = "视频地址")
+        private String videoUrl;
+
+        /**
+         * 图片地址
+         */
+        @ApiModelProperty(value = "图片地址")
+        private String imageUrl;
+
+        /**
+         * MD文本渲染
+         */
+        @ApiModelProperty(value = "MD文本渲染")
+        private String markdown;
+
+        /**
+         * 知识库
+         */
+        @ApiModelProperty(value = "知识库")
+        private JSONObject knowledgeBase;
+    }
+
+    @Data
+    @ApiModel("显示反馈内容")
+    public static class ChatOutputFeedback implements Serializable {
+
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 文本
+         */
+        @ApiModelProperty("文本")
+        private String text;
+
+        /**
+         * 反馈输出key
+         */
+        @ApiModelProperty("反馈输出key")
+        private String outputKey;
+
+        /**
+         * 反馈信息
+         */
+        @ApiModelProperty("反馈信息")
+        private ChatOutputFeedbackComponent component;
+    }
+
+    @Data
+    @ApiModel("反馈组件")
+    public static class ChatOutputFeedbackComponent implements Serializable {
+
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 类型：List | Input
+         */
+        @ApiModelProperty("类型：List | Input")
+        private String type;
+
+        /**
+         * 下拉选择
+         */
+        @ApiModelProperty("下拉选择")
+        private List<Map<String, String>> items;
+
+        /**
+         * 输入框提示内容
+         */
+        @ApiModelProperty("输入框提示内容")
+        private String placeholder;
+
+    }
+
+}

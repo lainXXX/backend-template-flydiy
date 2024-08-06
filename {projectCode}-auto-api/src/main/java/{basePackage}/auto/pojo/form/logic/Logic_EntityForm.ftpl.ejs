@@ -52,26 +52,22 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * Form对象
  *
  * @author 飞速低代码平台
- * @link
- * @version <%- baseDependence.displayName %>
  */
+@ApiModel
 @Data
 @NoArgsConstructor
-@ApiModel
 <%_ if ((base.apiType === 'NEW_IMPORT' || base.apiType === 'IMPORT') && moduleType === 'ENTITY') { -%>
 @ExcelTarget(value = "<%- util.capFirst(className) %>")
 <%_ } -%>
 public class <%- util.capFirst(className) %> extends FORM implements Serializable {
-
-    /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
 <%_ if ((base.apiType === 'NEW_IMPORT' || base.apiType === 'IMPORT') && moduleType === 'ENTITY') { -%>
     /**
      * 错误信息
      */
-    @ApiModelProperty("错误信息")
     @Excel(name = "错误信息")
+    @ApiModelProperty("错误信息")
     private String errorMessage_System;
 
 <%_
@@ -232,7 +228,6 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     <%_ } -%>
 
     <%_ } -%>
-
 <%_ }
     });
 }
@@ -393,8 +388,11 @@ inputParams.forEach(inputParam => {
             <%_
             const sonChildrens = children.children;
             sonChildrens.forEach(sonChildren => {
-                sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);
-            if(!sonChildren.buildIn) { -%>
+                sonChildren.propertyName = fn.getVarRawName(sonChildren.propertyName);-%>
+                /**
+                 * <%- sonChildren.propertyDisplayName %>
+                 */
+            <%_ if(!sonChildren.buildIn) { -%>
                 @ApiModelProperty("<%- sonChildren.propertyDisplayName %>")
             <%_ } else { -%>
             @ApiModelProperty(hidden = true)

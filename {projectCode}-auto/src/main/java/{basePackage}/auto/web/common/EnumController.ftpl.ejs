@@ -3,6 +3,7 @@ package <%- basePackage %>;
 import cn.flydiy.cloud.base.constant.Constant;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.base.response.data.PageData;
+import cn.hutool.core.util.ArrayUtil;
 import cn.hutool.core.util.EnumUtil;
 import cn.hutool.core.util.ReflectUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -26,27 +27,29 @@ import java.util.stream.Collectors;
  * 查询枚举返回对象
  *
  * @author 飞速低代码平台
- * @link
- * @version <%- baseDependence.displayName %>
  */
 @Slf4j
-@Api(tags = "获取公共枚举")
+@Api(tags = "枚举")
 @RestController
 public class EnumController {
+
     /**
      * 查询枚举值
      */
     @ApiOperation("查询枚举值")
-    @GetMapping({"/api/v1/enum/get/{code}", Constant.INNER_PATH_PREFIX + "/api/v1/enum/get/{code}"})
+    @GetMapping({
+            "/api/v1/enum/get/{code}",
+            Constant.INNER_PATH_PREFIX + "/api/v1/enum/get/{code}"
+    })
     public ResponseInfo<List<EnumMeta>> getEnumValues(@PathVariable("code") String code) {
 
-        List<EnumMeta> result = new ArrayList();
+        List<EnumMeta> result = new ArrayList<>();
         try {
-            Class aClass = Class.forName(String.format("<%-projectInfo.basePackage %>.auto.enums.%sEnum", code));
+            Class<?> aClass = Class.forName(String.format("<%-projectInfo.basePackage %>.auto.enums.%sEnum", code));
             if (EnumUtil.isEnum(aClass)) {
-                Enum[] enumConstants = (Enum[]) aClass.getEnumConstants();
-                if (enumConstants != null && enumConstants.length > 0) {
-                    for (Enum enumConstant : enumConstants) {
+                Enum<?>[] enumConstants = (Enum<?>[]) aClass.getEnumConstants();
+                if (ArrayUtil.isNotEmpty(enumConstants)) {
+                    for (Enum<?> enumConstant : enumConstants) {
                         EnumMeta meta = new EnumMeta();
                         Object name = enumConstant.name();
                         Object enumCode = ReflectUtil.getFieldValue(enumConstant, "code");
@@ -64,22 +67,26 @@ public class EnumController {
         }
         return ResponseInfo.<List<EnumMeta>>success().data(result);
     }
+
     /**
-     * 领域模型查询枚举值
+     * 查询枚举值（领域模型专用）
      */
-    @ApiOperation("领域模型查询枚举值")
-    @PostMapping({"/api/v1/domain/enum/getEnumValuesForDomain", Constant.INNER_PATH_PREFIX + "/api/v1/domain/enum/getEnumValuesForDomain"})
+    @ApiOperation("查询枚举值（领域模型专用）")
+    @PostMapping({
+            "/api/v1/domain/enum/getEnumValuesForDomain",
+            Constant.INNER_PATH_PREFIX + "/api/v1/domain/enum/getEnumValuesForDomain"
+    })
     public ResponseInfo<PageData<EnumMeta>> getEnumValuesForDomain(@RequestBody EnumMetaForm enumMetaForm) {
 
         String code = enumMetaForm.getEnumCode();
         PageData<EnumMeta> pageResultVO = new PageData<>();
         try {
-            Class aClass = Class.forName(String.format("<%-projectInfo.basePackage %>.auto.enums.%sEnum", code));
+            Class<?> aClass = Class.forName(String.format("<%-projectInfo.basePackage %>.auto.enums.%sEnum", code));
             if (EnumUtil.isEnum(aClass)) {
-                List<EnumMeta> result = new ArrayList();
-                Enum[] enumConstants = (Enum[]) aClass.getEnumConstants();
-                if (enumConstants != null && enumConstants.length > 0) {
-                    for (Enum enumConstant : enumConstants) {
+                List<EnumMeta> result = new ArrayList<>();
+                Enum<?>[] enumConstants = (Enum<?>[]) aClass.getEnumConstants();
+                if (ArrayUtil.isNotEmpty(enumConstants)) {
+                    for (Enum<?> enumConstant : enumConstants) {
                         EnumMeta meta = new EnumMeta();
                         Object name = enumConstant.name();
                         Object enumCode = ReflectUtil.getFieldValue(enumConstant, "code");
@@ -106,4 +113,5 @@ public class EnumController {
         }
         return ResponseInfo.<PageData<EnumMeta>>success().data(pageResultVO);
     }
+
 }

@@ -18,8 +18,6 @@ import javax.annotation.Resource;
  * 记录常用的高级搜索条件
  *
  * @author 飞速低代码平台
- * @version 后端-默认模板
- * @link
  */
 @Api(tags = "AdvancedSearchController")
 @RestController
@@ -34,7 +32,11 @@ public class AdvancedSearchController {
     @ApiOperation("分页列表查询")
     @PostMapping("/api/v1/advanced-search/page-list")
     public ResponseInfo<PageData<AdvancedSearchVO>> pageList(@RequestBody AdvancedSearchQuery query, PageQuery pageDTO) {
+
+        // 调用Service
         PageData<AdvancedSearchVO> pageList = advancedSearchService.pageList(query, pageDTO);
+
+        // 返回结果
         return ResponseInfo.success(pageList);
     }
 
@@ -44,7 +46,11 @@ public class AdvancedSearchController {
     @ApiOperation("单条新增")
     @PostMapping("/api/v1/advanced-search/save")
     public ResponseInfo<Boolean> save(@RequestBody AdvancedSearchForm form) {
+
+        // 调用Service
         Boolean save = advancedSearchService.save(form);
+
+        // 返回结果
         return ResponseInfo.success(save);
     }
 
@@ -54,7 +60,11 @@ public class AdvancedSearchController {
     @ApiOperation("单条更新")
     @PostMapping("/api/v1/advanced-search/update")
     public ResponseInfo<Boolean> update(@RequestBody AdvancedSearchForm form) {
+
+        // 调用Service
         Boolean update = advancedSearchService.update(form);
+
+        // 返回结果
         return ResponseInfo.success(update);
     }
 
@@ -64,7 +74,11 @@ public class AdvancedSearchController {
     @ApiOperation("根据id查询")
     @GetMapping("/api/v1/advanced-search/find-by-id")
     public ResponseInfo<AdvancedSearchVO> findById(@RequestParam(value = "id") String id) {
+
+        // 调用Service
         AdvancedSearchVO byId = advancedSearchService.findById(id);
+
+        // 返回结果
         return ResponseInfo.success(byId);
     }
 
@@ -74,7 +88,11 @@ public class AdvancedSearchController {
     @ApiOperation("根据id删除")
     @GetMapping("/api/v1/advanced-search/delete-by-id")
     public ResponseInfo<Boolean> deleteById(@RequestParam(value = "id") String id) {
+
+        // 调用Service
         Boolean deleteById = advancedSearchService.deleteById(id);
+
+        // 返回结果
         return ResponseInfo.success(deleteById);
     }
 

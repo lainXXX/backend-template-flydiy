@@ -19,7 +19,7 @@ export class LogicInfo_7_0 {
     moduleType: string;//逻辑的模型类型 ENTITY SQL DTO
     description: string;//逻辑描述
     cron: string;//定时任务表达式
-    urlPrefix:string;//swagger导入逻辑须带请求前缀
+    urlPrefix: string;//swagger导入逻辑须带请求前缀
     sonModelIds: string;//子模型ids
     moduleType: string;//模型类型
 
@@ -331,7 +331,7 @@ export class LogicSystemParam_7_0 extends LogicParamBase<LogicSystemParam_7_0> {
 /**
  * 系统函数模型出入参数
  */
-export class LogicSwaggerSetting{
+export class LogicSwaggerSetting {
     id: string;
     code: string;
     domainUrl: string;

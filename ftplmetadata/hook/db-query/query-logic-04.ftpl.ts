@@ -1,4 +1,4 @@
-import {LogicSystem_7_0,LogicSystemParam_7_0} from "../entity/7.0/logic-7.0"
+import {LogicSystem_7_0, LogicSystemParam_7_0} from "../entity/7.0/logic-7.0"
 import {BasicConfig_7_0} from "../entity/7.0/project-7.0";
 import {DataDomainListVO} from "../logic-generator/interface";
 import {DatabaseMetadataHandler} from "../../handler.interface";
@@ -10,9 +10,9 @@ export function register() {
 export class QueryLogicFunctionFtpl extends DatabaseMetadataHandler {
 
 
-    in : {
-        projectId:  string,
-        workId:  string,
+    in: {
+        projectId: string,
+        workId: string,
         basicConfigs: BasicConfig_7_0[],
     }
 
@@ -34,10 +34,11 @@ export class QueryLogicFunctionFtpl extends DatabaseMetadataHandler {
     async action() {
         await this.queryLogic()
     }
+
     /**
      * 通过SQL语句获取逻辑相关信息
      */
-    async  queryLogic(): Promise<void> {
+    async queryLogic(): Promise<void> {
 
         // 项目ID
         const projectId = this.in.projectId;

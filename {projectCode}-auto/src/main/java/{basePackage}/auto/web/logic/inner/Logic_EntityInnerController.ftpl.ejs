@@ -68,8 +68,6 @@ import java.util.stream.Collectors;
  * Controller控制器
  *
  * @author 飞速低代码平台
- * @version <%- baseDependence.displayName %>
- * @link
  */
 @Api(tags = "<%- controllerDisplayName %>")
 @RestController
@@ -452,7 +450,7 @@ api.apiDefinitions.forEach(apiDefinition => {
             }
     )
         <%_ } -%>
-    public <%-  outParamType %> <%- methodName %>(<%- inParamType %>) {
+    public <%-  outParamType %> <%- methodName %>(<%_ if (inParamType && inParamType.trim()) { -%><%- inParamType %><% } %>) {
     <%_  if (inObject) { -%>
 
         // 验证入参

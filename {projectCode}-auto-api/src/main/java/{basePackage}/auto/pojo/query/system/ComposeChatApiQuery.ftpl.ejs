@@ -7,6 +7,7 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 import java.io.Serializable;
+import java.util.ArrayList;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -15,13 +16,11 @@ import java.util.Map;
  * Query对象
  *
  * @author 飞速低代码平台
- * @link
- * @version 飞速后端模版
  */
+@ApiModel
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel
 public class ComposeChatApiQuery implements Serializable {
     private static final long serialVersionUID = 1L;
 
@@ -32,22 +31,10 @@ public class ComposeChatApiQuery implements Serializable {
     private String appId;
 
     /**
-     * 用户输入
+     * 租户ID
      */
-    @ApiModelProperty(value = "用户输入")
-    private UserInput userInput;
-
-    /**
-     * 执行ID
-     */
-    @ApiModelProperty(value = "执行ID")
-    private String explainId;
-
-    /**
-     * 反馈输入
-     */
-    @ApiModelProperty(value = "反馈输入")
-    private Map<Object, Object> feedbackInput = new HashMap<>();
+    @ApiModelProperty("租户ID")
+    private String tenantId;
 
     /**
      * 变量配置
@@ -56,10 +43,10 @@ public class ComposeChatApiQuery implements Serializable {
     private List<Variables> variables;
 
     /**
-     * 反馈语音输入
+     * 输入内容
      */
-    @ApiModelProperty("反馈语音输入")
-    private FeedbackVoice feedbackVoice;
+    @ApiModelProperty("输入内容")
+    private Content content = new Content();
 
     @Data
     @ApiModel("变量")
@@ -88,53 +75,99 @@ public class ComposeChatApiQuery implements Serializable {
     }
 
     @Data
-    @ApiModel("用户输入")
-    public static class UserInput implements Serializable {
-    private static final long serialVersionUID = 1L;
+    @ApiModel("聊天输入内容")
+    public static class Content implements Serializable {
+
+        private static final long serialVersionUID = 1L;
 
         /**
-         * 文本
+         * 聊天输入内容类型
          */
-        @ApiModelProperty("文本")
+        @ApiModelProperty("聊天输入内容类型")
+        private String type;
+
+        /**
+         * 文本内容
+         */
+        @ApiModelProperty("文本内容")
         private String text;
 
         /**
-         * 音频文件下载ID
+         * 音频内容(附件ID)
          */
-        @ApiModelProperty("音频文件下载ID")
-        private String voiceOssId;
+        @ApiModelProperty("音频内容(附件ID)")
+        private String voice;
 
         /**
-         * 图片文件Url
+         * 附件列表
          */
-        @ApiModelProperty("图片文件Url")
-        private String imageUrl;
+        @ApiModelProperty("附件列表")
+        private List<Attachments> attachments = new ArrayList<>();
 
         /**
-         * 文档文件Url
+         * 反馈信息
          */
-        @ApiModelProperty("文档文件Url")
-        private String docUrl;
+        @ApiModelProperty("反馈信息")
+        private Feedback feedback;
 
+        @Data
+        @ApiModel("附件信息")
+        public static class Attachments implements Serializable {
+
+            private static final long serialVersionUID = 1L;
+
+            /**
+             * 对象存储ID
+             */
+            @ApiModelProperty("附件ID")
+            private String ossId;
+
+            /**
+             * 远程URL地址
+             */
+            @ApiModelProperty("远程URL地址")
+            private String url;
+
+            /**
+             * 附件类型
+             */
+            @ApiModelProperty("附件类型")
+            private String contentType;
+
+            /**
+             * 附件大小
+             */
+            @ApiModelProperty("附件大小")
+            private Long size;
+
+            /**
+             * 附件名
+             */
+            @ApiModelProperty("附件名")
+            private String name;
+
+        }
     }
 
-    @Data
-    @ApiModel("反馈语音输入")
-    public static class FeedbackVoice implements Serializable {
-    private static final long serialVersionUID = 1L;
 
-        /**
-         * 反馈输入变量名
-         */
-        @ApiModelProperty("反馈输入变量名")
-        private String paramName;
 
-        /**
-         * 音频文件下载ID
-         */
-        @ApiModelProperty("音频文件下载ID")
-        private String voiceOssId;
+        @Data
+        @ApiModel("反馈信息")
+        public static class Feedback implements Serializable {
+            private static final long serialVersionUID = 1L;
 
-    }
+            /**
+             * 反馈目标执行计划的ID
+             */
+            @ApiModelProperty("反馈目标执行计划的ID")
+            private String explainId;
+
+            /**
+             * 反馈目标链(输出变量名)
+             */
+            @ApiModelProperty("反馈目标链(输出变量名)")
+            private String feedbackKey;
+
+        }
 
 }

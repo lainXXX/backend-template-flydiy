@@ -7,21 +7,40 @@ import lombok.Getter;
  * 序列号类型枚举
  *
  * @author 飞速低代码平台
- * @link
- * @version 飞速后端模版
  */
 @Getter
 @AllArgsConstructor
 public enum DomainSequenceRuleEnum {
 
+    /**
+     * 自增序列号,冒号后面为序列号长度,不填默认为6,长度小于1时忽略此规则,默认从1开始以1为步长递增至长度的最大值
+     */
     INCSEQ("INCSEQ","自增序列号,冒号后面为序列号长度,不填默认为6,长度小于1时忽略此规则,默认从1开始以1为步长递增至长度的最大值","INCSEQ:6"),
-    DECSEQ("DECSEQ","自减序列号,冒号后面为序列号长度,不填默认为6,长度小于1时忽略此规则,默认从长度的最大值开始以1为步长递减直至0","DECSEQ:6"),
-    DATE("DATE","日期,冒号分隔，后面为日期格式,不填默认为yyyyMMdd","DATE:yyyyMMdd"),
-    TIMESTAMP("TIMESTAMP","时间戳，冒号后面为单位毫秒(ms)或秒(s),不填默认ms","TIMESTAMP:ms"),
-    FIELD("FIELD","模型字段,冒号后面为字段编码,不填则忽略此规则","FIELD:orgCode"),
-    RANDOM("RANDOM","随机数,冒号分后面为序列号长度,不填默认为6","RANDOM:6")
 
-    ;
+    /**
+     * 自减序列号,冒号后面为序列号长度,不填默认为6,长度小于1时忽略此规则,默认从长度的最大值开始以1为步长递减直至0
+     */
+    DECSEQ("DECSEQ","自减序列号,冒号后面为序列号长度,不填默认为6,长度小于1时忽略此规则,默认从长度的最大值开始以1为步长递减直至0","DECSEQ:6"),
+
+    /**
+     * 日期,冒号分隔，后面为日期格式,不填默认为yyyyMMdd
+     */
+    DATE("DATE","日期,冒号分隔，后面为日期格式,不填默认为yyyyMMdd","DATE:yyyyMMdd"),
+
+    /**
+     * 时间戳，冒号后面为单位毫秒(ms)或秒(s),不填默认ms
+     */
+    TIMESTAMP("TIMESTAMP","时间戳，冒号后面为单位毫秒(ms)或秒(s),不填默认ms","TIMESTAMP:ms"),
+
+    /**
+     * 模型字段,冒号后面为字段编码,不填则忽略此规则
+     */
+    FIELD("FIELD","模型字段,冒号后面为字段编码,不填则忽略此规则","FIELD:orgCode"),
+
+    /**
+     * 随机数,冒号分后面为序列号长度,不填默认为6
+     */
+    RANDOM("RANDOM","随机数,冒号分后面为序列号长度,不填默认为6","RANDOM:6");
 
     /**
      * 值
@@ -37,4 +56,5 @@ public enum DomainSequenceRuleEnum {
      * 描述
      */
     private final String demo;
+
 }

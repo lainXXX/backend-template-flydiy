@@ -1,0 +1,49 @@
+package <%- basePackage %>;
+
+<%_ aopImports.forEach(aopImport => { -%>
+<%- aopImport %>
+<%_ }) -%>
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnProperty;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+import lombok.extern.slf4j.Slf4j;
+
+/**
+ * 切面 配置类
+ *
+ * @author 飞速低代码平台
+ */
+@Slf4j
+@Configuration
+public class AopConfig {
+
+   /**
+    * API日志切面
+    */
+    @Bean
+    @ConditionalOnMissingBean
+    @ConditionalOnProperty(value = "enableOperationLog", havingValue = "true", matchIfMissing = false)
+    public ApiLogAspect apiLogAspect() {
+        return new ApiLogAspectImpl();
+    }
+
+    /**
+     * 幂等切面（防止重复提交）
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public IdempotentAspect idempotentAspect() {
+        return new IdempotentAspectImpl();
+    }
+
+    /**
+     * 翻译切面
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public TranslateAspect translateAspect() {
+        return new TranslateAspectImpl();
+    }
+
+}

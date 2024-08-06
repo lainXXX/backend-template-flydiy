@@ -1,0 +1,26 @@
+package <%- basePackage %>;
+
+import org.aspectj.lang.ProceedingJoinPoint;
+
+/**
+ * 幂等切面（防止重复提交）
+ *
+ * @author 飞速低代码平台
+ */
+public interface IdempotentAspect {
+
+    /**
+     * 切点
+     */
+    void pointcut();
+
+    /**
+     * 幂等操作拦截
+     *
+     * @param joinPoint 切点
+     * @return 拦截结果
+     * @throws Throwable 异常
+     */
+    Object around(ProceedingJoinPoint joinPoint) throws Throwable;
+
+}

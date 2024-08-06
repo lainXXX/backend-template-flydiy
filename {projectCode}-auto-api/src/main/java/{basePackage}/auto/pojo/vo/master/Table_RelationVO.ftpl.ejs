@@ -33,22 +33,21 @@ import cn.flydiy.cloud.web.base.jackson.serializer.StringEnumSerializer;
  * VO对象
  *
  * @author 飞速低代码平台
- * @link
- * @version <%- baseDependence.displayName %>
  */
+@ApiModel
 @Data
 @AllArgsConstructor
 @NoArgsConstructor
-@ApiModel
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
 public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO implements Serializable {
-
-    /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
 <%# 添加VO对象属性 -%>
 <%_ masterTableInfo.fields.forEach(field => {
     let masterFieldType = field.propertyType == 'Enum' ? (masterTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType -%>
+    /**
+     * <%- field.columnDisplayName %>
+     */
     <%_ const checkTranslate = fn.checkTranslateField(field.columnConfig);
         if (checkTranslate) {
             const translate = field.columnConfig.translate
@@ -108,8 +107,11 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
     public static class <%- relationClassName %> extends VO {
 
     <%_ slaveTableInfo.fields.forEach(field => {
-        let slaveFieldType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType
-        const checkSlaveTranslate = fn.checkTranslateField(field.columnConfig);
+        let slaveFieldType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType -%>
+        /**
+         * <%- field.columnDisplayName %>
+         */
+    <%_ const checkSlaveTranslate = fn.checkTranslateField(field.columnConfig);
         if (checkSlaveTranslate) {
             const translate = field.columnConfig.translate
             const bindField = fn.getFieldById(slaveTableInfo.table.id, translate.modelColumn)

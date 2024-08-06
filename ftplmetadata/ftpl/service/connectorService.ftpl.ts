@@ -9,48 +9,49 @@ export function register() {
 export class ConnectorServiceFtpl extends MainHandler {
 
 
-    in : {
-        projectInfo : any,
-        connectors : any,
-        projectCode : any,
-        basePackage : any,
+    in: {
+        projectInfo: any,
+        connectors: any,
+        projectCode: any,
+        basePackage: any,
     }
+
     init(MD: any) {
         this.in = {
-            projectInfo : MD.projectInfo,
-            connectors : MD.connectors,
-            projectCode : MD.projectCode,
-            basePackage : MD.basePackage,
+            projectInfo: MD.projectInfo,
+            connectors: MD.connectors,
+            projectCode: MD.projectCode,
+            basePackage: MD.basePackage,
         }
 
     }
 
-    async  action(){
+    async action() {
 
-    const projectInfo = this.in.projectInfo;
-    const connectors: ConnectorAINode_7_0[] = this.in.connectors;
+        const projectInfo = this.in.projectInfo;
+        const connectors: ConnectorAINode_7_0[] = this.in.connectors;
 
-    // 代码源文件的基础路径
-    const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
-    // Ejs模版文件基础路径
-    const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
+        // 代码源文件的基础路径
+        const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
+        // Ejs模版文件基础路径
+        const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
 
-    // service
-    await fs.writeFile(`${autoSourceBasePath}/service/connector/ConnectorService.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/service/connector/ConnectorService.ftpl.ejs`),
-        {
-            projectInfo: projectInfo,
-            connectors: connectors,
-        }));
+        // service
+        await fs.writeFile(`${autoSourceBasePath}/service/connector/ConnectorService.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/connector/ConnectorService.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                connectors: connectors,
+            }));
 
-    // serviceImpl
-    await fs.writeFile(`${autoSourceBasePath}/service/connector/impl/ConnectorServiceImpl.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/service/connector/impl/ConnectorServiceImpl.ftpl.ejs`),
-        {
-            projectInfo: projectInfo,
-            connectors: connectors,
-        }));
+        // serviceImpl
+        await fs.writeFile(`${autoSourceBasePath}/service/connector/impl/ConnectorServiceImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/connector/impl/ConnectorServiceImpl.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                connectors: connectors,
+            }));
 
 
-}
+    }
 }

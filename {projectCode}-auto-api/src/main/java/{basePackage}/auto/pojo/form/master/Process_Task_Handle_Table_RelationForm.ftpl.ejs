@@ -36,21 +36,20 @@ import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumArrayDeserializer
  * Form对象
  *
  * @author 飞速低代码平台
- * @link
- * @version <%- baseDependence.displayName %>
  */
+@ApiModel
 @Data
 @NoArgsConstructor
-@ApiModel
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
 public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM implements Serializable {
-
-    /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
 <%# 添加Form对象属性 -%>
 <%_ masterTableInfo.fields.forEach(field => {
     let masterFieldType = field.propertyType == 'Enum' ? (masterClassName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+    /**
+     * <%- field.columnDisplayName %>
+     */
     <%_ if (field.propertyType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
     <%_ } -%>
@@ -103,6 +102,9 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 
     <%_ slaveTableInfo.fields.forEach(field => {
         let slaveParamType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+        /**
+         * <%- field.columnDisplayName %>
+         */
         <%_ if (field.propertyType === 'Long') { -%>
         @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
@@ -140,9 +142,9 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
     <%_ }); -%>
     }
 <%_ } -%>
-     /**
-      * 流程任务操作参数
-      */
+    /**
+     * 流程任务操作参数
+     */
     @ApiModelProperty("流程任务操作参数")
     private HandleParameterCriteria __TASKHANDLEPARAMETER__ = new HandleParameterCriteria();
 

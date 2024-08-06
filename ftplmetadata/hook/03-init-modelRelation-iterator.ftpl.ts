@@ -9,9 +9,9 @@ export function register() {
 export class InitModelRelationIterator extends MainIteratorHandler<Model_7_0, any, ModelRelationOption> {
 
 
-    in : {
-         models: Model_7_0[] ,
-         modelColumns: ModelColumn_7_0[],
+    in: {
+        models: Model_7_0[],
+        modelColumns: ModelColumn_7_0[],
         modelIndexs: ModelIndex_7_0[],
     }
 
@@ -19,9 +19,9 @@ export class InitModelRelationIterator extends MainIteratorHandler<Model_7_0, an
         tableRelations: [],
     };
 
-    init(MD: any){
+    init(MD: any) {
         this.in = {
-            models: MD.models as Model_7_0[] ,
+            models: MD.models as Model_7_0[],
             modelColumns: MD.modelColumns as ModelColumn_7_0[],
             modelIndexs: (MD.modelIndexs ? MD.modelIndexs : []) as ModelIndex_7_0[],
         }
@@ -33,13 +33,13 @@ export class InitModelRelationIterator extends MainIteratorHandler<Model_7_0, an
         const modelColumns: ModelColumn_7_0[] = this.in.modelColumns;
         const modeIndexs: ModelIndex_7_0[] = this.in.modelIndexs;
 
-        const options:ModelRelationOption = {
-            models:models,
-            modelColumns:modelColumns,
-            modelIndexs:modeIndexs,
+        const options: ModelRelationOption = {
+            models: models,
+            modelColumns: modelColumns,
+            modelIndexs: modeIndexs,
         }
 
-        const itemList = models.map((m)=>{
+        const itemList = models.map((m) => {
             return new IteratorItem(m);
         })
 
@@ -47,7 +47,7 @@ export class InitModelRelationIterator extends MainIteratorHandler<Model_7_0, an
     }
 }
 
-export class ModelRelationOption{
+export class ModelRelationOption {
     models: Model_7_0[];
     modelColumns: ModelColumn_7_0[];
     modelIndexs: ModelIndex_7_0[];

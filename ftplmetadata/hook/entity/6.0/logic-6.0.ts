@@ -36,7 +36,7 @@ export class ApiDefinition_6_0 {
     sqlDetail: SqlDetail_6_0; // v7.0舍弃
     connectorAINodes: ConnectorAINode_7_0[];
     aINodes: AINode_7_0[];
-    customVariables : LogicVariableVO[];
+    customVariables: LogicVariableVO[];
 }
 
 /**

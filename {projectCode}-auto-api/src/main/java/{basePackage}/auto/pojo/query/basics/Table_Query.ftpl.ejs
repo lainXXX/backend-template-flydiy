@@ -41,20 +41,19 @@ import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumArrayDeserializer
  * Query对象
  *
  * @author 飞速低代码平台
- * @link
- * @version <%- baseDependence.displayName %>
  */
+@ApiModel
 @Data
 @NoArgsConstructor
-@ApiModel
 public class <%- util.capFirst(className) %> extends QUERY implements Serializable {
-
-    /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
     <%_ inputParams.forEach(inputParam => {
         let paramType = inputParam.propertyType == 'Enum' ? (poClassName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType; -%>
         <%_ if(inputParam.buildIn === false) { -%>
+    /**
+     * <%- inputParam.propertyDisplayName %>
+     */
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
         <%_ } else { -%>
     @ApiModelProperty(hidden = true)
@@ -90,14 +89,25 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
         <%_ } -%>
 
                 <%_ if (paramType === 'String' || paramType === 'Long' || paramType === 'Date' || paramType === 'Integer' || paramType === 'BigDecimal') { -%>
+    /**
+     * <%- inputParam.propertyDisplayName %>集合(内置参数)
+     */
+    @ApiModelProperty(value ="<%- inputParam.propertyDisplayName %>集合(内置参数)", hidden = true)
     private List<<%- paramType %>> <%- util.toCamelCase(inputParam.propertyName, false) %>_List = new ArrayList<>();
 
                 <%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
+    /**
+     * <%- inputParam.propertyDisplayName %>集合(内置参数)
+     */
+    @ApiModelProperty(value ="<%- inputParam.propertyDisplayName %>集合(内置参数)", hidden = true)
     private List<String> <%- util.toCamelCase(inputParam.propertyName, false) %>_List = new ArrayList<>();
 
                 <%_ }  -%>
     <%_ }) -%>
-    @ApiModelProperty(hidden = true)
+    /**
+     * 最大删除数量(内置参数)
+     */
+    @ApiModelProperty(value ="最大删除数量(内置参数)", hidden = true)
     private Long _maxOutput_;
 
 }

@@ -77,7 +77,7 @@ export class I18n {
     sort: string; // sort
     langName: string; // langName
     isDefault: string; // isDefault
-    projectCode : string; // projectCode
+    projectCode: string; // projectCode
 }
 
 /**

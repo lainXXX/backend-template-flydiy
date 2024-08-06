@@ -11,8 +11,8 @@ export const childlessTags = ['style', 'script', 'svg'];
   For example: <p>Outer<p>Inner is <p>Outer</p><p>Inner</p>
 */
 export const closingTags = [
-  'html', 'head', 'body', 'p', 'dt', 'dd', 'li', 'option',
-  'thead', 'th', 'tbody', 'tr', 'td', 'tfoot', 'colgroup',
+    'html', 'head', 'body', 'p', 'dt', 'dd', 'li', 'option',
+    'thead', 'th', 'tbody', 'tr', 'td', 'tfoot', 'colgroup',
 ];
 
 /*
@@ -23,14 +23,14 @@ export const closingTags = [
   the top-level <li> should not auto-close.
 */
 export const closingTagAncestorBreakers = {
-  li: ['ul', 'ol', 'menu'],
-  dt: ['dl'],
-  dd: ['dl'],
-  tbody: ['table'],
-  thead: ['table'],
-  tfoot: ['table'],
-  tr: ['table'],
-  td: ['table'],
+    li: ['ul', 'ol', 'menu'],
+    dt: ['dl'],
+    dd: ['dl'],
+    tbody: ['table'],
+    thead: ['table'],
+    tfoot: ['table'],
+    tr: ['table'],
+    td: ['table'],
 };
 
 /*
@@ -38,31 +38,32 @@ export const closingTagAncestorBreakers = {
   For example: <img> does not need </img>
 */
 export const voidTags = [
-  '!doctype', 'area', 'base', 'br', 'col', 'command',
-  'embed', 'hr', 'img', 'input', 'keygen', 'link',
-  'meta', 'param', 'source', 'track', 'wbr',
+    '!doctype', 'area', 'base', 'br', 'col', 'command',
+    'embed', 'hr', 'img', 'input', 'keygen', 'link',
+    'meta', 'param', 'source', 'track', 'wbr',
 ];
+
 export interface ParseDefaults {
-  voidTags: string[];
-  closingTags: string[];
-  childlessTags: string[];
-  closingTagAncestorBreakers: {
-    li: string[],
-    dt: string[],
-    dd: string[],
-    tbody: string[],
-    thead: string[],
-    tfoot: string[],
-    tr: string[],
-    td: string[],
-  };
-  includePositions: boolean;
+    voidTags: string[];
+    closingTags: string[];
+    childlessTags: string[];
+    closingTagAncestorBreakers: {
+        li: string[],
+        dt: string[],
+        dd: string[],
+        tbody: string[],
+        thead: string[],
+        tfoot: string[],
+        tr: string[],
+        td: string[],
+    };
+    includePositions: boolean;
 }
 
 export const parseDefaults: ParseDefaults = {
-  voidTags,
-  closingTags,
-  childlessTags,
-  closingTagAncestorBreakers,
-  includePositions: false,
+    voidTags,
+    closingTags,
+    childlessTags,
+    closingTagAncestorBreakers,
+    includePositions: false,
 };

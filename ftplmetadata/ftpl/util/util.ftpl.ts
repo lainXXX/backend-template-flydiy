@@ -8,99 +8,99 @@ export function register() {
 export class UtilFtpl extends MainHandler {
 
 
-    in : {
-        projectInfo : any,
-        projectCode : any,
-        basePackage : any,
+    in: {
+        projectInfo: any,
+        projectCode: any,
+        basePackage: any,
     }
 
-    init(MD: any){
+    init(MD: any) {
         this.in = {
             projectInfo: MD.projectInfo,
-            projectCode : MD.projectCode,
-            basePackage : MD.basePackage,
+            projectCode: MD.projectCode,
+            basePackage: MD.basePackage,
         }
     }
 
-    async  action(){
+    async action() {
 
-    const projectInfo = this.in.projectInfo;
+        const projectInfo = this.in.projectInfo;
 
-    // Ejs模版文件基础路径
-    const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
-    // 代码源文件的基础路径
-    const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
+        // Ejs模版文件基础路径
+        const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
+        // 代码源文件的基础路径
+        const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
 
-    let basePackage = projectInfo.basePackage + ".auto.util";
+        let basePackage = projectInfo.basePackage + ".auto.util";
 
-    await fs.writeFile(`${autoSourceBasePath}/util/DataCheckUtil.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/util/DataCheckUtil.ftpl.ejs`),
-        {basePackage: basePackage}));
+        await fs.writeFile(`${autoSourceBasePath}/util/DataCheckUtil.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/DataCheckUtil.ftpl.ejs`),
+            {basePackage: basePackage}));
 
-    await fs.writeFile(`${autoSourceBasePath}/util/MasterRefUtil.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/util/MasterRefUtil.ftpl.ejs`),
-        {basePackage: basePackage}));
+        await fs.writeFile(`${autoSourceBasePath}/util/MasterRefUtil.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/MasterRefUtil.ftpl.ejs`),
+            {basePackage: basePackage}));
 
 
-    let translateUtilImports: string[] = [];
-    translateUtilImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
-    await fs.writeFile(`${autoSourceBasePath}/util/TranslateUtil.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/util/TranslateUtil.ftpl.ejs`),
-        {basePackage: basePackage, translateUtilImports: translateUtilImports}));
+        let translateUtilImports: string[] = [];
+        translateUtilImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
+        await fs.writeFile(`${autoSourceBasePath}/util/TranslateUtil.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/TranslateUtil.ftpl.ejs`),
+            {basePackage: basePackage, translateUtilImports: translateUtilImports}));
 
-    let sequenceRuleUtilImports: string[] = [];
-    sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.enums.DomainSequenceRuleEnum;`);
-    sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AppSequenceInfoPO;`);
-    sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.dao.AppSequenceInfoMapper;`);
-    sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.FindSequenceQueryRule;`);
-    sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.api.SequenceRuleApi;`);
+        let sequenceRuleUtilImports: string[] = [];
+        sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.enums.DomainSequenceRuleEnum;`);
+        sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AppSequenceInfoPO;`);
+        sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.dao.AppSequenceInfoMapper;`);
+        sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.FindSequenceQueryRule;`);
+        sequenceRuleUtilImports.push(`import ${projectInfo.basePackage}.auto.api.SequenceRuleApi;`);
 
-    await fs.writeFile(`${autoSourceBasePath}/util/SequenceRuleUtil.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/util/SequenceRuleUtil.ftpl.ejs`),
-        {basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports}));
+        await fs.writeFile(`${autoSourceBasePath}/util/SequenceRuleUtil.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/SequenceRuleUtil.ftpl.ejs`),
+            {basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports}));
 
-    await fs.writeFile(`${autoSourceBasePath}/util/HeaderUtil.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/util/HeaderUtil.ftpl.ejs`),
-        {basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports}));
+        await fs.writeFile(`${autoSourceBasePath}/util/HeaderUtil.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/HeaderUtil.ftpl.ejs`),
+            {basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports}));
 
-    await fs.writeFile(`${autoSourceBasePath}/util/JxlsUtils.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/util/JxlsUtils.ftpl.ejs`),
-        {basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports}));
+        await fs.writeFile(`${autoSourceBasePath}/util/JxlsUtils.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/JxlsUtils.ftpl.ejs`),
+            {basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports}));
 
-    await fs.writeFile(`${autoSourceBasePath}/util/PoiUtils.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/util/PoiUtils.ftpl.ejs`),
-        {basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports}));
+        await fs.writeFile(`${autoSourceBasePath}/util/PoiUtils.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/PoiUtils.ftpl.ejs`),
+            {basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports}));
 
-    await fs.writeFile(`${autoSourceBasePath}/util/ExcelToPdfUtil.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/util/ExcelToPdfUtil.ftpl.ejs`),
-        {basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports}));
+        await fs.writeFile(`${autoSourceBasePath}/util/ExcelToPdfUtil.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/ExcelToPdfUtil.ftpl.ejs`),
+            {basePackage: basePackage, sequenceRuleUtilImports: sequenceRuleUtilImports}));
 
-    await fs.writeFile(`${autoSourceBasePath}/util/ObjectIsNotNullUtil.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/util/ObjectIsNotNullUtil.ftpl.ejs`),
-        {basePackage: basePackage}));
+        await fs.writeFile(`${autoSourceBasePath}/util/ObjectIsNotNullUtil.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/ObjectIsNotNullUtil.ftpl.ejs`),
+            {basePackage: basePackage}));
 
-    let excelTranslateUtilImports: string[] = [];
-    excelTranslateUtilImports.push(`import ${projectInfo.basePackage}.auto.service.system.KernelUserApiService;`);
+        let excelTranslateUtilImports: string[] = [];
+        excelTranslateUtilImports.push(`import ${projectInfo.basePackage}.auto.service.system.KernelUserApiService;`);
 
-    if (projectInfo.templateCode === 'server-runtime') {
-        excelTranslateUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.EmpByUserNamesQuery;`);
-        excelTranslateUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.EmpUserListVO;`);
-    } else  {
-        excelTranslateUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.KernelByUserNamesQuery;`);
-        excelTranslateUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.KernelUserVO;`);
-    }
-    await fs.writeFile(`${autoSourceBasePath}/util/ExcelTranslateUtil.java`, await ejs.render(
-        await fs.getFtplEjs(`/${autoEjsBasePath}/util/ExcelTranslateUtil.ftpl.ejs`),
-        {
-            basePackage: basePackage,
-            excelTranslateUtilImports: excelTranslateUtilImports,
-            projectInfo: projectInfo
-        }));
+        if (projectInfo.templateCode === 'server-runtime') {
+            excelTranslateUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.EmpByUserNamesQuery;`);
+            excelTranslateUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.EmpUserListVO;`);
+        } else {
+            excelTranslateUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.KernelByUserNamesQuery;`);
+            excelTranslateUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.KernelUserVO;`);
+        }
+        await fs.writeFile(`${autoSourceBasePath}/util/ExcelTranslateUtil.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/ExcelTranslateUtil.ftpl.ejs`),
+            {
+                basePackage: basePackage,
+                excelTranslateUtilImports: excelTranslateUtilImports,
+                projectInfo: projectInfo
+            }));
 
         let webUtilImports: string[] = [];
         await fs.writeFile(`${autoSourceBasePath}/util/WebUtil.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/util/WebUtil.ftpl.ejs`),
             {basePackage: basePackage, webUtilImports: webUtilImports}));
 
-}
+    }
 }
