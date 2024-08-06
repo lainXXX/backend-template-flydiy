@@ -85,7 +85,7 @@ export class JacksonHandlerFtpl extends MainHandler {
                 }));
 
             // 生成字典渲染引用处理器所需导包
-            dictRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.runtimesystem.RuntimeSystemDictApi;`);
+            dictRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.system.RuntimeDictApi;`);
             dictRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.GetDictByCodesQuery;`);
             dictRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.GetDictByCodesVO;`);
             // 生成字典渲染引用处理器实现类
