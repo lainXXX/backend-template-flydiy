@@ -20,7 +20,17 @@ import java.util.Map;
  *
  * @author 飞速低代码平台
  */
-public class JxlsUtil {
+@Slf4j
+public class JxlsUtils {
+
+    /**
+    * 使用JXLS导出Excel文件
+    *
+    * @param is    输入流
+    * @param os    输出流
+    * @param model 数据模型
+    * @throws IOException 异常信息
+    */
     public static void exportExcel(InputStream is, OutputStream os, Map<String, Object> model) throws IOException {
         Context context = new Context();
         if (model != null) {
@@ -42,7 +52,13 @@ public class JxlsUtil {
         jxlsHelper.processTemplate(context, transformer);
     }
 
-    // 日期格式化
+    /**
+    * 日期格式化
+    *
+    * @param date 日期
+    * @param fmt  表达式
+    * @return 格式化后的日期
+    */
     public String dateFmt(Date date, String fmt) {
         if (date == null) {
             return "";
@@ -51,13 +67,21 @@ public class JxlsUtil {
             SimpleDateFormat dateFmt = new SimpleDateFormat(fmt);
             return dateFmt.format(date);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error(e.getMessage(), e);
         }
         return "";
     }
 
-    // if判断
+    /**
+    * if判断
+    *
+    * @param b 要判断的布尔条件
+    * @param o1 当条件 `b` 为 true 时返回的对象
+    * @param o2 当条件 `b` 为 false 时返回的对象
+    * @return true 则返回对象 `o1`，否则返回对象 `o2`
+    */
     public Object ifelse(boolean b, Object o1, Object o2) {
         return b ? o1 : o2;
     }
+
 }

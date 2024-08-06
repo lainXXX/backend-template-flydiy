@@ -28,7 +28,7 @@ public class PoiUtil {
 
     public static Workbook createWorkbook(ExcelType type) {
         if (type == ExcelType.XSSF) {
-            Workbook workbook =  new XSSFWorkbook();
+            Workbook workbook = new XSSFWorkbook();
             workbook.createSheet();
             return workbook;
         } else {
@@ -136,9 +136,9 @@ public class PoiUtil {
      */
     private static String[] getFiledNames(Object o) {
         Field[] fields=o.getClass().getDeclaredFields();
-        String[] fieldNames=new String[fields.length];
-        for(int i=0;i<fields.length;i++){
-            fieldNames[i]=fields[i].getName();
+        String[] fieldNames =new String[fields.length];
+        for (int i = 0;i<fields.length; i++) {
+            fieldNames[i] = fields[i].getName();
         }
         return fieldNames;
     }
@@ -172,13 +172,13 @@ public class PoiUtil {
                     fieldValues[i] = sdf.format(fieldValue);
                 } else if (fieldValue instanceof Date) {
                     SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-                    fieldValues[i] = sdf.format( (Date)fieldValue);
+                    fieldValues[i] = sdf.format( (Date) fieldValue);
                 } else {
                     fieldValues[i] = fieldValue.toString();
                 }
                 i++;
             }
-        } catch(Exception e) {
+        } catch (Exception e) {
             log.error("获取实体类对象属性异常：", e);
         }
         return fieldValues;
@@ -186,8 +186,9 @@ public class PoiUtil {
 
     /**
      * 判断字符串首字母是否为大写，如果不是转化为大写
-     * @param str
-     * @return
+     *
+     * @param str 字符串
+     * @return 首字母为大写的字符串
      */
     private static String returnFirstCapital(String str) {
         if (str.charAt(0) >= 'A' && str.charAt(0) <= 'Z') {
