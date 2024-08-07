@@ -236,7 +236,7 @@ export class UserFtpl extends MainHandler {
                         util: util
                     }));
 
-            // 生成用组织信息列表-VO对象类
+            // 生成组织信息列表-VO对象类
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/OrgListVO.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/OrgListVO.ftpl.ejs`),
@@ -344,11 +344,13 @@ export class UserFtpl extends MainHandler {
             // RemoteUserApiService
             basePackage = projectInfo.basePackage + ".auto.service.system";
 
+            // 用户中心用户操作相关服务类所需的导包
             let remoteUserApiServiceImports: string[] = [];
             remoteUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
             remoteUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
             remoteUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
 
+            // 生成用户中心用户操作相关Api服务类
             await fs.writeFile(`${autoSourceBasePath}/service/system/RemoteUserApiService.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/RemoteUserApiService.ftpl.ejs`),
                 {
@@ -365,6 +367,7 @@ export class UserFtpl extends MainHandler {
             // RemoteUserApiServiceImpl
             basePackage = projectInfo.basePackage + ".auto.service.system.impl";
 
+            // 用户中心用户操作相关服务实现类所需的导包
             let remoteUserApiServiceImplImports: string[] = [];
             let authcenterUserApiImports: string[] = [];
             remoteUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
@@ -377,6 +380,7 @@ export class UserFtpl extends MainHandler {
             authcenterUserApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
             authcenterUserApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
 
+            // 生成用户中心用户操作相关Api服务实现类
             await fs.writeFile(`${autoSourceBasePath}/service/system/impl/RemoteUserApiServiceImpl.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/RemoteUserApiServiceImpl.ftpl.ejs`),
                 {
@@ -393,6 +397,7 @@ export class UserFtpl extends MainHandler {
             // AuthcenterUserApi
             basePackage = projectInfo.basePackage + ".auto.api.authcenter";
 
+            // 用户中心用户操作相关Api类
             await fs.writeFile(`${autoSourceApiBasePath}/api/system/AuthcenterUserApi.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/system/AuthcenterUserApi.ftpl.ejs`),
                 {
@@ -405,6 +410,7 @@ export class UserFtpl extends MainHandler {
 
             basePackage = projectInfo.basePackage + ".auto.pojo.form.system";
 
+            // 生成新增修改用户-Form表单类
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/system/KernelUserCreateUpdateForm.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/system/KernelUserCreateUpdateForm.ftpl.ejs`),
@@ -414,6 +420,7 @@ export class UserFtpl extends MainHandler {
 
             basePackage = projectInfo.basePackage + ".auto.pojo.vo.system";
 
+            // 生成组织信息-VO对象类
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/KernelOrgVO.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/KernelOrgVO.ftpl.ejs`),
@@ -425,6 +432,7 @@ export class UserFtpl extends MainHandler {
                         util: util
                     }));
 
+            // 生成用户信息-VO对象类
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/KernelUserVO.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/KernelUserVO.ftpl.ejs`),
@@ -438,6 +446,7 @@ export class UserFtpl extends MainHandler {
 
             basePackage = projectInfo.basePackage + ".auto.pojo.query.system";
 
+            // 生成根据条件查询组织列表信息-请求参数Query对象
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/KernelOrgListQuery.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/KernelOrgListQuery.ftpl.ejs`),
@@ -448,6 +457,7 @@ export class UserFtpl extends MainHandler {
                         util: util,
                     }));
 
+            // 生成根据用户名列表查询人员信息-请求参数Query对象
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/KernelByUserNamesQuery.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/KernelByUserNamesQuery.ftpl.ejs`),
@@ -458,6 +468,7 @@ export class UserFtpl extends MainHandler {
                         util: util,
                     }));
 
+            // 生成人员选择器-查询人员详情-请求参数Query对象
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/KernelUserListQuery.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/KernelUserListQuery.ftpl.ejs`),
