@@ -148,24 +148,6 @@ export class UserFtpl extends MainHandler {
                     util: util
                 }));
 
-            // 运行态组织操作相关Api类所需的导包
-            let multipleApiImports: string[] = [];
-            multipleApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.PlatformSelectEmpUserFindByUserIdQuery;`);
-            multipleApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.PlatformSelectOrgByOrgIdQuery;`);
-            multipleApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.EmpUserGetOneVO;`);
-            multipleApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.OrgGetOneVO;`);
-
-            // 生成运行态组织操作相关Api类
-            await fs.writeFile(`${autoSourceApiBasePath}/api/system/RuntimeOrgApi.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/system/RuntimeOrgApi.ftpl.ejs`),
-                {
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    multipleApiImports: multipleApiImports,
-                    util: util
-                }));
-
             basePackage = projectInfo.basePackage + ".auto.pojo.form.system";
 
             // 新增修改人员Form表单类所需的导包
@@ -189,6 +171,7 @@ export class UserFtpl extends MainHandler {
                         enumsBasePackage: enumsBasePackage
                     }));
 
+            // 生成流程任务操作参数类
             if (projectInfo.templateCode === 'server-runtime') {
                 await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/system/HandleParameterCriteria.java`,
                     await ejs.render(
@@ -236,34 +219,10 @@ export class UserFtpl extends MainHandler {
                         util: util
                     }));
 
-            // 生成组织信息列表-VO对象类
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/OrgListVO.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/OrgListVO.ftpl.ejs`),
-                    {
-                        projectInfo: projectInfo,
-                        tables: tables,
-                        baseDependence: baseDependence,
-                        basePackage: basePackage,
-                        util: util
-                    }));
-
             // 生成单个用户员工信息-VO对象类
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/EmpUserGetOneVO.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/EmpUserGetOneVO.ftpl.ejs`),
-                    {
-                        projectInfo: projectInfo,
-                        tables: tables,
-                        baseDependence: baseDependence,
-                        basePackage: basePackage,
-                        util: util
-                    }));
-
-            // 生成单个组织信息-VO对象类
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/OrgGetOneVO.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/OrgGetOneVO.ftpl.ejs`),
                     {
                         projectInfo: projectInfo,
                         tables: tables,
@@ -307,31 +266,10 @@ export class UserFtpl extends MainHandler {
                         util: util,
                     }));
 
-            // 生成根据条件查询组织列表信息-请求参数Query对象
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/OrgListQuery.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/OrgListQuery.ftpl.ejs`),
-                    {
-                        projectInfo: projectInfo,
-                        baseDependence: baseDependence,
-                        basePackage: basePackage,
-                        util: util,
-                    }));
-
             // 生成人员选择器-查询人员详情-请求参数Query对象
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/PlatformSelectEmpUserFindByUserIdQuery.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/PlatformSelectEmpUserFindByUserIdQuery.ftpl.ejs`),
-                    {
-                        projectInfo: projectInfo,
-                        baseDependence: baseDependence,
-                        basePackage: basePackage,
-                        util: util,
-                    }));
-            // 生成组织选择器-查询组织详情-请求参数Query对象
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/PlatformSelectOrgByOrgIdQuery.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/PlatformSelectOrgByOrgIdQuery.ftpl.ejs`),
                     {
                         projectInfo: projectInfo,
                         baseDependence: baseDependence,
@@ -420,18 +358,6 @@ export class UserFtpl extends MainHandler {
 
             basePackage = projectInfo.basePackage + ".auto.pojo.vo.system";
 
-            // 生成组织信息-VO对象类
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/KernelOrgVO.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/KernelOrgVO.ftpl.ejs`),
-                    {
-                        projectInfo: projectInfo,
-                        tables: tables,
-                        baseDependence: baseDependence,
-                        basePackage: basePackage,
-                        util: util
-                    }));
-
             // 生成用户信息-VO对象类
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/KernelUserVO.java`,
                 await ejs.render(
@@ -445,17 +371,6 @@ export class UserFtpl extends MainHandler {
                     }));
 
             basePackage = projectInfo.basePackage + ".auto.pojo.query.system";
-
-            // 生成根据条件查询组织列表信息-请求参数Query对象
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/KernelOrgListQuery.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/KernelOrgListQuery.ftpl.ejs`),
-                    {
-                        projectInfo: projectInfo,
-                        baseDependence: baseDependence,
-                        basePackage: basePackage,
-                        util: util,
-                    }));
 
             // 生成根据用户名列表查询人员信息-请求参数Query对象
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/KernelByUserNamesQuery.java`,
