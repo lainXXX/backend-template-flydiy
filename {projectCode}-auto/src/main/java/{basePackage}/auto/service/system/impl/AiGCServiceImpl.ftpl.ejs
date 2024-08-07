@@ -16,15 +16,15 @@ import javax.annotation.Resource;
  * @author 飞速低代码平台
  */
 @Service
-public class AiAppServiceImpl implements AiAppService {
+public class AiGCServiceImpl implements AiGCService {
 
     @Resource
-    private AiApi aiApi;
+    private AiGCApi aiGCApi;
 
     @Override
     public JSONObject composeChat(ComposeChatApiQuery query) {
         try {
-            ResponseInfo<JSONObject> responseInfo = aiApi.composeChat("00000000000000000000000000000000", query);
+            ResponseInfo<JSONObject> responseInfo = aiGCApi.composeChat("00000000000000000000000000000000", query);
             return responseInfo.getData();
 
         } catch (Exception ex) {
@@ -42,7 +42,7 @@ public class AiAppServiceImpl implements AiAppService {
             String systemSignature = token.get("NTS-INNER-Signature").get(0);
             String systemAppname = token.get("NTS-INNER-Appname").get(0);
             String systemUser = token.get("NTS-INNER-Access-User").get(0);
-            ResponseInfo<ChatOutputVO> responseInfo = aiApi.logicNodeComposeChat(tenantId, query, systemUser, systemSignature, systemAppname, systemTimestamp);
+            ResponseInfo<ChatOutputVO> responseInfo = aiGCApi.logicNodeComposeChat(tenantId, query, systemUser, systemSignature, systemAppname, systemTimestamp);
 
             ChatOutputVO data = responseInfo.getData();
             AiAppOutputVO aiAppOutputVO = new AiAppOutputVO();
@@ -75,7 +75,7 @@ public class AiAppServiceImpl implements AiAppService {
     @Override
     public AiAppDetailVO findByIdAiAppDetail(String id) {
         try {
-            ResponseInfo<AiAppDetailVO> responseInfo = aiApi.findByIdAiAppDetail("00000000000000000000000000000000", id);
+            ResponseInfo<AiAppDetailVO> responseInfo = aiGCApi.findByIdAiAppDetail("00000000000000000000000000000000", id);
             return responseInfo.getData();
 
         } catch (Exception ex) {

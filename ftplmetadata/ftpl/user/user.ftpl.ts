@@ -56,8 +56,8 @@ export class UserFtpl extends MainHandler {
         aiApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
         aiApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
 
-        await fs.writeFile(`${autoSourceApiBasePath}/api/system/AiApi.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/system/AiApi.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceApiBasePath}/api/system/AiGCApi.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/system/AiGCApi.ftpl.ejs`),
             {
                 tableRelations: tableRelations,
                 projectInfo: projectInfo,
@@ -131,8 +131,8 @@ export class UserFtpl extends MainHandler {
         aiAppServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
         aiAppServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
 
-        await fs.writeFile(`${autoSourceBasePath}/service/system/AiAppService.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/AiAppService.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceBasePath}/service/system/AiGCService.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/AiGCService.ftpl.ejs`),
             {
                 tableRelations: tableRelations,
                 projectInfo: projectInfo,
@@ -151,10 +151,10 @@ export class UserFtpl extends MainHandler {
         aiAppServiceImplImports.push(`import ${projectInfo.basePackage}.auto.util.HeaderUtil;`);
         aiAppServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
         aiAppServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.*;`);
-        aiAppServiceImplImports.push(`import ${projectInfo.basePackage}.auto.api.system.AiApi;`);
+        aiAppServiceImplImports.push(`import ${projectInfo.basePackage}.auto.api.system.AiGCApi;`);
 
-        await fs.writeFile(`${autoSourceBasePath}/service/system/impl/AiAppServiceImpl.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/AiAppServiceImpl.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceBasePath}/service/system/impl/AiGCServiceImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/AiGCServiceImpl.ftpl.ejs`),
             {
                 tableRelations: tableRelations,
                 projectInfo: projectInfo,

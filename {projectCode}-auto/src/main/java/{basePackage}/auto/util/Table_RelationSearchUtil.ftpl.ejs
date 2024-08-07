@@ -318,7 +318,7 @@ public class <%- util.capFirst(utilClassName) %> {
             <%_ } -%>
                 String masterColumnName = String.format("t.%s", queryRule.getColumnName());
 
-                switch (Objects.requireNonNull(SearchType.getByCode(queryRule.getSearchType()))) {
+                switch (Objects.requireNonNull(SearchTypeEnum.getByCode(queryRule.getSearchType()))) {
 
                     case EQ:
                         lambdaWrapper.eq(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
@@ -506,7 +506,7 @@ public class <%- util.capFirst(utilClassName) %> {
                     continue;
                 }
             <%_ } -%>
-                if (SearchTypeEnum.getByCode(queryRule.getSearchType()) == SearchType.ORDER_BY_ASC || SearchType.getByCode(queryRule.getSearchType()) == SearchType.ORDER_BY_DESC) {
+                if (SearchTypeEnum.getByCode(queryRule.getSearchType()) == SearchTypeEnum.ORDER_BY_ASC || SearchTypeEnum.getByCode(queryRule.getSearchType()) == SearchTypeEnum.ORDER_BY_DESC) {
                     continue;
                 }
                 String masterColumnName = String.format("t.%s", queryRule.getColumnName());

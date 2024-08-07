@@ -270,17 +270,19 @@ export class WebFtpl extends MainHandler {
 
         basePackage = projectInfo.basePackage + ".auto.web.system";
         if (projectInfo.isSyncDict) {
-            await fs.writeFile(`${autoSourceBasePath}/web/system/DictDataController.java`, await ejs.renderFtplEjs(
-                `/${autoEjsBasePath}/web/system/DictDataController.ftpl.ejs`,
-                {
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    util: util,
-                }));
+            if (projectInfo.templateCode !== 'server-runtime') {
+                await fs.writeFile(`${autoSourceBasePath}/web/system/DictDataController.java`, await ejs.renderFtplEjs(
+                    `/${autoEjsBasePath}/web/system/DictDataController.ftpl.ejs`,
+                    {
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        util: util,
+                    }));
+            }
         }
-        await fs.writeFile(`${autoSourceBasePath}/web/system/AiAppController.java`, await ejs.renderFtplEjs(
-            `/${autoEjsBasePath}/web/system/AiAppController.ftpl.ejs`,
+        await fs.writeFile(`${autoSourceBasePath}/web/system/AiGCController.java`, await ejs.renderFtplEjs(
+            `/${autoEjsBasePath}/web/system/AiGCController.ftpl.ejs`,
             {
                 projectInfo: projectInfo,
                 baseDependence: baseDependence,

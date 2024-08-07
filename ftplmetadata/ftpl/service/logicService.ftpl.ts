@@ -136,7 +136,7 @@ export class LogicServiceFtpl extends MainHandler {
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.ai.AiService;`);
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.plugin.logic.${logicPluginType};`);
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.KernelUserApiService;`);
-            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.AiAppService;`);
+            logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.AiGCService;`);
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.util.HeaderUtil;`);
             logicServiceImplImports.push(`import ${projectInfo.basePackage}.auto.util.ExcelToPdfUtil;`);
