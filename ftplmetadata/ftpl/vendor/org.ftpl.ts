@@ -2,10 +2,10 @@ import {ejs, fs, util} from '@flydiy/sandbox';
 import {MainHandler} from "../../handler.interface";
 
 export function register() {
-    return new UserFtpl();
+    return new OrgFtpl();
 }
 
-export class UserFtpl extends MainHandler {
+export class OrgFtpl extends MainHandler {
     private projectInfo: any;
     private tables: any;
     private tableRelations: any;
@@ -48,123 +48,6 @@ export class UserFtpl extends MainHandler {
 
         // 代码源文件的基础路径api包
         const autoSourceApiBasePath = `${this.projectCode}-auto-api/src/main/java/${this.basePackage}/auto`;
-
-        // KernelUserApiService
-        basePackage = projectInfo.basePackage + ".auto.api.system";
-
-        let aiApiImports: string[] = [];
-        aiApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
-        aiApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
-
-        await fs.writeFile(`${autoSourceApiBasePath}/api/system/AiGCApi.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/system/AiGCApi.ftpl.ejs`),
-            {
-                tableRelations: tableRelations,
-                projectInfo: projectInfo,
-                className: className,
-                idType: idType,
-                baseDependence: baseDependence,
-                basePackage: basePackage,
-                aiApiImports: aiApiImports,
-                util: util,
-            }));
-
-        basePackage = projectInfo.basePackage + ".auto.pojo.vo.system";
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/ComposeChatApiVO.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/ComposeChatApiVO.ftpl.ejs`),
-                {
-                    projectInfo: projectInfo,
-                    tables: tables,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    util: util
-                }));
-
-        basePackage = projectInfo.basePackage + ".auto.pojo.vo.system";
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/AiAppDetailVO.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/AiAppDetailVO.ftpl.ejs`),
-                {
-                    projectInfo: projectInfo,
-                    tables: tables,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    util: util
-                }));
-
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/AiAppOutputVO.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/AiAppOutputVO.ftpl.ejs`),
-                {
-                    projectInfo: projectInfo,
-                    tables: tables,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    util: util
-                }));
-
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/ChatOutputVO.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/ChatOutputVO.ftpl.ejs`),
-                {
-                    projectInfo: projectInfo,
-                    tables: tables,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    util: util
-                }));
-
-        basePackage = projectInfo.basePackage + ".auto.pojo.query.system";
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/ComposeChatApiQuery.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/ComposeChatApiQuery.ftpl.ejs`),
-                {
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    basePackage: basePackage,
-                    util: util,
-                }));
-
-        basePackage = projectInfo.basePackage + ".auto.service.system";
-        let aiAppServiceImports: string[] = [];
-        aiAppServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
-        aiAppServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
-
-        await fs.writeFile(`${autoSourceBasePath}/service/system/AiGCService.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/AiGCService.ftpl.ejs`),
-            {
-                tableRelations: tableRelations,
-                projectInfo: projectInfo,
-                className: className,
-                idType: idType,
-                baseDependence: baseDependence,
-                basePackage: basePackage,
-                aiAppServiceImports: aiAppServiceImports,
-                util: util,
-            }));
-
-        basePackage = projectInfo.basePackage + ".auto.service.system.impl";
-
-        let aiAppServiceImplImports: string[] = [];
-        aiAppServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
-        aiAppServiceImplImports.push(`import ${projectInfo.basePackage}.auto.util.HeaderUtil;`);
-        aiAppServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
-        aiAppServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.*;`);
-        aiAppServiceImplImports.push(`import ${projectInfo.basePackage}.auto.api.system.AiGCApi;`);
-
-        await fs.writeFile(`${autoSourceBasePath}/service/system/impl/AiGCServiceImpl.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/AiGCServiceImpl.ftpl.ejs`),
-            {
-                tableRelations: tableRelations,
-                projectInfo: projectInfo,
-                className: className,
-                idType: idType,
-                baseDependence: baseDependence,
-                basePackage: basePackage,
-                aiAppServiceImplImports: aiAppServiceImplImports,
-                util: util,
-            }));
 
         // 根据模板类型判断用户操作接口生成
         if (templateCode === 'server-runtime') {
@@ -278,18 +161,27 @@ export class UserFtpl extends MainHandler {
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/system/EmpUserSaveForm.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/system/EmpUserSaveForm.ftpl.ejs`),
-                    {basePackage: basePackage, enumsBasePackage: enumsBasePackage}));
+                    {
+                        basePackage: basePackage,
+                        enumsBasePackage: enumsBasePackage
+                    }));
 
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/system/EmpUserUpdateForm.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/system/EmpUserUpdateForm.ftpl.ejs`),
-                    {basePackage: basePackage, enumsBasePackage: enumsBasePackage}));
+                    {
+                        basePackage: basePackage,
+                        enumsBasePackage: enumsBasePackage
+                    }));
 
             if (projectInfo.templateCode === 'server-runtime') {
                 await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/system/HandleParameterCriteria.java`,
                     await ejs.render(
                         await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/system/HandleParameterCriteria.ftpl.ejs`),
-                        {basePackage: basePackage, enumsBasePackage: enumsBasePackage}));
+                        {
+                            basePackage: basePackage,
+                            enumsBasePackage: enumsBasePackage
+                        }));
             }
             basePackage = projectInfo.basePackage + ".auto.pojo.vo.system";
 
@@ -491,7 +383,9 @@ export class UserFtpl extends MainHandler {
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/system/KernelUserCreateUpdateForm.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/system/KernelUserCreateUpdateForm.ftpl.ejs`),
-                    {basePackage: basePackage}));
+                    {
+                        basePackage: basePackage
+                    }));
 
             basePackage = projectInfo.basePackage + ".auto.pojo.vo.system";
 
