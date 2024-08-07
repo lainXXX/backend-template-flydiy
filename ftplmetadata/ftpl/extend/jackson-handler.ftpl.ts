@@ -44,7 +44,7 @@ export class JacksonHandlerFtpl extends MainHandler {
 
         // 生成审计人渲染引用处理器所需导包
         let auditorRefHandlerImports: string[] = [];
-        auditorRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.service.system.KernelUserApiService;`);
+        auditorRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.service.system.RemoteUserApiService;`);
         if (templateCode === 'server-runtime') {
             auditorRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.EmpByUserNamesQuery;`);
             auditorRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.EmpUserListVO;`);

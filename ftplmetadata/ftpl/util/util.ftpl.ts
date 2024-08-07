@@ -115,7 +115,7 @@ export class UtilFtpl extends MainHandler {
 
         // 导出Excel工具类所需的导包
         let excelTranslateUtilImports: string[] = [];
-        excelTranslateUtilImports.push(`import ${projectInfo.basePackage}.auto.service.system.KernelUserApiService;`);
+        excelTranslateUtilImports.push(`import ${projectInfo.basePackage}.auto.service.system.RemoteUserApiService;`);
 
         if (projectInfo.templateCode === 'server-runtime') {
             excelTranslateUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.EmpByUserNamesQuery;`);

@@ -64,7 +64,7 @@ public class ExcelTranslateUtil {
             }
         }
         if (CollUtil.isNotEmpty(userNames)) {
-            KernelUserApiService kernelUserApiService = SpringContext.getBean(KernelUserApiService.class);
+            RemoteUserApiService remoteUserApiService = SpringContext.getBean(RemoteUserApiService.class);
             <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
             EmpByUserNamesQuery kernelByUserNamesQuery = new EmpByUserNamesQuery();
             <%_ } else  {-%>
@@ -72,9 +72,9 @@ public class ExcelTranslateUtil {
             <%_ } -%>
             kernelByUserNamesQuery.setUserNames(new ArrayList<>(userNames));
             <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-            List<EmpUserListVO> KernelUserVOS = kernelUserApiService.getListByUsernames(kernelByUserNamesQuery);
+            List<EmpUserListVO> KernelUserVOS = remoteUserApiService.getListByUsernames(kernelByUserNamesQuery);
             <%_ } else  {-%>
-            List<KernelUserVO> KernelUserVOS = kernelUserApiService.getListByUsernames(kernelByUserNamesQuery);
+            List<KernelUserVO> KernelUserVOS = remoteUserApiService.getListByUsernames(kernelByUserNamesQuery);
             <%_ } -%>
             Map<String, String> userNameMap = new HashMap<>();
             KernelUserVOS.stream().forEach(KernelUserVO -> {

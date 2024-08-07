@@ -52,15 +52,15 @@ export class OrgFtpl extends MainHandler {
         // 根据模板类型判断用户操作接口生成
         if (templateCode === 'server-runtime') {
 
-            // KernelUserApiService
+            // RemoteUserApiService
             basePackage = projectInfo.basePackage + ".auto.service.system";
 
-            let kernelUserApiServiceImports: string[] = [];
-            kernelUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
-            kernelUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
-            kernelUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
+            let remoteUserApiServiceImports: string[] = [];
+            remoteUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
+            remoteUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
+            remoteUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
 
-            await fs.writeFile(`${autoSourceBasePath}/service/system/KernelUserApiService.java`, await ejs.render(
+            await fs.writeFile(`${autoSourceBasePath}/service/system/RemoteUserApiService.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/RunTimeUserApiService.ftpl.ejs`),
                 {
                     tableRelations: tableRelations,
@@ -69,27 +69,27 @@ export class OrgFtpl extends MainHandler {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
-                    kernelUserApiServiceImports: kernelUserApiServiceImports,
+                    remoteUserApiServiceImports: remoteUserApiServiceImports,
                     util: util,
                 }));
 
-            // KernelUserApiServiceImpl
+            // RemoteUserApiServiceImpl
             basePackage = projectInfo.basePackage + ".auto.service.system.impl";
 
-            let kernelUserApiServiceImplImports: string[] = [];
+            let remoteUserApiServiceImplImports: string[] = [];
             let systemApiImports: string[] = [];
 
-            kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
-            kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
-            kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
-            kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.*;`);
-            kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.api.system.RuntimeEmpApi;`);
+            remoteUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
+            remoteUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
+            remoteUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
+            remoteUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.*;`);
+            remoteUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.api.system.RuntimeEmpApi;`);
 
             systemApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
             systemApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
             systemApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
 
-            await fs.writeFile(`${autoSourceBasePath}/service/system/impl/KernelUserApiServiceImpl.java`, await ejs.render(
+            await fs.writeFile(`${autoSourceBasePath}/service/system/impl/RemoteUserApiServiceImpl.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/RunTimeUserApiServiceImpl.ftpl.ejs`),
                 {
                     tableRelations: tableRelations,
@@ -98,7 +98,7 @@ export class OrgFtpl extends MainHandler {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
-                    kernelUserApiServiceImplImports: kernelUserApiServiceImplImports,
+                    remoteUserApiServiceImplImports: remoteUserApiServiceImplImports,
                     util: util,
                 }));
 
@@ -316,16 +316,16 @@ export class OrgFtpl extends MainHandler {
 
         } else {
 
-            // KernelUserApiService
+            // RemoteUserApiService
             basePackage = projectInfo.basePackage + ".auto.service.system";
 
-            let kernelUserApiServiceImports: string[] = [];
-            kernelUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
-            kernelUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
-            kernelUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
+            let remoteUserApiServiceImports: string[] = [];
+            remoteUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
+            remoteUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
+            remoteUserApiServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
 
-            await fs.writeFile(`${autoSourceBasePath}/service/system/KernelUserApiService.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/KernelUserApiService.ftpl.ejs`),
+            await fs.writeFile(`${autoSourceBasePath}/service/system/RemoteUserApiService.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/RemoteUserApiService.ftpl.ejs`),
                 {
                     tableRelations: tableRelations,
                     projectInfo: projectInfo,
@@ -333,27 +333,27 @@ export class OrgFtpl extends MainHandler {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
-                    kernelUserApiServiceImports: kernelUserApiServiceImports,
+                    remoteUserApiServiceImports: remoteUserApiServiceImports,
                     util: util,
                 }));
 
-            // KernelUserApiServiceImpl
+            // RemoteUserApiServiceImpl
             basePackage = projectInfo.basePackage + ".auto.service.system.impl";
 
-            let kernelUserApiServiceImplImports: string[] = [];
+            let remoteUserApiServiceImplImports: string[] = [];
             let authcenterUserApiImports: string[] = [];
-            kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
-            kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
-            kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
-            kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.*;`);
-            kernelUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.api.authcenter.AuthcenterUserApi;`);
+            remoteUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
+            remoteUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
+            remoteUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
+            remoteUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.service.system.*;`);
+            remoteUserApiServiceImplImports.push(`import ${projectInfo.basePackage}.auto.api.authcenter.AuthcenterUserApi;`);
 
             authcenterUserApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
             authcenterUserApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
             authcenterUserApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
 
-            await fs.writeFile(`${autoSourceBasePath}/service/system/impl/KernelUserApiServiceImpl.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/KernelUserApiServiceImpl.ftpl.ejs`),
+            await fs.writeFile(`${autoSourceBasePath}/service/system/impl/RemoteUserApiServiceImpl.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/service/system/impl/RemoteUserApiServiceImpl.ftpl.ejs`),
                 {
                     tableRelations: tableRelations,
                     projectInfo: projectInfo,
@@ -361,7 +361,7 @@ export class OrgFtpl extends MainHandler {
                     idType: idType,
                     baseDependence: baseDependence,
                     basePackage: basePackage,
-                    kernelUserApiServiceImplImports: kernelUserApiServiceImplImports,
+                    remoteUserApiServiceImplImports: remoteUserApiServiceImplImports,
                     util: util,
                 }));
 
