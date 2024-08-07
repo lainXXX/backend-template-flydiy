@@ -2,10 +2,10 @@ import {ejs, fs, util} from '@flydiy/sandbox';
 import {MainHandler} from "../../handler.interface";
 
 export function register() {
-    return new OrgFtpl();
+    return new UserFtpl();
 }
 
-export class OrgFtpl extends MainHandler {
+export class UserFtpl extends MainHandler {
     private projectInfo: any;
     private tables: any;
     private tableRelations: any;
