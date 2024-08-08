@@ -20,11 +20,9 @@ import javax.validation.constraints.NotBlank;
 import java.util.List;
 
 /**
- *
+ * 智能体平台相关接口
  *
  * @author 飞速低代码平台
- * @version 飞速后端模版
- * @link
  */
 @FeignClient(name = "ai-platform-server")
 public interface AiSystemApi {
@@ -33,26 +31,32 @@ public interface AiSystemApi {
      * 智能编排对话(前端组件使用)
      */
     @PostMapping(value = Constant.INNER_PATH_PREFIX + "/api/v1/compose/chat")
-    ResponseInfo<JSONObject> composeChat(@RequestHeader(name = CommonConstants.TENANT_HEADER, required = true) @NotBlank(message = "租户ID不能为空") String tenantId, @RequestBody ComposeChatApiQuery query);
+    ResponseInfo<JSONObject> composeChat(
+            @RequestHeader(name = CommonConstants.TENANT_HEADER, required = true) @NotBlank(message = "租户ID不能为空") String tenantId,
+            @RequestBody ComposeChatApiQuery query
+    );
 
     /**
-    * 智能编排对话(逻辑节点调用)
-    */
+     * 智能编排对话(逻辑节点调用)
+     */
     @PostMapping(value = Constant.INNER_PATH_PREFIX + "/api/v1/lowcode/conversation/chat")
     @Headers("NTS-INNER-Access-User: {systemUser}, NTS-INNER-Signature: {systemSignature}, NTS-INNER-Appname: {systemAppname}, NTS-INNER-Timestamp: {systemTimestamp}")
     ResponseInfo<ChatOutputVO> logicNodeComposeChat(
-        @RequestHeader(name = CommonConstants.TENANT_HEADER, required = true) @NotBlank(message = "租户ID不能为空") String tenantId,
-        @RequestBody ComposeChatApiQuery query,
-        @RequestParam("systemUser") String systemUser,
-        @RequestParam("systemSignature") String systemSignature,
-        @RequestParam("systemAppname") String systemAppname,
-        @RequestParam("systemTimestamp") String systemTimestamp);
+            @RequestHeader(name = CommonConstants.TENANT_HEADER, required = true) @NotBlank(message = "租户ID不能为空") String tenantId,
+            @RequestBody ComposeChatApiQuery query,
+            @RequestParam("systemUser") String systemUser,
+            @RequestParam("systemSignature") String systemSignature,
+            @RequestParam("systemAppname") String systemAppname,
+            @RequestParam("systemTimestamp") String systemTimestamp
+    );
 
     /**
-    * 根据id查询智能编排应用详情（智能问答调用）
-    */
+     * 根据id查询智能编排应用详情（智能问答调用）
+     */
     @PostMapping(Constant.INNER_PATH_PREFIX + "/api/v1/find-by-id/ai-app-detail")
-    ResponseInfo<AiAppDetailVO> findByIdAiAppDetail(@RequestHeader(name = CommonConstants.TENANT_HEADER, required = true) @NotBlank(message = "租户ID不能为空") String tenantId, @RequestParam String id);
-
+    ResponseInfo<AiAppDetailVO> findByIdAiAppDetail(
+            @RequestHeader(name = CommonConstants.TENANT_HEADER, required = true) @NotBlank(message = "租户ID不能为空") String tenantId,
+            @RequestParam String id
+    );
 
 }

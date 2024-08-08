@@ -8,7 +8,7 @@ export function register() {
 export class QueryProjectConfigFtpl extends DatabaseMetadataHandler {
 
 
-    in : {
+    in: {
         projectId: string
     }
 

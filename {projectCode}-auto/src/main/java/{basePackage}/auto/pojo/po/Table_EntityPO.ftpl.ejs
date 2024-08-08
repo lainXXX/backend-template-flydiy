@@ -50,8 +50,6 @@ import java.util.*;
  * <%- className %>PO对象
  *
  * @author 飞速低代码平台
- * @link
- * @version <%- baseDependence.displayName %>
  */
 <%_ let tableAnnotationCover = false;
 if (table.extendJson && table.extendJson.annotation && table.extendJson.annotation.name) {
@@ -102,8 +100,6 @@ if (table.extendJson && table.extendJson.annotation && table.extendJson.annotati
     let implementInterface = util.isNotBlank(table.implementInterface) ? ' implements ' + table.implementInterface : ''
 -%>
 public class <%- className %>PO extends <%- inheritClass %><%- implementInterface %> {
-
-    /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 <%_ let hasGenerateTable = false;
 fields.forEach(field =>{
@@ -111,13 +107,13 @@ fields.forEach(field =>{
         if (!hasGenerateTable) {
             hasGenerateTable = true; -%>
     /**
-    * 人员部门多选表名唯一标识：表名
-    */
+     * 人员部门多选表名唯一标识：表名
+     */
     public static final String TABLE_SIGN = "<%- table.tableName + table.id %>";
     <%_ } -%>
     /**
-    * 人员部门多选字段唯一标识：<%- field.columnDisplayName %>
-    */
+     * 人员部门多选字段唯一标识：<%- field.columnDisplayName %>
+     */
     public static final String <%- util.toUpperCase(field.columnName) + '_SIGN' %> = "<%- field.columnName + field.id %>";
 <%_ }}) -%>
 

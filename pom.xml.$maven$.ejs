@@ -8,6 +8,8 @@
     <version>${revision}</version>
     <packaging>pom</packaging>
 
+    <name>${project.artifactId}</name>
+
     <properties>
         <java.version>1.8</java.version>
         <resource.delimiter>@</resource.delimiter>
@@ -15,6 +17,16 @@
         <maven.compiler.target>${java.version}</maven.compiler.target>
         <project.build.sourceEncoding>UTF-8</project.build.sourceEncoding>
         <project.reporting.outputEncoding>UTF-8</project.reporting.outputEncoding>
+
+        <!-- 数据库驱动版本 -->
+        <mysql-driver.version>8.0.27</mysql-driver.version>
+        <postgresql-driver.version>42.2.24</postgresql-driver.version>
+        <oracle-driver.version>21.1.0.0</oracle-driver.version>
+        <mssql-driver.version>9.2.1.jre8</mssql-driver.version>
+        <dameng-driver.version>8.1.2.192</dameng-driver.version>
+        <h2-driver.version>2.1.214</h2-driver.version>
+
+        <!-- 项目版本号 -->
         <revision>0.0.1-SNAPSHOT</revision>
     </properties>
 
@@ -29,6 +41,7 @@
 
     <dependencyManagement>
         <dependencies>
+            <!-- 框架包（import方式） -->
             <dependency>
                 <groupId>cn.flydiy.cloud</groupId>
                 <artifactId>flycloud-dependencies</artifactId>
@@ -36,6 +49,7 @@
                 <scope>import</scope>
                 <type>pom</type>
             </dependency>
+            <!-- 以下为本项目模块版本声明 start -->
             <dependency>
                 <groupId><%- MD.projectInfo.groupName %></groupId>
                 <artifactId><%- MD.projectInfo.moduleName %>-common</artifactId>
@@ -61,6 +75,49 @@
                 <artifactId><%- MD.projectInfo.moduleName %>-ext</artifactId>
                 <version>${revision}</version>
             </dependency>
+            <!-- 以上为本项目模块版本声明 end -->
+            <!-- 以下为数据库驱动版本声明 start -->
+            <!-- MySQL ｜ TiDB -->
+            <dependency>
+                <groupId>mysql</groupId>
+                <artifactId>mysql-connector-java</artifactId>
+                <version>${mysql-driver.version}</version>
+            </dependency>
+            <!-- PostgreSQL -->
+            <dependency>
+                <groupId>org.postgresql</groupId>
+                <artifactId>postgresql</artifactId>
+                <version>${postgresql-driver.version}</version>
+            </dependency>
+            <!-- Oracle -->
+            <dependency>
+                <groupId>com.oracle.database.jdbc</groupId>
+                <artifactId>ojdbc8</artifactId>
+                <version>${oracle-driver.version}</version>
+            </dependency>
+            <!-- Sqlserver -->
+            <dependency>
+                <groupId>com.microsoft.sqlserver</groupId>
+                <artifactId>mssql-jdbc</artifactId>
+                <version>${mssql-driver.version}</version>
+            </dependency>
+            <!-- 达梦（国产） -->
+            <dependency>
+                <groupId>com.dameng</groupId>
+                <artifactId>DmJdbcDriver18</artifactId>
+                <version>${dameng-driver.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.dameng</groupId>
+                <artifactId>DmDialect-for-hibernate5.6</artifactId>
+                <version>${dameng-driver.version}</version>
+            </dependency>
+            <dependency>
+                <groupId>com.h2database</groupId>
+                <artifactId>h2</artifactId>
+                <version>${h2-driver.version}</version>
+            </dependency>
+            <!-- 以下为数据库驱动版本声明 start -->
         </dependencies>
     </dependencyManagement>
 
@@ -74,21 +131,20 @@
 
     <build>
         <plugins>
-         <plugin>
-                    <groupId>org.apache.maven.plugins</groupId>
-                    <artifactId>maven-compiler-plugin</artifactId>
-                    <configuration>
-                        <parameters>true</parameters>
-                        <encoding>${project.build.sourceEncoding}</encoding>
-                        <source>${java.version}</source>
-                        <target>${java.version}</target>
-                        <compilerArgs>
-                            <arg>-Xpkginfo:always</arg>
-                            <arg>-parameters</arg>
-                        </compilerArgs>
-                    </configuration>
+            <plugin>
+                <groupId>org.apache.maven.plugins</groupId>
+                <artifactId>maven-compiler-plugin</artifactId>
+                <configuration>
+                    <parameters>true</parameters>
+                    <encoding>${project.build.sourceEncoding}</encoding>
+                    <source>${java.version}</source>
+                    <target>${java.version}</target>
+                    <compilerArgs>
+                        <arg>-Xpkginfo:always</arg>
+                        <arg>-parameters</arg>
+                    </compilerArgs>
+                </configuration>
             </plugin>
-
             <plugin>
                 <groupId>org.codehaus.mojo</groupId>
                 <artifactId>flatten-maven-plugin</artifactId>

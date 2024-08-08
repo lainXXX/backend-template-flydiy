@@ -62,8 +62,6 @@ import java.util.stream.Collectors;
  * Service层主从表接口定义
  *
  * @author 飞速低代码平台
- * @link
- * @version <%- baseDependence.displayName %>
  */
 @Service
 public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- masterClassPOName %>, <%- idType %>, <%- className.substring(0, className.length - 6) %>Mapper> implements <%- className %>Service {
@@ -3221,6 +3219,7 @@ if (table.table.indexJson) { -%>
         return null;
     }
 <%_ } -%>
+<%_ if(false) { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean importExcel(MultipartFile file) {
@@ -3319,6 +3318,7 @@ if (table.table.indexJson) { -%>
         }) -%>
         excelTemplate.exportExcel(response, "<%- tableRelation.base.classDisplayName %>", mapList);
     }
+<%_ } -%>
 
 
 <%# 级联查找及级联删除关联表数据 -%>

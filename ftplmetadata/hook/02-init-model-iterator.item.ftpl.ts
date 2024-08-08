@@ -1480,35 +1480,35 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         return downloadTemplate;
     }
 
-/**
- * 查询流程状态
- * @param className
- */
-private getProcessStatusFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
-    const downloadTemplate = new ApiDefinition_6_0();
-    downloadTemplate.exposeApi = '0';
-    const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
-    apiDefinitionBase60.recordOutputParams = false;
-    apiDefinitionBase60.maxPageSize = 10000;
-    apiDefinitionBase60.methodName = 'processStatus';
-    apiDefinitionBase60.className = className;
-    apiDefinitionBase60.permission = 'authorization';
-    apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/process-status/{id}';
-    apiDefinitionBase60.maxRemoveSize = 10000;
-    apiDefinitionBase60.httpType = 'GET';
-    apiDefinitionBase60.recordInputParams = false;
-    apiDefinitionBase60.enableLog = false;
-    apiDefinitionBase60.relatedClassName = className;
-    apiDefinitionBase60.methodDisplayName = '查询流程状态';
-    apiDefinitionBase60.apiType = 'PROCESS_STATUS';
-    apiDefinitionBase60.status = 'FINISH';
-    apiDefinitionBase60.status = 'FINISH';
-    downloadTemplate.base = apiDefinitionBase60;
-    downloadTemplate.inputParams = [];
-    downloadTemplate.apiOrders = [];
-    downloadTemplate.outParams = [];
-    return downloadTemplate;
-}
+    /**
+     * 查询流程状态
+     * @param className
+     */
+    private getProcessStatusFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const downloadTemplate = new ApiDefinition_6_0();
+        downloadTemplate.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'processStatus';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/process-status/{id}';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'GET';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '查询流程状态';
+        apiDefinitionBase60.apiType = 'PROCESS_STATUS';
+        apiDefinitionBase60.status = 'FINISH';
+        apiDefinitionBase60.status = 'FINISH';
+        downloadTemplate.base = apiDefinitionBase60;
+        downloadTemplate.inputParams = [];
+        downloadTemplate.apiOrders = [];
+        downloadTemplate.outParams = [];
+        return downloadTemplate;
+    }
 
     /**
      * 根据IDS删除API

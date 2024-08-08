@@ -1,89 +1,26 @@
 package <%- basePackage %>;
 
-import cn.flydiy.cloud.base.response.data.PageData;
-import cn.hutool.core.collection.CollUtil;
-import cn.hutool.json.JSONUtil;
 import org.aspectj.lang.ProceedingJoinPoint;
-import org.aspectj.lang.annotation.Around;
-import org.aspectj.lang.annotation.Aspect;
-import org.aspectj.lang.annotation.Pointcut;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
-import org.springframework.stereotype.Component;
-<%_ if (translateImports != null && translateImports.length > 0) { -%>
-    <%_ translateImports.forEach(transImport => { -%>
-<%- transImport %>
-    <%_}) -%>
-<%_} -%>
-
-import java.util.Collection;
-import java.util.List;
 
 /**
-* 翻译切面
-*
-* @author 飞速低代码平台
-* @version <%- baseDependence.displayName %>
-* @link
-*/
-@Component
-@Aspect
-public class TranslateAspect {
+ * 翻译切面
+ *
+ * @author 飞速低代码平台
+ */
+public interface TranslateAspect {
 
-    private static final Logger logger = LoggerFactory.getLogger(TranslateAspect.class);
+    /**
+     * 切点
+     */
+    void pointcut();
 
-    @Pointcut("(execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.list(..)) || " +
-            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.fuzzyList(..)) || " +
-            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.advanceList(..)) || " +
-            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.advancePageList(..)) || " +
-            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.findById(..)) || " +
-            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.findByIds(..)) || " +
-            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.pageList(..)) || " +
-            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.fuzzyPageList(..)) || " +
-            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.listOne(..)) || " +
-            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.advanceListOne(..)) || " +
-            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.export(..)) || " +
-            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.newExport(..)) || " +
-            "execution(* <%- projectInfo.basePackage %>..auto.service.basics.*.advanceExport(..)) || " +
-            "execution(* <%- projectInfo.basePackage %>..auto.service.master.*.list(..)) || " +
-            "execution(* <%- projectInfo.basePackage %>..auto.service.master.*.advanceList(..)) || " +
-            "execution(* <%- projectInfo.basePackage %>..auto.service.master.*.advancePageList(..)) || " +
-            "execution(* <%- projectInfo.basePackage %>..auto.service.master.*.findByIds(..)) || " +
-            "execution(* <%- projectInfo.basePackage %>..auto.service.master.*.pageList(..)) || " +
-            "execution(* <%- projectInfo.basePackage %>..auto.service.master.*.listOne(..)) || " +
-            "execution(* <%- projectInfo.basePackage %>..auto.service.master.*.advanceListOne(..))) ")
-    public void translateAspect() {
-    }
+    /**
+     * 执行翻译替换
+     *
+     * @param joinPoint 切点
+     * @return 修改的后结果
+     * @throws Throwable 异常
+     */
+    Object around(ProceedingJoinPoint joinPoint) throws Throwable;
 
-    @Around("translateAspect()")
-    public Object translateAroundAspect(ProceedingJoinPoint joinPoint) throws Throwable {
-
-        logger.info("进入查询接口返回值翻译切面:{}, 参数: {}", joinPoint.getSignature().getDeclaringType(), JSONUtil.toJsonStr(joinPoint.getArgs()));
-
-        Object result = joinPoint.proceed(joinPoint.getArgs());
-
-        logger.info("开始翻译查询接口返回值:{}, 返回值: {}", joinPoint.getSignature().getDeclaringType(), JSONUtil.toJsonStr(result));
-
-        if (result instanceof List) {
-
-            Collection coll = (Collection) result;
-            coll.forEach(t -> TranslateUtil.translate(t));
-
-        } else if (result instanceof PageData) {
-
-            PageData pageData = (PageData) result;
-            List rows = pageData.getRows();
-
-            if (CollUtil.isNotEmpty(rows)) {
-                rows.forEach(t -> TranslateUtil.translate(t));
-            }
-
-        } else {
-
-            TranslateUtil.translate(result);
-
-        }
-
-        return result;
-    }
 }

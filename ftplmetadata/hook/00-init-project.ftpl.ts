@@ -19,14 +19,14 @@ export function register() {
 export class InitProject extends MainHandler {
 
 
-    in : {
+    in: {
         projectId: string,
-        workId : string,
-        basicConfigs : BasicConfig_7_0[],
-        work : any,
-        project : Project_7_0,
-        component70s : Component_7_0[],
-        lowcodeConfigs : LowCodeConfig_7_0[],
+        workId: string,
+        basicConfigs: BasicConfig_7_0[],
+        work: any,
+        project: Project_7_0,
+        component70s: Component_7_0[],
+        lowcodeConfigs: LowCodeConfig_7_0[],
     }
 
     out = {
@@ -42,152 +42,152 @@ export class InitProject extends MainHandler {
     init(MD: any) {
         this.in = {
             projectId: MD.projectId as string,
-            workId : MD.project[0].workId as string,
-            basicConfigs : MD.basicConfigs as BasicConfig_7_0[],
-            work : MD.work[0],
-            project : MD.project[0] as Project_7_0,
-            component70s : MD.components as Component_7_0[],
-            lowcodeConfigs : MD.lowcodeConfigs as LowCodeConfig_7_0[],
+            workId: MD.project[0].workId as string,
+            basicConfigs: MD.basicConfigs as BasicConfig_7_0[],
+            work: MD.work[0],
+            project: MD.project[0] as Project_7_0,
+            component70s: MD.components as Component_7_0[],
+            lowcodeConfigs: MD.lowcodeConfigs as LowCodeConfig_7_0[],
         }
     }
 
 
-async  action(){
+    async action() {
 
-    // await queryProject();
-    // await queryModel();
-    // await queryLogic();
-    // await querySql();
+        // await queryProject();
+        // await queryModel();
+        // await queryLogic();
+        // await querySql();
 
-    const work: any = this.in.work;
-    const project: Project_7_0 = this.in.project;
-    const component70s: Component_7_0[] = this.in.component70s;
-    const lowcodeConfigs: LowCodeConfig_7_0[] = this.in.lowcodeConfigs;
+        const work: any = this.in.work;
+        const project: Project_7_0 = this.in.project;
+        const component70s: Component_7_0[] = this.in.component70s;
+        const lowcodeConfigs: LowCodeConfig_7_0[] = this.in.lowcodeConfigs;
 
-    // if (project.templateCode === 'server-runtime') {
-    //     await queryRunner();
-    // }
+        // if (project.templateCode === 'server-runtime') {
+        //     await queryRunner();
+        // }
 
-    const properties: Map<string, string> = new Map();
-    for (const lowcodeConfig of lowcodeConfigs) {
-        properties.set(lowcodeConfig.k, lowcodeConfig.v);
-    }
+        const properties: Map<string, string> = new Map();
+        for (const lowcodeConfig of lowcodeConfigs) {
+            properties.set(lowcodeConfig.k, lowcodeConfig.v);
+        }
 
-    const basicConfigs: BasicConfig_7_0[] = this.in.basicConfigs;
-    const basicConfigMap: Map<string, string> = new Map();
-    for (const basicConfig of basicConfigs) {
-        basicConfigMap.set(basicConfig.k, basicConfig.v);
-    }
+        const basicConfigs: BasicConfig_7_0[] = this.in.basicConfigs;
+        const basicConfigMap: Map<string, string> = new Map();
+        for (const basicConfig of basicConfigs) {
+            basicConfigMap.set(basicConfig.k, basicConfig.v);
+        }
 
-    const projectInfo = new ProjectInfo_6_0();
-    projectInfo.id = project.id;
-    projectInfo.creator = project.createdBy;
-    projectInfo.projectType = project.type;
-    projectInfo.javaVersion = basicConfigMap.get("javaVersion") ? basicConfigMap.get("javaVersion") : '8';
-    projectInfo.basePackage = basicConfigMap.get("basePackage") ? basicConfigMap.get("basePackage") : 'com.flydiy.example';
-    projectInfo.moduleName = project.code;
-    projectInfo.projectType = basicConfigMap.get("projectType") ? basicConfigMap.get("projectType") : 'maven';
-    projectInfo.appCode = work.code;
-    projectInfo.packageType = basicConfigMap.get("packaging") ? basicConfigMap.get("packaging") : 'jar';
-    projectInfo.databaseType = basicConfigMap.get("databaseType") ? basicConfigMap.get("databaseType").toUpperCase() : 'MYSQL';
-    projectInfo.groupName = basicConfigMap.get("groupId") ? basicConfigMap.get("groupId").toLowerCase() : 'com.flydiy';
-    projectInfo.tableClassNamePrefix = basicConfigMap.get("tableClassNamePrefix") ? basicConfigMap.get("tableClassNamePrefix") : '';
-    projectInfo.tableRelationClassNamePrefix = basicConfigMap.get("tableRelationClassNamePrefix") ? basicConfigMap.get("tableRelationClassNamePrefix") : '';
-    projectInfo.logicClassNamePrefix = basicConfigMap.get("logicClassNamePrefix") ? basicConfigMap.get("logicClassNamePrefix") : '';
+        const projectInfo = new ProjectInfo_6_0();
+        projectInfo.id = project.id;
+        projectInfo.creator = project.createdBy;
+        projectInfo.projectType = project.type;
+        projectInfo.javaVersion = basicConfigMap.get("javaVersion") ? basicConfigMap.get("javaVersion") : '8';
+        projectInfo.basePackage = basicConfigMap.get("basePackage") ? basicConfigMap.get("basePackage") : 'com.flydiy.example';
+        projectInfo.moduleName = project.code;
+        projectInfo.projectType = basicConfigMap.get("projectType") ? basicConfigMap.get("projectType") : 'maven';
+        projectInfo.appCode = work.code;
+        projectInfo.packageType = basicConfigMap.get("packaging") ? basicConfigMap.get("packaging") : 'jar';
+        projectInfo.databaseType = basicConfigMap.get("databaseType") ? basicConfigMap.get("databaseType").toUpperCase() : 'MYSQL';
+        projectInfo.groupName = basicConfigMap.get("groupId") ? basicConfigMap.get("groupId").toLowerCase() : 'com.flydiy';
+        projectInfo.tableClassNamePrefix = basicConfigMap.get("tableClassNamePrefix") ? basicConfigMap.get("tableClassNamePrefix") : '';
+        projectInfo.tableRelationClassNamePrefix = basicConfigMap.get("tableRelationClassNamePrefix") ? basicConfigMap.get("tableRelationClassNamePrefix") : '';
+        projectInfo.logicClassNamePrefix = basicConfigMap.get("logicClassNamePrefix") ? basicConfigMap.get("logicClassNamePrefix") : '';
 
-    projectInfo.dbAccount = project.code;
-    projectInfo.workId = project.workId;
-    projectInfo.isSyncDict = true;
-    projectInfo.templateCode = project.templateCode;
-    projectInfo.frameworkVersion = project.frameworkVersion;
-    projectInfo.parentFrameworkVersion = project.parentFrameworkVersion;
+        projectInfo.dbAccount = project.code;
+        projectInfo.workId = project.workId;
+        projectInfo.isSyncDict = true;
+        projectInfo.templateCode = project.templateCode;
+        projectInfo.frameworkVersion = project.frameworkVersion;
+        projectInfo.parentFrameworkVersion = project.parentFrameworkVersion;
 
-    const baseDependence = new BaseDependence_6_0();
-    baseDependence.shaId = project.sha;
-    baseDependence.tagId = project.tag;
-    baseDependence.displayName = project.description;
-    baseDependence.ownedProject = project.description;
-    baseDependence.name = project.templateName;
-    baseDependence.id = project.templateId;
+        const baseDependence = new BaseDependence_6_0();
+        baseDependence.shaId = project.sha;
+        baseDependence.tagId = project.tag;
+        baseDependence.displayName = project.description;
+        baseDependence.ownedProject = project.description;
+        baseDependence.name = project.templateName;
+        baseDependence.id = project.templateId;
 
-    const components: { [key in ComponentType]?: Component_6_0[] } = {};
-    const components60: Component_6_0[] = [];
-    for (const component70 of component70s) {
-        if (component70 != undefined && component70 != null) {
-            const component60 = new Component_6_0();
-            if (!components[component70.module]) {
-                components[component70.module] = [];
-            }
-            component60.groupId = component70.dependency.groupId;
-            component60.artifactId = component70.dependency.artifactId;
-            component60.module = component70.module;
-            component60.version = component70.dependency.version;
-            const exclusion70s = component70.dependency.exclusions;
-            if (exclusion70s) {
-                const exclusions: ExclusionsDependencie_6_0[] = [];
-                for (const exclusion of exclusion70s) {
-                    const exclusionsDependencie60 = new ExclusionsDependencie_6_0();
-                    exclusionsDependencie60.artifactId = exclusion.exclusion.artifactId;
-                    exclusionsDependencie60.groupId = exclusion.exclusion.groupId;
-                    exclusions.push(exclusionsDependencie60);
+        const components: { [key in ComponentType]?: Component_6_0[] } = {};
+        const components60: Component_6_0[] = [];
+        for (const component70 of component70s) {
+            if (component70 != undefined && component70 != null) {
+                const component60 = new Component_6_0();
+                if (!components[component70.module]) {
+                    components[component70.module] = [];
                 }
-                component60.exclusions = exclusions;
+                component60.groupId = component70.dependency.groupId;
+                component60.artifactId = component70.dependency.artifactId;
+                component60.module = component70.module;
+                component60.version = component70.dependency.version;
+                const exclusion70s = component70.dependency.exclusions;
+                if (exclusion70s) {
+                    const exclusions: ExclusionsDependencie_6_0[] = [];
+                    for (const exclusion of exclusion70s) {
+                        const exclusionsDependencie60 = new ExclusionsDependencie_6_0();
+                        exclusionsDependencie60.artifactId = exclusion.exclusion.artifactId;
+                        exclusionsDependencie60.groupId = exclusion.exclusion.groupId;
+                        exclusions.push(exclusionsDependencie60);
+                    }
+                    component60.exclusions = exclusions;
+                }
+                components[component70.module].push(component60);
+                components60.push(component60);
             }
-            components[component70.module].push(component60);
-            components60.push(component60);
         }
+        // console.info(components);
+        projectInfo.components = components;
+        projectInfo.baseDependence = baseDependence;
+
+        const permissionConfig = new PermissionConfig_6_0();
+        permissionConfig.upmsEnable = properties.get("upmsEnable") === 'true';
+        permissionConfig.upmsMenuEnable = properties.get("upmsMenuEnable") === 'true';
+        permissionConfig.upmsMenuPermissionEnable = properties.get("upmsMenuPermissionEnable") === 'true';
+        permissionConfig.menuGetapi = properties.get("menuGetapi");
+        permissionConfig.menuPermissionGetapi = properties.get("menuPermissionGetapi");
+        permissionConfig.upmsApiPermissionEnable = properties.get("UPMS_API_PERMISSION_ENABLE") === 'true';//这个值
+
+        const templateConfig = new TemplateConfig_6_0();
+        templateConfig.localMysqlDbHost = properties.get("localMysqlDbHost");
+        templateConfig.localMysqlDbPort = properties.get("localMysqlDbPort");
+        templateConfig.localOracleDbHost = properties.get("localOracleDbHost");
+        templateConfig.localOracleDbPort = properties.get("localOracleDbPort");
+        templateConfig.localSqlserverDbHost = properties.get("localSqlserverDbHost");
+        templateConfig.localSqlserverDbPort = properties.get("localSqlserverDbPort");
+        templateConfig.localPostGreSqlDbHost = properties.get("localPostGreSqlDbHost");
+        templateConfig.localPostGreSqlDbPort = properties.get("localPostGreSqlDbPort");
+        templateConfig.localDmDbHost = properties.get("localDmDbHost");
+        templateConfig.localDmDbPort = properties.get("localDmDbPort");
+        templateConfig.localTiDbHost = properties.get("localTiDbHost");
+        templateConfig.localTiDbPort = properties.get("localTiDbPort");
+        templateConfig.mavenPubliclUrl = properties.get("mavenPubliclUrl");
+        templateConfig.localNacosHost = properties.get("localNacosHost");
+        templateConfig.localDiscoveryEnabled = properties.get("localDiscoveryEnabled");
+        templateConfig.localDiscoveryNamespace = properties.get("localDiscoveryNamespace");
+        templateConfig.gatewayHost = properties.get("gatewayHost");
+        templateConfig.registryHost = properties.get("registryHost");
+        templateConfig.localRedisHost = properties.get("localRedisHost");
+        templateConfig.localRedisPort = properties.get("localRedisPort");
+        templateConfig.redisPassword = properties.get("redisPassword");
+        templateConfig.redisDatabase = properties.get("redisDatabase");
+        templateConfig.noneBasicController = properties.get("noneBasicController") === 'true';
+
+        const securityConfig = new SecurityConfig_6_0();
+        securityConfig.securityApptoken = properties.get("securityApptoken");
+        securityConfig.jwtPublickey = properties.get("jwtPublickey");
+        securityConfig.securityInnerDefaultToken = properties.get("securityInnerDefaultToken");
+
+        this.out.projectInfo = projectInfo;
+        this.out.permissionConfig = permissionConfig;
+        this.out.depCiConfigUrl = 'https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundation-deployment/ext/api/v3/gitlab/getConfig';
+        this.out.projectProperties = {};
+        this.out.templateConfig = templateConfig;
+        this.out.securityConfig = securityConfig;
+
+
     }
-    // console.info(components);
-    projectInfo.components = components;
-    projectInfo.baseDependence = baseDependence;
-
-    const permissionConfig = new PermissionConfig_6_0();
-    permissionConfig.upmsEnable = properties.get("upmsEnable") === 'true';
-    permissionConfig.upmsMenuEnable = properties.get("upmsMenuEnable") === 'true';
-    permissionConfig.upmsMenuPermissionEnable = properties.get("upmsMenuPermissionEnable") === 'true';
-    permissionConfig.menuGetapi = properties.get("menuGetapi");
-    permissionConfig.menuPermissionGetapi = properties.get("menuPermissionGetapi");
-    permissionConfig.upmsApiPermissionEnable = properties.get("UPMS_API_PERMISSION_ENABLE") === 'true';//这个值
-
-    const templateConfig = new TemplateConfig_6_0();
-    templateConfig.localMysqlDbHost = properties.get("localMysqlDbHost");
-    templateConfig.localMysqlDbPort = properties.get("localMysqlDbPort");
-    templateConfig.localOracleDbHost = properties.get("localOracleDbHost");
-    templateConfig.localOracleDbPort = properties.get("localOracleDbPort");
-    templateConfig.localSqlserverDbHost = properties.get("localSqlserverDbHost");
-    templateConfig.localSqlserverDbPort = properties.get("localSqlserverDbPort");
-    templateConfig.localPostGreSqlDbHost = properties.get("localPostGreSqlDbHost");
-    templateConfig.localPostGreSqlDbPort = properties.get("localPostGreSqlDbPort");
-    templateConfig.localDmDbHost = properties.get("localDmDbHost");
-    templateConfig.localDmDbPort = properties.get("localDmDbPort");
-    templateConfig.localTiDbHost = properties.get("localTiDbHost");
-    templateConfig.localTiDbPort = properties.get("localTiDbPort");
-    templateConfig.mavenPubliclUrl = properties.get("mavenPubliclUrl");
-    templateConfig.localNacosHost = properties.get("localNacosHost");
-    templateConfig.localDiscoveryEnabled = properties.get("localDiscoveryEnabled");
-    templateConfig.localDiscoveryNamespace = properties.get("localDiscoveryNamespace");
-    templateConfig.gatewayHost = properties.get("gatewayHost");
-    templateConfig.registryHost = properties.get("registryHost");
-    templateConfig.localRedisHost = properties.get("localRedisHost");
-    templateConfig.localRedisPort = properties.get("localRedisPort");
-    templateConfig.redisPassword = properties.get("redisPassword");
-    templateConfig.redisDatabase = properties.get("redisDatabase");
-    templateConfig.noneBasicController = properties.get("noneBasicController") === 'true';
-
-    const securityConfig = new SecurityConfig_6_0();
-    securityConfig.securityApptoken = properties.get("securityApptoken");
-    securityConfig.jwtPublickey = properties.get("jwtPublickey");
-    securityConfig.securityInnerDefaultToken = properties.get("securityInnerDefaultToken");
-
-    this.out.projectInfo = projectInfo;
-    this.out.permissionConfig = permissionConfig;
-    this.out.depCiConfigUrl = 'https://gateway-standard-dev.flydiysz.cn/api/sso/nts-foundation-deployment/ext/api/v3/gitlab/getConfig';
-    this.out.projectProperties = {};
-    this.out.templateConfig = templateConfig;
-    this.out.securityConfig = securityConfig;
-
-
-}
 
 }
 

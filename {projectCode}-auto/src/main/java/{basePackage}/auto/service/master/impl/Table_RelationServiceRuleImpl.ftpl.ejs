@@ -47,8 +47,6 @@ import java.util.stream.Collectors;
  * ServiceRule层主从表接口定义
  *
  * @author 飞速低代码平台
- * @link
- * @version <%- baseDependence.displayName %>
  */
 @Service
 public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- masterClassPOName %>, <%- idType %>, <%- className.substring(0, className.length - 6) %>Mapper> implements <%- className %>ServiceRule {
@@ -834,7 +832,7 @@ tableRelation.children.forEach(children => {
 
         return results;
     }
-
+<%_ if(false) {-%>
     @Override
     public void export(<%- className %>QueryRule query, HttpServletResponse response) {
 
@@ -924,7 +922,7 @@ tableRelation.children.forEach(children => {
 
         excelTemplate.exportExcel(response, "<%- tableRelation.base.classDisplayName %>", mapList);
     }
-
+<%_ } -%>
 <%# 级联查找及级联删除关联表数据 -%>
 <%_ tableRelation.children.forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);

@@ -2,37 +2,31 @@ package <%- basePackage %>;
 
 import feign.codec.Encoder;
 import feign.form.spring.SpringFormEncoder;
-import org.slf4j.Logger;
-import org.slf4j.LoggerFactory;
+import lombok.extern.slf4j.Slf4j;
 import org.springframework.beans.factory.ObjectFactory;
-import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.boot.autoconfigure.http.HttpMessageConverters;
 import org.springframework.cloud.openfeign.support.SpringEncoder;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
 /**
- * 配置文件
+ * Feign 配置类
  *
  * @author 飞速低代码平台
- * @link
- * @version 飞速后端模版
  */
+@Slf4j
 @Configuration
-public class FeignMultipartSupportConfig {
-
-    private static final Logger logger = LoggerFactory.getLogger(FeignMultipartSupportConfig.class);
-
-    @Autowired
-    private ObjectFactory<HttpMessageConverters> messageConverters;
+public class FeignConfig {
 
     /**
      * 兼容文件传递
-     * @return
+     *
+     * @return 编码器
      */
     @Bean
-    public Encoder feignFormEncoder() {
-        logger.info("==========feignFormEncoder init===========");
+    public Encoder feignFormEncoder(ObjectFactory<HttpMessageConverters> messageConverters) {
+        log.info("==========feignFormEncoder init===========");
         return new SpringFormEncoder(new SpringEncoder(messageConverters));
     }
+
 }

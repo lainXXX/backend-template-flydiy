@@ -12,12 +12,15 @@
     <artifactId><%- MD.projectInfo.moduleName %>-auto</artifactId>
 
     <dependencies>
+        <!-- 以下为本项目模块依赖 start -->
         <dependency>
-          <groupId><%- MD.projectInfo.groupName %></groupId>
-          <artifactId><%- MD.projectInfo.moduleName %>-auto-api</artifactId>
+            <groupId><%- MD.projectInfo.groupName %></groupId>
+            <artifactId><%- MD.projectInfo.moduleName %>-auto-api</artifactId>
         </dependency>
+        <!-- 以上为本项目模块依赖 end -->
         <%_ let conponentDependency = MD.projectInfo.components.auto -%>
         <%_ if(conponentDependency != null && conponentDependency.length > 0) { -%>
+        <!-- 以下为设计器配置的依赖 start -->
             <%_ conponentDependency.forEach(dep => { -%>
         <dependency>
             <groupId><%- dep.groupId %></groupId>
@@ -37,22 +40,8 @@
                 <%_ }-%>
         </dependency>
             <%_ }) -%>
+        <!-- 以上为设计器配置的依赖 end -->
         <%_ } -%>
-        <dependency>
-            <groupId>com.squareup.okhttp3</groupId>
-            <artifactId>okhttp</artifactId>
-            <version>4.9.1</version>
-        </dependency>
-        <dependency>
-            <groupId>io.github.openfeign</groupId>
-            <artifactId>feign-okhttp</artifactId>
-            <version>11.6</version>
-        </dependency>
-        <dependency>
-            <groupId>org.jxls</groupId>
-            <artifactId>jxls-poi</artifactId>
-            <version>2.14.0</version>
-        </dependency>
         <%_ if(MD.shardingProjectProperties.length > 0) { -%>
         <dependency>
             <groupId>cn.flydiy.cloud</groupId>

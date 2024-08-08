@@ -54,19 +54,15 @@ import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumDeserializer;
  * Form对象
  *
  * @author 飞速低代码平台
- * @link
- * @version <%- baseDependence.displayName %>
  */
+@ApiModel
 @Data
 @NoArgsConstructor
-@ApiModel
 <%_ if ((base.apiType == 'IMPORT' || base.apiType == 'NEW_IMPORT') && moduleType == 'ENTITY') { -%>
 @ExcelTarget(value = "<%- util.capFirst(className) %>")
 <%_ } -%>
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
 public class <%- util.capFirst(className) %> extends FORM implements Serializable {
-
-    /** default serialVersionUID */
     private static final long serialVersionUID = 1L;
 
     <%_ if ((base.apiType == 'IMPORT' || base.apiType == 'NEW_IMPORT') && moduleType == 'ENTITY') { -%>

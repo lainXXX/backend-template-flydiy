@@ -18,26 +18,28 @@ import javax.servlet.http.HttpServletRequest;
 import java.util.List;
 import java.util.Map;
 
-
 /**
- * 日志处理
+ * 日志存储处理（DB实现）
  *
  * @author 飞速低代码平台
- * @link
- * @version
  */
-
 @Slf4j
 @Component
-@ConditionalOnMissingBean({DataAuditLoggingStorer.class})
-public class FlyDataAuditLoggingStorer implements DataAuditLoggingStorer {
+public class DataAuditLoggingDBStorerImpl implements DataAuditLoggingStorer {
 
-    @Value("${spring.application.name:default-app-name}")
+    /**
+     * 应用名称
+     */
+    @Value("${spring.application.name:}")
     private String applicationName;
 
+    /**
+     * 操作日志存储Mapper
+     */
     @Resource
     private AppOperateLogMapper appOperateLogMapper;
 
+    @Override
     public void onSave(PO newPo, Class<?> clazz) {
 
         AppOperateLogPO data = this.getData();
@@ -45,8 +47,8 @@ public class FlyDataAuditLoggingStorer implements DataAuditLoggingStorer {
         data.setOperatorType("save");
 
         if (clazz.isAnnotationPresent(TableName.class)) {
-            TableName aa = clazz.getAnnotation(TableName.class);
-            data.setTableName(aa.value());
+            TableName tableName = clazz.getAnnotation(TableName.class);
+            data.setTableName(tableName.value());
         }
 
         data.setLog("将要新增的数据: " + newPo.toString());
@@ -54,6 +56,7 @@ public class FlyDataAuditLoggingStorer implements DataAuditLoggingStorer {
         appOperateLogMapper.insert(data);
     }
 
+    @Override
     public void onUpdate(PO rawPo, PO nowPo, List<Change> changes, Class<?> clazz) {
 
         AppOperateLogPO data = this.getData();
@@ -61,8 +64,8 @@ public class FlyDataAuditLoggingStorer implements DataAuditLoggingStorer {
         data.setOperatorType("save");
 
         if (clazz.isAnnotationPresent(TableName.class)) {
-            TableName aa = clazz.getAnnotation(TableName.class);
-            data.setTableName(aa.value());
+            TableName tableName = clazz.getAnnotation(TableName.class);
+            data.setTableName(tableName.value());
         }
 
         data.setLog("源数据: " + rawPo.toString() + ", 更新数据: " + nowPo.toString() + ", 差异数据: " + changes.toString());
@@ -70,6 +73,7 @@ public class FlyDataAuditLoggingStorer implements DataAuditLoggingStorer {
         appOperateLogMapper.insert(data);
     }
 
+    @Override
     public void onDelete(PO rawPo, Class<?> clazz) {
 
         AppOperateLogPO data = this.getData();
@@ -77,22 +81,27 @@ public class FlyDataAuditLoggingStorer implements DataAuditLoggingStorer {
         data.setOperatorType("save");
 
         if (clazz.isAnnotationPresent(TableName.class)) {
-            TableName aa = clazz.getAnnotation(TableName.class);
-            data.setTableName(aa.value());
+            TableName tableName = clazz.getAnnotation(TableName.class);
+            data.setTableName(tableName.value());
         }
 
-        data.setLog( "将要删除的数据: " + rawPo.toString());
+        data.setLog("将要删除的数据: " + rawPo.toString());
 
         appOperateLogMapper.insert(data);
     }
 
-    public AppOperateLogPO getData(){
+    /**
+     * 从上下文中获取到操作日志
+     *
+     * @return 操作日志数据
+     */
+    private AppOperateLogPO getData() {
 
         AppOperateLogPO po = new AppOperateLogPO();
 
         po.setApplicationName(this.applicationName);
 
-        HttpServletRequest request = null;
+        HttpServletRequest request;
 
         ServletRequestAttributes attributes = (ServletRequestAttributes) RequestContextHolder.getRequestAttributes();
         request = attributes != null ? attributes.getRequest() : null;
@@ -100,7 +109,7 @@ public class FlyDataAuditLoggingStorer implements DataAuditLoggingStorer {
             po.setUrl(request.getRequestURI());
 
             // 设置请求参数（Query 参数）
-            StringBuilder params = new StringBuilder("");
+            StringBuilder params = new StringBuilder();
             Map<String, String[]> parameterMap = request.getParameterMap();
             parameterMap.forEach((key, values) -> {
                 params.append(key).append("=");
@@ -114,5 +123,6 @@ public class FlyDataAuditLoggingStorer implements DataAuditLoggingStorer {
 
         return po;
     }
+
 }
 

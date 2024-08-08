@@ -9,9 +9,9 @@ export function register() {
 export class QueryLogicVariableFtpl extends DatabaseMetadataHandler {
 
 
-    in : {
-        projectId:  string,
-        workId:  string,
+    in: {
+        projectId: string,
+        workId: string,
         basicConfigs: BasicConfig_7_0[],
     }
 
@@ -31,10 +31,11 @@ export class QueryLogicVariableFtpl extends DatabaseMetadataHandler {
     async action() {
         await this.queryLogic()
     }
+
     /**
      * 通过SQL语句获取逻辑相关信息
      */
-    async  queryLogic(): Promise<void> {
+    async queryLogic(): Promise<void> {
 
         // 项目ID
         const projectId = this.in.projectId;

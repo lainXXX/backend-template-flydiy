@@ -13,6 +13,7 @@
     <packaging><%- MD.projectInfo.packageType %></packaging>
 
     <dependencies>
+        <!-- 以下为本项目模块依赖 start -->
         <dependency>
             <groupId><%- MD.projectInfo.groupName %></groupId>
             <artifactId><%- MD.projectInfo.moduleName %>-auto</artifactId>
@@ -21,45 +22,41 @@
             <groupId><%- MD.projectInfo.groupName %></groupId>
             <artifactId><%- MD.projectInfo.moduleName %>-ext</artifactId>
         </dependency>
+        <!-- 以上为本项目模块依赖 end -->
+        <!-- 以下为数据库驱动 start -->
         <%_ if (MD.projectInfo.databaseType == 'MYSQL' || MD.projectInfo.databaseType == 'TI') { -%>
         <dependency>
             <groupId>mysql</groupId>
             <artifactId>mysql-connector-java</artifactId>
-            <version>8.0.27</version>
             <scope>runtime</scope>
         </dependency>
         <%_ } else if (MD.projectInfo.databaseType == 'ORACLE') {-%>
         <dependency>
             <groupId>com.oracle.database.jdbc</groupId>
             <artifactId>ojdbc8</artifactId>
-            <version>21.1.0.0</version>
             <scope>runtime</scope>
         </dependency>
         <%_ } else if (MD.projectInfo.databaseType == 'SQLSERVER') { -%>
         <dependency>
             <groupId>com.microsoft.sqlserver</groupId>
             <artifactId>mssql-jdbc</artifactId>
-            <version>9.2.1.jre8</version>
             <scope>runtime</scope>
         </dependency>
         <%_ } else if (MD.projectInfo.databaseType == 'POSTGRESQL') { -%>
          <dependency>
             <groupId>org.postgresql</groupId>
             <artifactId>postgresql</artifactId>
-            <version>42.2.24</version>
             <scope>runtime</scope>
          </dependency>
         <%_ } else if (MD.projectInfo.databaseType == 'DM') { -%>
         <dependency>
             <groupId>com.dameng</groupId>
             <artifactId>DmJdbcDriver18</artifactId>
-            <version>8.1.2.192</version>
             <scope>runtime</scope>
         </dependency>
         <dependency>
             <groupId>com.dameng</groupId>
             <artifactId>DmDialect-for-hibernate5.6</artifactId>
-            <version>8.1.2.192</version>
             <scope>runtime</scope>
         </dependency>
         <%_ } -%>
@@ -68,6 +65,7 @@
             <artifactId>h2</artifactId>
             <scope>runtime</scope>
         </dependency>
+        <!-- 以上为数据库驱动 end -->
         <dependency>
             <groupId>org.liquibase</groupId>
             <artifactId>liquibase-core</artifactId>
@@ -77,17 +75,15 @@
             <artifactId>spring-boot-starter-test</artifactId>
             <scope>test</scope>
         </dependency>
-
         <%_ if('Y' == MD.templateConfig.logEnableLogback) { -%>
         <dependency>
             <groupId>org.apache.skywalking</groupId>
             <artifactId>apm-toolkit-logback-1.x</artifactId>
-            <version>8.6.0</version>
         </dependency>
         <%_ } -%>
-      </dependencies>
+    </dependencies>
 
-      <build>
+    <build>
         <finalName>app</finalName>
         <plugins>
             <plugin>
@@ -103,5 +99,6 @@
                 </executions>
             </plugin>
         </plugins>
-      </build>
+    </build>
+
 </project>
