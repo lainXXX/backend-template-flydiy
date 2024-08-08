@@ -172,7 +172,7 @@ tableRelation.children.forEach(children => {
 <%_ }
 }); -%>
 
-                for (<%- masterClassPOName %> record: masterRecords) {
+                for (<%- masterClassPOName %> record : masterRecords) {
 
 <%_ let convertParamStr2 = "record"
 tableRelation.children.forEach(children => {
@@ -196,7 +196,6 @@ tableRelation.children.forEach(children => {
                     result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
                     <%_ }) -%>
                 <%_ } -%>
-
             <%_ tableRelation.children.forEach(children => {
                 if (children.multiMeta.length > 0) {
                     let slaveVO = className + 'PageListVO.' + className + 'PageList' + util.capFirst(children.slaveClassName) + 'VO';
@@ -230,7 +229,6 @@ tableRelation.children.forEach(children => {
                     }
                     <%_ } -%>
             <%_ }}) -%>
-
                     // 执行预留后置事件
                     <%- classNameLower %>Plugin.afterOnQuery(result, "pageList", context);
 
@@ -339,7 +337,7 @@ tableRelation.children.forEach(children => {
 <%_ }
 }); -%>
 
-                for (<%- masterClassPOName %> record: masterRecords) {
+                for (<%- masterClassPOName %> record : masterRecords) {
 
 <%_ let convertMaxParamStr2 = "record"
 tableRelation.children.forEach(children => {
@@ -363,7 +361,6 @@ tableRelation.children.forEach(children => {
                     result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
                     <%_ }) -%>
                 <%_ } -%>
-
             <%_ tableRelation.children.forEach(children => {
                 if (children.multiMeta.length > 0) {
                     let slaveVO = className + 'PageListVO.' + className + 'PageList' + util.capFirst(children.slaveClassName) + 'VO';
@@ -397,7 +394,6 @@ tableRelation.children.forEach(children => {
                     }
                     <%_ } -%>
             <%_ }}) -%>
-
                     // 执行预留后置事件
                     <%- classNameLower %>Plugin.afterOnQuery(result, "pageList", context);
 
@@ -640,7 +636,6 @@ tableRelation.children.forEach(children => {
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
         <%_ }) -%>
     <%_ } -%>
-
 <%_ tableRelation.children.forEach(children => {
     if (children.multiMeta.length > 0) {
         let slaveVO = className + 'ListOneVO.' + className + 'ListOne' + util.capFirst(children.slaveClassName) + 'VO';
@@ -674,7 +669,6 @@ tableRelation.children.forEach(children => {
         }
         <%_ } -%>
 <%_ }}) -%>
-
         // 执行预留后置事件
         <%- classNameLower %>Plugin.afterOnQuery(result, "listOne", context);
 
@@ -760,7 +754,7 @@ tableRelation.children.forEach(children => {
 
 <%_ }
 }); -%>
-            for (<%- masterClassPOName %> record: masterRecords){
+            for (<%- masterClassPOName %> record : masterRecords) {
 
 <%_ let convertParamStr4 = "record";
 tableRelation.children.forEach(children => {
@@ -785,7 +779,6 @@ tableRelation.children.forEach(children => {
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
         <%_ }) -%>
     <%_ } -%>
-
 <%_ tableRelation.children.forEach(children => {
     if (children.multiMeta.length > 0) {
         let slaveVO = className + 'ListVO.' + className + 'List' + util.capFirst(children.slaveClassName) + 'VO';
@@ -819,7 +812,6 @@ tableRelation.children.forEach(children => {
         }
         <%_ } -%>
 <%_ }}) -%>
-
                 // 执行预留后置事件
                 <%- classNameLower %>Plugin.afterOnQuery(result, "list", context);
 
@@ -896,25 +888,25 @@ tableRelation.children.forEach(children => {
         const masterField = fn.getField(tableRelation.base.masterClassName, children.masterPropertyName);
         if (isOneToMany) {
         -%>
-        List<<%- masterField.propertyType %>> <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(masterField.propertyName)%>List = exportVOS.stream().map(<%- util.capFirst(tableRelation.base.masterClassName) %>ExportVO::get<%- util.capFirst(masterField.propertyName)%>).collect(Collectors.toList());
+            List<<%- masterField.propertyType %>> <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(masterField.propertyName)%>List = exportVOS.stream().map(<%- util.capFirst(tableRelation.base.masterClassName) %>ExportVO::get<%- util.capFirst(masterField.propertyName)%>).collect(Collectors.toList());
 
-        List<<%- util.capFirst(children.slaveClassName) %>ExportVO> <%- util.uncapFirst(children.slaveClassName) + util.capFirst(children.slavePropertyName)%>VOS = <%- util.uncapFirst(children.slaveClassName) %>Service.list<%- util.capFirst(children.slavePropertyName) %>By<%- util.capFirst(tableRelation.base.masterClassName) + util.capFirst(masterField.propertyName) %>s(<%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(masterField.propertyName)%>List);
+            List<<%- util.capFirst(children.slaveClassName) %>ExportVO> <%- util.uncapFirst(children.slaveClassName) + util.capFirst(children.slavePropertyName)%>VOS = <%- util.uncapFirst(children.slaveClassName) %>Service.list<%- util.capFirst(children.slavePropertyName) %>By<%- util.capFirst(tableRelation.base.masterClassName) + util.capFirst(masterField.propertyName) %>s(<%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(masterField.propertyName)%>List);
 
-        Map<String, Object> <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map = new HashMap<>();
+            Map<String, Object> <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map = new HashMap<>();
 
-        ExportParams <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>ExportParams = new ExportParams();
+            ExportParams <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>ExportParams = new ExportParams();
 
-        <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>ExportParams.setDictHandler(excelDictHandler);
+            <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>ExportParams.setDictHandler(excelDictHandler);
 
-        <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>ExportParams.setSheetName("<%- slaveTableInfo.table.tableDisplayName %>(<%- children.slavePropertyName %>)");
+            <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>ExportParams.setSheetName("<%- slaveTableInfo.table.tableDisplayName %>(<%- children.slavePropertyName %>)");
 
-        <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map.put("title", <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>ExportParams);
+            <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map.put("title", <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>ExportParams);
 
-        <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map.put("data", <%- util.uncapFirst(children.slaveClassName) + util.capFirst(children.slavePropertyName)%>VOS);
+            <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map.put("data", <%- util.uncapFirst(children.slaveClassName) + util.capFirst(children.slavePropertyName)%>VOS);
 
-        <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map.put("entity", <%- util.capFirst(children.slaveClassName) %>ExportVO.class);
+            <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map.put("entity", <%- util.capFirst(children.slaveClassName) %>ExportVO.class);
 
-        mapList.add(<%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map);
+            mapList.add(<%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map);
 
         <%_ }
         }) -%>
