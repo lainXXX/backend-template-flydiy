@@ -37,21 +37,41 @@ import java.util.regex.Pattern;
 public class SequenceRuleUtil {
 
     private static DistributedLockTemplate distributedLock = null;
+
     private static SequenceRuleApi sequenceRuleApi = null;
+
     private static final Map<String, String> dbRuleCache = new HashMap<>();
 
-    // 默认日期格式
+    /**
+     * 默认日期格式
+     */
     public static final String DEFAULT_DETAFORMAT = "yyyyMMdd";
-    // 自增时，默认起始序列号
+
+    /**
+     * 自增时，默认起始序列号
+     */
     public static final long DEFAULT_INC_START_SEQUENCE = 1;
-    // 默认步长
+
+    /**
+     * 默认步长
+     */
     public static final int DEFAULT_STEP = 1;
-    // 自减时，默认最小序列号
+
+    /**
+     * 自减时，默认最小序列号
+     */
     public static final long DEFAULT_DEC_END_SEQUENCE = 0;
-    // 默认序列长度
+
+    /**
+     * 默认序列长度
+     */
     public static final String DEFAULT_SEQUENCE_LENGTH = "6";
-    // 序列号规则的正则表达式
+
+    /**
+     * 序列号规则的正则表达式
+     */
     private static final String PATTERN = "\\{\\{([\\w]+):([\\w]+):?([\\w]+)?}}";
+
     private static final Pattern COMPILE = Pattern.compile(PATTERN);
 
     @PostConstruct

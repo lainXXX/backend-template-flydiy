@@ -439,6 +439,17 @@ public class ExcelToPdfUtil {
         }
     }
 
+    /**
+     * 根据sheet和单元格信息获取图片
+     *
+     * @param sheet        sheet表
+     * @param minRow       最小行
+     * @param maxRow       最小行
+     * @param minCol       最小列
+     * @param maxCol       最大列
+     * @param onlyInternal 是否内部
+     * @return 图片集合
+     */
     private static List<PicturesInfo> getXLSAllPictureInfos(HSSFSheet sheet, Integer minRow, Integer maxRow,
                                                             Integer minCol, Integer maxCol, Boolean onlyInternal) {
         List<PicturesInfo> picturesInfoList = new ArrayList<>();
@@ -468,6 +479,17 @@ public class ExcelToPdfUtil {
         return picturesInfoList;
     }
 
+    /**
+     * 根据sheet和单元格信息获取图片
+     *
+     * @param sheet        最小行
+     * @param minRow       最小行
+     * @param maxRow       最小行
+     * @param minCol       最小列
+     * @param maxCol       最大列
+     * @param onlyInternal 是否内部
+     * @return 图片集合
+     */
     private static List<PicturesInfo> getXLSXAllPictureInfos(XSSFSheet sheet, Integer minRow, Integer maxRow,
                                                              Integer minCol, Integer maxCol, Boolean onlyInternal) {
         List<PicturesInfo> picturesInfoList = new ArrayList<>();
@@ -501,6 +523,20 @@ public class ExcelToPdfUtil {
         return picturesInfoList;
     }
 
+    /**
+     * 判断图片是否在指定的范围内
+     *
+     * @param rangeMinRow   范围最小行
+     * @param rangeMaxRow   范围最大行
+     * @param rangeMinCol   范围最大列
+     * @param rangeMaxCol   范围最大列
+     * @param pictureMinRow 图片最小行
+     * @param pictureMaxRow 图片最大行
+     * @param pictureMinCol 图片的最小列
+     * @param pictureMaxCol 图片的最大列
+     * @param onlyInternal  是否内部
+     * @return 是否在范围内
+     */
     private static boolean isInternalOrIntersect(Integer rangeMinRow, Integer rangeMaxRow, Integer rangeMinCol,
                                                  Integer rangeMaxCol, int pictureMinRow, int pictureMaxRow, int pictureMinCol, int pictureMaxCol,
                                                  Boolean onlyInternal) {
