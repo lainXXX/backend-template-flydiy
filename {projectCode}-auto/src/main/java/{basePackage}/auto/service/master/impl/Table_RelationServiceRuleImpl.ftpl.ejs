@@ -847,7 +847,7 @@ tableRelation.children.forEach(children => {
         <%_ } else { -%>
         Long count = mapper.selectCount(<%- className %>SearchUtil.parseWhereSql(query, true));
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
-            for (int i = 1; i <= pageIndexMax; i++) {
+        for (int i = 1; i <= pageIndexMax; i++) {
             IPage<<%- masterClassPOName %>> page = new Page<>(i, 10000L);
             lambdaWrapper.selectAll(<%- masterClassPOName %>.class, "t");
             IPage<<%- masterClassPOName %>> pageResult = mapper.selectPage(page, lambdaWrapper);
