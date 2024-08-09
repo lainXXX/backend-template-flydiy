@@ -2314,7 +2314,6 @@ if (table.table.indexJson) { -%>
 
         // 流程执行预留前置事件
         <%- classNameLower %>Plugin.beforeOnProcessStartForm(form, "processStart", context);
-
         <%# 验证字段组合唯一性是否重复 -%>
         <%_ table = fn.getTable(masterClassName);
         if (table.table.indexJson) { -%>
@@ -2334,6 +2333,7 @@ if (table.table.indexJson) { -%>
 
             <%_ }); -%>
         <%_ } -%>
+
         // 表单转换PO
         <%- masterClassPOName %> masterRecord = <%- className %>Convert.toPo(form);
 
@@ -2529,7 +2529,6 @@ if (table.table.indexJson) { -%>
                 List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
 
                 for (<%- className %>ProcessStartForm.<%- className %>ProcessStart<%- slaveClassName %>Form slaveForm : form.get<%- util.capFirst(slaveName) %>()) {
-
                     <%# 验证字段组合唯一性是否重复 -%>
                     <%_ table = fn.getTable(slaveClassName);
                         if (table.table.indexJson) { -%>
@@ -2549,7 +2548,8 @@ if (table.table.indexJson) { -%>
 
                             <%_ }); -%>
                         <%_ } -%>
-            <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
+
+                    <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
 
                     <%_ if (children.masterPropertyName === 'id') { -%>
                     slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
@@ -2661,9 +2661,11 @@ if (table.table.indexJson) { -%>
                     }
                 });
             } else {
+
                 //从表为空全部删除
                 // 获取被移除的从实体
                 List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
+
                 // 获取被移除的从实体
                 List<<%- slaveClassName + 'PO' %>> savedPOs = this.get<%- slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
 
@@ -2898,7 +2900,6 @@ if (table.table.indexJson) { -%>
             List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
 
             for (<%- className %>ProcessTaskHandleForm.<%- className %>ProcessTaskHandle<%- slaveClassName %>Form slaveForm : form.get<%- util.capFirst(slaveName) %>()) {
-
             <%# 验证字段组合唯一性是否重复 -%>
             <%_ table = fn.getTable(slaveClassName);
             if (table.table.indexJson) { -%>
@@ -2918,7 +2919,8 @@ if (table.table.indexJson) { -%>
 
                 <%_ });
             } -%>
-            <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
+
+                <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
 
     <%_ if (children.masterPropertyName === 'id') { -%>
                 slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
@@ -3006,7 +3008,7 @@ if (table.table.indexJson) { -%>
             savedPOs.forEach(po -> {
                 if (!currentNeedSavedIds.contains(po.getId())) {
                 <%_ if (children.dataDomain === 'REF') { -%>
-                     this.update<%- children.slaveClassName %>ById(po.getId());
+                    this.update<%- children.slaveClassName %>ById(po.getId());
                 <%_ } else {
                     if (slaveTableInfo.table.logicEnable) { -%>
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicDeleteById(po.getId());
@@ -3029,9 +3031,11 @@ if (table.table.indexJson) { -%>
                 }
             });
         } else {
-            //从表为空全部删除
+
+                                                                                                                                                                                                                                                                        //从表为空全部删除
             // 获取被移除的从实体
             List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
+
             // 获取被移除的从实体
             List<<%- slaveClassName + 'PO' %>> savedPOs = this.get<%- slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
 
