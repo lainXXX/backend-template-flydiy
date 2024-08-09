@@ -1318,18 +1318,20 @@ tableRelation.children.forEach(children => {
     if (children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
         // 一对多，查询关联数据
         List<<%- util.capFirst(children.slaveClassName) + 'PO' %>> <%- util.uncapFirst(children.slaveName) %>POs = this.get<%- children.slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(record.get<%- util.capFirst(children.masterPropertyName) %>());
+
             <%_ convertParamStr = convertParamStr + ", " +  util.uncapFirst(children.slaveName) + "POs" -%>
     <%_ } else { -%>
         // 一对一，查询关联数据
     <%_ if (slaveTableInfo.table.logicEnable) { -%>
         <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
+
     <%_ } else { -%>
         <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
+
     <%_ } -%>
                 <%_ convertParamStr = convertParamStr + ", " + util.uncapFirst(children.slaveName) + "PO" -%>
 <%_ };
 }) -%>
-
         // 转换VO
         <%- className %>FindByIdVO result = <%- className %>Convert.toFindByIdVo(<%- convertParamStr %>);
 
@@ -1710,7 +1712,7 @@ tableRelation.children.forEach(children => {
         List<<%- masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
         <%_ } -%>
 
-        if (records.size() == 0) {
+        if (CollUtil.isEmpty(records)) {
             return 0L;
         }
 
@@ -1796,7 +1798,7 @@ tableRelation.children.forEach(children => {
         List<<%- masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
         <%_ } -%>
 
-        if (records.size() == 0) {
+        if (CollUtil.isEmpty(records)) {
             return new <%- className %>ListOneVO();
         }
 
@@ -1813,18 +1815,20 @@ tableRelation.children.forEach(children => {
     if (children.relationType === 'LIST_REF' || children.relationType === 'REF_REF') { -%>
         // 一对多
         List<<%- util.capFirst(children.slaveClassName) + 'PO' %>> <%- util.uncapFirst(children.slaveName) %>POs = this.get<%- children.slaveClassName %>By<%- util.capFirst(children.slavePropertyName) %>(record.get<%- util.capFirst(children.masterPropertyName) %>());
+
     <%_  convertParamStr3 = convertParamStr3 + ", " + util.uncapFirst(children.slaveName) + "POs"
     } else { -%>
         // 一对一
     <%_ if (slaveTableInfo.table.logicEnable) { -%>
         <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
+
     <%_ } else { -%>
         <%- util.capFirst(children.slaveClassName) %>PO <%- util.uncapFirst(children.slaveName) %>PO = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(record.get<%- util.capFirst(children.masterPropertyName) %>());
+
     <%_ }
         convertParamStr3 = convertParamStr3 + ", " + util.uncapFirst(children.slaveName) + "PO";
         }
 }); -%>
-
         // 转换VOfindById(
         <%- className %>ListOneVO result = <%- className %>Convert.toListOneVo(<%- convertParamStr3 %>);
 
@@ -1914,7 +1918,7 @@ tableRelation.children.forEach(children => {
         }
         <%_ } -%>
 
-        if (records == null || records.size() == 0) {
+        if (CollUtil.isEmpty(records)) {
 
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.afterOnQuery<%- className %>ListVOList(results, "list", context);
@@ -2054,7 +2058,7 @@ tableRelation.children.forEach(children => {
         }
         <%_ } -%>
 
-        if (records == null || records.size() == 0) {
+        if (CollUtil.isEmpty(records)) {
 
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.afterOnQuery<%- className %>ExportVOList(results, "export", context);
