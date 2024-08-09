@@ -3261,8 +3261,7 @@ if (table.table.indexJson) { -%>
                     List<<%- util.capFirst(tableRelation.base.masterClassName) %>Form> <%- util.uncapFirst(tableRelation.base.masterClassName) %>Forms = ExcelImportUtil.importExcel(file.getInputStream(), <%- util.capFirst(tableRelation.base.masterClassName) %>Form.class, importParams);
 
                     <%- util.uncapFirst(tableRelation.base.masterClassName) %>Service.saveBatch(<%- util.uncapFirst(tableRelation.base.masterClassName) %>Forms);
-                }
-                <%_ tableRelation.children.forEach(children => {
+                } <%_ tableRelation.children.forEach(children => {
                 const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
                 if (isOneToMany) {
                 -%>else if (StrUtil.equals(sheetName, <%- util.capFirst(children.slaveClassName) %>Form.class.getAnnotation(ExcelTarget.class).value())) {
@@ -3413,6 +3412,7 @@ if (table.table.indexJson) { -%>
         return <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.delete(wrapper);
     <%_ } -%>
     }
+
     <%_ }
     }
 
