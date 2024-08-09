@@ -83,8 +83,8 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
         relationClassName = `List<${relationClassName}>`;
     }
 -%>
-    @ApiModelProperty("<%- slaveTableInfo.table.tableDisplayName %>")
     @Valid
+    @ApiModelProperty("<%- slaveTableInfo.table.tableDisplayName %>")
     <%_ if (isOneToMany) { -%>
     private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %> = new ArrayList<>();
 
@@ -93,7 +93,6 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
 
     <%_ } -%>
 <%_ }); -%>
-
 <%# 添加VO子对象的类型及其属性 -%>
 <%_ fn.distinctVO(tableRelation.children).forEach(children => {
     const slaveTableInfo = fn.getTable(children.slaveClassName);
