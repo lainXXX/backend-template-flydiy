@@ -28,15 +28,21 @@ import java.util.Map;
  */
 
 @Slf4j
-@Component
-@ConditionalOnMissingBean({DataAuditLoggingStorer.class})
 public class FlyDataAuditLoggingStorer implements DataAuditLoggingStorer {
 
-    @Value("${spring.application.name:default-app-name}")
     private String applicationName;
 
-    @Resource
     private AppOperateLogMapper appOperateLogMapper;
+
+    public FlyDataAuditLoggingStorer () {
+    }
+
+    public FlyDataAuditLoggingStorer (AppOperateLogMapper appOperateLogMapper, String applicationName) {
+
+        this.applicationName = applicationName;
+        this.appOperateLogMapper = appOperateLogMapper;
+
+    }
 
     public void onSave(PO newPo, Class<?> clazz) {
 

@@ -69,6 +69,10 @@ export class ConfigFtpl extends MainHandler {
         await fs.getFtplEjs(`/${autoEjsBasePath}/config/RestTemplateConfig.ftpl.ejs`),
         {projectInfo: projectInfo, basePackage: basePackage, baseDependence: baseDependence}));
 
+        await fs.writeFile(`${autoSourceBasePath}/config/LoggingConfig.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/config/LoggingConfig.ftpl.ejs`),
+            {projectInfo: projectInfo, basePackage: basePackage, baseDependence: baseDependence}));
+
 }
 
 
