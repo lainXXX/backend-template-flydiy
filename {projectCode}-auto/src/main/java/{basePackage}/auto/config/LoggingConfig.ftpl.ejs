@@ -1,0 +1,34 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.data.mybatis.auditor.log.DataAuditLoggingStorer;
+import <%- projectInfo.basePackage %>.auto.dao.AppOperateLogMapper;
+import <%- projectInfo.basePackage %>.auto.log.FlyDataAuditLoggingStorer;
+import org.springframework.beans.factory.annotation.Autowired;
+import org.springframework.beans.factory.annotation.Value;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/**
+* 定义审计日志配置类
+*
+* @author 飞速低代码平台
+* @version 飞速后端模版
+* @link
+*/
+@Configuration
+public class LoggingConfig {
+
+    @Value("${spring.application.name:default-app-name}")
+    private String applicationName;
+
+    @Autowired
+    private AppOperateLogMapper appOperateLogMapper;
+
+    @Bean
+    @ConditionalOnMissingBean
+    public DataAuditLoggingStorer dataAuditLoggingStorer(){
+        return new FlyDataAuditLoggingStorer(appOperateLogMapper, applicationName);
+    }
+
+}

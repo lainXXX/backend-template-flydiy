@@ -110,6 +110,14 @@ export class ConfigFtpl extends MainHandler {
                 basePackage: basePackage,
                 baseDependence: baseDependence
             }));
+        // 生成RestTemplate配置类
+        await fs.writeFile(`${autoSourceBasePath}/config/LoggingConfig.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/config/LoggingConfig.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                basePackage: basePackage,
+                baseDependence: baseDependence
+            }));
 
         // 流程配置类所需的导包
         let processImports: string[] = [];
