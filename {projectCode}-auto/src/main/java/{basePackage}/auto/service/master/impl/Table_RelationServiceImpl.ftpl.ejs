@@ -2314,26 +2314,26 @@ if (table.table.indexJson) { -%>
 
         // 流程执行预留前置事件
         <%- classNameLower %>Plugin.beforeOnProcessStartForm(form, "processStart", context);
-        <%# 验证字段组合唯一性是否重复 -%>
-        <%_ table = fn.getTable(masterClassName);
-        if (table.table.indexJson) { -%>
-        // 验证字段组合唯一性是否重复
-            <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
-                let pairStr = "";
-                complexIndex.columns.forEach((col, idx) => {
-                    let field = fn.getField(masterClassName, col);
-                    const uniqueName = util.capFirst(field.propertyName);
-                    const uniqueValue = 'form.get' + uniqueName + '()'
-                    if (pairStr) {
-                        pairStr = pairStr + ',';
-                    }
-                    pairStr = pairStr + 'Pair.of(' + masterClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-                });  -%>
-        DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
 
-            <%_ }); -%>
-        <%_ } -%>
+<%# 验证字段组合唯一性是否重复 -%>
+<%_ table = fn.getTable(masterClassName);
+if (table.table.indexJson) { -%>
+    // 验证字段组合唯一性是否重复
+    <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+        let pairStr = "";
+        complexIndex.columns.forEach((col, idx) => {
+            let field = fn.getField(masterClassName, col);
+            const uniqueName = util.capFirst(field.propertyName);
+            const uniqueValue = 'form.get' + uniqueName + '()'
+            if (pairStr) {
+                pairStr = pairStr + ',';
+            }
+                pairStr = pairStr + 'Pair.of(' + masterClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+            });  -%>
+            DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
 
+    <%_ }); -%>
+<%_ } -%>
         // 表单转换PO
         <%- masterClassPOName %> masterRecord = <%- className %>Convert.toPo(form);
 
@@ -2529,25 +2529,25 @@ if (table.table.indexJson) { -%>
                 List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
 
                 for (<%- className %>ProcessStartForm.<%- className %>ProcessStart<%- slaveClassName %>Form slaveForm : form.get<%- util.capFirst(slaveName) %>()) {
-                    <%# 验证字段组合唯一性是否重复 -%>
-                    <%_ table = fn.getTable(slaveClassName);
-                        if (table.table.indexJson) { -%>
-                            // 验证字段组合唯一性是否重复
-                            <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
-                                let pairStr = "";
-                                complexIndex.columns.forEach((col, idx) => {
-                                    let field = fn.getField(slaveClassName, col);
-                                    const uniqueName = util.capFirst(field.propertyName);
-                                    const uniqueValue = 'slaveForm.get' + uniqueName + '()'
-                                    if(pairStr) {
-                                        pairStr = pairStr + ',';
-                                    }
-                                        pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-                                    }); -%>
-                    DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
+<%# 验证字段组合唯一性是否重复 -%>
+<%_ table = fn.getTable(slaveClassName);
+if (table.table.indexJson) { -%>
+    // 验证字段组合唯一性是否重复
+    <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+        let pairStr = "";
+        complexIndex.columns.forEach((col, idx) => {
+            let field = fn.getField(slaveClassName, col);
+            const uniqueName = util.capFirst(field.propertyName);
+            const uniqueValue = 'slaveForm.get' + uniqueName + '()'
+            if(pairStr) {
+                pairStr = pairStr + ',';
+            }
+            pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+            }); -%>
+            DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
 
-                            <%_ }); -%>
-                        <%_ } -%>
+    <%_ }); -%>
+<%_ } -%>
 
                     <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
 
@@ -2900,31 +2900,32 @@ if (table.table.indexJson) { -%>
             List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
 
             for (<%- className %>ProcessTaskHandleForm.<%- className %>ProcessTaskHandle<%- slaveClassName %>Form slaveForm : form.get<%- util.capFirst(slaveName) %>()) {
-            <%# 验证字段组合唯一性是否重复 -%>
-            <%_ table = fn.getTable(slaveClassName);
-            if (table.table.indexJson) { -%>
-                // 验证字段组合唯一性是否重复
-                <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
-                    let pairStr = "";
-                    complexIndex.columns.forEach((col, idx) => {
-                        let field = fn.getField(slaveClassName, col);
-                        const uniqueName = util.capFirst(field.propertyName);
-                        const uniqueValue = 'slaveForm.get' + uniqueName + '()'
-                        if(pairStr) {
-                            pairStr = pairStr + ',';
-                        }
-                            pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-                        });  -%>
+
+    <%# 验证字段组合唯一性是否重复 -%>
+    <%_ table = fn.getTable(slaveClassName);
+    if (table.table.indexJson) { -%>
+        // 验证字段组合唯一性是否重复
+        <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+            let pairStr = "";
+            complexIndex.columns.forEach((col, idx) => {
+                let field = fn.getField(slaveClassName, col);
+                const uniqueName = util.capFirst(field.propertyName);
+                const uniqueValue = 'slaveForm.get' + uniqueName + '()'
+                if(pairStr) {
+                    pairStr = pairStr + ',';
+                }
+                pairStr = pairStr + 'Pair.of(' + slaveClassPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+                });  -%>
                 DataCheckUtil.checkUniIndex(<%-util.uncapFirst(slaveClassName)%>Mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
 
-                <%_ });
-            } -%>
-
-                <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
+        <%_ });
+    } -%>
+            <%- slaveClassName %>PO slavePO = <%- className %>Convert.toPo(slaveForm);
 
     <%_ if (children.masterPropertyName === 'id') { -%>
                 slavePO.set<%- util.capFirst(children.slavePropertyName) %>(masterRecord.get<%- util.capFirst(children.masterPropertyName) %>());
     <%_ } -%>
+
                 // 如果没有ID，则执行新增操作，否则更新
                 slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
 
@@ -3031,8 +3032,7 @@ if (table.table.indexJson) { -%>
                 }
             });
         } else {
-
-                                                                                                                                                                                                                                                                        //从表为空全部删除
+            //从表为空全部删除
             // 获取被移除的从实体
             List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
 
@@ -3261,11 +3261,11 @@ if (table.table.indexJson) { -%>
                     List<<%- util.capFirst(tableRelation.base.masterClassName) %>Form> <%- util.uncapFirst(tableRelation.base.masterClassName) %>Forms = ExcelImportUtil.importExcel(file.getInputStream(), <%- util.capFirst(tableRelation.base.masterClassName) %>Form.class, importParams);
 
                     <%- util.uncapFirst(tableRelation.base.masterClassName) %>Service.saveBatch(<%- util.uncapFirst(tableRelation.base.masterClassName) %>Forms);
-                }
-                <%_ tableRelation.children.forEach(children => {
-                    const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
-                    if (isOneToMany) { -%>
-                else if (StrUtil.equals(sheetName, <%- util.capFirst(children.slaveClassName) %>Form.class.getAnnotation(ExcelTarget.class).value())) {
+                }-%>
+<%_ tableRelation.children.forEach(children => {
+    const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
+    if (isOneToMany) { -%>
+ else if (StrUtil.equals(sheetName, <%- util.capFirst(children.slaveClassName) %>Form.class.getAnnotation(ExcelTarget.class).value())) {
 
                     ImportParams importParams = new ImportParams();
                     importParams.setStartSheetIndex(i);
@@ -3274,9 +3274,10 @@ if (table.table.indexJson) { -%>
                     List<<%- util.capFirst(children.slaveClassName) %>Form> <%- util.uncapFirst(children.slaveClassName) %>Forms = ExcelImportUtil.importExcel(file.getInputStream(), <%- util.capFirst(children.slaveClassName) %>Form.class, importParams);
 
                     <%- util.uncapFirst(children.slaveClassName) %>Service.saveBatch(<%- util.uncapFirst(children.slaveClassName) %>Forms);
-                }
+                }-%>
                 <%_ }
                 }) -%>
+
             }
 
         } catch (Exception e) {
