@@ -10,6 +10,7 @@ import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.Date;
 import java.util.List;
+import java.util.Map;
 
 /**
  * VO对象
@@ -43,6 +44,28 @@ public class Task implements Serializable {
      */
     @ApiModelProperty(value = "下一个节点数据", required = false)
     private List<NextNodeApproval> nextNodeApprovals;
+
+    @ApiModelProperty("主模型模型权限集合")
+    private List<ModelPerm> masterModelPerms;
+
+    @ApiModelProperty("子模型模型权限集合")
+    private Map<String, List<ModelPerm>> childModelPerms;
+
+
+    @ApiModel(value = "模型属性信息")
+    @Data
+    public static class ModelPerm implements Serializable {
+        private static final long serialVersionUID = -403548298053505961L;
+
+        @ApiModelProperty(value = "权限 H:隐藏 E:可编辑 R:只读", required = true)
+        private String perm;
+
+        @ApiModelProperty(value = "字段名称", required = true)
+        private String field;
+
+        @ApiModelProperty(value = "是否必填", required = false)
+        private Boolean required;
+     }
 
     @Data
     public static class NextNodeApproval implements Serializable {
