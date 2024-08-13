@@ -24,20 +24,27 @@ import java.util.Map;
  * @author 飞速低代码平台
  */
 @Slf4j
-@Component
 public class DataAuditLoggingDBStorerImpl implements DataAuditLoggingStorer {
 
     /**
      * 应用名称
      */
-    @Value("${spring.application.name:}")
     private String applicationName;
 
     /**
      * 操作日志存储Mapper
      */
-    @Resource
     private AppOperateLogMapper appOperateLogMapper;
+
+    public FlyDataAuditLoggingStorer () {
+    }
+
+    public FlyDataAuditLoggingStorer (AppOperateLogMapper appOperateLogMapper, String applicationName) {
+
+        this.applicationName = applicationName;
+        this.appOperateLogMapper = appOperateLogMapper;
+
+    }
 
     @Override
     public void onSave(PO newPo, Class<?> clazz) {

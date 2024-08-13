@@ -1,5 +1,7 @@
 package <%- basePackage %>;
 
+import cn.flydiy.cloud.base.constant.Constant;
+import cn.flydiy.cloud.common.utils.RequestContext;
 import cn.flydiy.cloud.common.utils.TenantContext;
 import cn.hutool.core.util.StrUtil;
 import cn.flydiy.cloud.base.context.User;
@@ -10,12 +12,40 @@ import cn.flydiy.cloud.common.io.PropertiesUtils;
 import cn.hutool.core.date.SystemClock;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
 
+import javax.servlet.http.HttpServletRequest;
+
 /**
  * Header工具类
  *
  * @author 飞速低代码平台
  */
 public class HeaderUtil {
+
+    private final static String TENANTID = "x-fly-tenantid";
+
+    private final static String ISRUNTIME = "x-fly-is-runtime";
+
+    private final static String APPCODE = "x-fly-app-code";
+
+    private final static String AUTHORIZATION = "authorization";
+
+    public static HttpHeaders getToken(String url) {
+        HttpHeaders headers = new HttpHeaders();
+
+        if (StrUtil.isNotBlank(url) && url.indexOf(Constant.INNER_PATH_PREFIX) >= 0) {
+            HeaderUtil.getToken();
+        } else {
+            // 透传header
+            HttpServletRequest request = RequestContext.getContext().getRequest();
+            headers.set(TENANTID, request.getHeader(TENANTID));
+            headers.set(ISRUNTIME, request.getHeader(ISRUNTIME));
+            headers.set(APPCODE, request.getHeader(APPCODE));
+            headers.set(AUTHORIZATION, request.getHeader(AUTHORIZATION));
+        }
+
+        return headers;
+    }
+
     public static HttpHeaders getToken() {
         HttpHeaders headers = new HttpHeaders();
 
