@@ -110,20 +110,29 @@ export class ConfigFtpl extends MainHandler {
                 basePackage: basePackage,
                 baseDependence: baseDependence
             }));
+        // 生成RestTemplate配置类
+        await fs.writeFile(`${autoSourceBasePath}/config/LoggingConfig.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/config/LoggingConfig.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                basePackage: basePackage,
+                baseDependence: baseDependence
+            }));
 
         // 流程配置类所需的导包
         let processImports: string[] = [];
         processImports.push(`import ${projectInfo.basePackage}.auto.listener.ProcessEventListenerImpl;`);
         // 生成流程配置类
-        await fs.writeFile(`${autoSourceBasePath}/config/ProcessConfig.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/config/ProcessConfig.ftpl.ejs`),
-            {
-                projectInfo: projectInfo,
-                basePackage: basePackage,
-                baseDependence: baseDependence,
-                processImports: processImports
-            }));
-
+        if (projectInfo.templateCode === 'server-runtime') {
+            await fs.writeFile(`${autoSourceBasePath}/config/ProcessConfig.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/config/ProcessConfig.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    basePackage: basePackage,
+                    baseDependence: baseDependence,
+                    processImports: processImports
+                }));
+        }
     }
 
 }
