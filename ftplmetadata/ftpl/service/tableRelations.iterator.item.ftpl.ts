@@ -59,6 +59,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
 
         // 获取主键类型
         let masterPrimaryKeyField = ext.masterPrimaryKeyField;
+        let masterPrimaryKeyGenerationType = ext.masterPrimaryKeyGenerationType;
         let idType = masterPrimaryKeyField.propertyType;
         let tableRelationClassName = tableRelation.base.className;
         let className = util.capFirst(tableRelationClassNamePrefix) + tableRelation.base.className;
@@ -516,6 +517,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 className: className,
                 workFlow: workFlow,
                 idType: idType,
+                masterPrimaryKeyGenerationType: masterPrimaryKeyGenerationType,
                 baseDependence: baseDependence,
                 basePackage: basePackage,
                 tableRelationServiceImports: tableRelationServiceImports,

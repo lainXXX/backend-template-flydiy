@@ -16,9 +16,11 @@ import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
 import org.springframework.web.multipart.MultipartFile;
+import com.baomidou.mybatisplus.core.incrementer.DefaultIdentifierGenerator;
 import cn.afterturn.easypoi.excel.ExcelImportUtil;
 import cn.afterturn.easypoi.excel.annotation.ExcelTarget;
 import cn.afterturn.easypoi.excel.entity.ImportParams;
+import cn.hutool.core.util.IdUtil;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.collection.ListUtil;
 import cn.hutool.core.collection.CollUtil;
@@ -851,7 +853,7 @@ if (b) { -%>
 
                             // 新增人员部门多选数据
                             List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
-                            List<String> insertIds = CollUtil.subtractToList(slavePO.get<%- util.capFirst(m.propertyName) %>(), multiIds);
+                            List<> insertIds = CollUtil.subtractToList(slavePO.get<%- util.capFirst(m.propertyName) %>(), multiIds);
                             if (CollUtil.isNotEmpty(insertIds)) {
                                 <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(slavePO.getId()));
                             }
@@ -894,7 +896,7 @@ if (b) { -%>
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteBatchIds(<%- util.uncapFirst(slaveName) %>Ids);
                     <%_ if (children.multiMeta.length > 0) { -%>
                     // 删除从表人员部门多选记录
-                    List<String> refIds = <%- util.uncapFirst(slaveName) %>Ids.stream().map(String::valueOf).collect(Collectors.toList());
+                    List<> refIds = <%- util.uncapFirst(slaveName) %>Ids.stream().map(String::valueOf).collect(Collectors.toList());
                         <%_ children.multiMeta.forEach(m => { -%>
                     <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
                     <%_ })} -%>
@@ -928,6 +930,16 @@ if (b) { -%>
         List<<%- idType %>> ids = new ArrayList<>();
 
         List<<%- masterClassPOName %>> records = new ArrayList<>();
+<%_ if(masterPrimaryKeyGenerationType === 'UUID' || masterPrimaryKeyGenerationType === 'SNOWFLAKE') {
+tableRelation.children.forEach(children => {
+    const slaveClassName = children.slaveClassName;
+    const slaveName = children.slaveName;
+    if (children.relationType !== 'LIST_REF' && children.relationType !== 'REF_REF') {
+        return true
+    }-%>
+        List<<%- slaveClassName %>PO> <%- util.uncapFirst(slaveName) %>POS = new ArrayList<>();
+<%_ })
+}-%>
 
         forms.forEach(form -> {
 
@@ -935,7 +947,29 @@ if (b) { -%>
 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
             masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
 <%_ }  -%>
+<%_ if (masterPrimaryKeyGenerationType === 'UUID') { -%>
+            String masterId = IdUtil.simpleUUID();
+
+            if(masterRecord.getId() != null) {
+                masterRecord.setId(masterId);
+            }
+<%_} else if(masterPrimaryKeyGenerationType === 'SNOWFLAKE') {
+    if (idType === "Long") {-%>
+            Long masterId = DefaultIdentifierGenerator.getInstance().nextId(masterRecord);
+
+            if(masterRecord.getId() != null) {
+                masterRecord.setId(masterId);
+            }
+    <%_} else if (idType === "String") {-%>
+            Long masterId = DefaultIdentifierGenerator.getInstance().nextId(masterRecord);
+
+            if(masterRecord.getId() != null) {
+                masterRecord.setId(String.valueOf(masterId));
+            }
+    <%_}
+} else if(masterPrimaryKeyGenerationType === 'IDENTITY') {-%>
             mapper.insert(masterRecord);
+<%_}-%>
         <%_ if (multiMeta.length > 0) { -%>
             // 保存主表人员部门多选记录
         <%_ multiMeta.forEach(m => { -%>
@@ -980,7 +1014,12 @@ if (b) { -%>
                     slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
                     <%_ }  -%>
 
+            <%_ if(masterPrimaryKeyGenerationType === 'IDENTITY') { -%>
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
+            <%_ } else if(masterPrimaryKeyGenerationType === 'UUID' || masterPrimaryKeyGenerationType === 'SNOWFLAKE') { -%>
+                    <%- util.uncapFirst(slaveName) %>POS.add(slavePO);
+            <%_ }-%>
+
                 <%_ if (children.multiMeta.length > 0) { -%>
 
                     // 保存从表人员部门多选记录
@@ -997,7 +1036,20 @@ if (b) { -%>
 
             records.add(masterRecord);
         });
+        <%_ if(masterPrimaryKeyGenerationType === 'UUID' || masterPrimaryKeyGenerationType === 'SNOWFLAKE') {-%>
+        saveBatch(records);
 
+        <%_tableRelation.children.forEach(children => {
+        const slaveClassName = children.slaveClassName;
+        const slaveName = children.slaveName;
+        if (children.relationType !== 'LIST_REF' && children.relationType !== 'REF_REF') {
+            return true
+        } -%>
+        if (CollUtil.isNotEmpty(<%- util.uncapFirst(slaveName) %>POS)) {
+            <%- util.uncapFirst(slaveClassName) %>Service.saveBatch(<%- util.uncapFirst(slaveName) %>POS);
+        }
+        <%_ })
+        }-%>
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.afterOnCreate(records, "saveBatch", context);
 

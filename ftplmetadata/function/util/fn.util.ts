@@ -688,6 +688,24 @@ export class FN {
     };
 
     /**
+     * 根据类名获取主键策略
+     * @param tables
+     * @param className
+     */
+    static getPrimaryKeyGenerationType = (tables: any[], className: any) => {
+        for (const item of tables) {
+            if (item.table.className === className) {
+                for (const field of item.fields) {
+                    if (field.primaryKey) {
+                        return field.primaryKeyGenerationType;
+                    }
+                }
+            }
+        }
+        return null;
+    };
+
+    /**
      * 根据类名和属性名获取字段信息
      * @param tables
      * @param className
