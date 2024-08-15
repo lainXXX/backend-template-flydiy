@@ -68,7 +68,7 @@ public class DataAuditLoggingDBStorerImpl implements DataAuditLoggingStorer {
 
         AppOperateLogPO data = this.getData();
 
-        data.setOperatorType("save");
+        data.setOperatorType("update");
 
         if (clazz.isAnnotationPresent(TableName.class)) {
             TableName tableName = clazz.getAnnotation(TableName.class);
@@ -85,7 +85,7 @@ public class DataAuditLoggingDBStorerImpl implements DataAuditLoggingStorer {
 
         AppOperateLogPO data = this.getData();
 
-        data.setOperatorType("save");
+        data.setOperatorType("delete");
 
         if (clazz.isAnnotationPresent(TableName.class)) {
             TableName tableName = clazz.getAnnotation(TableName.class);
@@ -107,6 +107,10 @@ public class DataAuditLoggingDBStorerImpl implements DataAuditLoggingStorer {
         AppOperateLogPO po = new AppOperateLogPO();
 
         po.setApplicationName(this.applicationName);
+        po.setSystemName("");
+        po.setBusiness("");
+        po.setOperatorStatus(1);
+        po.setApiName("");
 
         HttpServletRequest request;
 
