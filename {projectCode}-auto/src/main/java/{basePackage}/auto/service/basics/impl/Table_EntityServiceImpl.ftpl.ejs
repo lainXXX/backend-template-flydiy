@@ -244,6 +244,7 @@ if (table.table.indexJson) { -%>
 <%_ });
 } -%>
         int updateFlag = 0;
+
     <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
         <%_ if (table.table.optimisticLock) { -%>
         // 检查乐观锁
@@ -426,7 +427,6 @@ if (table.table.indexJson) { -%>
                 }
             }
         <%_ })} -%>
-
         <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>
             if (updateFlag > 0) {
                 // 发送审计事件，做数据对比
@@ -474,7 +474,6 @@ if (table.table.indexJson) { -%>
         // 表单转换PO
         Map<String, <%- classPOName %>> recordMap = new HashMap<>();
         List<<%- classPOName %>> records = forms.stream().map(form -> {
-
             // 表单转换PO
             <%- classPOName %> record = <%- className %>Convert.toPo(form);
             recordMap.put(form.toString(), record);
@@ -511,7 +510,6 @@ if (table.table.indexJson) { -%>
         <%_ }) -%>
         }
     <%_ } -%>
-
         records.forEach(record -> {
             ids.add(record.getId());
         });
@@ -584,7 +582,7 @@ if (table.table.indexJson) { -%>
 
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.propertyName)%>NotNullCollect)) {
             forms.removeAll(<%- util.uncapFirst(field.propertyName)%>NotNullCollect);
-            <%- util.uncapFirst(field.propertyName)%>NotNullCollect.stream().forEach(importExcelForm -> {
+            <%- util.uncapFirst(field.propertyName)%>NotNullCollect.forEach(importExcelForm -> {
                 importExcelForm.setErrorMessage_System("<%- field.columnDisplayName.replace(/_/g, '-') %>不能为空！");
             });
             failureDataList.addAll(<%- util.uncapFirst(field.propertyName)%>NotNullCollect);
@@ -599,7 +597,7 @@ if (table.table.indexJson) { -%>
 
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.propertyName)%>MaxCollect)) {
             forms.removeAll(<%- util.uncapFirst(field.propertyName)%>MaxCollect);
-            <%- util.uncapFirst(field.propertyName)%>MaxCollect.stream().forEach(importExcelForm -> {
+            <%- util.uncapFirst(field.propertyName)%>MaxCollect.forEach(importExcelForm -> {
                 importExcelForm.setErrorMessage_System("<%- field.columnDisplayName.replace(/_/g, '-') %>长度超过最大长度限制！");
             });
             failureDataList.addAll(<%- util.uncapFirst(field.propertyName)%>MaxCollect);
@@ -640,7 +638,7 @@ if (table.table.indexJson) { -%>
 
         if (CollUtil.isNotEmpty(<%- uniqueNameLower %>List)) {
             forms.removeAll(<%- uniqueNameLower %>List);
-                <%- uniqueNameLower %>List.stream().forEach(<%- uniqueNameLower %>Form -> {
+                <%- uniqueNameLower %>List.forEach(<%- uniqueNameLower %>Form -> {
                 <%- uniqueNameLower %>Form.setErrorMessage_System("唯一键<%- columnDisplayName %>不能为空！");
             });
             failureDataList.addAll(<%- uniqueNameLower %>List);
@@ -654,7 +652,7 @@ if (table.table.indexJson) { -%>
 
             if (<%- uniqueNameLower %>Forms.size() > 1) {
                 forms.removeAll(<%- uniqueNameLower %>Forms);
-                <%- uniqueNameLower %>Forms.stream().forEach(<%- uniqueNameLower %>Form -> {
+                <%- uniqueNameLower %>Forms.forEach(<%- uniqueNameLower %>Form -> {
                     <%- uniqueNameLower %>Form.setErrorMessage_System("<%- errorMessage %>");
                 });
                 failureDataList.addAll(<%- uniqueNameLower %>Forms);
@@ -662,7 +660,7 @@ if (table.table.indexJson) { -%>
         }
 
         <%_ } -%>
-        forms.stream().forEach(importExcelForm -> {
+        forms.forEach(importExcelForm -> {
             Long count = 0L;
             if (ObjectUtil.isNotEmpty(importExcelForm.getId())) {
                 count = DataCheckUtil.checkUniIndexNotThrow(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%- pairStr %>), DataCheckUtil.of(Pair.of(<%- classPOName %>::getId, importExcelForm.getId())));
@@ -689,7 +687,7 @@ if (table.table.indexJson) { -%>
 
             if (CollUtil.isNotEmpty(idIsNotNullCollect)) {
                 forms.removeAll(idIsNotNullCollect);
-                idIsNotNullCollect.stream().forEach(importExcelForm -> {
+                idIsNotNullCollect.forEach(importExcelForm -> {
                     importExcelForm.setErrorMessage_System("新增数据主键Id不能有值！");
                 });
                 failureDataList.addAll(idIsNotNullCollect);
@@ -720,7 +718,7 @@ if (table.table.indexJson) { -%>
 
             if (CollUtil.isNotEmpty(idIsNullCollect)) {
                 forms.removeAll(idIsNullCollect);
-                idIsNullCollect.stream().forEach(importExcelForm -> {
+                idIsNullCollect.forEach(importExcelForm -> {
                     importExcelForm.setErrorMessage_System("更新数据主键Id不能为空！");
                 });
                 failureDataList.addAll(idIsNullCollect);
@@ -728,7 +726,7 @@ if (table.table.indexJson) { -%>
 
             List<<%- pojoClassName %>Form> notExistData = new ArrayList<>();
 
-            forms.stream().forEach(importExcelForm -> {
+            forms.forEach(importExcelForm -> {
                 <%_ if (table.table.logicEnable) { -%>
                 <%- classPOName %> <%- util.uncapFirst(classPOName) %> = logicGetById(importExcelForm.getId());
                 <%_ } else { -%>
@@ -788,7 +786,7 @@ if (table.table.indexJson) { -%>
 
             List<<%- pojoClassName %>Form> notExistData = new ArrayList<>();
 
-            updateDataList.stream().forEach(importExcelForm -> {
+            updateDataList.forEach(importExcelForm -> {
                 <%_ if (table.table.logicEnable) { -%>
                 <%- classPOName %> <%- util.uncapFirst(classPOName) %> = logicGetById(importExcelForm.getId());
                 <%_ } else { -%>
@@ -1028,7 +1026,6 @@ if (table.table.indexJson) { -%>
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
 
         <%_ })} -%>
-
         // 执行预留后置事件
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
 
@@ -1149,7 +1146,6 @@ if (table.table.indexJson) { -%>
                 return result;
 
             }).collect(Collectors.toList());
-
             <%_ if (multiMeta.length > 0) { -%>
             // 查询人员部门多选记录
             List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
@@ -1393,7 +1389,6 @@ if (table.table.indexJson) { -%>
 
         // 构造MPJLambdaWrapper
         MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
-
         queryWrapper.getSelectColumns().clear();
 
         <%_ if (table.table.logicEnable) { -%>
@@ -1537,6 +1532,7 @@ if (table.table.indexJson) { -%>
 
         // 构造QueryWrapper
         LambdaQueryWrapper<<%- classPOName %>> queryWrapper = Wrappers.<<%-classPOName%>>lambdaQuery();
+
         if (StrUtil.isNotBlank(query.getKeyword())) {
             queryWrapper.and(t -> {
             <%_ for (let columnId of fuzzyConfig) {
@@ -1545,7 +1541,6 @@ if (table.table.indexJson) { -%>
             <%_ } -%>
             });
         }
-
 
         // 查询数据
         <%_ if (table.table.logicEnable) { -%>
@@ -1689,10 +1684,10 @@ if (table.table.indexJson) { -%>
 
         // 构造MPJLambdaWrapper
         MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
-
         queryWrapper.getSelectColumns().clear();
 
         List<<%- classPOName %>> records = new ArrayList<>();
+
         // 查询数据
         <%_ if (table.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
@@ -1738,7 +1733,6 @@ if (table.table.indexJson) { -%>
             return result;
 
         }).collect(Collectors.toList());
-
         <%_ if (multiMeta.length > 0) { -%>
         // 查询人员部门多选记录
         List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
@@ -1773,7 +1767,6 @@ if (table.table.indexJson) { -%>
 
         // 构造MPJLambdaWrapper
         MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
-
         queryWrapper.getSelectColumns().clear();
 
         List<<%- classPOName %>> records = new ArrayList<>();
