@@ -930,16 +930,14 @@ if (b) { -%>
         List<<%- idType %>> ids = new ArrayList<>();
 
         List<<%- masterClassPOName %>> records = new ArrayList<>();
-<%_ if(masterPrimaryKeyGenerationType === 'UUID' || masterPrimaryKeyGenerationType === 'SNOWFLAKE') {
-tableRelation.children.forEach(children => {
+<%_ tableRelation.children.forEach(children => {
     const slaveClassName = children.slaveClassName;
     const slaveName = children.slaveName;
     if (children.relationType !== 'LIST_REF' && children.relationType !== 'REF_REF') {
         return true
     }-%>
         List<<%- slaveClassName %>PO> <%- util.uncapFirst(slaveName) %>POS = new ArrayList<>();
-<%_ })
-}-%>
+<%_ })  -%>
 
         forms.forEach(form -> {
 
@@ -1014,11 +1012,8 @@ tableRelation.children.forEach(children => {
                     slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
                     <%_ }  -%>
 
-            <%_ if(masterPrimaryKeyGenerationType === 'IDENTITY') { -%>
-                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
-            <%_ } else if(masterPrimaryKeyGenerationType === 'UUID' || masterPrimaryKeyGenerationType === 'SNOWFLAKE') { -%>
                     <%- util.uncapFirst(slaveName) %>POS.add(slavePO);
-            <%_ }-%>
+
 
                 <%_ if (children.multiMeta.length > 0) { -%>
 
@@ -1037,7 +1032,9 @@ tableRelation.children.forEach(children => {
             records.add(masterRecord);
         });
         <%_ if(masterPrimaryKeyGenerationType === 'UUID' || masterPrimaryKeyGenerationType === 'SNOWFLAKE') {-%>
+
         saveBatch(records);
+        <%_  } -%>
 
         <%_tableRelation.children.forEach(children => {
         const slaveClassName = children.slaveClassName;
@@ -1049,7 +1046,7 @@ tableRelation.children.forEach(children => {
             <%- util.uncapFirst(slaveClassName) %>Service.saveBatch(<%- util.uncapFirst(slaveName) %>POS);
         }
         <%_ })
-        }-%>
+        -%>
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.afterOnCreate(records, "saveBatch", context);
 
