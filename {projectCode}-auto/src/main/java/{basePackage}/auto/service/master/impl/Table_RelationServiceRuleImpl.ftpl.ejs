@@ -121,7 +121,7 @@ masterTableInfo.fields.forEach(field => {
 
         List<<%- masterClassPOName %>> records = pageResult.getRecords();
 
-        if (records == null || records.isEmpty()) {
+        if (CollUtil.isEmpty(records)) {
 
             pageResultVO.setTotal(pageResult.getTotal());
 
@@ -286,7 +286,7 @@ tableRelation.children.forEach(children => {
 
         List<<%- masterClassPOName %>> records = pageResult.getRecords();
 
-        if (records == null || records.isEmpty()) {
+        if (CollUtil.isEmpty(records)) {
 
             pageResultVO.setTotal(pageResult.getTotal());
 
@@ -457,7 +457,7 @@ tableRelation.children.forEach(children => {
         List<<%- masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
         <%_ } -%>
 
-        if (records.size() == 0) {
+        if (CollUtil.isEmpty(records)) {
             return 0L;
         }
 
@@ -523,7 +523,7 @@ tableRelation.children.forEach(children => {
         List<<%- masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
         <%_ } -%>
 
-        if (records.size() == 0) {
+        if (CollUtil.isEmpty(records)) {
             return 0L;
         }
 
@@ -594,7 +594,7 @@ tableRelation.children.forEach(children => {
         List<<%- masterClassPOName %>> records = mapper.selectList(lambdaWrapper);
         <%_ } -%>
 
-        if (records.size() == 0) {
+        if (CollUtil.isEmpty(records)) {
             return new <%- className %>ListOneVO();
         }
 
@@ -716,7 +716,7 @@ tableRelation.children.forEach(children => {
         }
         <%_ } -%>
 
-        if (records == null || records.size() == 0) {
+        if (CollUtil.isEmpty(records)) {
 
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.afterOnQuery<%- className %>ListVOList(results, "list", context);
@@ -882,6 +882,7 @@ tableRelation.children.forEach(children => {
         mapList.add(<%- className %>Map);
 
         if (CollUtil.isNotEmpty(exportVOS)) {
+
         <%_ tableRelation.children.forEach(children => {
         const slaveTableInfo = fn.getTable(children.slaveClassName);
         const isOneToMany = LIST_RELATION_TYPE.includes(children.relationType);
