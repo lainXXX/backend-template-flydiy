@@ -32,7 +32,6 @@ import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.apache.commons.collections4.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.javers.core.diff.Change;
@@ -132,35 +131,34 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         // 执行预留前置事件
         <%- classNameLower %>Plugin.beforeOnCreate(records, "<%- methodName %>", context);
-    <%_ let existSavedField = false;
-    apiDefinition.inputParams.forEach(inputParam => {
-        field = fn.getCurrentTableField(inputParam.propertyName);
-        if (field == null) {return true}
-        if (!field.primaryKey) { existSavedField = true }
-    }); -%>
+<%_ let existSavedField = false;
+apiDefinition.inputParams.forEach(inputParam => {
+    field = fn.getCurrentTableField(inputParam.propertyName);
+    if (field == null) {return true}
+    if (!field.primaryKey) { existSavedField = true }
+}); -%>
 
-        <%# 验证字段组合唯一性是否重复 -%>
-    <%_ table = fn.getCurrentTable();
-    if (table.table.indexJson) { -%>
+<%# 验证字段组合唯一性是否重复 -%>
+<%_ table = fn.getCurrentTable();
+if (table.table.indexJson) { -%>
 
-        // 验证字段组合唯一性是否重复
-    <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
-        let pairStr = "";
-        complexIndex.columns.forEach((col, idx) => {
-            field = fn.getCurrentTableField(col);
-            const uniqueName = util.capFirst(field.propertyName);
-            const uniqueValue = 'record.get' + uniqueName + '()'
-            if(pairStr) {
-                pairStr = pairStr + ',';
-            }
-            pairStr = pairStr + 'Pair.of(' + classPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-         });  -%>
-        DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
-    <%_ });
-    } -%>
-    <%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
+// 验证字段组合唯一性是否重复
+<%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+    let pairStr = "";
+    complexIndex.columns.forEach((col, idx) => {
+        field = fn.getCurrentTableField(col);
+        const uniqueName = util.capFirst(field.propertyName);
+        const uniqueValue = 'record.get' + uniqueName + '()'
+        if(pairStr) {
+            pairStr = pairStr + ',';
+        }
+        pairStr = pairStr + 'Pair.of(' + classPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+    });  -%>
+    DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
+<%_ });
+} -%>
+<%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
     <%_ if(existSavedField) { -%>
-
         // 写入数据库
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
         record = RuntimeDataSocpeFieldFilterUtil.beforeWrite(record);
@@ -221,31 +219,30 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件
         <%- classNameLower %>Plugin.beforeOnUpdate(records, "<%- methodName %>", context);
 
-    <%_ let existSavedField = false;
-    apiDefinition.inputParams.forEach(inputParam => {
-        field = fn.getCurrentTableField( inputParam.propertyName);
-        if (field == null) {return true}
-        if (!field.primaryKey) { existSavedField = true }
-    }); -%>
-        <%# 验证字段组合唯一性是否重复 -%>
-    <%_ table = fn.getCurrentTable();
-    if (table.table.indexJson) { -%>
-
-        // 验证字段组合唯一性是否重复
-    <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
-        let pairStr = "";
-        complexIndex.columns.forEach((col, idx) => {
-            field = fn.getCurrentTableField( col);
-            const uniqueName = util.capFirst(field.propertyName);
-            const uniqueValue = 'record.get' + uniqueName + '()'
-            if(pairStr) {
-                pairStr = pairStr + ',';
-            }
-            pairStr = pairStr + 'Pair.of(' + classPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-         });  -%>
-        DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- classPOName %>::getId,record.getId())));
-    <%_ });
-    } %>
+<%_ let existSavedField = false;
+apiDefinition.inputParams.forEach(inputParam => {
+    field = fn.getCurrentTableField( inputParam.propertyName);
+    if (field == null) {return true}
+    if (!field.primaryKey) { existSavedField = true }
+}); -%>
+<%# 验证字段组合唯一性是否重复 -%>
+<%_ table = fn.getCurrentTable();
+if (table.table.indexJson) { -%>
+// 验证字段组合唯一性是否重复
+<%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+    let pairStr = "";
+    complexIndex.columns.forEach((col, idx) => {
+        field = fn.getCurrentTableField( col);
+        const uniqueName = util.capFirst(field.propertyName);
+        const uniqueValue = 'record.get' + uniqueName + '()'
+        if(pairStr) {
+            pairStr = pairStr + ',';
+        }
+        pairStr = pairStr + 'Pair.of(' + classPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+    });  -%>
+    DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- classPOName %>::getId,record.getId())));
+<%_ });
+} -%>
         int updateFlag = 0;
     <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
         <%_ if (table.table.optimisticLock) { -%>
@@ -342,35 +339,36 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
              if (field == null) {return true}
              if (!field.primaryKey) { existSavedField = true }
          })  -%>
-        <%# 验证字段组合唯一性是否重复 -%>
-        <%_ table = fn.getCurrentTable()
-         if (table.table.indexJson) { -%>
-        // 验证字段组合唯一性是否重复
-        <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
-        let pairStr = "";
-        complexIndex.columns.forEach((col, idx) => {
-            field = fn.getCurrentTableField( col)
-            const uniqueName = util.capFirst(field.propertyName)
-            const uniqueValue = 'record.get' + uniqueName + '()'
-            if(pairStr) {
-                pairStr = pairStr + ',';
-            }
-            pairStr = pairStr + 'Pair.of(' + classPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-        })  -%>
-        if (ObjectUtil.isEmpty(form.getId())) {
-            DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- classPOName %>::getId,record.getId())));
-        } else {
-            DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
+<%# 验证字段组合唯一性是否重复 -%>
+<%_ table = fn.getCurrentTable()
+if (table.table.indexJson) { -%>
+    // 验证字段组合唯一性是否重复
+    <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+    let pairStr = "";
+    complexIndex.columns.forEach((col, idx) => {
+        field = fn.getCurrentTableField( col)
+        const uniqueName = util.capFirst(field.propertyName)
+        const uniqueValue = 'record.get' + uniqueName + '()'
+        if(pairStr) {
+            pairStr = pairStr + ',';
         }
-        <%_ })
-         }  -%>
-        <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
-            <%_ if(idType == 'String'){ -%>
-        if (StrUtil.isBlank(form.getId())) {
-            <%_ }else { -%>
+        pairStr = pairStr + 'Pair.of(' + classPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+        })  -%>
+    if (ObjectUtil.isEmpty(form.getId())) {
+        DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- classPOName %>::getId,record.getId())));
+    } else {
+        DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
+    }
+    <%_ })
+    }  -%>
+    <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
+        <%_ if(idType == 'String'){ -%>
+    if (StrUtil.isBlank(form.getId())) {
+    <%_ }else { -%>
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
         record = RuntimeDataSocpeFieldFilterUtil.beforeWrite(record);
     <%_ }  -%>
+
         if (null == form.getId()) {
             <%_ } -%>
             // 写入数据库
@@ -464,7 +462,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         Map<String, Object> context = new HashMap<>();
         context.put("forms", forms);
 
-        if (forms == null || forms.size() == 0) {
+        if (CollUtil.isEmpty(forms)) {
             return new ArrayList<>();
         }
 
@@ -534,7 +532,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         Map<String, Object> context = new HashMap<>();
         context.put("forms", forms);
 
-        if (forms == null || forms.size() == 0) {
+        if (CollUtil.isEmpty(forms)) {
             return false;
         }
 
@@ -555,6 +553,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         return true;
     }
+
     <%_} if (apiType == 'NEW_IMPORT') { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -568,7 +567,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 错误数据集合
         List<<%- pojoClassName %>Form> failureDataList = new ArrayList<>();
 
-        if (forms == null || forms.size() == 0) {
+        if (CollUtil.isEmpty(forms)) {
             return failureDataList;
         }
 
@@ -875,7 +874,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件（全部）
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'FormList' %>(forms, "<%- methodName %>", context);
 
-        if (forms == null || forms.size() == 0) {
+        if (CollUtil.isEmpty(forms)) {
             return false;
         }
 
@@ -954,7 +953,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
 
-        if (CollectionUtils.isEmpty(ids)) {
+        if (CollUtil.isEmpty(ids)) {
             throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "入参不允许为空");
         }
 
@@ -1435,7 +1434,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件（将要被删除的数据）
         <%- classNameLower %>Plugin.beforeOnDelete(records, "<%- methodName %>", context);
 
-        if (records.size() == 0) {
+        if (records.isEmpty()) {
             return 0L;
         }
 
@@ -1492,7 +1491,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         List<<%- classPOName %>> records = mapper.selectList(queryWrapper);
         <%_ } -%>
 
-        if (records.size() == 0) {
+        if (records.isEmpty()) {
             return new <%- className + 'VO' %>();
         }
 
@@ -1555,7 +1554,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         List<<%- classPOName %>> records = mapper.selectList(queryWrapper);
         <%_ } -%>
 
-        if (records == null || records.size() == 0) {
+        if (CollUtil.isEmpty(records)) {
 
             // 返回空集合
             List<<%- className + 'VO' %>> results = new ArrayList<>();
@@ -1631,7 +1630,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 查询数据
         List<<%- classPOName %>> records = mapper.selectList(queryWrapper);
 
-        if (records == null || records.size() == 0) {
+        if (CollUtil.isEmpty(records)) {
 
         // 返回空集合
         List<<%- className + 'VO' %>> results = new ArrayList<>();
@@ -1717,7 +1716,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         }
         <%_ } -%>
 
-        if (records == null || records.size() == 0) {
+        if (CollUtil.isEmpty(records)) {
 
             // 返回空集合
             List<<%- className + 'VO' %>> results = new ArrayList<>();
@@ -1804,7 +1803,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         }
         <%_ } -%>
 
-        if (records == null || records.size() == 0) {
+        if (CollUtil.isEmpty(records)) {
 
             // 返回空集合
             List<<%- pojoVOClassName %>> results = new ArrayList<>();
@@ -2068,7 +2067,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         List<<%- classPOName %>> records = list(query);
         <%_ } -%>
 
-        if (records == null || records.size() == 0) {
+        if (CollUtil.isEmpty(records)) {
             // 返回空对象
             List<<%- className + 'VO' %>> results = new ArrayList<>();
 
@@ -2282,7 +2281,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             // 执行预留后置事件
             <%- classNameLower %>Plugin.afterOnCreate(records, "<%- methodName %>", context);
         } else {
-             // 执行预留前置事件
+            // 执行预留前置事件
             <%- classNameLower %>Plugin.beforeOnUpdate(records, "<%- methodName %>", context);
 
             // 校验id
@@ -2361,9 +2360,9 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             context.put("startResponseInfo", startResponseInfo);
             logger.info("启动流程 ==> processStartForm: {}, startResponseInfo: {}", JSONUtil.toJsonStr(processStartForm), JSONUtil.toJsonStr(startResponseInfo));
             if (startResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode())
-                                || 10000 == startResponseInfo.getStatusCode() // 发起人自选
-                                || startResponseInfo.getData() != null) {
-                vo = BeanUtil.copyProperties(startResponseInfo.getData(),<%- className %>ProcessStartVO.class);
+                    || 10000 == startResponseInfo.getStatusCode() // 发起人自选
+                    || startResponseInfo.getData() != null) {
+                vo = BeanUtil.copyProperties(startResponseInfo.getData(), <%- className %>ProcessStartVO.class);
                 // TODO 这里成功可以判断是否要更新实体上关联的流程状态以及流程实例ID
 
                 if (10000 == startResponseInfo.getStatusCode()) {
@@ -2443,9 +2442,9 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             ResponseInfo<ProcessStartedResultDTO> startResponseInfo = processEngineFeignClient.start(processStartForm);
             logger.info("启动流程 ==> processStartForm: {}, startResponseInfo: {}", JSONUtil.toJsonStr(processStartForm), JSONUtil.toJsonStr(startResponseInfo));
             if (startResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode())
-                                || 10000 == startResponseInfo.getStatusCode() // 发起人自选
-                                || startResponseInfo.getData() != null) {
-                vo = BeanUtil.copyProperties(startResponseInfo.getData(),<%- className %>ProcessStartVO.class);
+                    || 10000 == startResponseInfo.getStatusCode() // 发起人自选
+                    || startResponseInfo.getData() != null) {
+                vo = BeanUtil.copyProperties(startResponseInfo.getData(), <%- className %>ProcessStartVO.class);
                 // TODO 这里成功可以判断是否要更新实体上关联的流程状态以及流程实例ID
 
                 if (10000 == startResponseInfo.getStatusCode()) {
@@ -2850,6 +2849,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // po转vo
         return records.stream().map(<%- className %>Convert::toVo).collect(Collectors.toList());
     }
+
     <%_ }
     if (apiType === 'TREE_LIST' && enableTreeList) { -%>
     @Override
@@ -2890,7 +2890,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         }
         <%_ } -%>
 
-        if (records == null || records.size() == 0) {
+        if (CollUtil.isEmpty(records)) {
             // 返回空集合
             List<<%- className %>VO> results = new ArrayList<>();
             // 执行预留后置事件（全部）
@@ -2958,7 +2958,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         }
         <%_ } -%>
 
-        if (records == null || records.size() == 0) {
+        if (CollUtil.isEmpty(records)) {
             // 返回空集合
             List<<%- className %>VO> results = new ArrayList<>();
             // 执行预留后置事件（全部）

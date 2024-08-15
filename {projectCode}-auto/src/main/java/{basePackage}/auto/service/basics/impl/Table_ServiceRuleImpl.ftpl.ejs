@@ -101,7 +101,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
 
         List<<%- classPOName %>> records = pageResult.getRecords();
 
-        if (records == null || records.isEmpty()) {
+        if (CollUtil.isEmpty(records)) {
 
             pageResultVO.setTotal(pageResult.getTotal());
 
@@ -184,7 +184,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
 
         List<<%- classPOName %>> records = pageResult.getRecords();
 
-        if (records == null || records.isEmpty()) {
+        if (CollUtil.isEmpty(records)) {
 
             pageResultVO.setTotal(pageResult.getTotal());
 
@@ -282,7 +282,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         // 执行预留前置事件（将要被删除的数据）
         <%- classNameLower %>Plugin.beforeOnDelete(records, "<%- methodName %>", context);
 
-        if (records.size() == 0) {
+        if (records.isEmpty()) {
             return 0L;
         }
 
@@ -334,7 +334,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         // 执行预留前置事件（将要被删除的数据）
         <%- classNameLower %>Plugin.beforeOnDelete(records, "<%- methodName %>", context);
 
-        if (records.size() == 0) {
+        if (records.isEmpty()) {
             return 0L;
         }
 
@@ -389,7 +389,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         List<<%- classPOName %>> records = mapper.selectList(queryWrapper);
         <%_ } -%>
 
-        if (records.size() == 0) {
+        if (records.isEmpty()) {
             return new <%- className + 'VO' %>();
         }
 
@@ -531,10 +531,10 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
     /**
      * 导出查询数据
      *
-     * @param queryWrapper
-     * @param pageIndex
-     * @param pageSize
-     * @return
+     * @param queryWrapper 查询条件
+     * @param pageIndex    分页页数
+     * @param pageSize     分页条数
+     * @return 导出的数据列表
      */
     private List<<%- pojoVOClassName %>> exportQuery(MPJLambdaWrapper<<%- classPOName %>> queryWrapper, int pageIndex, int pageSize, Map<String, Object> context) {
 
@@ -563,7 +563,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         // 过滤空数据
         List<<%- pojoVOClassName %>> exportDataList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
 
-        exportDataList = ExcelTranslateUtil.translate(exportDataList,<%- pojoVOClassName %>.class);
+        exportDataList = ExcelTranslateUtil.translate(exportDataList, <%- pojoVOClassName %>.class);
 
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "<%- methodName %>", context);

@@ -892,7 +892,7 @@ if (b) { -%>
     childIdType = field.propertyType; -%>
                 List<<%- childIdType %>> <%- util.uncapFirst(slaveName) %>Ids = slaveDeleteIds.get<%- util.capFirst(slaveName) %>Ids();
 
-                if (CollectionUtils.isNotEmpty(<%- util.uncapFirst(slaveName) %>Ids)) {
+                if (CollUtil.isNotEmpty(<%- util.uncapFirst(slaveName) %>Ids)) {
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteBatchIds(<%- util.uncapFirst(slaveName) %>Ids);
                     <%_ if (children.multiMeta.length > 0) { -%>
                     // 删除从表人员部门多选记录
@@ -1266,7 +1266,7 @@ tableRelation.children.forEach(children => {
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
 
-        if (CollectionUtils.isEmpty(ids)) {
+        if (CollUtil.isEmpty(ids)) {
             throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "入参不允许为空");
         }
 
