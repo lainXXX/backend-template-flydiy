@@ -221,7 +221,6 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
                 result.set<%- util.capFirst(m.propertyName) %>(multiIds);
             }
             <%_ })} -%>
-
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
 
@@ -303,7 +302,6 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%_ multiMeta.forEach(m => { -%>
         <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
         <%_ })} -%>
-
         // 执行预留后置事件（已被删除的数据）
         <%- classNameLower %>Plugin.afterOnDelete(records, "<%- methodName %>", context);
 
@@ -451,7 +449,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         }
         <%_ } -%>
 
-        if (records == null || records.size() == 0) {
+        if (CollUtil.isEmpty(records)) {
             // 返回空集合
             List<<%- className + 'VO' %>> results = new ArrayList<>();
 
