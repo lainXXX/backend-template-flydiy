@@ -350,6 +350,12 @@ if (table.table.indexJson) { -%>
 
             List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
 
+            // 需要新增的集合
+            List<<%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(children.slaveClassName) %>SavePOs = new ArrayList<>();
+
+            // 需要更新的集合
+            List<<%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(children.slaveClassName) %>UpdatePOs = new ArrayList<>();
+
             for (<%- className %>UpdateForm.<%- className %>Update<%- slaveClassName %>Form slaveForm : form.get<%- util.capFirst(slaveName) %>()) {
 
 <%# 验证字段组合唯一性是否重复 -%>
@@ -384,26 +390,7 @@ if (table.table.indexJson) { -%>
 <%_ }  -%>
 
                 if (slavePO.getId() == null) {
-                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
-                    <%_ if (children.multiMeta.length > 0) { -%>
-                    // 保存从表人员部门多选记录
-                        <%_ children.multiMeta.forEach(m => { -%>
-                    if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
-                        <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
-                    }
-                    <%_ })} -%>
-                    <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
-                    // 发送审计事件
-                    <%- slaveClassName %>PO finalSlavePO = slavePO;
-                    applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
-                        // 写审计日志
-                    <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                        dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(finalSlavePO.getId()), <%- slaveClassName %>PO.class);
-                    <%_ } else { -%>
-                        dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(finalSlavePO.getId()), <%- slaveClassName %>PO.class);
-                    <%_ } -%>
-                    }));
-                    <%_   } -%>
+                    <%- util.uncapFirst(children.slaveClassName) %>SavePOs.add(slavePO);
                 } else {
                 <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
                 <%_ if (slaveTableInfo.table.logicEnable) { -%>
@@ -412,50 +399,22 @@ if (table.table.indexJson) { -%>
                     <%- slaveClassName %>PO rawPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(slavePO.getId());
                 <%_ } -%>
                 <%_ } -%>
-<%_ if (slaveTableInfo.table.logicEnable) { -%>
-                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicUpdateById(slavePO);
-<%_ } else { -%>
-                    <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.updateById(slavePO);
-<%_ } -%>
-                    <%_ if (children.multiMeta.length > 0) {
-
-                        children.multiMeta.forEach(m => { -%>
-                    if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
-                        // 删除所有的人员部门多选数据
-                        <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
-                    } else {
-                        // 删除人员部门多选数据
-                        List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
-                        List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
-                        if (CollUtil.isNotEmpty(deleteIds)) {
-                            <%- m.multiMapper %>.deleteBatchIds(deleteIds);
-                        }
-
-                        // 新增人员部门多选数据
-                        List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
-                        List<String> insertIds = CollUtil.subtractToList(slavePO.get<%- util.capFirst(m.propertyName) %>(), multiIds);
-                        if (CollUtil.isNotEmpty(insertIds)) {
-                            <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(slavePO.getId()));
-                        }
-                    }
-                    <%_ })} -%>
-                <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
-                    // 发送审计事件，做数据对比
-                    <%- slaveClassName %>PO finalSlavePO = slavePO;
-                    applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
-                <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                        <%- slaveClassName %>PO nowPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(finalSlavePO.getId());
-                <%_ } else { -%>
-                        <%- slaveClassName %>PO nowPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(finalSlavePO.getId());
-                <%_ } -%>
-                        List<Change> changes = t.apply(rawPo, nowPo);
-                        // 写审计日志
-                        dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes, <%- slaveClassName %>PO.class);
-                    }));
-                <%_   } -%>
+                    <%- util.uncapFirst(children.slaveClassName) %>UpdatePOs.add(slavePO);
                 }
 
                 currentNeedSavedIds.add(slavePO.getId());
+            }
+
+            if (CollUtil.isNotEmpty(<%- util.uncapFirst(children.slaveClassName) %>SavePOs)) {
+                <%- util.uncapFirst(children.slaveClassName) %>Service.saveBatch(<%- util.uncapFirst(children.slaveClassName) %>SavePOs);
+            }
+
+            if (CollUtil.isNotEmpty(<%- util.uncapFirst(children.slaveClassName) %>UpdatePOs)) {
+            <%_ if (slaveTableInfo.table.logicEnable) { -%>
+                <%- util.uncapFirst(children.slaveClassName) %>Service.logicUpdateBatchById(<%- util.uncapFirst(children.slaveClassName) %>UpdatePOs);
+            <%_ } else { -%>
+                <%- util.uncapFirst(children.slaveClassName) %>Service.updateBatchById(<%- util.uncapFirst(children.slaveClassName) %>UpdatePOs);
+            <%_ } -%>
             }
 
             // 获取被移除的从实体
@@ -736,6 +695,12 @@ if (b) { -%>
 
                 List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
 
+                // 需要新增的集合
+                List<<%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(children.slaveClassName) %>SavePOs = new ArrayList<>();
+
+                // 需要更新的集合
+                List<<%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(children.slaveClassName) %>UpdatePOs = new ArrayList<>();
+
                 for (<%- className %>SaveOrUpdateForm.<%- className %>SaveOrUpdate<%- slaveClassName %>Form slaveForm : form.get<%- util.capFirst(slaveName) %>()) {
 
     <%# 验证字段组合唯一性是否重复 -%>
@@ -770,28 +735,7 @@ if (b) { -%>
 <%_ } -%>
 
                     if (slavePO.getId() == null) {
-                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
-                    <%_ if (children.multiMeta.length > 0) { -%>
-
-                        // 保存从表人员部门多选记录
-                        <%_ children.multiMeta.forEach(m => { -%>
-                        if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
-                            <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
-                        }
-                    <%_ })} -%>
-                        <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
-                        // 发送审计事件
-                        <%- slaveClassName %>PO finalSlavePO = slavePO;
-                        applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
-                        // 写审计日志
-                        <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                            dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(finalSlavePO.getId()), <%- slaveClassName %>PO.class);
-                        <%_ } else { -%>
-                            dataAuditLoggingStorer.onSave(<%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(finalSlavePO.getId()), <%- slaveClassName %>PO.class);
-                        <%_ } -%>
-
-                        }));
-                        <%_ } -%>
+                        <%- util.uncapFirst(children.slaveClassName) %>SavePOs.add(slavePO);
                     } else {
                     <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
                     <%_ if (slaveTableInfo.table.logicEnable) { -%>
@@ -800,51 +744,24 @@ if (b) { -%>
                         <%- slaveClassName %>PO rawPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(slavePO.getId());
                     <%_ } -%>
                     <%_   } -%>
-    <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicUpdateById(slavePO);
-    <%_ } else { -%>
-                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.updateById(slavePO);
-    <%_ } -%>
-                        <%_ if (children.multiMeta.length > 0) {
-
-                            children.multiMeta.forEach(m => { -%>
-                        if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
-                            // 删除所有的人员部门多选数据
-                            <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
-                        } else {
-                            // 删除人员部门多选数据
-                            List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
-                            List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
-                            if (CollUtil.isNotEmpty(deleteIds)) {
-                                <%- m.multiMapper %>.deleteBatchIds(deleteIds);
-                            }
-
-                            // 新增人员部门多选数据
-                            List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
-                            List<> insertIds = CollUtil.subtractToList(slavePO.get<%- util.capFirst(m.propertyName) %>(), multiIds);
-                            if (CollUtil.isNotEmpty(insertIds)) {
-                                <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(slavePO.getId()));
-                            }
-                        }
-                        <%_ })} -%>
-                        <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
-                        // 发送审计事件，做数据对比
-                        <%- slaveClassName %>PO finalSlavePO = slavePO;
-                        applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
-                        <%_ if (slaveTableInfo.table.logicEnable) { -%>
-                            <%- slaveClassName %>PO nowPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicSelectById(finalSlavePO.getId());
-                        <%_ } else { -%>
-                            <%- slaveClassName %>PO nowPo = <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.selectById(finalSlavePO.getId());
-                        <%_ } -%>
-                            List<Change> changes = t.apply(rawPo, nowPo);
-                            // 写审计日志
-                            dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes, <%- slaveClassName %>PO.class);
-                        }));
-                            <%_ } -%>
+                        <%- util.uncapFirst(children.slaveClassName) %>UpdatePOs.add(slavePO);
                     }
 
                     currentNeedSavedIds.add(slavePO.getId());
                 }
+
+                if (CollUtil.isNotEmpty(<%- util.uncapFirst(children.slaveClassName) %>SavePOs)) {
+                    <%- util.uncapFirst(children.slaveClassName) %>Service.saveBatch(<%- util.uncapFirst(children.slaveClassName) %>SavePOs);
+                }
+
+                if (CollUtil.isNotEmpty(<%- util.uncapFirst(children.slaveClassName) %>UpdatePOs)) {
+                <%_ if (slaveTableInfo.table.logicEnable) { -%>
+                    <%- util.uncapFirst(children.slaveClassName) %>Service.logicUpdateBatchById(<%- util.uncapFirst(children.slaveClassName) %>UpdatePOs);
+                <%_ } else { -%>
+                    <%- util.uncapFirst(children.slaveClassName) %>Service.updateBatchById(<%- util.uncapFirst(children.slaveClassName) %>UpdatePOs);
+                <%_ } -%>
+                }
+
             }
 <%_ }); -%>
 
@@ -1088,6 +1005,12 @@ if (b) { -%>
 
                 List<<%- childIdType %>> currentNeedSavedIds = new ArrayList<>();
 
+                // 需要新增的集合
+                List<<%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(children.slaveClassName) %>SavePOs = new ArrayList<>();
+
+                // 需要更新的集合
+                List<<%- util.capFirst(children.slaveClassName) %>PO> <%- util.uncapFirst(children.slaveClassName) %>UpdatePOs = new ArrayList<>();
+
                 for (<%- className %>UpdateBatchForm.<%- className %>UpdateBatch<%- slaveClassName %>Form slaveForm : form.get<%- util.capFirst(slaveName) %>()) {
 
     <%# 验证字段组合唯一性是否重复 -%>
@@ -1121,49 +1044,27 @@ if (b) { -%>
 
 <%_ }  -%>
                     if (slavePO.getId() == null) {
-                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
-                    <%_ if (children.multiMeta.length > 0) { -%>
-
-                            // 保存从表人员部门多选记录
-                        <%_ children.multiMeta.forEach(m => { -%>
-                            if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
-                                <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
-                            }
-                    <%_ })} -%>
+                        <%- util.uncapFirst(children.slaveClassName) %>SavePOs.add(slavePO);
                     } else {
-<%_ if (slaveTableInfo.table.logicEnable) { -%>
-                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.logicUpdateById(slavePO);
-<%_ } else { -%>
-                        <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.updateById(slavePO);
-<%_ } -%>
-                            <%_ if (children.multiMeta.length > 0) {
-
-                                children.multiMeta.forEach(m => { -%>
-                            if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
-                                // 删除所有的人员部门多选数据
-                                <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
-                            } else {
-                                // 删除人员部门多选数据
-                                List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
-                                List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
-                                if (CollUtil.isNotEmpty(deleteIds)) {
-                                    <%- m.multiMapper %>.deleteBatchIds(deleteIds);
-                                }
-
-                                // 新增人员部门多选数据
-                                List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
-                                List<String> insertIds = CollUtil.subtractToList(slavePO.get<%- util.capFirst(m.propertyName) %>(), multiIds);
-                                if (CollUtil.isNotEmpty(insertIds)) {
-                                    <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(slavePO.getId()));
-                                }
-                            }
-                            <%_ })} -%>
+                        <%- util.uncapFirst(children.slaveClassName) %>UpdatePOs.add(slavePO);
                     }
 
                     currentNeedSavedIds.add(slavePO.getId());
 
                     records.add(masterRecord);
 
+                }
+
+                if (CollUtil.isNotEmpty(<%- util.uncapFirst(children.slaveClassName) %>SavePOs)) {
+                    <%- util.uncapFirst(children.slaveClassName) %>Service.saveBatch(<%- util.uncapFirst(children.slaveClassName) %>SavePOs);
+                }
+
+                if (CollUtil.isNotEmpty(<%- util.uncapFirst(children.slaveClassName) %>UpdatePOs)) {
+                <%_ if (slaveTableInfo.table.logicEnable) { -%>
+                    <%- util.uncapFirst(children.slaveClassName) %>Service.logicUpdateBatchById(<%- util.uncapFirst(children.slaveClassName) %>UpdatePOs);
+                <%_ } else { -%>
+                    <%- util.uncapFirst(children.slaveClassName) %>Service.updateBatchById(<%- util.uncapFirst(children.slaveClassName) %>UpdatePOs);
+                <%_ } -%>
                 }
 
                 // 获取被移除的从实体
