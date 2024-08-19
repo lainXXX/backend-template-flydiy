@@ -225,6 +225,14 @@ if (table.table.indexJson) { -%>
                 <%_ }  -%>
 
                 <%- util.uncapFirst(children.slaveClassName) %>POs.add(slavePO);
+                <%_ if (children.multiMeta.length > 0) { -%>
+
+                // 保存从表人员部门多选记录
+                <%_ children.multiMeta.forEach(m => { -%>
+                if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
+                    <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                }
+                <%_ })} -%>
             }
 
             <%- util.uncapFirst(children.slaveClassName) %>Service.saveBatch(<%- util.uncapFirst(children.slaveClassName) %>POs);
@@ -391,6 +399,13 @@ if (table.table.indexJson) { -%>
 
                 if (slavePO.getId() == null) {
                     <%- util.uncapFirst(children.slaveClassName) %>SavePOs.add(slavePO);
+                    <%_ if (children.multiMeta.length > 0) { -%>
+                    // 保存从表人员部门多选记录
+                        <%_ children.multiMeta.forEach(m => { -%>
+                    if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
+                        <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                    }
+                    <%_ })} -%>
                 } else {
                 <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
                 <%_ if (slaveTableInfo.table.logicEnable) { -%>
@@ -400,6 +415,28 @@ if (table.table.indexJson) { -%>
                 <%_ } -%>
                 <%_ } -%>
                     <%- util.uncapFirst(children.slaveClassName) %>UpdatePOs.add(slavePO);
+                    <%_ if (children.multiMeta.length > 0) {
+
+                        children.multiMeta.forEach(m => { -%>
+                    if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
+                        // 删除所有的人员部门多选数据
+                        <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                    } else {
+                        // 删除人员部门多选数据
+                        List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
+                        List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
+                        if (CollUtil.isNotEmpty(deleteIds)) {
+                            <%- m.multiMapper %>.deleteBatchIds(deleteIds);
+                        }
+
+                        // 新增人员部门多选数据
+                        List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                        List<String> insertIds = CollUtil.subtractToList(slavePO.get<%- util.capFirst(m.propertyName) %>(), multiIds);
+                        if (CollUtil.isNotEmpty(insertIds)) {
+                            <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(slavePO.getId()));
+                        }
+                    }
+                    <%_ })} -%>
                 }
 
                 currentNeedSavedIds.add(slavePO.getId());
@@ -609,6 +646,13 @@ if (b) { -%>
                     <%_ }  -%>
 
                     <%- util.uncapFirst(children.slaveClassName) %>POs.add(slavePO);
+                    <%_ if (children.multiMeta.length > 0) { -%>
+                    // 保存从表人员部门多选记录
+                    <%_ children.multiMeta.forEach(m => { -%>
+                    if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
+                        <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                    }
+                    <%_ })} -%>
                 }
 
                 <%- util.uncapFirst(children.slaveClassName) %>Service.saveBatch(<%- util.uncapFirst(children.slaveClassName) %>POs);
@@ -736,6 +780,14 @@ if (b) { -%>
 
                     if (slavePO.getId() == null) {
                         <%- util.uncapFirst(children.slaveClassName) %>SavePOs.add(slavePO);
+                    <%_ if (children.multiMeta.length > 0) { -%>
+
+                        // 保存从表人员部门多选记录
+                        <%_ children.multiMeta.forEach(m => { -%>
+                        if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
+                            <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                        }
+                    <%_ })} -%>
                     } else {
                     <%_ if (slaveTableInfo.table.extendJson && slaveTableInfo.table.extendJson.enableAuditLog) {-%>
                     <%_ if (slaveTableInfo.table.logicEnable) { -%>
@@ -745,6 +797,28 @@ if (b) { -%>
                     <%_ } -%>
                     <%_   } -%>
                         <%- util.uncapFirst(children.slaveClassName) %>UpdatePOs.add(slavePO);
+                        <%_ if (children.multiMeta.length > 0) {
+
+                            children.multiMeta.forEach(m => { -%>
+                        if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
+                            // 删除所有的人员部门多选数据
+                            <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                        } else {
+                            // 删除人员部门多选数据
+                            List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
+                            List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
+                            if (CollUtil.isNotEmpty(deleteIds)) {
+                                <%- m.multiMapper %>.deleteBatchIds(deleteIds);
+                            }
+
+                            // 新增人员部门多选数据
+                            List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                            List<> insertIds = CollUtil.subtractToList(slavePO.get<%- util.capFirst(m.propertyName) %>(), multiIds);
+                            if (CollUtil.isNotEmpty(insertIds)) {
+                                <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(slavePO.getId()));
+                            }
+                        }
+                        <%_ })} -%>
                     }
 
                     currentNeedSavedIds.add(slavePO.getId());
@@ -1045,8 +1119,38 @@ if (b) { -%>
 <%_ }  -%>
                     if (slavePO.getId() == null) {
                         <%- util.uncapFirst(children.slaveClassName) %>SavePOs.add(slavePO);
+                    <%_ if (children.multiMeta.length > 0) { -%>
+
+                            // 保存从表人员部门多选记录
+                        <%_ children.multiMeta.forEach(m => { -%>
+                            if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
+                                <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, slaveForm.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(slavePO.getId()));
+                            }
+                    <%_ })} -%>
                     } else {
-                        <%- util.uncapFirst(children.slaveClassName) %>UpdatePOs.add(slavePO);
+                            <%- util.uncapFirst(children.slaveClassName) %>UpdatePOs.add(slavePO);
+                            <%_ if (children.multiMeta.length > 0) {
+
+                                children.multiMeta.forEach(m => { -%>
+                            if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(m.propertyName) %>())) {
+                                // 删除所有的人员部门多选数据
+                                <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(form.getId()));
+                            } else {
+                                // 删除人员部门多选数据
+                                List<<%- m.poName %>> multiPOList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(slavePO.getId()));
+                                List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(m.propertyName) %>().contains(t.get<%- util.capFirst(m.multiField) %>())).map(<%- m.poName %>::getId).collect(Collectors.toList());
+                                if (CollUtil.isNotEmpty(deleteIds)) {
+                                    <%- m.multiMapper %>.deleteBatchIds(deleteIds);
+                                }
+
+                                // 新增人员部门多选数据
+                                List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                                List<String> insertIds = CollUtil.subtractToList(slavePO.get<%- util.capFirst(m.propertyName) %>(), multiIds);
+                                if (CollUtil.isNotEmpty(insertIds)) {
+                                    <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(slavePO.getId()));
+                                }
+                            }
+                            <%_ })} -%>
                     }
 
                     currentNeedSavedIds.add(slavePO.getId());
