@@ -75,8 +75,8 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
     if (isOneToMany) {
         relationClassName = `List<${relationClassName}>`;
 -%>
-    @ApiModelProperty("<%- slaveTableInfo.table.tableDisplayName %>")
     @Valid
+    @ApiModelProperty("<%- slaveTableInfo.table.tableDisplayName %>")
     private <%- relationClassName %> <%- util.uncapFirst(children.slaveName) %> = new ArrayList<>();
 
     <%_ } -%>
@@ -125,6 +125,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 
     <%_ }); -%>
     }
+
     <%_ } -%>
 <%_ }) -%>
 <%_ if (tableRelation.base.className + 'SaveOrUpdate' === tableRelationClassName) { -%>

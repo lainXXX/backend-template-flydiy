@@ -21,6 +21,12 @@ import javax.servlet.http.HttpServletRequest;
  */
 public class HeaderUtil {
 
+    /**
+     * 获取包含认证信息的HTTP请求头
+     *
+     * @return HttpHeaders对象
+     */
+
     private final static String TENANTID = "x-fly-tenantid";
 
     private final static String ISRUNTIME = "x-fly-is-runtime";
@@ -65,7 +71,7 @@ public class HeaderUtil {
             String userEncode = User.encode(user);
             String signature = DigestUtil.sha256().digest(appname + innerToken + timestamp + userEncode);
             // 需要先清空原来的头部信息，然后再设置进去，要不然传递过去的时候，会把前面的头部也会传递过去，在下一个服务中拿到的实际上是一个数组
-            if (StrUtil.isNotBlank(TenantContext.getTenantId())){
+            if (StrUtil.isNotBlank(TenantContext.getTenantId())) {
                 headers.set("X-Fly-Tenantid", TenantContext.getTenantId());
             }
             headers.set(SecurityRequestHeaderConstant.INNER.NTS_INNER_ACCESS_USER, userEncode);
@@ -77,19 +83,20 @@ public class HeaderUtil {
         return headers;
     }
 
-        /**
-        * 获取当前应用名称（先从spring.application.name拿，拿不到再从lowcode.security.appname取）
-        * @return 应用名称
-        */
-        private static String getCurrentApp() {
-            String name = PropertiesUtils.getInstance().getProperty("spring.application.name");
+    /**
+     * 获取当前应用名称（先从spring.application.name拿，拿不到再从lowcode.security.appname取）
+     *
+     * @return 应用名称
+     */
+    private static String getCurrentApp() {
+        String name = PropertiesUtils.getInstance().getProperty("spring.application.name");
+        if (StrUtil.isBlank(name)) {
+            name = PropertiesUtils.getInstance().getProperty("lowcode.security.appname");
             if (StrUtil.isBlank(name)) {
-                name = PropertiesUtils.getInstance().getProperty("lowcode.security.appname");
-                if (StrUtil.isBlank(name)) {
-                    name = StrUtil.EMPTY;
-                }
+                name = StrUtil.EMPTY;
             }
-            return name;
         }
+        return name;
+    }
 
 }

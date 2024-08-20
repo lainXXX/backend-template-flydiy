@@ -3,6 +3,7 @@
 package <%- basePackage %>.auto.service.ai.impl;
 
 import <%- basePackage %>.auto.service.ai.AiService;
+import lombok.extern.slf4j.Slf4j;
 import cn.flydiy.cloud.common.utils.RequestContext;
 import org.springframework.stereotype.Service;
 import com.alibaba.fastjson.JSON;
@@ -19,6 +20,7 @@ import java.time.Duration;
  *
  * @author 飞速低代码平台
  */
+@Slf4j
 @Service
 public class AiServiceImpl implements AiService {
 
@@ -93,7 +95,7 @@ public class AiServiceImpl implements AiService {
             baos.close();
             return baos.toString();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error(e.getMessage(), e);
             return "获取失败";
         }
     }

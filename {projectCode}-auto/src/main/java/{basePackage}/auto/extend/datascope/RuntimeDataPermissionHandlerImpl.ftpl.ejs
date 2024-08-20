@@ -362,10 +362,9 @@ public class RuntimeDataPermissionHandlerImpl implements DataPermissionHandler {
                 parenthesis = new Parenthesis(joinExpressionList.get(0));
             } else {
                 int count = 1;
-                OrExpression orExpression = null;
+                OrExpression orExpression = new OrExpression();
                 for (Expression expression : joinExpressionList) {
                     if (count == 1) {
-                        orExpression = new OrExpression();
                         orExpression.withLeftExpression(expression);
                     } else if (count == 2) {
                         orExpression.withRightExpression(expression);
