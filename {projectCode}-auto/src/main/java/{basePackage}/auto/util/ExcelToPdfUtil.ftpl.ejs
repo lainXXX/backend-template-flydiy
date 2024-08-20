@@ -17,6 +17,7 @@ import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.*;
 
 import java.io.*;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
@@ -83,10 +84,14 @@ public class ExcelToPdfUtil {
         // 输入流转workbook，获取sheet
         Sheet sheet = getPoiSheetByFileStream(inStream, 0, excelSuffix);
         // 获取列宽度占比
-        float[] widths = getColWidth(sheet);
-        PdfPTable table = new PdfPTable(widths);
+        BigDecimal[] widths = getColWidth(sheet);
+        float[] floatArray = new float[widths.length];
+        for (int i = 0; i < widths.length; i++) {
+            floatArray[i] = widths[i].floatValue();
+        }
+        PdfPTable table = new PdfPTable(floatArray);
         table.setWidthPercentage(100);
-        int colCount = widths.length;
+        int colCount = floatArray.length;
         //设置基本字体
         BaseFont baseFont = BaseFont.createFont("STSong-Light", "UniGB-UCS2-H", BaseFont.NOT_EMBEDDED);
         // 遍历行
@@ -316,7 +321,7 @@ public class ExcelToPdfUtil {
     /**
      * 获取excel中每列宽度的占比
      */
-    private static float[] getColWidth(Sheet sheet) {
+    private static BigDecimal[] getColWidth(Sheet sheet) {
         int rowNum = getMaxColRowNum(sheet);
         Row row = sheet.getRow(rowNum);
         int cellCount = row.getPhysicalNumberOfCells();
@@ -331,10 +336,10 @@ public class ExcelToPdfUtil {
             }
         }
 
-        float[] colWidthPer = new float[cellCount];
+    BigDecimal[] colWidthPer = new BigDecimal[cellCount];
         for (int i = row.getFirstCellNum(); i < cellCount; i++) {
             if(sum != 0){
-                colWidthPer[i] = (float) colWidths[i] / sum * 100;
+                colWidthPer[i] = BigDecimal.valueOf((colWidths[i] / sum * 100L));
             }
         }
         return colWidthPer;
