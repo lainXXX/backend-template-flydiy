@@ -3,7 +3,7 @@ package <%- basePackage %>;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import <%- projectInfo.basePackage %>.auto.pojo.query.system.*;
 import <%- projectInfo.basePackage %>.auto.pojo.vo.system.*;
-import <%- projectInfo.basePackage %>.auto.service.system.AiAppService;
+import <%- projectInfo.basePackage %>.auto.service.system.AiGCService;
 import io.swagger.annotations.Api;
 import io.swagger.annotations.ApiOperation;
 import cn.hutool.json.JSONObject;
@@ -19,12 +19,12 @@ import javax.annotation.Resource;
  *
  * @author 飞速低代码平台
  */
-@Api(tags = "AiAppController")
+@Api(tags = "AiGCController")
 @RestController
-public class AiAppController {
+public class AiGCController {
 
     @Resource
-    private AiAppService aiAppService;
+    private AiGCService aiGCService;
 
     /**
      * 智能编排对话接口
@@ -34,7 +34,7 @@ public class AiAppController {
     public ResponseInfo<JSONObject> composeChat(@RequestBody ComposeChatApiQuery query) {
 
         // 调用Service
-        JSONObject vo = aiAppService.composeChat(query);
+        JSONObject vo = aiGCService.composeChat(query);
 
         // 返回结果
         return ResponseInfo.<JSONObject>success().data(vo);
@@ -48,7 +48,7 @@ public class AiAppController {
     public ResponseInfo<AiAppDetailVO> findByIdAiAppDetail(@RequestParam String id) {
 
         // 调用Service
-        AiAppDetailVO vo = aiAppService.findByIdAiAppDetail(id);
+        AiAppDetailVO vo = aiGCService.findByIdAiAppDetail(id);
 
         // 返回结果
         return ResponseInfo.<AiAppDetailVO>success().data(vo);

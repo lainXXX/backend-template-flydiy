@@ -272,12 +272,12 @@ public class <%- util.capFirst(utilClassName) %> {
     <%_ } -%>
     /**
      * 构造逻辑节点接口主表查询条件
-     * 
+     *
      * @param masterQueryRule
      * @return
      */
     public static MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> parseWhereSql(<%- util.capFirst(tableRelationClassNamePrefix + masterClassName) + 'MasterQueryRule' %> masterQueryRule) {
-        
+
         MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = new MPJLambdaWrapper<>();
 
         lambdaWrapper.selectAll(<%- util.capFirst(masterClassName) %>PO.class, "t");
@@ -318,7 +318,7 @@ public class <%- util.capFirst(utilClassName) %> {
             <%_ } -%>
                 String masterColumnName = String.format("t.%s", queryRule.getColumnName());
 
-                switch (Objects.requireNonNull(SearchType.getByCode(queryRule.getSearchType()))) {
+                switch (Objects.requireNonNull(SearchTypeEnum.getByCode(queryRule.getSearchType()))) {
 
                     case EQ:
                         lambdaWrapper.eq(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
@@ -378,7 +378,7 @@ public class <%- util.capFirst(utilClassName) %> {
                         if (ObjectUtil.isNotEmpty(queryRule.getSearchValue())) {
                             boolean isList = queryRule.getSearchValue() instanceof List;
                             if (isList) {
-                                notBetweenList = (List<Object> )queryRule.getSearchValue();
+                                notBetweenList = (List<Object>) queryRule.getSearchValue();
                             }
                         }
                         if (CollUtil.isNotEmpty(notBetweenList) && notBetweenList.size() == 2) {
@@ -421,8 +421,8 @@ public class <%- util.capFirst(utilClassName) %> {
                             lambdaWrapper.isNull(masterColumnName);
                         } else {
                             lambdaWrapper.eq(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue())
-                                         .or()
-                                         .isNull(masterColumnName);
+                                    .or()
+                                    .isNull(masterColumnName);
                         }
                         break;
 
@@ -506,12 +506,12 @@ public class <%- util.capFirst(utilClassName) %> {
                     continue;
                 }
             <%_ } -%>
-                if (SearchType.getByCode(queryRule.getSearchType()) == SearchType.ORDER_BY_ASC || SearchType.getByCode(queryRule.getSearchType()) == SearchType.ORDER_BY_DESC) {
+                if (SearchTypeEnum.getByCode(queryRule.getSearchType()) == SearchTypeEnum.ORDER_BY_ASC || SearchTypeEnum.getByCode(queryRule.getSearchType()) == SearchTypeEnum.ORDER_BY_DESC) {
                     continue;
                 }
                 String masterColumnName = String.format("t.%s", queryRule.getColumnName());
 
-                    switch (Objects.requireNonNull(SearchType.getByCode(queryRule.getSearchType()))) {
+                switch (Objects.requireNonNull(SearchTypeEnum.getByCode(queryRule.getSearchType()))) {
 
                     case EQ:
                         lambdaWrapper.eq(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue());
@@ -571,7 +571,7 @@ public class <%- util.capFirst(utilClassName) %> {
                         if (ObjectUtil.isNotEmpty(queryRule.getSearchValue())) {
                             boolean isList = queryRule.getSearchValue() instanceof List;
                             if (isList) {
-                                notBetweenList = (List<Object> )queryRule.getSearchValue();
+                                notBetweenList = (List<Object>) queryRule.getSearchValue();
                             }
                         }
                         if (CollUtil.isNotEmpty(notBetweenList) && notBetweenList.size() == 2) {
@@ -614,8 +614,8 @@ public class <%- util.capFirst(utilClassName) %> {
                             lambdaWrapper.isNull(masterColumnName);
                         } else {
                             lambdaWrapper.eq(ObjectUtil.isNotEmpty(queryRule.getSearchValue()), masterColumnName, queryRule.getSearchValue())
-                                .or()
-                                .isNull(masterColumnName);
+                                    .or()
+                                    .isNull(masterColumnName);
                         }
                         break;
 
@@ -629,7 +629,7 @@ public class <%- util.capFirst(utilClassName) %> {
 
                     default:
                         break;
-                    }
+                }
             }
         }
         <%_ if (children != null && children.length > 0) { -%>
@@ -693,7 +693,7 @@ public class <%- util.capFirst(utilClassName) %> {
 
             String slaveColumnName = String.format("<%- t + '.%s' %>", <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getColumnName());
 
-            switch (Objects.requireNonNull(SearchType.getByCode(<%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getSearchType()))) {
+            switch (Objects.requireNonNull(SearchTypeEnum.getByCode(<%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getSearchType()))) {
 
                 case EQ:
                     lambdaWrapper.eq(ObjectUtil.isNotEmpty(<%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getSearchValue()), slaveColumnName, <%- util.uncapFirst(tableClassNamePrefix + child.slaveClassName) + 'QueryRule' %>.getSearchValue());

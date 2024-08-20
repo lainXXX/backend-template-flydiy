@@ -60,7 +60,7 @@ export class UserLogicNode extends LogicNode<UserNodeData> {
             // 调用方法
             const upperMethodName = LogicManagerUtil.toUpperFirstCase(`${getRefLogic.name}`);
             const lowerMethodName = LogicManagerUtil.toLowerFirstCase(`${getRefLogic.name}`);
-            const modelServiceName = `kernelUserApiService`;
+            const modelServiceName = `remoteUserApiService`;
             const inputAssignName = actionInParams.join(', ');
 
             // 根据设置的返回值变量，生成相应的方法调用代码

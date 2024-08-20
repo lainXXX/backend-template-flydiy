@@ -32,7 +32,10 @@ public class DictDataController {
     @PostMapping("/getDictByCode")
     public ResponseInfo<List<DictDataListVO>> getDictByCode(@RequestBody GetDictByCodeQuery query) {
 
+        // 调用Service
         List<DictDataListVO> voList = dictDataService.getDictByCode(query.getCode());
+
+        // 返回结果
         return ResponseInfo.<List<DictDataListVO>>success().data(voList);
     }
 

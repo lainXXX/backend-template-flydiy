@@ -2,7 +2,7 @@ package <%- basePackage %>;
 
 import cn.flydiy.cloud.data.mybatis.auditor.log.DataAuditLoggingStorer;
 import <%- projectInfo.basePackage %>.auto.dao.AppOperateLogMapper;
-import <%- projectInfo.basePackage %>.auto.log.FlyDataAuditLoggingStorer;
+import <%- projectInfo.basePackage %>.auto.log.DataAuditLoggingDBStorerImpl;
 import org.springframework.beans.factory.annotation.Autowired;
 import org.springframework.beans.factory.annotation.Value;
 import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
@@ -28,7 +28,7 @@ public class LoggingConfig {
     @Bean
     @ConditionalOnMissingBean
     public DataAuditLoggingStorer dataAuditLoggingStorer(){
-        return new FlyDataAuditLoggingStorer(appOperateLogMapper, applicationName);
+        return new DataAuditLoggingDBStorerImpl(appOperateLogMapper, applicationName);
     }
 
 }

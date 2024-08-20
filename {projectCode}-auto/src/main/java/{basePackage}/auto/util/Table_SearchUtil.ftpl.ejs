@@ -122,8 +122,8 @@ public class <%- className %>SearchUtil {
 
                 <%_ } else if (field.searchType == 'equalsOrIsNull') { -%>
         lambdaQueryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>())
-                    .or(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>())
-                    .isNull("t.<%- field.columnName -%>");
+                .or(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>())
+                .isNull("t.<%- field.columnName -%>");
 
                 <%_ } else if (field.searchType == 'in') { -%>
         lambdaQueryWrapper.in("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
@@ -193,7 +193,7 @@ public class <%- className %>SearchUtil {
             }
 
         <%_ } -%>
-            switch (SearchType.getByCode(logicQuery.getSearchType())) {
+            switch (SearchTypeEnum.getByCode(logicQuery.getSearchType())) {
 
                 case EQ:
                     lambdaQueryWrapper.eq(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
@@ -335,7 +335,7 @@ public class <%- className %>SearchUtil {
 
         for (<%- className + 'QueryRule' %> logicQuery : logicQueryList) {
 
-            if (SearchType.getByCode(logicQuery.getSearchType()) == SearchType.ORDER_BY_ASC || SearchType.getByCode(logicQuery.getSearchType()) == SearchType.ORDER_BY_DESC) {
+            if (SearchTypeEnum.getByCode(logicQuery.getSearchType()) == SearchTypeEnum.ORDER_BY_ASC || SearchTypeEnum.getByCode(logicQuery.getSearchType()) == SearchTypeEnum.ORDER_BY_DESC) {
                 continue;
             }
         <%_ if (haveStaff) {
@@ -367,7 +367,7 @@ public class <%- className %>SearchUtil {
             }
 
         <%_ } -%>
-            switch (SearchType.getByCode(logicQuery.getSearchType())) {
+            switch (SearchTypeEnum.getByCode(logicQuery.getSearchType())) {
 
                 case EQ:
                     lambdaQueryWrapper.eq(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
@@ -466,7 +466,7 @@ public class <%- className %>SearchUtil {
                     break;
 
                 case IS_NULL_OR_EQ:
-                lambdaQueryWrapper.isNull("t." + logicQuery.getColumnName())
+                    lambdaQueryWrapper.isNull("t." + logicQuery.getColumnName())
                             .or()
                             .eq(ObjectUtil.isNotEmpty(logicQuery.getSearchValue()), "t." + logicQuery.getColumnName(), logicQuery.getSearchValue());
                     break;
