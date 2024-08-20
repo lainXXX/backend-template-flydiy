@@ -2,9 +2,9 @@ package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import org.springframework.stereotype.Service;
-<%_ if (kernelUserApiServiceImplImports != null && kernelUserApiServiceImplImports.length > 0) { -%>
-<%_ kernelUserApiServiceImplImports.forEach(kernelUserApiServiceImplImport => { -%>
-<%- kernelUserApiServiceImplImport %>
+<%_ if (remoteUserApiServiceImplImports != null && remoteUserApiServiceImplImports.length > 0) { -%>
+<%_ remoteUserApiServiceImplImports.forEach(remoteUserApiServiceImplImport => { -%>
+<%- remoteUserApiServiceImplImport %>
 <%_ }) -%>
 <%_ } -%>
 
@@ -17,7 +17,7 @@ import java.util.List;
  * @author 飞速低代码平台
  */
 @Service
-public class KernelUserApiServiceImpl implements KernelUserApiService {
+public class RemoteUserApiServiceImpl implements RemoteUserApiService {
 
     @Resource
     private AuthcenterUserApi authcenterUserApi;
@@ -165,4 +165,5 @@ public class KernelUserApiServiceImpl implements KernelUserApiService {
             throw new RuntimeException("获取用户直属领导出错，请检查！" + ex.getMessage());
         }
     }
+
 }

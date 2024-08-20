@@ -8,11 +8,10 @@ import cn.flydiy.cloud.core.utils.SpringContext;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.extra.spring.SpringUtil;
-<%_ if (sequenceRuleUtilImports != null && sequenceRuleUtilImports.length > 0) { -%>
-    <%_ sequenceRuleUtilImports.forEach(sequenceRuleUtilImport => { -%>
+<%_ sequenceRuleUtilImports.forEach(sequenceRuleUtilImport => { -%>
 <%- sequenceRuleUtilImport %>
-    <%_ }) -%>
-<%_ } -%>
+<%_ }) -%>
+
 import lombok.extern.slf4j.Slf4j;
 import org.apache.commons.collections4.MapUtils;
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
@@ -28,7 +27,6 @@ import java.util.Map;
 import java.util.regex.Matcher;
 import java.util.regex.Pattern;
 
-
 /**
  * 序列号规则工具
  *
@@ -39,21 +37,41 @@ import java.util.regex.Pattern;
 public class SequenceRuleUtil {
 
     private static DistributedLockTemplate distributedLock = null;
+
     private static SequenceRuleApi sequenceRuleApi = null;
+
     private static final Map<String, String> dbRuleCache = new HashMap<>();
 
-    // 默认日期格式
+    /**
+     * 默认日期格式
+     */
     public static final String DEFAULT_DETAFORMAT = "yyyyMMdd";
-    // 自增时，默认起始序列号
+
+    /**
+     * 自增时，默认起始序列号
+     */
     public static final long DEFAULT_INC_START_SEQUENCE = 1;
-    // 默认步长
+
+    /**
+     * 默认步长
+     */
     public static final int DEFAULT_STEP = 1;
-    // 自减时，默认最小序列号
+
+    /**
+     * 自减时，默认最小序列号
+     */
     public static final long DEFAULT_DEC_END_SEQUENCE = 0;
-    // 默认序列长度
+
+    /**
+     * 默认序列长度
+     */
     public static final String DEFAULT_SEQUENCE_LENGTH = "6";
-    // 序列号规则的正则表达式
+
+    /**
+     * 序列号规则的正则表达式
+     */
     private static final String PATTERN = "\\{\\{([\\w]+):([\\w]+):?([\\w]+)?}}";
+
     private static final Pattern COMPILE = Pattern.compile(PATTERN);
 
     @PostConstruct
@@ -63,14 +81,15 @@ public class SequenceRuleUtil {
     }
 
     /**
-     * @description: 解析序列号规则
-     * @param: query        规则查询参数
-     * @param: projectCode  模块id
-     * @param: tableName    表名
-     * @param: columnName   字段名
-     * @param: rule         规则内容
-     * @param: formMap      保存的表单数据
-     * @return: java.lang.String
+     * 解析序列号规则
+     *
+     * @param query       规则查询参数
+     * @param projectCode 模块id
+     * @param tableName   表名
+     * @param columnName  字段名
+     * @param rule        规则内容
+     * @param formMap     保存的表单数据
+     * @return 序列号规则
      */
     public static String parse(FindSequenceQueryRule query, String projectCode, String tableName, String columnName, String rule, Map<String, Object> formMap) {
 
@@ -120,10 +139,11 @@ public class SequenceRuleUtil {
     }
 
     /**
-     * @description: 根据序列号规则生成序列号
-     * @param: sequenceInfo  序列号规则
-     * @param: formMap       保存的表单数据
-     * @return: java.lang.String
+     * 根据序列号规则生成序列号
+     *
+     * @param sequenceInfo 序列号规则
+     * @param formMap      保存的表单数据
+     * @return 序列号
      */
     public static String generateSequence(AppSequenceInfoPO sequenceInfo, Map<String, Object> formMap) {
 
@@ -158,7 +178,7 @@ public class SequenceRuleUtil {
                         continue;
                     }
                     // 解析自增序列号
-                    sequencePart = parseSeq(sequenceInfo,rule + "_" + incseqIndex, type, Integer.parseInt(len));
+                    sequencePart = parseSeq(sequenceInfo, rule + "_" + incseqIndex, type, Integer.parseInt(len));
                     sequenceValue = StringUtils.replace(sequenceValue, rule, sequencePart);//sequencePart替换sequenceValue中的rule
                     incseqIndex++;
                 }
@@ -176,7 +196,7 @@ public class SequenceRuleUtil {
                         continue;
                     }
                     // 解析自减序列号
-                    sequencePart = parseSeq(sequenceInfo,rule + "_" + decseqIndex, type, Integer.parseInt(len));
+                    sequencePart = parseSeq(sequenceInfo, rule + "_" + decseqIndex, type, Integer.parseInt(len));
                     sequenceValue = StringUtils.replace(sequenceValue, rule, sequencePart);//sequencePart替换sequenceValue中的rule
                     decseqIndex++;
                 }
@@ -250,12 +270,13 @@ public class SequenceRuleUtil {
     }
 
     /**
-     * @description: 解析自增序列号
-     * @param: sequenceInfo     序列号规则
-     * @param: rule             单片规则
-     * @param: type             类序列号型
-     * @param: len              序列号长度
-     * @return: java.lang.String
+     * 解析自增序列号
+     *
+     * @param sequenceInfo 序列号规则
+     * @param rule         单片规则
+     * @param type         类序列号型
+     * @param len          序列号长度
+     * @return 序列号
      */
     private static String parseSeq(AppSequenceInfoPO sequenceInfo, String rule, String type, int len) {
         // 手动管理事务
@@ -280,7 +301,7 @@ public class SequenceRuleUtil {
             long startValue = DEFAULT_INC_START_SEQUENCE;//起始值
             long sequenceLimit = Long.parseLong(StringUtils.rightPad("9", len, "9"));//结束值
             // 序列号为自减时的初始数据
-            if (DomainSequenceRuleEnum.DECSEQ.getValue().equals(type)){
+            if (DomainSequenceRuleEnum.DECSEQ.getValue().equals(type)) {
                 startValue = Long.parseLong(StringUtils.rightPad("9", len, "9"));//起始值
                 sequenceLimit = DEFAULT_DEC_END_SEQUENCE;//结束值
             }
@@ -307,12 +328,12 @@ public class SequenceRuleUtil {
     }
 
     /**
-     * @description: 更新当前序列值
-     * @param: sequenceInfoMapper
-     * @param: sequenceInfoPO
-     * @param: nextSequence
-     * @param: type
-     * @return: long
+     * 更新当前序列值
+     *
+     * @param sequenceInfoMapper 序列信息Mapper映射
+     * @param sequenceInfoPO     需要更新的对象
+     * @param type               序列号类型
+     * @return 当前序列值
      */
     private static long updateSequenceInfo(AppSequenceInfoMapper sequenceInfoMapper, AppSequenceInfoPO sequenceInfoPO, String type) {
         long nextSequence = -1;
@@ -350,16 +371,16 @@ public class SequenceRuleUtil {
     }
 
     /**
-     * @description: 保存序列信息
-     * @param: sequenceInfoMapper
-     * @param: startValue
-     * @param: sequenceLimit
-     * @param: nextSequence
-     * @param: sequenceInfo
-     * @param: rule
-     * @param: type
-     * @param: len
-     * @return: void
+     * 保存序列信息
+     *
+     * @param sequenceInfoMapper 序列信息Mapper映射
+     * @param startValue         起始值
+     * @param sequenceLimit      限制最大最小值
+     * @param nextSequence       当前序列值
+     * @param sequenceInfo       序列号规则
+     * @param rule               字段类型规则内容
+     * @param type               类序列号型
+     * @param len                长度
      */
     private static void saveSequenceInfo(AppSequenceInfoMapper sequenceInfoMapper, long startValue, long sequenceLimit,
                                          long nextSequence, AppSequenceInfoPO sequenceInfo, String rule, String type, int len) {
@@ -379,14 +400,15 @@ public class SequenceRuleUtil {
     }
 
     /**
-     * @description: 解析表字段的序列化规则
-     * @param: sequenceRule     序列号规则
-     * @param: formMap          保存的表单数据
-     * @param: sequenceValue    解析的序列号
-     * @param: field            序列号规则的字段
-     * @param: sequencePart     序列号规则片段
-     * @param: rule             字段类型规则内容
-     * @return: java.lang.String
+     * 解析表字段的序列化规则
+     *
+     * @param sequenceInfo  序列号规则
+     * @param formMap       保存的表单数据
+     * @param sequenceValue 解析的序列号
+     * @param field         序列号规则的字段
+     * @param sequencePart  序列号规则片段
+     * @param rule          字段类型规则内容
+     * @return 序列号规则
      */
     private static String parseFieldSequence(AppSequenceInfoPO sequenceInfo, Map<String, Object> formMap,
                                              String sequenceValue, String field, String sequencePart, String rule) {
@@ -401,7 +423,7 @@ public class SequenceRuleUtil {
             return sequenceValue;
         }
         for (String key : formMap.keySet()) {
-            if (key.equals(field)){
+            if (key.equals(field)) {
                 sequencePart = (String) formMap.get(key);
                 break;
             }
@@ -409,4 +431,5 @@ public class SequenceRuleUtil {
         sequenceValue = StringUtils.replace(sequenceValue, rule, sequencePart);
         return sequenceValue;
     }
+
 }

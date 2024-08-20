@@ -7,23 +7,21 @@ import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.*;
 import javax.validation.Valid;
 import javax.validation.constraints.NotBlank;
-<%_ if (runtimeSystemApiImports != null && runtimeSystemApiImports.length > 0) { -%>
-<%_ runtimeSystemApiImports.forEach(runtimeSystemApiImport => { -%>
-<%- runtimeSystemApiImport %>
+<%_ systemApiImports.forEach(systemApiImport => { -%>
+<%- systemApiImport %>
 <%_ }) -%>
-<%_ } -%>
 
 import java.util.List;
 
 import static cn.flydiy.cloud.base.constant.Constant.INNER_PATH_PREFIX;
 
 /**
- * 运行态 用户操作相关接口
+ * 用户相关接口（系统内置，运行态）
  *
  * @author 飞速低代码平台
  */
 @FeignClient(name = "nts-foundation-runtime-system", url = "${lowcode.runtime.admin.address:}")
-public interface RuntimeSystemUserApi {
+public interface RuntimeEmpApi {
 
     /**
      * 创建员工用户
@@ -146,7 +144,6 @@ public interface RuntimeSystemUserApi {
             @Valid @RequestHeader(name = CommonConstants.TENANT_HEADER, required = true) @NotBlank(message = "租户ID不能为空") String tenantId,
             @RequestParam("userId") String userId
     );
-
 
     /**
      * 根据用户名集合查询员工用户列表（通过 username 列表）

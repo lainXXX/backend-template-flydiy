@@ -177,11 +177,11 @@ sqlServices.forEach(service => {
     public ResponseInfo<String> execute(String param) throws Exception {
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
         TenantListQuery tenantListQuery = new TenantListQuery();
-        RuntimeSystemTenantApi runtimeSystemTenantApi = SpringContext.getBean(RuntimeSystemTenantApi.class);
-        ResponseInfo<List<TenantListDTO>> list = runtimeSystemTenantApi.list(tenantListQuery);
-        List<TenantListDTO> tenantListDTOS = list.getData();
-        if (CollUtil.isNotEmpty(tenantListDTOS)) {
-            tenantListDTOS.forEach(tenantListDTO->{
+        RuntimeTenantApi runtimeTenantApi = SpringContext.getBean(RuntimeTenantApi.class);
+        ResponseInfo<List<TenantListDTO>> list = runtimeTenantApi.list(tenantListQuery);
+        List<TenantListDTO> tenantListDTOs = list.getData();
+        if (CollUtil.isNotEmpty(tenantListDTOs)) {
+            tenantListDTOs.forEach(tenantListDTO->{
             TenantContext.setTenantId(tenantListDTO.getId());
             <%- base.sourceCode %>
             });
