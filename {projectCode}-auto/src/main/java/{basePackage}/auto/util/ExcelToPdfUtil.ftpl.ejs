@@ -333,7 +333,9 @@ public class ExcelToPdfUtil {
 
         float[] colWidthPer = new float[cellCount];
         for (int i = row.getFirstCellNum(); i < cellCount; i++) {
-            colWidthPer[i] = (float) colWidths[i] / sum * 100;
+            if(sum != 0){
+                colWidthPer[i] = (float) colWidths[i] / sum * 100;
+            }
         }
         return colWidthPer;
     }
