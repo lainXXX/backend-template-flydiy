@@ -813,7 +813,7 @@ if (b) { -%>
 
                             // 新增人员部门多选数据
                             List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
-                            List<> insertIds = CollUtil.subtractToList(slavePO.get<%- util.capFirst(m.propertyName) %>(), multiIds);
+                            List<String> insertIds = CollUtil.subtractToList(slavePO.get<%- util.capFirst(m.propertyName) %>(), multiIds);
                             if (CollUtil.isNotEmpty(insertIds)) {
                                 <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(slavePO.getId()));
                             }
@@ -855,7 +855,7 @@ if (b) { -%>
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.deleteBatchIds(<%- util.uncapFirst(slaveName) %>Ids);
                     <%_ if (children.multiMeta.length > 0) { -%>
                     // 删除从表人员部门多选记录
-                    List<> refIds = <%- util.uncapFirst(slaveName) %>Ids.stream().map(String::valueOf).collect(Collectors.toList());
+                    List<String> refIds = <%- util.uncapFirst(slaveName) %>Ids.stream().map(String::valueOf).collect(Collectors.toList());
                         <%_ children.multiMeta.forEach(m => { -%>
                     <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
                     <%_ })} -%>
