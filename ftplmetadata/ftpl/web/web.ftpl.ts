@@ -498,6 +498,12 @@ export class WebFtpl extends MainHandler {
                     basePackage: basePackage
                 }));
 
+            await fs.writeFile(`${autoSourceBasePath}/extend/datascope/RuntimeMultiDataPermissionHandlerImpl.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/extend/datascope/RuntimeMultiDataPermissionHandlerImpl.ftpl.ejs`),
+                {
+                    basePackage: basePackage
+                }));
+
         }
 
         basePackage = projectInfo.basePackage + ".auto.extend";
