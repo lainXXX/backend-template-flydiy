@@ -59,6 +59,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
 
         // 获取主键类型
         let masterPrimaryKeyField = ext.masterPrimaryKeyField;
+        let masterPrimaryKeyGenerationType = ext.masterPrimaryKeyGenerationType;
         let idType = masterPrimaryKeyField.propertyType;
         let tableRelationClassName = tableRelation.base.className;
         let className = util.capFirst(tableRelationClassNamePrefix) + tableRelation.base.className;
@@ -516,6 +517,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 className: className,
                 workFlow: workFlow,
                 idType: idType,
+                masterPrimaryKeyGenerationType: masterPrimaryKeyGenerationType,
                 baseDependence: baseDependence,
                 basePackage: basePackage,
                 tableRelationServiceImports: tableRelationServiceImports,
@@ -751,7 +753,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         basePackage = projectInfo.basePackage + ".auto.util";
 
         let tableRelationUtilImports: string[] = [];
-        tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.enums.SearchType;`);
+        tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.enums.SearchTypeEnum;`);
         tableRelationUtilImports.push(`import ${basePackage}.ObjectIsNotNullUtil;`);
 
         tableRelationUtilImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.rule.${util.capFirst(tableRelationClassNamePrefix + masterClassName)}MasterQueryRule;`);

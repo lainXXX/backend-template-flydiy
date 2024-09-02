@@ -552,7 +552,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         basePackage = projectInfo.basePackage + ".auto.util";
 
         let searchUtilImprots: string[] = [];
-        searchUtilImprots.push(`import  ${projectInfo.basePackage}.auto.enums.SearchType;`);
+        searchUtilImprots.push(`import  ${projectInfo.basePackage}.auto.enums.SearchTypeEnum;`);
         searchUtilImprots.push(`import  ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
         searchUtilImprots.push(`import  ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${className}QueryRule;`);
         searchUtilImprots.push(`import  ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);

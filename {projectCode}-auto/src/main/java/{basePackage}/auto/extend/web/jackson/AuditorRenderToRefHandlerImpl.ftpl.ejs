@@ -5,16 +5,12 @@ import cn.flydiy.cloud.web.jackson.RenderToRefHandler;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
 import cn.hutool.core.util.StrUtil;
-<%_ if (auditorRefHandlerImports != null && auditorRefHandlerImports.length > 0) { -%>
-    <%_ auditorRefHandlerImports.forEach(auditorRefHandlerImport => { -%>
+<%_ auditorRefHandlerImports.forEach(auditorRefHandlerImport => { -%>
 <%- auditorRefHandlerImport %>
-    <%_ }) -%>
-<%_ } -%>
+<%_ }) -%>
 import com.google.common.collect.ImmutableMap;
 import org.springframework.stereotype.Component;
-import java.util.concurrent.atomic.AtomicBoolean;
 
-import javax.annotation.Resource;
 import java.util.*;
 
 /**
@@ -35,14 +31,14 @@ public class AuditorRenderToRefHandlerImpl implements RenderToRefHandler {
 
         Map<String, Object> auditorMap = MapUtil.newHashMap();
 
-        KernelUserApiService kernelUserApiService = SpringContext.getBean(KernelUserApiService.class);
+        RemoteUserApiService remoteUserApiService = SpringContext.getBean(RemoteUserApiService.class);
 
         <%_ if (templateCode === 'server-runtime') { -%>
         EmpByUserNamesQuery empByUserNamesQuery = new EmpByUserNamesQuery();
 
         empByUserNamesQuery.setUserNames(new ArrayList<>(usernameList));
 
-        List<EmpUserListVO> userList = kernelUserApiService.getListByUsernames(empByUserNamesQuery);
+        List<EmpUserListVO> userList = remoteUserApiService.getListByUsernames(empByUserNamesQuery);
 
         // 返回引用数据
         if (CollUtil.isNotEmpty(userList)) {
@@ -66,7 +62,7 @@ public class AuditorRenderToRefHandlerImpl implements RenderToRefHandler {
 
         kernelByUserNamesQuery.setUserNames(new ArrayList<>(usernameList));
 
-        List<KernelUserVO> userList = kernelUserApiService.getListByUsernames(kernelByUserNamesQuery);
+        List<KernelUserVO> userList = remoteUserApiService.getListByUsernames(kernelByUserNamesQuery);
 
         // 返回引用数据
         if (CollUtil.isNotEmpty(userList)) {
@@ -88,4 +84,5 @@ public class AuditorRenderToRefHandlerImpl implements RenderToRefHandler {
         <%_ } -%>
         return auditorMap;
     }
+
 }

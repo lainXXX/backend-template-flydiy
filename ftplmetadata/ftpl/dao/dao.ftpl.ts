@@ -91,27 +91,30 @@ export class DaoFtpl extends MainHandler {
 
         // 生成字典相关的Mapper
         if (projectInfo.isSyncDict) {
-            await fs.writeFile(`${autoSourceBasePath}/dao/DictDataMapper.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/dao/DictDataMapper.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    util: util,
-                }));
-            await fs.writeFile(`${autoSourceBasePath}/dao/DictTypeMapper.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/dao/DictTypeMapper.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    util: util,
-                }));
+            if (projectInfo.templateCode !== 'server-runtime') {
+                await fs.writeFile(`${autoSourceBasePath}/dao/DictDataMapper.java`, await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/dao/DictDataMapper.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        util: util,
+                    }));
+
+                await fs.writeFile(`${autoSourceBasePath}/dao/DictTypeMapper.java`, await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/dao/DictTypeMapper.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        util: util,
+                    }));
+            }
         }
 
         // 生成用户多选的Mapper
         await fs.writeFile(`${autoSourceBasePath}/dao/MultiUserRefMapper.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/dao/StaffDeptMultipleMapper.ftpl.ejs`),
+            await fs.getFtplEjs(`/${autoEjsBasePath}/dao/UserDeptMultipleMapper.ftpl.ejs`),
             {
                 basePackage: basePackage,
                 projectInfo: projectInfo,
@@ -123,7 +126,7 @@ export class DaoFtpl extends MainHandler {
 
         // 生成部门多选的Mapper
         await fs.writeFile(`${autoSourceBasePath}/dao/MultiDeptRefMapper.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/dao/StaffDeptMultipleMapper.ftpl.ejs`),
+            await fs.getFtplEjs(`/${autoEjsBasePath}/dao/UserDeptMultipleMapper.ftpl.ejs`),
             {
                 basePackage: basePackage,
                 projectInfo: projectInfo,

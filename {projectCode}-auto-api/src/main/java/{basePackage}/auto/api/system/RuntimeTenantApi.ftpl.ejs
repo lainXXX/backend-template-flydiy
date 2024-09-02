@@ -5,22 +5,20 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.http.MediaType;
 import org.springframework.web.bind.annotation.RequestBody;
-<%_ if (runtimeSystemTenantApiImports != null && runtimeSystemTenantApiImports.length > 0) { -%>
-<%_ runtimeSystemTenantApiImports.forEach(runtimeSystemTenantApiImport => { -%>
-<%- runtimeSystemTenantApiImport %>
+<%_ systemApiImports.forEach(systemApiImport => { -%>
+<%- systemApiImport %>
 <%_ }) -%>
-<%_ } -%>
 import java.util.List;
 
 import static cn.flydiy.cloud.base.constant.Constant.INNER_PATH_PREFIX;
 
 /**
- * 运行态 租户相关接口
+ * 租户相关接口（系统内置，运行态）
  *
  * @author 飞速低代码平台
  */
 @FeignClient(name = "nts-foundation-runtime-system", url = "${lowcode.runtime.admin.address:}")
-public interface RuntimeSystemTenantApi {
+public interface RuntimeTenantApi {
 
     /**
      * 查询租户列表

@@ -24,7 +24,6 @@ import org.apache.poi.ss.usermodel.Workbook;
 <%_}) -%>
 <%_} -%>
 
-
 import java.lang.reflect.Field;
 import java.io.ByteArrayOutputStream;
 import java.io.IOException;
@@ -40,9 +39,9 @@ public class ExcelTranslateUtil {
     /**
      * 翻译导出list集合中的createdBy，lastModifiedBy，ownedBy字段
      *
-     * @param list       导出list
-     * @param pojoClass  导出对象的Class
-     * @return           翻译后的导出list
+     * @param list      导出list
+     * @param pojoClass 导出对象的Class
+     * @return 翻译后的导出list
      */
     public static <T extends VO> List<T> translate(List<T> list, Class<T> pojoClass) {
         Set userNames = new HashSet<String>();
@@ -65,7 +64,7 @@ public class ExcelTranslateUtil {
             }
         }
         if (CollUtil.isNotEmpty(userNames)) {
-            KernelUserApiService kernelUserApiService = SpringContext.getBean(KernelUserApiService.class);
+            RemoteUserApiService remoteUserApiService = SpringContext.getBean(RemoteUserApiService.class);
             <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
             EmpByUserNamesQuery kernelByUserNamesQuery = new EmpByUserNamesQuery();
             <%_ } else  {-%>
@@ -73,12 +72,12 @@ public class ExcelTranslateUtil {
             <%_ } -%>
             kernelByUserNamesQuery.setUserNames(new ArrayList<>(userNames));
             <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-            List<EmpUserListVO> KernelUserVOS = kernelUserApiService.getListByUsernames(kernelByUserNamesQuery);
+            List<EmpUserListVO> KernelUserVOS = remoteUserApiService.getListByUsernames(kernelByUserNamesQuery);
             <%_ } else  {-%>
-            List<KernelUserVO> KernelUserVOS = kernelUserApiService.getListByUsernames(kernelByUserNamesQuery);
+            List<KernelUserVO> KernelUserVOS = remoteUserApiService.getListByUsernames(kernelByUserNamesQuery);
             <%_ } -%>
             Map<String, String> userNameMap = new HashMap<>();
-            KernelUserVOS.stream().forEach(KernelUserVO ->{
+            KernelUserVOS.stream().forEach(KernelUserVO -> {
                 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
                 userNameMap.put(KernelUserVO.getUsername(), KernelUserVO.getRealName());
                 <%_ } else  {-%>
@@ -104,15 +103,15 @@ public class ExcelTranslateUtil {
             }
             ObjectMapper objectMapper = SpringContext.getBean(ObjectMapper.class);
             List<T> arrayList = new ArrayList<>();
-            jsonArray.stream().forEach(json->{
+            jsonArray.stream().forEach(json -> {
                 try {
-                    arrayList.add(objectMapper.readValue(json.toString(),pojoClass));
+                    arrayList.add(objectMapper.readValue(json.toString(), pojoClass));
                 } catch (JsonProcessingException e) {
                     e.printStackTrace();
                 }
             });
             return arrayList;
-        }else {
+        } else {
             return list;
         }
     }
@@ -125,7 +124,7 @@ public class ExcelTranslateUtil {
      * @param <T>
      * @return ExcelExportEntity对象集合
      */
-    public static  <T> List<ExcelExportEntity> createExcelExportEntityList(List<ColHeader> headList, Class<T> pojoClass) {
+    public static <T> List<ExcelExportEntity> createExcelExportEntityList(List<ColHeader> headList, Class<T> pojoClass) {
         List<ExcelExportEntity> colList = new ArrayList<>();
         Field[] fields = PoiPublicUtil.getClassFields(pojoClass);
         HashMap<String, Excel> fieldMap = new HashMap<>();
@@ -154,11 +153,11 @@ public class ExcelTranslateUtil {
     /**
      * 导出 Excel 数据为字节数组
      *
-     * @param exportParams  导出配置参数，包括导出文件名、表格标题等信息
-     * @param colList       Excel 表格列的配置列表，包括列名、字段名等信息
-     * @param results       要导出的数据列表
-     * @param pojoClass     数据对象的类型，用于指定数据列表中对象的类型
-     * @param <T>           泛型类型参数，代表数据对象的类型
+     * @param exportParams 导出配置参数，包括导出文件名、表格标题等信息
+     * @param colList      Excel 表格列的配置列表，包括列名、字段名等信息
+     * @param results      要导出的数据列表
+     * @param pojoClass    数据对象的类型，用于指定数据列表中对象的类型
+     * @param <T>          泛型类型参数，代表数据对象的类型
      * @return 包含导出数据的字节数组，可以用于生成 Excel 文件
      */
     public static <T extends VO> byte[] export(ExportParams exportParams, List<ExcelExportEntity> colList, List<T> results, Class<T> pojoClass) {
@@ -166,7 +165,7 @@ public class ExcelTranslateUtil {
 
         Workbook workbook = null;
         if (exportParams == null) {
-            exportParams= new ExportParams(null, null, ExcelType.XSSF);
+            exportParams = new ExportParams(null, null, ExcelType.XSSF);
             IExcelDictHandler excelDictHandler = SpringContext.getBean("excelDictHandler", IExcelDictHandler.class);
             // 设置字典处理器
             exportParams.setDictHandler(excelDictHandler);

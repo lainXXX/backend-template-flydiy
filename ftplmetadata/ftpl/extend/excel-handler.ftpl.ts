@@ -50,7 +50,7 @@ export class ExcelHandlerFtpl extends MainHandler {
 
                 let appCode = workInfo.code;
                 let runtimeExcelHandlerImports: string[] = [];
-                runtimeExcelHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.runtimesystem.RuntimeSystemDictApi;`);
+                runtimeExcelHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.system.RuntimeDictApi;`);
                 runtimeExcelHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.ListDictDataByTypeCodeQuery;`);
                 runtimeExcelHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.GetDictByCodesVO;`);
                 await fs.writeFile(`${autoSourceBasePath}/extend/poi/excel/ExcelDictHandlerImpl.java`, await ejs.render(

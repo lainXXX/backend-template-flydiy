@@ -32,7 +32,6 @@ import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
 import com.baomidou.mybatisplus.core.conditions.query.QueryWrapper;
 import org.springframework.stereotype.Service;
 import org.springframework.transaction.annotation.Transactional;
-import org.apache.commons.collections4.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.javers.core.diff.Change;
@@ -132,35 +131,34 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         // 执行预留前置事件
         <%- classNameLower %>Plugin.beforeOnCreate(records, "<%- methodName %>", context);
-    <%_ let existSavedField = false;
-    apiDefinition.inputParams.forEach(inputParam => {
-        field = fn.getCurrentTableField(inputParam.propertyName);
-        if (field == null) {return true}
-        if (!field.primaryKey) { existSavedField = true }
-    }); -%>
+<%_ let existSavedField = false;
+apiDefinition.inputParams.forEach(inputParam => {
+    field = fn.getCurrentTableField(inputParam.propertyName);
+    if (field == null) {return true}
+    if (!field.primaryKey) { existSavedField = true }
+}); -%>
 
-        <%# 验证字段组合唯一性是否重复 -%>
-    <%_ table = fn.getCurrentTable();
-    if (table.table.indexJson) { -%>
+<%# 验证字段组合唯一性是否重复 -%>
+<%_ table = fn.getCurrentTable();
+if (table.table.indexJson) { -%>
 
-        // 验证字段组合唯一性是否重复
-    <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
-        let pairStr = "";
-        complexIndex.columns.forEach((col, idx) => {
-            field = fn.getCurrentTableField(col);
-            const uniqueName = util.capFirst(field.propertyName);
-            const uniqueValue = 'record.get' + uniqueName + '()'
-            if(pairStr) {
-                pairStr = pairStr + ',';
-            }
-            pairStr = pairStr + 'Pair.of(' + classPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-         });  -%>
-        DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
-    <%_ });
-    } -%>
-    <%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
+// 验证字段组合唯一性是否重复
+<%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+    let pairStr = "";
+    complexIndex.columns.forEach((col, idx) => {
+        field = fn.getCurrentTableField(col);
+        const uniqueName = util.capFirst(field.propertyName);
+        const uniqueValue = 'record.get' + uniqueName + '()'
+        if(pairStr) {
+            pairStr = pairStr + ',';
+        }
+        pairStr = pairStr + 'Pair.of(' + classPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+    });  -%>
+    DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
+<%_ });
+} -%>
+<%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
     <%_ if(existSavedField) { -%>
-
         // 写入数据库
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
         record = RuntimeDataSocpeFieldFilterUtil.beforeWrite(record);
@@ -221,32 +219,32 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件
         <%- classNameLower %>Plugin.beforeOnUpdate(records, "<%- methodName %>", context);
 
-    <%_ let existSavedField = false;
-    apiDefinition.inputParams.forEach(inputParam => {
-        field = fn.getCurrentTableField( inputParam.propertyName);
-        if (field == null) {return true}
-        if (!field.primaryKey) { existSavedField = true }
-    }); -%>
-        <%# 验证字段组合唯一性是否重复 -%>
-    <%_ table = fn.getCurrentTable();
-    if (table.table.indexJson) { -%>
-
-        // 验证字段组合唯一性是否重复
-    <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
-        let pairStr = "";
-        complexIndex.columns.forEach((col, idx) => {
-            field = fn.getCurrentTableField( col);
-            const uniqueName = util.capFirst(field.propertyName);
-            const uniqueValue = 'record.get' + uniqueName + '()'
-            if(pairStr) {
-                pairStr = pairStr + ',';
-            }
-            pairStr = pairStr + 'Pair.of(' + classPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-         });  -%>
-        DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- classPOName %>::getId,record.getId())));
-    <%_ });
-    } %>
+<%_ let existSavedField = false;
+apiDefinition.inputParams.forEach(inputParam => {
+    field = fn.getCurrentTableField( inputParam.propertyName);
+    if (field == null) {return true}
+    if (!field.primaryKey) { existSavedField = true }
+}); -%>
+<%# 验证字段组合唯一性是否重复 -%>
+<%_ table = fn.getCurrentTable();
+if (table.table.indexJson) { -%>
+// 验证字段组合唯一性是否重复
+<%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+    let pairStr = "";
+    complexIndex.columns.forEach((col, idx) => {
+        field = fn.getCurrentTableField( col);
+        const uniqueName = util.capFirst(field.propertyName);
+        const uniqueValue = 'record.get' + uniqueName + '()'
+        if(pairStr) {
+            pairStr = pairStr + ',';
+        }
+        pairStr = pairStr + 'Pair.of(' + classPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+    });  -%>
+    DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- classPOName %>::getId,record.getId())));
+<%_ });
+} -%>
         int updateFlag = 0;
+
     <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
         <%_ if (table.table.optimisticLock) { -%>
         // 检查乐观锁
@@ -342,35 +340,37 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
              if (field == null) {return true}
              if (!field.primaryKey) { existSavedField = true }
          })  -%>
-        <%# 验证字段组合唯一性是否重复 -%>
-        <%_ table = fn.getCurrentTable()
-         if (table.table.indexJson) { -%>
-        // 验证字段组合唯一性是否重复
-        <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
-        let pairStr = "";
-        complexIndex.columns.forEach((col, idx) => {
-            field = fn.getCurrentTableField( col)
-            const uniqueName = util.capFirst(field.propertyName)
-            const uniqueValue = 'record.get' + uniqueName + '()'
-            if(pairStr) {
-                pairStr = pairStr + ',';
-            }
-            pairStr = pairStr + 'Pair.of(' + classPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
-        })  -%>
-        if (ObjectUtil.isEmpty(form.getId())) {
-            DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- classPOName %>::getId,record.getId())));
-        } else {
-            DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
+<%# 验证字段组合唯一性是否重复 -%>
+<%_ table = fn.getCurrentTable()
+if (table.table.indexJson) { -%>
+    // 验证字段组合唯一性是否重复
+    <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+    let pairStr = "";
+    complexIndex.columns.forEach((col, idx) => {
+        field = fn.getCurrentTableField( col)
+        const uniqueName = util.capFirst(field.propertyName)
+        const uniqueValue = 'record.get' + uniqueName + '()'
+        if(pairStr) {
+            pairStr = pairStr + ',';
         }
-        <%_ })
-         }  -%>
-        <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
-            <%_ if(idType == 'String'){ -%>
-        if (StrUtil.isBlank(form.getId())) {
-            <%_ }else { -%>
+        pairStr = pairStr + 'Pair.of(' + classPOName + '::get' + uniqueName + ', ' + uniqueValue + ')';
+        })  -%>
+    if (ObjectUtil.isEmpty(form.getId())) {
+        DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- classPOName %>::getId,record.getId())));
+    } else {
+        DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
+    }
+    <%_ })
+    }  -%>
+    <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
+        <%_ if(idType == 'String'){ -%>
+    if (StrUtil.isBlank(form.getId())) {
+    <%_ }else { -%>
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+        // 数据过滤
         record = RuntimeDataSocpeFieldFilterUtil.beforeWrite(record);
     <%_ }  -%>
+
         if (null == form.getId()) {
             <%_ } -%>
             // 写入数据库
@@ -428,7 +428,6 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 }
             }
         <%_ })} -%>
-
         <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>
             if (updateFlag > 0) {
                 // 发送审计事件，做数据对比
@@ -451,6 +450,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%- classNameLower %>Plugin.afterOnSaveOrUpdate(records, "<%- methodName %>", context);
         <%_ } -%>
 
+        // 返回主键
         return record.getId();
     }
 
@@ -464,20 +464,20 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         Map<String, Object> context = new HashMap<>();
         context.put("forms", forms);
 
-        if (forms == null || forms.size() == 0) {
+        // 表单校验
+        if (CollUtil.isEmpty(forms)) {
             return new ArrayList<>();
         }
 
         // 执行预留前置事件（全部）
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'FormList' %>(forms, "<%- methodName %>", context);
 
+        // 创建主键集合
         List<<%- idType %>> ids = new ArrayList<>();
 
         // 表单转换PO
         Map<String, <%- classPOName %>> recordMap = new HashMap<>();
         List<<%- classPOName %>> records = forms.stream().map(form -> {
-
-            // 表单转换PO
             <%- classPOName %> record = <%- className %>Convert.toPo(form);
             recordMap.put(form.toString(), record);
             return record;
@@ -486,13 +486,15 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件（全部）
         <%- classNameLower %>Plugin.beforeOnCreate(records, "<%- methodName %>", context);
 
-        // 保存数据库
+        // 批量过滤数据
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
         for (Map.Entry<String, <%- classPOName %>> entry : recordMap.entrySet()) {
             <%- classPOName %> newRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(entry.getValue());
             recordMap.put(entry.getKey(), newRecord);
         }
     <%_ }  -%>
+
+        // 批量保存数据库
         saveBatch(records);
 
     <%_ if (multiMeta.length > 0) {
@@ -513,7 +515,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%_ }) -%>
         }
     <%_ } -%>
-
+        // 获取主键
         records.forEach(record -> {
             ids.add(record.getId());
         });
@@ -521,6 +523,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.afterOnCreate(records, "<%- methodName %>", context);
 
+        // 返回主键集合
         return ids;
     }
 
@@ -534,7 +537,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         Map<String, Object> context = new HashMap<>();
         context.put("forms", forms);
 
-        if (forms == null || forms.size() == 0) {
+        // 表单校验
+        if (CollUtil.isEmpty(forms)) {
             return false;
         }
 
@@ -555,6 +559,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         return true;
     }
+
     <%_} if (apiType == 'NEW_IMPORT') { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -568,7 +573,8 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 错误数据集合
         List<<%- pojoClassName %>Form> failureDataList = new ArrayList<>();
 
-        if (forms == null || forms.size() == 0) {
+        // 表单校验
+        if (CollUtil.isEmpty(forms)) {
             return failureDataList;
         }
 
@@ -585,7 +591,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.propertyName)%>NotNullCollect)) {
             forms.removeAll(<%- util.uncapFirst(field.propertyName)%>NotNullCollect);
-            <%- util.uncapFirst(field.propertyName)%>NotNullCollect.stream().forEach(importExcelForm -> {
+            <%- util.uncapFirst(field.propertyName)%>NotNullCollect.forEach(importExcelForm -> {
                 importExcelForm.setErrorMessage_System("<%- field.columnDisplayName.replace(/_/g, '-') %>不能为空！");
             });
             failureDataList.addAll(<%- util.uncapFirst(field.propertyName)%>NotNullCollect);
@@ -600,7 +606,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.propertyName)%>MaxCollect)) {
             forms.removeAll(<%- util.uncapFirst(field.propertyName)%>MaxCollect);
-            <%- util.uncapFirst(field.propertyName)%>MaxCollect.stream().forEach(importExcelForm -> {
+            <%- util.uncapFirst(field.propertyName)%>MaxCollect.forEach(importExcelForm -> {
                 importExcelForm.setErrorMessage_System("<%- field.columnDisplayName.replace(/_/g, '-') %>长度超过最大长度限制！");
             });
             failureDataList.addAll(<%- util.uncapFirst(field.propertyName)%>MaxCollect);
@@ -641,7 +647,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         if (CollUtil.isNotEmpty(<%- uniqueNameLower %>List)) {
             forms.removeAll(<%- uniqueNameLower %>List);
-                <%- uniqueNameLower %>List.stream().forEach(<%- uniqueNameLower %>Form -> {
+                <%- uniqueNameLower %>List.forEach(<%- uniqueNameLower %>Form -> {
                 <%- uniqueNameLower %>Form.setErrorMessage_System("唯一键<%- columnDisplayName %>不能为空！");
             });
             failureDataList.addAll(<%- uniqueNameLower %>List);
@@ -655,7 +661,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
             if (<%- uniqueNameLower %>Forms.size() > 1) {
                 forms.removeAll(<%- uniqueNameLower %>Forms);
-                <%- uniqueNameLower %>Forms.stream().forEach(<%- uniqueNameLower %>Form -> {
+                <%- uniqueNameLower %>Forms.forEach(<%- uniqueNameLower %>Form -> {
                     <%- uniqueNameLower %>Form.setErrorMessage_System("<%- errorMessage %>");
                 });
                 failureDataList.addAll(<%- uniqueNameLower %>Forms);
@@ -663,7 +669,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         }
 
         <%_ } -%>
-        forms.stream().forEach(importExcelForm -> {
+        forms.forEach(importExcelForm -> {
             Long count = 0L;
             if (ObjectUtil.isNotEmpty(importExcelForm.getId())) {
                 count = DataCheckUtil.checkUniIndexNotThrow(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%- pairStr %>), DataCheckUtil.of(Pair.of(<%- classPOName %>::getId, importExcelForm.getId())));
@@ -690,7 +696,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
             if (CollUtil.isNotEmpty(idIsNotNullCollect)) {
                 forms.removeAll(idIsNotNullCollect);
-                idIsNotNullCollect.stream().forEach(importExcelForm -> {
+                idIsNotNullCollect.forEach(importExcelForm -> {
                     importExcelForm.setErrorMessage_System("新增数据主键Id不能有值！");
                 });
                 failureDataList.addAll(idIsNotNullCollect);
@@ -705,6 +711,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             // 保存数据库
             saveBatch(records);
 
+            // 统计保存结果
             importResultVO.setCreateSuccessSize(records.size());
             importResultVO.setUpdateSuccessSize(0);
             importResultVO.setFailureSize(failureDataList.size());
@@ -721,7 +728,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
             if (CollUtil.isNotEmpty(idIsNullCollect)) {
                 forms.removeAll(idIsNullCollect);
-                idIsNullCollect.stream().forEach(importExcelForm -> {
+                idIsNullCollect.forEach(importExcelForm -> {
                     importExcelForm.setErrorMessage_System("更新数据主键Id不能为空！");
                 });
                 failureDataList.addAll(idIsNullCollect);
@@ -729,7 +736,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
             List<<%- pojoClassName %>Form> notExistData = new ArrayList<>();
 
-            forms.stream().forEach(importExcelForm -> {
+            forms.forEach(importExcelForm -> {
                 <%_ if (table.table.logicEnable) { -%>
                 <%- classPOName %> <%- util.uncapFirst(classPOName) %> = logicGetById(importExcelForm.getId());
                 <%_ } else { -%>
@@ -742,6 +749,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 }
             });
 
+            // 移除不存在的数据
             forms.removeAll(notExistData);
 
             <%_ if (table.table.optimisticLock) { -%>
@@ -757,6 +765,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 }
             });
 
+            // 移除检查失败的数据
             forms.removeAll(checkOptimisticLockFailureData);
 
             <%_ } -%>
@@ -773,6 +782,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             updateBatchById(records);
             <%_ } -%>
 
+            // 统计更新结果
             importResultVO.setCreateSuccessSize(0);
             importResultVO.setUpdateSuccessSize(records.size());
             importResultVO.setFailureSize(failureDataList.size());
@@ -789,7 +799,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
             List<<%- pojoClassName %>Form> notExistData = new ArrayList<>();
 
-            updateDataList.stream().forEach(importExcelForm -> {
+            updateDataList.forEach(importExcelForm -> {
                 <%_ if (table.table.logicEnable) { -%>
                 <%- classPOName %> <%- util.uncapFirst(classPOName) %> = logicGetById(importExcelForm.getId());
                 <%_ } else { -%>
@@ -802,6 +812,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 }
             });
 
+            // 移除不存在的数据
             forms.removeAll(notExistData);
 
             <%_ if (table.table.optimisticLock) { -%>
@@ -822,6 +833,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 }
             });
 
+            // 移除检查失败的数据
             forms.removeAll(checkOptimisticLockFailureData);
 
             <%_ } -%>
@@ -851,6 +863,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 <%_ } -%>
             }
 
+            // 统计更新结果
             importResultVO.setCreateSuccessSize(createData.size());
             importResultVO.setUpdateSuccessSize(updateData.size());
             importResultVO.setFailureSize(failureDataList.size());
@@ -859,6 +872,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             <%- classNameLower %>Plugin.afterOnSaveOrUpdate(records, "importExcelByMode", context);
         }
 
+        // 返回失败的数据
         return failureDataList;
     }
 
@@ -875,26 +889,25 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件（全部）
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'FormList' %>(forms, "<%- methodName %>", context);
 
-        if (forms == null || forms.size() == 0) {
+        // 表单校验
+        if (CollUtil.isEmpty(forms)) {
             return false;
         }
 
         // 表单转换PO
         Map<String, <%- classPOName %>> recordMap = new HashMap<>();
         List<<%- classPOName %>> records = forms.stream().map(form -> {
-
             // 获取提交表单的ID
             Object id = BeanUtil.getFieldValue(form, "id");
-
+            // 验证ID
             if (id == null) {
                 throw new ValidatorException(ValidatorExceptionEnum.IN_PARAMETER_MUST_CONTAIN_ID_WHEN_UPDATE);
             }
-
             // 表单转换PO
             <%- classPOName %> record = <%- className %>Convert.toPo(form);
             recordMap.put(form.toString(), record);
+            // 返回PO对象
             return record;
-
         }).collect(Collectors.toList());
 
         // 执行预留前置事件（全部）
@@ -942,6 +955,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.afterOnUpdate(records, "<%- methodName %>", context);
 
+        // 返回成功
         return true;
     }
 
@@ -953,19 +967,21 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
-
-        if (CollectionUtils.isEmpty(ids)) {
-            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "入参不允许为空");
-        }
-
         context.put("ids", ids);
 
-        // 执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnDeleteByIds(ids, "<%- methodName %>", context);
+        // 校验入参
+        if (CollUtil.isEmpty(ids)) {
+            throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "入参不允许为空");
+        }
 
         if (ids.size() > <%- maxRemoveSize %>) {
             throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{<%- maxRemoveSize %>});
         }
+
+        // 执行预留前置事件
+        <%- classNameLower %>Plugin.beforeOnDeleteByIds(ids, "<%- methodName %>", context);
+
+
 
         // 查询数据库
         <%_ if (table.table.logicEnable) { -%>
@@ -977,6 +993,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件（即将被删除的数据）
         <%- classNameLower %>Plugin.beforeOnDelete(records, "<%- methodName %>", context);
 
+        // 删除数据
         <%_ if (table.table.logicEnable) { -%>
         logicRemoveByIds(ids);
         <%_ } else { -%>
@@ -992,6 +1009,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件（已被删除的数据）
         <%- classNameLower %>Plugin.afterOnDelete(records, "<%- methodName %>", context);
 
+        // 删除成功
         return true;
     }
 
@@ -1014,6 +1032,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         <%- classPOName %> record = mapper.selectById(id);
         <%_ } -%>
 
+        // 如果没有数据，则返回空对象
         if (record == null) {
             return new <%- className + 'VO' %>();
         }
@@ -1029,10 +1048,10 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
 
         <%_ })} -%>
-
         // 执行预留后置事件
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
 
+        // 返回结果
         return result;
     }
 
@@ -1057,10 +1076,9 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         // 循环包装
         List<<%- className + 'VO' %>> results = new ArrayList<>();
-
         records.forEach(record -> {
-
             if (record != null) {
+                // 转换VO对象
                 <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
             <%_ if (multiMeta.length > 0) { -%>
 
@@ -1071,10 +1089,9 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
                 result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
 
             <%_ })} -%>
-
                 // 执行预留后置事件（单条）
                 <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
-
+                // 添加到结果集
                 results.add(result);
             }
         });
@@ -1082,6 +1099,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
 
+        // 返回结果
         return results;
     }
 
@@ -1097,11 +1115,11 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         // 单页最大数量
         Long maxOutput = query.get_maxOutput_();
-
         if (ObjUtil.isEmpty(maxOutput)) {
             maxOutput = 10000L;
         }
 
+        // 校验入参
         if (pageQuery.getPageSize() > maxOutput) {
             throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{maxOutput});
         }
@@ -1113,44 +1131,43 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         PageData<<%- className + 'VO' %>> pageResultVO = new PageData<>();
         pageResultVO.setPageIndex(pageQuery.getPageIndex());
         pageResultVO.setPageSize(pageQuery.getPageSize());
-
         IPage<<%- classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
 
         // 构造QueryWrapper
         MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
+        // 执行查询
         <%_ if (table.table.logicEnable) { -%>
         IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
         <%_ } else { -%>
         IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
         <%_ } -%>
 
+        // 获取数据
         List<<%- classPOName %>> records = pageResult.getRecords();
 
-        if (records == null || records.isEmpty()) {
+        // 判断是否为空
+        if (CollUtil.isEmpty(records)) {
+            // 设置总数量
             pageResultVO.setTotal(pageResult.getTotal());
-
-            // 返回空对象
+            // 创建空集合
             List<<%- className + 'VO' %>> results = new ArrayList<>();
-
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
-
+            // 设置结果
             pageResultVO.setRows(results);
         } else {
+            // 设置总数量
             pageResultVO.setTotal(pageResult.getTotal());
-
+            // 数据转换
             List<<%- className + 'VO' %>> results = records.stream().map(record -> {
-
+                // 转换VO对象
                 <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
-
                 // 执行预留后置事件（单条）
                 <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
-
+                // 返回VO对象
                 return result;
-
             }).collect(Collectors.toList());
-
             <%_ if (multiMeta.length > 0) { -%>
             // 查询人员部门多选记录
             List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
@@ -1166,8 +1183,11 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
 
+            // 设置结果
             pageResultVO.setRows(results);
         }
+
+        // 返回结果
         return pageResultVO;
     }
 
@@ -1394,7 +1414,6 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         // 构造MPJLambdaWrapper
         MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
-
         queryWrapper.getSelectColumns().clear();
 
         <%_ if (table.table.logicEnable) { -%>
@@ -1435,17 +1454,18 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件（将要被删除的数据）
         <%- classNameLower %>Plugin.beforeOnDelete(records, "<%- methodName %>", context);
 
-        if (records.size() == 0) {
+        // 如果没有数据，则返回
+        if (records.isEmpty()) {
             return 0L;
         }
 
         // 最大删除数量
         Long maxOutput = query.get_maxOutput_();
-
         if (ObjUtil.isEmpty(maxOutput)) {
             maxOutput = 10000L;
         }
 
+        // 如果数据超过最大删除数量，则抛出异常
         if (records.size() > maxOutput) {
             throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{maxOutput});
         }
@@ -1467,6 +1487,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留后置事件（已被删除的数据）
         <%- classNameLower %>Plugin.afterOnDelete(records, "<%- methodName %>", context);
 
+        // 返回删除数量
         return Long.valueOf(records.size());
     }
 
@@ -1492,7 +1513,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         List<<%- classPOName %>> records = mapper.selectList(queryWrapper);
         <%_ } -%>
 
-        if (records.size() == 0) {
+        if (records.isEmpty()) {
             return new <%- className + 'VO' %>();
         }
 
@@ -1538,6 +1559,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         // 构造QueryWrapper
         LambdaQueryWrapper<<%- classPOName %>> queryWrapper = Wrappers.<<%-classPOName%>>lambdaQuery();
+
         if (StrUtil.isNotBlank(query.getKeyword())) {
             queryWrapper.and(t -> {
             <%_ for (let columnId of fuzzyConfig) {
@@ -1547,7 +1569,6 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             });
         }
 
-
         // 查询数据
         <%_ if (table.table.logicEnable) { -%>
         List<<%- classPOName %>> records = mapper.logicSelectList(queryWrapper);
@@ -1555,7 +1576,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         List<<%- classPOName %>> records = mapper.selectList(queryWrapper);
         <%_ } -%>
 
-        if (records == null || records.size() == 0) {
+        if (CollUtil.isEmpty(records)) {
 
             // 返回空集合
             List<<%- className + 'VO' %>> results = new ArrayList<>();
@@ -1627,31 +1648,26 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             });
         }
 
-
         // 查询数据
         List<<%- classPOName %>> records = mapper.selectList(queryWrapper);
 
-        if (records == null || records.size() == 0) {
-
-        // 返回空集合
+        if (CollUtil.isEmpty(records)) {
+        // 创建空集合
         List<<%- className + 'VO' %>> results = new ArrayList<>();
-
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
-
-            return results;
+        // 返回空集合
+        return results;
         }
 
         // 转换数据
         List<<%- className + 'VO' %>> results = records.stream().map(record -> {
-
+        // 转换VO对象
         <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
-
         // 执行预留后置事件（单条）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
-
-            return result;
-
+        // 返回VO对象
+        return result;
         }).collect(Collectors.toList());
 
         <%_ if (multiMeta.length > 0) { -%>
@@ -1690,10 +1706,11 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         // 构造MPJLambdaWrapper
         MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
-
         queryWrapper.getSelectColumns().clear();
 
+        // 创建<%- classPOName %>对象集合
         List<<%- classPOName %>> records = new ArrayList<>();
+
         // 查询数据
         <%_ if (table.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
@@ -1717,29 +1734,25 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         }
         <%_ } -%>
 
-        if (records == null || records.size() == 0) {
-
-            // 返回空集合
+        // 如果数据为空，则返回空集合
+        if (CollUtil.isEmpty(records)) {
+            // 创建空集合
             List<<%- className + 'VO' %>> results = new ArrayList<>();
-
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
-
+            // 返回空集合
             return results;
         }
 
         // 转换数据
         List<<%- className + 'VO' %>> results = records.stream().map(record -> {
-
+            // 转换VO对象
             <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
-
             // 执行预留后置事件（单条）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
-
+            // 返回VO对象
             return result;
-
         }).collect(Collectors.toList());
-
         <%_ if (multiMeta.length > 0) { -%>
         // 查询人员部门多选记录
         List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
@@ -1757,6 +1770,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
 
+        // 返回结果
         return results;
     }
 
@@ -1774,9 +1788,9 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         // 构造MPJLambdaWrapper
         MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
-
         queryWrapper.getSelectColumns().clear();
 
+        // 创建<%- classPOName %>对象集合
         List<<%- classPOName %>> records = new ArrayList<>();
 
         // 查询数据
@@ -1785,51 +1799,45 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         queryWrapper.selectAll(<%- className %>PO.class, "t");
         for (int i = 1; i <= pageIndexMax; i++) {
-
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
             IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
             records.addAll(pageResult.getRecords());
-
         }
         <%_ } else { -%>
         Long count = mapper.selectCount(queryWrapper);
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         queryWrapper.selectAll(<%- className %>PO.class, "t");
         for (int i = 1; i <= pageIndexMax; i++) {
-
             IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
             IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
             records.addAll(pageResult.getRecords());
-
         }
         <%_ } -%>
 
-        if (records == null || records.size() == 0) {
-
-            // 返回空集合
+        // 如果没有数据，则返回空集合
+        if (CollUtil.isEmpty(records)) {
+            // 创建空集合
             List<<%- pojoVOClassName %>> results = new ArrayList<>();
-
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
-
+            // 返回空集合
             return results;
         }
 
         // 转换数据
         List<<%- pojoVOClassName %>> results = records.stream().map(record -> {
-
+            // 转换VO对象
             <%- pojoVOClassName %> result = <%- className %>Convert.to<%- methodNameUpper %>Vo(record);
-
             // 执行预留后置事件（单条）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
-
+            // 返回VO对象
             return result;
-
         }).collect(Collectors.toList());
 
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
 
+        // 返回结果
         return results;
     }
 
@@ -1857,39 +1865,40 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
         <%_ } -%>
 
+        // 获取数据
         List<<%- classPOName %>> records = pageResult.getRecords();
 
+        // 创建<%- pojoVOClassName %>对象集合
         List<<%- pojoVOClassName %>> results = new ArrayList<>();
 
-        if (records == null || records.isEmpty()) {
-
+        // 如果没有数据，则返回空集合
+        if (CollUtil.isEmpty(records)) {
+            // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "export", context);
-
+            // 返回空集合
             return results;
-
         } else {
-
             // 转换数据
             results = records.stream().map(record -> {
-
+                // 转换VO对象
                 <%- pojoVOClassName %> result = <%- className %>Convert.to<%- methodNameUpper %>Vo(record);
-
                 // 执行预留后置事件（单条）
                 <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
-
+                // 返回VO对象
                 return result;
-
             }).collect(Collectors.toList());
         }
 
         // 过滤空数据
         List<<%- pojoVOClassName %>> exportDataList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
 
+        // 翻译数据
         exportDataList = ExcelTranslateUtil.translate(exportDataList, <%- pojoVOClassName %>.class);
 
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "<%- methodName %>", context);
 
+        // 返回结果
         return exportDataList;
     }
 
@@ -1914,24 +1923,23 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         List<<%- pojoClassName + 'VO' %>> results = new ArrayList<>();
 
         records.forEach(record -> {
-
             if (record != null) {
-
                 // 转换为VO对象
                 <%- pojoClassName + 'VO' %> result = <%- className %>Convert.to<%- methodNameUpper %>Vo(record);
-
                 // 执行预留后置事件（单条）
                 <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "getExportDataByIds", context);
-
+                // 添加到结果集
                 results.add(result);
             }
         });
 
+        // 翻译数据
         List<<%- pojoClassName + 'VO' %>> exportDataList = ExcelTranslateUtil.translate(results, <%- pojoVOClassName %>.class);
 
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "getExportDataByIds", context);
 
+        // 返回结果
         return exportDataList;
     }
 
@@ -1945,6 +1953,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         context.put("query", query);
         context.put("pageQuery", pageQuery);
 
+        // 校验入参
         if (pageQuery.getPageSize() > <%- maxPageSize %>) {
             throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{<%- maxPageSize %>});
         }
@@ -1956,40 +1965,36 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         PageData<<%- className + 'VO' %>> pageResultVO = new PageData<>();
         pageResultVO.setPageIndex(pageQuery.getPageIndex());
         pageResultVO.setPageSize(pageQuery.getPageSize());
-
         <%_ if (table.table.logicEnable) { -%>
         IPage<<%- classPOName %>> pageResult = logicPage(pageQuery, query);
         <%_ } else { -%>
         IPage<<%- classPOName %>> pageResult = page(pageQuery, query);
         <%_ } -%>
 
+        // 获取数据
         List<<%- classPOName %>> records = pageResult.getRecords();
 
-        if (records == null || records.isEmpty()) {
-
+        // 如果没有数据，则返回空集合
+        if (CollUtil.isEmpty(records)) {
+            // 设置总数
             pageResultVO.setTotal(pageResult.getTotal());
-
-            // 返回空对象
+            // 创建空集合
             List<<%- className + 'VO' %>> results = new ArrayList<>();
-
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
-
+            // 设置数据
             pageResultVO.setRows(results);
-
         } else {
-
+            // 设置总数
             pageResultVO.setTotal(pageResult.getTotal());
-
+            // 数据转换
             List<<%- className + 'VO' %>> results = records.stream().map(record -> {
-
+                // 转换为VO对象
                 <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
-
                 // 执行预留后置事件（单条）
                 <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
-
+                // 返回VO对象
                 return result;
-
             }).collect(Collectors.toList());
             <%_ if (multiMeta.length > 0) { -%>
 
@@ -2007,9 +2012,11 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
 
+            // 设置数据
             pageResultVO.setRows(results);
         }
 
+        // 返回结果
         return pageResultVO;
     }
 
@@ -2068,13 +2075,13 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         List<<%- classPOName %>> records = list(query);
         <%_ } -%>
 
-        if (records == null || records.size() == 0) {
-            // 返回空对象
+        // 如果没有数据，则返回空集合
+        if (CollUtil.isEmpty(records)) {
+            // 创建空集合
             List<<%- className + 'VO' %>> results = new ArrayList<>();
-
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
-
+            // 返回空集合
             return results;
         }
 
@@ -2105,6 +2112,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
 
+        // 返回结果
         return results;
     }
 
@@ -2120,6 +2128,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件
         <%- classNameLower %>Plugin.beforeOnQuery(query, "<%- methodName %>", context);
 
+        // 查询数据
         <%_ if (table.table.logicEnable) { -%>
         Long count = logicCount(query);
         <%_ } else { -%>
@@ -2129,6 +2138,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留后置事件
         <%- classNameLower %>Plugin.afterOnQueryCount(count, "<%- methodName %>", context);
 
+        // 返回结果
         return count;
     }
 
@@ -2155,39 +2165,40 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         IPage<<%- classPOName %>> pageResult = page(page, query);
         <%_ } -%>
 
+        // 获取数据
         List<<%- classPOName %>> records = pageResult.getRecords();
 
+        // 创建<%- pojoVOClassName %>对象集合
         List<<%- pojoVOClassName %>> results = new ArrayList<>();
 
-        if (records == null || records.isEmpty()) {
-
+        // 如果没有数据，则返回空集合
+        if (CollUtil.isEmpty(records)) {
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
-
+            // 返回空集合
             return results;
-
         } else {
-
+            // 数据转换
             results = records.stream().map(record -> {
-
+                // 转换VO对象
                 <%- pojoVOClassName %> result = <%- className %>Convert.to<%- methodNameUpper %>Vo(record);
-
                 // 执行预留后置事件（单条）
                 <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
-
+                // 返回VO对象
                 return result;
-
             }).collect(Collectors.toList());
         }
 
         // 过滤空数据
         List<<%- pojoVOClassName %>> exportDataList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
 
+        // 翻译数据
         exportDataList = ExcelTranslateUtil.translate(exportDataList, <%- pojoVOClassName %>.class);
 
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "<%- methodName %>", context);
 
+        // 返回结果
         return exportDataList;
     }
 
@@ -2210,26 +2221,24 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
 
         // 循环包装
         List<<%- pojoClassName + 'VO' %>> results = new ArrayList<>();
-
         records.forEach(record -> {
-
             if (record != null) {
-
                 // 转换为VO对象
                 <%- pojoClassName + 'VO' %> result = <%- className %>Convert.to<%- methodNameUpper %>Vo(record);
-
                 // 执行预留后置事件（单条）
                 <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "getExportDataByIds", context);
-
+                // 添加到结果集
                 results.add(result);
             }
         });
 
+        // 翻译数据
         List<<%- pojoClassName + 'VO' %>> exportDataList = ExcelTranslateUtil.translate(results, <%- pojoVOClassName %>.class);
 
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "getExportDataByIds", context);
 
+        // 返回结果
         return exportDataList;
     }
 
@@ -2243,12 +2252,14 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // 执行预留前置事件
         <%- classNameLower %>Plugin.beforeOnQuery(query, "getAdvanceExportTotal", context);
 
+        // 查询数据
         <%_ if (table.table.logicEnable) { -%>
         Long count = logicCount(query);
         <%_ } else { -%>
         Long count = count(query);
         <%_ } -%>
 
+        // 返回结果
         return count;
     }
 
@@ -2282,7 +2293,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             // 执行预留后置事件
             <%- classNameLower %>Plugin.afterOnCreate(records, "<%- methodName %>", context);
         } else {
-             // 执行预留前置事件
+            // 执行预留前置事件
             <%- classNameLower %>Plugin.beforeOnUpdate(records, "<%- methodName %>", context);
 
             // 校验id
@@ -2361,9 +2372,9 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             context.put("startResponseInfo", startResponseInfo);
             logger.info("启动流程 ==> processStartForm: {}, startResponseInfo: {}", JSONUtil.toJsonStr(processStartForm), JSONUtil.toJsonStr(startResponseInfo));
             if (startResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode())
-                                || 10000 == startResponseInfo.getStatusCode() // 发起人自选
-                                || startResponseInfo.getData() != null) {
-                vo = BeanUtil.copyProperties(startResponseInfo.getData(),<%- className %>ProcessStartVO.class);
+                    || 10000 == startResponseInfo.getStatusCode() // 发起人自选
+                    || startResponseInfo.getData() != null) {
+                vo = BeanUtil.copyProperties(startResponseInfo.getData(), <%- className %>ProcessStartVO.class);
                 // TODO 这里成功可以判断是否要更新实体上关联的流程状态以及流程实例ID
 
                 if (10000 == startResponseInfo.getStatusCode()) {
@@ -2443,9 +2454,9 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
             ResponseInfo<ProcessStartedResultDTO> startResponseInfo = processEngineFeignClient.start(processStartForm);
             logger.info("启动流程 ==> processStartForm: {}, startResponseInfo: {}", JSONUtil.toJsonStr(processStartForm), JSONUtil.toJsonStr(startResponseInfo));
             if (startResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode())
-                                || 10000 == startResponseInfo.getStatusCode() // 发起人自选
-                                || startResponseInfo.getData() != null) {
-                vo = BeanUtil.copyProperties(startResponseInfo.getData(),<%- className %>ProcessStartVO.class);
+                    || 10000 == startResponseInfo.getStatusCode() // 发起人自选
+                    || startResponseInfo.getData() != null) {
+                vo = BeanUtil.copyProperties(startResponseInfo.getData(), <%- className %>ProcessStartVO.class);
                 // TODO 这里成功可以判断是否要更新实体上关联的流程状态以及流程实例ID
 
                 if (10000 == startResponseInfo.getStatusCode()) {
@@ -2850,6 +2861,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         // po转vo
         return records.stream().map(<%- className %>Convert::toVo).collect(Collectors.toList());
     }
+
     <%_ }
     if (apiType === 'TREE_LIST' && enableTreeList) { -%>
     @Override
@@ -2890,12 +2902,13 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         }
         <%_ } -%>
 
-        if (records == null || records.size() == 0) {
-            // 返回空集合
+        // 如果没有数据，则返回空集合
+        if (CollUtil.isEmpty(records)) {
+            // 创建空集合
             List<<%- className %>VO> results = new ArrayList<>();
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.afterOnTreeList(results, "treeList", context);
-
+            // 返回空集合
             return results;
         }
 
@@ -2958,12 +2971,13 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- classPOName
         }
         <%_ } -%>
 
-        if (records == null || records.size() == 0) {
-            // 返回空集合
+        // 如果没有数据，则返回空集合
+        if (CollUtil.isEmpty(records)) {
+            // 创建空集合
             List<<%- className %>VO> results = new ArrayList<>();
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.afterOnTreeList(results, "treeList", context);
-
+            // 返回空集合
             return results;
         }
 

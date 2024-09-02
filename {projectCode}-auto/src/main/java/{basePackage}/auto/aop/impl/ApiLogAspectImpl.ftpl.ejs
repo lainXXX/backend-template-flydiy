@@ -116,7 +116,7 @@ public class ApiLogAspectImpl implements ApiLogAspect {
         // 获取请求url
         String apiUrl = getURI();
         // 注解信息
-        ApiOperation apiOperation = (ApiOperation) getAnnotation(joinPoint);
+        ApiOperation apiOperation = getAnnotation(joinPoint);
         // 获取注解中的参数
         Map<String, String> paramMap = getParamMap(apiOperation);
         if (apiOperation == null) {
@@ -137,16 +137,16 @@ public class ApiLogAspectImpl implements ApiLogAspect {
             }
         } catch (Throwable e) {
             operatorStatus = 0;
-            if (responseInfo != null && responseInfo.getException() != null) {
-                message = responseInfo.getMessage();
-            }
-            // 判断操作是否成功
-            Integer statusHandle = operatorStatusHandle(responseInfo);
-            if (statusHandle != null) {
-                operatorStatus = statusHandle;
-            }
             message = e.getMessage();
             exception = new RuntimeException(e);
+        }
+        if (responseInfo != null && responseInfo.getException() != null) {
+            message = responseInfo.getMessage();
+        }
+        // 判断操作是否成功
+        Integer statusHandle = operatorStatusHandle(responseInfo);
+        if (statusHandle != null) {
+            operatorStatus = statusHandle;
         }
 
         if (!apiTypes.equals("*") && !apiTypeSet.contains(apiType)) {
@@ -159,9 +159,6 @@ public class ApiLogAspectImpl implements ApiLogAspect {
         context.put("logObj", operatorLog);
         context.put("resObjectInfo", resObjectInfo); 
         apiLogAspectPlugin.beforeOnPointcut(joinPoint, operatorLog, resObjectInfo, context);
-        if (operatorLog == null) {
-            return responseInfo;
-        }
         // 默认关闭 可支持手动打开
         if(applogLocalstorageEnable) {
             // 本地落表（异步）

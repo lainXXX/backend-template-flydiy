@@ -20,6 +20,7 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
     }
     fn: {
         getPrimaryKey: any
+        getPrimaryKeyGenerationType: any
     }
 
     init(MD: any) {
@@ -35,7 +36,8 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
         }
 
         this.fn = {
-            getPrimaryKey: (className: any) => FN.getPrimaryKey(this.in.tables, className)
+            getPrimaryKey: (className: any) => FN.getPrimaryKey(this.in.tables, className),
+            getPrimaryKeyGenerationType: (className: any) => FN.getPrimaryKeyGenerationType(this.in.tables, className)
         }
 
     }
@@ -112,6 +114,7 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
             const associationModels = tables.filter(table => associationModelIds.includes(table.table.id))
             const ext: TableRelationExt = {
                 masterPrimaryKeyField: this.fn.getPrimaryKey(tableRelation.base.masterClassName),
+                masterPrimaryKeyGenerationType: this.fn.getPrimaryKeyGenerationType(tableRelation.base.masterClassName),
                 table: tables.find(table => table.table.id == tableRelation.base.id),
                 associationModels: associationModels,
             }
@@ -139,6 +142,7 @@ export class TableRelationOption {
 
 export class TableRelationExt {
     masterPrimaryKeyField: any;
+    masterPrimaryKeyGenerationType: any;
     table: any;
     associationModels: any;
 }

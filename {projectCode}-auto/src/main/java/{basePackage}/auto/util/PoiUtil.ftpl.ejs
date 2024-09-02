@@ -18,11 +18,23 @@ import java.lang.reflect.InvocationTargetException;
 import java.text.SimpleDateFormat;
 import java.util.*;
 
+/**
+ * Poi工具类
+ *
+ * @author 飞速低代码平台
+ */
 @Slf4j
-public class PoiUtils {
+public class PoiUtil {
+
+    /**
+     * 根据指定的excel类型创建一个新的对象
+     *
+     * @param type 类型
+     * @return Workbook对象
+     */
     public static Workbook createWorkbook(ExcelType type) {
         if (type == ExcelType.XSSF) {
-            Workbook workbook =  new XSSFWorkbook();
+            Workbook workbook = new XSSFWorkbook();
             workbook.createSheet();
             return workbook;
         } else {
@@ -32,23 +44,34 @@ public class PoiUtils {
         }
     }
 
+    /**
+     * 将excel转换为字节数组
+     *
+     * @param workbook 要转换的excel
+     * @return 字节数组
+     */
     public static byte[] getWorkbookBytes(Workbook workbook) {
         HttpHeaders headers = new HttpHeaders();
         ByteArrayOutputStream baos = new ByteArrayOutputStream();
-//        FileOutputStream baos = null;
         try {
-//            baos = new FileOutputStream("D:\\data\\test.xls");
             // 防止乱码
-//            headers.setContentDispositionFormData("attachment", new String(excelName.getBytes(StandardCharsets.UTF_8), "ISO-8859-1"));//ISO-8859-1
-
             headers.setContentType(MediaType.APPLICATION_OCTET_STREAM);
             workbook.write(baos);
         } catch (IOException e) {
-            e.printStackTrace();
+            log.error(e.getMessage(), e);
         }
         return baos.toByteArray();
     }
 
+    /**
+     * 将对象集合导出到excel
+     *
+     * @param workbook      excel对象
+     * @param titleRowIndex 标题行
+     * @param titleFields   要导出的字段
+     * @param pojoClass     反射获取字段信息
+     * @param <T>           泛型类
+     */
     public static <T> void exportTitleToExcel(Workbook workbook, int titleRowIndex, List<String> titleFields, Class<T> pojoClass) {
         Sheet sheet = workbook.getSheetAt(0);
         // 5、创建样式
@@ -67,15 +90,19 @@ public class PoiUtils {
             Cell cell = row.createCell(i);
             cell.setCellValue(fieldName);
             cell.setCellStyle(headerStyle);
-            i ++;
+            i++;
         }
     }
 
     /**
      * 将对象集合导出到excel
-     * @param obj
-     * @param <T>
-     * @return
+     *
+     * @param workbook    excel对象
+     * @param rowIndex    开始写入数据行
+     * @param obj         要导出的单个对象
+     * @param titleFields 要导出的字段
+     * @param pojoClass   反射获取字段信息
+     * @param <T>         泛型类
      */
     public static <T> void exportObjectToExcel(Workbook workbook, int rowIndex, T obj, List<String> titleFields, Class<T> pojoClass) {
         Sheet sheet = workbook.getSheetAt(0);
@@ -92,9 +119,12 @@ public class PoiUtils {
 
     /**
      * 将对象集合导出到excel
-     * @param list
-     * @param <T>
-     * @return
+     *
+     * @param workbook    excel对象
+     * @param rowIndex    开始写入数据行
+     * @param titleFields 要导出的字段
+     * @param pojoClass   反射获取字段信息
+     * @param <T>         泛型类
      */
     public static <T> void exportListToExcel(Workbook workbook, int rowIndex, List<T> list, List<String> titleFields, Class<T> pojoClass) {
         Sheet sheet = workbook.getSheetAt(0);
@@ -112,11 +142,19 @@ public class PoiUtils {
         }
     }
 
+    /**
+     * 获取指定类中字段的excel信息
+     *
+     * @param pojoClass   需要检查注解的类
+     * @param titleFields 包含字段名的列表
+     * @param <T>         泛型类
+     * @return 字段名和对应excel注解的映射关系
+     */
     private static <T> HashMap<String, Excel> getFieldExcelAnnotations(Class<T> pojoClass, List<String> titleFields) {
         Field[] fields = PoiPublicUtil.getClassFields(pojoClass);
-        HashMap<String, Excel> fieldMap = new LinkedHashMap();
+        HashMap<String, Excel> fieldMap = new LinkedHashMap<>();
 
-        for (String fieldName: titleFields) {
+        for (String fieldName : titleFields) {
             Optional<Field> optField = Arrays.stream(fields).filter(f -> f.getName().equals(fieldName)).findFirst();
             if (optField.isPresent()) {
                 Field field = optField.get();
@@ -129,25 +167,25 @@ public class PoiUtils {
 
     /**
      * 获取所有对象属性名称
-     * @param o
-     * @return
+     *
+     * @param o 需要获取属性名称的对象
+     * @return 对象属性名称
      */
     private static String[] getFiledNames(Object o) {
-        Field[] fields=o.getClass().getDeclaredFields();
-        String[] fieldNames=new String[fields.length];
-        for(int i=0;i<fields.length;i++){
-            fieldNames[i]=fields[i].getName();
+        Field[] fields = o.getClass().getDeclaredFields();
+        String[] fieldNames = new String[fields.length];
+        for (int i = 0; i < fields.length; i++) {
+            fieldNames[i] = fields[i].getName();
         }
         return fieldNames;
     }
 
     /**
      * 获取对象属性值
-     * @param o
-     * @return
-     * @throws NoSuchMethodException
-     * @throws InvocationTargetException
-     * @throws IllegalAccessException
+     *
+     * @param o                 需要获取属性值的对象
+     * @param includeFieldNames 包含需要获取值的字段名的集合
+     * @return 对象属性值
      */
     private static String[] getFieldValues(Object o, Set<String> includeFieldNames) {
         String[] fieldValues = new String[includeFieldNames.size()];
@@ -170,13 +208,13 @@ public class PoiUtils {
                     fieldValues[i] = sdf.format(fieldValue);
                 } else if (fieldValue instanceof Date) {
                     SimpleDateFormat sdf = new SimpleDateFormat("yyyy-MM-dd HH:mm:ss");
-                    fieldValues[i] = sdf.format( (Date)fieldValue);
+                    fieldValues[i] = sdf.format((Date) fieldValue);
                 } else {
                     fieldValues[i] = fieldValue.toString();
                 }
                 i++;
             }
-        } catch(Exception e) {
+        } catch (Exception e) {
             log.error("获取实体类对象属性异常：", e);
         }
         return fieldValues;
@@ -184,8 +222,9 @@ public class PoiUtils {
 
     /**
      * 判断字符串首字母是否为大写，如果不是转化为大写
-     * @param str
-     * @return
+     *
+     * @param str 字符串
+     * @return 首字母为大写的字符串
      */
     private static String returnFirstCapital(String str) {
         if (str.charAt(0) >= 'A' && str.charAt(0) <= 'Z') {
@@ -195,4 +234,5 @@ public class PoiUtils {
         ch[0] -= 32;
         return String.valueOf(ch);
     }
+
 }

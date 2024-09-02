@@ -8,6 +8,7 @@ import com.itextpdf.text.pdf.PdfPCell;
 import com.itextpdf.text.pdf.PdfPTable;
 import com.itextpdf.text.pdf.PdfWriter;
 import lombok.experimental.UtilityClass;
+import lombok.extern.slf4j.Slf4j;
 import org.apache.poi.hssf.usermodel.*;
 import org.apache.poi.ooxml.POIXMLDocumentPart;
 import org.apache.poi.ss.usermodel.Font;
@@ -16,6 +17,7 @@ import org.apache.poi.ss.util.CellRangeAddress;
 import org.apache.poi.xssf.usermodel.*;
 
 import java.io.*;
+import java.math.BigDecimal;
 import java.nio.file.Files;
 import java.nio.file.Paths;
 import java.text.SimpleDateFormat;
@@ -24,18 +26,38 @@ import java.util.Date;
 import java.util.List;
 import java.util.Objects;
 
+/**
+ * Excel转Pdf工具
+ *
+ * @author 飞速低代码平台
+ */
+@Slf4j
 @UtilityClass
 public class ExcelToPdfUtil {
 
+    /**
+     * 将Excel文件转换为PDF文件
+     *
+     * @param excelPath   Excel文件的路径
+     * @param pdfPath     转换后的PDF文件的路径
+     * @param excelSuffix Excel类型 .xls 和 .xlsx
+     */
     public static void excelToPdf(String excelPath, String pdfPath, ExcelType excelSuffix) {
         try (InputStream in = Files.newInputStream(Paths.get(excelPath));
              OutputStream out = Files.newOutputStream(Paths.get(pdfPath))) {
             ExcelToPdfUtil.excelToPdf(in, out, excelSuffix);
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error(e.getMessage(), e);
         }
     }
 
+    /**
+     * 将Excel文件转换为PDF文件
+     *
+     * @param excelBytes  Excel文件的字节数组
+     * @param excelSuffix Excel类型 .xls 和 .xlsx
+     * @return 返回PDF文件的字节数组
+     */
     public static byte[] excelToPdf(byte[] excelBytes, ExcelType excelSuffix) {
         try (InputStream in = new ByteArrayInputStream(excelBytes);
              ByteArrayOutputStream out = new ByteArrayOutputStream()) {
@@ -44,7 +66,7 @@ public class ExcelToPdfUtil {
 
             return out.toByteArray();
         } catch (Exception e) {
-            e.printStackTrace();
+            log.error(e.getMessage(), e);
         }
 
         return null;
@@ -62,10 +84,14 @@ public class ExcelToPdfUtil {
         // 输入流转workbook，获取sheet
         Sheet sheet = getPoiSheetByFileStream(inStream, 0, excelSuffix);
         // 获取列宽度占比
-        float[] widths = getColWidth(sheet);
-        PdfPTable table = new PdfPTable(widths);
+        BigDecimal[] widths = getColWidth(sheet);
+        float[] floatArray = new float[widths.length];
+        for (int i = 0; i < widths.length; i++) {
+            floatArray[i] = widths[i].floatValue();
+        }
+        PdfPTable table = new PdfPTable(floatArray);
         table.setWidthPercentage(100);
-        int colCount = widths.length;
+        int colCount = floatArray.length;
         //设置基本字体
         BaseFont baseFont = BaseFont.createFont("STSong-Light", "UniGB-UCS2-H", BaseFont.NOT_EMBEDDED);
         // 遍历行
@@ -295,7 +321,7 @@ public class ExcelToPdfUtil {
     /**
      * 获取excel中每列宽度的占比
      */
-    private static float[] getColWidth(Sheet sheet) {
+    private static BigDecimal[] getColWidth(Sheet sheet) {
         int rowNum = getMaxColRowNum(sheet);
         Row row = sheet.getRow(rowNum);
         int cellCount = row.getPhysicalNumberOfCells();
@@ -310,9 +336,11 @@ public class ExcelToPdfUtil {
             }
         }
 
-        float[] colWidthPer = new float[cellCount];
+    BigDecimal[] colWidthPer = new BigDecimal[cellCount];
         for (int i = row.getFirstCellNum(); i < cellCount; i++) {
-            colWidthPer[i] = (float) colWidths[i] / sum * 100;
+            if(sum != 0){
+                colWidthPer[i] = BigDecimal.valueOf((colWidths[i] / sum * 100L));
+            }
         }
         return colWidthPer;
     }
@@ -418,6 +446,17 @@ public class ExcelToPdfUtil {
         }
     }
 
+    /**
+     * 根据sheet和单元格信息获取图片
+     *
+     * @param sheet        sheet表
+     * @param minRow       最小行
+     * @param maxRow       最小行
+     * @param minCol       最小列
+     * @param maxCol       最大列
+     * @param onlyInternal 是否内部
+     * @return 图片集合
+     */
     private static List<PicturesInfo> getXLSAllPictureInfos(HSSFSheet sheet, Integer minRow, Integer maxRow,
                                                             Integer minCol, Integer maxCol, Boolean onlyInternal) {
         List<PicturesInfo> picturesInfoList = new ArrayList<>();
@@ -447,6 +486,17 @@ public class ExcelToPdfUtil {
         return picturesInfoList;
     }
 
+    /**
+     * 根据sheet和单元格信息获取图片
+     *
+     * @param sheet        最小行
+     * @param minRow       最小行
+     * @param maxRow       最小行
+     * @param minCol       最小列
+     * @param maxCol       最大列
+     * @param onlyInternal 是否内部
+     * @return 图片集合
+     */
     private static List<PicturesInfo> getXLSXAllPictureInfos(XSSFSheet sheet, Integer minRow, Integer maxRow,
                                                              Integer minCol, Integer maxCol, Boolean onlyInternal) {
         List<PicturesInfo> picturesInfoList = new ArrayList<>();
@@ -480,6 +530,20 @@ public class ExcelToPdfUtil {
         return picturesInfoList;
     }
 
+    /**
+     * 判断图片是否在指定的范围内
+     *
+     * @param rangeMinRow   范围最小行
+     * @param rangeMaxRow   范围最大行
+     * @param rangeMinCol   范围最大列
+     * @param rangeMaxCol   范围最大列
+     * @param pictureMinRow 图片最小行
+     * @param pictureMaxRow 图片最大行
+     * @param pictureMinCol 图片的最小列
+     * @param pictureMaxCol 图片的最大列
+     * @param onlyInternal  是否内部
+     * @return 是否在范围内
+     */
     private static boolean isInternalOrIntersect(Integer rangeMinRow, Integer rangeMaxRow, Integer rangeMinCol,
                                                  Integer rangeMaxCol, int pictureMinRow, int pictureMaxRow, int pictureMinCol, int pictureMaxCol,
                                                  Boolean onlyInternal) {
@@ -513,56 +577,61 @@ public class ExcelToPdfUtil {
 
         public PicturesInfo() {
         }
+
         public byte[] getPictureData() {
             return pictureData;
         }
+
         public PicturesInfo setPictureData(byte[] pictureData) {
             this.pictureData = pictureData;
             return this;
         }
+
         public int getMinRow() {
             return minRow;
         }
+
         public PicturesInfo setMinRow(int minRow) {
             this.minRow = minRow;
             return this;
         }
+
         public int getMaxRow() {
             return maxRow;
         }
+
         public PicturesInfo setMaxRow(int maxRow) {
             this.maxRow = maxRow;
             return this;
         }
+
         public int getMinCol() {
             return minCol;
         }
+
         public PicturesInfo setMinCol(int minCol) {
             this.minCol = minCol;
             return this;
         }
+
         public int getMaxCol() {
             return maxCol;
         }
+
         public PicturesInfo setMaxCol(int maxCol) {
             this.maxCol = maxCol;
             return this;
         }
+
         public String getExt() {
             return ext;
         }
+
         public PicturesInfo setExt(String ext) {
             this.ext = ext;
             return this;
         }
     }
 
-    public static void main(String[] args) throws Exception {
-        String file_path = "D:\\Project\\flydiy\\template\\template-code\\backexcel\\backexcel-common\\src\\main\\java\\com\\flydiy\\example\\common\\";
-        ExcelToPdfUtil.excelToPdf(file_path + "exceltopdf.xlsx",
-                file_path + "result-pdf.pdf", ExcelType.XSSF);
-
-
-    }
 }
 
