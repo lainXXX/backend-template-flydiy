@@ -181,6 +181,17 @@ export class UserFtpl extends MainHandler {
                             enumsBasePackage: enumsBasePackage
                         }));
             }
+            // 生成流程权限参数类
+            if (projectInfo.templateCode === 'server-runtime') {
+                await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/system/ProcessPermsParameterCriteria.java`,
+                    await ejs.render(
+                        await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/system/ProcessPermsParameterCriteria.ftpl.ejs`),
+                        {
+                            basePackage: basePackage,
+                            enumsBasePackage: enumsBasePackage
+                        }));
+            }
+
             basePackage = projectInfo.basePackage + ".auto.pojo.vo.system";
 
             // 生成人员信息-VO对象类

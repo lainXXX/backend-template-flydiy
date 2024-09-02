@@ -171,6 +171,11 @@ export class SystemPojoFtpl extends MainHandler {
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/GetDictByCodesVO.ftpl.ejs`),
                     {basePackage: basePackage}));
+
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/TaskPerms.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/system/FlowTaskPerms.ftpl.ejs`),
+                    {basePackage: basePackage}));
         }
 
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/ImportResultVO.java`,

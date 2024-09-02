@@ -93,6 +93,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessTasksVO;`);
             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessChartVO;`);
             tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessStatusVO;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessPermsVO;`);
+            tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ProcessPermsQuery;`);
         }
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.service.master.${className}Service;`);
         tableRelationControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}SaveForm;`);
@@ -318,11 +320,13 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         }
         if (projectInfo.templateCode === 'server-runtime') {
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessStartForm;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.master.${className}ProcessPermsQuery;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.master.${className}ProcessTaskHandleForm;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessStartVO;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessTasksVO;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessChartVO;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessStatusVO;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.master.${className}ProcessPermsVO;`);
         }
         let newClassName = className.substring(0, className.length - 6)
         tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.${masterClassName}PO;`);
@@ -1031,6 +1035,27 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                         tableRelationClassName: startProcessRelationClassName
                     }));
 
+            let processPermsImports: string[] = [];
+            processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.ProcessPermsParameterCriteria;`);
+            let processPermsRelationClassName = tableRelationClassName + 'ProcessPerms';
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${className}ProcessPermsQuery.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Process_Perms_Table_RelationForm.ftpl.ejs`),
+                    {
+                        tableRelation: tableRelation,
+                        projectInfo: projectInfo,
+                        className: className,
+                        idType: idType,
+                        masterPrimaryKeyField: masterPrimaryKeyField,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        processPermsImports: processPermsImports,
+                        util: util,
+                        fn: fn,
+                        tableClassNamePrefix: tableClassNamePrefix,
+                        tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                        tableRelationClassName: processPermsRelationClassName
+                    }));
         }
 
         // query
@@ -1383,6 +1408,29 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                         baseDependence: baseDependence,
                         basePackage: basePackage,
                         tableRelationVOImports: tableRelationVOImports,
+                        util: util,
+                        fn: fn,
+                        tableClassNamePrefix: tableClassNamePrefix,
+                        tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                    }));
+
+            let processPermsClassNameVO = className + 'ProcessPerms';
+            let processPermsImports: string[] = [];
+            let mClassName = masterTableInfo.table.className;
+            processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.TaskPerms;`);
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${processPermsClassNameVO}VO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/master/Process_Perms_Table_RelationVO.ftpl.ejs`),
+                    {
+                        tableRelation: tableRelation,
+                        projectInfo: projectInfo,
+                        className: processPermsClassNameVO,
+                        idType: idType,
+                        masterPrimaryKeyField: masterPrimaryKeyField,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        processPermsImports: processPermsImports,
+                        masterClassName: mClassName,
                         util: util,
                         fn: fn,
                         tableClassNamePrefix: tableClassNamePrefix,

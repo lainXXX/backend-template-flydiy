@@ -285,6 +285,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
             tableInfo.apiDefinitions.push(this.getProcessTasksFlowApi(table.className, fields));
             tableInfo.apiDefinitions.push(this.getProcessChartFlowApi(table.className, fields));
             tableInfo.apiDefinitions.push(this.getProcessStatusFlowApi(table.className, fields));
+            tableInfo.apiDefinitions.push(this.getProcessPermsFlowApi(table.className, fields));
         }
         if (model.enableWorkflow === '1') {
             const api1 = this.getStartFlowApi(table.className, fields);
@@ -1508,6 +1509,50 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
         downloadTemplate.apiOrders = [];
         downloadTemplate.outParams = [];
         return downloadTemplate;
+    }
+
+    /**
+     * 获取节点模型字段权限和操作权限
+     * @param className
+     */
+    private getProcessPermsFlowApi(className: string, fields: Field_6_0[]): ApiDefinition_6_0 {
+        const apiDefinition60 = new ApiDefinition_6_0();
+        apiDefinition60.exposeApi = '0';
+        const apiDefinitionBase60 = new ApiDefinitionBase_6_0();
+        apiDefinitionBase60.recordOutputParams = false;
+        apiDefinitionBase60.maxPageSize = 10000;
+        apiDefinitionBase60.methodName = 'processPerms';
+        apiDefinitionBase60.className = className;
+        apiDefinitionBase60.permission = 'authorization';
+        apiDefinitionBase60.url = '/api/v1/table/' + className.toLowerCase() + '/process-perms';
+        apiDefinitionBase60.maxRemoveSize = 10000;
+        apiDefinitionBase60.httpType = 'POST';
+        apiDefinitionBase60.recordInputParams = false;
+        apiDefinitionBase60.enableLog = false;
+        apiDefinitionBase60.relatedClassName = className;
+        apiDefinitionBase60.methodDisplayName = '获取节点模型字段权限和操作权限';
+        apiDefinitionBase60.apiType = 'PROCESS_PERMS';
+        apiDefinitionBase60.status = 'FINISH';
+        apiDefinition60.base = apiDefinitionBase60;
+        apiDefinition60.inputParams = [];
+        apiDefinition60.apiOrders = [];
+        apiDefinition60.outParams = [];
+        for (const field of fields) {
+            const inputParam60 = new InputParam_6_0();
+            inputParam60.buildIn = false;
+            inputParam60.propertyDisplayName = field.columnDisplayName;
+            inputParam60.searchRule = "equals";
+            inputParam60.relatedPropertyName = field.propertyName;
+            inputParam60.validateRule = '';
+            inputParam60.requestType = 'BODY';
+            inputParam60.array = false;
+            inputParam60.children = [];
+            inputParam60.notNull = false;
+            inputParam60.propertyName = field.propertyName;
+            inputParam60.propertyType = field.propertyType;
+            apiDefinition60.inputParams.push(inputParam60);
+        }
+        return apiDefinition60;
     }
 
     /**
