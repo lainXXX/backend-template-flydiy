@@ -1,0 +1,42 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.data.pojo.query.QUERY;
+import cn.flydiy.cloud.web.base.jackson.deserializer.LongJsonDeserializer;
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+import java.io.Serializable;
+<%_ if (processPermsImports != null && processPermsImports.length > 0) {
+    processPermsImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_})
+} -%>
+
+/**
+ * Form对象
+ *
+ * @author 飞速低代码平台
+ */
+@ApiModel
+@Data
+@NoArgsConstructor
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
+public class <%- util.capFirst(className) %>ProcessPermsQuery extends QUERY implements Serializable {
+    private static final long serialVersionUID = 1L;
+    /**
+     * 主键
+     */
+    @ApiModelProperty("主键")
+    @JsonDeserialize(using = LongJsonDeserializer.class)
+    private Long id;
+
+    /**
+     * 获取节点模型字段权限和操作权限参数
+     */
+    @ApiModelProperty("获取节点模型字段权限和操作权限参数")
+    private ProcessPermsParameterCriteria __PROCESSPERMSPARAMETER__ = new ProcessPermsParameterCriteria();
+
+}

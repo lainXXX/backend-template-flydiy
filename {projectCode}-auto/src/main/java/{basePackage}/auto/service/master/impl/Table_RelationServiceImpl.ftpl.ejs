@@ -45,6 +45,8 @@ import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
 import cn.flydiy.cloud.base.exception.plugin.ValidatorException;
 import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
 import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
+import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.*;
+import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessNodeModelActionQuery;
 import org.apache.commons.collections4.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.conditions.update.LambdaUpdateWrapper;
@@ -3255,6 +3257,40 @@ if (table.table.indexJson) { -%>
             ProcessStatusDTO data = processStatusResponseInfo.getData();
             if (data != null) {
                 return BeanUtil.copyProperties(data, <%- className %>ProcessStatusVO.class);
+            }
+        }
+        return null;
+    }
+
+    @Override
+    public <%- className %>ProcessPermsVO processPerms(<%- className %>ProcessPermsQuery query) {
+        // 获取当前登录用户信息
+        User loginUser = SecurityUtils.getLoginUser().orElseThrow(() -> new RuntimeException("获取当前用户失败"));
+        String applicationName = Optional.ofNullable(PropertiesUtils.getInstance().getProperty("spring.application.name")).orElseThrow(() -> new RuntimeException("获取当前服务名称失败"));
+        String tableName = Optional.ofNullable(TableInfoHelper.getTableInfo(<%- masterClassPOName %>.class)).map(v -> v.getTableName()).orElseThrow(() -> new RuntimeException("获取当前表名称失败"));
+
+        // 准备API所需的数据
+        String userId = loginUser.getUsername();
+        String orgId = Optional.ofNullable(loginUser.getAssignedOrg()).map(v -> v.getOrgId()).orElse(null);
+        String tenantId = loginUser.getTenantCode();
+        String businessRefId = query.getId() != null ? String.valueOf(query.getId()) : null;
+        String bussinessRefType = BusinessRefTypeEnum.FORM.getValue();// 目前还是表单驱动
+        String businessRefScope = String.format("F:%s:%s", applicationName, tableName); // 格式：F:服务名称:表名称
+
+        ProcessNodeModelActionQuery processNodeModelActionQuery = new ProcessNodeModelActionQuery();
+        processNodeModelActionQuery.setTenantId(tenantId);
+        processNodeModelActionQuery.setUserId(userId);
+        processNodeModelActionQuery.setBusinessRefId(businessRefId);
+        processNodeModelActionQuery.setBusinessRefType(bussinessRefType);
+        processNodeModelActionQuery.setBusinessRefScope(businessRefScope);
+        processNodeModelActionQuery.setProcessDefinitionKey(query.get__PROCESSPERMSPARAMETER__().getProcessDefinitionKey());
+        processNodeModelActionQuery.setNodeId(query.get__PROCESSPERMSPARAMETER__().getNodeId());
+        ResponseInfo<ProcessNodeModelActionPermsDTO> getProcessPermsResponseInfo = processEngineFeignClient.getNodeModelAndActionPerms(processNodeModelActionQuery);
+        logger.debug("获取节点模型字段权限和操作权限信息请求参数 ==> processNodeModelActionQuery: {}, getNodeModelAndActionResponseInfo: {}", JSONUtil.toJsonStr(processNodeModelActionQuery), JSONUtil.toJsonStr(getProcessPermsResponseInfo));
+        if (!getProcessPermsResponseInfo.getStatusCode().equals(StatusCodeEnum.SUCCESS.getCode()) || getProcessPermsResponseInfo.getData() != null) {
+            ProcessNodeModelActionPermsDTO data = getProcessPermsResponseInfo.getData();
+            if (data != null) {
+                return BeanUtil.copyProperties(data, <%- className %>ProcessPermsVO.class);
             }
         }
         return null;

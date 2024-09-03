@@ -1,0 +1,55 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.data.pojo.vo.VO;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+
+import java.io.Serializable;
+<%_ if (processPermsImports != null && processPermsImports.length > 0) {
+    processPermsImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_})
+} -%>
+
+/**
+ * 获取节点模型字段权限和操作权限
+ *
+ * @author 飞速低代码平台
+ */
+@ApiModel
+@Data
+@AllArgsConstructor
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+public class <%- util.capFirst(className) %>VO extends VO implements Serializable {
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 流程实例ID
+     */
+    @ApiModelProperty(value = "流程实例ID", required = true)
+    private String processInstanceId;
+
+    /**
+     * 当前任务（当前节点）
+     */
+    @ApiModelProperty(value = "当前任务", required = false)
+    private TaskPerms currentTask;
+
+    /**
+     * 发起节点
+     */
+    @ApiModelProperty(value = "发起节点", required = false)
+    private TaskPerms initiatorNode;
+
+    /**
+     * 指定节点
+     */
+    @ApiModelProperty(value = "指定节点", required = false)
+    private TaskPerms designatedNode;
+
+}
