@@ -181,16 +181,6 @@ export class UserFtpl extends MainHandler {
                             enumsBasePackage: enumsBasePackage
                         }));
             }
-            // 生成流程权限参数类
-            if (projectInfo.templateCode === 'server-runtime') {
-                await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/system/ProcessPermsParameterCriteria.java`,
-                    await ejs.render(
-                        await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/system/ProcessPermsParameterCriteria.ftpl.ejs`),
-                        {
-                            basePackage: basePackage,
-                            enumsBasePackage: enumsBasePackage
-                        }));
-            }
 
             basePackage = projectInfo.basePackage + ".auto.pojo.vo.system";
 
@@ -286,6 +276,15 @@ export class UserFtpl extends MainHandler {
                         baseDependence: baseDependence,
                         basePackage: basePackage,
                         util: util,
+                    }));
+
+            // 生成流程权限参数类
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/system/ProcessPermsParameterCriteria.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/system/ProcessPermsParameterCriteria.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        enumsBasePackage: enumsBasePackage
                     }));
 
         } else {

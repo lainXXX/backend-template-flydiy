@@ -942,12 +942,12 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                     //新版流程权限操作（form生成）
                     if (base.apiType == 'PROCESS_PERMS') {
                         let processPermsImports: string[] = [];
-                        processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.ProcessPermsParameterCriteria;`);
+                        processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.ProcessPermsParameterCriteria;`);
                         inParamType = util.capFirst(entityName) + 'ProcessPermsQuery';
-                        basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
+                        basePackage = projectInfo.basePackage + ".auto.pojo.query.basics";
                         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
                             await ejs.render(
-                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Process_Perms_Table_Form.ftpl.ejs`),
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Process_Perms_Table_Query.ftpl.ejs`),
                                 {
                                     basePackage: basePackage,
                                     apiDefinition: apiDefinition,

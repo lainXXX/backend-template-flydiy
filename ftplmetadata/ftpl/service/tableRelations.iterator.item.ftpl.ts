@@ -1034,28 +1034,6 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                         tableRelationClassNamePrefix: tableRelationClassNamePrefix,
                         tableRelationClassName: startProcessRelationClassName
                     }));
-
-            let processPermsImports: string[] = [];
-            processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.ProcessPermsParameterCriteria;`);
-            let processPermsRelationClassName = tableRelationClassName + 'ProcessPerms';
-            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${className}ProcessPermsQuery.java`,
-                await ejs.render(
-                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/master/Process_Perms_Table_RelationForm.ftpl.ejs`),
-                    {
-                        tableRelation: tableRelation,
-                        projectInfo: projectInfo,
-                        className: className,
-                        idType: idType,
-                        masterPrimaryKeyField: masterPrimaryKeyField,
-                        baseDependence: baseDependence,
-                        basePackage: basePackage,
-                        processPermsImports: processPermsImports,
-                        util: util,
-                        fn: fn,
-                        tableClassNamePrefix: tableClassNamePrefix,
-                        tableRelationClassNamePrefix: tableRelationClassNamePrefix,
-                        tableRelationClassName: processPermsRelationClassName
-                    }));
         }
 
         // query
@@ -1203,6 +1181,28 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                     fn: fn,
                     tableClassNamePrefix: tableClassNamePrefix,
                     tableRelationClassNamePrefix: tableRelationClassNamePrefix
+                }));
+
+        let processPermsImports: string[] = [];
+        processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.ProcessPermsParameterCriteria;`);
+        let processPermsRelationClassName = tableRelationClassName + 'ProcessPerms';
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${className}ProcessPermsQuery.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/master/Process_Perms_Table_RelationQuery.ftpl.ejs`),
+                {
+                    tableRelation: tableRelation,
+                    projectInfo: projectInfo,
+                    className: className,
+                    idType: idType,
+                    masterPrimaryKeyField: masterPrimaryKeyField,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    processPermsImports: processPermsImports,
+                    util: util,
+                    fn: fn,
+                    tableClassNamePrefix: tableClassNamePrefix,
+                    tableRelationClassNamePrefix: tableRelationClassNamePrefix,
+                    tableRelationClassName: processPermsRelationClassName
                 }));
 
         // queryRule
