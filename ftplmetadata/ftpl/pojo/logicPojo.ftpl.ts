@@ -71,6 +71,7 @@ export class LogicPojoFtpl extends MainHandler {
         commonImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
         commonImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.system.*;`);
         commonImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
+        commonImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.*;`);
 
         for (const api of apis) {
             const apiDefinitions: any[] = api.apiDefinitions;

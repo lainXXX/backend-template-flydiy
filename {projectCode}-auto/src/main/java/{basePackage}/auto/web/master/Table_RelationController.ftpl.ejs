@@ -1467,5 +1467,26 @@ public class <%- className %>Controller {
 
         return ResponseInfo.<<%- className %>ProcessStatusVO>success().data(result);
     }
+
+    /**
+     * 新版流程任务操作
+     */
+    @ApiOperation(value = "获取节点模型字段权限和操作权限", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "PROCESS_PERMS")
+            })
+    })
+    @PostMapping({"/api/v1/table-relation/<%- masterClassName %>/process-perms"})
+    public ResponseInfo<<%- className %>ProcessPermsVO> processPerms(@RequestBody <%- className %>ProcessPermsQuery query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        return ResponseInfo.<<%- className %>ProcessPermsVO>success().data(<%- classNameLower %>Service.processPerms(query));
+    }
     <%_ } -%>
 }

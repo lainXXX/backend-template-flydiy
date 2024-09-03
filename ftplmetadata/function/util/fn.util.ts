@@ -188,8 +188,8 @@ export class FN {
         //     const objectParam = apiDefinition.outParams.find(m => m.propertyType === 'Object');
         //     return objectParam.children;
         // }
-        if (apiDefinition.base.subType === 'MODEL' && apiDefinition.base.apiType === 'PROCESS_STATUS') {
-            const outParam = apiDefinition.outParams.filter(m => m.propertyType === 'Object')[0].children.filter(m => m.propertyName !== 'currentTask');
+        if (apiDefinition.base.subType === 'MODEL' && (apiDefinition.base.apiType === 'PROCESS_STATUS' || apiDefinition.base.apiType === 'PROCESS_PERMS')) {
+            const outParam = apiDefinition.outParams.filter(m => m.propertyType === 'Object')[0].children.filter(m => m.propertyName !== 'currentTask' && m.propertyName !== 'initiatorNode' && m.propertyName !== 'designatedNode');
             return outParam;
         }
 
@@ -223,8 +223,8 @@ export class FN {
             const objectParam = apiDefinition.inputParams.find(m => m.propertyType === 'Object');
             return objectParam.children;
         }
-        if (apiDefinition.base.subType === 'MODEL' && apiDefinition.base.apiType === 'PROCESS_TASK_HANDLE') {
-            const inputParam = apiDefinition.inputParams.filter(m => m.propertyType === 'Object')[0].children.filter(m => m.propertyName !== '__TASKHANDLEPARAMETER__');
+        if (apiDefinition.base.subType === 'MODEL' && (apiDefinition.base.apiType === 'PROCESS_TASK_HANDLE' || apiDefinition.base.apiType === 'PROCESS_PERMS')) {
+            const inputParam = apiDefinition.inputParams.filter(m => m.propertyType === 'Object')[0].children.filter(m => m.propertyName !== '__TASKHANDLEPARAMETER__' && m.propertyName !== '__PROCESSPERMSPARAMETER__' && m.propertyName !== '__PROCESSSTARTPARAMETER__');
             return inputParam;
         }
 
