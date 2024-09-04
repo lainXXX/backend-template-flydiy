@@ -959,6 +959,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                                     // tables: tables,
                                     baseDependence: baseDependence,
                                     apiClassName: inParamType,
+                                    idType: idType,
                                     processPermsImports: processPermsImports,
                                     util: util,
                                 }));

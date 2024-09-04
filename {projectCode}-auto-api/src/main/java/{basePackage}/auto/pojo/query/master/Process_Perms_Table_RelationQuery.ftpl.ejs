@@ -30,8 +30,10 @@ public class <%- util.capFirst(className) %>ProcessPermsQuery extends QUERY impl
      * 主键
      */
     @ApiModelProperty("主键")
+    <%_ if (idType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
-    private Long id;
+    <%_ } -%>
+    private <%- idType %> id;
 
     /**
      * 获取节点模型字段权限和操作权限参数
