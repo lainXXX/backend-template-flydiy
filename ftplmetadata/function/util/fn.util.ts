@@ -147,6 +147,7 @@ export class FN {
             case 'WORK_FLOW_APPROVAL':
             case 'NEW_IMPORT' :
             case 'IMPORT':
+            case 'PROCESS_START':
             case 'PROCESS_TASK_HANDLE':
                 return 'update';
             case 'ADVANCE_SEARCH':
@@ -155,10 +156,35 @@ export class FN {
             case 'ADVANCE_COUNT_SEARCH':
             case 'ADVANCE_EXPORT':
                 return 'advance_query';
-            case 'PROCESS_START':
-                return 'query';
             default:
                 return 'query';
+        }
+    };
+
+    /**
+     * 根据Api接口类型， 判断出参是否为对象
+     * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
+     * @return boolean Api接口方法的出入列表
+     */
+    static isOutputObject = (apiType: string) => {
+        switch (apiType) {
+            // 新增、保存
+            case 'CREATE'://原有类型：SAVE
+            case 'SAVE':
+            case 'UPDATE':
+            case 'SAVE_OR_UPDATE':
+            case 'BATCH_CREATE':
+            case 'BATCH_UPDATE':
+            case 'UPDATE_OPTIMIZE':
+            case 'START_WORK_FLOW':
+            case 'START_MASTER_WORK_FLOW':
+            case 'WORK_FLOW_APPROVAL':
+            case 'NEW_IMPORT' :
+            case 'IMPORT':
+            case 'PROCESS_TASK_HANDLE':
+                return false;
+            default:
+                return true;
         }
     };
 
