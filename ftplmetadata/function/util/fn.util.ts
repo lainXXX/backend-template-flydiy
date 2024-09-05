@@ -155,6 +155,8 @@ export class FN {
             case 'ADVANCE_COUNT_SEARCH':
             case 'ADVANCE_EXPORT':
                 return 'advance_query';
+            case 'PROCESS_START':
+                return 'query';
             default:
                 return 'query';
         }
