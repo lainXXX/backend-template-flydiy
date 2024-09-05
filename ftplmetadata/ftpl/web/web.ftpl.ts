@@ -131,6 +131,7 @@ export class WebFtpl extends MainHandler {
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.extend.poi.excel.*;`);
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
+                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportRuleEnum;`);
 
                 // 是否有树形接口
                 let enableTreeList = false;
@@ -308,6 +309,7 @@ export class WebFtpl extends MainHandler {
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
+                logicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportRuleEnum;`);
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.extend.poi.excel.*;`);
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.annotation.Idempotent;`);
 

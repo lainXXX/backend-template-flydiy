@@ -239,6 +239,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             if (apiType === 'IMPORT' || apiType == 'NEW_IMPORT') {
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.enums.ImportRuleEnum;`);
             }
             if (apiType == 'NEW_IMPORT') {
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ImportResultVO;`);

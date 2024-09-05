@@ -56,6 +56,7 @@ import cn.flydiy.cloud.web.jackson.annotation.RenderToRef;
 import cn.flydiy.cloud.web.jackson.annotation.RenderToRefs;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.bean.BeanUtil;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -438,7 +439,7 @@ if (projectInfo.templateCode === 'server-runtime') {-%>
         }
         TenantContext.setTenantId(tenantId);
     <%_  } else {-%>
-    public ResponseInfo<ImportResultVO> <%- methodName %>(@RequestParam MultipartFile file, @RequestParam String importMode) {
+    public ResponseInfo<ImportResultVO> <%- methodName %>(@RequestParam MultipartFile file, @RequestParam(required = false) String importMode, @RequestParam(required = false) String importRuleType) {
     <%_ }
 -%>
         ImportResultVO importResultVO = new ImportResultVO();
@@ -459,6 +460,21 @@ if (projectInfo.templateCode === 'server-runtime') {-%>
             importResultVO.setFailureSize(0);
             importResultVO.setImportExcelFailedData(null);
             return ResponseInfo.<ImportResultVO>success(importResultVO);
+        }
+
+        // 仅解析
+        if (StrUtil.isNotBlank(importRuleType) && importRuleType.equals(ImportRuleEnum.ONLYANALIZE)) {
+            List<Map<String, Object>> dataList = new ArrayList<>();
+            excelFormList.forEach(el -> {
+                dataList.add(BeanUtil.beanToMap(el));
+            });
+            importResultVO.setDataList(dataList);
+            return ResponseInfo.<ImportResultVO>success(importResultVO);
+        }
+
+        // 解析并存库,默认新增
+        if (StrUtil.isNotBlank(importRuleType) && importRuleType.equals(ImportRuleEnum.ANALIZEANDSAVE)) {
+            importMode = ImportModeEnum.CREATE.getValue();
         }
 
         // 调用Service
