@@ -147,7 +147,6 @@ export class FN {
             case 'WORK_FLOW_APPROVAL':
             case 'NEW_IMPORT' :
             case 'IMPORT':
-            case 'PROCESS_START':
             case 'PROCESS_TASK_HANDLE':
                 return 'update';
             case 'ADVANCE_SEARCH':
