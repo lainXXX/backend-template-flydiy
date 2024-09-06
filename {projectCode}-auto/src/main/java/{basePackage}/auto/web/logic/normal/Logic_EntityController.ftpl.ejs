@@ -281,12 +281,12 @@ api.apiDefinitions.forEach(apiDefinition => {
 <%_ }) -%>
 <%_
     if (base.controllerCustomAnnotationMethod !== 'cover') {
-<%_ if (repeatCheckHttp != null && repeatCheckHttp.length > 0) { -%>
-    @Idempotent(interval = <%- repeatCheckHttp %>)
-<%_ } -%>
         // 权限控制：guest、login、DELETE、PUT
         if (permission === 'guest') {
 -%>
+<%_ if (repeatCheckHttp != null && repeatCheckHttp.length > 0) { -%>
+    @Idempotent(interval = <%- repeatCheckHttp %>)
+<%_ } -%>
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @cn.flydiy.cloud.runtime.support.security.authorization.annotation.MenuRef(value = {PermissionRegistry.MENU_GUEST_DEFAULT})
     <%_ } else { -%>
