@@ -72,6 +72,19 @@ export class SystemConvertFtpl extends MainHandler {
                 util: util
             }));
 
+        let attachFieldImports: string[] = [];
+        attachFieldImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AttachmentFieldInfoPO;`);
+        attachFieldImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+        await fs.writeFile(`${autoSourceBasePath}/convert/system/AttachmentFieldInfoConvert.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/convert/system/AttachmentFieldInfoConvert.ftpl.ejs`),
+            {
+                projectInfo: projectInfo,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                attachFieldImports: attachFieldImports,
+                util: util
+            }));
+
         await fs.writeFile(`${autoSourceBasePath}/convert/system/package-info.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/convert/system/package-info.ftpl.ejs`),
             {basePackage: basePackage}));

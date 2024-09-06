@@ -84,6 +84,8 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
         <%_ } -%>
         <%_ if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
     private List<String> <%- util.toCamelCase(inputParam.propertyName, false) %> = new ArrayList<>();
+        <%_ } else if (inputParam.dataDomainId === 'ATTACHMENT') { -%>
+    private List<AttachmentFieldInfo> <%- util.toCamelCase(inputParam.propertyName, false) %> = new ArrayList<>();
         <%_ } else { -%>
     private <%- paramType %> <%- util.toCamelCase(inputParam.propertyName, false) %>;
         <%_ } -%>
@@ -102,6 +104,12 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
     @ApiModelProperty(value ="<%- inputParam.propertyDisplayName %>集合(内置参数)", hidden = true)
     private List<String> <%- util.toCamelCase(inputParam.propertyName, false) %>_List = new ArrayList<>();
 
+                <%_ } else if (inputParam.dataDomainId === 'ATTACHMENT') { -%>
+    /**
+     * <%- inputParam.propertyDisplayName %>集合(内置参数)
+     */
+    @ApiModelProperty(value ="<%- inputParam.propertyDisplayName %>集合(内置参数)", hidden = true)
+    private List<AttachmentFieldInfo> <%- util.toCamelCase(inputParam.propertyName, false) %>_List = new ArrayList<>();
                 <%_ }  -%>
     <%_ }) -%>
     /**

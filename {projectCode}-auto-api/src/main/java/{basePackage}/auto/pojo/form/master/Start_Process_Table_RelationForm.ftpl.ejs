@@ -45,7 +45,8 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 
 <%# 添加Form对象属性 -%>
 <%_ masterTableInfo.fields.forEach(field => {
-    let masterFieldType = field.propertyType == 'Enum' ? (masterClassName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+    let masterFieldType = field.propertyType == 'Enum' ? (masterClassName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType;
+     masterFieldType = field.dataDomainId === 'ATTACHMENT' ? 'List<AttachmentFieldInfo>' : masterFieldType; -%>
     /**
      * <%- field.columnDisplayName %>
      */
@@ -100,7 +101,8 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
     public static class <%- relationClassName %> extends FORM {
 
     <%_ slaveTableInfo.fields.forEach(field => {
-        let slaveParamType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+        let slaveParamType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType;
+         slaveParamType = field.dataDomainId === 'ATTACHMENT' ? 'List<AttachmentFieldInfo>' : slaveParamType;-%>
         /**
          * <%- field.columnDisplayName %>
          */

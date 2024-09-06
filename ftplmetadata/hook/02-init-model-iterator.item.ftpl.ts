@@ -1371,6 +1371,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
             inputParam60.notNull = false;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
+            inputParam60.dataDomainId = field.dataDomainId;
             downloadTemplate.inputParams.push(inputParam60);
         }
         return downloadTemplate;
@@ -1416,6 +1417,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
             inputParam60.notNull = false;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
+            inputParam60.dataDomainId = field.dataDomainId;
             downloadTemplate.inputParams.push(inputParam60);
         }
         return downloadTemplate;
@@ -1550,6 +1552,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_7_0, an
             inputParam60.notNull = false;
             inputParam60.propertyName = field.propertyName;
             inputParam60.propertyType = field.propertyType;
+            inputParam60.dataDomainId = field.dataDomainId;
             apiDefinition60.inputParams.push(inputParam60);
         }
         return apiDefinition60;
