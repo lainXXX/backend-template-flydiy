@@ -40,7 +40,7 @@ public class <%- util.capFirst(utilClassName) %> {
         lambdaWrapper.selectAll(<%- masterClassName + 'PO.class' %>, "t");
 
         <%_ let masterFields = masterTableInfo.fields
-            let tableName = masterTableInfo.table.tableName + masterTableInfo.table.id;
+            let tableName = masterTableInfo.table.tableName;
             let masterStaffs = [];
             let masterDepts = [];
             let x = 1;
@@ -50,7 +50,7 @@ public class <%- util.capFirst(utilClassName) %> {
             if (masterField.dataDomainId === 'STAFF_MULTIPLE') {
                 masterStaffs.push(masterField);-%>
         if (CollUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>())) {
-            lambdaWrapper.leftJoin("t_multi_user_ref AS t<%- x %> ON t<%- x %>.ref_id = t.id AND t<%- x %>.table_name = \"<%- tableName %>\" AND t<%- x %>.field_name = \"<%- masterField.columnName + masterField.id %>\" ");
+            lambdaWrapper.leftJoin("t_multi_user_ref AS t<%- x %> ON t<%- x %>.ref_id = t.id AND t<%- x %>.table_name like \"<%- tableName %>%\" AND t<%- x %>.field_name like \"<%- masterField.columnName %>%\" ");
             lambdaWrapper.in("t<%- x %>.user_id", query.get<%- util.capFirst(masterField.propertyName) %>());
         }
 
@@ -60,7 +60,7 @@ public class <%- util.capFirst(utilClassName) %> {
             if (masterField.dataDomainId === 'DEPT_MULTIPLE') {
                 masterDepts.push(masterField);-%>
         if (CollUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>())) {
-            lambdaWrapper.leftJoin("t_multi_dept_ref AS t<%- x %> ON t<%- x %>.ref_id = t.id AND t<%- x %>.table_name = \"<%- tableName %>\" AND t<%- x %>.field_name = \"<%- masterField.columnName + masterField.id  %>\" ");
+            lambdaWrapper.leftJoin("t_multi_dept_ref AS t<%- x %> ON t<%- x %>.ref_id = t.id AND t<%- x %>.table_name like \"<%- tableName %>%\" AND t<%- x %>.field_name like \"<%- masterField.columnName  %>%\" ");
             lambdaWrapper.in("t<%- x %>.dept_id", query.get<%- util.capFirst(masterField.propertyName) %>());
         }
 
@@ -816,7 +816,7 @@ public class <%- util.capFirst(utilClassName) %> {
         for (<%- masterClassName + 'QueryRule' %> logicQuery : masterQueryRule.<%- 'get' + util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRuleList' %>()) {
     <%_     masterStaffs.forEach(staff => { -%>
             if (logicQuery.getColumnName().equals("<%- staff.columnName %>") && ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
-                lambdaQueryWrapper.leftJoin("t_multi_user_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name = \"<%- tableName %>\" AND t<%- i %>.field_name = \"<%- staff.columnName + staff.id %>\" ");
+                lambdaQueryWrapper.leftJoin("t_multi_user_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name like \"<%- tableName %>%\" AND t<%- i %>.field_name = \"<%- staff.columnName %>%\" ");
                 List<Object> inList<%- i %> = new ArrayList<>();
                 boolean isList<%- i %> = logicQuery.getSearchValue() instanceof List;
                 if (isList<%- i %>) {
@@ -836,7 +836,7 @@ public class <%- util.capFirst(utilClassName) %> {
         for (<%- masterClassName + 'QueryRule' %> logicQuery : masterQueryRule.<%- 'get' + util.capFirst(tableClassNamePrefix + masterClassName) + 'QueryRuleList' %>()) {
     <%_ masterDepts.forEach(dept => { -%>
             if (logicQuery.getColumnName().equals("<%- dept.columnName %>") && ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
-                lambdaQueryWrapper.leftJoin("t_multi_dept_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name = \"<%- tableName %>\" AND t<%- i %>.field_name = \"<%- dept.columnName + dept.id  %>\" ");
+                lambdaQueryWrapper.leftJoin("t_multi_dept_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name like \"<%- tableName %>%\" AND t<%- i %>.field_name = \"<%- dept.columnName  %>%\" ");
                 List<Object> inList<%- i %> = new ArrayList<>();
                 boolean isList<%- i %> = logicQuery.getSearchValue() instanceof List;
                 if (isList<%- i %>) {
