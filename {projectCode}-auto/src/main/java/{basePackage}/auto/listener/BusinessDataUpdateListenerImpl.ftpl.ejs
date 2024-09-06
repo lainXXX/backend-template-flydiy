@@ -1,0 +1,83 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.plugin.process.engine.support.event.BusinessDataUpdateListener;
+import cn.flydiy.cloud.plugin.process.engine.support.pojo.form.BusinessDataUpdateForm;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.json.JSONObject;
+import cn.hutool.json.JSONUtil;
+import com.baomidou.mybatisplus.extension.toolkit.SqlRunner;
+import lombok.extern.slf4j.Slf4j;
+
+import java.util.List;
+
+/**
+ * <p>描述: 业务数据更新监听器实现 </p>
+ *
+ * @author zaki
+ * @version 1.0
+ * @date 2024/9/4 18:20
+ */
+@Slf4j
+public class BusinessDataUpdateListenerImpl implements BusinessDataUpdateListener {
+
+    @Override
+    public Boolean handle(BusinessDataUpdateForm updateForm) {
+        log.info("进入流程业务数据回调，回调参数：{}", JSONUtil.toJsonStr(updateForm));
+
+        // 租户信息以及业务关联键
+        String tenantId = updateForm.getTenantId();
+        String businessRefId = updateForm.getBusinessRefId();
+        String businessRefType = updateForm.getBusinessRefType();
+
+        // 引用的范围（"F:mod300144812:t_leave"）
+        String businessRefScope = updateForm.getBusinessRefScope();
+        String processDefinitionId = updateForm.getProcessDefinitionId();
+        String processInstanceId = updateForm.getProcessInstanceId();
+        JSONObject extendJson = updateForm.getExtendJson();
+
+        // 获取到需要更新的模型，从引用范围里面截取
+        if (StrUtil.isBlank(businessRefScope) || !StrUtil.startWith(businessRefScope, "F:")) {
+            return Boolean.TRUE;
+        }
+        // 获取到表名（主模型）
+        List<String> split = StrUtil.split(businessRefScope, StrUtil.COLON);
+        if (split.size() != 3) {
+            return Boolean.TRUE;
+        }
+        String tableName = split.get(2);
+
+        if (!StrUtil.equals(tableName, updateForm.getTable())) {
+            return Boolean.FALSE;
+        }
+
+        List<BusinessDataUpdateForm.ModelField> fields = updateForm.getFields();
+        if (CollUtil.isEmpty(fields)) {
+            return Boolean.FALSE;
+        }
+
+        String updateSql = "UPDATE " + tableName + " SET ";
+        List<String> setColumnList = CollUtil.newArrayList();
+        List<String> valueList = CollUtil.newArrayList();
+        for (int i = 0; i < fields.size(); i++) {
+            BusinessDataUpdateForm.ModelField modelField = fields.get(i);
+
+            String column = modelField.getColumn();
+            String value = modelField.getValue();
+
+            setColumnList.add(column + " = {" + i + "} ");
+            valueList.add(value);
+        }
+        updateSql = updateSql + StrUtil.join(StrUtil.SPACE, setColumnList)
+                + " WHERE id = {" + setColumnList.size() + "} AND tenant_id = {" + (setColumnList.size() + 1) + "}";
+
+        // where条件的值
+        valueList.add(businessRefId);
+        valueList.add(tenantId);
+
+        log.info("更新业务数据的SQL ==> updateSql: {}, parameters: {}", updateSql, valueList.toArray());
+
+        return SqlRunner.db().update(updateSql, valueList.toArray());
+    }
+
+}
