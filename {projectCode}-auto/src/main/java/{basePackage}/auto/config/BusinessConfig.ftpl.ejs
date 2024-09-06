@@ -1,0 +1,28 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.plugin.process.engine.support.event.BusinessDataUpdateListener;
+import com.flydiy.example.auto.listener.BusinessDataUpdateListenerImpl;
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.boot.autoconfigure.condition.ConditionalOnMissingBean;
+import org.springframework.context.annotation.Bean;
+import org.springframework.context.annotation.Configuration;
+
+/**
+ * 业务数据 配置类
+ *
+ * @author 飞速低代码平台
+ */
+@Slf4j
+@Configuration
+public class BusinessConfig {
+
+    /**
+     * 业务数据更新监听器
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public BusinessDataUpdateListener processEventListener() {
+        return new BusinessDataUpdateListenerImpl();
+    }
+
+}

@@ -111,6 +111,16 @@ export class ListenerFtpl extends MainHandler {
                     basePackage: basePackage,
                     util: util,
                 }));
+
+            await fs.writeFile(`${autoSourceBasePath}/listener/BusinessDataUpdateListenerImpl.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/listener/BusinessDataUpdateListenerImpl.ftpl.ejs`),
+                {
+                    metadata: allListeners,
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util,
+                }));
         }
 
         // 生成包信息
