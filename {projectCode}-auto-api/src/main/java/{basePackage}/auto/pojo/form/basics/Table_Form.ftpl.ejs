@@ -108,7 +108,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
                 <%_ } else { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
                 <%_ } -%>
-        <%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
+        <%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE' || inputParam.dataDomainId === 'ATTACHMENT') { -%>
         <%_ } else if (inputParam.dataDomainId == 'DICT' || inputParam.dataDomainId == 'DICT_NUM') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", dict = "<%- inputParam.dictCode %>")
         <%_ } else if (inputParam.propertyType == 'Enum') { -%>
@@ -118,6 +118,8 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         <%_ } -%>
         <%_ if (inputParam.propertyType === 'STAFF_MULTIPLE' && inputParam.array) { -%>
     private List<String> <%- inputParam.propertyName %> = new ArrayList<>();
+    <%_ } else if (inputParam.dataDomainId == 'ATTACHMENT') { -%>
+    private List<AttachmentFieldInfo> <%- util.toCamelCase(inputParam.propertyName, false) %>;
         <%_ } else { -%>
     <%_ if (paramType === 'List<String>') { -%>
     private <%- paramType %> <%- inputParam.propertyName %> = new ArrayList<>();

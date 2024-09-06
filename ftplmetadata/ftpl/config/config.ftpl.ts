@@ -132,6 +132,14 @@ export class ConfigFtpl extends MainHandler {
                     baseDependence: baseDependence,
                     processImports: processImports
                 }));
+
+            // 生成业务数据配置类
+            await fs.writeFile(`${autoSourceBasePath}/config/BusinessConfig.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/config/BusinessConfig.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    basePackage: basePackage
+                }));
         }
     }
 

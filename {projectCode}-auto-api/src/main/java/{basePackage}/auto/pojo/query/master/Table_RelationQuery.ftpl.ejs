@@ -45,7 +45,8 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
 
 <%# 添加Query对象的属性 -%>
 <%_ masterTableInfo.fields.forEach(field => {
-    let masterParamType = field.propertyType == 'Enum' ? (masterClassName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+    let masterParamType = field.propertyType == 'Enum' ? (masterClassName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType;
+     masterParamType = field.dataDomainId === 'ATTACHMENT' ? 'List<AttachmentFieldInfo>' : masterParamType;-%>
     /**
      * <%- field.columnDisplayName %>
      */
@@ -83,6 +84,14 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
     @JsonIgnore
     private List<String> <%- field.propertyName %>_List = new ArrayList<>();
 
+    <%_ } else if (field.dataDomainId === 'ATTACHMENT') { -%>
+    /**
+     * <%- field.columnDisplayName %>集合(内置参数)
+     */
+    @ApiModelProperty(value ="<%- field.columnDisplayName %>集合(内置参数)", hidden = true)
+    @JsonIgnore
+    private List<AttachmentFieldInfo> <%- field.propertyName %>_List = new ArrayList<>();
+
     <%_ }  -%>
 <%_ }); -%>
 <%_ tableRelation.children.forEach(children => {
@@ -113,7 +122,8 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
     public static class <%- relationClassName %> extends QUERY {
 
         <%_ slaveTableInfo.fields.forEach(field => {
-            let slaveParamType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType; -%>
+            let slaveParamType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType;
+             slaveParamType = field.dataDomainId === 'ATTACHMENT' ? 'List<AttachmentFieldInfo>' : slaveParamType;-%>
         /**
          * <%- field.columnDisplayName %>
          */
@@ -151,6 +161,15 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends QUERY i
         @ApiModelProperty(value ="<%- field.columnDisplayName %>集合(内置参数)", hidden = true)
         @JsonIgnore
         private List<String> <%- field.propertyName %>_List = new ArrayList<>();
+        <%_ }  -%>
+        <%_ if (field.dataDomainId === 'ATTACHMENT') {  -%>
+
+        /**
+         * <%- field.columnDisplayName %>集合(内置参数)
+         */
+        @ApiModelProperty(value ="<%- field.columnDisplayName %>集合(内置参数)", hidden = true)
+        @JsonIgnore
+        private List<AttachmentFieldInfo> <%- field.propertyName %>_List = new ArrayList<>();
         <%_ }  -%>
 
         <%_ }); -%>
