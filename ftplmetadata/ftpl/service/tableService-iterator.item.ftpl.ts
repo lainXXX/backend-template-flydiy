@@ -324,15 +324,16 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         }
 
         // serviceImpl
-        let multiMeta: StaffDeptMulti_6_0[] = [];
         let enableStaffMulti = false;
         let enableDeptMulti = false;
+        let multiMeta: StaffDeptMulti_6_0[] = [];
         table.fields.forEach(field => {
             if (field.dataDomainId === 'STAFF_MULTIPLE') {
                 let staffMulti = new StaffDeptMulti_6_0();
                 staffMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
                 staffMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
                 staffMulti.propertyName = util.toCamelCase(field.propertyName, false);
+                staffMulti.varName = util.toCamelCase(field.columnName, false) + 'Staff';
                 staffMulti.type = 'STAFF_MULTIPLE';
                 staffMulti.multiMapper = 'multiUserRefMapper';
                 staffMulti.poName = 'MultiUserRefPO';
@@ -344,6 +345,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 deptMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
                 deptMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
                 deptMulti.propertyName = util.toCamelCase(field.propertyName, false);
+                deptMulti.varName = util.toCamelCase(field.columnName, false) + 'Dept';
                 deptMulti.type = 'DEPT_MULTIPLE';
                 deptMulti.multiMapper = 'multiDeptRefMapper';
                 deptMulti.poName = 'MultiDeptRefPO';
