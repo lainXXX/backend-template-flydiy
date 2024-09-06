@@ -1,0 +1,118 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.data.mybatis.mapper.BaseMapper;
+import cn.flydiy.cloud.data.dynamicsource.anno.DS;
+import cn.hutool.core.util.IdUtil;
+import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
+import com.baomidou.mybatisplus.core.toolkit.Wrappers;
+import org.apache.ibatis.annotations.Mapper;
+import <%- projectInfo.basePackage %>.auto.pojo.po.AttachmentFieldInfoPO;
+import <%- projectInfo.basePackage %>.auto.pojo.common.AttachmentFieldInfo;
+
+import java.util.List;
+
+/**
+ * DAO层数据表模型接口定义
+ *
+ * @author 飞速低代码平台
+ */
+@DS("master")
+@Mapper
+public interface AttachmentFieldInfoMapper extends BaseMapper<AttachmentFieldInfoPO> {
+
+    /**
+     * 批量保存附件信息
+     *
+     * @param tableName 表名
+     * @param fieldName 字段名
+     * @param attachments 附件对象
+     * @param refId 关联的主表ID
+     */
+    default void batchSave(String tableName, String fieldName, List<AttachmentFieldInfo> attachments, String refId) {
+
+        for (AttachmentFieldInfo attach : attachments) {
+            AttachmentFieldInfoPO dataPO = new AttachmentFieldInfoPO();
+            dataPO.setId(IdUtil.simpleUUID());
+            dataPO.setTableName(tableName);
+            dataPO.setFieldName(fieldName);
+            dataPO.setRefId(refId);
+            dataPO.setFileId(attach.getFileId());
+            dataPO.setFileName(attach.getFileName());
+            dataPO.setFileType(attach.getFileType());
+            dataPO.setFileSize(attach.getFileSize());
+            insert(dataPO);
+        }
+    }
+
+    /**
+     * 根据关联ID查询附件信息
+     *
+     * @param tableName 表名
+     * @param fieldName 字段名
+     * @param refId 关联的主表ID
+     * @return PO对象列表
+     */
+    default List<AttachmentFieldInfoPO> selectByRefId(String tableName, String fieldName, String refId) {
+
+        LambdaQueryWrapper<AttachmentFieldInfoPO> wrapper = Wrappers.lambdaQuery(AttachmentFieldInfoPO.class)
+                .eq(AttachmentFieldInfoPO::getTableName, tableName)
+                .eq(AttachmentFieldInfoPO::getFieldName, fieldName)
+                .eq(AttachmentFieldInfoPO::getRefId, refId);
+
+        return selectList(wrapper);
+    }
+
+    /**
+     * 根据关联ID批量查询附件信息
+     *
+     * @param tableName 表名
+     * @param fieldName 字段名
+     * @param refIds 关联的主表ID集合
+     * @return PO对象列表
+     */
+    default List<AttachmentFieldInfoPO> selectByRefIds(String tableName, String fieldName, List<String> refIds) {
+
+        LambdaQueryWrapper<AttachmentFieldInfoPO> wrapper = Wrappers.lambdaQuery(AttachmentFieldInfoPO.class)
+                .eq(AttachmentFieldInfoPO::getTableName, tableName)
+                .eq(AttachmentFieldInfoPO::getFieldName, fieldName)
+                .in(AttachmentFieldInfoPO::getRefId, refIds);
+
+        return selectList(wrapper);
+    }
+
+    /**
+     * 根据关联ID删除
+     *
+     * @param tableName 表名
+     * @param fieldName 字段名
+     * @param refId 关联的主表ID
+     * @return PO对象列表
+     */
+    default int deleteByRefId(String tableName, String fieldName, String refId) {
+
+        LambdaQueryWrapper<AttachmentFieldInfoPO> wrapper = Wrappers.lambdaQuery(AttachmentFieldInfoPO.class)
+                .eq(AttachmentFieldInfoPO::getTableName, tableName)
+                .eq(AttachmentFieldInfoPO::getFieldName, fieldName)
+                .eq(AttachmentFieldInfoPO::getRefId, refId);
+
+        return delete(wrapper);
+    }
+
+    /**
+     * 根据引用ID批量删除
+     *
+     * @param tableName 表名
+     * @param fieldName 字段名
+     * @param refIds 关联的主表ID集合
+     * @return PO对象列表
+     */
+    default int deleteByRefIds(String tableName, String fieldName, List<String> refIds) {
+
+        LambdaQueryWrapper<AttachmentFieldInfoPO> wrapper = Wrappers.lambdaQuery(AttachmentFieldInfoPO.class)
+                .eq(AttachmentFieldInfoPO::getTableName, tableName)
+                .eq(AttachmentFieldInfoPO::getFieldName, fieldName)
+                .in(AttachmentFieldInfoPO::getRefId, refIds);
+
+        return delete(wrapper);
+    }
+}

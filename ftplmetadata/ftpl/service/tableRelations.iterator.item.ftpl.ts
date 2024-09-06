@@ -862,6 +862,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         basePackage = projectInfo.basePackage + ".auto.pojo.form.master";
         let pojoCommonImports: string[] = [];
         pojoCommonImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
+        pojoCommonImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
 
         let saveClassName = className + 'Save';
         let saveTableRelationClassName = tableRelationClassName + 'Save';
@@ -1041,6 +1042,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
 
         let relationQueryImports: string[] = [];
         relationQueryImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
+        relationQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
         let masterQueryName = className;
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/master/${masterQueryName}Query.java`,
             await ejs.render(
@@ -1240,6 +1242,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         let tableRelationVOImports: string[] = [];
         tableRelationVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
         tableRelationVOImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
+        tableRelationVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
 
         let findByIdsClassName = className + 'FindByIds';
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/master/${findByIdsClassName}VO.java`,

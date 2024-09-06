@@ -44,7 +44,8 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
 
 <%# 添加VO对象属性 -%>
 <%_ masterTableInfo.fields.forEach(field => {
-    let masterFieldType = field.propertyType == 'Enum' ? (masterTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType -%>
+    let masterFieldType = field.propertyType == 'Enum' ? (masterTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType;
+     masterFieldType = field.dataDomainId === 'ATTACHMENT' ? 'List<AttachmentFieldInfo>' : masterFieldType; -%>
     /**
      * <%- field.columnDisplayName %>
      */
@@ -106,7 +107,8 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends VO impl
     public static class <%- relationClassName %> extends VO {
 
     <%_ slaveTableInfo.fields.forEach(field => {
-        let slaveFieldType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType -%>
+        let slaveFieldType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType;
+         slaveFieldType = field.dataDomainId === 'ATTACHMENT' ? 'List<AttachmentFieldInfo>' : slaveFieldType;-%>
         /**
          * <%- field.columnDisplayName %>
          */

@@ -117,6 +117,12 @@ fields.forEach(field =>{
      * 人员部门多选字段唯一标识：<%- field.columnDisplayName %>
      */
     public static final String <%- util.toUpperCase(field.columnName) + '_SIGN' %> = "<%- field.columnName + field.id %>";
+<%_ }
+if (field.dataDomainId === 'ATTACHMENT') { -%>
+    /**
+     * 附件字段唯一标识：<%- field.columnDisplayName %>
+     */
+    public static final String <%- util.toUpperCase(field.columnName) + '_SIGN' %> = "<%- field.columnName %>";
 <%_ }}) -%>
 
 <%_
@@ -148,7 +154,7 @@ fields.forEach(field =>{
         <%_ }
     } -%>
      <%_
-     if (!annotationCover && field.dataDomainId !== 'STAFF_MULTIPLE' && field.dataDomainId !== 'DEPT_MULTIPLE') {
+     if (!annotationCover && field.dataDomainId !== 'STAFF_MULTIPLE' && field.dataDomainId !== 'DEPT_MULTIPLE' && field.dataDomainId !== 'ATTACHMENT') {
          if (field.primaryKey) { -%>
     @Id
             <%_ primaryField = field
@@ -263,6 +269,10 @@ fields.forEach(field =>{
     @Transient
     @TableField(exist = false)
     private <%- field.propertyType %> <%- field.propertyName %>;
+    <%_ } else if (field.dataDomainId === 'ATTACHMENT') { -%>
+    @Transient
+    @TableField(exist = false)
+    private List<AttachmentFieldInfo> <%- field.propertyName %>;
     <%_ } else { -%>
     private <%- field.propertyType %> <%- field.propertyName %>;
     <%_ } -%>

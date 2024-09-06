@@ -1,0 +1,64 @@
+package <%- basePackage %>;
+
+<%_ if (attachFieldImports != null && attachFieldImports.length > 0) { -%>
+    <%_ attachFieldImports.forEach(attachImport => { -%>
+<%- attachImport %>
+    <%_ }) -%>
+<%_ } -%>
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * 数据表POJO模型转换器
+ *
+ * @author 飞速低代码平台
+ */
+public class AttachmentFieldInfoConvert {
+
+    /**
+     * PO转VO对象
+     *
+     * @param source PO对象
+     * @return VO对象
+     */
+    public static AttachmentFieldInfo toVO(AttachmentFieldInfoPO source) {
+
+        AttachmentFieldInfo target = new AttachmentFieldInfo();
+
+        if (source == null) {
+            return target;
+        }
+
+        target.setFileId(source.getFileId());
+        target.setFileName(source.getFileName());
+        target.setFileType(source.getFileType());
+        target.setFileSize(source.getFileSize());
+        target.setDescription(source.getDescription());
+        target.setUploadProgress(source.getUploadProgress());
+        target.setMetadata(source.getMetadata());
+
+        return target;
+    }
+
+    /**
+     * PO转VO对象集合
+     *
+     * @param poList PO对象集合
+     * @return VO对象集合
+     */
+    public static List<AttachmentFieldInfo> toVOs(List<AttachmentFieldInfoPO> poList) {
+
+        if (poList == null) {
+            return null;
+        }
+
+        List<AttachmentFieldInfo> list = new ArrayList<>(poList.size());
+        for (AttachmentFieldInfoPO po : poList) {
+            list.add(toVO(po));
+        }
+
+        return list;
+    }
+
+}
