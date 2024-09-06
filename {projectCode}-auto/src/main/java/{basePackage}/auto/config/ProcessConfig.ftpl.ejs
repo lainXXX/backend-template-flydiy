@@ -1,5 +1,6 @@
 package <%- basePackage %>;
 
+import cn.flydiy.cloud.plugin.process.engine.support.event.BusinessDataUpdateListener;
 import cn.flydiy.cloud.plugin.process.engine.support.event.ProcessEventListener;
 <%_ processImports.forEach(processImport => { -%>
 <%- processImport %>
@@ -25,6 +26,15 @@ public class ProcessConfig {
     @ConditionalOnMissingBean
     public ProcessEventListener processEventListener() {
         return new ProcessEventListenerImpl();
+    }
+
+    /**
+     * 业务数据更新监听器
+     */
+    @Bean
+    @ConditionalOnMissingBean
+    public BusinessDataUpdateListener businessDataUpdateListener() {
+    return new BusinessDataUpdateListenerImpl();
     }
 
 }
