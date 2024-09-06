@@ -173,6 +173,7 @@ if (table.table.indexJson) { -%>
     <%_ if (multiMeta.length > 0) {
         multiMeta.forEach(m => { -%>
         if (CollUtil.isNotEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
+            // 保存主表人员部门多选记录
             <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
         }
     <%_ })} -%>
@@ -294,6 +295,7 @@ if (table.table.indexJson) { -%>
             List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
             List<String> insertIds = CollUtil.subtractToList(form.get<%- util.capFirst(m.propertyName) %>(), multiIds);
             if (CollUtil.isNotEmpty(insertIds)) {
+                // 保存主表人员部门多选记录
                 <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(record.getId()));
             }
         }
@@ -413,6 +415,7 @@ if (table.table.indexJson) { -%>
             mapper.insert(record);
         <%_ if (multiMeta.length > 0) {
             multiMeta.forEach(m => { -%>
+            // 保存主表人员部门多选记录
             if (CollUtil.isNotEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
                 <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
             }
@@ -466,6 +469,7 @@ if (table.table.indexJson) { -%>
                 List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                 List<String> insertIds = CollUtil.subtractToList(form.get<%- util.capFirst(m.propertyName) %>(), multiIds);
                 if (CollUtil.isNotEmpty(insertIds)) {
+                    // 保存主表人员部门多选记录
                     <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(record.getId()));
                 }
             }
@@ -577,6 +581,7 @@ if (table.table.indexJson) { -%>
             }
             <%_ } -%>
             if (CollUtil.isNotEmpty(form.get<%- util.capFirst(m.propertyName) %>())) {
+                // 保存主表人员部门多选记录
                 <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(recordId));
             }
         <%_ }) -%>
@@ -1030,6 +1035,7 @@ if (table.table.indexJson) { -%>
                 List<String> multiIds = multiPOList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                 List<String> insertIds = CollUtil.subtractToList(form.get<%- util.capFirst(m.propertyName) %>(), multiIds);
                 if (CollUtil.isNotEmpty(insertIds)) {
+                    // 保存主表人员部门多选记录
                     <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, insertIds, String.valueOf(recordId));
                 }
             }
@@ -2551,6 +2557,14 @@ if (table.table.indexJson) { -%>
 
             mapper.insert(record);
 
+            <%_ if (multiMeta.length > 0) {
+            multiMeta.forEach(m => { -%>
+            // 保存主表人员部门多选记录
+            if (CollUtil.isNotEmpty(record.get<%- util.capFirst(m.propertyName) %>())) {
+                <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
+            }
+            <%_ })} -%>
+
             // 执行预留后置事件
             <%- classNameLower %>Plugin.afterOnCreate(records, "<%- methodName %>", context);
         } else {
@@ -3010,6 +3024,13 @@ if (table.table.indexJson) { -%>
             record.setFlowStatus(ProcessStatusEnum.APPROVALING.name());
             mapper.insert(record);
 
+        <%_ if (multiMeta.length > 0) {
+        multiMeta.forEach(m => { -%>
+            // 保存主表人员部门多选记录
+            if (CollUtil.isNotEmpty(dto.get<%- util.capFirst(m.propertyName) %>())) {
+                <%- m.multiMapper %>.batchSave(<%- m.tableName %>, <%- m.columnName %>, dto.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
+            }
+        <%_ })} -%>
         } else {
 
             // 校验id
