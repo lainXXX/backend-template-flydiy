@@ -444,10 +444,6 @@ if (table.table.indexJson) { -%>
                 currentNeedSavedIds.add(slavePO.getId());
             }
 
-            if (CollUtil.isNotEmpty(<%- util.uncapFirst(children.slaveClassName) %>SavePOs)) {
-                <%- util.uncapFirst(children.slaveClassName) %>Service.saveBatch(<%- util.uncapFirst(children.slaveClassName) %>SavePOs);
-            }
-
             if (CollUtil.isNotEmpty(<%- util.uncapFirst(children.slaveClassName) %>UpdatePOs)) {
             <%_ if (slaveTableInfo.table.logicEnable) { -%>
                 <%- util.uncapFirst(children.slaveClassName) %>Service.logicUpdateBatchById(<%- util.uncapFirst(children.slaveClassName) %>UpdatePOs);
@@ -484,6 +480,10 @@ if (table.table.indexJson) { -%>
                 <%_} -%>
                 }
             });
+
+            if (CollUtil.isNotEmpty(<%- util.uncapFirst(children.slaveClassName) %>SavePOs)) {
+                <%- util.uncapFirst(children.slaveClassName) %>Service.saveBatch(<%- util.uncapFirst(children.slaveClassName) %>SavePOs);
+            }
         } else if (form.get<%- util.capFirst(slaveName) %>() != null && form.get<%- util.capFirst(slaveName) %>().size() == 0) {
 
             // 从表为空全部删除
