@@ -1,10 +1,17 @@
 <%# 定义页面模版变量 -%>
 <%_
 const classNameLower = util.uncapFirst(className)
+const defaultStringClassName = 'String';
+const defaultObjectClassName = 'Object';
+const listVOClassName = className + 'ListVO';
+const pageListVOClassName = className + 'PageListVO';
+
 const LIST_RELATION_TYPE = ['LIST_REF', 'REF_REF'];
 const masterClassName = tableRelation.base.masterClassName
 const masterTableInfo = fn.getTable(masterClassName)
 const masterClassPOName = masterClassName + 'PO';
+const masterCapPOClassName = util.capFirst(masterClassName) + 'PO';
+const masterCapExportVOClassName = util.capFirst(masterClassName) + 'ExportVO';
 const childrens = tableRelation.children;
 -%>
 package <%- basePackage %>;
@@ -90,7 +97,7 @@ masterTableInfo.fields.forEach(field => {
     <%_ } -%>
 
     @Override
-    public PageData<<%- className + 'PageListVO' %>> pageList(<%- className %>QueryRule query, PageQuery pageQuery) {
+    public PageData<<%- pageListVOClassName %>> pageList(<%- className %>QueryRule query, PageQuery pageQuery) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -103,7 +110,7 @@ masterTableInfo.fields.forEach(field => {
         <%- classNameLower %>Plugin.beforeOnQueryRule(query, "pageList", context);
 
         // 执行查询逻辑
-        PageData<<%- className + 'PageListVO' %>> pageResultVO = new PageData<>();
+        PageData<<%- pageListVOClassName %>> pageResultVO = new PageData<>();
 
         pageResultVO.setPageIndex(pageQuery.getPageIndex());
 
@@ -111,7 +118,7 @@ masterTableInfo.fields.forEach(field => {
 
         Page<<%- masterClassPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
 
-        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- masterCapPOClassName %>> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         Page<<%- masterClassPOName %>> pageResult = mapper.logicSelectPage(page, lambdaWrapper);
@@ -126,7 +133,7 @@ masterTableInfo.fields.forEach(field => {
             pageResultVO.setTotal(pageResult.getTotal());
 
             // 返回空对象
-            List<<%- className + 'PageListVO' %>> results = new ArrayList<>();
+            List<<%- pageListVOClassName %>> results = new ArrayList<>();
 
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.afterOnQuery<%- className %>PageListVOList(results, "pageList", context);
@@ -137,7 +144,7 @@ masterTableInfo.fields.forEach(field => {
 
             pageResultVO.setTotal(pageResult.getTotal());
 
-            List<<%- className + 'PageListVO' %>> results = new ArrayList<>();
+            List<<%- pageListVOClassName %>> results = new ArrayList<>();
 
             List<List<<%- masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
 
@@ -192,7 +199,7 @@ tableRelation.children.forEach(children => {
                     // 查询主表人员部门多选记录
                     <%_ multiMeta.forEach(m => { -%>
                     List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
-                    List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                    List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                     result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
                     <%_ }) -%>
                 <%_ } -%>
@@ -205,11 +212,11 @@ tableRelation.children.forEach(children => {
                     <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
                     List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
                     if (CollUtil.isNotEmpty(<%- slaveName %>)) {
-                        List<String> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+                        List<<%- defaultStringClassName %>> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
                         <%_ children.multiMeta.forEach(m => { -%>
                         List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
                         if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
-                            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+                            Map<String, List<<%- defaultStringClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
                             for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
                                 <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
                             }
@@ -222,7 +229,7 @@ tableRelation.children.forEach(children => {
                         <%_ children.multiMeta.forEach(m => { -%>
                         List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
                         if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
-                            List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                            List<<%- defaultStringClassName %>> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                             <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
                         }
                         <%_ }) -%>
@@ -246,7 +253,7 @@ tableRelation.children.forEach(children => {
     }
 
     @Override
-    public PageData<<%- className + 'PageListVO' %>> pageList(<%- className %>QueryRule query, PageQuery pageQuery, Long maxOutput) {
+    public PageData<<%- pageListVOClassName %>> pageList(<%- className %>QueryRule query, PageQuery pageQuery, Long maxOutput) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -268,7 +275,7 @@ tableRelation.children.forEach(children => {
         }
 
         // 执行查询逻辑
-        PageData<<%- className + 'PageListVO' %>> pageResultVO = new PageData<>();
+        PageData<<%- pageListVOClassName %>> pageResultVO = new PageData<>();
 
         pageResultVO.setPageIndex(pageQuery.getPageIndex());
 
@@ -276,7 +283,7 @@ tableRelation.children.forEach(children => {
 
         Page<<%- masterClassPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
 
-        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- masterCapPOClassName %>> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         Page<<%- masterClassPOName %>> pageResult = mapper.logicSelectPage(page, lambdaWrapper);
@@ -291,7 +298,7 @@ tableRelation.children.forEach(children => {
             pageResultVO.setTotal(pageResult.getTotal());
 
             // 返回空对象
-            List<<%- className + 'PageListVO' %>> results = new ArrayList<>();
+            List<<%- pageListVOClassName %>> results = new ArrayList<>();
 
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.afterOnQuery<%- className %>PageListVOList(results, "pageList", context);
@@ -302,7 +309,7 @@ tableRelation.children.forEach(children => {
 
             pageResultVO.setTotal(pageResult.getTotal());
 
-            List<<%- className + 'PageListVO' %>> results = new ArrayList<>();
+            List<<%- pageListVOClassName %>> results = new ArrayList<>();
 
             List<List<<%- masterClassPOName %>>> masterSplitList = ListUtil.split(records, 200);
 
@@ -357,7 +364,7 @@ tableRelation.children.forEach(children => {
                     // 查询主表人员部门多选记录
                     <%_ multiMeta.forEach(m => { -%>
                     List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
-                    List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                    List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                     result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
                     <%_ }) -%>
                 <%_ } -%>
@@ -370,11 +377,11 @@ tableRelation.children.forEach(children => {
                     <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
                     List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
                     if (CollUtil.isNotEmpty(<%- slaveName %>)) {
-                        List<String> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+                        List<<%- defaultStringClassName %>> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
                         <%_ children.multiMeta.forEach(m => { -%>
                         List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
                         if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
-                            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+                            Map<String, List<<%- defaultStringClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
                             for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
                                 <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
                             }
@@ -387,7 +394,7 @@ tableRelation.children.forEach(children => {
                         <%_ children.multiMeta.forEach(m => { -%>
                         List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
                         if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
-                            List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                            List<<%- defaultStringClassName %>> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                             <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
                         }
                         <%_ }) -%>
@@ -421,7 +428,7 @@ tableRelation.children.forEach(children => {
         // 预留钩子事件
         <%- classNameLower %>Plugin.beforeOnQueryRule(query, "listCount", context);
 
-        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- masterCapPOClassName %>> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
 
         lambdaWrapper.getSelectColumns().clear();
 
@@ -449,7 +456,7 @@ tableRelation.children.forEach(children => {
         <%- classNameLower %>Plugin.beforeOnDelete(query, "deleteByParam", context);
 
         // 查询数据
-        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- masterCapPOClassName %>> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         List<<%- masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
@@ -494,7 +501,7 @@ tableRelation.children.forEach(children => {
     }); -%>
     <%_ if (multiMeta.length > 0) { %>
         // 级联删除人员部门多选数据
-        List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+        List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ multiMeta.forEach(m => { -%>
         <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
         <%_ }) -%>
@@ -515,7 +522,7 @@ tableRelation.children.forEach(children => {
         <%- classNameLower %>Plugin.beforeOnDelete(query, "deleteByParam", context);
 
         // 查询数据
-        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- masterCapPOClassName %>> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         List<<%- masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
@@ -565,7 +572,7 @@ tableRelation.children.forEach(children => {
     }); -%>
     <%_ if (multiMeta.length > 0) { %>
         // 级联删除人员部门多选数据
-        List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+        List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ multiMeta.forEach(m => { -%>
         <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
         <%_ }) -%>
@@ -586,7 +593,7 @@ tableRelation.children.forEach(children => {
         <%- classNameLower %>Plugin.beforeOnQueryRule(query, "listOne", context);
 
         // 查询数据
-        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- masterCapPOClassName %>> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
 
         <%_ if (masterTableInfo.table.logicEnable) { -%>
         List<<%- masterClassPOName %>> records = mapper.logicSelectList(lambdaWrapper);
@@ -632,7 +639,7 @@ tableRelation.children.forEach(children => {
         // 查询主表人员部门多选记录
         <%_ multiMeta.forEach(m => { -%>
         List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
-        List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+        List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
         <%_ }) -%>
     <%_ } -%>
@@ -645,11 +652,11 @@ tableRelation.children.forEach(children => {
         <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
         List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
         if (CollUtil.isNotEmpty(<%- slaveName %>)) {
-            List<String> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            List<<%- defaultStringClassName %>> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ children.multiMeta.forEach(m => { -%>
             List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
             if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
-                Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+                Map<String, List<<%- defaultStringClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
                 for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
                     <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
                 }
@@ -662,7 +669,7 @@ tableRelation.children.forEach(children => {
             <%_ children.multiMeta.forEach(m => { -%>
             List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
             if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
-                List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                List<<%- defaultStringClassName %>> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                 <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
             }
             <%_ }) -%>
@@ -676,7 +683,7 @@ tableRelation.children.forEach(children => {
     }
 
     @Override
-    public List<<%- className + 'ListVO' %>> list(<%- className %>QueryRule query) {
+    public List<<%- listVOClassName %>> list(<%- className %>QueryRule query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -687,10 +694,10 @@ tableRelation.children.forEach(children => {
         <%- classNameLower %>Plugin.beforeOnQueryRule(query, "list", context);
 
         // 执行查询逻辑
-        List<<%- className + 'ListVO' %>> results = new ArrayList<>();
+        List<<%- listVOClassName %>> results = new ArrayList<>();
 
         // 查询数据
-        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- masterCapPOClassName %>> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
 
         List<<%- masterClassPOName %>> records = new ArrayList<>();
 
@@ -775,7 +782,7 @@ tableRelation.children.forEach(children => {
         // 查询主表人员部门多选记录
         <%_ multiMeta.forEach(m => { -%>
         List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
-        List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+        List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
         <%_ }) -%>
     <%_ } -%>
@@ -788,11 +795,11 @@ tableRelation.children.forEach(children => {
         <%_ if(children.relationType == 'LIST_REF' || children.relationType == 'REF_REF') { -%>
         List<<%- slaveVO %>> <%- slaveName %> = result.get<%- util.capFirst(children.slaveName) %>();
         if (CollUtil.isNotEmpty(<%- slaveName %>)) {
-            List<String> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            List<<%- defaultStringClassName %>> <%- slaveName %>List = <%- slaveName %>.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ children.multiMeta.forEach(m => { -%>
             List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
             if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
-                Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+                Map<String, List<<%- defaultStringClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>MultiList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
                 for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
                     <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
                 }
@@ -805,7 +812,7 @@ tableRelation.children.forEach(children => {
             <%_ children.multiMeta.forEach(m => { -%>
             List<<%- m.poName %>> <%- m.propertyName %>MultiList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(<%- slaveName %>.getId()));
             if (CollUtil.isNotEmpty(<%- m.propertyName %>MultiList)) {
-                List<String> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+                List<<%- defaultStringClassName %>> refIds = <%- m.propertyName %>MultiList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
                 <%- slaveName %>.set<%- util.capFirst(m.propertyName) %>(refIds);
             }
             <%_ }) -%>
@@ -829,7 +836,7 @@ tableRelation.children.forEach(children => {
     public void export(<%- className %>QueryRule query, HttpServletResponse response) {
 
         // 查询数据
-        MPJLambdaWrapper<<%- util.capFirst(masterClassName) %>PO> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
+        MPJLambdaWrapper<<%- masterCapPOClassName %>> lambdaWrapper = <%- className %>SearchUtil.parseWhereSql(query);
 
         List<<%- masterClassPOName %>> records = new ArrayList<>();
 
@@ -864,7 +871,7 @@ tableRelation.children.forEach(children => {
 
         <%- className %>ExportParams.setSheetName("<%- tableRelation.base.masterClassName %>Form");
 
-        List<<%- util.capFirst(tableRelation.base.masterClassName) %>ExportVO> exportVOS = new ArrayList<>();
+        List<<%- masterCapExportVOClassName %>> exportVOS = new ArrayList<>();
 
         records.stream().forEach(record -> {
             <%- util.capFirst(tableRelation.base.masterClassName) %>ExportVO exportVO = <%- className %>Convert.toExportVo(record);
@@ -891,7 +898,7 @@ tableRelation.children.forEach(children => {
         -%>
             List<<%- masterField.propertyType %>> <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(masterField.propertyName)%>List = exportVOS.stream().map(<%- util.capFirst(tableRelation.base.masterClassName) %>ExportVO::get<%- util.capFirst(masterField.propertyName)%>).collect(Collectors.toList());
 
-            List<<%- util.capFirst(children.slaveClassName) %>ExportVO> <%- util.uncapFirst(children.slaveClassName) + util.capFirst(children.slavePropertyName)%>VOS = <%- util.uncapFirst(children.slaveClassName) %>Service.list<%- util.capFirst(children.slavePropertyName) %>By<%- util.capFirst(tableRelation.base.masterClassName) + util.capFirst(masterField.propertyName) %>s(<%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(masterField.propertyName)%>List);
+            List<<%- util.capFirst(children.slaveClassName) + 'ExportVO' %>> <%- util.uncapFirst(children.slaveClassName) + util.capFirst(children.slavePropertyName)%>VOS = <%- util.uncapFirst(children.slaveClassName) %>Service.list<%- util.capFirst(children.slavePropertyName) %>By<%- util.capFirst(tableRelation.base.masterClassName) + util.capFirst(masterField.propertyName) %>s(<%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(masterField.propertyName)%>List);
 
             Map<String, Object> <%- util.uncapFirst(children.slaveClassName) + util.uncapFirst(children.slavePropertyName) %>Map = new HashMap<>();
 
