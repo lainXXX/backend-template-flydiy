@@ -7,7 +7,7 @@ import {
 } from "../../hook/entity/6.0/model-6.0";
 import {TableRelationExt, TableRelationOption} from "./tableRelations.iterator.ftpl";
 import {FN} from "../../function/util/fn.util";
-import {StaffDeptMulti_6_0} from "../../hook/entity/6.0/logic-6.0";
+import {AttachmentField_6_0, StaffDeptMulti_6_0} from "../../hook/entity/6.0/logic-6.0";
 
 
 export function register() {
@@ -441,9 +441,11 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
 
         let enableStaffMulti = false;
         let enableDeptMulti = false;
-        // 设置子表人员多选信息
+        let hasAttachmentField = false;
+        // 设置子表人员多选&附件
         childrens.forEach(child => {
             let slaveMultiMeta: StaffDeptMulti_6_0[] = [];
+            let slaveAttachMeta: AttachmentField_6_0[] = [];
             let slaveTableInfo = fn.getTable(child.slaveClassName);
             slaveTableInfo.fields.forEach(field => {
                 if (field.dataDomainId === 'STAFF_MULTIPLE') {
@@ -470,13 +472,26 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                     deptMulti.multiField = "deptId";
                     slaveMultiMeta.push(deptMulti);
                     enableDeptMulti = true;
+                } else if (field.dataDomainId === 'ATTACHMENT') {
+                    let attach = new AttachmentField_6_0();
+                    attach.tableName = slaveTableInfo.table.className + 'PO.TABLE_SIGN';
+                    attach.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
+                    attach.propertyName = util.toCamelCase(field.propertyName, false);
+                    attach.varName = util.uncapFirst(slaveTableInfo.table.className) + util.capFirst(child.slavePropertyName) + util.toCamelCase(field.columnName, true) + 'Attach';
+                    attach.attachMapper = 'attachmentFieldInfoMapper';
+                    attach.poName = 'AttachmentFieldInfoPO';
+                    attach.attachField = "fileId";
+                    slaveAttachMeta.push(attach);
+                    hasAttachmentField = true;
                 }
             });
             child.multiMeta = slaveMultiMeta;
+            child.attachMeta = slaveAttachMeta;
         });
 
         // 设置主表人员多选信息
         let multiMeta: StaffDeptMulti_6_0[] = [];
+        let attachMeta: AttachmentField_6_0[] = [];
         table.fields.forEach(field => {
             if (field.dataDomainId === 'STAFF_MULTIPLE') {
                 let staffMulti = new StaffDeptMulti_6_0();
@@ -502,6 +517,17 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 deptMulti.multiField = "deptId";
                 multiMeta.push(deptMulti);
                 enableDeptMulti = true;
+            } else if (field.dataDomainId === 'ATTACHMENT') {
+                let attach = new AttachmentField_6_0();
+                attach.tableName = table.table.className + 'PO.TABLE_SIGN';
+                attach.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
+                attach.propertyName = util.toCamelCase(field.propertyName, false);
+                attach.varName = util.toCamelCase(field.columnName, false) + 'Attach';
+                attach.attachMapper = 'attachmentFieldInfoMapper';
+                attach.poName = 'AttachmentFieldInfoPO';
+                attach.attachField = "fileId";
+                attachMeta.push(attach);
+                hasAttachmentField = true;
             }
         })
         if (enableStaffMulti) {
@@ -511,6 +537,12 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         if (enableDeptMulti) {
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiDeptRefMapper;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
+        }
+        if (hasAttachmentField) {
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.AttachmentFieldInfoMapper;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AttachmentFieldInfoPO;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.system.AttachmentFieldInfoConvert;`);
         }
 
         await fs.writeFile(`${autoSourceBasePath}/service/master/impl/${className}ServiceImpl.java`, await ejs.render(
@@ -528,6 +560,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 multiMeta: multiMeta,
                 enableStaffMulti: enableStaffMulti,
                 enableDeptMulti: enableDeptMulti,
+                attachMeta: attachMeta,
+                hasAttachmentField: hasAttachmentField,
                 util: util,
                 fn: fn,
                 tableClassNamePrefix: tableClassNamePrefix,
@@ -560,6 +594,10 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiDeptRefMapper;`);
             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
         }
+        if (hasAttachmentField) {
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.AttachmentFieldInfoMapper;`);
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AttachmentFieldInfoPO;`);
+        }
         tableRelationServiceRuleImports.push(`import cn.hutool.core.util.ObjectUtil;`);
         tableRelationServiceRuleImports.push(`import cn.hutool.core.util.StrUtil;`);
         tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${util.capFirst(tableClassNamePrefix + masterClassName)}QueryRule;`);
@@ -584,6 +622,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 multiMeta: multiMeta,
                 enableStaffMulti: enableStaffMulti,
                 enableDeptMulti: enableDeptMulti,
+                hasAttachmentField: hasAttachmentField,
+                attachMeta: attachMeta,
                 util: util,
                 fn: fn,
                 tableClassNamePrefix: tableClassNamePrefix,
