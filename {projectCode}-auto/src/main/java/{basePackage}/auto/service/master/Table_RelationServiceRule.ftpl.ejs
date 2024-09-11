@@ -1,7 +1,11 @@
 <%# 定义页面模版变量 -%>
 <%_
 const classNameLower = util.uncapFirst(className)
-const masterClassName = util.capFirst(tableRelation.base.masterClassName) -%>
+const masterClassName = util.capFirst(tableRelation.base.masterClassName)
+
+const listVOClassName = className + 'ListVO';
+const pageListVOClassName = className + 'PageListVO';
+-%>
 package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.request.PageQuery;
@@ -37,7 +41,7 @@ public interface <%- className %>ServiceRule extends CrudService<<%- masterClass
      * @param query 查询对象
      * @return 数据实体集合
      */
-    List<<%- className %>ListVO> list(<%- className %>QueryRule query);
+    List<<%- listVOClassName %>> list(<%- className %>QueryRule query);
 
     /**
      * 单条记录查询
@@ -71,7 +75,7 @@ public interface <%- className %>ServiceRule extends CrudService<<%- masterClass
      * @param pageQuery 分页信息对象
      * @return 数据实体集合
      */
-    PageData<<%- className %>PageListVO> pageList(<%- className %>QueryRule query, PageQuery pageQuery);
+    PageData<<%- pageListVOClassName %>> pageList(<%- className %>QueryRule query, PageQuery pageQuery);
 
     /**
      * 分页列表查询
@@ -81,7 +85,7 @@ public interface <%- className %>ServiceRule extends CrudService<<%- masterClass
      * @param maxOutput 单页最大数量
      * @return 数据实体集合
      */
-    PageData<<%- className %>PageListVO> pageList(<%- className %>QueryRule query, PageQuery pageQuery, Long maxOutput);
+    PageData<<%- pageListVOClassName %>> pageList(<%- className %>QueryRule query, PageQuery pageQuery, Long maxOutput);
 <%_ if (false) { -%>
     /**
      * 导出
