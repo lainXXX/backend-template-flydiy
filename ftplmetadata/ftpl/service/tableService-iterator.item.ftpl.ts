@@ -1214,9 +1214,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             let inParamType = util.capFirst(entityName) + 'Form';
             basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
 
-            let basicTableFormImports: string[] = [];
-            basicTableFormImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
-            let voConcatImports = basicTableFormImports.concat(commonImports);
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_Form.ftpl.ejs`),
@@ -1231,7 +1228,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                         // tables: tables,
                         baseDependence: baseDependence,
                         apiClassName: inParamType,
-                        tableFormImports: voConcatImports,
+                        tableFormImports: commonImports,
                         hasAttachmentField: hasAttachmentField,
                         util: util,
                     }));
@@ -1242,9 +1239,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             let inParamType = util.capFirst(entityName) + 'Query';
             basePackage = projectInfo.basePackage + ".auto.pojo.query.basics";
 
-            let basicTableQueryImports: string[] = [];
-            basicTableQueryImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
-            let voConcatImports = basicTableQueryImports.concat(commonImports);
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
                 await ejs.render(
                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_Query.ftpl.ejs`),
@@ -1257,7 +1251,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                         poClassName: poClassName,
                         baseDependence: baseDependence,
                         apiClassName: inParamType,
-                        tableQueryImports: voConcatImports,
+                        tableQueryImports: commonImports,
                         util: util,
                     }));
 

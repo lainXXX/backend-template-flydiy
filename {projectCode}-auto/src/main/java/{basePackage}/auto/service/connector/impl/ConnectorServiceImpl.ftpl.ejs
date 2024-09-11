@@ -1,5 +1,9 @@
 <%# 定义页面模版变量 -%>
-<%_ const basePackage = projectInfo.basePackage -%>
+<%_
+const basePackage = projectInfo.basePackage;
+const defaultStringClassName = 'String';
+const defaultObjectClassName = 'Object';
+-%>
 package <%- basePackage %>.auto.service.connector.impl;
 
 import <%- basePackage %>.auto.service.connector.ConnectorService;
@@ -62,18 +66,18 @@ public class ConnectorServiceImpl implements ConnectorService {
             <%_ if (connector.apiType === 'SEARCH') { -%>
             url = "<%- connector.baseUrl %><%- connector.url %>" + "?pageIndex=" + pageIndex + "&pageSize=" + pageSize;
             <%_ } else if (connector.apiType === 'FIND_BY_ID' || connector.apiType === 'DELETE_BY_ID'){-%>
-            <%_ if (connector.url.includes("/{id}")) { -%>
+                <%_ if (connector.url.includes("/{id}")) { -%>
             url = "<%- connector.baseUrl %><%- connector.url.replace("/{id}","") %>";
-            <%_ } else {-%>
+                <%_ } else {-%>
             url = "<%- connector.baseUrl %><%- connector.url %>";
-            <%_} -%>
+                <%_} -%>
             <%_ } else {-%>
             url = "<%- connector.baseUrl %><%- connector.url %>";
             <%_} -%>
 
-            HttpEntity<String> entity = new HttpEntity<>(param, headers);
+            HttpEntity<<%- defaultStringClassName %>> entity = new HttpEntity<>(param, headers);
 
-            ResponseEntity<String> response = loadBalanced.exchange(url, HttpMethod.POST, entity, String.class);
+            ResponseEntity<<%- defaultStringClassName %>> response = loadBalanced.exchange(url, HttpMethod.POST, entity, String.class);
             jsonObject = JSON.parseObject(response.getBody());
             statusCode = jsonObject.get("statusCode");
         } catch (Exception ex) {
@@ -129,17 +133,17 @@ public class ConnectorServiceImpl implements ConnectorService {
         int type = 0;
 
         // 请求参数中的请求头
-        Enumeration<String> headerNames = request.getHeaderNames();
+        Enumeration<<%- defaultStringClassName %>> headerNames = request.getHeaderNames();
 
         // 前置钩子中的请求参数
-        Enumeration<String> attributeNames = request.getAttributeNames();
+        Enumeration<<%- defaultStringClassName %>> attributeNames = request.getAttributeNames();
 
         // 将fly-开头的Header剔除fly-并透传
-        List<Enumeration<String>> list = new ArrayList<>();
+        List<Enumeration<<%- defaultStringClassName %>>> list = new ArrayList<>();
         list.add(headerNames);
         list.add(attributeNames);
 
-        for (Enumeration<String> enumeration : list) {
+        for (Enumeration<<%- defaultStringClassName %>> enumeration : list) {
             while (enumeration.hasMoreElements()) {
                 String header = enumeration.nextElement();
                 if (StrUtil.isBlank(header)) {
