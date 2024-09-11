@@ -1,7 +1,13 @@
 <%# 定义页面模版变量 -%>
 <%_
 const classNameLower = util.uncapFirst(className)
-const masterClassName = util.capFirst(tableRelation.base.masterClassName) -%>
+const defaultStringClassName = 'String';
+const defaultObjectClassName = 'Object';
+
+const processTasksVOClassName = className + 'ProcessTasksVO';
+
+const masterClassName = util.capFirst(tableRelation.base.masterClassName)
+-%>
 package <%- basePackage %>;
 
 import java.util.Map;
@@ -193,7 +199,7 @@ public interface <%- className %>Service extends CrudService<<%- masterClassName
      * @param id 主键
      * @return 审批任务列表
      */
-    List<<%- className %>ProcessTasksVO> processTasks(<%- idType %> id);
+    List<<%- processTasksVOClassName %>> processTasks(<%- idType %> id);
 
     /**
      * 查询流程图
