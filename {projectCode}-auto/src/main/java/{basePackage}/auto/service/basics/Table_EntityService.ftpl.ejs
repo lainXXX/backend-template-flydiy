@@ -1,7 +1,14 @@
 <%# 定义页面模版变量 -%>
 <%_
 const classNameLower = util.uncapFirst(className);
-const classPOName = poClassName + 'PO';
+const defaultStringClassName = 'String';
+const defaultObjectClassName = 'Object';
+
+const pojoPOClassName = poClassName + 'PO';
+const voClassName = className + 'VO';
+const formClassName = className + 'Form';
+const exportVOClassName = className + 'ExportVO';
+const processTasksVOClassName = className + 'ProcessTasksVO';
 -%>
 package <%- basePackage %>;
 
@@ -23,15 +30,16 @@ import java.util.List;
  *
  * @author 飞速低代码平台
  */
-public interface <%- className %>Service extends CrudService<<%- classPOName %>, <%- idType %>, <%- className %>Mapper> {
+public interface <%- className %>Service extends CrudService<<%- pojoPOClassName %>, <%- idType %>, <%- className %>Mapper> {
 <%_ let isDelete = false
 table.apiDefinitions.forEach(apiDefinition => {
      const base = apiDefinition.base
      if (base.status == 'UNFINISH') { return true }
      const methodName = util.uncapFirst(base.methodName)
      const methodDisplayName = util.uncapFirst(base.methodDisplayName)
-     const methodNameUpper = util.capFirst(base.methodName)
-     const pojoClassName = className + methodNameUpper
+     const methodClassName = className + util.capFirst(base.methodName)
+     const methodVOClassName = methodClassName + 'VO'
+     const methodFormClassName = methodClassName + 'Form'
      const apiType = base.apiType
      if (apiType == 'DELETE' || apiType == 'BATCH_DELETE' || apiType == 'DELETE_BY_PARAM') {
         isDelete = true
@@ -64,7 +72,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param forms 批量新增数据(多条)
      * @return 数据实体
      */
-    List<<%- idType %>> <%- methodName %>(List<<%- className %>Form> forms);
+    List<<%- idType %>> <%- methodName %>(List<<%- formClassName %>> forms);
     <%_ }
      if (apiType == 'BATCH_UPDATE') { -%>
 
@@ -74,7 +82,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param forms 批量修改数据(多条)
      * @return 是否成功
      */
-    boolean <%- methodName %>(List<<%- className %>Form> forms);
+    boolean <%- methodName %>(List<<%- formClassName %>> forms);
     <%_ }
      if (apiType == 'BATCH_DELETE') { -%>
 
@@ -104,7 +112,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param ids 查询数据ids
      * @return 数据实体集合
      */
-    List<<%- className %>VO> <%- methodName %>(List<<%- idType %>> ids);
+    List<<%- voClassName %>> <%- methodName %>(List<<%- idType %>> ids);
     <%_ }
      if (apiType == 'SEARCH') { -%>
 
@@ -115,7 +123,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param pageQuery 分页参数
      * @return 数据实体集合
      */
-    PageData<<%- className %>VO> <%- methodName %>(<%- className %>Query query, PageQuery pageQuery);
+    PageData<<%- voClassName %>> <%- methodName %>(<%- className %>Query query, PageQuery pageQuery);
     <%_ }
     if (apiType == 'FUZZY_SEARCH') { -%>
 
@@ -126,7 +134,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param pageQuery 分页参数
      * @return 数据实体集合
      */
-    PageData<<%- className %>VO> <%- methodName %>(<%- className %>FuzzyQuery query, PageQuery pageQuery);
+    PageData<<%- voClassName %>> <%- methodName %>(<%- className %>FuzzyQuery query, PageQuery pageQuery);
 
     /**
      * <%- methodDisplayName %>
@@ -136,7 +144,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param sort      排序信息
      * @return 数据实体集合
      */
-    PageData<<%- className %>VO> <%- methodName %>(<%- className %>FuzzyQuery query, PageQuery pageQuery, Map<String, String> sort);
+    PageData<<%- voClassName %>> <%- methodName %>(<%- className %>FuzzyQuery query, PageQuery pageQuery, Map<String, String> sort);
 
     <%_ }
     if (apiType == 'FUZZY_FINDALL') { -%>
@@ -147,7 +155,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param query 模糊查询入参
      * @return 数据实体集合
      */
-    List<<%- className %>VO> <%- methodName %>(<%- className %>FuzzyQuery query);
+    List<<%- voClassName %>> <%- methodName %>(<%- className %>FuzzyQuery query);
 
     /**
      * <%- methodDisplayName %>
@@ -156,7 +164,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param sort  排序信息
      * @return 数据实体集合
      */
-    List<<%- className %>VO> <%- methodName %>(<%- className %>FuzzyQuery query, Map<String, String> sort);
+    List<<%- voClassName %>> <%- methodName %>(<%- className %>FuzzyQuery query, Map<String, String> sort);
     <%_ }
      if (apiType == 'COUNT_SEARCH') { -%>
 
@@ -196,7 +204,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param query 查询参数
      * @return 数据实体集合
      */
-    List<<%- className %>VO> <%- methodName %>(<%- className %>Query query);
+    List<<%- voClassName %>> <%- methodName %>(<%- className %>Query query);
     <%_ }
      if (apiType == 'EXPORT') { -%>
 
@@ -206,7 +214,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param query 查询参数
      * @return 数据实体集合
      */
-    List<<%- pojoClassName %>VO> <%- methodName %>(<%- pojoClassName %>Query query);
+    List<<%- methodVOClassName %>> <%- methodName %>(<%- methodClassName %>Query query);
 
     /**
      * <%- methodDisplayName %>
@@ -216,7 +224,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param pageSize  分页条数
      * @return 数据实体集合
      */
-    List<<%- pojoClassName %>VO> <%- methodName %>(<%- pojoClassName %>Query query, int pageIndex, int pageSize);
+    List<<%- methodVOClassName %>> <%- methodName %>(<%- methodClassName %>Query query, int pageIndex, int pageSize);
 
     /**
      * 根据ids获取导出数据
@@ -224,7 +232,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param ids 查询数据ids
      * @return 数据实体集合
      */
-    List<<%- pojoClassName %>VO> getExportDataByIds(List<<%- idType %>> ids);
+    List<<%- methodVOClassName %>> getExportDataByIds(List<<%- idType %>> ids);
     <%_ }
      if (apiType == 'ADVANCE_SEARCH') { -%>
 
@@ -235,7 +243,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param pageQuery 分页参数
      * @return 数据实体集合
      */
-    PageData<<%- className %>VO> <%- methodName %>(<%- pojoClassName %>Criteria query, PageQuery pageQuery);
+    PageData<<%- voClassName %>> <%- methodName %>(<%- methodClassName %>Criteria query, PageQuery pageQuery);
     <%_ }
      if (apiType == 'ADVANCE_FINDONE_BY_PARAM') { -%>
 
@@ -245,7 +253,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param query 查询参数
      * @return 数据实体
      */
-    <%- className %>VO <%- methodName %>(<%- pojoClassName %>Criteria query);
+    <%- className %>VO <%- methodName %>(<%- methodClassName %>Criteria query);
     <%_ }
      if (apiType == 'ADVANCE_FINDALL') { -%>
 
@@ -255,7 +263,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param query 查询参数
      * @return 数据实体集合
      */
-    List<<%- className %>VO> <%- methodName %>(<%- pojoClassName %>Criteria query);
+    List<<%- voClassName %>> <%- methodName %>(<%- methodClassName %>Criteria query);
     <%_ }
      if (apiType == 'ADVANCE_COUNT_SEARCH') { -%>
 
@@ -265,7 +273,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param query 查询参数
      * @return 数量
      */
-    Long <%- methodName %>(<%- pojoClassName %>Criteria query);
+    Long <%- methodName %>(<%- methodClassName %>Criteria query);
     <%_ }
      if (apiType == 'START_WORK_FLOW') { -%>
 
@@ -275,7 +283,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param dto 启动流程入参
      * @return 数据实体id
      */
-     ResponseInfo<Object> <%- methodName %>(<%- className %>DTO dto);
+     ResponseInfo<<%- defaultObjectClassName %>> <%- methodName %>(<%- className %>DTO dto);
     <%_ }
     if (apiType == 'WORK_FLOW_APPROVAL') { -%>
 
@@ -310,7 +318,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param forms 导入数据
      * @return 是否导入成功
      */
-    boolean <%- methodName %>(List<<%- pojoClassName %>Form> forms);
+    boolean <%- methodName %>(List<<%- methodFormClassName %>> forms);
     <%_ } -%>
     <%_ if (apiType == 'ADVANCE_EXPORT') { -%>
 
@@ -322,7 +330,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param pageSize  分页条数
      * @return 数据实体集合
      */
-    List<<%- pojoClassName %>VO> <%- methodName %>(<%- pojoClassName %>Criteria query, int pageIndex, int pageSize);
+    List<<%- methodVOClassName %>> <%- methodName %>(<%- methodClassName %>Criteria query, int pageIndex, int pageSize);
 
     /**
      * 根据ids获取高级导出数据
@@ -330,7 +338,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param ids 查询数据ids
      * @return 数据实体集合
      */
-    List<<%- pojoClassName %>VO> getAdvanceExportDataByIds(List<<%- idType %>> ids);
+    List<<%- methodVOClassName %>> getAdvanceExportDataByIds(List<<%- idType %>> ids);
 
     /**
      * 查询高级导出数据总量
@@ -338,7 +346,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param query 查询参数
      * @return 数量
      */
-    Long getAdvanceExportTotal(<%- pojoClassName %>Criteria query);
+    Long getAdvanceExportTotal(<%- methodClassName %>Criteria query);
     <%_ } -%>
     <%_ if (apiType == 'PROCESS_START') { -%>
 
@@ -360,7 +368,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param priority             优先级（非必填）
      * @return 流程启动结果
      */
-    <%- className %>ProcessStartVO <%- methodName %>(<%- classPOName %> record, String title, String processDefinitionKey, String processDefinitionId, Integer priority);
+    <%- className %>ProcessStartVO <%- methodName %>(<%- pojoPOClassName %> record, String title, String processDefinitionKey, String processDefinitionId, Integer priority);
 
     <%_ } -%>
     <%_ if (apiType == 'PROCESS_TASK_HANDLE') { -%>
@@ -381,7 +389,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param id 主键
      * @return 审批任务列表
      */
-    List<<%- className %>ProcessTasksVO> <%- methodName %>(<%- idType %> id);
+    List<<%- processTasksVOClassName %>> <%- methodName %>(<%- idType %> id);
     <%_ } -%>
     <%_ if (apiType == 'PROCESS_CHART') { -%>
 
@@ -423,7 +431,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param importResultVO 导入结果
      * @return 导入失败数据详情
      */
-    List<<%- pojoClassName %>Form> importExcel(String importMode, List<<%- pojoClassName %>Form> forms, ImportResultVO importResultVO);
+    List<<%- methodFormClassName %>> importExcel(String importMode, List<<%- methodFormClassName %>> forms, ImportResultVO importResultVO);
     <%_ }
     if (apiType == 'UNIVERSAL_SELECTION') { -%>
 
@@ -434,7 +442,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param fieldCode      唯一键编码
      * @return 数据实体集合
      */
-    List<<%- className %>VO> selectByUniqueKeyArray(List<Object> uniqueKeyArray, String fieldCode);
+    List<<%- voClassName %>> selectByUniqueKeyArray(List<<%- defaultObjectClassName %>> uniqueKeyArray, String fieldCode);
     <%_ }
     if (apiType === 'TREE_LIST' && enableTreeList) { -%>
 
@@ -444,7 +452,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param query 查询参数
      * @return 树形数据
      */
-    List<<%- className %>VO> treeList(<%- className %>Query query);
+    List<<%- voClassName %>> treeList(<%- className %>Query query);
 
     /**
      * 树形数据查询接口
@@ -452,7 +460,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param query 查询参数
      * @return 平铺数据
      */
-    List<<%- className %>VO> lazyTreeList(<%- className %>Query query);
+    List<<%- voClassName %>> lazyTreeList(<%- className %>Query query);
     <%_}
 })
      if (isDelete) { -%>
@@ -488,7 +496,7 @@ table.apiDefinitions.forEach(apiDefinition => {
      * @param <%- util.uncapFirst(refTable.table.className) + util.capFirst(refField.propertyName) %>s 查询入参
      * @return 数据实体集合
      */
-    List<<%- className %>ExportVO> list<%- util.capFirst(field.propertyName) %>By<%- util.capFirst(refTable.table.className) + util.capFirst(refField.propertyName) %>s(List<<%- field.propertyType %>> <%- util.uncapFirst(refTable.table.className) + util.capFirst(refField.propertyName) %>s);
+    List<<%- exportVOClassName %>> list<%- util.capFirst(field.propertyName) %>By<%- util.capFirst(refTable.table.className) + util.capFirst(refField.propertyName) %>s(List<<%- field.propertyType %>> <%- util.uncapFirst(refTable.table.className) + util.capFirst(refField.propertyName) %>s);
 <%_ }
 }) -%>
 
