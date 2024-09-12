@@ -99,7 +99,20 @@ export class InitModelRelationIteratorItem extends MainIteratorItemHandler<Model
 
                 }
             }
-            tableRelation.children = children;
+
+            // children排序
+            const masterClassName = relationBase.masterClassName;
+            const sortChildren = children.sort((a, b) => {
+                if (a.slaveClassName === masterClassName && b.slaveClassName !== masterClassName) {
+                    return -1; // a 在 b 前面
+                }
+                if (a.slaveClassName !== masterClassName && b.slaveClassName === masterClassName) {
+                    return 1; // b 在 a 前面
+                }
+                return 0; // 保持原来的顺序
+            })
+
+            tableRelation.children = sortChildren;
         }
 
         return {
