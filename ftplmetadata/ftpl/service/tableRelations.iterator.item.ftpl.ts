@@ -246,7 +246,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             const refData: DeptRefData_6_0 = new DeptRefData_6_0();
             refData.fieldName = field.propertyName;
             refData.classType = "master";
-            refData.isRadio = "DEPT_RADIO" == field.dataDomainId;
+            refData.isRadio = "DEPT_RADIO" == field.dataDomainId || "orgBy" == field.propertyName;
             deptRefData.push(refData);
         });
 
@@ -258,7 +258,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 const refData: DeptRefData_6_0 = new DeptRefData_6_0();
                 refData.fieldName = field.propertyName;
                 refData.classType = "oneToMany";
-                refData.isRadio = "DEPT_RADIO" == field.dataDomainId;
+                refData.isRadio = "DEPT_RADIO" == field.dataDomainId || "orgBy" == field.propertyName;
                 const isOneToMany = ['LIST_REF', 'REF_REF'].includes(child.relationType);
                 if (isOneToMany) {
                     refData.classType = "manyToOne";
