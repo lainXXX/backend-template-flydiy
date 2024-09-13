@@ -241,7 +241,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
 
         // 部门多选refData
         let deptRefData: DeptRefData_6_0[] = [];
-        let deptFields = masterTableInfo.fields.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId);
+        let deptFields = masterTableInfo.fields.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId || "orgBy" == t.propertyName);
         deptFields.forEach(field => {
             const refData: DeptRefData_6_0 = new DeptRefData_6_0();
             refData.fieldName = field.propertyName;
@@ -253,7 +253,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         // 部门多选从表字段
         tableRelation.children.forEach(child => {
             const slaveTableInfo = fn.getTable(child.slaveClassName);
-            let slaveDeptFields = slaveTableInfo.fields.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId);
+            let slaveDeptFields = slaveTableInfo.fields.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId || "orgBy" == t.propertyName);
             slaveDeptFields.forEach(field => {
                 const refData: DeptRefData_6_0 = new DeptRefData_6_0();
                 refData.fieldName = field.propertyName;
