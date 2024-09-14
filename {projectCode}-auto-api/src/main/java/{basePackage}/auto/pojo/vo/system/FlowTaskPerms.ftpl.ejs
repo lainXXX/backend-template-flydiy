@@ -1,0 +1,157 @@
+package <%- basePackage %>;
+
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+
+import java.io.Serializable;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * VO对象
+ *
+ * @author 飞速低代码平台
+ */
+@Data
+public class TaskPerms implements Serializable {
+
+    /**
+     * 当前活动节点ID
+     */
+    @ApiModelProperty(value = "当前任务", required = false)
+    private String activityId;
+
+    /**
+     * 当前任务的操作权限
+     */
+    @ApiModelProperty(value = "当前任务的操作权限", required = true)
+    private TaskPerms.OperationPerm operatePerm = new TaskPerms.OperationPerm();
+
+    /**
+     * 主模型模型权限集合
+     */
+    @ApiModelProperty("主模型模型权限集合")
+    private List<TaskPerms.ModelPerm> masterModelPerms;
+
+    /**
+     * 子模型模型权限集合
+     */
+    @ApiModelProperty("子模型模型权限集合")
+    private Map<String, List<TaskPerms.ModelPerm>> childModelPerms;
+
+    /**
+     * 虚拟字段属性信息集合
+     */
+    @ApiModelProperty("虚拟字段属性信息集合")
+    private List<TaskPerms.CustomPerm> customPerms;
+
+    @ApiModel(value = "虚拟字段属性信息")
+    @Data
+    public static class CustomPerm implements Serializable {
+        private static final long serialVersionUID = -403548298013525361L;
+
+        @ApiModelProperty(value = "权限 H:隐藏 E:可编辑 R:只读", required = true)
+        private String perm;
+
+        @ApiModelProperty(value = "字段名称", required = true)
+        private String showName;
+
+        @ApiModelProperty(value = "字段值", required = false)
+        private Object field;
+    }
+
+    @ApiModel(value = "模型属性信息")
+    @Data
+    public static class ModelPerm implements Serializable {
+        private static final long serialVersionUID = -403548298053505961L;
+
+        @ApiModelProperty(value = "权限 H:隐藏 E:可编辑 R:只读", required = true)
+        private String perm;
+
+        @ApiModelProperty(value = "字段名称", required = true)
+        private String field;
+
+        @ApiModelProperty(value = "是否必填", required = false)
+        private Boolean required;
+    }
+
+
+
+    @Data
+    public static class OperationPerm implements Serializable {
+        private static final long serialVersionUID = 5900677942986193370L;
+
+        /**
+         * 同意（审批人）
+         */
+        @ApiModelProperty(value = "同意", required = true)
+        private TaskPerms.OperationPerm.Perm agree = new TaskPerms.OperationPerm.Perm("同意", true);
+
+        /**
+         * 撤销（发起人）
+         */
+        @ApiModelProperty(value = "撤销", required = true)
+        private TaskPerms.OperationPerm.Perm revoke = new TaskPerms.OperationPerm.Perm("撤销", true);
+
+        /**
+         * 驳回（审批人）
+         */
+        @ApiModelProperty(value = "驳回", required = true)
+        private TaskPerms.OperationPerm.Perm reject = new TaskPerms.OperationPerm.Perm("驳回", true);
+
+        /**
+         * 自由流（审批人）
+         */
+        @ApiModelProperty(value = "自由流", required = true)
+        private TaskPerms.OperationPerm.Perm forward = new TaskPerms.OperationPerm.Perm("自由流", true);
+
+        /**
+         * 转审（审批人）
+         */
+        @ApiModelProperty(value = "转审", required = true)
+        private TaskPerms.OperationPerm.Perm transfer = new TaskPerms.OperationPerm.Perm("转审", true);
+
+        /**
+         * 加签，在我之前（审批人）
+         */
+        @ApiModelProperty(value = "前加签", required = true)
+        private TaskPerms.OperationPerm.Perm beforeAddsign = new TaskPerms.OperationPerm.Perm("前加签", true);
+
+        /**
+         * 加签，在我之后（审批人）
+         */
+        @ApiModelProperty(value = "后加签", required = true)
+        private TaskPerms.OperationPerm.Perm afterAddsign = new TaskPerms.OperationPerm.Perm("后加签", true);
+
+        /**
+         * 退回（审批人）
+         */
+        @ApiModelProperty(value = "退回", required = true)
+        private TaskPerms.OperationPerm.Perm back = new TaskPerms.OperationPerm.Perm("退回", true);
+
+
+        @Data
+        public static class Perm implements Serializable {
+            private static final long serialVersionUID = 3785181912630599721L;
+
+            /**
+             * 自定义别名
+             */
+            @ApiModelProperty(value = "自定义别名", required = true)
+            private String alisa;
+
+            /**
+             * 是否启用
+             */
+            @ApiModelProperty(value = "是否启用", required = true)
+            private boolean enabled;
+
+            public Perm(String alisa, boolean enabled) {
+                this.alisa = alisa;
+                this.enabled = enabled;
+            }
+        }
+
+    }
+}

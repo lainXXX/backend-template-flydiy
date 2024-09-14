@@ -138,6 +138,10 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             if (apiType == 'PROCESS_STATUS') {
                 entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
             }
+            if (apiType == 'PROCESS_PERMS') {
+                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+                entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
+            }
             if (apiType == 'ADVANCE_SEARCH'
                 || apiType == 'ADVANCE_FINDONE_BY_PARAM'
                 || apiType == 'ADVANCE_FINDALL'
@@ -292,6 +296,12 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             }
             if (apiType == 'PROCESS_STATUS') {
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
+            }
+            if (apiType == 'PROCESS_PERMS') {
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessPermsVO;`);
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}ProcessPermsQuery;`);
+                entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessNodeModelActionQuery;`);
+                entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessNodeModelActionPermsDTO;`);
             }
             if (enableTreeList && apiType == 'TREE_LIST') {
                 entityServiceImplImprots.push(`import cn.flydiy.cloud.common.utils.TreeUtil;`);
@@ -763,6 +773,31 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                                 fn: fn2
                             }));
                 }
+                //新版查询流程权限（vo生成）
+                if (base.apiType == 'PROCESS_PERMS') {
+
+                    outParamType = util.capFirst(entityName) + 'ProcessPermsVO';
+                    basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
+                    let processPermsImports: string[] = [];
+                    processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.TaskPerms;`);
+                    await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                        await ejs.render(
+                            await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Perms_VO.ftpl.ejs`),
+                            {
+                                enableTreeList: enableTreeList,
+                                basePackage: basePackage,
+                                apiDefinition: apiDefinition,
+                                entityName: entityName,
+                                poClassName: poClassName,
+                                table: table,
+                                projectInfo: projectInfo,
+                                baseDependence: baseDependence,
+                                processPermsImports: processPermsImports,
+                                apiClassName: outParamType,
+                                util: util,
+                                fn: fn2
+                            }));
+                }
                 // 存在导出接口时，则更加导出接口生成下载模板相关内容
                 if (outParams.length > 0 || base.apiType == 'IMPORT') {
 
@@ -904,6 +939,31 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                                 }));
                     }
 
+                    //新版流程权限操作（form生成）
+                    if (base.apiType == 'PROCESS_PERMS') {
+                        let processPermsImports: string[] = [];
+                        processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.ProcessPermsParameterCriteria;`);
+                        inParamType = util.capFirst(entityName) + 'ProcessPermsQuery';
+                        basePackage = projectInfo.basePackage + ".auto.pojo.query.basics";
+                        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
+                            await ejs.render(
+                                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Process_Perms_Table_Query.ftpl.ejs`),
+                                {
+                                    basePackage: basePackage,
+                                    apiDefinition: apiDefinition,
+                                    projectInfo: projectInfo,
+                                    entityName: entityName,
+                                    poClassName: poClassName,
+                                    moduleType: moduleType,
+                                    table: table,
+                                    // tables: tables,
+                                    baseDependence: baseDependence,
+                                    apiClassName: inParamType,
+                                    idType: idType,
+                                    processPermsImports: processPermsImports,
+                                    util: util,
+                                }));
+                    }
 
                     // 默认form对象
                     if (base.apiType == 'WORK_FLOW_APPROVAL') {

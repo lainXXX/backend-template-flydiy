@@ -276,9 +276,6 @@ api.apiDefinitions.forEach(apiDefinition => {
     /**
      * <%- methodDisplayName %>
      */
-<%_ if (repeatCheckHttp != null && repeatCheckHttp.length > 0) { -%>
-    @Idempotent(interval = <%- repeatCheckHttp %>)
-<%_ } -%>
 <%_ controllerCustomAnnotationList.forEach(controllerCustomAnnotation => { -%>
     <%- controllerCustomAnnotation %>
 <%_ }) -%>
@@ -287,6 +284,9 @@ api.apiDefinitions.forEach(apiDefinition => {
         // 权限控制：guest、login、DELETE、PUT
         if (permission === 'guest') {
 -%>
+<%_ if (repeatCheckHttp != null && repeatCheckHttp.length > 0) { -%>
+    @Idempotent(interval = <%- repeatCheckHttp %>)
+<%_ } -%>
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @cn.flydiy.cloud.runtime.support.security.authorization.annotation.MenuRef(value = {PermissionRegistry.MENU_GUEST_DEFAULT})
     <%_ } else { -%>
@@ -605,10 +605,10 @@ api.apiDefinitions.forEach(apiDefinition => {
 
 <%_ } else { -%>
         <%_
-            if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM'
+            if ((apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM'
                     || apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL'
                     || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL' || apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH'
-                    || apiType === 'ADVANCE_SEARCH') {
+                    || apiType === 'ADVANCE_SEARCH') && base.controllerCustomAnnotationMethod !== 'cover') {
         -%>
     @RenderToRefs(
             value = {
