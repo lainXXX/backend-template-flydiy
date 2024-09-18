@@ -1693,9 +1693,9 @@ tableRelation.children.forEach(children => {
             <%_ children.attachMeta.forEach(m => { -%>
 
             // 查询从表附件
-            List<<%- m.poName %>> <%- m.propertyName %>Attachments = attachmentFieldInfoMapper.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
-            if (CollUtil.isNotEmpty(<%- m.propertyName %>Attachments)) {
-                Map<String, List<<%- defaultAttachmentFieldInfoClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>Attachments.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.groupingBy(t -> t.getFileId()));
+            List<<%- m.poName %>> <%- m.propertyName %>AttachmentList = attachmentFieldInfoMapper.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, <%- slaveName %>List);
+            if (CollUtil.isNotEmpty(<%- m.propertyName %>AttachmentList)) {
+                Map<String, List<<%- defaultAttachmentFieldInfoClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>AttachmentList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.groupingBy(t -> t.getFileId()));
                 for (<%- slaveVO %> <%- slaveName %>VO : <%- slaveName %>) {
                     <%- slaveName %>VO.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>RefMap.get(String.valueOf(<%- slaveName %>VO.getId())));
                 }
