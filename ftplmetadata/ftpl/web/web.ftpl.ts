@@ -131,6 +131,7 @@ export class WebFtpl extends MainHandler {
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.extend.poi.excel.*;`);
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
+                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportRuleEnum;`);
 
                 // 是否有树形接口
                 let enableTreeList = false;
@@ -222,7 +223,7 @@ export class WebFtpl extends MainHandler {
                 let dictFields: string[] = tableInfo.fields.filter(t => "DICT" == t.dataDomainId).map(k => k.propertyName);
                 let enumFields: string[] = tableInfo.fields.filter(t => "ENUM" == t.dataDomainId).map(k => k.propertyName);
                 let staffFields: string[] = tableInfo.fields.filter(t => "STAFF_MULTIPLE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId);
-                let deptFields: string[] = tableInfo.fields.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId);
+                let deptFields: string[] = tableInfo.fields.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId || "orgBy" == t.propertyName);
 
                 await fs.writeFile(`${autoSourceBasePath}/web/basics/normal/${className}Controller.java`, await ejs.renderFtplEjs(
                     `/${autoEjsBasePath}/web/basics/normal/Table_EntityController.ftpl.ejs`,
@@ -308,6 +309,7 @@ export class WebFtpl extends MainHandler {
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
+                logicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportRuleEnum;`);
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.extend.poi.excel.*;`);
                 logicControllerImports.push(`import ${projectInfo.basePackage}.auto.annotation.Idempotent;`);
 
@@ -498,6 +500,12 @@ export class WebFtpl extends MainHandler {
 
             await fs.writeFile(`${autoSourceBasePath}/extend/datascope/RuntimeDataSocpeFieldFilterUtil.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsBasePath}/extend/datascope/RuntimeDataSocpeFieldFilterUtil.ftpl.ejs`),
+                {
+                    basePackage: basePackage
+                }));
+
+            await fs.writeFile(`${autoSourceBasePath}/extend/datascope/RuntimeMultiDataPermissionHandlerImpl.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/extend/datascope/RuntimeMultiDataPermissionHandlerImpl.ftpl.ejs`),
                 {
                     basePackage: basePackage
                 }));

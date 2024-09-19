@@ -87,7 +87,7 @@ inputParams.forEach(inputParam => {
 <%_ }
     if (inputParam.propertyType == 'Date') { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss")
-<%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
+<%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE' || inputParam.dataDomainId === 'ATTACHMENT') { -%>
 <%_ } else { -%>
     @Excel(name = "<%- inputParam.propertyDisplayName %>")
 <%_ }
@@ -134,7 +134,7 @@ inputParams.forEach(inputParam => {
         if (notNullList.includes(true)) { -%>
     @NotNull(message = "<%- inputParam.propertyName %>不能为空")
         <%_ }
-        if (inputParam.array && inputParam.dataDomainId !== 'STAFF_MULTIPLE' && inputParam.dataDomainId !== 'DEPT_MULTIPLE') {
+        if (inputParam.array && inputParam.dataDomainId !== 'STAFF_MULTIPLE' && inputParam.dataDomainId !== 'DEPT_MULTIPLE' && inputParam.dataDomainId !== 'ATTACHMENT') {
             let listType = `List<${logicClassNamePrefix + inputParam.realTypeName+ SUFFIX_CLASS_NAME}>`;
         -%>
     @Valid
@@ -159,9 +159,11 @@ inputParams.forEach(inputParam => {
         <%_
         }
     } else { -%>
-        <%_ if (inputParam.array && inputParam.dataDomainId !== 'STAFF_MULTIPLE' && inputParam.dataDomainId !== 'DEPT_MULTIPLE') { -%>
+        <%_ if (inputParam.array && inputParam.dataDomainId !== 'STAFF_MULTIPLE' && inputParam.dataDomainId !== 'DEPT_MULTIPLE' && inputParam.dataDomainId !== 'ATTACHMENT') { -%>
     @JsonProperty(value = "<%- inputParam.propertyName %>")
     private List<<%- inputParam.propertyType %>> <%- inputParam.propertyName %> = new ArrayList<>();
+        <% } else if (inputParam.dataDomainId === 'ATTACHMENT') { -%>
+    private List<AttachmentFieldInfo> <%- inputParam.propertyName %>;
 
         <% } else { -%>
     @JsonProperty(value = "<%- inputParam.propertyName %>")
@@ -225,7 +227,7 @@ if (inputParam.propertyType === 'Object') {
         if (notNullList.includes(true)) { -%>
         @NotNull(message = "<%- children.propertyName %>不能为空")
             <%_ }
-        if (children.array && children.dataDomainId !== 'STAFF_MULTIPLE' && children.dataDomainId !== 'DEPT_MULTIPLE') {
+        if (children.array && children.dataDomainId !== 'STAFF_MULTIPLE' && children.dataDomainId !== 'DEPT_MULTIPLE' && children.dataDomainId !== 'ATTACHMENT') {
             let listType = `List<${logicClassNamePrefix + children.realTypeName + SUFFIX_CLASS_NAME}>`;
         -%>
         @Valid
@@ -284,13 +286,14 @@ if (inputParam.propertyType === 'Object') {
             <%_ } -%>
         <%_ } -%>
         @JsonProperty(value = "<%- children.propertyName %>")
-        <%_   if (children.array && children.dataDomainId !== 'STAFF_MULTIPLE' && children.dataDomainId !== 'DEPT_MULTIPLE') { -%>
+        <%_   if (children.array && children.dataDomainId !== 'STAFF_MULTIPLE' && children.dataDomainId !== 'DEPT_MULTIPLE' && children.dataDomainId !== 'ATTACHMENT') { -%>
         private List<<%- children.propertyType %>> <%- children.propertyName %> = new ArrayList<>();
 
     <%_ } else { -%>
     <%_ if (children.dataDomainId === 'STAFF_MULTIPLE' || children.dataDomainId === 'DEPT_MULTIPLE') { -%>
         private <%- children.propertyType %> <%- children.propertyName %> = new ArrayList<>();
-
+    <% } else if (children.dataDomainId === 'ATTACHMENT') { -%>
+        private List<AttachmentFieldInfo> <%- children.propertyName %>;
     <% } else { -%>
         private <%- children.propertyType %> <%- children.propertyName %>;
 
@@ -363,7 +366,7 @@ if (inputParam.propertyType === 'Object') {
         <%_ } -%>
             @JsonProperty(value = "<%- sonChildren.propertyName %>")
         <%_ if (sonChildren.dataDomainId === 'OBJECT') { -%>
-            <%_  if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE') { -%>
+            <%_  if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE' && sonChildren.dataDomainId !== 'ATTACHMENT') { -%>
             private List<Object> <%- sonChildren.propertyName %> = new ArrayList<>();
 
              <%_ } else { -%>
@@ -371,9 +374,10 @@ if (inputParam.propertyType === 'Object') {
 
             <%_ } _%>
         <%_ } else { -%>
-       <%_   if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE') { -%>
+        <%_   if (sonChildren.array && sonChildren.dataDomainId !== 'STAFF_MULTIPLE' && sonChildren.dataDomainId !== 'DEPT_MULTIPLE' && sonChildren.dataDomainId !== 'ATTACHMENT') { -%>
              private List<<%- sonChildren.propertyType %>> <%- sonChildren.propertyName %> = new ArrayList<>();
-
+        <% } else if (sonChildren.dataDomainId === 'ATTACHMENT') { -%>
+             private List<AttachmentFieldInfo> <%- sonChildren.propertyName %>;
        <%_ } else { -%>
         <%_ if (sonChildren.dataDomainId === 'STAFF_MULTIPLE' || sonChildren.dataDomainId === 'DEPT_MULTIPLE') { -%>
             private <%- sonChildren.propertyType %> <%- sonChildren.propertyName %> = new ArrayList<>();

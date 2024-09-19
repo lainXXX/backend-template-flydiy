@@ -38,28 +38,22 @@ public class ProcessEventListenerImpl implements ProcessEventListener {
 
         // 获取到需要更新的模型，从引用范围里面截取
         if (StrUtil.isBlank(businessRefScope) || !StrUtil.startWith(businessRefScope, "F:")) {
-            return Boolean.TRUE;
+            return Boolean.FALSE;
         }
         // 获取到表名
         List<String> split = StrUtil.split(businessRefScope, StrUtil.COLON);
         if (split.size() != 3) {
-            return Boolean.TRUE;
+            return Boolean.FALSE;
         }
         String tableName = split.get(2);
-        // TODO 这里你要判断下模型是否拥有流程状态的字段，有的话进行更新
-        boolean hasProcessStatusFields = true;
-        if (hasProcessStatusFields) {
-            log.info("更新流程状态的sql参数 tableName：{}, processStatus：{}, businessRefId：{}, tenantId：{} ", tableName, processStatus, businessRefId, tenantId);
-            String updateSql = "UPDATE " + tableName + " SET flow_status = {1} WHERE id = {2} AND tenant_id = {3}";
-            return SqlRunner.db().update(updateSql,
-                    tableName,
-                    processStatus,
-                    businessRefId,
-                    tenantId
-            );
-        }
 
-        return Boolean.FALSE;
+        log.info("更新流程状态的sql参数 tableName：{}, processStatus：{}, businessRefId：{}, tenantId：{} ", tableName, processStatus, businessRefId, tenantId);
+        String updateSql = "UPDATE " + tableName + " SET flow_status = {0} WHERE id = {1} AND tenant_id = {2}";
+        return SqlRunner.db().update(updateSql,
+                processStatus,
+                businessRefId,
+                tenantId
+        );
     }
 
 }

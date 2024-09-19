@@ -63,6 +63,7 @@ export class TablePojoFtpl extends MainHandler {
             let idType = field.propertyType;
             let pojoImports: string[] = [];
             pojoImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
+            pojoImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
 
             // po
             await fs.writeFile(`${autoSourceBasePath}/pojo/po/${className}PO.java`,

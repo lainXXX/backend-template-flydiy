@@ -801,7 +801,7 @@ public class <%- className %>Controller {
         List<<%- className +'FindByIdsVO' %>> results = <%- classNameLower %>Service.findByIds(ids);
 
         // 格式化出参
-        results.stream().forEach(data -> ParameterSupport.formatParameter(data));
+        results.forEach(ParameterSupport::formatParameter);
 
         return ResponseInfo.<List<<%- className +'FindByIdsVO' %>>>success().data(results);
 
@@ -959,7 +959,7 @@ public class <%- className %>Controller {
         PageData<<%- className+'PageListVO' %>> pageResult = <%- classNameLower %>Service.pageList(query, pageQuery);
 
         // 格式化出参
-        pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
+        pageResult.getRows().forEach(ParameterSupport::formatParameter);
 
         return ResponseInfo.<PageData<<%- className + 'PageListVO' %>>>success().data(pageResult);
 
@@ -1329,7 +1329,7 @@ public class <%- className %>Controller {
         List<<%- className + 'ListVO'%>> results = <%- classNameLower %>Service.list(query);
 
         // 格式化出参
-        results.stream().forEach(data -> ParameterSupport.formatParameter(data));
+        results.forEach(ParameterSupport::formatParameter);
 
         return ResponseInfo.<List<<%- className + 'ListVO' %>>>success().data(results);
 

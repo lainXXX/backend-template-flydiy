@@ -1,6 +1,11 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
 import {TableInfo_6_0} from "../../hook/entity/6.0/model-6.0";
-import {ApiDefinition_6_0, OutParam_6_0, StaffDeptMulti_6_0} from "../../hook/entity/6.0/logic-6.0";
+import {
+    ApiDefinition_6_0,
+    AttachmentField_6_0,
+    OutParam_6_0,
+    StaffDeptMulti_6_0
+} from "../../hook/entity/6.0/logic-6.0";
 import {MainIteratorItemHandler} from "../../handler.interface";
 import {TableServiceExt, TableServiceOption} from "./tableService-iterator.ftpl";
 import {FN} from "../../function/util/fn.util";
@@ -90,6 +95,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
 
         // 公共导包
         let commonImports: string[] = [];
+        commonImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
         // 枚举包
         if (ext.checkTableExistsEnum) {
             commonImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
@@ -239,6 +245,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             if (apiType === 'IMPORT' || apiType == 'NEW_IMPORT') {
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
+                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.enums.ImportRuleEnum;`);
             }
             if (apiType == 'NEW_IMPORT') {
                 entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ImportResultVO;`);
@@ -324,14 +331,17 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
 
         // serviceImpl
         let multiMeta: StaffDeptMulti_6_0[] = [];
+        let attachMeta: AttachmentField_6_0[] = [];
         let enableStaffMulti = false;
         let enableDeptMulti = false;
+        let hasAttachmentField = false;
         table.fields.forEach(field => {
             if (field.dataDomainId === 'STAFF_MULTIPLE') {
                 let staffMulti = new StaffDeptMulti_6_0();
                 staffMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
                 staffMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
                 staffMulti.propertyName = util.toCamelCase(field.propertyName, false);
+                staffMulti.varName = util.toCamelCase(field.columnName, false) + 'Staff';
                 staffMulti.type = 'STAFF_MULTIPLE';
                 staffMulti.multiMapper = 'multiUserRefMapper';
                 staffMulti.poName = 'MultiUserRefPO';
@@ -343,12 +353,23 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 deptMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
                 deptMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
                 deptMulti.propertyName = util.toCamelCase(field.propertyName, false);
+                deptMulti.varName = util.toCamelCase(field.columnName, false) + 'Dept';
                 deptMulti.type = 'DEPT_MULTIPLE';
                 deptMulti.multiMapper = 'multiDeptRefMapper';
                 deptMulti.poName = 'MultiDeptRefPO';
                 deptMulti.multiField = "deptId";
                 multiMeta.push(deptMulti);
                 enableDeptMulti = true;
+            } else if (field.dataDomainId === 'ATTACHMENT') {
+                let attach = new AttachmentField_6_0();
+                attach.tableName = table.table.className + 'PO.TABLE_SIGN';
+                attach.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
+                attach.propertyName = util.toCamelCase(field.propertyName, false);
+                attach.attachMapper = 'attachmentFieldInfoMapper';
+                attach.poName = 'AttachmentFieldInfoPO';
+                attach.attachField = "fileId";
+                attachMeta.push(attach);
+                hasAttachmentField = true;
             }
         })
         if (enableStaffMulti) {
@@ -358,6 +379,12 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         if (enableDeptMulti) {
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiDeptRefMapper;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
+        }
+        if (hasAttachmentField) {
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.AttachmentFieldInfoMapper;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.AttachmentFieldInfoPO;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.convert.system.AttachmentFieldInfoConvert;`);
         }
 
         await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceImpl.java`, await ejs.render(
@@ -373,6 +400,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 multiMeta: multiMeta,
                 enableStaffMulti: enableStaffMulti,
                 enableDeptMulti: enableDeptMulti,
+                attachMeta: attachMeta,
+                hasAttachmentField: hasAttachmentField,
                 table: table,
                 idType: idType,
                 baseDependence: baseDependence,
@@ -399,6 +428,10 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         if (enableDeptMulti) {
             serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiDeptRefMapper;`);
             serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
+        }
+        if (hasAttachmentField) {
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.AttachmentFieldInfoMapper;`);
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.AttachmentFieldInfoPO;`);
         }
 
         table.apiDefinitions.forEach(apiDefinition => {
@@ -428,6 +461,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 multiMeta: multiMeta,
                 enableStaffMulti: enableStaffMulti,
                 enableDeptMulti: enableDeptMulti,
+                hasAttachmentField: hasAttachmentField,
+                attachMeta: attachMeta,
                 table: table,
                 idType: idType,
                 baseDependence: baseDependence,
@@ -1153,6 +1188,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             let tableVOImports: string[] = [];
             // 翻译包
             tableVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
+            tableVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
             let voConcatImports = tableVOImports.concat(commonImports);
 
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
@@ -1193,6 +1229,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                         baseDependence: baseDependence,
                         apiClassName: inParamType,
                         tableFormImports: commonImports,
+                        hasAttachmentField: hasAttachmentField,
                         util: util,
                     }));
 

@@ -1,0 +1,177 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
+import com.baomidou.mybatisplus.annotation.*;
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedBy;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.hibernate.annotations.Table;
+import org.hibernate.annotations.Comment;
+
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import javax.persistence.*;
+import java.util.*;
+
+/**
+ * AttachmentFieldInfoPO对象
+ *
+ * @author 飞速低代码平台
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@Entity(name = "attachment_field_info")
+@Table(appliesTo = "attachment_field_info", comment = "附件字段信息表")
+@TableName(value = "attachment_field_info", autoResultMap = true)
+public class AttachmentFieldInfoPO extends BasePO<String> {
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 主键
+     */
+    @Id
+    @Comment("id")
+    @Column(name = "id", nullable = false, length = 32)
+    @TableId(type = IdType.ASSIGN_UUID, value = "id")
+    private String id;
+
+    /**
+     * 当前租户
+     */
+    @TableField(value = "tenant_id")
+    @Comment("当前租户")
+    @Column(name = "tenant_id", nullable = false, length = 64, scale = 0)
+    private String tenantId;
+
+    /**
+     * 关联表名
+     */
+    @TableField(value = "table_name")
+    @Comment("关联表名")
+    @Column(name = "table_name", nullable = true, length = 64, scale = 0)
+    private String tableName;
+
+    /**
+     * 关联字段名
+     */
+    @TableField(value = "field_name")
+    @Comment("关联字段名")
+    @Column(name = "field_name", nullable = false, length = 64, scale = 0)
+    private String fieldName;
+
+    /**
+     * 关联ID
+     */
+    @TableField(value = "ref_id")
+    @Comment("关联ID")
+    @Column(name = "ref_id", nullable = true, length = 64, scale = 0)
+    private String refId;
+
+    /**
+     * 文件ID
+     */
+    @TableField(value = "file_id")
+    @Comment("文件ID")
+    @Column(name = "file_id", nullable = true, length = 128, scale = 0)
+    private String fileId;
+
+    /**
+     * 文件名称
+     */
+    @TableField(value = "file_name")
+    @Comment("文件名称")
+    @Column(name = "file_name", nullable = true, length = 64, scale = 0)
+    private String fileName;
+
+    /**
+     * 文件类型
+     */
+    @TableField(value = "file_type")
+    @Comment("文件类型")
+    @Column(name = "file_type", nullable = true, length = 32, scale = 0)
+    private String fileType;
+
+    /**
+     * 文件大小
+     */
+    @TableField(value = "file_size")
+    @Comment("文件大小")
+    @Column(name = "file_size", nullable = true, precision = 32, scale = 0)
+    private Integer fileSize;
+
+    /**
+     * 文件描述
+     */
+    @TableField(value = "description")
+    @Comment("文件描述")
+    @Column(name = "description", nullable = true, length = 512, scale = 0)
+    private String description;
+
+    /**
+     * 元数据
+     */
+    @TableField(value = "metadata")
+    @Lob
+    @Comment("元数据")
+    @Column(name = "metadata", nullable = true, length = 0, scale = 0)
+    private String metadata;
+
+    /**
+     * 上传进度
+     */
+    @TableField(value = "upload_progress")
+    @Comment("上传进度")
+    @Column(name = "upload_progress", nullable = true, precision = 32, scale = 0)
+    private Integer uploadProgress;
+
+
+    /**
+     * 创建人
+     */
+    @CreatedBy
+    @TableField(value = "created_by", fill = FieldFill.INSERT)
+    @Comment("创建人")
+    @Column(name = "created_by", nullable = false, length = 64, scale = 0)
+    private String createdBy;
+
+    /**
+     * 创建时间
+     */
+    @CreatedDate
+    @TableField(value = "created_date", fill = FieldFill.INSERT)
+    @Temporal(TemporalType.TIMESTAMP)
+    @Comment("创建时间")
+    @Column(name = "created_date", nullable = false, length = 0, scale = 0, columnDefinition = "datetime")
+    private Date createdDate;
+
+    /**
+     * 最后更新人
+     */
+    @LastModifiedBy
+    @TableField(value = "last_modified_by", fill = FieldFill.INSERT_UPDATE)
+    @Comment("最后更新人")
+    @Column(name = "last_modified_by", nullable = false, length = 64, scale = 0)
+    private String lastModifiedBy;
+
+    /**
+     * 最后更新时间
+     */
+    @LastModifiedDate
+    @TableField(value = "last_modified_date", fill = FieldFill.INSERT_UPDATE)
+    @Temporal(TemporalType.TIMESTAMP)
+    @Comment("最后更新时间")
+    @Column(name = "last_modified_date", nullable = false, length = 0, scale = 0, columnDefinition = "datetime")
+    private Date lastModifiedDate;
+
+
+    public AttachmentFieldInfoPO() {
+        super(null);
+    }
+
+    public AttachmentFieldInfoPO(String id) {
+        super(id);
+    }
+
+}

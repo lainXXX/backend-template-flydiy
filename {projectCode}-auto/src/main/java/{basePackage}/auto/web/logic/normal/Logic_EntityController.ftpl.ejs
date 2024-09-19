@@ -55,6 +55,7 @@ import cn.flydiy.cloud.web.jackson.annotation.RenderToRefs;
 import org.springframework.http.MediaType;
 import cn.hutool.core.util.StrUtil;
 import cn.hutool.core.util.ObjUtil;
+import cn.hutool.core.bean.BeanUtil;
 
 import javax.servlet.http.HttpServletRequest;
 import javax.servlet.http.HttpServletResponse;
@@ -206,23 +207,23 @@ api.apiDefinitions.forEach(apiDefinition => {
 
         // 部门多选refData
         let deptRefData = [];
-        let deptFields = unPackageOutParams.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId);
+        let deptFields = unPackageOutParams.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId || "orgBy" == t.propertyName);
         deptFields.forEach(field => {
             let refData = {};
             refData.fieldName = field.propertyName;
             refData.classType = "master";
-            refData.isRadio = "DEPT_RADIO" == field.dataDomainId;
+            refData.isRadio = "DEPT_RADIO" == field.dataDomainId || "orgBy" == field.propertyName;
             deptRefData.push(refData);
         });
         unPackageOutParams.forEach(outParam => {
             if(outParam.propertyType === 'Object' && base.apiType !== 'TREE_LIST') {
                 if (outParam.children != null && outParam.children.length > 0) {
-                    let slaveDeptFields = outParam.children.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId);
+                    let slaveDeptFields = outParam.children.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId || "orgBy" == t.propertyName);
                     slaveDeptFields.forEach(field => {
                         let refData = {};
                         let refField;
                         refData.fieldName = field.propertyName;
-                        refData.isRadio = "DEPT_RADIO" == field.dataDomainId;
+                        refData.isRadio = "DEPT_RADIO" == field.dataDomainId  || "orgBy" == field.propertyName;
                         refData.classType = "oneToMany";
                         if (outParam.refModelCode != null && outParam.refModelCode != '' && field.entityAttrId != null && field.entityAttrId != '') {
                             refField = fn.getFieldByModelCodeAndId(tables, outParam.refModelCode, field.entityAttrId)
@@ -525,7 +526,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     }
 
 <%_ }  else if (apiType === 'NEW_IMPORT') { -%>
-    public ResponseInfo<ImportResultVO> <%- methodName %>(@RequestParam MultipartFile file, @RequestParam String importMode) {
+    public ResponseInfo<ImportResultVO> <%- methodName %>(@RequestParam MultipartFile file, @RequestParam(required = false) String importMode, @RequestParam(required = false) String importRuleType) {
 
         ImportResultVO importResultVO = new ImportResultVO();
 
@@ -545,6 +546,21 @@ api.apiDefinitions.forEach(apiDefinition => {
             importResultVO.setFailureSize(0);
             importResultVO.setImportExcelFailedData(null);
             return ResponseInfo.<ImportResultVO>success(importResultVO);
+        }
+
+        // 仅解析
+        if (StrUtil.isNotBlank(importRuleType) && importRuleType.equals(ImportRuleEnum.ONLYANALIZE.getValue())) {
+            List<Map<String, Object>> dataList = new ArrayList<>();
+            excelFormList.forEach(el -> {
+                dataList.add(BeanUtil.beanToMap(el));
+            });
+            importResultVO.setDataList(dataList);
+            return ResponseInfo.<ImportResultVO>success(importResultVO);
+        }
+
+        // 解析并存库,默认新增
+        if (StrUtil.isNotBlank(importRuleType) && importRuleType.equals(ImportRuleEnum.ANALIZEANDSAVE.getValue())) {
+            importMode = ImportModeEnum.CREATE.getValue();
         }
 
         // 调用Service

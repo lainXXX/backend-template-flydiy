@@ -53,8 +53,8 @@ public interface <%- className %>Mapper extends BaseMapper<<%- className %>PO> {
     default List<<%- className %>PO> selectByRefId(String tableName, String fieldName, String refId) {
 
         LambdaQueryWrapper<<%- className %>PO> wrapper = Wrappers.lambdaQuery(<%- className %>PO.class)
-                .eq(<%- className %>PO::getTableName, tableName)
-                .eq(<%- className %>PO::getFieldName, fieldName)
+                .likeRight(<%- className %>PO::getTableName, tableName)
+                .likeRight(<%- className %>PO::getFieldName, fieldName)
                 .eq(<%- className %>PO::getRefId, refId);
 
         return selectList(wrapper);
@@ -71,8 +71,8 @@ public interface <%- className %>Mapper extends BaseMapper<<%- className %>PO> {
     default List<<%- className %>PO> selectByRefIds(String tableName, String fieldName, List<String> refIds) {
 
         LambdaQueryWrapper<<%- className %>PO> wrapper = Wrappers.lambdaQuery(<%- className %>PO.class)
-                .eq(<%- className %>PO::getTableName, tableName)
-                .eq(<%- className %>PO::getFieldName, fieldName)
+                .likeRight(<%- className %>PO::getTableName, tableName)
+                .likeRight(<%- className %>PO::getFieldName, fieldName)
                 .in(<%- className %>PO::getRefId, refIds);
 
         return selectList(wrapper);
@@ -89,8 +89,8 @@ public interface <%- className %>Mapper extends BaseMapper<<%- className %>PO> {
     default int deleteByRefId(String tableName, String fieldName, String refId) {
 
         LambdaQueryWrapper<<%- className %>PO> wrapper = Wrappers.lambdaQuery(<%- className %>PO.class)
-                .eq(<%- className %>PO::getTableName, tableName)
-                .eq(<%- className %>PO::getFieldName, fieldName)
+                .likeRight(<%- className %>PO::getTableName, tableName)
+                .likeRight(<%- className %>PO::getFieldName, fieldName)
                 .eq(<%- className %>PO::getRefId, refId);
 
         return delete(wrapper);
@@ -107,8 +107,8 @@ public interface <%- className %>Mapper extends BaseMapper<<%- className %>PO> {
     default int deleteByRefIds(String tableName, String fieldName, List<String> refIds) {
 
         LambdaQueryWrapper<<%- className %>PO> wrapper = Wrappers.lambdaQuery(<%- className %>PO.class)
-                .eq(<%- className %>PO::getTableName, tableName)
-                .eq(<%- className %>PO::getFieldName, fieldName)
+                .likeRight(<%- className %>PO::getTableName, tableName)
+                .likeRight(<%- className %>PO::getFieldName, fieldName)
                 .in(<%- className %>PO::getRefId, refIds);
 
         return delete(wrapper);

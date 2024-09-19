@@ -68,7 +68,8 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     /**
      * <%- inputParam.propertyDisplayName %>
      */
-<%_ let paramType = inputParam.propertyType == 'Enum' ? (poClassName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType
+<%_ let paramType = inputParam.propertyType == 'Enum' ? (poClassName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType;
+    paramType = inputParam.dataDomainId === 'ATTACHMENT' ? 'List<AttachmentFieldInfo>' : paramType;
         if (inputParam.buildIn == '0') { -%>
     @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
         <%_ } else { -%>

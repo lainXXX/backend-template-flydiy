@@ -99,6 +99,17 @@ export class SystemPojoFtpl extends MainHandler {
                     util: util,
                 }));
 
+        // attachment field
+        await fs.writeFile(`${autoSourceBasePath}/pojo/po/AttachmentFieldInfoPO.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/AttachmentFieldInfoPO.ftpl.ejs`),
+                {
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    basePackage: basePackage,
+                    util: util
+                }));
+
         if (projectInfo.isSyncDict) {
             // dict type
             if (projectInfo.templateCode !== 'server-runtime') {
@@ -271,6 +282,10 @@ export class SystemPojoFtpl extends MainHandler {
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/enums/ImportModeEnum.ftpl.ejs`),
             {basePackage: basePackage}));
 
+        await fs.writeFile(`${autoSourceApiBasePath}/enums/ImportRuleEnum.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/enums/ImportRuleEnum.ftpl.ejs`),
+            {basePackage: basePackage}));
+
         if (projectInfo.isSyncDict) {
             await fs.writeFile(`${autoSourceApiBasePath}/enums/DictTypeTypeEnum.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/enums/DictTypeTypeEnum.ftpl.ejs`),
@@ -284,5 +299,11 @@ export class SystemPojoFtpl extends MainHandler {
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/system/AdvancedSearchForm.ftpl.ejs`),
                 {basePackage: basePackage}));
 
+        basePackage = projectInfo.basePackage + ".auto.pojo.common";
+        // 生成公共对象
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/common/AttachmentFieldInfo.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/common/AttachmentFieldInfo.ftpl.ejs`),
+                {basePackage: basePackage}));
     }
 }

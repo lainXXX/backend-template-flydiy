@@ -122,6 +122,7 @@ export class ConfigFtpl extends MainHandler {
         // 流程配置类所需的导包
         let processImports: string[] = [];
         processImports.push(`import ${projectInfo.basePackage}.auto.listener.ProcessEventListenerImpl;`);
+        processImports.push(`import ${projectInfo.basePackage}.auto.listener.BusinessDataUpdateListenerImpl;`);
         // 生成流程配置类
         if (projectInfo.templateCode === 'server-runtime') {
             await fs.writeFile(`${autoSourceBasePath}/config/ProcessConfig.java`, await ejs.render(

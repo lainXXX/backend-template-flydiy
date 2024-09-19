@@ -105,18 +105,25 @@ public class <%- className %>PO extends <%- inheritClass %><%- implementInterfac
     private static final long serialVersionUID = 1L;
 <%_ let hasGenerateTable = false;
 fields.forEach(field =>{
-    if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') {
+    if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE' || field.dataDomainId === 'ATTACHMENT') {
         if (!hasGenerateTable) {
             hasGenerateTable = true; -%>
     /**
-     * 人员部门多选表名唯一标识：表名
+     * 人员部门多选/附件 表名唯一标识：表名
      */
-    public static final String TABLE_SIGN = "<%- table.tableName + table.id %>";
-    <%_ } -%>
+    public static final String TABLE_SIGN = "<%- table.tableName %>";
+        <%_ }}
+    if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
     /**
      * 人员部门多选字段唯一标识：<%- field.columnDisplayName %>
      */
-    public static final String <%- util.toUpperCase(field.columnName) + '_SIGN' %> = "<%- field.columnName + field.id %>";
+    public static final String <%- util.toUpperCase(field.columnName) + '_SIGN' %> = "<%- field.columnName %>";
+    <%_ }
+    if (field.dataDomainId === 'ATTACHMENT') { -%>
+    /**
+     * 附件字段唯一标识：<%- field.columnDisplayName %>
+     */
+    public static final String <%- util.toUpperCase(field.columnName) + '_SIGN' %> = "<%- field.columnName %>";
 <%_ }}) -%>
 
 <%_
@@ -148,7 +155,7 @@ fields.forEach(field =>{
         <%_ }
     } -%>
      <%_
-     if (!annotationCover && field.dataDomainId !== 'STAFF_MULTIPLE' && field.dataDomainId !== 'DEPT_MULTIPLE') {
+     if (!annotationCover && field.dataDomainId !== 'STAFF_MULTIPLE' && field.dataDomainId !== 'DEPT_MULTIPLE' && field.dataDomainId !== 'ATTACHMENT') {
          if (field.primaryKey) { -%>
     @Id
             <%_ primaryField = field
@@ -263,6 +270,10 @@ fields.forEach(field =>{
     @Transient
     @TableField(exist = false)
     private <%- field.propertyType %> <%- field.propertyName %>;
+    <%_ } else if (field.dataDomainId === 'ATTACHMENT') { -%>
+    @Transient
+    @TableField(exist = false)
+    private List<AttachmentFieldInfo> <%- field.propertyName %>;
     <%_ } else { -%>
     private <%- field.propertyType %> <%- field.propertyName %>;
     <%_ } -%>

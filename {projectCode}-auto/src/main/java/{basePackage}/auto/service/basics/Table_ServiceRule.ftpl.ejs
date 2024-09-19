@@ -1,7 +1,12 @@
 <%# 定义页面模版变量 -%>
 <%_
 const classNameLower = util.uncapFirst(className);
-const classPOName = poClassName + 'PO';
+
+const classVOName = className + 'VO';
+const pojoPOClassName = poClassName + 'PO';
+
+const queryRuleClassName = className + 'QueryRule';
+const exportVOClassName = className + 'ExportVO';
 -%>
 package <%- basePackage %>;
 
@@ -23,15 +28,13 @@ import java.util.List;
  *
  * @author 飞速低代码平台
  */
-public interface <%- className %>ServiceRule extends CrudService<<%- classPOName %>, <%- idType %>, <%- className %>Mapper> {
+public interface <%- className %>ServiceRule extends CrudService<<%- pojoPOClassName %>, <%- idType %>, <%- className %>Mapper> {
 <%_ let isDelete = false -%>
 <%_ table.apiDefinitions.forEach(apiDefinition => { -%>
     <%_ const base = apiDefinition.base -%>
     <%_ if (base.status == 'UNFINISH') { return true }-%>
     <%_ const methodName = util.uncapFirst(base.methodName) -%>
     <%_ const methodDisplayName = util.uncapFirst(base.methodDisplayName) -%>
-    <%_ const methodNameUpper = util.capFirst(base.methodName) -%>
-    <%_ const pojoClassName = className + methodNameUpper -%>
     <%_ const apiType = base.apiType -%>
     <%_ if (apiType == 'SEARCH') { -%>
 
@@ -42,7 +45,7 @@ public interface <%- className %>ServiceRule extends CrudService<<%- classPOName
      * @param pageQuery     分页条件
      * @return 数据实体集合
      */
-    PageData<<%- className %>VO> <%- methodName %>(List<<%- className %>QueryRule> queryRuleList, PageQuery pageQuery);
+    PageData<<%- classVOName %>> <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList, PageQuery pageQuery);
 
     /**
      * <%- methodDisplayName %>
@@ -52,7 +55,7 @@ public interface <%- className %>ServiceRule extends CrudService<<%- classPOName
      * @param maxOutput     单页最大数量
      * @return 数据实体集合
      */
-    PageData<<%- className %>VO> <%- methodName %>(List<<%- className %>QueryRule> queryRuleList, PageQuery pageQuery, Long maxOutput);
+    PageData<<%- classVOName %>> <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList, PageQuery pageQuery, Long maxOutput);
     <%_ } -%>
     <%_ if (apiType == 'COUNT_SEARCH') { -%>
 
@@ -62,7 +65,7 @@ public interface <%- className %>ServiceRule extends CrudService<<%- classPOName
      * @param queryRuleList 查询条件
      * @return 数量
      */
-    Long <%- methodName %>(List<<%- className %>QueryRule> queryRuleList);
+    Long <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList);
     <%_ } -%>
     <%_ if (apiType == 'DELETE_BY_PARAM') { -%>
 
@@ -72,7 +75,7 @@ public interface <%- className %>ServiceRule extends CrudService<<%- classPOName
      * @param queryRuleList 删除条件
      * @return 删除的条数
      */
-    Long <%- methodName %>(List<<%- className %>QueryRule> queryRuleList);
+    Long <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList);
 
     /**
      * <%- methodDisplayName %>
@@ -81,7 +84,7 @@ public interface <%- className %>ServiceRule extends CrudService<<%- classPOName
      * @param maxOutput     最大删除数
      * @return 删除的条数
      */
-    Long <%- methodName %>(List<<%- className %>QueryRule> queryRuleList, Long maxOutput);
+    Long <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList, Long maxOutput);
     <%_ } -%>
     <%_ if (apiType == 'FINDONE_BY_PARAM') { -%>
 
@@ -91,7 +94,7 @@ public interface <%- className %>ServiceRule extends CrudService<<%- classPOName
      * @param queryRuleList 查询条件
      * @return 数据实体
      */
-    <%- className %>VO <%- methodName %>(List<<%- className %>QueryRule> queryRuleList);
+    <%- className %>VO <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList);
     <%_ } -%>
     <%_ if (apiType == 'FINDALL') { -%>
 
@@ -101,7 +104,7 @@ public interface <%- className %>ServiceRule extends CrudService<<%- classPOName
      * @param queryRuleList 查询条件
      * @return 数据实体集合
      */
-    List<<%- className %>VO> <%- methodName %>(List<<%- className %>QueryRule> queryRuleList);
+    List<<%- classVOName %>> <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList);
     <%_ } -%>
     <%_ if (apiType == 'EXPORT') { -%>
 
@@ -112,7 +115,7 @@ public interface <%- className %>ServiceRule extends CrudService<<%- classPOName
      * @param titleList     导出表头
      * @param response      响应对象
      */
-    void <%- methodName %>(List<<%- className %>QueryRule> queryRuleList, List<ColHeader> titleList, HttpServletResponse response);
+    void <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList, List<<%- 'ColHeader' %>> titleList, HttpServletResponse response);
 
     /**
      * <%- methodDisplayName %>
@@ -120,7 +123,7 @@ public interface <%- className %>ServiceRule extends CrudService<<%- classPOName
      * @param queryRuleList 查询条件
      * @param pageQuery     分页参数
      */
-    PageData<<%- className %>ExportVO> newExport(List<<%- className %>QueryRule> queryRuleList, PageQuery pageQuery);
+    PageData<<%- exportVOClassName %>> newExport(List<<%- queryRuleClassName %>> queryRuleList, PageQuery pageQuery);
     <%_ } -%>
 <%_ }) -%>
 

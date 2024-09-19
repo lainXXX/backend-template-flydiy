@@ -7,6 +7,7 @@ const logicServiceType = logicClassNamePrefix + className + 'LogicService';
 const logicServiceTypeVarName = util.uncapFirst(logicServiceType);
 const controllerDisplayName = api.displayName;
 const DATA_DOMAIN_OBJECT = 'Object';
+const excelExportEntityClassName = 'ExcelExportEntity';
 const BREAK_LINE = '\r\n';
 const SPACE_CHAR = '  ';
 const PARAM_INPUT_PREFIX = 'in';
@@ -69,11 +70,11 @@ import org.springframework.transaction.annotation.Transactional;
 import org.apache.commons.collections4.CollectionUtils;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
-<%_ if (logicServiceImplImports != null && logicServiceImplImports.length > 0) { -%>
-    <%_ logicServiceImplImports.forEach(logicServiceImplImport => { -%>
+<%_ if (logicServiceImplImports != null && logicServiceImplImports.length > 0) {
+    logicServiceImplImports.forEach(logicServiceImplImport => { -%>
 <%- logicServiceImplImport %>
-    <%_ }) -%>
-<%_ } -%>
+    <%_ })
+} -%>
 import io.seata.spring.annotation.GlobalTransactional;
 
 import javax.servlet.http.HttpServletResponse;
@@ -403,7 +404,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%_ if (base.enableTransaction) { -%>
     @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
     <%_ } -%>
-    public ResponseInfo<Object> <%- methodName %>(<%- inParamType %>) {
+    public ResponseInfo<<%- DATA_DOMAIN_OBJECT %>> <%- methodName %>(<%- inParamType %>) {
 
         <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) { -%>
         throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
@@ -474,7 +475,7 @@ api.apiDefinitions.forEach(apiDefinition => {
     <%_ if (base.enableTransaction) { -%>
     @GlobalTransactional(timeoutMills = 180000, name = "<%- moduleName %>-<%- methodName %>")
     <%_ } -%>
-    public ExportResultVO <%- methodName %>(<%- inParamType %>, PageQuery pageDTO, List<ExcelExportEntity> colList, ExportParams exportParams) {
+    public ExportResultVO <%- methodName %>(<%- inParamType %>, PageQuery pageDTO, List<<%- excelExportEntityClassName %>> colList, ExportParams exportParams) {
 
     <%_ if (!base.sourceCode || base.sourceCode.replace(/\s*/g,"") === "" ) {-%>
         throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "", new Object[]{"此方法未实现，不能使用"});
@@ -530,9 +531,9 @@ api.apiDefinitions.forEach(apiDefinition => {
     /**
      * 递归解析树结构
      */
-    private List<<%- logicClassNamePrefix + className %>TreeListLogicVO> parse<%- className %>(List<<%- tableClassNamePrefix + className %>VO> varOutEntitys) {
+    private List<<%- logicClassNamePrefix + className + 'TreeListLogicVO' %>> parse<%- className %>(List<<%- tableClassNamePrefix + className + 'VO'%>> varOutEntitys) {
 
-        List<<%- logicClassNamePrefix + className %>TreeListLogicVO> outChildrenes = new ArrayList<>();
+        List<<%- logicClassNamePrefix + className + 'TreeListLogicVO' %>> outChildrenes = new ArrayList<>();
 
         if (CollectionUtils.isEmpty(varOutEntitys)) {
             return outChildrenes;
@@ -544,14 +545,14 @@ api.apiDefinitions.forEach(apiDefinition => {
 
             <%- tableClassNamePrefix + className %>Convert.toTreeVO(varOutEntity, outChildren);
 
-            List<<%- tableClassNamePrefix + className %>VO> collect = varOutEntitys.stream()
+            List<<%- tableClassNamePrefix + className + 'VO' %>> collect = varOutEntitys.stream()
                     .filter(item ->
                             ObjUtil.equals(item.getParentId(), varOutEntity.getId()))
                     .collect(Collectors.toList());
 
             outChildren.setHasChild(collect.size() > 0 ? true : false);
 
-            List<<%- logicClassNamePrefix + className %>TreeListLogicVO> outChildrenes2 = parse<%- className %>(varOutEntity.getChildren());
+            List<<%- logicClassNamePrefix + className + 'TreeListLogicVO' %>> outChildrenes2 = parse<%- className %>(varOutEntity.getChildren());
 
             outChildren.setChildren(outChildrenes2);
 
@@ -618,7 +619,7 @@ if (api.workKey && api.workName && api.workTenantId && false) { -%>
          */
         <%_ if (children.dataDomainId === 'OBJECT') {
                 if (children.isArray) {-%>
-        private List<<%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) %>DTO> <%- children.name %> = new ArrayList<>();
+        private List<<%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) + 'DTO' %>> <%- children.name %> = new ArrayList<>();
             <%_ } else {-%>
         private <%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) %>DTO <%- children.name %> = new <%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) %>DTO();
             <%_ }
@@ -645,7 +646,7 @@ if (api.workKey && api.workName && api.workTenantId && false) { -%>
              */
             <%_ if (sonChildren.dataDomainId === 'OBJECT') {
             if (sonChildren.isArray) {-%>
-            private List<<%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) + util.capFirst(sonChildren.name) %>DTO> <%- sonChildren.name %> = new ArrayList<>();
+            private List<<%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) + util.capFirst(sonChildren.name) + 'DTO'%>> <%- sonChildren.name %> = new ArrayList<>();
             <%_ } else {-%>
             private <%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) + util.capFirst(sonChildren.name) %>DTO <%- sonChildren.name %> = new <%- util.capFirst(apiDefinition.base.methodName) + util.capFirst(variable.name) + util.capFirst(children.name) + util.capFirst(sonChildren.name)%>DTO();
             <%_ }
@@ -672,7 +673,7 @@ if (api.workKey && api.workName && api.workTenantId && false) { -%>
                  */
             <%_ if (minChildren.dataDomainId === 'OBJECT') {
             if (minChildren.isArray) {-%>
-                private List<Object> <%- minChildren.name %> = new ArrayList<>();
+                private List<<%- DATA_DOMAIN_OBJECT %>> <%- minChildren.name %> = new ArrayList<>();
             <%_ } else {-%>
                 private Object <%- minChildren.name %> = new Object();
             <%_ }

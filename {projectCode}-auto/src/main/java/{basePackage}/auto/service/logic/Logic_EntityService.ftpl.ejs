@@ -4,7 +4,8 @@ const className = apiClassName;
 const logicServiceType = logicClassNamePrefix + className + 'LogicService';
 const logicServiceTypeVarName = util.uncapFirst(logicServiceType);
 const controllerDisplayName = api.displayName;
-const DATA_DOMAIN_OBJECT = 'Object';
+const defaultObjectClassName = 'Object';
+const excelExportEntityClassName = 'ExcelExportEntity';
 const BREAK_LINE = '\r\n';
 const PARAM_INPUT_PREFIX = 'in';
 const PARAM_LIST_SUFFIX = 'es';
@@ -19,11 +20,11 @@ import cn.afterturn.easypoi.excel.entity.ExportParams;
 import cn.afterturn.easypoi.excel.entity.params.ExcelExportEntity;
 import cn.flydiy.cloud.data.mybatis.service.CrudService;
 import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;
-<%_ if (logicServiceImports != null && logicServiceImports.length > 0) { -%>
-    <%_ logicServiceImports.forEach(logicServiceImport => { -%>
+<%_ if (logicServiceImports != null && logicServiceImports.length > 0) {
+    logicServiceImports.forEach(logicServiceImport => { -%>
 <%- logicServiceImport %>
-    <%_}) -%>
-<%_ } -%>
+    <%_})
+} -%>
 
 import javax.servlet.http.HttpServletResponse;
 import java.util.List;
@@ -73,7 +74,7 @@ api.apiDefinitions.forEach(apiDefinition => {
                 outParam = outParams.find(m=>m.propertyType === 'Object')
             }
         }
-        if (outParam && outParam.array && outParam.propertyType === DATA_DOMAIN_OBJECT){
+        if (outParam && outParam.array && outParam.propertyType === defaultObjectClassName){
             // 出参对象的命名
             let outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
             if (apiType === 'NEW_IMPORT') {
@@ -86,7 +87,7 @@ api.apiDefinitions.forEach(apiDefinition => {
                 // 如果为分页查询，为分页的包装类
                 outParamType = `PageData<${outObjType}>`;
             }
-        } else if (outParam && outParam.propertyType === DATA_DOMAIN_OBJECT){
+        } else if (outParam && outParam.propertyType === defaultObjectClassName){
             // 出参对象的命名
             const outObjType = logicClassNamePrefix + fn.getOutputObjectRealType(apiType, className, methodName);
             outParamType = `${outObjType}`;
@@ -107,7 +108,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         if (inParams && inParams.length > 0) {
             inParams.forEach(m => {
                 const lowerPropertyName = PARAM_INPUT_PREFIX + util.capFirst(m.propertyName);
-                if(m.array && m.propertyType === DATA_DOMAIN_OBJECT){
+                if(m.array && m.propertyType === defaultObjectClassName){
                     // 入参对象的命名
                     const inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`List<${inObjType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
@@ -115,7 +116,7 @@ api.apiDefinitions.forEach(apiDefinition => {
                 } else if(m.array){
                     inParamTypeList.push(`List<${m.propertyType}> ${lowerPropertyName + PARAM_LIST_SUFFIX}`);
                     inCallParamList.push(`     * @param ${lowerPropertyName + PARAM_LIST_SUFFIX} ${m.propertyDisplayName}`);
-                } else if(m.propertyType === DATA_DOMAIN_OBJECT){
+                } else if(m.propertyType === defaultObjectClassName){
                     // 入参对象的命名
                     const inObjType = logicClassNamePrefix + fn.getInputObjectRealType(apiType, className, methodName);
                     inParamTypeList.push(`${inObjType} ${lowerPropertyName}`);
@@ -157,7 +158,7 @@ if (apiType === 'EXPORT') {
      * @param exportParams 导出参数
      * @return ExportResultVO
      */
-    ExportResultVO <%- methodName %>(<%- pojoClassName %>Query query, PageQuery pageDTO, List<ExcelExportEntity> colList, ExportParams exportParams);
+    ExportResultVO <%- methodName %>(<%- pojoClassName %>Query query, PageQuery pageDTO, List<<%- excelExportEntityClassName %>> colList, ExportParams exportParams);
 
 <%_ } else if (apiType === 'IMPORT' && moduleType === 'DTO') { -%>
     /**
@@ -203,7 +204,7 @@ if (apiType === 'EXPORT') {
      * @param  dto
      * @return 数据实体id
      */
-    ResponseInfo<Object> <%- methodName %>(<%- flowClassName %>DTO dto);
+    ResponseInfo<<%- defaultObjectClassName %>> <%- methodName %>(<%- flowClassName %>DTO dto);
 
 <%_  } else {-%>
     /**

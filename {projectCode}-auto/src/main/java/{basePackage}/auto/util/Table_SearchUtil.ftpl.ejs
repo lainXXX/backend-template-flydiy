@@ -33,7 +33,7 @@ public class <%- className %>SearchUtil {
         lambdaQueryWrapper.selectAll(<%- poClassName + 'PO.class' %>, "t");
 
         <%_ let fields = table.fields
-            let tableName = table.table.tableName + table.table.id;
+            let tableName = table.table.tableName;
             let haveStaff = false
             let haveDept = false
             let staffs = [];
@@ -48,7 +48,7 @@ public class <%- className %>SearchUtil {
                     haveStaff = true;
                     staffs.push(field);-%>
         if (CollUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>())) {
-            lambdaQueryWrapper.leftJoin("t_multi_user_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name = \"<%- tableName %>\" AND t<%- i %>.field_name = \"<%- field.columnName + field.id %>\" ");
+            lambdaQueryWrapper.leftJoin("t_multi_user_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name like \"<%- tableName %>%\" AND t<%- i %>.field_name like \"<%- field.columnName %>%\" ");
             lambdaQueryWrapper.in("t<%- i -%>.user_id", query.get<%- util.capFirst(field.propertyName) %>());
         }
 
@@ -59,7 +59,7 @@ public class <%- className %>SearchUtil {
                     haveDept = true;
                     depts.push(field);-%>
         if (CollUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>())) {
-            lambdaQueryWrapper.leftJoin("t_multi_dept_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name = \"<%- tableName %>\" AND t<%- i %>.field_name = \"<%- field.columnName + field.id  %>\" ");
+            lambdaQueryWrapper.leftJoin("t_multi_dept_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name like \"<%- tableName %>%\" AND t<%- i %>.field_name like \"<%- field.columnName  %>%\" ");
             lambdaQueryWrapper.in("t<%- i -%>.dept_id", query.get<%- util.capFirst(field.propertyName) %>());
         }
                 <%_ i = i +1;
@@ -498,7 +498,7 @@ public class <%- className %>SearchUtil {
         for (<%- className + 'QueryRule' %> logicQuery : logicQueryList) {
         <%_     staffs.forEach(staff=>{-%>
             if (logicQuery.getColumnName().equals("<%- staff.columnName %>") && ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
-                lambdaQueryWrapper.leftJoin("t_multi_user_ref AS t<%- sort %> ON t<%- sort %>.ref_id = t.id AND t<%- sort %>.table_name = \"<%- tableName %>\" AND t<%- sort %>.field_name = \"<%- staff.columnName + staff.id %>\" ");
+                lambdaQueryWrapper.leftJoin("t_multi_user_ref AS t<%- sort %> ON t<%- sort %>.ref_id = t.id AND t<%- sort %>.table_name like \"<%- tableName %>%\" AND t<%- sort %>.field_name like \"<%- staff.columnName %>%\" ");
                 List<Object> inList<%- sort %> = new ArrayList<>();
                 boolean isList<%- sort %> = logicQuery.getSearchValue() instanceof List;
                 if (isList<%- sort %>) {
@@ -517,7 +517,7 @@ public class <%- className %>SearchUtil {
         for (<%- className + 'QueryRule' %> logicQuery : logicQueryList) {
     <%_ depts.forEach(dept=>{-%>
             if (logicQuery.getColumnName().equals("<%- dept.columnName %>") && ObjectUtil.isNotEmpty(logicQuery.getSearchValue())) {
-                lambdaQueryWrapper.leftJoin("t_multi_dept_ref AS t<%- sort %> ON t<%- sort %>.ref_id = t.id AND t<%- sort %>.table_name = \"<%- tableName %>\" AND t<%- sort %>.field_name = \"<%- dept.columnName + dept.id  %>\" ");
+                lambdaQueryWrapper.leftJoin("t_multi_dept_ref AS t<%- sort %> ON t<%- sort %>.ref_id = t.id AND t<%- sort %>.table_name like \"<%- tableName %>%\" AND t<%- sort %>.field_name like \"<%- dept.columnName  %>%\" ");
                 List<Object> inList<%- sort %> = new ArrayList<>();
                 boolean isList<%- sort %> = logicQuery.getSearchValue() instanceof List;
                 if (isList<%- sort %>) {

@@ -162,6 +162,33 @@ export class FN {
     };
 
     /**
+     * 根据Api接口类型， 判断出参是否为对象
+     * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
+     * @return boolean Api接口方法的出入列表
+     */
+    static isOutputObject = (apiType: string) => {
+        switch (apiType) {
+            // 新增、保存
+            case 'CREATE'://原有类型：SAVE
+            case 'SAVE':
+            case 'UPDATE':
+            case 'SAVE_OR_UPDATE':
+            case 'BATCH_CREATE':
+            case 'BATCH_UPDATE':
+            case 'UPDATE_OPTIMIZE':
+            case 'START_WORK_FLOW':
+            case 'START_MASTER_WORK_FLOW':
+            case 'WORK_FLOW_APPROVAL':
+            case 'NEW_IMPORT' :
+            case 'IMPORT':
+            case 'PROCESS_TASK_HANDLE':
+                return false;
+            default:
+                return true;
+        }
+    };
+
+    /**
      * 获取到出参对象实际定义的类型（声明类型-ClassName）：className + code + 'VO'
      * @param apiType Api接口类型（LogicApiType：SEARCH、FINDONE、CREATE、UPDATE）及模型Id
      * @param logicClassName 逻辑类名
