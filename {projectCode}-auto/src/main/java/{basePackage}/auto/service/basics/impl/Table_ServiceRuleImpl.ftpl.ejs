@@ -1,7 +1,13 @@
 <%# 定义页面模版变量 -%>
 <%_
 const classNameLower = util.uncapFirst(className)
-const classPOName = poClassName + 'PO';
+const defaultStringClassName = 'String';
+const defaultObjectClassName = 'Object';
+
+const voClassName = className + 'VO';
+const pojoPOClassName = poClassName + 'PO';
+const exportVOClassName = className + 'ExportVO';
+const queryRuleClassName = className + 'QueryRule';
 -%>
 package <%- basePackage %>;
 
@@ -37,7 +43,7 @@ import java.util.stream.Collectors;
  * @author 飞速低代码平台
  */
 @Service
-public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPOName %>, <%- idType %>, <%- className %>Mapper> implements <%- className %>ServiceRule {
+public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- pojoPOClassName %>, <%- idType %>, <%- className %>Mapper> implements <%- className %>ServiceRule {
 
     @Resource
     private ExcelTemplate excelTemplate;
@@ -63,15 +69,14 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
     }
     const methodName = util.uncapFirst(base.methodName);
     const methodNameUpper = util.capFirst(base.methodName);
-    const pojoClassName = className + methodNameUpper;
-    const pojoVOClassName = pojoClassName + 'VO';
+    const methodVOClassName = className + methodNameUpper + 'VO';
     const apiType = base.apiType;
     const maxPageSize = base.maxPageSize;
     const maxRemoveSize = base.maxRemoveSize;
     const methodDisplayName = util.uncapFirst(base.methodDisplayName)
     if (apiType == 'SEARCH') { -%>
     @Override
-    public PageData<<%- className + 'VO' %>> <%- methodName %>(List<<%- className %>QueryRule> queryRuleList, PageQuery pageQuery) {
+    public PageData<<%- voClassName %>> <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList, PageQuery pageQuery) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -86,26 +91,26 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%- methodName %>", context);
 
         // 分页查询数据
-        PageData<<%- className + 'VO' %>> pageResultVO = new PageData<>();
+        PageData<<%- voClassName %>> pageResultVO = new PageData<>();
         pageResultVO.setPageIndex(pageQuery.getPageIndex());
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
-        IPage<<%- classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
-        MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
+        IPage<<%- pojoPOClassName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
+        MPJLambdaWrapper<<%- pojoPOClassName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
         <%_ if (table.table.logicEnable) { -%>
-        IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+        IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
         <%_ } else { -%>
-        IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+        IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
         <%_ } -%>
 
         // 获取数据
-        List<<%- classPOName %>> records = pageResult.getRecords();
+        List<<%- pojoPOClassName %>> records = pageResult.getRecords();
 
         if (CollUtil.isEmpty(records)) {
             // 设置总数
             pageResultVO.setTotal(pageResult.getTotal());
             // 返回空对象
-            List<<%- className + 'VO' %>> results = new ArrayList<>();
+            List<<%- voClassName %>> results = new ArrayList<>();
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
             // 设置结果集
@@ -114,9 +119,9 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
             // 设置总数
             pageResultVO.setTotal(pageResult.getTotal());
             // 数据转换
-            List<<%- className + 'VO' %>> results = records.stream().map(record -> {
+            List<<%- voClassName %>> results = records.stream().map(record -> {
                 // 转换VO对象
-                <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
+                <%- voClassName %> result = <%- className %>Convert.toVo(record);
                 // 执行预留后置事件（单条）
                 <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
                 // 返回VO对象
@@ -125,12 +130,12 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
 
             <%_ if (multiMeta.length > 0) { -%>
             // 查询人员部门多选记录
-            List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ multiMeta.forEach(m => { -%>
             List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
-            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
-            for (<%- className + 'VO' %> result : results) {
-                List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+            Map<String, List<<%- defaultStringClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+            for (<%- voClassName %> result : results) {
+                List<<%- defaultStringClassName %>> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
                 result.set<%- util.capFirst(m.propertyName) %>(multiIds);
             }
             <%_ })} -%>
@@ -146,7 +151,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
     }
 
     @Override
-    public PageData<<%- className + 'VO' %>> <%- methodName %>(List<<%- className %>QueryRule> queryRuleList, PageQuery pageQuery, Long maxOutput) {
+    public PageData<<%- voClassName %>> <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList, PageQuery pageQuery, Long maxOutput) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -167,26 +172,26 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%- methodName %>", context);
 
         // 分页查询数据
-        PageData<<%- className + 'VO' %>> pageResultVO = new PageData<>();
+        PageData<<%- voClassName %>> pageResultVO = new PageData<>();
         pageResultVO.setPageIndex(pageQuery.getPageIndex());
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
-        IPage<<%- classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
-        MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
+        IPage<<%- pojoPOClassName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
+        MPJLambdaWrapper<<%- pojoPOClassName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
         <%_ if (table.table.logicEnable) { -%>
-        IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+        IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
         <%_ } else { -%>
-        IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+        IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
         <%_ } -%>
 
         // 获取数据
-        List<<%- classPOName %>> records = pageResult.getRecords();
+        List<<%- pojoPOClassName %>> records = pageResult.getRecords();
 
         if (CollUtil.isEmpty(records)) {
             // 设置总数
             pageResultVO.setTotal(pageResult.getTotal());
             // 返回空对象
-            List<<%- className + 'VO' %>> results = new ArrayList<>();
+            List<<%- voClassName %>> results = new ArrayList<>();
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
             // 设置结果集
@@ -195,9 +200,9 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
             // 设置总数
             pageResultVO.setTotal(pageResult.getTotal());
             // 数据转换
-            List<<%- className + 'VO' %>> results = records.stream().map(record -> {
+            List<<%- voClassName %>> results = records.stream().map(record -> {
                 // 转换VO对象
-                <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
+                <%- voClassName %> result = <%- className %>Convert.toVo(record);
                 // 执行预留后置事件（单条）
                 <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
                 // 返回VO对象
@@ -205,12 +210,12 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
             }).collect(Collectors.toList());
             <%_ if (multiMeta.length > 0) { -%>
             // 查询人员部门多选记录
-            List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
             <%_ multiMeta.forEach(m => { -%>
             List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
-            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
-            for (<%- className + 'VO' %> result : results) {
-                List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+            Map<String, List<<%- defaultStringClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+            for (<%- voClassName %> result : results) {
+                List<<%- defaultStringClassName %>> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
                 result.set<%- util.capFirst(m.propertyName) %>(multiIds);
             }
             <%_ })} -%>
@@ -226,7 +231,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
     <%_ }
     if (apiType == 'COUNT_SEARCH') { -%>
     @Override
-    public Long <%- methodName %>(List<<%- className %>QueryRule> queryRuleList) {
+    public Long <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -236,7 +241,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%- methodName %>", context);
 
         // 查询数据
-        MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList, true);
+        MPJLambdaWrapper<<%- pojoPOClassName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList, true);
         <%_ if (table.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
         <%_ } else { -%>
@@ -254,7 +259,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
     if (apiType == 'DELETE_BY_PARAM') { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Long <%- methodName %>(List<<%- className %>QueryRule> queryRuleList) {
+    public Long <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -264,11 +269,11 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%- methodName %>", context);
 
         // 查询要删除数据
-        MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaWrapper<<%- pojoPOClassName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
         <%_ if (table.table.logicEnable) { -%>
-        List<<%- classPOName %>> records = mapper.logicSelectList(queryWrapper);
+        List<<%- pojoPOClassName %>> records = mapper.logicSelectList(queryWrapper);
         <%_ } else { -%>
-        List<<%- classPOName %>> records = mapper.selectList(queryWrapper);
+        List<<%- pojoPOClassName %>> records = mapper.selectList(queryWrapper);
         <%_ } -%>
 
         // 执行预留前置事件（将要被删除的数据）
@@ -285,7 +290,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         }
 
         // 删除数据
-        List<<%- idType %>> ids = records.stream().map(<%- classPOName %>::getId).collect(Collectors.toList());
+        List<<%- idType %>> ids = records.stream().map(<%- pojoPOClassName %>::getId).collect(Collectors.toList());
         <%_ if (table.table.logicEnable) { -%>
         logicRemoveByIds(ids);
         <%_ } else { -%>
@@ -294,7 +299,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%_ if (multiMeta.length > 0) { -%>
 
         // 删除人员部门多选数据
-        List<String> refIds = ids.stream().map(t -> String.valueOf(t)).collect(Collectors.toList());
+        List<<%- defaultStringClassName %>> refIds = ids.stream().map(t -> String.valueOf(t)).collect(Collectors.toList());
         <%_ multiMeta.forEach(m => { -%>
         <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
         <%_ })} -%>
@@ -307,7 +312,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
 
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Long <%- methodName %>(List<<%- className %>QueryRule> queryRuleList, Long maxOutput) {
+    public Long <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList, Long maxOutput) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -317,11 +322,11 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%- methodName %>", context);
 
         // 查询要删除数据
-        MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaWrapper<<%- pojoPOClassName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
         <%_ if (table.table.logicEnable) { -%>
-        List<<%- classPOName %>> records = mapper.logicSelectList(queryWrapper);
+        List<<%- pojoPOClassName %>> records = mapper.logicSelectList(queryWrapper);
         <%_ } else { -%>
-        List<<%- classPOName %>> records = mapper.selectList(queryWrapper);
+        List<<%- pojoPOClassName %>> records = mapper.selectList(queryWrapper);
         <%_ } -%>
 
         // 执行预留前置事件（将要被删除的数据）
@@ -343,7 +348,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         }
 
         // 删除数据
-        List<<%- idType %>> ids = records.stream().map(<%- classPOName %>::getId).collect(Collectors.toList());
+        List<<%- idType %>> ids = records.stream().map(<%- pojoPOClassName %>::getId).collect(Collectors.toList());
         <%_ if (table.table.logicEnable) { -%>
         logicRemoveByIds(ids);
         <%_ } else { -%>
@@ -352,7 +357,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
 
         <%_ if (multiMeta.length > 0) { -%>
         // 删除人员部门多选数据
-        List<String> refIds = ids.stream().map(t -> String.valueOf(t)).collect(Collectors.toList());
+        List<<%- defaultStringClassName %>> refIds = ids.stream().map(t -> String.valueOf(t)).collect(Collectors.toList());
         <%_ multiMeta.forEach(m => { -%>
         <%- m.multiMapper %>.deleteByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
         <%_ })} -%>
@@ -367,7 +372,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
     <%_ }
     if (apiType == 'FINDONE_BY_PARAM') { -%>
     @Override
-    public <%- className + 'VO' %> <%- methodName %>(List<<%- className %>QueryRule> queryRuleList) {
+    public <%- voClassName %> <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -377,16 +382,16 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%- methodName %>", context);
 
         // 查询数据
-        MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaWrapper<<%- pojoPOClassName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
         <%_ if (table.table.logicEnable) { -%>
-        List<<%- classPOName %>> records = mapper.logicSelectList(queryWrapper);
+        List<<%- pojoPOClassName %>> records = mapper.logicSelectList(queryWrapper);
         <%_ } else { -%>
-        List<<%- classPOName %>> records = mapper.selectList(queryWrapper);
+        List<<%- pojoPOClassName %>> records = mapper.selectList(queryWrapper);
         <%_ } -%>
 
         // 如果没有数据，直接返回
         if (records.isEmpty()) {
-            return new <%- className + 'VO' %>();
+            return new <%- voClassName %>();
         }
 
         if (records.size() > 1) {
@@ -394,16 +399,16 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         }
 
         // 获取第一条数据
-        <%- classPOName %> record = records.get(0);
+        <%- pojoPOClassName %> record = records.get(0);
 
         // 转换VO
-        <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
+        <%- voClassName %> result = <%- className %>Convert.toVo(record);
         <%_ if (multiMeta.length > 0) { -%>
 
         // 查询人员部门多选记录
         <%_ multiMeta.forEach(m => { -%>
         List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(record.getId()));
-        List<String> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+        List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
         result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
         <%_ })} -%>
 
@@ -417,7 +422,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
     <%_ }
     if (apiType == 'FINDALL') { -%>
     @Override
-    public List<<%- className + 'VO' %>> <%- methodName %>(List<<%- className %>QueryRule> queryRuleList) {
+    public List<<%- voClassName %>> <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -427,31 +432,31 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "<%- methodName %>", context);
 
         // 查询数据
-        MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaWrapper<<%- pojoPOClassName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
 
-        List<<%- classPOName %>> records = new ArrayList<>();
+        List<<%- pojoPOClassName %>> records = new ArrayList<>();
 
         <%_ if (table.table.logicEnable) { -%>
         Long count = mapper.logicSelectCount(<%- className%>SearchUtil.parseWhereSql(queryRuleList, true));
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         for (int i = 1; i <= pageIndexMax; i++) {
-            IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
-            IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+            IPage<<%- pojoPOClassName %>> page = new Page<>(i, 10000L);
+            IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
             records.addAll(pageResult.getRecords());
         }
         <%_ } else { -%>
         Long count = mapper.selectCount(<%- className%>SearchUtil.parseWhereSql(queryRuleList, true));
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         for (int i = 1; i <= pageIndexMax; i++) {
-            IPage<<%- classPOName %>> page = new Page<>(i, 10000L);
-            IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+            IPage<<%- pojoPOClassName %>> page = new Page<>(i, 10000L);
+            IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
             records.addAll(pageResult.getRecords());
         }
         <%_ } -%>
 
         if (CollUtil.isEmpty(records)) {
             // 创建空集合
-            List<<%- className + 'VO' %>> results = new ArrayList<>();
+            List<<%- voClassName %>> results = new ArrayList<>();
             // 执行预留后置事件（全部）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
             // 返回空集合
@@ -459,9 +464,9 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         }
 
         // 转换数据
-        List<<%- className + 'VO' %>> results = records.stream().map(record -> {
+        List<<%- voClassName %>> results = records.stream().map(record -> {
             // 转换VO对象
-            <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
+            <%- voClassName %> result = <%- className %>Convert.toVo(record);
             // 执行预留后置事件（单条）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
             // 返回VO对象
@@ -470,13 +475,13 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
 
         <%_ if (multiMeta.length > 0) { -%>
         // 查询人员部门多选记录
-        List<String> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+        List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
         <%_ multiMeta.forEach(m => { -%>
         List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
         if (CollUtil.isNotEmpty(<%- m.propertyName %>POList)) {
-            Map<String, List<String>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
-            for (<%- className + 'VO' %> result : results) {
-                List<String> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+            Map<String, List<<%- defaultStringClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+            for (<%- voClassName %> result : results) {
+                List<<%- defaultStringClassName %>> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
                 result.set<%- util.capFirst(m.propertyName) %>(multiIds);
             }
         }
@@ -492,7 +497,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
     <%_ }
     if (apiType == 'EXPORT') { -%>
     @Override
-    public void <%- methodName %>(List<<%- className %>QueryRule> queryRuleList, List<ColHeader> titleList, HttpServletResponse response) {
+    public void <%- methodName %>(List<<%- queryRuleClassName %>> queryRuleList, List<<%- 'ColHeader' %>> titleList, HttpServletResponse response) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -505,7 +510,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         int pageSize = 10000;
 
         // 查询数据
-        MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
+        MPJLambdaWrapper<<%- pojoPOClassName %>> queryWrapper = <%- className%>SearchUtil.parseWhereSql(queryRuleList);
         <%_ if (table.table.logicEnable) { -%>
         Long total = mapper.logicSelectCount(<%- className%>SearchUtil.parseWhereSql(queryRuleList, true));
         <%_ } else { -%>
@@ -513,9 +518,9 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%_ } -%>
 
         // 导出数据
-        excelTemplate.exportBigExcel(response, "<%- methodDisplayName %>", null, null, titleList, <%- pojoVOClassName %>.class, total, pageSize, (index, size) -> {
+        excelTemplate.exportBigExcel(response, "<%- methodDisplayName %>", null, null, titleList, <%- methodVOClassName %>.class, total, pageSize, (index, size) -> {
             // 查询数据
-            List<<%- pojoVOClassName %>> results = exportQuery(queryWrapper, index, size, context);
+            List<<%- methodVOClassName %>> results = exportQuery(queryWrapper, index, size, context);
             // 返回数据
             return results;
         });
@@ -530,23 +535,23 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
      * @param pageSize     分页条数
      * @return 导出的数据列表
      */
-    private List<<%- pojoVOClassName %>> exportQuery(MPJLambdaWrapper<<%- classPOName %>> queryWrapper, int pageIndex, int pageSize, Map<String, Object> context) {
+    private List<<%- methodVOClassName %>> exportQuery(MPJLambdaWrapper<<%- pojoPOClassName %>> queryWrapper, int pageIndex, int pageSize, Map<String, Object> context) {
 
         // 查询数据
-        IPage<<%- classPOName %>> page = new Page<>(pageIndex, pageSize);
+        IPage<<%- pojoPOClassName %>> page = new Page<>(pageIndex, pageSize);
         <%_ if (table.table.logicEnable) { -%>
-        IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+        IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
         <%_ } else { -%>
-        IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+        IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
         <%_ } -%>
 
         // 获取数据
-        List<<%- classPOName %>> records = pageResult.getRecords();
+        List<<%- pojoPOClassName %>> records = pageResult.getRecords();
 
         // 转换数据
-        List<<%- pojoVOClassName %>> results = records.stream().map(record -> {
+        List<<%- methodVOClassName %>> results = records.stream().map(record -> {
             // 转换VO对象
-            <%- pojoVOClassName %> result = <%- className %>Convert.to<%- methodNameUpper %>Vo(record);
+            <%- methodVOClassName %> result = <%- className %>Convert.to<%- methodNameUpper %>Vo(record);
             // 执行预留后置事件（单条）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
             // 返回VO对象
@@ -554,10 +559,10 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         }).collect(Collectors.toList());
 
         // 过滤空数据
-        List<<%- pojoVOClassName %>> exportDataList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
+        List<<%- methodVOClassName %>> exportDataList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
 
         // 翻译数据
-        exportDataList = ExcelTranslateUtil.translate(exportDataList, <%- pojoVOClassName %>.class);
+        exportDataList = ExcelTranslateUtil.translate(exportDataList, <%- methodVOClassName %>.class);
 
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "<%- methodName %>", context);
@@ -567,7 +572,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
     }
 
     @Override
-    public PageData<<%- className + 'ExportVO' %>> newExport(List<<%- className %>QueryRule> queryRuleList, PageQuery pageQuery) {
+    public PageData<<%- exportVOClassName %>> newExport(List<<%- queryRuleClassName %>> queryRuleList, PageQuery pageQuery) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -578,28 +583,28 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'QueryRule' %>(queryRuleList, "newExport", context);
 
         // 分页查询数据
-        PageData<<%- className + 'ExportVO' %>> pageResultVO = new PageData<>();
+        PageData<<%- exportVOClassName %>> pageResultVO = new PageData<>();
         pageResultVO.setPageIndex(pageQuery.getPageIndex());
         pageResultVO.setPageSize(pageQuery.getPageSize());
 
-        IPage<<%- classPOName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
-        MPJLambdaWrapper<<%- classPOName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
+        IPage<<%- pojoPOClassName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
+        MPJLambdaWrapper<<%- pojoPOClassName %>> queryWrapper = <%- className %>SearchUtil.parseWhereSql(queryRuleList);
         <%_ if (table.table.logicEnable) { -%>
-        IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+        IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
         <%_ } else { -%>
-        IPage<<%- classPOName %>> pageResult = mapper.selectPage(page, queryWrapper);
+        IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
         <%_ } -%>
 
         // 设置总数量
         pageResultVO.setTotal(pageResult.getTotal());
 
         // 获取数据
-        List<<%- classPOName %>> records = pageResult.getRecords();
+        List<<%- pojoPOClassName %>> records = pageResult.getRecords();
 
         // 转换数据
-        List<<%- className + 'ExportVO' %>> results = records.stream().map(record -> {
+        List<<%- exportVOClassName %>> results = records.stream().map(record -> {
             // 转换VO对象
-            <%- className + 'ExportVO' %> result = <%- className %>Convert.toExportVo(record);
+            <%- exportVOClassName %> result = <%- className %>Convert.toExportVo(record);
             // 执行预留后置事件（单条）
             <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "newExport", context);
             // 返回VO对象
@@ -607,7 +612,7 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         }).collect(Collectors.toList());
 
         // 过滤空数据
-        List<<%- className + 'ExportVO' %>> exportDataList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
+        List<<%- exportVOClassName %>> exportDataList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
 
         // 执行预留后置事件（全部）
         <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "newExport", context);
@@ -619,6 +624,6 @@ public class <%- className %>ServiceRuleImpl extends CrudServiceImpl<<%- classPO
         return pageResultVO;
     }
 
-    <%_ } 
+    <%_ }
 });-%>
 }

@@ -282,21 +282,21 @@ public class RuntimeMultiDataPermissionHandlerImpl implements MultiDataPermissio
         // 表名称
         String tableName = dataScope.getStr("tableName");
         if (StrUtil.isBlank(tableName)) {
-            return plainSelectWhere;
+            return null;
         }
         // 审计字段
         String auditOwnedBy = dataScope.getStr("auditOwnedBy");
         if (StrUtil.isBlank(auditOwnedBy)) {
-            return plainSelectWhere;
+            return null;
         }
         String auditOrgBy = dataScope.getStr("auditOrgBy");
         if (StrUtil.isBlank(auditOrgBy)) {
-            return plainSelectWhere;
+            return null;
         }
 
         JSONArray filterRuleList = dataScope.getJSONArray("filterRuleList");
         if (CollUtil.isEmpty(filterRuleList)) {
-            return plainSelectWhere;
+            return null;
         }
         List<Expression> joinExpressionList = new ArrayList<>();
         for (int i = 0; i < filterRuleList.size(); i++) {
@@ -364,7 +364,7 @@ public class RuntimeMultiDataPermissionHandlerImpl implements MultiDataPermissio
         if (parenthesis != null) {
             return parenthesis;
         }
-        return plainSelectWhere;
+        return null;
     }
 
     /**
