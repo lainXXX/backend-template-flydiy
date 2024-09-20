@@ -297,7 +297,7 @@ public class <%- className %>Convert {
                 .modelId("<%- masterTableInfo.table.id %>")
                 .columnId("<%- field.id %>")
                 .build();
-            <%_ const idType = fn.getPrimaryKey(table.table.className) != null ? fn.getPrimaryKey(table.table.className).propertyType : "String";
+            <%_ const idType = fn.getPrimaryKey(table.table.className) != null ? fn.getPrimaryKey(table.table.className).propertyType : "Long";
             if ( idType === 'String') { -%>
         if (StrUtil.isBlank(source.getId())) {
             <%_ } else { -%>
@@ -339,7 +339,7 @@ public class <%- className %>Convert {
                 .modelId("<%- slaveTableInfo.table.id %>")
                 .columnId("<%- field.id %>")
                 .build();
-            <%_ const idType = fn.getPrimaryKey(table.table.className) != null ? fn.getPrimaryKey(table.table.className).propertyType : "String";
+            <%_ const idType = fn.getPrimaryKey(table.table.className) != null ? fn.getPrimaryKey(table.table.className).propertyType : "Long";
             if ( idType === 'String') { -%>
         if (StrUtil.isBlank(source.getId())) {
             <%_ } else { -%>
@@ -924,24 +924,20 @@ public class <%- className %>Convert {
 
         <%_ mainTable.fields.forEach(item=>{ -%>
             <%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRule <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %> = new <%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRule();
-
             <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>.setColumnName("<%- item.columnName%>");
             <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>.setSearchType(queryRulesMap.get("<%- util.capFirst(masterClassName) %>").get("<%- item.propertyName %>"));
             <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(item.propertyName) %>());
 
             <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRuleList.add(<%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>);
-
             <%_ num = num + 1
             if (item.propertyType === 'String' || item.propertyType === 'Long' || item.propertyType === 'Date' || item.propertyType === 'Integer' || item.propertyType === 'List<String>'|| item.propertyType === 'BigDecimal') { %>
-                <%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRule <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %> = new <%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRule();
+            <%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRule <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %> = new <%- util.capFirst(tableClassNamePrefix + masterClassName) %>QueryRule();
+            <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>.setColumnName("<%- item.columnName%>");
+            <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>.setSearchType(queryRulesMap.get("<%- util.capFirst(masterClassName) %>").get("<%- item.propertyName %>_List"));
+            <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(item.propertyName) %>_List());
 
-                <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>.setColumnName("<%- item.columnName%>");
-                <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>.setSearchType(queryRulesMap.get("<%- util.capFirst(masterClassName) %>").get("<%- item.propertyName %>_List"));
-                <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(item.propertyName) %>_List());
-
-                <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRuleList.add(<%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>);
+            <%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRuleList.add(<%- util.uncapFirst(tableClassNamePrefix + masterClassName) %>QueryRule<%- num %>);
                 <%_ num = num + 1-%>
-
         <%_ }
         }) -%>
         }
