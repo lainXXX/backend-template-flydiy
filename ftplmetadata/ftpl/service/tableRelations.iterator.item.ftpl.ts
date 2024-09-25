@@ -450,8 +450,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             slaveTableInfo.fields.forEach(field => {
                 if (field.dataDomainId === 'STAFF_MULTIPLE') {
                     let staffMulti = new StaffDeptMulti_6_0();
-                    staffMulti.tableName = slaveTableInfo.table.className + 'PO.TABLE_SIGN';
-                    staffMulti.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
+                    staffMulti.tableName = slaveTableInfo.table.className + 'PO.TABLE_NAME';
+                    staffMulti.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
                     staffMulti.propertyName = util.toCamelCase(field.propertyName, false);
                     staffMulti.varName = util.uncapFirst(slaveTableInfo.table.className) + util.capFirst(child.slavePropertyName) + util.toCamelCase(field.columnName, true) + 'Staff';
                     staffMulti.type = 'STAFF_MULTIPLE';
@@ -462,8 +462,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                     enableStaffMulti = true;
                 } else if (field.dataDomainId === 'DEPT_MULTIPLE') {
                     let deptMulti = new StaffDeptMulti_6_0();
-                    deptMulti.tableName = slaveTableInfo.table.className + 'PO.TABLE_SIGN';
-                    deptMulti.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
+                    deptMulti.tableName = slaveTableInfo.table.className + 'PO.TABLE_NAME';
+                    deptMulti.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
                     deptMulti.propertyName = util.toCamelCase(field.propertyName, false);
                     deptMulti.varName = util.uncapFirst(slaveTableInfo.table.className) + util.capFirst(child.slavePropertyName) + util.toCamelCase(field.columnName, true) + 'Dept';
                     deptMulti.type = 'DEPT_MULTIPLE';
@@ -474,12 +474,12 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                     enableDeptMulti = true;
                 } else if (field.dataDomainId === 'ATTACHMENT') {
                     let attach = new AttachmentField_6_0();
-                    attach.tableName = slaveTableInfo.table.className + 'PO.TABLE_SIGN';
-                    attach.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
+                    attach.tableName = slaveTableInfo.table.className + 'PO.TABLE_NAME';
+                    attach.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
                     attach.propertyName = util.toCamelCase(field.propertyName, false);
                     attach.varName = util.uncapFirst(slaveTableInfo.table.className) + util.capFirst(child.slavePropertyName) + util.toCamelCase(field.columnName, true) + 'Attach';
-                    attach.attachMapper = 'attachmentFieldInfoMapper';
-                    attach.poName = 'AttachmentFieldInfoPO';
+                    attach.attachMapper = 'multiFileRefMapper';
+                    attach.poName = 'MultiFileRefPO';
                     attach.attachField = "fileId";
                     slaveAttachMeta.push(attach);
                     hasAttachmentField = true;
@@ -495,8 +495,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         table.fields.forEach(field => {
             if (field.dataDomainId === 'STAFF_MULTIPLE') {
                 let staffMulti = new StaffDeptMulti_6_0();
-                staffMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
-                staffMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
+                staffMulti.tableName = table.table.className + 'PO.TABLE_NAME';
+                staffMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
                 staffMulti.propertyName = util.toCamelCase(field.propertyName, false);
                 staffMulti.varName = util.toCamelCase(field.columnName, false) + 'Staff';
                 staffMulti.type = 'STAFF_MULTIPLE';
@@ -507,8 +507,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 enableStaffMulti = true;
             } else if (field.dataDomainId === 'DEPT_MULTIPLE') {
                 let deptMulti = new StaffDeptMulti_6_0();
-                deptMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
-                deptMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
+                deptMulti.tableName = table.table.className + 'PO.TABLE_NAME';
+                deptMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
                 deptMulti.propertyName = util.toCamelCase(field.propertyName, false);
                 deptMulti.varName = util.toCamelCase(field.columnName, false) + 'Dept';
                 deptMulti.type = 'DEPT_MULTIPLE';
@@ -519,12 +519,12 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 enableDeptMulti = true;
             } else if (field.dataDomainId === 'ATTACHMENT') {
                 let attach = new AttachmentField_6_0();
-                attach.tableName = table.table.className + 'PO.TABLE_SIGN';
-                attach.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
+                attach.tableName = table.table.className + 'PO.TABLE_NAME';
+                attach.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
                 attach.propertyName = util.toCamelCase(field.propertyName, false);
                 attach.varName = util.toCamelCase(field.columnName, false) + 'Attach';
-                attach.attachMapper = 'attachmentFieldInfoMapper';
-                attach.poName = 'AttachmentFieldInfoPO';
+                attach.attachMapper = 'multiFileRefMapper';
+                attach.poName = 'MultiFileRefPO';
                 attach.attachField = "fileId";
                 attachMeta.push(attach);
                 hasAttachmentField = true;
@@ -539,8 +539,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
         }
         if (hasAttachmentField) {
-            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.AttachmentFieldInfoMapper;`);
-            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AttachmentFieldInfoPO;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiFileRefMapper;`);
+            tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiFileRefPO;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
             tableRelationServiceImports.push(`import ${projectInfo.basePackage}.auto.convert.system.AttachmentFieldInfoConvert;`);
         }
@@ -595,8 +595,8 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
         }
         if (hasAttachmentField) {
-            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.AttachmentFieldInfoMapper;`);
-            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.AttachmentFieldInfoPO;`);
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.dao.MultiFileRefMapper;`);
+            tableRelationServiceRuleImports.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiFileRefPO;`);
         }
         tableRelationServiceRuleImports.push(`import cn.hutool.core.util.ObjectUtil;`);
         tableRelationServiceRuleImports.push(`import cn.hutool.core.util.StrUtil;`);
