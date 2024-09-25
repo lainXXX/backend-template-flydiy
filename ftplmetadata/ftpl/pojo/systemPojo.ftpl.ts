@@ -100,9 +100,9 @@ export class SystemPojoFtpl extends MainHandler {
                 }));
 
         // attachment field
-        await fs.writeFile(`${autoSourceBasePath}/pojo/po/AttachmentFieldInfoPO.java`,
+        await fs.writeFile(`${autoSourceBasePath}/pojo/po/MultiFileRefPO.java`,
             await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/AttachmentFieldInfoPO.ftpl.ejs`),
+                await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/MultiFileRefPO.ftpl.ejs`),
                 {
                     projectInfo: projectInfo,
                     baseDependence: baseDependence,
