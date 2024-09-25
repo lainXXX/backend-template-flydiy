@@ -338,8 +338,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
         table.fields.forEach(field => {
             if (field.dataDomainId === 'STAFF_MULTIPLE') {
                 let staffMulti = new StaffDeptMulti_6_0();
-                staffMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
-                staffMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
+                staffMulti.tableName = table.table.className + 'PO.TABLE_NAME';
+                staffMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
                 staffMulti.propertyName = util.toCamelCase(field.propertyName, false);
                 staffMulti.varName = util.toCamelCase(field.columnName, false) + 'Staff';
                 staffMulti.type = 'STAFF_MULTIPLE';
@@ -350,8 +350,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 enableStaffMulti = true;
             } else if (field.dataDomainId === 'DEPT_MULTIPLE') {
                 let deptMulti = new StaffDeptMulti_6_0();
-                deptMulti.tableName = table.table.className + 'PO.TABLE_SIGN';
-                deptMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
+                deptMulti.tableName = table.table.className + 'PO.TABLE_NAME';
+                deptMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
                 deptMulti.propertyName = util.toCamelCase(field.propertyName, false);
                 deptMulti.varName = util.toCamelCase(field.columnName, false) + 'Dept';
                 deptMulti.type = 'DEPT_MULTIPLE';
@@ -362,11 +362,11 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
                 enableDeptMulti = true;
             } else if (field.dataDomainId === 'ATTACHMENT') {
                 let attach = new AttachmentField_6_0();
-                attach.tableName = table.table.className + 'PO.TABLE_SIGN';
-                attach.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_SIGN';
+                attach.tableName = table.table.className + 'PO.TABLE_NAME';
+                attach.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
                 attach.propertyName = util.toCamelCase(field.propertyName, false);
-                attach.attachMapper = 'attachmentFieldInfoMapper';
-                attach.poName = 'AttachmentFieldInfoPO';
+                attach.attachMapper = 'multiFileRefMapper';
+                attach.poName = 'MultiFileRefPO';
                 attach.attachField = "fileId";
                 attachMeta.push(attach);
                 hasAttachmentField = true;
@@ -381,8 +381,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
         }
         if (hasAttachmentField) {
-            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.AttachmentFieldInfoMapper;`);
-            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.AttachmentFieldInfoPO;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiFileRefMapper;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiFileRefPO;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.convert.system.AttachmentFieldInfoConvert;`);
         }
@@ -430,8 +430,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<TableI
             serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
         }
         if (hasAttachmentField) {
-            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.AttachmentFieldInfoMapper;`);
-            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.AttachmentFieldInfoPO;`);
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiFileRefMapper;`);
+            serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiFileRefPO;`);
         }
 
         table.apiDefinitions.forEach(apiDefinition => {
