@@ -462,7 +462,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                     enableStaffMulti = true;
                 } else if (field.dataDomainId === 'DEPT_MULTIPLE') {
                     let deptMulti = new StaffDeptMulti_6_0();
-                    deptMulti.tableName = slaveTableInfo.table.className + 'PO.TABLE_SIGN';
+                    deptMulti.tableName = slaveTableInfo.table.className + 'PO.TABLE_NAME';
                     deptMulti.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
                     deptMulti.propertyName = util.toCamelCase(field.propertyName, false);
                     deptMulti.varName = util.uncapFirst(slaveTableInfo.table.className) + util.capFirst(child.slavePropertyName) + util.toCamelCase(field.columnName, true) + 'Dept';
