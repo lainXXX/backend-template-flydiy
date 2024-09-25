@@ -147,8 +147,8 @@ export class DaoFtpl extends MainHandler {
             }));
 
         // 生成附件信息的Mapper
-        await fs.writeFile(`${autoSourceBasePath}/dao/AttachmentFieldInfoMapper.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/dao/AttachmentFieldInfoMapper.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceBasePath}/dao/MultiFileRefMapper.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/dao/MultiFileRefMapper.ftpl.ejs`),
             {
                 basePackage: basePackage,
                 projectInfo: projectInfo,

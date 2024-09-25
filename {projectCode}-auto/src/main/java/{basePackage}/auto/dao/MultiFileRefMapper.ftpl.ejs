@@ -6,7 +6,7 @@ import cn.hutool.core.util.IdUtil;
 import com.baomidou.mybatisplus.core.conditions.query.LambdaQueryWrapper;
 import com.baomidou.mybatisplus.core.toolkit.Wrappers;
 import org.apache.ibatis.annotations.Mapper;
-import <%- projectInfo.basePackage %>.auto.pojo.po.AttachmentFieldInfoPO;
+import <%- projectInfo.basePackage %>.auto.pojo.po.MultiFileRefPO;
 import <%- projectInfo.basePackage %>.auto.pojo.common.AttachmentFieldInfo;
 
 import java.util.List;
@@ -18,7 +18,7 @@ import java.util.List;
  */
 @DS("master")
 @Mapper
-public interface AttachmentFieldInfoMapper extends BaseMapper<AttachmentFieldInfoPO> {
+public interface MultiFileRefMapper extends BaseMapper<MultiFileRefPO> {
 
     /**
      * 批量保存附件信息
@@ -31,7 +31,7 @@ public interface AttachmentFieldInfoMapper extends BaseMapper<AttachmentFieldInf
     default void batchSave(String tableName, String fieldName, List<AttachmentFieldInfo> attachments, String refId) {
 
         for (AttachmentFieldInfo attach : attachments) {
-            AttachmentFieldInfoPO dataPO = new AttachmentFieldInfoPO();
+            MultiFileRefPO dataPO = new MultiFileRefPO();
             dataPO.setId(IdUtil.simpleUUID());
             dataPO.setTableName(tableName);
             dataPO.setFieldName(fieldName);
@@ -55,12 +55,12 @@ public interface AttachmentFieldInfoMapper extends BaseMapper<AttachmentFieldInf
      * @param refId 关联的主表ID
      * @return PO对象列表
      */
-    default List<AttachmentFieldInfoPO> selectByRefId(String tableName, String fieldName, String refId) {
+    default List<MultiFileRefPO> selectByRefId(String tableName, String fieldName, String refId) {
 
-        LambdaQueryWrapper<AttachmentFieldInfoPO> wrapper = Wrappers.lambdaQuery(AttachmentFieldInfoPO.class)
-                .eq(AttachmentFieldInfoPO::getTableName, tableName)
-                .eq(AttachmentFieldInfoPO::getFieldName, fieldName)
-                .eq(AttachmentFieldInfoPO::getRefId, refId);
+        LambdaQueryWrapper<MultiFileRefPO> wrapper = Wrappers.lambdaQuery(MultiFileRefPO.class)
+                .eq(MultiFileRefPO::getTableName, tableName)
+                .eq(MultiFileRefPO::getFieldName, fieldName)
+                .eq(MultiFileRefPO::getRefId, refId);
 
         return selectList(wrapper);
     }
@@ -73,12 +73,12 @@ public interface AttachmentFieldInfoMapper extends BaseMapper<AttachmentFieldInf
      * @param refIds 关联的主表ID集合
      * @return PO对象列表
      */
-    default List<AttachmentFieldInfoPO> selectByRefIds(String tableName, String fieldName, List<String> refIds) {
+    default List<MultiFileRefPO> selectByRefIds(String tableName, String fieldName, List<String> refIds) {
 
-        LambdaQueryWrapper<AttachmentFieldInfoPO> wrapper = Wrappers.lambdaQuery(AttachmentFieldInfoPO.class)
-                .eq(AttachmentFieldInfoPO::getTableName, tableName)
-                .eq(AttachmentFieldInfoPO::getFieldName, fieldName)
-                .in(AttachmentFieldInfoPO::getRefId, refIds);
+        LambdaQueryWrapper<MultiFileRefPO> wrapper = Wrappers.lambdaQuery(MultiFileRefPO.class)
+                .eq(MultiFileRefPO::getTableName, tableName)
+                .eq(MultiFileRefPO::getFieldName, fieldName)
+                .in(MultiFileRefPO::getRefId, refIds);
 
         return selectList(wrapper);
     }
@@ -93,10 +93,10 @@ public interface AttachmentFieldInfoMapper extends BaseMapper<AttachmentFieldInf
      */
     default int deleteByRefId(String tableName, String fieldName, String refId) {
 
-        LambdaQueryWrapper<AttachmentFieldInfoPO> wrapper = Wrappers.lambdaQuery(AttachmentFieldInfoPO.class)
-                .eq(AttachmentFieldInfoPO::getTableName, tableName)
-                .eq(AttachmentFieldInfoPO::getFieldName, fieldName)
-                .eq(AttachmentFieldInfoPO::getRefId, refId);
+        LambdaQueryWrapper<MultiFileRefPO> wrapper = Wrappers.lambdaQuery(MultiFileRefPO.class)
+                .eq(MultiFileRefPO::getTableName, tableName)
+                .eq(MultiFileRefPO::getFieldName, fieldName)
+                .eq(MultiFileRefPO::getRefId, refId);
 
         return delete(wrapper);
     }
@@ -111,10 +111,10 @@ public interface AttachmentFieldInfoMapper extends BaseMapper<AttachmentFieldInf
      */
     default int deleteByRefIds(String tableName, String fieldName, List<String> refIds) {
 
-        LambdaQueryWrapper<AttachmentFieldInfoPO> wrapper = Wrappers.lambdaQuery(AttachmentFieldInfoPO.class)
-                .eq(AttachmentFieldInfoPO::getTableName, tableName)
-                .eq(AttachmentFieldInfoPO::getFieldName, fieldName)
-                .in(AttachmentFieldInfoPO::getRefId, refIds);
+        LambdaQueryWrapper<MultiFileRefPO> wrapper = Wrappers.lambdaQuery(MultiFileRefPO.class)
+                .eq(MultiFileRefPO::getTableName, tableName)
+                .eq(MultiFileRefPO::getFieldName, fieldName)
+                .in(MultiFileRefPO::getRefId, refIds);
 
         return delete(wrapper);
     }
