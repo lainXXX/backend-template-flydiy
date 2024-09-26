@@ -112,7 +112,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
 
         // 数据预先筛选---入参
         let logicIds: string[] = logicArray.map(m => m.id);
-        const inputAllParams = logicInputParams.filter(
+        const inputAllParams: InputParam_6_0[] = logicInputParams.filter(
             m => logicIds.includes(m.logicId) && (m.dataDomainId !== 'REF' && m.dataDomainId !== 'MASTER_SLAVE')
         ).map(m => this.inParamConvertV7ToV6(m, modelMap, modelColumnMap));
         // 数据-入参列表
