@@ -74,7 +74,8 @@ public class RuntimeDataSocpeFieldFilterUtil {
                         } else {
                             newPo = rawPo;
                         }
-                        return (T) newPo;
+                        BeanUtil.copyProperties(newPo, rawPo);
+                        return rawPo;
                     }
                 }
             }
@@ -124,7 +125,8 @@ public class RuntimeDataSocpeFieldFilterUtil {
                             } else {
                                 newPo = rawPo;
                             }
-                            newPos.add((T)newPo);
+                            BeanUtil.copyProperties(newPo, rawPo);
+                            newPos.add(rawPo);
                         }
                         return newPos;
                     }
