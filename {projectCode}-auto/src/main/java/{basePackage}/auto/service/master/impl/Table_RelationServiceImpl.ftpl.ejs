@@ -2845,6 +2845,9 @@ if (table.table.indexJson) { -%>
 
             mapper.insert(masterRecord);
 
+            // 备份一份主ID后续透传到流程里面
+            form.setId(masterRecord.getId());
+
             <%_ if (multiMeta.length > 0) { -%>
             // 保存主表人员部门多选记录
                 <%_ multiMeta.forEach(m => { -%>
@@ -2910,6 +2913,10 @@ if (table.table.indexJson) { -%>
                     slavePO = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slavePO);
 
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
+
+                    // 备份一份从ID后续透传到流程里面
+                    slaveForm.setId(slavePO.getId());
+
                     <%_ if (children.multiMeta.length > 0) { -%>
 
                     // 保存从表人员部门多选记录
@@ -3095,6 +3102,9 @@ if (table.table.indexJson) { -%>
 
                     if (slavePO.getId() == null) {
                         <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
+
+                        // 备份一份从ID后续透传到流程里面
+                        slaveForm.setId(slavePO.getId());
                         <%_ if (children.multiMeta.length > 0) { -%>
                         // 保存从表人员部门多选记录
                             <%_ children.multiMeta.forEach(m => { -%>
@@ -3291,7 +3301,7 @@ if (table.table.indexJson) { -%>
         String businessRefId = masterRecord.getId().toString();
         String businessRefType = BusinessRefTypeEnum.FORM.getValue();// 目前还是表单驱动
         String businessRefScope = String.format("F:%s:%s", applicationName, tableName); // 格式：F:服务名称:表名称
-        Map<String, Object> businessRefData = BeanUtil.beanToMap(masterRecord);
+        Map<String, Object> businessRefData = BeanUtil.beanToMap(form);
         businessRefData.put("__struct__", JSONUtil.parse(<%- className %>ProcessStructUtil.getModelStruct()));
 
         // 访问流程引擎校验业务是否已经提交过，已启动就不能重新启动了
@@ -3533,6 +3543,9 @@ if (table.table.indexJson) { -%>
 
                 if (slavePO.getId() == null) {
                     <%- util.uncapFirst(tableClassNamePrefix + children.slaveClassName) %>Mapper.insert(slavePO);
+
+                    // 备份一份从ID后续透传到流程里面
+                    slaveForm.setId(slavePO.getId());
                     <%_ if (children.multiMeta.length > 0) { -%>
                     // 保存从表人员部门多选记录
                         <%_ children.multiMeta.forEach(m => { -%>
@@ -3729,7 +3742,7 @@ if (table.table.indexJson) { -%>
         String businessRefId = form.getId().toString();
         String bussinessRefType = BusinessRefTypeEnum.FORM.getValue();// 目前还是表单驱动
         String businessRefScope = String.format("F:%s:%s", applicationName, tableName); // 格式：F:服务名称:表名称
-        Map<String, Object> businessRefData = BeanUtil.beanToMap(nowRecord);
+        Map<String, Object> businessRefData = BeanUtil.beanToMap(form);
         businessRefData.put("__struct__", JSONUtil.parse(<%- className %>ProcessStructUtil.getModelStruct()));
 
         // 访问流程引擎操作流程任务
