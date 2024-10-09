@@ -30,6 +30,7 @@ import java.math.BigDecimal;
 <%- vImport %>
     <%_})
 } -%>
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import cn.flydiy.cloud.web.base.jackson.deserializer.LongJsonDeserializer;
 import cn.flydiy.cloud.web.base.jackson.deserializer.IntegerEnumDeserializer;
@@ -90,7 +91,7 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
     private <%- paramType %> <%- util.toCamelCase(inputParam.propertyName, false) %>;
         <%_ } -%>
 
-                <%_ if (paramType === 'String' || paramType === 'Long' || paramType === 'Date' || paramType === 'Integer' || paramType === 'BigDecimal') { -%>
+                <%_ if (paramType === 'String' || paramType === 'Long' || paramType === 'Date' || paramType === 'Integer' || paramType === 'BigDecimal' || paramType === 'JsonNode') { -%>
     /**
      * <%- inputParam.propertyDisplayName %>集合(内置参数)
      */
