@@ -12,6 +12,7 @@ import com.baomidou.mybatisplus.annotation.*;
 <%_ if (table.optimisticLock) { -%>
 import com.baomidou.mybatisplus.annotation.Version;
 <%_ } -%>
+import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.data.annotation.CreatedBy;
 import org.springframework.data.annotation.CreatedDate;
 import org.springframework.data.annotation.LastModifiedBy;
@@ -222,6 +223,9 @@ fields.forEach(field =>{
         let typeHandler = '';
         if (field.dataDomainId === 'ARRAY') {
             typeHandler = ', typeHandler = StringListTypeHandler.class'
+        }
+        if (field.dataDomainId === 'JSON') {
+            typeHandler = ', typeHandler = JacksonTypeHandler.class'
         }
         if (field.extendJson.encryptionConf.type === 'nomal'){
             typeHandler = ', typeHandler = '+ encryptionPackage + '.auto.common.mybatis.type.encrypt.'+ util.capFirst(field.extendJson.encryptionConf.value) + 'EncryptTypeHandler.class'

@@ -528,5 +528,19 @@ export class WebFtpl extends MainHandler {
                 util: util,
             }));
 
+        basePackage = projectInfo.basePackage + ".auto.extend.mybatis";
+
+        await fs.writeFile(`${autoSourceBasePath}/extend/mybatis/package-info.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/extend/mybatis/package-info.ftpl.ejs`),
+            {basePackage: basePackage}));
+
+        basePackage = projectInfo.basePackage + ".auto.extend.mybatis.typehandler";
+
+        await fs.writeFile(`${autoSourceBasePath}/extend/mybatis/typehandler/JacksonTypeHandler.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/extend/mybatis/typehandler/JacksonTypeHandler.ftpl.ejs`),
+            {
+                basePackage: basePackage
+            }));
+
     }
 }
