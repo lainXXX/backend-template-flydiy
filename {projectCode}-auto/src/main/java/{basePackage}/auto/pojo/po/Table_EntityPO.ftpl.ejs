@@ -19,8 +19,10 @@ import org.springframework.data.annotation.LastModifiedBy;
 import org.springframework.data.annotation.LastModifiedDate;
 import cn.flydiy.cloud.data.mybatis.annotation.OwnedBy;
 import cn.flydiy.cloud.data.mybatis.annotation.OrganizationBy;
+import cn.flydiy.cloud.data.hibernate.type.json.JsonType;
 import cn.flydiy.cloud.data.hibernate.converter.StringListConverter;
 import cn.flydiy.cloud.data.mybatis.typehandler.base.StringListTypeHandler;
+import org.hibernate.annotations.*;
 import org.hibernate.annotations.Type;
 import org.hibernate.annotations.Table;
 import org.hibernate.annotations.Comment;
@@ -41,6 +43,7 @@ fields.forEach(field =>{
 import java.math.BigDecimal;
 <%_ } -%>
 import javax.persistence.*;
+import javax.persistence.Entity;
 import java.util.*;
 
 <%_ if (pojoImports != null && pojoImports.length > 0) {
@@ -73,6 +76,18 @@ if (table.extendJson && table.extendJson.annotation && table.extendJson.annotati
 <%_ if (!tableAnnotationCover) { -%>
 @Data
 @EqualsAndHashCode(callSuper = true)
+<%_
+    let f = false
+    fields.forEach(field =>{
+        if (field.dataDomainId === 'JSON') {
+            f = true
+        }
+}) -%>
+<%_ if( f === true){ -%>
+@TypeDefs({
+    @TypeDef(name = "json", typeClass = JsonType.class)
+})
+<%_ } -%>
 @Entity(name = "<%- table.tableName %>")
 @Table(appliesTo = "<%- table.tableName %>", comment = "<%- table.tableDisplayName %>")
     <%_ if (table.index != null && table.index.length > 0) { -%>
@@ -238,6 +253,9 @@ fields.forEach(field =>{
         <%_ }
          }
         -%>
+        <%_ if (field.dataDomainId === 'JSON') { -%>
+    @Type(type = "json")
+        <%_ } -%>
         <%_ if (field.propertyType == 'Date') { -%>
             <%_ if (field.columnType == 'DATE') { -%>
     @Temporal(TemporalType.DATE)
