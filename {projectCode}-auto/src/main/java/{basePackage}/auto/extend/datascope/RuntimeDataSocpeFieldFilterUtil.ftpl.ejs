@@ -1,6 +1,8 @@
 package <%- basePackage %>;
 
 import cn.flydiy.cloud.base.data.pojo.po.PO;
+import cn.flydiy.cloud.base.exception.sys.WebException;
+import cn.flydiy.cloud.base.exception.sys.enums.WebExceptionEnum;
 import cn.flydiy.cloud.common.utils.DataScopeContext;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.map.MapUtil;
@@ -16,6 +18,7 @@ import lombok.extern.slf4j.Slf4j;
 import cn.hutool.core.bean.BeanUtil;
 import org.apache.commons.beanutils.PropertyUtils;
 
+import java.lang.reflect.Field;
 import java.util.ArrayList;
 import java.util.List;
 import java.util.Map;
@@ -74,7 +77,9 @@ public class RuntimeDataSocpeFieldFilterUtil {
                         } else {
                             newPo = rawPo;
                         }
-                        return (T) newPo;
+                        BeanUtil.copyProperties(newPo, rawPo);
+//                        checkModelWritePermission(rawPo);
+                        return rawPo;
                     }
                 }
             }
@@ -124,7 +129,8 @@ public class RuntimeDataSocpeFieldFilterUtil {
                             } else {
                                 newPo = rawPo;
                             }
-                            newPos.add((T)newPo);
+                            BeanUtil.copyProperties(newPo, rawPo);
+                            newPos.add(rawPo);
                         }
                         return newPos;
                     }
@@ -168,6 +174,30 @@ public class RuntimeDataSocpeFieldFilterUtil {
             return tableFieldInfoMap;
         }
         return null;
+    }
+
+    /**
+     * 检查是否有当前模型的可写权限
+     * @param po
+     * @param <T>
+     */
+    public static<T> void checkModelWritePermission(T po) {
+        Boolean isModelWritePermission = false;
+        Field[] fields = po.getClass().getDeclaredFields();
+        for (Field field : fields) {
+            String name = field.getName();
+            if (StrUtil.equals("id", name) || StrUtil.equals("serialVersionUID", name)) {
+                continue;
+            }
+            Object fieldValue = BeanUtil.getFieldValue(po, name);
+            if (fieldValue != null) {
+                isModelWritePermission = true;
+                break;
+            }
+        }
+        if (!isModelWritePermission) {
+            throw new WebException(WebExceptionEnum.RENDERTORESPONSE_ERROR, "无可写权限，请联系管理员");
+        }
     }
 
 }
