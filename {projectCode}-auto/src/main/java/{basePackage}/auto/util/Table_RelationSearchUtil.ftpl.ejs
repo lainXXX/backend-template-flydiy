@@ -144,6 +144,10 @@ public class <%- util.capFirst(utilClassName) %> {
             <%_ } -%>
 
         <%_ } -%>
+        lambdaWrapper.groupBy(<%- masterClassName + 'PO' %>::getId);
+
+        lambdaWrapper.orderByDesc(<%- masterClassName + 'PO' %>::getCreatedDate);
+
         <%_ if (children != null && children.length > 0) { -%>
             <%_ fn.distinctVO(children).forEach(child => { -%>
         if (ObjectIsNotNullUtil.isAllFieldNotNull(query.<%- 'get' + util.capFirst(child.slaveName) %>())) {
@@ -152,10 +156,6 @@ public class <%- util.capFirst(utilClassName) %> {
 
             <%_ }) -%>
         <%_ } -%>
-        lambdaWrapper.groupBy(<%- masterClassName + 'PO' %>::getId);
-
-        lambdaWrapper.orderByDesc(<%- masterClassName + 'PO' %>::getCreatedDate);
-
         return lambdaWrapper;
     }
 
@@ -667,7 +667,7 @@ public class <%- util.capFirst(utilClassName) %> {
             <%_ let t = 't' + i; -%>
     /**
      * 构造逻辑节点接口子表查询条件
-     * 
+     *
      * @param queryRule
      * @param lambdaWrapper
      * @return
