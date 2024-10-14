@@ -147,7 +147,6 @@ export class SystemPojoFtpl extends MainHandler {
                     util: util,
                 }));
 
-
         if (projectInfo.templateCode === 'server-runtime') {
             await fs.writeFile(`${autoSourceBasePath}/pojo/po/FlowDoneAssigneePO.java`,
                 await ejs.render(
