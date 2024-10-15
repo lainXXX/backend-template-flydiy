@@ -57,16 +57,16 @@ public class ProcessEventListenerImpl implements ProcessEventListener {
         // 获取代办节点ID
         String todoNodeId = "";
         if (extendJson.containsKey("todoNodeId")) {
-        // nodeId为”node_xxx“,需要截取"node_"后的字段为业务字段
-        todoNodeId = extendJson.get("todoNodeId").toString().substring("node_".length());
-        log.info("todoNodeId: {}", todoNodeId);
+            // nodeId为”node_xxx“,需要截取"node_"后的字段为业务字段
+            todoNodeId = extendJson.get("todoNodeId").toString().substring("node_".length());
+            log.info("todoNodeId: {}", todoNodeId);
         }
         // 获取已办节点ID
         String doneNodeId = "";
         if (extendJson.containsKey("doneNodeId")) {
-        // nodeId为”node_xxx“,需要截取"node_"后的字段为业务字段
-        doneNodeId = extendJson.get("doneNodeId").toString().substring("node_".length());
-        log.info("todoNodeId: {}", todoNodeId);
+            // nodeId为”node_xxx“,需要截取"node_"后的字段为业务字段
+            doneNodeId = extendJson.get("doneNodeId").toString().substring("node_".length());
+            log.info("todoNodeId: {}", todoNodeId);
         }
 
         // 删除上一条待办记录
@@ -77,7 +77,7 @@ public class ProcessEventListenerImpl implements ProcessEventListener {
         SqlRunner.db().delete(deleteTodoSql,
                 businessRefId,          // {0} ref_id
                 doneNodeId,             // {1} 对应 biz_flag(当前业务数据的已办对应上一条的代办)
-                processDefinitionKey);  // 对应 process_def_key
+                processDefinitionKey);  // {2} 对应 process_def_key
 
         log.info("删除流程待办人信息成功，sql语句: {}", deleteTodoSql);
 
@@ -89,26 +89,23 @@ public class ProcessEventListenerImpl implements ProcessEventListener {
         // 校验 todoAssigneeStr 是否为空
         if (!todoAssigneeStr.isEmpty()) {
             String insertTodoSql = "INSERT INTO t_flow_todo_assignee (" +
-                    "created_by, created_date, last_modified_by, last_modified_date, org_by, owned_by, " +
-                    "tenant_id, is_deleted, ref_id, ref_type, biz_flag, flow_todo_assignee, process_def_key" +
-                    ") VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}, {11}, {12})";
+                    "created_by, created_date, last_modified_by, last_modified_date, " +
+                    "tenant_id, ref_id, ref_type, biz_flag, flow_todo_assignee, process_def_key" +
+                    ") VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9})";
 
             log.info("insertTodoSql: {}", insertTodoSql);
             // 执行插入操作
             SqlRunner.db().insert(insertTodoSql,
-                    "system",        // {0} 对应 created_by
+                    "system",               // {0} 对应 created_by
                     DateUtil.now(),         // {1} 对应 created_date
                     "system",               // {2} 对应 last_modified_by
                     DateUtil.now(),         // {3} 对应 last_modified_date
-                    "",                     // {4} 对应 org_by
-                    "",                     // {5} 对应 owned_by
-                    tenantId,               // {6} 对应 tenant_id
-                    0,                      // {7} 对应 is_deleted
-                    businessRefId,          // {8} 对应 ref_id
-                    businessRefType,        // {9} 对应 ref_type
-                    todoNodeId,             // {10} 对应 biz_flag
-                    todoAssigneeStr,        // {11} 对应 flow_todo_assignee
-                    processDefinitionKey);  // {12} 对应 process_def_key
+                    tenantId,               // {4} 对应 tenant_id
+                    businessRefId,          // {5} 对应 ref_id
+                    businessRefType,        // {6} 对应 ref_type
+                    todoNodeId,             // {7} 对应 biz_flag
+                    todoAssigneeStr,        // {8} 对应 flow_todo_assignee
+                    processDefinitionKey);  // {9} 对应 process_def_key
 
             log.info("插入流程待办人信息成功，sql语句: {}", insertTodoSql);
         } else {
@@ -123,25 +120,22 @@ public class ProcessEventListenerImpl implements ProcessEventListener {
         // 校验 doneAssigneeStr 是否为空
         if (doneAssigneeStr != null && !doneAssigneeStr.isEmpty()) {
             String insertTodoSql = "INSERT INTO t_flow_done_assignee (" +
-                    "created_by, created_date, last_modified_by, last_modified_date, org_by, owned_by, " +
-                    "tenant_id, is_deleted, ref_id, ref_type, biz_flag, flow_done_assignee, process_def_key" +
+                    "created_by, created_date, last_modified_by, last_modified_date, " +
+                    "tenant_id, ref_id, ref_type, biz_flag, flow_done_assignee, process_def_key" +
                     ") VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}, {11}, {12})";
 
             // 执行插入操作
             SqlRunner.db().insert(insertTodoSql,
-                    "system",        // {0} 对应 created_by
+                    "system",               // {0} 对应 created_by
                     DateUtil.now(),         // {1} 对应 created_date
                     "system",               // {2} 对应 last_modified_by
                     DateUtil.now(),         // {3} 对应 last_modified_date
-                    "",                     // {4} 对应 org_by
-                    "",                     // {5} 对应 owned_by
-                    tenantId,               // {6} 对应 tenant_id
-                    0,                      // {7} 对应 is_deleted
-                    businessRefId,          // {8} 对应 ref_id
-                    businessRefType,        // {9} 对应 ref_type
-                    doneNodeId,             // {10} 对应 biz_flag
-                    doneAssigneeStr,        // {11} 对应 flow_done_assignee
-                    processDefinitionKey);  // {12} 对应 process_def_key
+                    tenantId,               // {4} 对应 tenant_id
+                    businessRefId,          // {5} 对应 ref_id
+                    businessRefType,        // {6} 对应 ref_type
+                    doneNodeId,             // {7} 对应 biz_flag
+                    doneAssigneeStr,        // {8} 对应 flow_done_assignee
+                    processDefinitionKey);  // {9} 对应 process_def_key
 
             log.info("插入流程已办人信息成功，sql语句: {}", insertTodoSql);
         } else {
