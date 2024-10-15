@@ -1,0 +1,134 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
+import com.baomidou.mybatisplus.annotation.*;
+import org.springframework.data.annotation.CreatedBy;
+import org.springframework.data.annotation.CreatedDate;
+import org.springframework.data.annotation.LastModifiedBy;
+import org.springframework.data.annotation.LastModifiedDate;
+import org.hibernate.annotations.Table;
+import org.hibernate.annotations.Comment;
+
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import javax.persistence.*;
+import java.util.Date;
+
+/**
+ * FlowDoneAssigneePO对象
+ *
+ * @author 飞速低代码平台
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@Entity(name = "t_flow_done_assignee")
+@Table(appliesTo = "t_flow_done_assignee", comment = "流程审批已办表")
+@TableName(value = "t_flow_done_assignee", autoResultMap = true)
+public class FlowDoneAssigneePO extends BasePO<String> {
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 主键
+     */
+    @Id
+    @Comment("id")
+    @Column(name = "id", nullable = false, length = 32)
+    @TableId(type = IdType.ASSIGN_UUID, value = "id")
+    private String id;
+
+    /**
+     * 当前租户
+     */
+    @TableField(value = "tenant_id")
+    @Comment("当前租户")
+    @Column(name = "tenant_id", nullable = false, length = 64, scale = 0)
+    private String tenantId;
+
+    /**
+     * 业务关联ID
+     */
+    @TableField(value = "ref_id")
+    @Comment("业务关联ID")
+    @Column(name = "ref_id", nullable = true, length = 64, scale = 0)
+    private String refId;
+
+    /**
+     * 业务类型
+     */
+    @TableField(value = "ref_type")
+    @Comment("业务类型")
+    @Column(name = "ref_type", nullable = true, length = 64, scale = 0)
+    private String refType;
+
+    /**
+     * 业务标识
+     */
+    @TableField(value = "biz_flag")
+    @Comment("业务标识")
+    @Column(name = "biz_flag", nullable = true, length = 64, scale = 0)
+    private String bizFlag;
+
+    /**
+     * 已办人
+     */
+    @TableField(value = "flow_done_assignee")
+    @Comment("已办人")
+    @Column(name = "flow_done_assignee", nullable = true, length = 64, scale = 0)
+    private String flowDoneAssignee;
+
+    /**
+     * 流程标识
+     */
+    @TableField(value = "process_def_key")
+    @Comment("流程标识")
+    @Column(name = "process_def_key", nullable = true, length = 64, scale = 0)
+    private String processDefKey;
+
+    /**
+     * 创建人
+     */
+    @CreatedBy
+    @TableField(value = "created_by", fill = FieldFill.INSERT)
+    @Comment("创建人")
+    @Column(name = "created_by", nullable = false, length = 64, scale = 0)
+    private String createdBy;
+
+    /**
+     * 创建时间
+     */
+    @CreatedDate
+    @TableField(value = "created_date", fill = FieldFill.INSERT)
+    @Temporal(TemporalType.TIMESTAMP)
+    @Comment("创建时间")
+    @Column(name = "created_date", nullable = false, length = 0, scale = 0, columnDefinition = "datetime")
+    private Date createdDate;
+
+    /**
+     * 最后更新人
+     */
+    @LastModifiedBy
+    @TableField(value = "last_modified_by", fill = FieldFill.INSERT_UPDATE)
+    @Comment("最后更新人")
+    @Column(name = "last_modified_by", nullable = false, length = 64, scale = 0)
+    private String lastModifiedBy;
+
+    /**
+     * 最后更新时间
+     */
+    @LastModifiedDate
+    @TableField(value = "last_modified_date", fill = FieldFill.INSERT_UPDATE)
+    @Temporal(TemporalType.TIMESTAMP)
+    @Comment("最后更新时间")
+    @Column(name = "last_modified_date", nullable = false, length = 0, scale = 0, columnDefinition = "datetime")
+    private Date lastModifiedDate;
+
+    public FlowDoneAssigneePO() {
+        super(null);
+    }
+
+    public FlowDoneAssigneePO(String id) {
+        super(id);
+    }
+
+}

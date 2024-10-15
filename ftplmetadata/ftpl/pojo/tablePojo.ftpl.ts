@@ -64,6 +64,7 @@ export class TablePojoFtpl extends MainHandler {
             let pojoImports: string[] = [];
             pojoImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
             pojoImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+            pojoImports.push(`import ${projectInfo.basePackage}.auto.extend.mybatis.typehandler.JacksonTypeHandler;`);
 
             // po
             await fs.writeFile(`${autoSourceBasePath}/pojo/po/${className}PO.java`,

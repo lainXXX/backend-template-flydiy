@@ -3,6 +3,7 @@ package <%- basePackage %>;
 import cn.flydiy.cloud.plugin.process.engine.support.event.ProcessEventListener;
 import cn.flydiy.cloud.plugin.process.engine.support.pojo.form.ProcessEventForm;
 import cn.hutool.core.util.StrUtil;
+import cn.hutool.core.date.DateUtil;
 import cn.hutool.json.JSONObject;
 import cn.hutool.json.JSONUtil;
 import com.baomidou.mybatisplus.extension.toolkit.SqlRunner;
@@ -46,6 +47,100 @@ public class ProcessEventListenerImpl implements ProcessEventListener {
             return Boolean.FALSE;
         }
         String tableName = split.get(2);
+
+        // 获取待办人
+        List<String> todoAssigneeList = null;
+        if (extendJson.containsKey("todoAssignee")) {
+        todoAssigneeList = (List<String>) extendJson.get("todoAssignee");
+        }
+
+        // 获取代办节点ID
+        String todoNodeId = "";
+        if (extendJson.containsKey("todoNodeId")) {
+            // nodeId为”node_xxx“,需要截取"node_"后的字段为业务字段
+            todoNodeId = extendJson.get("todoNodeId").toString().substring("node_".length());
+            log.info("todoNodeId: {}", todoNodeId);
+        }
+        // 获取已办节点ID
+        String doneNodeId = "";
+        if (extendJson.containsKey("doneNodeId")) {
+            // nodeId为”node_xxx“,需要截取"node_"后的字段为业务字段
+            doneNodeId = extendJson.get("doneNodeId").toString().substring("node_".length());
+            log.info("todoNodeId: {}", todoNodeId);
+        }
+
+        // 删除上一条待办记录
+        String deleteTodoSql = "DELETE FROM t_flow_todo_assignee WHERE ref_id = {0} AND biz_flag = {1} AND process_def_key = {2}";
+
+        log.info("insertTodoSql: {}", deleteTodoSql);
+        // 执行删除操作
+        SqlRunner.db().delete(deleteTodoSql,
+                businessRefId,          // {0} ref_id
+                doneNodeId,             // {1} 对应 biz_flag(当前业务数据的已办对应上一条的代办)
+                processDefinitionKey);  // {2} 对应 process_def_key
+
+        log.info("删除流程待办人信息成功，sql语句: {}", deleteTodoSql);
+
+        String todoAssigneeStr = (todoAssigneeList != null && !todoAssigneeList.isEmpty())
+                ? String.join(",", todoAssigneeList)
+                : "";
+        log.info("todoAssigneeStr: {} and todoNodeId:{}", todoAssigneeStr, todoNodeId);
+
+        // 校验 todoAssigneeStr 是否为空
+        if (!todoAssigneeStr.isEmpty()) {
+            String insertTodoSql = "INSERT INTO t_flow_todo_assignee (" +
+                    "created_by, created_date, last_modified_by, last_modified_date, " +
+                    "tenant_id, ref_id, ref_type, biz_flag, flow_todo_assignee, process_def_key" +
+                    ") VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9})";
+
+            log.info("insertTodoSql: {}", insertTodoSql);
+            // 执行插入操作
+            SqlRunner.db().insert(insertTodoSql,
+                    "system",               // {0} 对应 created_by
+                    DateUtil.now(),         // {1} 对应 created_date
+                    "system",               // {2} 对应 last_modified_by
+                    DateUtil.now(),         // {3} 对应 last_modified_date
+                    tenantId,               // {4} 对应 tenant_id
+                    businessRefId,          // {5} 对应 ref_id
+                    businessRefType,        // {6} 对应 ref_type
+                    todoNodeId,             // {7} 对应 biz_flag
+                    todoAssigneeStr,        // {8} 对应 flow_todo_assignee
+                    processDefinitionKey);  // {9} 对应 process_def_key
+
+            log.info("插入流程待办人信息成功，sql语句: {}", insertTodoSql);
+        } else {
+            log.info("todoAssigneeStr 为空，跳过插入待办操作");
+        }
+
+        // 获取已办人
+        Object doneAssignee = extendJson.get("doneAssignee");
+        String doneAssigneeStr = (doneAssignee != null) ? doneAssignee.toString() : "";
+        log.info("doneAssigneeStr: {} and todoNodeId:{}", doneAssigneeStr, doneNodeId);
+
+        // 校验 doneAssigneeStr 是否为空
+        if (doneAssigneeStr != null && !doneAssigneeStr.isEmpty()) {
+            String insertTodoSql = "INSERT INTO t_flow_done_assignee (" +
+                    "created_by, created_date, last_modified_by, last_modified_date, " +
+                    "tenant_id, ref_id, ref_type, biz_flag, flow_done_assignee, process_def_key" +
+                    ") VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}, {11}, {12})";
+
+            // 执行插入操作
+            SqlRunner.db().insert(insertTodoSql,
+                    "system",               // {0} 对应 created_by
+                    DateUtil.now(),         // {1} 对应 created_date
+                    "system",               // {2} 对应 last_modified_by
+                    DateUtil.now(),         // {3} 对应 last_modified_date
+                    tenantId,               // {4} 对应 tenant_id
+                    businessRefId,          // {5} 对应 ref_id
+                    businessRefType,        // {6} 对应 ref_type
+                    doneNodeId,             // {7} 对应 biz_flag
+                    doneAssigneeStr,        // {8} 对应 flow_done_assignee
+                    processDefinitionKey);  // {9} 对应 process_def_key
+
+            log.info("插入流程已办人信息成功，sql语句: {}", insertTodoSql);
+        } else {
+            log.info("doneAssigneeStr 为空，跳过插入已办操作");
+        }
 
         log.info("更新流程状态的sql参数 tableName：{}, processStatus：{}, businessRefId：{}, tenantId：{} ", tableName, processStatus, businessRefId, tenantId);
         String updateSql = "UPDATE " + tableName + " SET flow_status = {0} WHERE id = {1} AND tenant_id = {2}";

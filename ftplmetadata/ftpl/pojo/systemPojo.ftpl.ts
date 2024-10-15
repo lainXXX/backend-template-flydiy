@@ -147,6 +147,28 @@ export class SystemPojoFtpl extends MainHandler {
                     util: util,
                 }));
 
+        if (projectInfo.templateCode === 'server-runtime') {
+            await fs.writeFile(`${autoSourceBasePath}/pojo/po/FlowDoneAssigneePO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/FlowDoneAssigneePO.ftpl.ejs`),
+                    {
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        util: util
+                    }));
+
+            await fs.writeFile(`${autoSourceBasePath}/pojo/po/FlowTodoAssigneePO.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/FlowTodoAssigneePO.ftpl.ejs`),
+                    {
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        basePackage: basePackage,
+                        util: util
+                    }));
+        }
+
         basePackage = projectInfo.basePackage + ".auto.pojo.vo.system";
 
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/system/AppOperateLogPageListVO.java`,
