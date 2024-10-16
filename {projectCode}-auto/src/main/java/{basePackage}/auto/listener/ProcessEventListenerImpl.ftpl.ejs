@@ -10,6 +10,7 @@ import com.baomidou.mybatisplus.extension.toolkit.SqlRunner;
 import lombok.extern.slf4j.Slf4j;
 
 import java.util.List;
+import java.util.UUID;
 
 /**
  * 新版流程回调监听器
@@ -88,10 +89,12 @@ public class ProcessEventListenerImpl implements ProcessEventListener {
 
         // 校验 todoAssigneeStr 是否为空
         if (!todoAssigneeStr.isEmpty()) {
+            // 生成UUID
+            String uuId = UUID.randomUUID().toString().replace("-", "");
             String insertTodoSql = "INSERT INTO t_flow_todo_assignee (" +
                     "created_by, created_date, last_modified_by, last_modified_date, " +
-                    "tenant_id, ref_id, ref_type, biz_flag, flow_todo_assignee, process_def_key" +
-                    ") VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9})";
+                    "tenant_id, ref_id, ref_type, biz_flag, flow_todo_assignee, process_def_key, id" +
+                    ") VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10})";
 
             log.info("insertTodoSql: {}", insertTodoSql);
             // 执行插入操作
@@ -105,7 +108,8 @@ public class ProcessEventListenerImpl implements ProcessEventListener {
                     businessRefType,        // {6} 对应 ref_type
                     todoNodeId,             // {7} 对应 biz_flag
                     todoAssigneeStr,        // {8} 对应 flow_todo_assignee
-                    processDefinitionKey);  // {9} 对应 process_def_key
+                    processDefinitionKey,   // {9} 对应 process_def_key
+                    uuId);                  // {10} 对应 id
 
             log.info("插入流程待办人信息成功，sql语句: {}", insertTodoSql);
         } else {
@@ -119,10 +123,12 @@ public class ProcessEventListenerImpl implements ProcessEventListener {
 
         // 校验 doneAssigneeStr 是否为空
         if (doneAssigneeStr != null && !doneAssigneeStr.isEmpty()) {
+            // 生成UUID
+            String uuId = UUID.randomUUID().toString().replace("-", "");
             String insertTodoSql = "INSERT INTO t_flow_done_assignee (" +
                     "created_by, created_date, last_modified_by, last_modified_date, " +
-                    "tenant_id, ref_id, ref_type, biz_flag, flow_done_assignee, process_def_key" +
-                    ") VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10}, {11}, {12})";
+                    "tenant_id, ref_id, ref_type, biz_flag, flow_done_assignee, process_def_key, id" +
+                    ") VALUES ({0}, {1}, {2}, {3}, {4}, {5}, {6}, {7}, {8}, {9}, {10})";
 
             // 执行插入操作
             SqlRunner.db().insert(insertTodoSql,
@@ -135,7 +141,8 @@ public class ProcessEventListenerImpl implements ProcessEventListener {
                     businessRefType,        // {6} 对应 ref_type
                     doneNodeId,             // {7} 对应 biz_flag
                     doneAssigneeStr,        // {8} 对应 flow_done_assignee
-                    processDefinitionKey);  // {9} 对应 process_def_key
+                    processDefinitionKey,   // {9} 对应 process_def_key
+                    uuId);                  // {10} 对应 id
 
             log.info("插入流程已办人信息成功，sql语句: {}", insertTodoSql);
         } else {
