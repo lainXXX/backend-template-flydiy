@@ -11,7 +11,7 @@ import {
     Model_Field_Type_Mapping_V2,
     Model_Field_V2,
     Model_V2, Model_Index_8_0,
-    ModelIndex_V2, Required_Rule_V2
+    ModelIndex_V2, Required_Rule_V2, ModelFieldBizTypeEnum
 } from "./entity/8.0/model-8.0";
 import {BasicConfig} from "./entity/project";
 
@@ -24,6 +24,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
     async action(model: Model_V2, ext: any, options: ModelOption) {
 
         const modelFieldTypeMappingList: Model_Field_Type_Mapping_V2[] = options.modelFieldTypeMappingList;
+        const modelList: Model_V2[] = options.modelList;
         const modelConfigList: Model_Config_V2[] = options.modelConfigList;
         const modelFieldList: Model_Field_V2[] = options.modelFieldList;
         const modelIndexList: ModelIndex_V2[] = options.modelIndexList;
@@ -43,6 +44,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
         const modelIndexMetadataList: Model_Index_8_0[] = [];
         const modelConfigMetadata: Model_Config_8_0 = new Model_Config_8_0();
         const fieldMetadataList: Model_Field_8_0[] = [];
+        const children: Model_8_0[] = [];
 
         // 模型信息
         modelMetadata.id = model.id;
@@ -163,8 +165,104 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
             modelMetadata.modelIndex = modelIndexMetadataList;
         }
 
+        // 模型管理信息
+        // processFieldMetadata(fieldMetadataList, modelList, modelFieldList, modelFieldTypeMappingList, databaseType);
+        // if (fieldMetadataList != null && fieldMetadataList.length > 0) {
+        //     for (let modelField of fieldMetadataList) {
+        //         if (modelField.bizType == ModelFieldBizTypeEnum.RELATION_MS_MASTER
+        //         || modelField.bizType == ModelFieldBizTypeEnum.RELATION_MS_SLAVE
+        //         || modelField.bizType == ModelFieldBizTypeEnum.RELATION_SINGLE_REF) {
+        //             const childModelMetadata: Model_8_0 = new Model_8_0();
+        //             const relationField: Model_Field_8_0 = new Model_Field_8_0();
+        //             childModelMetadata.relationType = modelField.bizType;
+        //
+        //             for (let model of modelList) {
+        //                 if (model.code == modelField.refModelCode) {
+        //                     childModelMetadata.id = model.id;
+        //                     childModelMetadata.code = model.code;
+        //                     childModelMetadata.name = model.name;
+        //                     childModelMetadata.displayName = model.displayName;
+        //                     childModelMetadata.description = model.description;
+        //                 }
+        //             }
+        //
+        //             for (let refField of modelFieldList) {
+        //                 if (modelField.id == refField.id) {
+        //                     relationField.id = refField.id;
+        //                     relationField.modelId = refField.modelId;
+        //                     relationField.columnName = refField.columnName;
+        //                     relationField.fieldName = refField.fieldName;
+        //                     relationField.displayName = refField.displayName;
+        //
+        //                     for (let modelFieldTypeMapping of modelFieldTypeMappingList) {
+        //                         if (modelFieldTypeMapping.fieldType == refField.fieldType && modelFieldTypeMapping.dbType == databaseType) {
+        //                             relationField.fieldType = modelFieldTypeMapping.codeFiledType;
+        //                         }
+        //                     }
+        //
+        //                     relationField.bizType = refField.bizType;
+        //                     relationField.refModelColumnId = refField.refModelColumnId;
+        //                     childModelMetadata.relationField = relationField;
+        //                 }
+        //
+        //             }
+        //         }
+        //     }
+        // }
+
         return {
             "tables": modelMetadata
         }
+
+        // function processFieldMetadata(fieldMetadataList: Model_Field_8_0[], modelList: Model_V2[], modelFieldList: Model_Field_V2[], modelFieldTypeMappingList: Model_Field_Type_Mapping_V2[], databaseType: string, index: number = 0): void {
+        //     if (fieldMetadataList == null || fieldMetadataList.length === 0 || index >= fieldMetadataList.length) {
+        //         return;
+        //     }
+        //
+        //     const modelField = fieldMetadataList[index];
+        //
+        //     if (modelField.bizType === ModelFieldBizTypeEnum.RELATION_MS_MASTER
+        //         || modelField.bizType === ModelFieldBizTypeEnum.RELATION_MS_SLAVE
+        //         || modelField.bizType === ModelFieldBizTypeEnum.RELATION_SINGLE_REF) {
+        //
+        //         const childModelMetadata: Model_8_0 = new Model_8_0();
+        //         const relationField: Model_Field_8_0 = new Model_Field_8_0();
+        //         childModelMetadata.relationType = modelField.bizType;
+        //
+        //         for (let model of modelList) {
+        //             if (model.code === modelField.refModelCode) {
+        //                 childModelMetadata.id = model.id;
+        //                 childModelMetadata.code = model.code;
+        //                 childModelMetadata.name = model.name;
+        //                 childModelMetadata.displayName = model.displayName;
+        //                 childModelMetadata.description = model.description;
+        //             }
+        //         }
+        //
+        //         for (let refField of modelFieldList) {
+        //             if (modelField.id === refField.id) {
+        //                 relationField.id = refField.id;
+        //                 relationField.modelId = refField.modelId;
+        //                 relationField.columnName = refField.columnName;
+        //                 relationField.fieldName = refField.fieldName;
+        //                 relationField.displayName = refField.displayName;
+        //
+        //                 for (let modelFieldTypeMapping of modelFieldTypeMappingList) {
+        //                     if (modelFieldTypeMapping.fieldType === refField.fieldType && modelFieldTypeMapping.dbType === databaseType) {
+        //                         relationField.fieldType = modelFieldTypeMapping.codeFiledType;
+        //                     }
+        //                 }
+        //
+        //                 relationField.bizType = refField.bizType;
+        //                 relationField.refModelColumnId = refField.refModelColumnId;
+        //                 childModelMetadata.relationField = relationField;
+        //             }
+        //         }
+        //     }
+        //
+        //     // 递归处理下一个 modelField
+        //     processFieldMetadata(fieldMetadataList, modelList, modelFieldList, modelFieldTypeMappingList, databaseType, index + 1);
+        // }
+
     }
 }

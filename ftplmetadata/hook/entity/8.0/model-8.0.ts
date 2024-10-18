@@ -363,6 +363,21 @@ export class Model_8_0 {
      */
     modelFields: Model_Field_8_0[];
 
+    /**
+     * 模型关联类型
+     */
+    relationType: string;
+
+    /**
+     * 关联字段
+     */
+    relationField: Model_Field_8_0;
+
+    /**
+     * 子模型
+     */
+    children: Model_8_0[];
+
 }
 
 /**
