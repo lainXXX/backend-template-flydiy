@@ -1,22 +1,30 @@
-import {Model_7_0, ModelColumn_7_0, ModelIndex_7_0, ModelSysColumn_7_0} from "./entity/7.0/model-7.0";
 import {Iterator, IteratorItem, MainIteratorHandler} from "../handler.interface";
-import {FieldSys_6_0} from "./entity/6.0/model-6.0";
-import {Project_7_0} from "./entity/7.0/project-7.0";
+import {BasicConfig, Project} from "./entity/project";
+import {
+    Model_Config_V2,
+    Model_Field_Type_Mapping_V2,
+    Model_Field_V2,
+    Model_V2,
+    ModelIndex_V2, Required_Rule_V2
+} from "./entity/8.0/model-8.0";
 
 
 export function register() {
     return new InitModelIterator();
 }
 
-export class InitModelIterator extends MainIteratorHandler<Model_7_0, any, ModelOption> {
+export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelOption> {
 
 
     in: {
-        models: Model_7_0[],
-        modelColumns: ModelColumn_7_0[],
-        modelIndexs: ModelIndex_7_0[],
-        modelSysColumns: ModelSysColumn_7_0[],
-        project: Project_7_0,
+        modelFieldTypeMappingList: Model_Field_Type_Mapping_V2[],
+        modelList: Model_V2[],
+        modelConfigList: Model_Config_V2[],
+        modelFieldList: Model_Field_V2[],
+        modelIndexList: ModelIndex_V2[],
+        requiredRuleList: Required_Rule_V2[],
+        project: Project,
+        basicConfigs: BasicConfig[],
     }
 
     out = {
@@ -26,62 +34,54 @@ export class InitModelIterator extends MainIteratorHandler<Model_7_0, any, Model
 
     init(MD: any) {
         this.in = {
-            models: MD.models as Model_7_0[],
-            modelColumns: MD.modelColumns as ModelColumn_7_0[],
-            modelIndexs: (MD.modelIndexs ? MD.modelIndexs : []) as ModelIndex_7_0[],
-            modelSysColumns: MD.modelSysColumns as ModelSysColumn_7_0[],
-            project: MD.project[0] as Project_7_0,
+            modelFieldTypeMappingList: MD.modelFieldTypeMappingList as Model_Field_Type_Mapping_V2[],
+            modelList: MD.modelList as Model_V2[],
+            modelConfigList: MD.modelConfigList as Model_Config_V2[],
+            modelFieldList: MD.modelFieldList as Model_Field_V2[],
+            modelIndexList: MD.modelIndexList as ModelIndex_V2[],
+            requiredRuleList: MD.requiredRuleList as Required_Rule_V2[],
+            project: MD.project[0] as Project,
+            basicConfigs: MD.basicConfigs as BasicConfig[]
         }
     }
 
-    prepare(): Iterator<Model_7_0, any, ModelOption> {
+    prepare(): Iterator<Model_V2, any, ModelOption> {
 
-        const models: Model_7_0[] = this.in.models;
-        const modelColumns: ModelColumn_7_0[] = this.in.modelColumns;
-        const modelIndexs: ModelIndex_7_0[] = this.in.modelIndexs;
-        const project: Project_7_0 = this.in.project;
+        const modelFieldTypeMappingList: Model_Field_Type_Mapping_V2[] = this.in.modelFieldTypeMappingList;
+        const modelList: Model_V2[] = this.in.modelList;
+        const modelConfigList: Model_Config_V2[] = this.in.modelConfigList;
+        const modelFieldList: Model_Field_V2[] = this.in.modelFieldList;
+        const modelIndexList: ModelIndex_V2[] = this.in.modelIndexList;
+        const requiredRuleList: Required_Rule_V2[] = this.in.requiredRuleList;
+        const project: Project = this.in.project;
+        const basicConfigs: BasicConfig[] = this.in.basicConfigs;
 
         const options: ModelOption = {
-            models: models,
-            modelColumns: modelColumns,
-            modelIndexs: modelIndexs,
+            modelFieldTypeMappingList: modelFieldTypeMappingList,
+            modelList: modelList,
+            modelConfigList: modelConfigList,
+            modelFieldList: modelFieldList,
+            modelIndexList: modelIndexList,
+            requiredRuleList: requiredRuleList,
             project: project,
+            basicConfigs: basicConfigs
         }
 
-        const itemList = models.map((m) => {
+        const itemList = modelList.map((m) => {
             return new IteratorItem(m);
         })
 
         return new Iterator(itemList, options);
     }
-
-
-    async action(): Promise<void> {
-        const modelSysColumns: ModelSysColumn_7_0[] = this.in.modelSysColumns;
-
-        const fieldSysList: FieldSys_6_0[] = [];
-
-        if (modelSysColumns != null && modelSysColumns.length > 0) {
-
-            for (let modelSysColumn of modelSysColumns) {
-                const fieldSys: FieldSys_6_0 = new FieldSys_6_0();
-                fieldSys.id = modelSysColumn.id;
-                fieldSys.bizType = modelSysColumn.bizType;
-                fieldSys.columnDisplayName = modelSysColumn.displayName;
-                fieldSys.propertyName = modelSysColumn.fieldName;
-                fieldSys.dataDomainId = modelSysColumn.dataDomainId;
-                fieldSysList.push(fieldSys);
-            }
-        }
-
-        this.out.fieldSysList = fieldSysList;
-
-    }
 }
 
 export class ModelOption {
-    models: Model_7_0[];
-    modelColumns: ModelColumn_7_0[];
-    modelIndexs: ModelIndex_7_0[];
-    project: Project_7_0;
+    modelFieldTypeMappingList: Model_Field_Type_Mapping_V2[];
+    modelList: Model_V2[];
+    modelConfigList: Model_Config_V2[];
+    modelFieldList: Model_Field_V2[];
+    modelIndexList: ModelIndex_V2[];
+    requiredRuleList: Required_Rule_V2[];
+    project: Project;
+    basicConfigs: BasicConfig[];
 }

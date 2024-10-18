@@ -1,15 +1,15 @@
 import {Himalaya} from "../../utils";
 import {DatabaseMetadataHandler} from "../../handler.interface";
 import {
-    BasicConfig_7_0,
-    Component_7_0,
-    Dependency_7_0,
+    BasicConfig,
+    Component,
+    Dependency,
+    ExclusionDetail,
     Exclusion,
-    Exclusion_7_0,
     LocalProjectProperties,
-    LowCodeConfig_7_0,
-    Project_7_0
-} from "../entity/7.0/project-7.0";
+    LowCodeConfig,
+    Project
+} from "../entity/project";
 
 export function register() {
     return new QueryProjectInfoFtpl();
@@ -40,16 +40,6 @@ export class QueryProjectInfoFtpl extends DatabaseMetadataHandler {
         await this.queryProject(this.in.projectId)
     }
 
-
-    // private projectId: string;
-    // init = () => {
-    //     this.projectId = MD.projectId as string
-    // }
-    // output = (): { [key: string]: Property } => {
-    //     return Property.setObject(this.outputObj);
-    // }
-
-
     /**
      * 通过SQL语句获取项目相关信息
      */
@@ -58,8 +48,7 @@ export class QueryProjectInfoFtpl extends DatabaseMetadataHandler {
         /**
          * 获取项目信息
          */
-        const project: Array<Project_7_0> = await this.ds.query(
-            // id,created_by,type,code,name,template_id,gitlab_project_id,branch,tag,sha,description,name,id
+        const project: Array<Project> = await this.ds.query(
             "SELECT " +
             "t1.id, " +
             "t1.created_by AS createdBy, " +
@@ -67,6 +56,7 @@ export class QueryProjectInfoFtpl extends DatabaseMetadataHandler {
             "t1.code, " +
             "t1.name, " +
             "t1.work_id AS workId, " +
+            "t1.model_version_type AS modelVersionType" +
             "t2.template_id AS templateId, " +
             "t2.gitlab_project_id AS gitlabProjectId, " +
             "t2.branch, " +
@@ -124,7 +114,7 @@ export class QueryProjectInfoFtpl extends DatabaseMetadataHandler {
         /**
          * 获取基础配置信息
          */
-        const basicConfigs: Array<BasicConfig_7_0> = await this.ds.query(
+        const basicConfigs: Array<BasicConfig> = await this.ds.query(
             // name,type,k,v
             "SELECT " +
             "name, " +
@@ -148,7 +138,7 @@ export class QueryProjectInfoFtpl extends DatabaseMetadataHandler {
         /**
          * 获取组件相关信息
          */
-        const components: Array<Component_7_0> = await this.ds.query(
+        const components: Array<Component> = await this.ds.query(
             // namespace,type,description,help_url,component,group_name,module
             "SELECT " +
             "namespace, " +
@@ -172,16 +162,16 @@ export class QueryProjectInfoFtpl extends DatabaseMetadataHandler {
 
 
         // 需要对组件信息特殊处理
-        const componentList: Array<Component_7_0> = new Array<Component_7_0>(components.length);
+        const componentList: Array<Component> = new Array<Component>(components.length);
         if (components != null && components.length > 0) {
             // 校验component是否为null
             components.forEach(component => {
                 const xmls = Himalaya.parse(component.component);
-                const dependency: Dependency_7_0 = new Dependency_7_0();
+                const dependency: Dependency = new Dependency();
                 xmls.forEach(xml => {
                     if (xml.type === 'element') {
                         if (xml.tagName === 'dependency') {
-                            const exclusionList: Array<Exclusion_7_0> = new Array();
+                            const exclusionList: Array<Exclusion> = new Array();
                             xml.children.forEach(child => {
                                 if (child.type === 'element') {
                                     if (child.tagName === 'groupId') {
@@ -192,8 +182,8 @@ export class QueryProjectInfoFtpl extends DatabaseMetadataHandler {
                                         child.children.forEach(exclusion => {
                                             let exclusionChildren: Array<any> = exclusion.children;
                                             if (exclusionChildren != null && exclusionChildren != undefined && exclusionChildren.length > 0) {
-                                                const exclusion70: Exclusion_7_0 = new Exclusion_7_0();
-                                                const exclusion: Exclusion = new Exclusion();
+                                                const exclusion70: Exclusion = new Exclusion();
+                                                const exclusion: ExclusionDetail = new ExclusionDetail();
                                                 exclusionChildren.forEach(exclusionChild => {
                                                     if (exclusionChild.type === 'element') {
                                                         if (exclusionChild.tagName === 'groupId') {

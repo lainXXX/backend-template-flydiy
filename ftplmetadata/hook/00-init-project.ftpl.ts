@@ -8,7 +8,7 @@ import {
     SecurityConfig_6_0,
     TemplateConfig_6_0
 } from "./entity/6.0/project-6.0";
-import {BasicConfig_7_0, Component_7_0, LowCodeConfig_7_0, Project_7_0} from "./entity/7.0/project-7.0";
+import {BasicConfig, Component, LowCodeConfig, Project} from "./entity/project";
 import {MainHandler} from "../handler.interface";
 
 
@@ -22,11 +22,11 @@ export class InitProject extends MainHandler {
     in: {
         projectId: string,
         workId: string,
-        basicConfigs: BasicConfig_7_0[],
+        basicConfigs: BasicConfig[],
         work: any,
-        project: Project_7_0,
-        component70s: Component_7_0[],
-        lowcodeConfigs: LowCodeConfig_7_0[],
+        project: Project,
+        component70s: Component[],
+        lowcodeConfigs: LowCodeConfig[],
     }
 
     out = {
@@ -43,11 +43,11 @@ export class InitProject extends MainHandler {
         this.in = {
             projectId: MD.projectId as string,
             workId: MD.project[0].workId as string,
-            basicConfigs: MD.basicConfigs as BasicConfig_7_0[],
+            basicConfigs: MD.basicConfigs as BasicConfig[],
             work: MD.work[0],
-            project: MD.project[0] as Project_7_0,
-            component70s: MD.components as Component_7_0[],
-            lowcodeConfigs: MD.lowcodeConfigs as LowCodeConfig_7_0[],
+            project: MD.project[0] as Project,
+            component70s: MD.components as Component[],
+            lowcodeConfigs: MD.lowcodeConfigs as LowCodeConfig[],
         }
     }
 
@@ -60,9 +60,9 @@ export class InitProject extends MainHandler {
         // await querySql();
 
         const work: any = this.in.work;
-        const project: Project_7_0 = this.in.project;
-        const component70s: Component_7_0[] = this.in.component70s;
-        const lowcodeConfigs: LowCodeConfig_7_0[] = this.in.lowcodeConfigs;
+        const project: Project = this.in.project;
+        const component70s: Component[] = this.in.component70s;
+        const lowcodeConfigs: LowCodeConfig[] = this.in.lowcodeConfigs;
 
         // if (project.templateCode === 'server-runtime') {
         //     await queryRunner();
@@ -73,7 +73,7 @@ export class InitProject extends MainHandler {
             properties.set(lowcodeConfig.k, lowcodeConfig.v);
         }
 
-        const basicConfigs: BasicConfig_7_0[] = this.in.basicConfigs;
+        const basicConfigs: BasicConfig[] = this.in.basicConfigs;
         const basicConfigMap: Map<string, string> = new Map();
         for (const basicConfig of basicConfigs) {
             basicConfigMap.set(basicConfig.k, basicConfig.v);
