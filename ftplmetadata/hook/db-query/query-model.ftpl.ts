@@ -173,7 +173,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.model_id AS modelId, " +
             "t1.column_name AS columnName, " +
             "t1.field_name AS filedName, " +
-            "t1.field_type AS fileType, " +
+            "t1.field_type AS fieldType, " +
             "t1.biz_type AS bizType, " +
             "t1.data_type AS dataType, " +
             "t1.display_name AS displayName, " +
@@ -190,25 +190,18 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.ref_project_id AS refProjectId, " +
             "t1.ref_model_code AS refModelCode, " +
             "t1.ref_model_field_name AS refModelFieldName, " +
-            "t1.extend_json AS extendJson " +
+            "t1.extend_json AS extendJson, " +
+            "t2.code_field_type AS codeFieldType " +
             "FROM t2_model_field t1 " +
+            "LEFT JOIN t2_model_field_type_mapping t2 ON t2.field_type = t1.field_type AND t2.data_type = t1.data_type " +
             "WHERE t1.is_sys = '1' " +
+            "AND t2.db_type = ? " +
+            "AND t1.is_deleted = '0' " +
             "ORDER BY t1.sort ASC",
-            []
+            [
+                databaseType
+            ]
         );
-        debugger
-
-        if (sysModelFieldList != null && sysModelFieldList.length > 0) {
-            sysModelFieldList.forEach(modelField => {
-                if (modelFieldTypeMappingList != null && modelFieldTypeMappingList.length > 0) {
-                    for (let modelFieldTypeMapping of modelFieldTypeMappingList) {
-                        if (modelFieldTypeMapping.fieldType == modelField.fieldType && modelFieldTypeMapping.dbType == databaseType) {
-                            modelField.fieldType = modelFieldTypeMapping.codeFiledType;
-                        }
-                    }
-                }
-            })
-         }
 
         this.out.sysModelFieldList = sysModelFieldList;
 
@@ -221,7 +214,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.model_id AS modelId, " +
             "t1.column_name AS columnName, " +
             "t1.field_name AS filedName, " +
-            "t1.field_type AS fileType, " +
+            "t1.field_type AS fieldType, " +
             "t1.biz_type AS bizType, " +
             "t1.data_type AS dataType, " +
             "t1.display_name AS displayName, " +
@@ -238,15 +231,19 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.ref_project_id AS refProjectId, " +
             "t1.ref_model_code AS refModelCode, " +
             "t1.ref_model_field_name AS refModelFieldName, " +
-            "t1.extend_json AS extendJson " +
+            "t1.extend_json AS extendJson, " +
+            "t2.code_field_type AS codeFieldType " +
             "FROM t2_model_field t1 " +
+            "LEFT JOIN t2_model_field_type_mapping t2 ON t2.field_type = t1.field_type AND t2.data_type = t1.data_type " +
             "WHERE t1.work_id = ? " +
             "AND t1.project_id = ? " +
+            "AND t2.db_type = ? " +
             "AND t1.is_deleted = '0' " +
             "ORDER BY t1.sort ASC",
             [
                 workId,
-                projectId
+                projectId,
+                databaseType
             ]
         );
 
@@ -274,14 +271,6 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
                     extendJson.annotation = extendJsonAnnotation70;
                 }
                 column.extendJson = extendJson;
-
-                if (modelFieldTypeMappingList != null && modelFieldTypeMappingList.length > 0) {
-                    for (let modelFieldTypeMapping of modelFieldTypeMappingList) {
-                        if (modelFieldTypeMapping.fieldType == column.fieldType && modelFieldTypeMapping.dbType == databaseType) {
-                            column.fieldType = modelFieldTypeMapping.codeFiledType;
-                        }
-                    }
-                }
             })
         }
 

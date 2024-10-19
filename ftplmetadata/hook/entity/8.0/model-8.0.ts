@@ -22,7 +22,7 @@ export class Model_Field_Type_Mapping_V2 {
     /**
      * 代码属性类型
      */
-    codeFiledType: string;
+    codeFieldType: string;
 
     /**
      * 数据库类型
@@ -193,6 +193,11 @@ export class Model_Field_V2 {
      * 字段类型
      */
     fieldType: string;
+
+    /**
+     * 代码字段类型
+     */
+    codeFieldType: string;
 
     /**
      * 字段业务类型
@@ -496,6 +501,11 @@ export class Model_Field_8_0 {
      * 属性名称
      */
     fieldName: string;
+
+    /**
+     * 代码字段类型
+     */
+    codeFieldType:string;
 
     /**
      * 显示名称
