@@ -25,6 +25,7 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
         requiredRuleList: Required_Rule_V2[],
         project: Project,
         basicConfigs: BasicConfig[],
+        sysModelFieldList: Model_Field_V2[]
     }
 
     out = {
@@ -41,7 +42,8 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
             modelIndexList: MD.modelIndexList as ModelIndex_V2[],
             requiredRuleList: MD.requiredRuleList as Required_Rule_V2[],
             project: MD.project[0] as Project,
-            basicConfigs: MD.basicConfigs as BasicConfig[]
+            basicConfigs: MD.basicConfigs as BasicConfig[],
+            sysModelFieldList: MD.sysModelFieldList as Model_Field_V2[]
         }
     }
 
@@ -55,6 +57,7 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
         const requiredRuleList: Required_Rule_V2[] = this.in.requiredRuleList;
         const project: Project = this.in.project;
         const basicConfigs: BasicConfig[] = this.in.basicConfigs;
+        const sysModelFieldList: Model_Field_V2[] = this.in.sysModelFieldList;
 
         const options: ModelOption = {
             modelFieldTypeMappingList: modelFieldTypeMappingList,
@@ -64,7 +67,8 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
             modelIndexList: modelIndexList,
             requiredRuleList: requiredRuleList,
             project: project,
-            basicConfigs: basicConfigs
+            basicConfigs: basicConfigs,
+            sysModelFieldList: sysModelFieldList
         }
 
         const itemList = modelList.map((m) => {
@@ -84,4 +88,5 @@ export class ModelOption {
     requiredRuleList: Required_Rule_V2[];
     project: Project;
     basicConfigs: BasicConfig[];
+    sysModelFieldList: Model_Field_V2[];
 }

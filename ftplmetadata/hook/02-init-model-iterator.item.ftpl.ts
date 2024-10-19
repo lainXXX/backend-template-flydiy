@@ -23,6 +23,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
 
     async action(model: Model_V2, ext: any, options: ModelOption) {
 
+        debugger
         const modelFieldTypeMappingList: Model_Field_Type_Mapping_V2[] = options.modelFieldTypeMappingList;
         const modelList: Model_V2[] = options.modelList;
         const modelConfigList: Model_Config_V2[] = options.modelConfigList;
@@ -31,20 +32,16 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
         const requiredRuleList: Required_Rule_V2[] = options.requiredRuleList;
         const templateCode = options.project.templateCode;
         const basicConfigs: BasicConfig[] = options.basicConfigs;
-
-        const basicConfigMap: Map<string, string> = new Map();
-        for (const basicConfig of basicConfigs) {
-            basicConfigMap.set(basicConfig.k, basicConfig.v);
-        }
-
-        // 数据库类型
-        const databaseType = basicConfigMap.get("databaseType") ? basicConfigMap.get("databaseType").toLowerCase() : 'mysql';
+        const sysModelFieldList: Model_Field_V2[] = options.sysModelFieldList;
 
         const modelMetadata: Model_8_0 = new Model_8_0();
         const modelIndexMetadataList: Model_Index_8_0[] = [];
         const modelConfigMetadata: Model_Config_8_0 = new Model_Config_8_0();
         const fieldMetadataList: Model_Field_8_0[] = [];
         const children: Model_8_0[] = [];
+
+        // 获取当前模型的字段列表
+        const currentModelFieldList: Model_Field_V2[] = modelFieldList.filter(m => m.modelId == model.id)
 
         // 模型信息
         modelMetadata.id = model.id;
@@ -71,9 +68,39 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
             }
         }
 
+        if (sysModelFieldList != null && sysModelFieldList.length > 0) {
+            for (let sysModelField of sysModelFieldList) {
+                if (sysModelField.modelId == model.id) {
+                    const fieldMetadata: Model_Field_8_0 = new Model_Field_8_0();
+                    fieldMetadata.id = sysModelField.id;
+                    fieldMetadata.modelId = sysModelField.modelId;
+                    fieldMetadata.columnName = sysModelField.columnName;
+                    fieldMetadata.fieldName = sysModelField.fieldName;
+                    fieldMetadata.displayName = model.displayName;
+                    fieldMetadata.length = sysModelField.length;
+                    fieldMetadata.fieldType = sysModelField.fieldType;
+                    fieldMetadata.bizType = sysModelField.bizType;
+                    fieldMetadata.dataType = sysModelField.dataType;
+                    fieldMetadata.length = sysModelField.length;
+                    fieldMetadata.precision = sysModelField.precision;
+                    fieldMetadata.nullable = sysModelField.nullable;
+                    fieldMetadata.defaultValue = sysModelField.defaultValue;
+                    fieldMetadata.isPrimaryKey = sysModelField.isPrimaryKey;
+                    fieldMetadata.primaryKeyPolicy = sysModelField.primaryKeyPolicy;
+                    fieldMetadata.isSys = sysModelField.isSys;
+                    fieldMetadata.dictCode = sysModelField.dictCode;
+                    fieldMetadata.refWorkId = sysModelField.refWorkId;
+                    fieldMetadata.refProjectId = sysModelField.refProjectId;
+                    fieldMetadata.refModelCode = sysModelField.refModelCode;
+                    fieldMetadata.refModelFieldName = sysModelField.refModelFieldName;
+                    fieldMetadata.extendJson = sysModelField.extendJson;
+                }
+            }
+        }
+
         // 模型字段信息
-        if (modelFieldList != null && modelFieldList.length > 0) {
-            for (let modelField of modelFieldList) {
+        if (currentModelFieldList != null && currentModelFieldList.length > 0) {
+            for (let modelField of currentModelFieldList) {
                 if (modelField.modelId == model.id) {
                     const fieldMetadata: Model_Field_8_0 = new Model_Field_8_0();
                     fieldMetadata.id = modelField.id;
@@ -82,13 +109,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                     fieldMetadata.fieldName = modelField.fieldName;
                     fieldMetadata.displayName = model.displayName;
                     fieldMetadata.length = modelField.length;
-
-                    for (let modelFieldTypeMapping of modelFieldTypeMappingList) {
-                        if (modelFieldTypeMapping.fieldType == modelField.fieldType && modelFieldTypeMapping.dbType == databaseType) {
-                            fieldMetadata.fieldType = modelFieldTypeMapping.codeFiledType;
-                        }
-                    }
-
+                    fieldMetadata.fieldType = modelField.fieldType;
                     fieldMetadata.bizType = modelField.bizType;
                     fieldMetadata.dataType = modelField.dataType;
                     fieldMetadata.length = modelField.length;
@@ -102,7 +123,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                     fieldMetadata.refWorkId = modelField.refWorkId;
                     fieldMetadata.refProjectId = modelField.refProjectId;
                     fieldMetadata.refModelCode = modelField.refModelCode;
-                    fieldMetadata.refModelColumnId = modelField.refModelColumnId;
+                    fieldMetadata.refModelFieldName = modelField.refModelFieldName;
                     fieldMetadata.extendJson = modelField.extendJson;
 
                     // 字段翻译
@@ -166,103 +187,60 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
         }
 
         // 模型管理信息
-        // processFieldMetadata(fieldMetadataList, modelList, modelFieldList, modelFieldTypeMappingList, databaseType);
-        // if (fieldMetadataList != null && fieldMetadataList.length > 0) {
-        //     for (let modelField of fieldMetadataList) {
-        //         if (modelField.bizType == ModelFieldBizTypeEnum.RELATION_MS_MASTER
-        //         || modelField.bizType == ModelFieldBizTypeEnum.RELATION_MS_SLAVE
-        //         || modelField.bizType == ModelFieldBizTypeEnum.RELATION_SINGLE_REF) {
-        //             const childModelMetadata: Model_8_0 = new Model_8_0();
-        //             const relationField: Model_Field_8_0 = new Model_Field_8_0();
-        //             childModelMetadata.relationType = modelField.bizType;
-        //
-        //             for (let model of modelList) {
-        //                 if (model.code == modelField.refModelCode) {
-        //                     childModelMetadata.id = model.id;
-        //                     childModelMetadata.code = model.code;
-        //                     childModelMetadata.name = model.name;
-        //                     childModelMetadata.displayName = model.displayName;
-        //                     childModelMetadata.description = model.description;
-        //                 }
-        //             }
-        //
-        //             for (let refField of modelFieldList) {
-        //                 if (modelField.id == refField.id) {
-        //                     relationField.id = refField.id;
-        //                     relationField.modelId = refField.modelId;
-        //                     relationField.columnName = refField.columnName;
-        //                     relationField.fieldName = refField.fieldName;
-        //                     relationField.displayName = refField.displayName;
-        //
-        //                     for (let modelFieldTypeMapping of modelFieldTypeMappingList) {
-        //                         if (modelFieldTypeMapping.fieldType == refField.fieldType && modelFieldTypeMapping.dbType == databaseType) {
-        //                             relationField.fieldType = modelFieldTypeMapping.codeFiledType;
-        //                         }
-        //                     }
-        //
-        //                     relationField.bizType = refField.bizType;
-        //                     relationField.refModelColumnId = refField.refModelColumnId;
-        //                     childModelMetadata.relationField = relationField;
-        //                 }
-        //
-        //             }
-        //         }
-        //     }
-        // }
+        for (let currentModelField of currentModelFieldList) {
+            processFieldMetadata(currentModelField, modelMetadata, children, modelList, modelFieldList);
+        }
 
         return {
             "tables": modelMetadata
         }
 
-        // function processFieldMetadata(fieldMetadataList: Model_Field_8_0[], modelList: Model_V2[], modelFieldList: Model_Field_V2[], modelFieldTypeMappingList: Model_Field_Type_Mapping_V2[], databaseType: string, index: number = 0): void {
-        //     if (fieldMetadataList == null || fieldMetadataList.length === 0 || index >= fieldMetadataList.length) {
-        //         return;
-        //     }
-        //
-        //     const modelField = fieldMetadataList[index];
-        //
-        //     if (modelField.bizType === ModelFieldBizTypeEnum.RELATION_MS_MASTER
-        //         || modelField.bizType === ModelFieldBizTypeEnum.RELATION_MS_SLAVE
-        //         || modelField.bizType === ModelFieldBizTypeEnum.RELATION_SINGLE_REF) {
-        //
-        //         const childModelMetadata: Model_8_0 = new Model_8_0();
-        //         const relationField: Model_Field_8_0 = new Model_Field_8_0();
-        //         childModelMetadata.relationType = modelField.bizType;
-        //
-        //         for (let model of modelList) {
-        //             if (model.code === modelField.refModelCode) {
-        //                 childModelMetadata.id = model.id;
-        //                 childModelMetadata.code = model.code;
-        //                 childModelMetadata.name = model.name;
-        //                 childModelMetadata.displayName = model.displayName;
-        //                 childModelMetadata.description = model.description;
-        //             }
-        //         }
-        //
-        //         for (let refField of modelFieldList) {
-        //             if (modelField.id === refField.id) {
-        //                 relationField.id = refField.id;
-        //                 relationField.modelId = refField.modelId;
-        //                 relationField.columnName = refField.columnName;
-        //                 relationField.fieldName = refField.fieldName;
-        //                 relationField.displayName = refField.displayName;
-        //
-        //                 for (let modelFieldTypeMapping of modelFieldTypeMappingList) {
-        //                     if (modelFieldTypeMapping.fieldType === refField.fieldType && modelFieldTypeMapping.dbType === databaseType) {
-        //                         relationField.fieldType = modelFieldTypeMapping.codeFiledType;
-        //                     }
-        //                 }
-        //
-        //                 relationField.bizType = refField.bizType;
-        //                 relationField.refModelColumnId = refField.refModelColumnId;
-        //                 childModelMetadata.relationField = relationField;
-        //             }
-        //         }
-        //     }
-        //
-        //     // 递归处理下一个 modelField
-        //     processFieldMetadata(fieldMetadataList, modelList, modelFieldList, modelFieldTypeMappingList, databaseType, index + 1);
-        // }
+        function processFieldMetadata(modelField: Model_Field_V2, modelMetadata: Model_8_0, children: Model_8_0[], modelList: Model_V2[], modelFieldList: Model_Field_V2[], index: number = 0): void {
 
+            if (modelField.bizType === ModelFieldBizTypeEnum.RELATION_MS_MASTER
+                || modelField.bizType === ModelFieldBizTypeEnum.RELATION_MS_SLAVE
+                || modelField.bizType === ModelFieldBizTypeEnum.RELATION_SINGLE_REF) {
+
+                const childModelMetadata: Model_8_0 = new Model_8_0();
+                const relationField: Model_Field_8_0 = new Model_Field_8_0();
+                childModelMetadata.relationType = modelField.bizType;
+
+                // 获取关联模型
+                for (let model of modelList) {
+                    if (model.code === modelField.refModelCode) {
+                        childModelMetadata.id = model.id;
+                        childModelMetadata.code = model.code;
+                        childModelMetadata.name = model.name;
+                        childModelMetadata.displayName = model.displayName;
+                        childModelMetadata.description = model.description;
+                    }
+
+                    // 获取关联字段
+                    for (let refField of modelFieldList) {
+                        if (modelField.refModelFieldName === refField.fieldName) {
+                            relationField.id = refField.id;
+                            relationField.modelId = refField.modelId;
+                            relationField.columnName = refField.columnName;
+                            relationField.fieldName = refField.fieldName;
+                            relationField.displayName = refField.displayName;
+                            relationField.fieldType = refField.fieldType;
+                            relationField.bizType = refField.bizType;
+                            relationField.refModelFieldName = refField.refModelFieldName;
+                            childModelMetadata.relationField = relationField;
+                        }
+
+                        if (refField.bizType === ModelFieldBizTypeEnum.RELATION_MS_MASTER
+                            || refField.bizType === ModelFieldBizTypeEnum.RELATION_MS_SLAVE
+                            || refField.bizType === ModelFieldBizTypeEnum.RELATION_SINGLE_REF) {
+                            const refChildren: Model_8_0[] = [];
+                            processFieldMetadata(refField, childModelMetadata, refChildren, modelList, modelFieldList, index + 1);
+                        }
+
+                        children.push(childModelMetadata);
+                    }
+                }
+            }
+            modelMetadata.children = children;
+        }
     }
 }

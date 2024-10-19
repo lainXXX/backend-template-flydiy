@@ -28,6 +28,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
         modelList: undefined,
         modelConfigList: undefined,
         modelFieldList: undefined,
+        sysModelFieldList: undefined,
         modelIndexList: undefined,
         requiredRuleList: undefined
 
@@ -57,6 +58,16 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
         // 应用ID
         const workId = this.in.workId;
 
+        const basicConfigs: Array<BasicConfig> = this.in.basicConfigs;
+
+        const basicConfigMap: Map<string, string> = new Map();
+        for (const basicConfig of basicConfigs) {
+            basicConfigMap.set(basicConfig.k, basicConfig.v);
+        }
+
+        // 数据库类型
+        const databaseType = basicConfigMap.get("databaseType") ? basicConfigMap.get("databaseType").toLowerCase() : 'mysql';
+
         /**
          * 查询模型字段类型映射信息
          */
@@ -67,7 +78,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.code_type AS codeType, " +
             "t1.code_field_type AS codeFieldType, " +
             "t1.db_type AS dbType, " +
-            "t1.data_type AS dataType, " +
+            "t1.data_type AS dataType " +
             "FROM t2_model_field_type_mapping t1 " +
             "WHERE is_deleted = '0';"
         );
@@ -84,8 +95,8 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.name, " +
             "t1.display_name AS displayName, " +
             "t1.description AS description, " +
-            "t1.extend_json AS extendJson, " +
-            "FROM t_model t1 " +
+            "t1.extend_json AS extendJson " +
+            "FROM t2_model t1 " +
             "WHERE t1.work_id = ? " +
             "AND t1.project_id = ? " +
             "AND t1.is_deleted = '0' " +
@@ -140,7 +151,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.enable_tree_structure AS enableTreeStructure, " +
             "t1.enable_index AS enableIndex, " +
             "t1.enable_workflow AS enableWorkflow, " +
-            "t1.fuzzy_match_columns AS fuzzyMatchColumns, " +
+            "t1.fuzzy_match_columns AS fuzzyMatchColumns " +
             "FROM t2_model_config t1 " +
             "WHERE t1.work_id = ? " +
             "AND t1.project_id = ? " +
@@ -154,25 +165,71 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
         this.out.modelConfigList = modelConfigList;
 
         /**
+         * 获取数据表模型系统字段信息
+         */
+        const sysModelFieldList: Array<Model_Field_V2> = await this.ds.query(
+            "SELECT " +
+            "t1.id, " +
+            "t1.model_id AS modelId, " +
+            "t1.column_name AS columnName, " +
+            "t1.field_name AS filedName, " +
+            "t1.field_type AS fileType, " +
+            "t1.biz_type AS bizType, " +
+            "t1.data_type AS dataType, " +
+            "t1.display_name AS displayName, " +
+            "t1.length AS length, " +
+            "t1.precision AS 'precision', " +
+            "t1.nullable AS nullable, " +
+            "t1.default_value AS defaultValue, " +
+            "t1.is_primary_key AS isPrimaryKey, " +
+            "t1.primary_key_policy AS primaryKeyPolicy, " +
+            "t1.is_sys AS isSys, " +
+            "t1.dict_code AS dictCode, " +
+            "t1.enum_config AS enumConfig, " +
+            "t1.ref_work_id AS refWorkId, " +
+            "t1.ref_project_id AS refProjectId, " +
+            "t1.ref_model_code AS refModelCode, " +
+            "t1.ref_model_field_name AS refModelFieldName, " +
+            "t1.extend_json AS extendJson " +
+            "FROM t2_model_field t1 " +
+            "WHERE t1.is_sys = '1' " +
+            "ORDER BY t1.sort ASC",
+            []
+        );
+
+        this.out.sysModelFieldList = sysModelFieldList;
+
+        /**
          * 获取数据表模型表字段信息
          */
         const modelFieldList: Array<Model_Field_V2> = await this.ds.query(
             "SELECT " +
             "t1.id, " +
             "t1.model_id AS modelId, " +
-            "t1.column_name AS columnName" +
+            "t1.column_name AS columnName, " +
             "t1.field_name AS filedName, " +
             "t1.field_type AS fileType, " +
             "t1.biz_type AS bizType, " +
             "t1.data_type AS dataType, " +
             "t1.display_name AS displayName, " +
-            "t1.description AS description, " +
-            "t1.extend_json AS extendJson, " +
+            "t1.length AS length, " +
+            "t1.precision AS 'precision', " +
+            "t1.nullable AS nullable, " +
+            "t1.default_value AS defaultValue, " +
+            "t1.is_primary_key AS isPrimaryKey, " +
+            "t1.primary_key_policy AS primaryKeyPolicy, " +
+            "t1.is_sys AS isSys, " +
+            "t1.dict_code AS dictCode, " +
+            "t1.enum_config AS enumConfig, " +
+            "t1.ref_work_id AS refWorkId, " +
+            "t1.ref_project_id AS refProjectId, " +
+            "t1.ref_model_code AS refModelCode, " +
+            "t1.ref_model_field_name AS refModelFieldName, " +
+            "t1.extend_json AS extendJson " +
             "FROM t2_model_field t1 " +
             "WHERE t1.work_id = ? " +
             "AND t1.project_id = ? " +
             "AND t1.is_deleted = '0' " +
-            "AND t1.type = 'MODEL'" +
             "ORDER BY t1.sort ASC",
             [
                 workId,
@@ -204,6 +261,14 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
                     extendJson.annotation = extendJsonAnnotation70;
                 }
                 column.extendJson = extendJson;
+
+                if (modelFieldTypeMappingList != null && modelFieldTypeMappingList.length > 0) {
+                    for (let modelFieldTypeMapping of modelFieldTypeMappingList) {
+                        if (modelFieldTypeMapping.fieldType == column.fieldType && modelFieldTypeMapping.dbType == databaseType) {
+                            column.fieldType = modelFieldTypeMapping.codeFiledType;
+                        }
+                    }
+                }
             })
         }
 
@@ -217,13 +282,12 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.id AS id, " +
             "t1.name AS name, " +
             "t1.model_id AS modelId, " +
-            "t1.columns AS columns, " +
-            "t1.unique AS unique " +
+            "t1.unique AS 'unique', " +
+            "t1.columns AS columns " +
             "FROM t2_model_index t1 " +
-            "WHERE " +
-            "t1.work_id = ? " +
+            "WHERE t1.work_id = ? " +
             "AND t1.project_id = ? " +
-            "AND t1.is_deleted = '0'; " +
+            "AND t1.is_deleted = '0'; ",
             [
                 workId,
                 projectId
@@ -235,26 +299,27 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
         /**
          * 模型必填规则校验信息
          */
-        const requiredRuleList: Array<Required_Rule_V2> = await this.ds.query(
-            "SELECT " +
-            "t1.id AS id, " +
-            "t1.logical_operator AS logicalOperator, " +
-            "t1.condition_json AS conditionJson, " +
-            "t1.required_json AS requiredJson, " +
-            "t1.condition_model_ids AS conditionModelIds, " +
-            "t1.required_model_ids AS requiredModelIds " +
-            "FROM t_form_rule_required_v2 " +
-            "WHERE " +
-            "work_id = ? " +
-            "AND project_id = ? " +
-            "AND is_deleted = '0'",
-            [
-                workId,
-                projectId
-            ]
-        );
-
-        this.out.requiredRuleList = requiredRuleList;
+        // TODO 暂时没有，后续添加
+        // const requiredRuleList: Array<Required_Rule_V2> = await this.ds.query(
+        //     "SELECT " +
+        //     "t1.id AS id, " +
+        //     "t1.logical_operator AS logicalOperator, " +
+        //     "t1.condition_json AS conditionJson, " +
+        //     "t1.required_json AS requiredJson, " +
+        //     "t1.condition_model_ids AS conditionModelIds, " +
+        //     "t1.required_model_ids AS requiredModelIds " +
+        //     "FROM t2_form_rule_required " +
+        //     "WHERE " +
+        //     "work_id = ? " +
+        //     "AND project_id = ? " +
+        //     "AND is_deleted = '0'",
+        //     [
+        //         workId,
+        //         projectId
+        //     ]
+        // );
+        //
+        // this.out.requiredRuleList = requiredRuleList;
 
     }
 }

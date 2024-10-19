@@ -265,9 +265,9 @@ export class Model_Field_V2 {
     refModelCode: string;
 
     /**
-     * 关联模型字段
+     * 关联模型字段名
      */
-    refModelColumnId: string;
+    refModelFieldName: string;
 
     /**
      * 模型字段扩展信息
@@ -583,9 +583,9 @@ export class Model_Field_8_0 {
     refModelCode: string;
 
     /**
-     * 关联模型字段
+     * 关联模型字段名
      */
-    refModelColumnId: string;
+    refModelFieldName: string;
 
     /**
      * 模型字段扩展信息
