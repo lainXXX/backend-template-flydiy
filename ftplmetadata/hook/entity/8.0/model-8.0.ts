@@ -100,7 +100,7 @@ export class ModelIndex_V2 {
     /**
      * 是否为唯一索引
      */
-    unique: boolean;
+    unique: string;
 }
 
 /**
@@ -121,32 +121,32 @@ export class Model_Config_V2 {
     /**
      * 是否启用逻辑删除
      */
-    enableLogicDelete: boolean;
+    enableLogicDelete: string;
 
     /**
      * 是否启用租户
      */
-    enableTenant: boolean;
+    enableTenant: string;
 
     /**
      * 是否启用乐观锁
      */
-    enableOptimisticLock: boolean;
+    enableOptimisticLock: string;
 
     /**
      * 是否启用树形结构
      */
-    enableTreeStructure: boolean;
+    enableTreeStructure: string;
 
     /**
      * 是否启用索引
      */
-    enableIndex: boolean;
+    enableIndex: string;
 
     /**
      * 是否启用工作流
      */
-    enableWorkflow: boolean;
+    enableWorkflow: string;
 
     /**
      * 模糊匹配字段
@@ -217,7 +217,7 @@ export class Model_Field_V2 {
     /**
      * 能否为空（0:否 1:是）
      */
-    nullable: boolean;
+    nullable: string;
 
     /**
      * 默认值
@@ -227,7 +227,7 @@ export class Model_Field_V2 {
     /**
      * 是否为主键
      */
-    isPrimaryKey: boolean;
+    isPrimaryKey: string;
 
     /**
      * 主键策略
@@ -237,7 +237,7 @@ export class Model_Field_V2 {
     /**
      * 是否为系统字段
      */
-    isSys: boolean;
+    isSys: string;
 
     /**
      * 字典编码

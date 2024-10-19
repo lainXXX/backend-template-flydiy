@@ -80,7 +80,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.db_type AS dbType, " +
             "t1.data_type AS dataType " +
             "FROM t2_model_field_type_mapping t1 " +
-            "WHERE is_deleted = '0';"
+            "WHERE t1.is_deleted = '0';"
         );
 
         this.out.modelFieldTypeMappingList = modelFieldTypeMappingList;

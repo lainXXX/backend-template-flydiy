@@ -56,12 +56,12 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                 if (modelConfig.modelId == model.id) {
                     modelConfigMetadata.id = modelConfig.id;
                     modelConfigMetadata.modelId = modelConfig.modelId;
-                    modelConfigMetadata.enableLogicDelete = modelConfig.enableLogicDelete;
-                    modelConfigMetadata.enableTenant = modelConfig.enableTenant;
-                    modelConfigMetadata.enableOptimisticLock = modelConfig.enableOptimisticLock;
-                    modelConfigMetadata.enableTreeStructure = modelConfig.enableTreeStructure;
-                    modelConfigMetadata.enableIndex = modelConfig.enableIndex;
-                    modelConfigMetadata.enableWorkflow = modelConfig.enableWorkflow;
+                    modelConfigMetadata.enableLogicDelete = modelConfig.enableLogicDelete == "1" ? true : false;
+                    modelConfigMetadata.enableTenant = modelConfig.enableTenant == "1" ? true : false;
+                    modelConfigMetadata.enableOptimisticLock = modelConfig.enableOptimisticLock == "1" ? true : false;
+                    modelConfigMetadata.enableTreeStructure = modelConfig.enableTreeStructure == "1" ? true : false;
+                    modelConfigMetadata.enableIndex = modelConfig.enableIndex == "1" ? true : false;
+                    modelConfigMetadata.enableWorkflow = modelConfig.enableWorkflow == "1" ? true : false;
                     modelConfigMetadata.fuzzyMatchColumns = modelConfig.fuzzyMatchColumns;
                     modelMetadata.modelConfig = modelConfigMetadata;
                 }
@@ -70,31 +70,30 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
 
         if (sysModelFieldList != null && sysModelFieldList.length > 0) {
             for (let sysModelField of sysModelFieldList) {
-                if (sysModelField.modelId == model.id) {
-                    const fieldMetadata: Model_Field_8_0 = new Model_Field_8_0();
-                    fieldMetadata.id = sysModelField.id;
-                    fieldMetadata.modelId = sysModelField.modelId;
-                    fieldMetadata.columnName = sysModelField.columnName;
-                    fieldMetadata.fieldName = sysModelField.fieldName;
-                    fieldMetadata.displayName = model.displayName;
-                    fieldMetadata.length = sysModelField.length;
-                    fieldMetadata.fieldType = sysModelField.fieldType;
-                    fieldMetadata.bizType = sysModelField.bizType;
-                    fieldMetadata.dataType = sysModelField.dataType;
-                    fieldMetadata.length = sysModelField.length;
-                    fieldMetadata.precision = sysModelField.precision;
-                    fieldMetadata.nullable = sysModelField.nullable;
-                    fieldMetadata.defaultValue = sysModelField.defaultValue;
-                    fieldMetadata.isPrimaryKey = sysModelField.isPrimaryKey;
-                    fieldMetadata.primaryKeyPolicy = sysModelField.primaryKeyPolicy;
-                    fieldMetadata.isSys = sysModelField.isSys;
-                    fieldMetadata.dictCode = sysModelField.dictCode;
-                    fieldMetadata.refWorkId = sysModelField.refWorkId;
-                    fieldMetadata.refProjectId = sysModelField.refProjectId;
-                    fieldMetadata.refModelCode = sysModelField.refModelCode;
-                    fieldMetadata.refModelFieldName = sysModelField.refModelFieldName;
-                    fieldMetadata.extendJson = sysModelField.extendJson;
-                }
+                const fieldMetadata: Model_Field_8_0 = new Model_Field_8_0();
+                fieldMetadata.id = sysModelField.id;
+                fieldMetadata.modelId = sysModelField.modelId;
+                fieldMetadata.columnName = sysModelField.columnName;
+                fieldMetadata.fieldName = sysModelField.fieldName;
+                fieldMetadata.displayName = model.displayName;
+                fieldMetadata.length = sysModelField.length;
+                fieldMetadata.fieldType = sysModelField.fieldType;
+                fieldMetadata.bizType = sysModelField.bizType;
+                fieldMetadata.dataType = sysModelField.dataType;
+                fieldMetadata.length = sysModelField.length;
+                fieldMetadata.precision = sysModelField.precision;
+                fieldMetadata.nullable = sysModelField.nullable == "1" ? true : false;
+                fieldMetadata.defaultValue = sysModelField.defaultValue;
+                fieldMetadata.isPrimaryKey = sysModelField.isPrimaryKey == "1" ? true : false;
+                fieldMetadata.primaryKeyPolicy = sysModelField.primaryKeyPolicy;
+                fieldMetadata.isSys = sysModelField.isSys == "1" ? true : false;
+                fieldMetadata.dictCode = sysModelField.dictCode;
+                fieldMetadata.refWorkId = sysModelField.refWorkId;
+                fieldMetadata.refProjectId = sysModelField.refProjectId;
+                fieldMetadata.refModelCode = sysModelField.refModelCode;
+                fieldMetadata.refModelFieldName = sysModelField.refModelFieldName;
+                fieldMetadata.extendJson = sysModelField.extendJson;
+                fieldMetadataList.push(fieldMetadata);
             }
         }
 
@@ -114,11 +113,11 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                     fieldMetadata.dataType = modelField.dataType;
                     fieldMetadata.length = modelField.length;
                     fieldMetadata.precision = modelField.precision;
-                    fieldMetadata.nullable = modelField.nullable;
+                    fieldMetadata.nullable = modelField.nullable == "1" ? true : false;
                     fieldMetadata.defaultValue = modelField.defaultValue;
-                    fieldMetadata.isPrimaryKey = modelField.isPrimaryKey;
+                    fieldMetadata.isPrimaryKey = modelField.isPrimaryKey == "1" ? true : false;
                     fieldMetadata.primaryKeyPolicy = modelField.primaryKeyPolicy;
-                    fieldMetadata.isSys = modelField.isSys;
+                    fieldMetadata.isSys = modelField.isSys == "1" ? true : false;
                     fieldMetadata.dictCode = modelField.dictCode;
                     fieldMetadata.refWorkId = modelField.refWorkId;
                     fieldMetadata.refProjectId = modelField.refProjectId;
@@ -167,8 +166,9 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                     fieldMetadataList.push(fieldMetadata);
                 }
             }
-            modelMetadata.modelFields = fieldMetadataList;
         }
+
+        modelMetadata.modelFields = fieldMetadataList;
 
         if (modelIndexList != null && modelIndexList.length > 0) {
 
@@ -179,7 +179,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                     indexMetadata.modelId = modelIndex.modelId;
                     indexMetadata.name = modelIndex.name;
                     indexMetadata.columns = modelIndex.columns;
-                    indexMetadata.unique = modelIndex.unique;
+                    indexMetadata.unique = modelIndex.unique == "1" ? true : false;
                     modelIndexMetadataList.push(indexMetadata);
                 }
             }
