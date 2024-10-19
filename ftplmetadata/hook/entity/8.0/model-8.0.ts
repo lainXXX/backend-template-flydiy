@@ -279,6 +279,11 @@ export class Model_Field_V2 {
      */
     extendJson: ExtendJson_8_0;
 
+    /**
+     * 排序
+     */
+    sort: number;
+
 }
 
 /**
@@ -601,6 +606,11 @@ export class Model_Field_8_0 {
      * 模型字段扩展信息
      */
     extendJson: ExtendJson_8_0;
+
+    /**
+     * 排序
+     */
+    sort: number;
 
 }
 

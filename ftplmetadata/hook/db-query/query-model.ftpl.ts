@@ -191,6 +191,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.ref_model_code AS refModelCode, " +
             "t1.ref_model_field_name AS refModelFieldName, " +
             "t1.extend_json AS extendJson, " +
+            "t1.sort AS sort, " +
             "t2.code_field_type AS codeFieldType " +
             "FROM t2_model_field t1 " +
             "LEFT JOIN t2_model_field_type_mapping t2 ON t2.field_type = t1.field_type AND t2.data_type = t1.data_type " +
@@ -232,6 +233,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.ref_model_code AS refModelCode, " +
             "t1.ref_model_field_name AS refModelFieldName, " +
             "t1.extend_json AS extendJson, " +
+            "t1.sort AS sort, " +
             "t2.code_field_type AS codeFieldType " +
             "FROM t2_model_field t1 " +
             "LEFT JOIN t2_model_field_type_mapping t2 ON t2.field_type = t1.field_type AND t2.data_type = t1.data_type " +
