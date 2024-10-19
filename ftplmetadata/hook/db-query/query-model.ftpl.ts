@@ -196,6 +196,19 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "ORDER BY t1.sort ASC",
             []
         );
+        debugger
+
+        if (sysModelFieldList != null && sysModelFieldList.length > 0) {
+            sysModelFieldList.forEach(modelField => {
+                if (modelFieldTypeMappingList != null && modelFieldTypeMappingList.length > 0) {
+                    for (let modelFieldTypeMapping of modelFieldTypeMappingList) {
+                        if (modelFieldTypeMapping.fieldType == modelField.fieldType && modelFieldTypeMapping.dbType == databaseType) {
+                            modelField.fieldType = modelFieldTypeMapping.codeFiledType;
+                        }
+                    }
+                }
+            })
+         }
 
         this.out.sysModelFieldList = sysModelFieldList;
 
