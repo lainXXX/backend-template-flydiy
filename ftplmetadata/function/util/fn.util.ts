@@ -7,7 +7,7 @@ import {
 } from "../../hook/entity/6.0/model-6.0";
 import {util} from "@flydiy/sandbox";
 import {ApiDefinition_6_0, InputParam_6_0, OutParam_6_0} from "../../hook/entity/6.0/logic-6.0";
-import {Model_8_0} from "../../hook/entity/8.0/model-8.0";
+import {Model_8_0,Model_Field_8_0} from "../../hook/entity/8.0/model-8.0";
 
 /**
  * 公共函数
@@ -390,43 +390,43 @@ export class FN {
      * 获取Column注解
      * @param field
      */
-    static getColumn = (projectInfo, field: Field_6_0) => {
+    static getColumn = (projectInfo, field: Model_Field_8_0) => {
 
         let columnDefinition = '@Column(name = ' + '"' + field.columnName + '"';
 
         // 页面没配置则默认为true
-        if (field.notNull != undefined && field.notNull != null) {
-            columnDefinition = columnDefinition + ', nullable = ' + !field.notNull;
+        if (field.nullable != undefined && field.nullable != null) {
+            columnDefinition = columnDefinition + ', nullable = ' + !field.nullable;
         } else {
             columnDefinition = columnDefinition + ', nullable = true';
         }
 
-        if (field.dataMaxLength != undefined && field.dataMaxLength != null) {
-            if (field.propertyType === 'Integer' || field.propertyType === 'Long' || field.propertyType === 'BigDecimal') {
-                columnDefinition = columnDefinition + ', precision = ' + field.dataMaxLength;
+        if (field.length != undefined && field.length != null) {
+            if (field.codeFieldType === 'Integer' || field.codeFieldType === 'Long' || field.codeFieldType === 'BigDecimal') {
+                columnDefinition = columnDefinition + ', precision = ' + field.length;
             } else {
-                columnDefinition = columnDefinition + ', length = ' + field.dataMaxLength;
+                columnDefinition = columnDefinition + ', length = ' + field.length;
             }
         }
 
-        if (field.dataPrecision != undefined && field.dataPrecision != null) {
-            columnDefinition = columnDefinition + ', scale = ' + field.dataPrecision;
+        if (field.precision != undefined && field.precision != null) {
+            columnDefinition = columnDefinition + ', scale = ' + field.precision;
         }
 
-        if (field.columnType == 'DATETIME' && (projectInfo.databaseType == 'MYSQL' || projectInfo.databaseType == 'TI')) {
+        if (field.fieldType == 'DATETIME' && (projectInfo.databaseType == 'MYSQL' || projectInfo.databaseType == 'TI')) {
             columnDefinition = columnDefinition + ', columnDefinition = "datetime"';
         }
 
-        if (field.columnType == 'JSON') {
+        if (field.fieldType == 'JSON') {
             columnDefinition = columnDefinition + ', columnDefinition = "json"';
         }
 
-        if (field.columnType == 'DECIMAL' && (projectInfo.databaseType == 'MYSQL' || projectInfo.databaseType == 'TI')) {
-            if (field.dataMaxLength == undefined || field.dataMaxLength == null || field.dataPrecision == undefined || field.dataPrecision == null) {
+        if (field.fieldType == 'DECIMAL' && (projectInfo.databaseType == 'MYSQL' || projectInfo.databaseType == 'TI')) {
+            if (field.length == undefined || field.length == null || field.precision == undefined || field.precision == null) {
                 //防止有脏数据
                 columnDefinition = columnDefinition + ', columnDefinition = "decimal(24,6)"';
             } else {
-                columnDefinition = columnDefinition + ', columnDefinition = "decimal(' + field.dataMaxLength + ',' + field.dataPrecision + ')"';
+                columnDefinition = columnDefinition + ', columnDefinition = "decimal(' + field.length + ',' + field.precision + ')"';
             }
         }
 
