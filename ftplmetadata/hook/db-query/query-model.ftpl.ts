@@ -2,7 +2,7 @@ import {BasicConfig} from "../entity/project";
 import {DatabaseMetadataHandler} from "../../handler.interface";
 import {
     ExtendJson_8_0, ExtendJsonAnnotation_8_0, ExtendJsonEncryptionConf_8_0, ExtendJsonMapperAnnotation_8_0,
-    Model_8_0,
+    Model_8_0, Model_Config_Extend_Json,
     Model_Config_V2,
     Model_Field_Type_Mapping_V2,
     Model_Field_V2,
@@ -107,35 +107,6 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             ]
         );
 
-        if (modelList != null && modelList.length > 0) {
-            modelList.forEach(model => {
-                const extendJson = new ExtendJson_8_0();
-                if (model.extendJson != null && model.extendJson != undefined) {
-                    if (model.extendJson.fill != undefined) {
-                        extendJson.fill = model.extendJson.fill;
-                    }
-                    const extendJsonAnnotation = new ExtendJsonAnnotation_8_0();
-                    if (model.extendJson.annotation != null && model.extendJson.annotation != undefined) {
-                        extendJsonAnnotation.name = model.extendJson.annotation.name;
-                        extendJsonAnnotation.type = model.extendJson.annotation.type;
-                    }
-                    //Mapper注解添加
-                    const extendJsonMapperAnnotation = new ExtendJsonMapperAnnotation_8_0();
-                    if (model.extendJson.mapperAnnotation != null && model.extendJson.mapperAnnotation != undefined) {
-                        extendJsonMapperAnnotation.name = model.extendJson.mapperAnnotation.name;
-                        extendJsonMapperAnnotation.type = model.extendJson.mapperAnnotation.type;
-                    }
-                    extendJson.mapperAnnotation = extendJsonMapperAnnotation;
-                    extendJson.annotation = extendJsonAnnotation;
-                    extendJson.skipControllers = model.extendJson.skipControllers;
-                    extendJson.omitBasicController = model.extendJson.omitBasicController;
-                    extendJson.enableAuditLog = model.extendJson.enableAuditLog;
-                    extendJson.enableSharding = model.extendJson.enableSharding;
-                }
-                model.extendJson = extendJson;
-            })
-        }
-
         this.out.modelList = modelList;
 
         /**
@@ -151,7 +122,8 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.enable_tree_structure AS enableTreeStructure, " +
             "t1.enable_index AS enableIndex, " +
             "t1.enable_workflow AS enableWorkflow, " +
-            "t1.fuzzy_match_columns AS fuzzyMatchColumns " +
+            "t1.fuzzy_match_columns AS fuzzyMatchColumns, " +
+            "t1.extend_json AS extendJson " +
             "FROM t2_model_config t1 " +
             "WHERE t1.work_id = ? " +
             "AND t1.project_id = ? " +
@@ -248,33 +220,6 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
                 databaseType
             ]
         );
-
-        // 拓展注解对象特殊处理
-        if (modelFieldList != null && modelFieldList.length > 0) {
-            modelFieldList.forEach(column => {
-                const extendJson = new ExtendJson_8_0();
-                if (column.extendJson != null && column.extendJson != undefined) {
-                    if (column.extendJson.fill != undefined) {
-                        extendJson.fill = column.extendJson.fill;
-                    }
-                    const extendJsonAnnotation70 = new ExtendJsonAnnotation_8_0();
-                    if (column.extendJson.annotation != null && column.extendJson.annotation != undefined) {
-                        extendJsonAnnotation70.name = column.extendJson.annotation.name;
-                        extendJsonAnnotation70.type = column.extendJson.annotation.type;
-                    }
-                    // 加密信息赋值
-                    const extendJsonEncryptionConf70 = new ExtendJsonEncryptionConf_8_0();
-                    if (column.extendJson.encryptionConf != null && column.extendJson.encryptionConf != undefined) {
-                        extendJsonEncryptionConf70.value = column.extendJson.encryptionConf.value;
-                        extendJsonEncryptionConf70.type = column.extendJson.encryptionConf.type;
-                        extendJsonEncryptionConf70.showType = column.extendJson.encryptionConf.showType;
-                    }
-                    extendJson.encryptionConf = extendJsonEncryptionConf70;
-                    extendJson.annotation = extendJsonAnnotation70;
-                }
-                column.extendJson = extendJson;
-            })
-        }
 
         this.out.modelFieldList = modelFieldList;
 

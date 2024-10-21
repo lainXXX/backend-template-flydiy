@@ -156,7 +156,7 @@ export class Model_Config_V2 {
     /**
      * 模型配置扩展信息
      */
-    extendJson: string;
+    extendJson: Model_Config_Extend_Json;
 }
 
 /**
@@ -664,6 +664,30 @@ export class ColumnConfigEnum {
 export class ColumnConfigEnumValue {
     value: string; // 枚举值
     desc: string; // 枚举值描述
+}
+
+export class Model_Config_Extend_Json {
+
+    /**
+     * 流程编码
+     */
+    workflow_code: string;
+
+    /**
+     * 流程名称
+     */
+    workflow_name: string;
+
+    /**
+     * 逻辑删除字段
+     */
+    logic_delete_column: string;
+
+    /**
+     * 租户字段
+     */
+    tenant_column: string;
+
 }
 
 /**
