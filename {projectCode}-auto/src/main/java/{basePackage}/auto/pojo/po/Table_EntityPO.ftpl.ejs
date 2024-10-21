@@ -83,17 +83,6 @@ if (entityMetadata.extendJson && entityMetadata.extendJson.annotation && entityM
 <%_ } -%>
 @Entity(name = "<%- entityMetadata.name %>")
 @Table(appliesTo = "<%- entityMetadata.name %>", comment = "<%- entityMetadata.description %>")
-<%_ if (table.index != null && table.index.length > 0) { -%>
-@javax.persistence.Table(indexes = {
-    <%_ table.index.forEach ((item, size) => { -%>
-        <%_ if (size == table.index.length - 1) { -%>
-    @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>", unique = false)
-        <%_ } else { -%>
-    @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>", unique = false),
-        <%_ } -%>
-    <%_ }) -%>
-})
-<%_ } -%>
 @TableName(value = "<%- entityMetadata.name %>", autoResultMap = true)
     <%_ if (databaseType === 'ORACLE' && primaryKeyField.primaryKeyPolicy === 'IDENTITY') {
         if (util.startsWith(entityMetadata.name, 't_') || util.startsWith(entityMetadata.name, 'T_')) {
