@@ -1,7 +1,7 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
-import {FieldSys_6_0, TableInfo_6_0} from "../../hook/entity/6.0/model-6.0";
 import {MainHandler} from "../../handler.interface";
 import {FN} from "../../function/util/fn.util";
+import {Model_8_0, Model_Field_8_0, Model_Field_V2} from "../../hook/entity/8.0/model-8.0";
 
 export function register() {
     return new WebFtpl();
@@ -18,11 +18,11 @@ export class WebFtpl extends MainHandler {
         templateConfig: any,
         projectCode: string,
         basePackage: string,
-        fieldSysList: FieldSys_6_0[],
+        fieldSysList: Model_Field_V2[],
     }
 
     fn: {
-        getPrimaryKey: any,
+        getPrimaryKey_V8: any,
         isInputObjectForm: any,
         getOutputObjectRealType: any,
         getInputObjectRealType: any,
@@ -40,10 +40,10 @@ export class WebFtpl extends MainHandler {
             templateConfig: MD.templateConfig,
             projectCode: MD.projectCode,
             basePackage: MD.basePackage,
-            fieldSysList: MD.fieldSysList,
+            fieldSysList: MD.sysModelFieldList,
         }
         this.fn = {
-            getPrimaryKey: (className: any) => FN.getPrimaryKey(this.in.tables, className),
+            getPrimaryKey_V8: (className: any) => FN.getPrimaryKey_V8(this.in.tables, className),
             isInputObjectForm: FN.isInputObjectForm,
             getInputObjectRealType: FN.getInputObjectRealType,
             getOutputObjectRealType: FN.getOutputObjectRealType,
@@ -58,8 +58,8 @@ export class WebFtpl extends MainHandler {
         const apis: any[] = this.in.apis;
         const projectInfo = this.in.projectInfo;
         const baseDependence = this.in.baseDependence;
-        const tables: TableInfo_6_0[] = this.in.tables;
-        const fieldSysList: FieldSys_6_0[] = this.in.fieldSysList;
+        const tables: Model_8_0[] = this.in.tables;
+        const fieldSysList: Model_Field_V2[] = this.in.fieldSysList;
         let auditorFields: string[] = [];
 
         // 数据表模型类名前缀
@@ -97,8 +97,8 @@ export class WebFtpl extends MainHandler {
 
         if (fieldSysList != null && fieldSysList.length > 0) {
             for (const item of fieldSysList) {
-                if (item.dataDomainId === 'USER_ID') {
-                    auditorFields.push(item.propertyName)
+                if (item.fieldType === 'USER_ID') {
+                    auditorFields.push(item.fieldName)
                 }
             }
         }
@@ -107,14 +107,14 @@ export class WebFtpl extends MainHandler {
             for (const tableInfo of tables) {
 
                 // 如果controller下没有API需要生成，则不生成controller
-                if (tableInfo.table.extendJson.omitBasicController == true) {
+                if (tableInfo.extendJson.omitBasicController == true) {
                     continue;
                 }
 
                 // 主键id数据类型
-                const originalClassName = tableInfo.table.className;
-                const className = util.capFirst(tableClassNamePrefix) + tableInfo.table.className;
-                let field = this.fn.getPrimaryKey(originalClassName);
+                const originalClassName = tableInfo.code;
+                const className = util.capFirst(tableClassNamePrefix + tableInfo.code);
+                let field = this.fn.getPrimaryKey_V8(originalClassName);
                 let idType = field.propertyType;
 
                 // 默认controller
@@ -135,95 +135,102 @@ export class WebFtpl extends MainHandler {
 
                 // 是否有树形接口
                 let enableTreeList = false;
-                tableInfo.fields.forEach(field => {
-                    if (field.enableTreeList === '1') {
-                        enableTreeList = true;
-                    }
-                });
+                // tableInfo.modelFields.forEach(field => {
+                //     if (field.enableTreeList === '1') {
+                //         enableTreeList = true;
+                //     }
+                // });
 
                 let f = false
-                tableInfo.apiDefinitions.forEach(apiDefinition => {
-
-                    const base = apiDefinition.base
-
-                    if (base.status == 'UNFINISH') {
-                        return true
-                    }
-
-                    const pojoClassName = className + util.capFirst(base.methodName)
-                    const apiType = base.apiType
-
-                    if (apiType == 'ADVANCE_SEARCH'
-                        || apiType == 'ADVANCE_FINDONE_BY_PARAM'
-                        || apiType == 'ADVANCE_FINDALL'
-                        || apiType == 'ADVANCE_COUNT_SEARCH'
-                        || apiType == 'ADVANCE_EXPORT') {
-
-                        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
-
-                    }
-
-                    if (apiType == 'WORK_FLOW_APPROVAL') {
-                        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
-                    }
-                    if (apiType == 'PROCESS_START') {
-                        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
-                        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-                    }
-                    if (apiType == 'PROCESS_TASK_HANDLE') {
-                        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
-                    }
-                    if (apiType == 'PROCESS_TASKS') {
-                        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-                    }
-                    if (apiType == 'PROCESS_CHART') {
-                        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-                    }
-                    if (apiType == 'PROCESS_STATUS') {
-                        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-                    }
-                    if (apiType == 'UNIVERSAL_SELECTION') {
-                        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
-                    }
-                    if (apiType == 'PROCESS_PERMS') {
-                        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-                        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
-                    }
-                    if (apiType == 'EXPORT') {
-                        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
-
-                        if (f == false) {
-                            basicControllerImports.push('import javax.servlet.http.HttpServletRequest;');
-                            basicControllerImports.push('import javax.servlet.http.HttpServletResponse;');
-                        }
-                        f = true
-                    }
-
-                    if (apiType == 'EXPORT' || apiType == 'ADVANCE_EXPORT') {
-                        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-                        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ExportResultVO;`);
-                    }
-
-                    if (apiType == 'IMPORT') {
-                        basicControllerImports.push('import org.springframework.web.multipart.MultipartFile;');
-                        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
-                        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ImportResultVO;`);
-                        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}DownloadTemplateQuery;`);
-                        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}DownloadTemplateVO;`);
-                    }
-                });
 
                 // 是否生成basic的controller
                 let skipControllers: string[] = [];
-                if (tableInfo.table.extendJson && tableInfo.table.extendJson.skipControllers) {
-                    skipControllers = tableInfo.table.extendJson.skipControllers;
+                if (tableInfo.extendJson && tableInfo.extendJson.skipControllers) {
+                    skipControllers = tableInfo.extendJson.skipControllers;
                 }
 
+                if (skipControllers.indexOf("ADVANCE_SEARCH") == -1) {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvancePageList"}Criteria;`);
+                }
+
+                if (skipControllers.indexOf("ADVANCE_FINDONE_BY_PARAM") == -1) {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceListOne"}Criteria;`);
+                }
+
+                if (skipControllers.indexOf("ADVANCE_FINDALL") == -1) {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceList"}Criteria;`);
+                }
+
+                if (skipControllers.indexOf("ADVANCE_COUNT_SEARCH") == -1) {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceListCount"}Criteria;`);
+                }
+
+                if (skipControllers.indexOf("ADVANCE_EXPORT") == -1) {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceExport"}Criteria;`);
+                }
+
+                if (skipControllers.indexOf('WORK_FLOW_APPROVAL') == -1) {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
+                }
+                if (skipControllers.indexOf('PROCESS_START') == -1) {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}ProcessStartForm;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStartVO;`);
+                }
+                if (skipControllers.indexOf('PROCESS_TASK_HANDLE') == -1) {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}ProcessTaskHandleForm;`);
+                }
+                if (skipControllers.indexOf('PROCESS_TASKS') == -1) {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessTasksVO;`);
+                }
+                if (skipControllers.indexOf('PROCESS_CHART') == -1) {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessChartVO;`);
+                }
+                if (skipControllers.indexOf('PROCESS_STATUS') == -1) {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStatusVO;`);
+                }
+                if (skipControllers.indexOf('UNIVERSAL_SELECTION') == -1) {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}UniversalSelectionQuery;`);
+                }
+                if (skipControllers.indexOf('PROCESS_PERMS') == -1) {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessPermsVO;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}ProcessPermsQuery;`);
+                }
+                if (skipControllers.indexOf('EXPORT') == -1) {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}ExportQuery;`);
+
+                    if (f == false) {
+                        basicControllerImports.push('import javax.servlet.http.HttpServletRequest;');
+                        basicControllerImports.push('import javax.servlet.http.HttpServletResponse;');
+                    }
+                    f = true
+                }
+
+                if (skipControllers.indexOf('EXPORT') == -1) {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ExportVO;`);
+                }
+
+                if (skipControllers.indexOf('ADVANCE_EXPORT') == -1) {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}AdvanceExportVO;`);
+                }
+                if (skipControllers.indexOf('EXPORT') == -1 || skipControllers.indexOf('ADVANCE_EXPORT') == -1) {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ExportResultVO;`);
+                }
+
+                if (skipControllers.indexOf('IMPORT') == -1) {
+                    basicControllerImports.push('import org.springframework.web.multipart.MultipartFile;');
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}ImportExcelForm;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ImportResultVO;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}DownloadTemplateQuery;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}DownloadTemplateVO;`);
+                }
+
+
+
                 basePackage = projectInfo.basePackage + ".auto.web.basics.normal";
-                let dictFields: string[] = tableInfo.fields.filter(t => "DICT" == t.dataDomainId).map(k => k.propertyName);
-                let enumFields: string[] = tableInfo.fields.filter(t => "ENUM" == t.dataDomainId).map(k => k.propertyName);
-                let staffFields: string[] = tableInfo.fields.filter(t => "STAFF_MULTIPLE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId);
-                let deptFields: string[] = tableInfo.fields.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId || "orgBy" == t.propertyName);
+                let dictFields: string[] = tableInfo.modelFields.filter(t => "DICT_SINGLE_CHOICE" == t.fieldType || "DICT_MULTIPLE_CHOICE" == t.fieldType).map(k => k.fieldName);
+                let enumFields: string[] = tableInfo.modelFields.filter(t => "ENUM_SINGLE_CHOICE" == t.fieldType || "ENUM_MULTIPLE_CHOICE" == t.fieldType).map(k => k.fieldName);
+                let staffFields: string[] = tableInfo.modelFields.filter(t => "USER_MULTIPLE_CHOICE" == t.fieldType || "USER_SINGLE_CHOICE" == t.fieldType).map(k => k.fieldName);
+                let deptFields: string[] = tableInfo.modelFields.filter(t => "DEPT_MULTIPLE_CHOICE" == t.fieldType || "DEPT_SINGLE_CHOICE" == t.fieldType || "orgBy" == t.fieldName).map(k => k.fieldName);
 
                 await fs.writeFile(`${autoSourceBasePath}/web/basics/normal/${className}Controller.java`, await ejs.renderFtplEjs(
                     `/${autoEjsBasePath}/web/basics/normal/Table_EntityController.ftpl.ejs`,
@@ -296,7 +303,7 @@ export class WebFtpl extends MainHandler {
             }));
 
         if (apis !== null && apis.length !== 0) {
-            // entityController
+            // logicController
             for (const api of apis) {
                 // 主键id数据类型
                 const className = api.className;
