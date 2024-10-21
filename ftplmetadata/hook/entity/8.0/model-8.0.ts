@@ -95,7 +95,7 @@ export class ModelIndex_V2 {
     /**
      * 索引相关字段
      */
-    columns: string[];
+    columns: Model_Index_Column[];
 
     /**
      * 是否为唯一索引
@@ -322,6 +322,161 @@ export class Required_Rule_V2 {
     requiredModelIds: string;
 }
 
+/**
+ * 计算规则（V2）
+ */
+export class Compute_Rule_V2 {
+
+    /**
+     * 主键
+     */
+    id: string;
+
+    /**
+     * 模型主键
+     */
+    modelId: string;
+
+    /**
+     * 模型字段ID
+     */
+    modelColumnId: string;
+
+    /**
+     * 计算公式
+     */
+    formula: string;
+
+    /**
+     * 计算公式翻译
+     */
+    formulaTranslate: string;
+
+    /**
+     * 计算规则扩展信息
+     */
+    extendJson: string;
+}
+
+/**
+ * 提交校验规则（V2）
+ */
+export class Submit_Rule_V2 {
+
+    /**
+     * 主键
+     */
+    id: string;
+
+    /**
+     * 模型主键
+     */
+    modelId: string;
+
+    /**
+     * 模型字段ID
+     */
+    modelColumnId: string;
+
+    /**
+     * 校验类型
+     */
+    verityType: string;
+
+    /**
+     * 校验错误提示
+     */
+    verityErrorTip: string;
+
+    /**
+     * 校验脚本
+     */
+    scriptContent: string;
+
+    /**
+     * 规则类型
+     */
+    ruleType: string;
+
+    /**
+     * 规则json
+     */
+    ruleJson: string;
+
+    /**
+     * 最大值类型(文本长度/数值&日期输入校验才会有值)
+     */
+    maxValueType: string;
+
+    /**
+     * 最大值
+     */
+    maxValue: string;
+
+    /**
+     * 最小值类型(文本长度/数值&日期输入校验才会有值)
+     */
+    minValueType: string;
+
+    /**
+     * 最小值
+     */
+    minValue: string;
+
+    /**
+     * 提交校验规则扩展信息
+     */
+    extendJson: string;
+
+}
+
+/**
+ * 序列号规则（V2）
+ */
+export class Sequence_Rule_V2 {
+
+    /**
+     * 主键
+     */
+    id: string;
+
+    /**
+     * 模型主键
+     */
+    modelId: string;
+
+    /**
+     * 模型字段ID
+     */
+    modelColumnId: string;
+
+    /**
+     * 序列号规则
+     */
+    sequenceRule: string;
+
+    /**
+     * 规则示例
+     */
+    ruleDemo: string;
+
+    /**
+     * 描述
+     */
+    description: string;
+
+    /**
+     * 序列号规则扩展信息
+     */
+    extendJson: string;
+
+    /**
+     * 状态（0:禁用 1:启用）
+     */
+    status: string;
+
+}
+
 ///////////////////////////// 8.0数据模型元数据 /////////////////////////////
 /**
  * 模型
@@ -413,7 +568,7 @@ export class Model_Index_8_0 {
     /**
      * 索引相关字段
      */
-    columns: string[];
+    columns: Model_Index_Column[];
 
     /**
      * 字段名称
@@ -510,7 +665,7 @@ export class Model_Field_8_0 {
     /**
      * 代码字段类型
      */
-    codeFieldType:string;
+    codeFieldType: string;
 
     /**
      * 显示名称
@@ -688,6 +843,13 @@ export class Model_Config_Extend_Json {
      */
     tenant_column: string;
 
+}
+
+export class Model_Index_Column {
+
+    name: string;
+
+    direction: string;
 }
 
 /**
