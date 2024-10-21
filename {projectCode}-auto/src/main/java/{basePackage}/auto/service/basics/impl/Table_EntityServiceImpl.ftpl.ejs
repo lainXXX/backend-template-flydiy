@@ -1534,8 +1534,11 @@ if (table.table.indexJson) { -%>
                 DataCheckUtil.setWrapperOrderField(queryWrapper, field, type.equals("orderByAsc"));
             });
         }
-
-        IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
+        <%_ if (table.table.logicEnable) { -%>
+            IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+        <%_ } else { -%>
+            IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
+        <%_ } -%>
         List<<%- pojoPOClassName %>> records = pageResult.getRecords();
 
         if (records == null || records.isEmpty()) {
@@ -1970,7 +1973,11 @@ if (table.table.indexJson) { -%>
         for (int i = 1; i <= pageIndexMax; i++) {
             queryWrapper.selectAll(<%- className %>PO.class, "t");
             IPage<<%- pojoPOClassName %>> page = new Page<>(i, 10000L);
+            <%_ if (table.table.logicEnable) { -%>
+            IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+            <%_ } else { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
+            <%_ } -%>
             records.addAll(pageResult.getRecords());
 
         }
@@ -2063,7 +2070,11 @@ if (table.table.indexJson) { -%>
         queryWrapper.selectAll(<%- className %>PO.class, "t");
         for (int i = 1; i <= pageIndexMax; i++) {
             IPage<<%- pojoPOClassName %>> page = new Page<>(i, 10000L);
+            <%_ if (table.table.logicEnable) { -%>
+            IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+            <%_ } else { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
+            <%_ } -%>
             records.addAll(pageResult.getRecords());
         }
         <%_ } -%>
@@ -3233,7 +3244,11 @@ if (table.table.indexJson) { -%>
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         for (int i = 1; i <= pageIndexMax; i++) {
             IPage<<%- pojoPOClassName %>> page = new Page<>(i, 10000L);
+            <%_ if (table.table.logicEnable) { -%>
+            IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+            <%_ } else { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
+            <%_ } -%>
             records.addAll(pageResult.getRecords());
         }
         <%_ } -%>
@@ -3302,7 +3317,11 @@ if (table.table.indexJson) { -%>
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         for (int i = 1; i <= pageIndexMax; i++) {
             IPage<<%- pojoPOClassName %>> page = new Page<>(i, 10000L);
+            <%_ if (table.table.logicEnable) { -%>
+            IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+            <%_ } else { -%>
             IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
+            <%_ } -%>
             records.addAll(pageResult.getRecords());
         }
         <%_ } -%>
