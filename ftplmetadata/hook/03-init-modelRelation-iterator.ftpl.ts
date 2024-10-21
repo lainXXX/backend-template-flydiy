@@ -50,7 +50,6 @@ export class InitModelRelationIterator extends MainIteratorHandler<Model_7_0, an
 
     prepare(): Iterator<Model_7_0, any, ModelRelationOption> {
 
-        debugger
         const modelList: Model_V2[] = this.in.modelList;
         const modelFieldList: Model_Field_V2[] = this.in.modelFieldList;
         const sysModelFieldList: Model_Field_V2[] = this.in.sysModelFieldList;

@@ -13,7 +13,6 @@ export class InitModelRelationIteratorItem extends MainIteratorItemHandler<Model
 
     async action(model: Model_7_0, ext: any, options: ModelRelationOption) {
 
-        debugger
         const models: Model_7_0[] = options.models;
         const modelColumns: ModelColumn_7_0[] = options.modelColumns;
         const modelIndexs: ModelIndex_7_0[] = options.modelIndexs;

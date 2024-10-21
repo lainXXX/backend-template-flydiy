@@ -147,7 +147,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.id, " +
             "t1.model_id AS modelId, " +
             "t1.column_name AS columnName, " +
-            "t1.field_name AS filedName, " +
+            "t1.field_name AS fieldName, " +
             "t1.field_type AS fieldType, " +
             "t1.biz_type AS bizType, " +
             "t1.data_type AS dataType, " +
@@ -189,7 +189,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.id, " +
             "t1.model_id AS modelId, " +
             "t1.column_name AS columnName, " +
-            "t1.field_name AS filedName, " +
+            "t1.field_name AS fieldName, " +
             "t1.field_type AS fieldType, " +
             "t1.biz_type AS bizType, " +
             "t1.data_type AS dataType, " +
