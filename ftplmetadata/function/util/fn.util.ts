@@ -7,6 +7,7 @@ import {
 } from "../../hook/entity/6.0/model-6.0";
 import {util} from "@flydiy/sandbox";
 import {ApiDefinition_6_0, InputParam_6_0, OutParam_6_0} from "../../hook/entity/6.0/logic-6.0";
+import {Model_8_0} from "../../hook/entity/8.0/model-8.0";
 
 /**
  * 公共函数
@@ -698,6 +699,24 @@ export class FN {
             }
         }
         return false
+    };
+
+    /**
+     * 获取主键（V8）
+     * @param modelList
+     * @param modelCode
+     */
+    static getPrimaryKey_V8 = (modelList: Model_8_0[], modelCode: string) => {
+        for (const model of modelList) {
+            if (model.code === modelCode) {
+                for (let modelField of model.modelFields) {
+                    if (modelField.isPrimaryKey) {
+                        return modelField;
+                    }
+                }
+            }
+        }
+        return null;
     };
 
     /**
