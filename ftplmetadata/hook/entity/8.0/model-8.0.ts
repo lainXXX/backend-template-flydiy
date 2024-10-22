@@ -634,7 +634,7 @@ export class Model_Config_8_0 {
     /**
      * 模型配置扩展信息
      */
-    extendJson: ExtendJson_8_0;
+    extendJson: Model_Config_Extend_Json;
 }
 
 /**
@@ -843,12 +843,33 @@ export class Model_Config_Extend_Json {
      */
     tenant_column: string;
 
+    /**
+     * 继承类
+     */
+    inherit_class: string;
+
+    /**
+     * 实现接口
+     */
+    implement_interface: string;
+
+    /**
+     * 实现内容
+     */
+    implement_content: string;
+
 }
 
 export class Model_Index_Column {
 
+    /**
+     * 字段名称
+     */
     name: string;
 
+    /**
+     * 排序方向
+     */
     direction: string;
 }
 
