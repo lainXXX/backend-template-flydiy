@@ -1,6 +1,7 @@
 <%_
 const fields = entityMetadata.modelFields;
 const index = entityMetadata.modelIndex;
+const config = entityMetadata.modelConfig;
 const databaseType = projectInfo.databaseType;
 const primaryKeyField = fn.getPrimaryKey(entityMetadata.code) ;
 const encryptionPackage = projectInfo.basePackage
@@ -108,7 +109,13 @@ if (entityMetadata.extendJson && entityMetadata.extendJson.annotation && entityM
         }
 } -%>
 <%_ let inheritClass = 'BasePO<' + idType + '>'
+    if (config && config.extendJson && config.extendJson.inherit_class) {
+        inheritClass = config.extendJson.inherit_class
+    }
     let implementInterface = ''
+    if (config && config.extendJson && config.extendJson.implement_interface) {
+        implementInterface = ' implements ' + config.extendJson.implement_interface
+    }
 -%>
 public class <%- className %>PO extends <%- inheritClass %><%- implementInterface %> {
     private static final long serialVersionUID = 1L;
@@ -138,6 +145,9 @@ fields.forEach(field =>{
 <%_
     let primaryField = null
     fields.forEach(field =>{
+        if (field.fieldType === 'RELATION_MS_MASTER' || field.fieldType === 'RELATION_MS_SLAVE') {
+            return true;
+        }
         const enumConfig = field.enumConfig;
         let annotationCover = false
         if (enumConfig && enumConfig.translate && enumConfig.translate.modelColumn) {
@@ -289,4 +299,7 @@ fields.forEach(field =>{
         super(id);
     }
 
+    <%_ if (config && config.extendJson && config.extendJson.implement_content) { -%>
+        <%- config.extendJson.implement_content %>
+    <%_ } -%>
 }
