@@ -219,19 +219,19 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         //         serviceRuleImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
         //     }
         // })
-        // await fs.writeFile(`${autoSourceBasePath}/service/basics/${className}ServiceRule.java`, await ejs.render(
-        //     await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/Table_ServiceRule.ftpl.ejs`),
-        //     {
-        //         basePackage: basePackage,
-        //         serviceRuleImprots: serviceRuleImprots,
-        //         projectInfo: projectInfo,
-        //         className: className,
-        //         poClassName: poClassName,
-        //         table: table,
-        //         idType: idType,
-        //         baseDependence: baseDependence,
-        //         util: util
-        //     }));
+        await fs.writeFile(`${autoSourceBasePath}/service/basics/${className}ServiceRule.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/Table_ServiceRule.ftpl.ejs`),
+            {
+                basePackage: basePackage,
+                serviceRuleImprots: serviceRuleImprots,
+                projectInfo: projectInfo,
+                className: className,
+                poClassName: poClassName,
+                table: table,
+                idType: idType,
+                baseDependence: baseDependence,
+                util: util
+            }));
 
         basePackage = projectInfo.basePackage + ".auto.service.basics.impl";
 
