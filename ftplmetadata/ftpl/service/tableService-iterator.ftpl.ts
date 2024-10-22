@@ -35,7 +35,6 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
             projectCode: MD.projectCode,
             basePackage: MD.basePackage,
             modelColumns: MD.modelFieldList as Model_Field_V2[],
-
         }
 
         this.fn = {
@@ -51,7 +50,7 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
         // 数据表模型类名前缀
         const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
         const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
-        debugger;
+
         // 主键id数据类型
         let idType = null;
         // 类名
@@ -93,7 +92,6 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
 
 
         const itemList = tables.map((table) => {
-            debugger;
             let associationModelIds: string[] = []
             associationModelIds.push(table.id);
             for (const modelColumn of this.in.modelColumns) {

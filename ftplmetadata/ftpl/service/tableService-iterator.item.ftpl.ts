@@ -18,14 +18,13 @@ export function register() {
 export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_8_0, TableServiceExt, TableServiceOption> {
 
     async action(current: Model_8_0, ext: TableServiceExt, options: TableServiceOption) {
-        debugger;
         await this.runEach(current, ext, options);
         return {};
 
     }
 
     private async runEach(table: Model_8_0, ext: TableServiceExt, options: TableServiceOption) {
-        debugger;
+
 
         const tableClassNamePrefix = options.tableClassNamePrefix;
         const logicClassNamePrefix = options.logicClassNamePrefix;
@@ -72,7 +71,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
 
         }
 
-        debugger;
         // 获取主键类型
         let field = ext.primaryKey;
         let idType = field.codeFieldType;
@@ -95,12 +93,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         //         treeClassName = util.capFirst(logicClassNamePrefix) + table.table.className;
         //     }
         // })
-
-        // 是否生成basic的controller
-        let skipControllers: string[] = [];
-        if (table.extendJson && table.extendJson.skipControllers) {
-            skipControllers = table.extendJson.skipControllers;
-        }
 
         // 公共导包
         let commonImports: string[] = [];
@@ -206,8 +198,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 enableTreeList: enableTreeList,
                 baseDependence: baseDependence,
                 util: util,
-                fn: fn2,
-                skipControllers: skipControllers,
+                fn: fn2
             }));
 
         let serviceRuleImprots: string[] = [];
@@ -228,19 +219,19 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         //         serviceRuleImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
         //     }
         // })
-        await fs.writeFile(`${autoSourceBasePath}/service/basics/${className}ServiceRule.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/Table_ServiceRule.ftpl.ejs`),
-            {
-                basePackage: basePackage,
-                serviceRuleImprots: serviceRuleImprots,
-                projectInfo: projectInfo,
-                className: className,
-                poClassName: poClassName,
-                table: table,
-                idType: idType,
-                baseDependence: baseDependence,
-                util: util
-            }));
+        // await fs.writeFile(`${autoSourceBasePath}/service/basics/${className}ServiceRule.java`, await ejs.render(
+        //     await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/Table_ServiceRule.ftpl.ejs`),
+        //     {
+        //         basePackage: basePackage,
+        //         serviceRuleImprots: serviceRuleImprots,
+        //         projectInfo: projectInfo,
+        //         className: className,
+        //         poClassName: poClassName,
+        //         table: table,
+        //         idType: idType,
+        //         baseDependence: baseDependence,
+        //         util: util
+        //     }));
 
         basePackage = projectInfo.basePackage + ".auto.service.basics.impl";
 
@@ -466,27 +457,27 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.convert.system.AttachmentFieldInfoConvert;`);
         }
 
-        await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceImpl.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_EntityServiceImpl.ftpl.ejs`),
-            {
-                enableTreeList: enableTreeList,
-                hasWorkFlow: true,
-                basePackage: basePackage,
-                entityServiceImplImprots: entityServiceImplImprots,
-                projectInfo: projectInfo,
-                className: className,
-                poClassName: poClassName,
-                multiMeta: multiMeta,
-                enableStaffMulti: enableStaffMulti,
-                enableDeptMulti: enableDeptMulti,
-                attachMeta: attachMeta,
-                hasAttachmentField: hasAttachmentField,
-                table: table,
-                idType: idType,
-                baseDependence: baseDependence,
-                util: util,
-                fn: fn2
-            }));
+        // await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceImpl.java`, await ejs.render(
+        //     await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_EntityServiceImpl.ftpl.ejs`),
+        //     {
+        //         enableTreeList: enableTreeList,
+        //         hasWorkFlow: true,
+        //         basePackage: basePackage,
+        //         entityServiceImplImprots: entityServiceImplImprots,
+        //         projectInfo: projectInfo,
+        //         className: className,
+        //         poClassName: poClassName,
+        //         multiMeta: multiMeta,
+        //         enableStaffMulti: enableStaffMulti,
+        //         enableDeptMulti: enableDeptMulti,
+        //         attachMeta: attachMeta,
+        //         hasAttachmentField: hasAttachmentField,
+        //         table: table,
+        //         idType: idType,
+        //         baseDependence: baseDependence,
+        //         util: util,
+        //         fn: fn2
+        //     }));
 
         let serviceRuleImplImprots: string[] = [];
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
@@ -531,24 +522,24 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         //     }
         // })
 
-        await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceRuleImpl.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_ServiceRuleImpl.ftpl.ejs`),
-            {
-                basePackage: basePackage,
-                serviceRuleImplImprots: serviceRuleImplImprots,
-                projectInfo: projectInfo,
-                className: className,
-                poClassName: poClassName,
-                multiMeta: multiMeta,
-                enableStaffMulti: enableStaffMulti,
-                enableDeptMulti: enableDeptMulti,
-                hasAttachmentField: hasAttachmentField,
-                attachMeta: attachMeta,
-                table: table,
-                idType: idType,
-                baseDependence: baseDependence,
-                util: util,
-            }));
+        // await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceRuleImpl.java`, await ejs.render(
+        //     await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_ServiceRuleImpl.ftpl.ejs`),
+        //     {
+        //         basePackage: basePackage,
+        //         serviceRuleImplImprots: serviceRuleImplImprots,
+        //         projectInfo: projectInfo,
+        //         className: className,
+        //         poClassName: poClassName,
+        //         multiMeta: multiMeta,
+        //         enableStaffMulti: enableStaffMulti,
+        //         enableDeptMulti: enableDeptMulti,
+        //         hasAttachmentField: hasAttachmentField,
+        //         attachMeta: attachMeta,
+        //         table: table,
+        //         idType: idType,
+        //         baseDependence: baseDependence,
+        //         util: util,
+        //     }));
 
 //         basePackage = projectInfo.basePackage + ".auto.plugin.basics";
 //
