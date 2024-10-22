@@ -28,6 +28,19 @@ export class FN {
         return false;
     };
 
+    /**
+     * 检查模型是否存在枚举字段
+     * @param table
+     */
+    static checkTableExistsEnum_V8 = function (table: any) {
+        for (let fd of table.modelFields) {
+            if (fd.fieldType == 'ENUM_SINGLE_CHOICE' || fd.fieldType == 'ENUM_MULTIPLE_CHOICE') {
+                return true;
+            }
+        }
+        return false;
+    };
+
 
     /**
      * 子类去重
