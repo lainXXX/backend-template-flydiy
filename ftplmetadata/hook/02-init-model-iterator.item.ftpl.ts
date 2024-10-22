@@ -62,6 +62,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                     modelConfigMetadata.enableIndex = modelConfig.enableIndex == "1" ? true : false;
                     modelConfigMetadata.enableWorkflow = modelConfig.enableWorkflow == "1" ? true : false;
                     modelConfigMetadata.fuzzyMatchColumns = modelConfig.fuzzyMatchColumns;
+                    modelConfigMetadata.extendJson = modelConfig.extendJson;
                     modelMetadata.modelConfig = modelConfigMetadata;
                 }
             }
