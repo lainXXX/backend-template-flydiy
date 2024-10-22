@@ -110,7 +110,6 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
             modelMetadata.modelIndex = modelIndexMetadataList;
         }
 
-        debugger
         // 模型关联关系构造
         if (currentModelFieldList != null && currentModelFieldList.length > 0) {
             this.buildRelation(modelMetadata, currentModelFieldList, modelFieldList, modelList);
