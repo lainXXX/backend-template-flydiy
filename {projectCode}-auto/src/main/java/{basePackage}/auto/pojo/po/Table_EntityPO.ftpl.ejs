@@ -1,5 +1,6 @@
 <%_
-const fields = entityMetadata.modelFields ;
+const fields = entityMetadata.modelFields;
+const index = entityMetadata.modelIndex;
 const databaseType = projectInfo.databaseType;
 const primaryKeyField = fn.getPrimaryKey(entityMetadata.code) ;
 const encryptionPackage = projectInfo.basePackage
@@ -84,6 +85,17 @@ if (entityMetadata.extendJson && entityMetadata.extendJson.annotation && entityM
 <%_ } -%>
 @Entity(name = "<%- entityMetadata.name %>")
 @Table(appliesTo = "<%- entityMetadata.name %>", comment = "<%- entityMetadata.description %>")
+<%_ if (index != null && index.length > 0) { -%>
+@javax.persistence.Table(indexes = {
+    <%_ index.forEach ((item, size) => { -%>
+        <%_ if (size == index.length - 1) { -%>
+            @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>", unique = false)
+        <%_ } else { -%>
+            @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>", unique = false),
+        <%_ } -%>
+    <%_ }) -%>
+    })
+<%_ } -%>
 @TableName(value = "<%- entityMetadata.name %>", autoResultMap = true)
     <%_ if (databaseType === 'ORACLE' && primaryKeyField.primaryKeyPolicy === 'IDENTITY') {
         if (util.startsWith(entityMetadata.name, 't_') || util.startsWith(entityMetadata.name, 'T_')) {
@@ -128,9 +140,9 @@ fields.forEach(field =>{
 <%_
     let primaryField = null
     fields.forEach(field =>{
-        const columnConfig = field.columnConfig;
+        const enumConfig = field.enumConfig;
         let annotationCover = false
-        if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+        if (enumConfig && enumConfig.translate && enumConfig.translate.modelColumn) {
             return;
         }
 -%>
