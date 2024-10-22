@@ -123,8 +123,7 @@ export class SystemPojoFtpl extends MainHandler {
                             util: util,
                         }));
 
-            // dict data
-
+                // dict data
                 await fs.writeFile(`${autoSourceBasePath}/pojo/po/DictDataPO.java`,
                     await ejs.render(
                         await fs.getFtplEjs(`/${autoEjsBasePath}/pojo/po/DictDataPO.ftpl.ejs`),
