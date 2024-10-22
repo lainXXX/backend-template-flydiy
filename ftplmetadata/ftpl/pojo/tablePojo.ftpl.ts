@@ -1,8 +1,7 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
 import {MainHandler} from "../../handler.interface";
 import {FN} from "../../function/util/fn.util";
-import {Field_6_0} from "../../hook/entity/6.0/model-6.0";
-import {Model_Field_8_0,Model_Index_8_0} from "../../hook/entity/8.0/model-8.0";
+import {Model_Field_8_0} from "../../hook/entity/8.0/model-8.0";
 
 export function register() {
     return new TablePojoFtpl();
