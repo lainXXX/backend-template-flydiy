@@ -1,8 +1,8 @@
 package <%- basePackage %>;
 <%_ let enumType = 'String';
     let interfaceType = 'IStringEnum';
-    if (field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-        enumType = field.columnConfig.enum.type;
+    if (field.enumConfig && field.enumConfig.enum && field.enumConfig.enum.type) {
+        enumType = field.enumConfig.enum.type;
     }
     if (enumType === 'Integer') {
         interfaceType = 'IIntegerEnum';
@@ -24,10 +24,10 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum <%-className %> implements <%-interfaceType %> {
-    <%_ if (field.columnConfig && field.columnConfig.enum) {
-        let enumConfig = field.columnConfig.enum;
+    <%_ if (field.enumConfig && field.enumConfig.enum) {
+        let enumConfig = field.enumConfig.enum;
         enumConfig.values.forEach(em => {
-        let enumName = field.propertyName + "_" + em.value -%>
+        let enumName = field.fieldName + "_" + em.value -%>
 <%_ if (enumType == 'Integer') { -%>
 
     /**

@@ -3,7 +3,7 @@ import {Iterator, IteratorItem, MainIteratorHandler} from "../../handler.interfa
 import {LogicInfo_7_0} from "../../hook/entity/7.0/logic-7.0";
 import {FN} from "../../function/util/fn.util";
 import {ModelColumn_7_0} from "../../hook/entity/7.0/model-7.0";
-import {Model_8_0} from "../../hook/entity/8.0/model-8.0";
+import {Model_8_0, Model_Field_V2} from "../../hook/entity/8.0/model-8.0";
 
 export function register() {
     return new TableServiceIteratorFtpl();
@@ -19,7 +19,7 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
         logicInfos: Array<LogicInfo_7_0>,
         projectCode: string,
         basePackage: string,
-        modelColumns: ModelColumn_7_0[],
+        modelColumns: Model_Field_V2[],
     }
 
     fn: {
@@ -34,7 +34,7 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
             logicInfos: MD.logicInfos as Array<LogicInfo_7_0>,
             projectCode: MD.projectCode,
             basePackage: MD.basePackage,
-            modelColumns: MD.modelColumns as ModelColumn_7_0[],
+            modelColumns: MD.modelFieldList as Model_Field_V2[],
         }
 
         this.fn = {
@@ -50,7 +50,7 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
         // 数据表模型类名前缀
         const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
         const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
-        debugger;
+
         // 主键id数据类型
         let idType = null;
         // 类名
@@ -92,31 +92,30 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
 
 
         const itemList = tables.map((table) => {
-            debugger;
-            // let associationModelIds: string[] = []
-            // associationModelIds.push(table.id);
-            // for (const modelColumn of this.in.modelColumns) {
-            //     if (modelColumn.columnConfig
-            //         && modelColumn.columnConfig.translate
-            //         && modelColumn.columnConfig.translate.modelColumn
-            //         && modelColumn.columnConfig.translate.refModel
-            //         && modelColumn.columnConfig.translate.refColumn
-            //         && modelColumn.columnConfig.translate.refColumnShow) {
-            //         associationModelIds.push(modelColumn.columnConfig.translate.refModel)
-            //     }
-            //     if (modelColumn.refModelId === table.table.id) {
-            //         associationModelIds.push(modelColumn.modelId)
-            //     } else if (modelColumn.modelId === table.table.id && modelColumn.refModelId) {
-            //         associationModelIds.push(modelColumn.refModelId)
-            //     }
-            // }
-            // const associationModels = tables.filter(table => associationModelIds.includes(table.table.id))
+            let associationModelIds: string[] = []
+            associationModelIds.push(table.id);
+            for (const modelColumn of this.in.modelColumns) {
+                if (modelColumn.enumConfig
+                    && modelColumn.enumConfig.translate
+                    && modelColumn.enumConfig.translate.modelColumn
+                    && modelColumn.enumConfig.translate.refModel
+                    && modelColumn.enumConfig.translate.refColumn
+                    && modelColumn.enumConfig.translate.refColumnShow) {
+                    associationModelIds.push(modelColumn.enumConfig.translate.refModel)
+                }
+                if (modelColumn.refModelCode === table.code) {
+                    associationModelIds.push(modelColumn.modelId)
+                } else if (modelColumn.modelId === table.id && modelColumn.refModelCode) {
+                    associationModelIds.push(modelColumn.modelId)
+                }
+            }
+            const associationModels = tables.filter(table => associationModelIds.includes(table.id))
 
             const ext: TableServiceExt = {
                 hasTreeList: false,
                 primaryKey: this.fn.getPrimaryKey(table.code),
                 checkTableExistsEnum: FN.checkTableExistsEnum_V8(table),
-                associationModels: table.children,
+                associationModels: associationModels,
             }
 
             return new IteratorItem(table, ext);

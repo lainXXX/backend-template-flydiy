@@ -634,7 +634,7 @@ export class Model_Config_8_0 {
     /**
      * 模型配置扩展信息
      */
-    extendJson: ExtendJson_8_0;
+    extendJson: Model_Config_Extend_Json;
 }
 
 /**
@@ -843,12 +843,33 @@ export class Model_Config_Extend_Json {
      */
     tenant_column: string;
 
+    /**
+     * 继承类
+     */
+    inherit_class: string;
+
+    /**
+     * 实现接口
+     */
+    implement_interface: string;
+
+    /**
+     * 实现内容
+     */
+    implement_content: string;
+
 }
 
 export class Model_Index_Column {
 
+    /**
+     * 字段名称
+     */
     name: string;
 
+    /**
+     * 排序方向
+     */
     direction: string;
 }
 
@@ -858,17 +879,17 @@ export class Model_Index_Column {
 export enum ModelFieldBizTypeEnum {
 
     /**
-     * 主从单条
+     * 主从-主
      */
     RELATION_MS_MASTER = 'RELATION_MS_MASTER',
 
     /**
-     * 主从多条
+     * 主从-从
      */
     RELATION_MS_SLAVE = 'RELATION_MS_SLAVE',
 
     /**
-     * 引用单条
+     * 引用
      */
     RELATION_SINGLE_REF = 'RELATION_SINGLE_REF',
 
