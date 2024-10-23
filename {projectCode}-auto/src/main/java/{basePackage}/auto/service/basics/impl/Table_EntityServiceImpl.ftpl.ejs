@@ -109,33 +109,18 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
  let optimisticLockName = null;
  let optimisticLockType = null;
  let parentPropertyName  = null;
- table.fields.forEach(field => {
-     if (field.optimisticLock) {
-         optimisticLockName = field.propertyName;
-         optimisticLockType = field.propertyType;
+ table.modelFields.forEach(field => {
+     if (field.modelConfig.enableOptimisticLock) {
+         optimisticLockName = field.fieldName;
+         optimisticLockType = field.codeFieldType;
      }
      if (field.enableTreeList === '1') {
-         parentPropertyName = field.propertyName;
+         parentPropertyName = field.fieldName;
      }
  })
- let isDelete = false
- table.apiDefinitions.forEach(apiDefinition => {
-    const base = apiDefinition.base;
-    if (base.status === 'UNFINISH') {
-        return true;
-    }
-    const methodName = util.uncapFirst(base.methodName);
-    const methodNameUpper = util.capFirst(base.methodName);
-    const methodClassName = className + methodNameUpper;
-    const methodVOClassName = methodClassName + 'VO';
-    const methodFormClassName = methodClassName + 'Form';
-    const apiType = base.apiType;
-    if (apiType === 'DELETE' || apiType === 'BATCH_DELETE' || apiType === 'DELETE_BY_PARAM') {
-        isDelete = true
-    }
-    const maxPageSize = base.maxPageSize;
-    const maxRemoveSize = base.maxRemoveSize;
-    if (apiType === 'CREATE') { -%>
+-%>
+
+    // apiType === 'CREATE'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public <%- idType %> <%- methodName %>(<%- className + 'Form' %> form) {
@@ -221,8 +206,7 @@ if (table.table.indexJson) { -%>
         return record.getId();
     }
 
-<%_ }
-    if (apiType == 'UPDATE') { -%>
+    // apiType == 'UPDATE'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean <%- methodName %>(<%- className + 'Form' %> form) {
@@ -368,8 +352,7 @@ if (table.table.indexJson) { -%>
         return updateFlag > 0;
     }
 
-    <%_ }
-    if (apiType == 'SAVE_OR_UPDATE') { -%>
+    // apiType == 'SAVE_OR_UPDATE'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public <%- idType %> <%- methodName %>(<%- className + 'Form' %> form) {
@@ -544,8 +527,7 @@ if (table.table.indexJson) { -%>
         return record.getId();
     }
 
-    <%_ }
-    if (apiType == 'BATCH_CREATE') { -%>
+    // apiType == 'BATCH_CREATE'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public List<<%- idType %>> <%- methodName %>(List<<%- className + 'Form' %>> forms) {
@@ -636,8 +618,7 @@ if (table.table.indexJson) { -%>
         return ids;
     }
 
-    <%_ }
-    if (apiType == 'IMPORT') { -%>
+    // apiType == 'IMPORT'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean <%- methodName %>(List<<%- methodFormClassName %>> forms) {
@@ -669,7 +650,7 @@ if (table.table.indexJson) { -%>
         return true;
     }
 
-    <%_} if (apiType == 'NEW_IMPORT') { -%>
+    // apiType == 'NEW_IMPORT')
     @Override
     @Transactional(rollbackFor = Exception.class)
     public List<<%- methodFormClassName %>> importExcel(String importMode, List<<%- methodFormClassName %>> forms, ImportResultVO importResultVO) {
@@ -985,8 +966,7 @@ if (table.table.indexJson) { -%>
         return failureDataList;
     }
 
-    <%_ }
-    if (apiType == 'BATCH_UPDATE') { -%>
+    // apiType == 'BATCH_UPDATE'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean <%- methodName %>(List<<%- className + 'Form' %>> forms) {
@@ -1102,8 +1082,7 @@ if (table.table.indexJson) { -%>
         return true;
     }
 
-    <%_ }
-    if (apiType == 'BATCH_DELETE') { -%>
+    // apiType == 'BATCH_DELETE'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean <%- methodName %>(List<<%- idType %>> ids) {
@@ -1163,8 +1142,7 @@ if (table.table.indexJson) { -%>
         return true;
     }
 
-    <%_ }
-    if (apiType == 'FINDONE') { -%>
+    // apiType == 'FINDONE'
     @Override
     public <%- className + 'VO' %> <%- methodName %>(<%- idType %> id) {
 
@@ -1213,8 +1191,7 @@ if (table.table.indexJson) { -%>
         return result;
     }
 
-    <%_ }
-    if (apiType == 'BATCH_FINDONE') { -%>
+    // apiType == 'BATCH_FINDONE'
     @Override
     public List<<%- className + 'VO' %>> <%- methodName %>(List<<%- idType %>> ids) {
 
@@ -1270,8 +1247,7 @@ if (table.table.indexJson) { -%>
         return results;
     }
 
-    <%_ }
-    if (apiType == 'SEARCH') { -%>
+    // apiType == 'SEARCH'
     @Override
     public PageData<<%- className + 'VO' %>> <%- methodName %>(<%- className %>Query query, PageQuery pageQuery) {
 
@@ -1370,8 +1346,7 @@ if (table.table.indexJson) { -%>
         return pageResultVO;
     }
 
-    <%_ }
-    if (apiType == 'FUZZY_SEARCH') { -%>
+    // apiType == 'FUZZY_SEARCH'
     @Override
     public PageData<<%- className + 'VO' %>> <%- methodName %>(<%- className %>FuzzyQuery query, PageQuery pageQuery) {
 
@@ -1487,6 +1462,7 @@ if (table.table.indexJson) { -%>
     <%_ } -%>
     }
 
+    // apiType == 'FUZZY_SEARCH'
     @Override
     public PageData<<%- className + 'VO' %>> <%- methodName %>(<%- className %>FuzzyQuery query, PageQuery pageQuery, Map<String, String> sort) {
 
@@ -1602,9 +1578,7 @@ if (table.table.indexJson) { -%>
         <%_ } -%>
     }
 
-
-    <%_ }
-    if (apiType == 'COUNT_SEARCH') { -%>
+    // apiType == 'COUNT_SEARCH'
     @Override
     public Long <%- methodName %>(<%- className %>Query query) {
 
@@ -1631,8 +1605,7 @@ if (table.table.indexJson) { -%>
         return count;
     }
 
-    <%_ }
-    if (apiType == 'DELETE_BY_PARAM') { -%>
+    // apiType == 'DELETE_BY_PARAM'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long <%- methodName %>(<%- className %>Query query) {
@@ -1701,8 +1674,7 @@ if (table.table.indexJson) { -%>
         return Long.valueOf(records.size());
     }
 
-    <%_ }
-    if (apiType == 'FINDONE_BY_PARAM') { -%>
+    // apiType == 'FINDONE_BY_PARAM'
     @Override
     public <%- className + 'VO' %> <%- methodName %>(<%- className %>Query query) {
 
@@ -1759,8 +1731,7 @@ if (table.table.indexJson) { -%>
         return result;
     }
 
-    <%_ }
-    if (apiType == 'FUZZY_FINDALL') { -%>
+    // apiType == 'FUZZY_FINDALL'
     @Override
     public List<<%- className + 'VO' %>> <%- methodName %>(<%- className %>FuzzyQuery query) {
 
@@ -1850,6 +1821,7 @@ if (table.table.indexJson) { -%>
         <%_ } -%>
     }
 
+    // apiType == 'FUZZY_FINDALL'
     @Override
     public List<<%- className + 'VO' %>> <%- methodName %>(<%- className %>FuzzyQuery query, Map<String, String> sort) {
 
@@ -1933,9 +1905,7 @@ if (table.table.indexJson) { -%>
         <%_ } -%>
     }
 
-
-    <%_ }
-    if (apiType == 'FINDALL') { -%>
+    // apiType == 'FINDALL'
     @Override
     public List<<%- className + 'VO' %>> <%- methodName %>(<%- className %>Query query) {
 
@@ -2028,8 +1998,7 @@ if (table.table.indexJson) { -%>
         return results;
     }
 
-    <%_ }
-    if (apiType == 'EXPORT' ) { -%>
+    // apiType == 'EXPORT'
     @Override
     public List<<%- methodVOClassName %>> <%- methodName %>(<%- methodClassName %>Query query) {
 
@@ -2095,6 +2064,7 @@ if (table.table.indexJson) { -%>
         return results;
     }
 
+    // apiType == 'EXPORT'
     @Override
     public List<<%- methodVOClassName %>> <%- methodName %>(<%- methodClassName %>Query query, int pageIndex, int pageSize) {
 
@@ -2156,6 +2126,7 @@ if (table.table.indexJson) { -%>
         return exportDataList;
     }
 
+    // apiType == 'EXPORT'
     @Override
     public List<<%- methodVOClassName %>> getExportDataByIds(List<<%- idType %>> ids) {
 
@@ -2197,8 +2168,7 @@ if (table.table.indexJson) { -%>
         return exportDataList;
     }
 
-    <%_ }
-    if (apiType == 'ADVANCE_SEARCH') { -%>
+    // apiType == 'ADVANCE_SEARCH'
     @Override
     public PageData<<%- className + 'VO' %>> <%- methodName %>(<%- methodClassName %>Criteria query, PageQuery pageQuery) {
 
@@ -2286,8 +2256,7 @@ if (table.table.indexJson) { -%>
         return pageResultVO;
     }
 
-    <%_ }
-    if (apiType == 'ADVANCE_FINDONE_BY_PARAM') { -%>
+    // apiType == 'ADVANCE_FINDONE_BY_PARAM'
     @Override
     public <%- className + 'VO' %> <%- methodName %>(<%- methodClassName %>Criteria query) {
 
@@ -2330,8 +2299,7 @@ if (table.table.indexJson) { -%>
         return result;
     }
 
-    <%_ }
-    if (apiType == 'ADVANCE_FINDALL') { -%>
+    // apiType == 'ADVANCE_FINDALL'
     @Override
     public List<<%- className + 'VO' %>> <%- methodName %>(<%- methodClassName %>Criteria query) {
 
@@ -2402,8 +2370,7 @@ if (table.table.indexJson) { -%>
         return results;
     }
 
-    <%_ }
-    if (apiType == 'ADVANCE_COUNT_SEARCH') { -%>
+    // apiType == 'ADVANCE_COUNT_SEARCH'
     @Override
     public Long <%- methodName %>(<%- methodClassName %>Criteria query) {
 
@@ -2428,8 +2395,7 @@ if (table.table.indexJson) { -%>
         return count;
     }
 
-    <%_ }
-    if (apiType == 'ADVANCE_EXPORT') { -%>
+    // apiType == 'ADVANCE_EXPORT'
     @Override
     public List<<%- methodVOClassName %>> <%- methodName %>(<%- methodClassName %>Criteria query, int pageIndex, int pageSize) {
 
@@ -2488,6 +2454,7 @@ if (table.table.indexJson) { -%>
         return exportDataList;
     }
 
+    // apiType == 'ADVANCE_EXPORT'
     @Override
     public List<<%- methodVOClassName %>> getAdvanceExportDataByIds(List<<%- idType %>> ids) {
 
@@ -2528,6 +2495,7 @@ if (table.table.indexJson) { -%>
         return exportDataList;
     }
 
+    // apiType == 'ADVANCE_EXPORT'
     @Override
     public Long getAdvanceExportTotal(<%- methodClassName %>Criteria query) {
 
@@ -2549,8 +2517,7 @@ if (table.table.indexJson) { -%>
         return count;
     }
 
-    <%_ }
-    if (apiType == 'PROCESS_START') { -%>
+    // apiType == 'PROCESS_START'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public <%- className %>ProcessStartVO <%- methodName %>(<%- className %>ProcessStartForm form) {
@@ -2696,6 +2663,7 @@ if (table.table.indexJson) { -%>
         return vo;
     }
 
+    // apiType == 'PROCESS_START'
     @Override
     public <%- className %>ProcessStartVO processStart(<%- pojoPOClassName %> record, String title, String processDefinitionKey, String processDefinitionId, Integer priority) {
 
@@ -2767,8 +2735,7 @@ if (table.table.indexJson) { -%>
         return vo;
     }
 
-    <%_ }
-    if (apiType == 'PROCESS_TASK_HANDLE') { -%>
+    // apiType == 'PROCESS_TASK_HANDLE'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean <%- methodName %>(<%- className %>ProcessTaskHandleForm form) {
@@ -2870,8 +2837,7 @@ if (table.table.indexJson) { -%>
         }
     }
 
-    <%_ }
-    if (apiType == 'PROCESS_TASKS') { -%>
+    // apiType == 'PROCESS_TASKS'
     @Override
     public List<<%- processTasksVOClassName %>> <%- methodName %>(<%- idType %> id) {
 
@@ -2906,8 +2872,7 @@ if (table.table.indexJson) { -%>
         return CollUtil.newArrayList();
     }
 
-    <%_ }
-    if (apiType == 'PROCESS_CHART') { -%>
+    // apiType == 'PROCESS_CHART'
     @Override
     public <%- className %>ProcessChartVO <%- methodName %>(<%- idType %> id) {
 
@@ -2941,8 +2906,7 @@ if (table.table.indexJson) { -%>
         return null;
     }
 
-    <%_ }
-    if (apiType == 'PROCESS_STATUS') { -%>
+    // apiType == 'PROCESS_STATUS'
     @Override
     public <%- className %>ProcessStatusVO <%- methodName %>(<%- idType %> id) {
 
@@ -2976,8 +2940,7 @@ if (table.table.indexJson) { -%>
         return null;
     }
 
-    <%_ }
-    if (apiType == 'PROCESS_PERMS') { -%>
+    // apiType == 'PROCESS_PERMS'
     @Override
     public <%- className %>ProcessPermsVO <%- methodName %>(<%- className %>ProcessPermsQuery query) {
         // 获取当前登录用户信息
@@ -3011,8 +2974,7 @@ if (table.table.indexJson) { -%>
         return null;
     }
 
-    <%_ }
-    if (apiType == 'START_WORK_FLOW') { -%>
+    // apiType == 'START_WORK_FLOW'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public ResponseInfo<<%- defaultObjectClassName %>> <%- methodName %>(<%- className %>DTO dto) {
@@ -3106,8 +3068,7 @@ if (table.table.indexJson) { -%>
         return ResponseInfo.<<%- defaultObjectClassName %>>success().data(record.getId());
     }
 
-    <%_ }
-    if (apiType == 'WORK_FLOW_APPROVAL') { -%>
+    // apiType == 'WORK_FLOW_APPROVAL'
     @Override
     public boolean flowCenterChangeStateById(ProcessHandlerParamsVo processHandlerParamsVo, String state) {
 
@@ -3136,6 +3097,7 @@ if (table.table.indexJson) { -%>
         return this.updateById(record);
     }
 
+    // apiType == 'WORK_FLOW_APPROVAL'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public <%- idType %> <%- methodName %>(ApprovalForm form) {
@@ -3154,6 +3116,7 @@ if (table.table.indexJson) { -%>
         }
     }
 
+    // apiType == 'WORK_FLOW_APPROVAL'
     @Override
     public boolean workflowChangeStateById(ProcessHandlerParamsVo params, String state) {
 
@@ -3183,8 +3146,7 @@ if (table.table.indexJson) { -%>
     <%_ } -%>
     }
 
-<%_ }
-    if (apiType === 'UNIVERSAL_SELECTION') { -%>
+    // apiType === 'UNIVERSAL_SELECTION'
     @Override
     public List<<%- voClassName %>> selectByUniqueKeyArray(List<<%- defaultObjectClassName %>> uniqueKeyArray, String fieldCode) {
         QueryWrapper<<%- pojoPOClassName %>> queryWrapper = new QueryWrapper<>();
@@ -3198,8 +3160,8 @@ if (table.table.indexJson) { -%>
         return records.stream().map(<%- className %>Convert::toVo).collect(Collectors.toList());
     }
 
-    <%_ }
-    if (apiType === 'TREE_LIST' && enableTreeList) { -%>
+<%_ if (enableTreeList) { -%>
+    // apiType === 'TREE_LIST'
     @Override
     public List<<%- voClassName %>> treeList(<%- className %>Query query) {
 
@@ -3269,6 +3231,7 @@ if (table.table.indexJson) { -%>
         return resultTree;
     }
 
+    // apiType === 'TREE_LIST'
     @Override
     public List<<%- voClassName %>> lazyTreeList(<%- className %>Query query) {
 
@@ -3334,10 +3297,8 @@ if (table.table.indexJson) { -%>
 
         return results;
     }
+<%_ } -%>
 
-    <%_}
-});
-if (isDelete) { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteById(<%- idType %> id) {
@@ -3398,8 +3359,7 @@ if (isDelete) { -%>
         return true;
     }
 
-<%_ }
-if (table.table.optimisticLock) { -%>
+<%_ if (table.table.optimisticLock) { -%>
     private void checkOptimisticLock(<%- idType %> id, <%- optimisticLockType %> <%- optimisticLockName %>) {
         // 检查乐观锁版本号是否一致
         <%- pojoPOClassName %> record = mapper.selectById(id);
@@ -3416,8 +3376,8 @@ if (table.table.optimisticLock) { -%>
         }
         return null;
     }
-
 <%_ } -%>
+
 <%_ table = fn.getCurrentTable()
     if (table.table.indexJson) { -%>
     @Override
@@ -3442,8 +3402,8 @@ if (table.table.optimisticLock) { -%>
 
         return count;
     }
+<%_ } -%>
 
-    <%_ } -%>
 <%_ table.fields.forEach(field => {
     if (field.dataDomainId == "REF" || field.dataDomainId == "MASTER_SLAVE") {
         let refTable = fn.getTableById(field.refModelId)
