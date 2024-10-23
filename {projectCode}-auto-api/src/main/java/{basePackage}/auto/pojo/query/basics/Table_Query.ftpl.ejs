@@ -1,8 +1,7 @@
 <%_
 // 定义页面模版全局变量
-const className = apiClassName;
-const inputParams = apiDefinition.inputParams;
-const base = apiDefinition.base
+const fields = table.modelFields;
+const className = inParamType;
 const DATA_DOMAIN_OBJECT = 'Object';
 -%>
 package <%- basePackage %>;
@@ -49,68 +48,67 @@ import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumArrayDeserializer
 public class <%- util.capFirst(className) %> extends QUERY implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    <%_ inputParams.forEach(inputParam => {
-        let paramType = inputParam.propertyType == 'Enum' ? (poClassName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType; -%>
-        <%_ if(inputParam.buildIn === false) { -%>
+    <%_ fields.forEach(field => {
+        let paramType = field.codeFieldType;
+        if (field.bizType === 'AUDIT_CREATED_BY' || field.bizType === 'AUDIT_LAST_MODIFIED_BY' || field.bizType === 'AUDIT_OWNED_BY' || field.bizType === 'AUDIT_ORG_BY') {
+            paramType = 'String'
+        } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") {
+            paramType = poClassName + util.capFirst(field.fieldName) + 'Enum'
+        } -%>
     /**
-     * <%- inputParam.propertyDisplayName %>
+     * <%- field.displayName %>
      */
-    @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
-        <%_ } else { -%>
-    @ApiModelProperty(hidden = true)
+    @ApiModelProperty("<%- field.displayName %>")
+        <%_ if (field.validateRule !== null && field.validateRule !== '') { -%>
+    <%- field.validateRule %>
         <%_ } -%>
-        <%_ if (inputParam.validateRule !== null && inputParam.validateRule !== '') { -%>
-    <%- inputParam.validateRule %>
+        <%_ if (field.notNull && paramType == 'String') { -%>
+    @NotBlank(message = "<%- field.fieldName %>不能为空")
+        <%_ } else if (field.notNull) { -%>
+    @NotEmpty(message = "<%- field.fieldName %>不能为空")
         <%_ } -%>
-        <%_ if (inputParam.notNull && paramType == 'String' && !inputParam.array) { -%>
-    @NotBlank(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } else if (inputParam.notNull && inputParam.array) { -%>
-    @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
-    @NotNull(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } -%>
-        <%_ if (inputParam.propertyType === 'Long') { -%>
+        <%_ if (field.codeFieldType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
-        <%_ if (inputParam.propertyType == 'Enum') { -%>
-            <%_ if (inputParam.array && inputParam.enumType == 'String') { -%>
+        <%_ if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
+            <%_ if (field.array && field.enumType == 'String') { -%>
     @JsonDeserialize(using = StringEnumArrayDeserializer.class)
-            <%_ } else if (inputParam.array && inputParam.enumType == 'Integer') { -%>
+            <%_ } else if (field.array && field.enumType == 'Integer') { -%>
     @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
-            <%_ } else if (!inputParam.array && inputParam.enumType == 'Integer') { -%>
+            <%_ } else if (!field.array && field.enumType == 'Integer') { -%>
     @JsonDeserialize(using = IntegerEnumDeserializer.class)
             <%_ } else { -%>
     @JsonDeserialize(using = StringEnumDeserializer.class)
             <%_ } -%>
         <%_ } -%>
-        <%_ if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
-    private List<String> <%- util.toCamelCase(inputParam.propertyName, false) %> = new ArrayList<>();
-        <%_ } else if (inputParam.dataDomainId === 'ATTACHMENT') { -%>
-    private List<AttachmentFieldInfo> <%- util.toCamelCase(inputParam.propertyName, false) %> = new ArrayList<>();
+        <%_ if (field.fieldType === 'STAFF_MULTIPLE' || field.fieldType === 'DEPT_MULTIPLE') { -%>
+    private List<String> <%- util.toCamelCase(field.fieldName, false) %> = new ArrayList<>();
+        <%_ } else if (field.fieldType === 'ATTACHMENT') { -%>
+    private List<AttachmentFieldInfo> <%- util.toCamelCase(field.fieldName, false) %> = new ArrayList<>();
         <%_ } else { -%>
-    private <%- paramType %> <%- util.toCamelCase(inputParam.propertyName, false) %>;
+    private <%- paramType %> <%- util.toCamelCase(field.fieldName, false) %>;
         <%_ } -%>
 
                 <%_ if (paramType === 'String' || paramType === 'Long' || paramType === 'Date' || paramType === 'Integer' || paramType === 'BigDecimal' || paramType === 'JsonNode') { -%>
     /**
-     * <%- inputParam.propertyDisplayName %>集合(内置参数)
+     * <%- field.displayName %>集合(内置参数)
      */
-    @ApiModelProperty(value ="<%- inputParam.propertyDisplayName %>集合(内置参数)", hidden = true)
-    private List<<%- paramType %>> <%- util.toCamelCase(inputParam.propertyName, false) %>_List = new ArrayList<>();
+    @ApiModelProperty(value ="<%- field.displayName %>集合(内置参数)", hidden = true)
+    private List<<%- paramType %>> <%- util.toCamelCase(field.fieldName, false) %>_List = new ArrayList<>();
 
-                <%_ } else if (inputParam.dataDomainId === 'STAFF_MULTIPLE' || inputParam.dataDomainId === 'DEPT_MULTIPLE') { -%>
+                <%_ } else if (field.fieldType === 'STAFF_MULTIPLE' || field.fieldType === 'DEPT_MULTIPLE') { -%>
     /**
-     * <%- inputParam.propertyDisplayName %>集合(内置参数)
+     * <%- field.displayName %>集合(内置参数)
      */
-    @ApiModelProperty(value ="<%- inputParam.propertyDisplayName %>集合(内置参数)", hidden = true)
-    private List<String> <%- util.toCamelCase(inputParam.propertyName, false) %>_List = new ArrayList<>();
+    @ApiModelProperty(value ="<%- field.displayName %>集合(内置参数)", hidden = true)
+    private List<String> <%- util.toCamelCase(field.fieldName, false) %>_List = new ArrayList<>();
 
-                <%_ } else if (inputParam.dataDomainId === 'ATTACHMENT') { -%>
+                <%_ } else if (field.fieldType === 'ATTACHMENT') { -%>
     /**
-     * <%- inputParam.propertyDisplayName %>集合(内置参数)
+     * <%- field.displayName %>集合(内置参数)
      */
-    @ApiModelProperty(value ="<%- inputParam.propertyDisplayName %>集合(内置参数)", hidden = true)
-    private List<AttachmentFieldInfo> <%- util.toCamelCase(inputParam.propertyName, false) %>_List = new ArrayList<>();
+    @ApiModelProperty(value ="<%- field.displayName %>集合(内置参数)", hidden = true)
+    private List<AttachmentFieldInfo> <%- util.toCamelCase(field.fieldName, false) %>_List = new ArrayList<>();
                 <%_ }  -%>
     <%_ }) -%>
     /**

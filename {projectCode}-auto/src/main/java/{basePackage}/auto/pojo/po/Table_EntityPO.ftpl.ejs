@@ -286,6 +286,8 @@ fields.forEach(field =>{
     @Transient
     @TableField(exist = false)
     private List<AttachmentFieldInfo> <%- field.fieldName %>;
+    <%_ } else if (field.bizType === 'AUDIT_CREATED_BY' || field.bizType === 'AUDIT_LAST_MODIFIED_BY' || field.bizType === 'AUDIT_OWNED_BY' || field.bizType === 'AUDIT_ORG_BY') { -%>
+    private String <%- field.fieldName %>;
     <%_ } else { -%>
     private <%- field.codeFieldType %> <%- field.fieldName %>;
     <%_ } -%>
