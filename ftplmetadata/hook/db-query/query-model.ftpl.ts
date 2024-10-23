@@ -169,7 +169,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.sort AS sort, " +
             "t2.code_field_type AS codeFieldType " +
             "FROM t2_model_field t1 " +
-            "LEFT JOIN t2_model_field_type_mapping t2 ON t2.field_type = t1.field_type AND t2.data_type = t1.data_type " +
+            "LEFT JOIN t2_model_field_type_mapping t2 ON t2.field_type = t1.field_type AND (t2.data_type = t1.data_type OR t2.data_type is null) " +
             "WHERE t1.is_sys = '1' " +
             "AND t2.db_type = ? " +
             "AND t1.is_deleted = '0' " +
@@ -211,7 +211,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.sort AS sort, " +
             "t2.code_field_type AS codeFieldType " +
             "FROM t2_model_field t1 " +
-            "LEFT JOIN t2_model_field_type_mapping t2 ON t2.field_type = t1.field_type AND t2.data_type = t1.data_type " +
+            "LEFT JOIN t2_model_field_type_mapping t2 ON t2.field_type = t1.field_type AND (t2.data_type = t1.data_type OR t2.data_type is null) " +
             "WHERE t1.work_id = ? " +
             "AND t1.project_id = ? " +
             "AND t2.db_type = ? " +

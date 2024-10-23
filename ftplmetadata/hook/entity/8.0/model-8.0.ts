@@ -879,17 +879,17 @@ export class Model_Index_Column {
 export enum ModelFieldBizTypeEnum {
 
     /**
-     * 主从单条
+     * 主从-主
      */
     RELATION_MS_MASTER = 'RELATION_MS_MASTER',
 
     /**
-     * 主从多条
+     * 主从-从
      */
     RELATION_MS_SLAVE = 'RELATION_MS_SLAVE',
 
     /**
-     * 引用单条
+     * 引用
      */
     RELATION_SINGLE_REF = 'RELATION_SINGLE_REF',
 
