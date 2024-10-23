@@ -1,10 +1,8 @@
 <%_
 // 定义页面模版全局变量;
-const className = apiClassName;
-const outParams = apiDefinition.outParams;
-const base = apiDefinition.base
+const fields = table.modelFields;
+const className = outParamType;
 const DATA_DOMAIN_OBJECT = 'Object';
-const tables = [table]
 -%>
 package <%- basePackage %>;
 
@@ -46,24 +44,23 @@ import cn.flydiy.cloud.web.base.jackson.serializer.StringEnumSerializer;
  */
 @ApiModel
 @Data
-<%_ if (outParams != null && outParams.length > 0) { -%>
+<%_ if (fields != null && fields.length > 0) { -%>
 @AllArgsConstructor
-<%_ } else if (base.apiType == 'EXPORT' || base.apiType == 'DOWNLOAD_TEMPLATE' || base.apiType == 'ADVANCE_EXPORT') { -%>
-@AllArgsConstructor
-<%_ } -%>
+<%_ }
 @NoArgsConstructor
 public class <%- util.capFirst(className) %> extends VO implements Serializable {
     private static final long serialVersionUID = 1L;
 
-<%_ tables.forEach(entityMetadata => {
-        if (entityMetadata.table.className == poClassName) {
-            entityMetadata.fields.forEach(field => {
+<%_ fields.forEach(field => {
                 let enumReplace = [];
                 let replaceContext = '';
-                let propType = field.propertyType == 'Enum' ? field.enumType : field.propertyType;
-                propType = field.dataDomainId === 'ATTACHMENT' ? 'List<AttachmentFieldInfo>' : propType;
-                if (field.columnConfig && field.columnConfig.enum) {
-                    let enumConfig = field.columnConfig.enum;
+                let propType = field.codeFieldType;
+                if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") {
+                    propType = poClassName + util.capFirst(field.fieldName) + 'Enum'
+                }
+                propType = field.fieldType === 'ATTACHMENT' ? 'List<AttachmentFieldInfo>' : propType;
+                if (field.enumConfig && field.enumConfig.enum) {
+                    let enumConfig = field.enumConfig.enum;
                     enumConfig.values.forEach(em => {
                         enumReplace.push('"' + em.desc + '_' + em.value + '"')
                     })
@@ -73,34 +70,32 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
                 }
 -%>
     /**
-     * <%- field.columnDisplayName %>
+     * <%- field.displayName %>
      */
-    @ApiModelProperty("<%- field.columnDisplayName %>")
+    @ApiModelProperty("<%- field.displayName %>")
                 <%_ if (propType == 'Date') { -%>
-                    <%_ if (field.columnType == 'DATE') { -%>
-    @Excel(name = "<%- field.columnDisplayName %>", exportFormat = "yyyy-MM-dd", width = 15)
-                    <%_ } else if (field.columnType == 'TIME') { -%>
-    @Excel(name = "<%- field.columnDisplayName %>", exportFormat = "HH:mm:ss", width = 15)
-                    <%_ } else if (field.columnType == 'DATETIME') { -%>
-    @Excel(name = "<%- field.columnDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss", width = 15)
+                    <%_ if (field.dataType == 'DATE') { -%>
+    @Excel(name = "<%- field.displayName %>", exportFormat = "yyyy-MM-dd", width = 15)
+                    <%_ } else if (field.dataType == 'TIME') { -%>
+    @Excel(name = "<%- field.displayName %>", exportFormat = "HH:mm:ss", width = 15)
+                    <%_ } else if (field.dataType == 'DATETIME') { -%>
+    @Excel(name = "<%- field.displayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss", width = 15)
                     <%_ } else { -%>
-    @Excel(name = "<%- field.columnDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss", width = 15)
+    @Excel(name = "<%- field.displayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss", width = 15)
                     <%_ } -%>
-                <%_ } else if (field.dataDomainId == 'DICT' || field.dataDomainId == 'DICT_NUM') { -%>
-    @Excel(name = "<%- field.columnDisplayName %>", dict = "<%- field.dictCode %>", addressList = true, width = 15)
-                <%_ } else if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE' || field.dataDomainId === 'ATTACHMENT') { -%>
-                <%_ } else if (field.propertyType == 'Enum' && replaceContext.length > 0) { -%>
-    @Excel(name = "<%- field.columnDisplayName %>", replace = {<%- replaceContext %>}, addressList = true, width = 15)
+                <%_ } else if (field.fieldType == 'DICT' || field.fieldType == 'DICT_NUM') { -%>
+    @Excel(name = "<%- field.displayName %>", dict = "<%- field.dictCode %>", addressList = true, width = 15)
+                <%_ } else if (field.fieldType === 'STAFF_MULTIPLE' || field.fieldType === 'DEPT_MULTIPLE' || field.fieldType === 'ATTACHMENT') { -%>
+                <%_ } else if ((field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") && replaceContext.length > 0) { -%>
+    @Excel(name = "<%- field.displayName %>", replace = {<%- replaceContext %>}, addressList = true, width = 15)
                 <%_ } else { -%>
-    @Excel(name = "<%- field.columnDisplayName %>", width = 15)
+    @Excel(name = "<%- field.displayName %>", width = 15)
                 <%_ } -%>
-    <%_ if (field.propertyType === 'Long') { -%>
+    <%_ if (field.codeFieldType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ } -%>
-    @JsonProperty(value = "<%- field.propertyName %>")
-    private <%- propType %> <%- field.propertyName %>;
+    @JsonProperty(value = "<%- field.fieldName %>")
+    private <%- propType %> <%- field.fieldName %>;
 
-        <%_ })
-        }
-    }); -%>
+        <%_ })-%>
 }

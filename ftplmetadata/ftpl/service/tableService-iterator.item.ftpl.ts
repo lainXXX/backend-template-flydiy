@@ -849,6 +849,25 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                     fn: fn2
                 }));
 
+        outParamType = util.capFirst(entityName) + 'ExportVO';
+        basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
+
+        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+            await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_Export_VO.ftpl.ejs`),
+                {
+                    basePackage: basePackage,
+                    entityName: entityName,
+                    poClassName: poClassName,
+                    fn: fn2,
+                    table: table,
+                    projectInfo: projectInfo,
+                    baseDependence: baseDependence,
+                    outParamType: outParamType,
+                    exportImports: commonImports,
+                    util: util,
+                }));
+
         outParamType = util.capFirst(entityName) + 'ProcessPermsVO';
         basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
         processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.TaskPerms;`);
