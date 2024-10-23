@@ -665,7 +665,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 basePackage: basePackage,
                 mapperImprots: mapperImprots,
                 projectInfo: projectInfo,
-                apiDefinitions: table.apiDefinitions,
                 table: table,
                 className: className,
                 poClassName: poClassName,
@@ -679,7 +678,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             await fs.getFtplEjs(`/${autoEjsBasePath}/mapper/Table_MapperXml.ftpl.ejs`),
             {
                 projectInfo: projectInfo,
-                apiDefinitions: table.apiDefinitions,
                 table: table,
                 className: className,
                 poClassName: poClassName,
