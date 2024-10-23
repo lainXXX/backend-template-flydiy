@@ -25,12 +25,7 @@ import java.util.Map;
  * @author 飞速低代码平台
  */
 public class <%- className %>Convert {
-<%_ apiDefinitions.forEach(element => {
-     if(element.base.status == 'UNFINISH') { return true }
-     const methodNameUpper = util.capFirst(element.base.methodName)
-     const pojoClassName = className + methodNameUpper
-     const apiType = element.base.apiType
-     if(apiType == 'IMPORT'){ -%>
+
 
     /**
      * Form转PO对象
@@ -38,7 +33,7 @@ public class <%- className %>Convert {
      * @param source form对象
      * @return PO对象
      */
-    public static <%- poClassName %>PO toPo(<%- pojoClassName %>Form source) {
+    public static <%- poClassName %>PO toPo(<%- className %>ImportExcelForm source) {
 
         <%- poClassName %>PO target = new <%- poClassName %>PO();
 
@@ -47,34 +42,34 @@ public class <%- className %>Convert {
         }
 
         <%_ tables.forEach(entityMetadata => {
-             if (entityMetadata.table.className == util.capFirst(poClassName)){
-                 entityMetadata.fields.forEach(field => {
-                    const columnConfig = field.columnConfig;
+             if (entityMetadata.code == util.capFirst(poClassName)){
+                 entityMetadata.modelFields.forEach(field => {
+                    const columnConfig = field.enumConfig;
                     if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                         return;
                     }
                  let primaryKey = fn.getCurrentTablePrimaryKey()
-                 if (primaryKey.propertyName == field.propertyName) { -%>
-        if (ObjUtil.isNotEmpty(source.get<%- util.capFirst(field.propertyName) %>())) {
-            target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
+                 if (primaryKey.fieldName == field.fieldName) { -%>
+        if (ObjUtil.isNotEmpty(source.get<%- util.capFirst(field.fieldName) %>())) {
+            target.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
         } else {
-            target.set<%- util.capFirst(field.propertyName) %>(null);
+            target.set<%- util.capFirst(field.fieldName) %>(null);
         }
 
                 <%_ } else {
-                        if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0') {-%>
+                        if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0') {-%>
 
         // 序列号规则解析赋值,只在数据新增时生成序列号
-        FindSequenceQueryRule <%- util.uncapFirst(field.propertyName) %>Query = FindSequenceQueryRule.builder()
+        FindSequenceQueryRule <%- util.uncapFirst(field.fieldName) %>Query = FindSequenceQueryRule.builder()
                 .workId("<%- projectInfo.workId %>")
                 .projectId("<%- projectInfo.id %>")
-                .modelId("<%- entityMetadata.table.id %>")
+                .modelId("<%- entityMetadata.id %>")
                 .columnId("<%- field.id %>")
                 .build();
 
-        target.set<%- util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.propertyName) %>Query,"<%-projectInfo.moduleName %>","<%- entityMetadata.table.tableName %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
+        target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- entityMetadata.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
                         <%_} else {-%>
-        target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
+        target.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
                         <%_}
                     }
                  })
@@ -83,8 +78,6 @@ public class <%- className %>Convert {
 
         return target;
     }
-    <%_ }
-     if(apiType == 'EXPORT' || apiType == 'ADVANCE_EXPORT'){ -%>
 
     /**
      * PO转VO对象
@@ -92,36 +85,69 @@ public class <%- className %>Convert {
      * @param source PO对象
      * @return VO对象
      */
-    public static <%- pojoClassName %>VO to<%- methodNameUpper %>Vo(<%- poClassName %>PO source) {
+    public static <%- className %>AdvanceExportVO toAdvanceExportVo(<%- poClassName %>PO source) {
 
-        <%- pojoClassName %>VO target = new <%- pojoClassName %>VO();
+        <%- className %>AdvanceExportVO target = new <%- className %>AdvanceExportVO();
 
         if (source == null) {
             return target;
         }
 
-       <%_let table2 =  fn.getCurrentTable();
-        if (table2 != null) {
-             table2.fields.forEach(item => {
-                const columnConfig = item.columnConfig;
+       <%_
+        if (table != null) {
+             table.modelFields.forEach(item => {
+                const columnConfig = item.enumConfig;
                 if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                    return;
                 }
-                if (item.columnConfig && item.columnConfig.enum && item.dataDomainId === 'ENUM') {
+                if (item.enumConfig && item.enumConfig.enum && item.fieldType === 'ENUM') {
         -%>
-        if (source.get<%- util.capFirst(item.propertyName) %>() != null) {
-            target.set<%- util.capFirst(item.propertyName) %>(source.get<%- util.capFirst(item.propertyName) %>().getCode());
+        if (source.get<%- util.capFirst(item.fieldName) %>() != null) {
+            target.set<%- util.capFirst(item.fieldName) %>(source.get<%- util.capFirst(item.fieldName) %>().getCode());
         }
         <%_ } else {-%>
-        target.set<%- util.capFirst(item.propertyName) %>(source.get<%- util.capFirst(item.propertyName) %>());
+        target.set<%- util.capFirst(item.fieldName) %>(source.get<%- util.capFirst(item.fieldName) %>());
         <%_ } -%>
             <%_ })
         } -%>
 
         return target;
     }
-    <%_ }
-    if(apiType == 'PROCESS_START'){ -%>
+
+    /**
+     * PO转VO对象
+     *
+     * @param source PO对象
+     * @return VO对象
+    */
+    public static <%- className %>ExportVO toExportVo(<%- poClassName %>PO source) {
+
+        <%- className %>ExportVO target = new <%- className %>ExportVO();
+
+        if (source == null) {
+            return target;
+        }
+
+    <%_
+    if (table != null) {
+    table.modelFields.forEach(item => {
+        const columnConfig = item.enumConfig;
+        if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+            return;
+        }
+    if (item.enumConfig && item.enumConfig.enum && item.fieldType === 'ENUM') {
+    -%>
+        if (source.get<%- util.capFirst(item.fieldName) %>() != null) {
+        target.set<%- util.capFirst(item.fieldName) %>(source.get<%- util.capFirst(item.fieldName) %>().getCode());
+        }
+    <%_ } else {-%>
+        target.set<%- util.capFirst(item.fieldName) %>(source.get<%- util.capFirst(item.fieldName) %>());
+    <%_ } -%>
+    <%_ })
+    } -%>
+
+        return target;
+    }
 
     /**
      * FORM转PO对象
@@ -138,19 +164,19 @@ public class <%- className %>Convert {
         }
 
         <%_ tables.forEach(entityMetadata => {
-             if (entityMetadata.table.className === util.capFirst(poClassName)){
-                 entityMetadata.fields.forEach(field => {
-                    const columnConfig = field.columnConfig;
+             if (entityMetadata.code === util.capFirst(poClassName)){
+                 entityMetadata.modelFields.forEach(field => {
+                    const columnConfig = field.enumConfig;
                     if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                         return;
                     }
-                 if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+                 if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
 
         // 序列号规则解析赋值,只在数据新增时生成序列号
-        FindSequenceQueryRule <%- util.uncapFirst(field.propertyName) %>Query = FindSequenceQueryRule.builder()
+        FindSequenceQueryRule <%- util.uncapFirst(field.fieldName) %>Query = FindSequenceQueryRule.builder()
                 .workId("<%- projectInfo.workId %>")
                 .projectId("<%- projectInfo.id %>")
-                .modelId("<%- entityMetadata.table.id %>")
+                .modelId("<%- entityMetadata.id %>")
                 .columnId("<%- field.id %>")
                 .build();
 
@@ -159,10 +185,10 @@ public class <%- className %>Convert {
             <%_ } else { -%>
         if (null == source.getId()) {
             <%_ } -%>
-            target.set<%- util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.propertyName) %>Query,"<%-projectInfo.moduleName %>","<%- entityMetadata.table.tableName %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
+            target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- entityMetadata.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
         }
                  <%_}else{-%>
-        target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
+        target.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
                  <%_}
                 })
              }
@@ -170,8 +196,6 @@ public class <%- className %>Convert {
 
         return target;
     }
-    <%_ }
-        if(apiType == 'PROCESS_TASK_HANDLE'){ -%>
 
     /**
      * FORM转PO对象
@@ -188,19 +212,19 @@ public class <%- className %>Convert {
         }
 
         <%_ tables.forEach(entityMetadata => {
-             if (entityMetadata.table.className === util.capFirst(poClassName)){
-                 entityMetadata.fields.forEach(field => {
-                    const columnConfig = field.columnConfig;
+             if (entityMetadata.code === util.capFirst(poClassName)){
+                 entityMetadata.modelFields.forEach(field => {
+                    const columnConfig = field.enumConfig;
                     if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                         return;
                     }
-                 if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+                 if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
 
         // 序列号规则解析赋值,只在数据新增时生成序列号
-        FindSequenceQueryRule <%- util.uncapFirst(field.propertyName) %>Query = FindSequenceQueryRule.builder()
+        FindSequenceQueryRule <%- util.uncapFirst(field.fieldName) %>Query = FindSequenceQueryRule.builder()
                 .workId("<%- projectInfo.workId %>")
                 .projectId("<%- projectInfo.id %>")
-                .modelId("<%- entityMetadata.table.id %>")
+                .modelId("<%- entityMetadata.id %>")
                 .columnId("<%- field.id %>")
                 .build();
 
@@ -209,10 +233,10 @@ public class <%- className %>Convert {
             <%_ } else { -%>
         if (null == source.getId()) {
             <%_ } -%>
-            target.set<%- util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.propertyName) %>Query,"<%-projectInfo.moduleName %>","<%- entityMetadata.table.tableName %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
+            target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- entityMetadata.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
         }
                  <%_}else{-%>
-        target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
+        target.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
                  <%_}
                 })
              }
@@ -220,8 +244,6 @@ public class <%- className %>Convert {
 
         return target;
     }
-    <%_ }
-}) -%>
 
     /**
      * Form转PO对象
@@ -238,19 +260,19 @@ public class <%- className %>Convert {
         }
 
         <%_ tables.forEach(entityMetadata => {
-             if (entityMetadata.table.className === util.capFirst(poClassName)){
-                 entityMetadata.fields.forEach(field => {
-                    const columnConfig = field.columnConfig;
+             if (entityMetadata.code === util.capFirst(poClassName)){
+                 entityMetadata.modelFields.forEach(field => {
+                    const columnConfig = field.enumConfig;
                     if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                         return;
                     }
-                 if(field.dataDomainId === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+                 if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
 
         // 序列号规则解析赋值,只在数据新增时生成序列号
-        FindSequenceQueryRule <%- util.uncapFirst(field.propertyName) %>Query = FindSequenceQueryRule.builder()
+        FindSequenceQueryRule <%- util.uncapFirst(field.fieldName) %>Query = FindSequenceQueryRule.builder()
                 .workId("<%- projectInfo.workId %>")
                 .projectId("<%- projectInfo.id %>")
-                .modelId("<%- entityMetadata.table.id %>")
+                .modelId("<%- entityMetadata.id %>")
                 .columnId("<%- field.id %>")
                 .build();
 
@@ -259,10 +281,10 @@ public class <%- className %>Convert {
             <%_ } else { -%>
         if (null == source.getId()) {
             <%_ } -%>
-            target.set<%- util.capFirst(field.propertyName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.propertyName) %>Query,"<%-projectInfo.moduleName %>","<%- entityMetadata.table.tableName %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
+            target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- entityMetadata.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
         }
                  <%_}else{-%>
-        target.set<%- util.capFirst(field.propertyName) %>(source.get<%- util.capFirst(field.propertyName) %>());
+        target.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
                  <%_}
                 })
              }
@@ -285,14 +307,14 @@ public class <%- className %>Convert {
             return target;
         }
 
-        <%_let table2 = fn.getCurrentTable();
-         if (table2 != null) {
-             table2.fields.forEach(item => {
-                const columnConfig = item.columnConfig;
+        <%_
+         if (table != null) {
+             table.modelFields.forEach(item => {
+                const columnConfig = item.enumConfig;
                 if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                     return;
                 }-%>
-        target.set<%- util.capFirst(item.propertyName) %>(source.get<%- util.capFirst(item.propertyName) %>());
+        target.set<%- util.capFirst(item.fieldName) %>(source.get<%- util.capFirst(item.fieldName) %>());
             <%_ })
          } -%>
 
@@ -312,12 +334,12 @@ public class <%- className %>Convert {
 
         <%_ let num = 1
         if (table != null) {
-        table.fields.forEach(item => { -%>
+        table.modelFields.forEach(item => { -%>
         <%- className %>QueryRule queryRule<%- num %> = new <%- className %>QueryRule();
 
         queryRule<%- num %>.setColumnName("<%- item.columnName %>");
-        queryRule<%- num %>.setSearchType(queryRulesMap.get("<%- item.propertyName %>"));
-        queryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(item.propertyName) %>());
+        queryRule<%- num %>.setSearchType(queryRulesMap.get("<%- item.fieldName %>"));
+        queryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(item.fieldName) %>());
 
         queryRuleList.add(queryRule<%- num %>);
 
@@ -340,23 +362,23 @@ public class <%- className %>Convert {
         List<<%- className %>QueryRule> queryRuleList = new ArrayList<>();
         <%_ num = 1
         if (table != null) {
-        table.fields.forEach(item => { -%>
+        table.modelFields.forEach(item => { -%>
 
         <%- className %>QueryRule queryRule<%- num %> = new <%- className %>QueryRule();
 
         queryRule<%- num %>.setColumnName("<%- item.columnName %>");
-        queryRule<%- num %>.setSearchType(queryRulesMap.get("<%- item.propertyName %>"));
-        queryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(item.propertyName) %>());
+        queryRule<%- num %>.setSearchType(queryRulesMap.get("<%- item.fieldName %>"));
+        queryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(item.fieldName) %>());
 
         queryRuleList.add(queryRule<%- num %>);
 
         <%_ num = num + 1 -%>
-        <%_if ( item.propertyType === 'String' || item.propertyType === 'Long' || item.propertyType === 'Date' || item.propertyType === 'Integer' || item.propertyType === 'List<String>' || item.propertyType === 'BigDecimal') { -%>
+        <%_if ( item.codeFieldType === 'String' || item.codeFieldType === 'Long' || item.codeFieldType === 'Date' || item.codeFieldType === 'Integer' || item.codeFieldType === 'List<String>' || item.codeFieldType === 'BigDecimal') { -%>
         <%- className %>QueryRule queryRule<%- num %> = new <%- className %>QueryRule();
 
         queryRule<%- num %>.setColumnName("<%- item.columnName %>");
-        queryRule<%- num %>.setSearchType(queryRulesMap.get("<%- item.propertyName %>_List"));
-        queryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(item.propertyName) %>_List());
+        queryRule<%- num %>.setSearchType(queryRulesMap.get("<%- item.fieldName %>_List"));
+        queryRule<%- num %>.setSearchValue(query.get<%- util.capFirst(item.fieldName) %>_List());
 
         queryRuleList.add(queryRule<%- num %>);
 
@@ -386,9 +408,9 @@ public class <%- className %>Convert {
     public static void toTreeVO(<%- className %>VO sourceVO, <%- treeClassName %> targetVO) {
 
         <%_if (table != null) {
-        table.fields.forEach(item => { -%>
-         <%_if (item.propertyName !== 'children') {-%>
-        targetVO.set<%- util.capFirst(item.propertyName) %>(sourceVO.get<%- util.capFirst(item.propertyName) %>());
+        table.modelFields.forEach(item => { -%>
+         <%_if (item.fieldName !== 'children') {-%>
+        targetVO.set<%- util.capFirst(item.fieldName) %>(sourceVO.get<%- util.capFirst(item.fieldName) %>());
          <%_}-%>
         <%_})
         } -%>

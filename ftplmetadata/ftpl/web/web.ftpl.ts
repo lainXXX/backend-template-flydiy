@@ -115,8 +115,7 @@ export class WebFtpl extends MainHandler {
                 const originalClassName = tableInfo.code;
                 const className = util.capFirst(tableClassNamePrefix + tableInfo.code);
                 let field = this.fn.getPrimaryKey_V8(originalClassName);
-                let idType = field.propertyType;
-
+                let idType = field.codeFieldType;
                 // 默认controller
                 let basePackage = '';
                 let basicControllerImports: string[] = [];
@@ -278,6 +277,7 @@ export class WebFtpl extends MainHandler {
                         deptFields: deptFields
                     }));
             }
+
         }
 
         basePackage = projectInfo.basePackage + ".auto.web.system";

@@ -550,44 +550,17 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}FuzzyQuery;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${className}QueryRule;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
-
-        table.apiDefinitions.forEach(apiDefinition => {
-
-            if (apiDefinition.base.status == 'UNFINISH') {
-                return true
-            }
-
-            const pojoClassName = className + util.capFirst(apiDefinition.base.methodName)
-            const apiType = apiDefinition.base.apiType
-
-            if (apiType == 'IMPORT' || apiType == 'NEW_IMPORT') {
-                entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
-            }
-
-            if (apiType == 'EXPORT' || apiType == 'NEW_EXPORT') {
-                entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
-            }
-
-            if (apiType == 'EXPORT' || apiType == 'NEW_EXPORT' || apiType == 'ADVANCE_EXPORT') {
-                entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-            }
-
-            if (apiType == 'PROCESS_START') {
-                entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
-                entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStartVO;`);
-            }
-            if (apiType == 'PROCESS_TASK_HANDLE') {
-                entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
-            }
-            if (apiType == 'ADVANCE_SEARCH'
-                || apiType == 'ADVANCE_FINDONE_BY_PARAM'
-                || apiType == 'ADVANCE_FINDALL'
-                || apiType == 'ADVANCE_COUNT_SEARCH'
-                || apiType == 'ADVANCE_EXPORT'
-            ) {
-                entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
-            }
-        })
+        entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "ImportExcel"}Form;`);
+        entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className + "Export"}Query;`);
+        entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className + "AdvanceExport"}VO;`);
+        entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "ProcessStart"}Form;`);
+        entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className + "ProcessStart"}VO;`);
+        entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "ProcessTaskHandle"}Form;`);
+        entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvancePageList"}Criteria;`);
+        entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceListOne"}Criteria;`);
+        entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceList"}Criteria;`);
+        entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceListCount"}Criteria;`);
+        entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceExport"}Criteria;`);
 
         // Mybatis_EntityPlugin
         await fs.writeFile(`${autoSourceBasePath}/plugin/basics/${className}Plugin.java`, await ejs.render(
@@ -607,6 +580,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
 
         basePackage = projectInfo.basePackage + ".auto.convert.basics";
 
+
         let convertImprots: string[] = [];
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
@@ -615,36 +589,14 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.FindSequenceQueryRule;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.*;`);
-
-        table.apiDefinitions.forEach(element => {
-
-            if (element.base.status == 'UNFINISH') {
-                return true
-            }
-
-            const methodNameUpper = util.capFirst(element.base.methodName)
-            const pojoClassName = className + methodNameUpper
-            const apiType = element.base.apiType
-
-            if (apiType == 'IMPORT' || apiType == 'NEW_IMPORT') {
-                convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
-            }
-
-            if (apiType == 'EXPORT' || apiType == 'ADVANCE_EXPORT') {
-                convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-            }
-
-            if (enableTreeList && apiType == 'TREE_LIST' && hasTreeList) {
-                treeClassName = treeClassName + methodNameUpper + 'LogicVO';
-                convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.${treeClassName};`);
-            }
-            if (apiType == 'PROCESS_START') {
-                convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
-            }
-            if (apiType == 'PROCESS_TASK_HANDLE') {
-                convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
-            }
-        })
+        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "ImportExcel"}Form;`);
+        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className + "AdvanceExport"}VO;`);
+        // if (enableTreeList && apiType == 'TREE_LIST' && hasTreeList) {
+        //     treeClassName = treeClassName + 'treeList' + 'LogicVO';
+        //     convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.${treeClassName};`);
+        // }
+        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "ProcessStart"}Form;`);
+        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className + "ProcessTaskHandle"}Form;`);
 
         // convert
         await fs.writeFile(`${autoSourceBasePath}/convert/basics/${className}Convert.java`, await ejs.renderFtplEjs(
@@ -655,7 +607,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 basePackage: basePackage,
                 convertImprots: convertImprots,
                 fn: fn2,
-                apiDefinitions: table.apiDefinitions,
                 projectInfo: projectInfo,
                 idType: idType,
                 table: table,
