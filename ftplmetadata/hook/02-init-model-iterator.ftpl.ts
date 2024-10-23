@@ -1,7 +1,10 @@
 import {Iterator, IteratorItem, MainIteratorHandler} from "../handler.interface";
 import {BasicConfig, Project} from "./entity/project";
 import {
-    Model_Config_V2,
+    ColumnConfigEnum, ColumnConfigEnumValue,
+    ColumnConfigTranslate,
+    EnumConfig,
+    Model_Config_V2, Model_Field_8_0,
     Model_Field_Type_Mapping_V2,
     Model_Field_V2,
     Model_V2,
@@ -58,6 +61,30 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
         const project: Project = this.in.project;
         const basicConfigs: BasicConfig[] = this.in.basicConfigs;
         const sysModelFieldList: Model_Field_V2[] = this.in.sysModelFieldList;
+        const modelFieldMap: Map<string, Model_Field_8_0[]> = new Map();
+
+        if (modelList != null && modelList.length > 0) {
+            for (let model of modelList) {
+                const fieldMetadataList: Model_Field_8_0[] = [];
+                // 获取当前模型的字段列表
+                let currentModelFieldList: Model_Field_V2[] = [];
+                if (modelFieldList != null && modelFieldList.length > 0) {
+                    currentModelFieldList = modelFieldList.filter(m => m.modelId == model.id)
+                }
+                // 模型字段信息
+                if (currentModelFieldList != null && currentModelFieldList.length > 0) {
+                    for (let modelField of currentModelFieldList) {
+                        if (modelField.modelId == model.id) {
+                            const fieldMetadata = this.buildField(modelField, model.id);
+                            fieldMetadataList.push(fieldMetadata);
+                        }
+                    }
+                }
+                // 排序
+                fieldMetadataList.sort((a, b) => a.sort - b.sort);
+                modelFieldMap.set(model.id, fieldMetadataList);
+            }
+        }
 
         const options: ModelOption = {
             modelFieldTypeMappingList: modelFieldTypeMappingList,
@@ -68,7 +95,8 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
             requiredRuleList: requiredRuleList,
             project: project,
             basicConfigs: basicConfigs,
-            sysModelFieldList: sysModelFieldList
+            sysModelFieldList: sysModelFieldList,
+            modelFieldMap: modelFieldMap
         }
 
         const itemList = modelList.map((m) => {
@@ -76,6 +104,82 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
         })
 
         return new Iterator(itemList, options);
+    }
+
+
+    /**
+     * 构建字段
+     * @param modelField 模型字段对象，包含字段的元数据信息
+     * @private 表示该方法是私有的，只能在类内部访问
+     */
+    private buildField(modelField: Model_Field_V2, modelId: string): Model_Field_8_0 {
+        // 创建一个新的Model_Field_8_0对象，并将其属性设置为与Model_Field_V2对象相同的值
+        const fieldMetadata: Model_Field_8_0 = new Model_Field_8_0();
+        fieldMetadata.id = modelField.id;
+        fieldMetadata.modelId = modelField.modelId == null ? modelId : modelField.modelId;
+        fieldMetadata.columnName = modelField.columnName;
+        fieldMetadata.fieldName = modelField.fieldName;
+        fieldMetadata.displayName = modelField.displayName;
+        fieldMetadata.length = modelField.length;
+        fieldMetadata.fieldType = modelField.fieldType;
+        fieldMetadata.codeFieldType = modelField.codeFieldType;
+        fieldMetadata.bizType = modelField.bizType;
+        fieldMetadata.dataType = modelField.dataType;
+        fieldMetadata.length = modelField.length;
+        fieldMetadata.precision = modelField.precision;
+        fieldMetadata.nullable = modelField.nullable == "1" ? true : false;
+        fieldMetadata.defaultValue = modelField.defaultValue;
+        fieldMetadata.isPrimaryKey = modelField.isPrimaryKey == "1" ? true : false;
+        fieldMetadata.primaryKeyPolicy = modelField.primaryKeyPolicy;
+        fieldMetadata.isSys = modelField.isSys == "1" ? true : false;
+        fieldMetadata.dictCode = modelField.dictCode;
+        fieldMetadata.refWorkId = modelField.refWorkId;
+        fieldMetadata.refProjectId = modelField.refProjectId;
+        fieldMetadata.refModelCode = modelField.refModelCode;
+        fieldMetadata.refModelFieldName = modelField.refModelFieldName;
+        fieldMetadata.extendJson = modelField.extendJson;
+        fieldMetadata.sort = modelField.sort;
+
+        // 字段翻译
+        const enumConfigMetadata: EnumConfig = new EnumConfig();
+        const columnConfigTranslate: ColumnConfigTranslate = new ColumnConfigTranslate();
+        const columnConfig = modelField.enumConfig;
+        if (columnConfig && columnConfig.translate && columnConfig.translate) {
+            const translateConfig = columnConfig.translate;
+            if (translateConfig.modelColumn && translateConfig.refModel && translateConfig.refColumn && translateConfig.refColumnShow) {
+                columnConfigTranslate.modelColumn = translateConfig.modelColumn;
+                columnConfigTranslate.refModel = translateConfig.refModel;
+                columnConfigTranslate.refColumn = translateConfig.refColumn;
+                columnConfigTranslate.refColumnShow = translateConfig.refColumnShow;
+                enumConfigMetadata.translate = columnConfigTranslate;
+            }
+        }
+
+        // 枚举
+        if (columnConfig && columnConfig.enum && columnConfig.enum.code) {
+            const columnConfigEnum: ColumnConfigEnum = new ColumnConfigEnum();
+            const enumValues: ColumnConfigEnumValue[] = [];
+            const enumConfig = columnConfig.enum;
+            columnConfigEnum.code = enumConfig.code;
+            columnConfigEnum.desc = enumConfig.desc;
+            columnConfigEnum.name = enumConfig.name;
+            columnConfigEnum.type = enumConfig.type ? enumConfig.type : 'String'
+            for (let eConfig of enumConfig.values) {
+                let columnConfigEnumValue: ColumnConfigEnumValue = new ColumnConfigEnumValue();
+                columnConfigEnumValue.value = eConfig.value;
+                columnConfigEnumValue.desc = eConfig.desc;
+                enumValues.push(columnConfigEnumValue);
+            }
+            columnConfigEnum.values = enumValues;
+            enumConfigMetadata.enum = columnConfigEnum;
+
+            // 设置该枚举字段对应的数据类型
+            fieldMetadata.enumType = columnConfigEnum.type
+        }
+        fieldMetadata.enumConfig = enumConfigMetadata;
+
+        // 返回构建好的字段元数据对象
+        return fieldMetadata;
     }
 }
 
@@ -89,4 +193,5 @@ export class ModelOption {
     project: Project;
     basicConfigs: BasicConfig[];
     sysModelFieldList: Model_Field_V2[];
+    modelFieldMap: Map<string, Model_Field_8_0[]>;
 }
