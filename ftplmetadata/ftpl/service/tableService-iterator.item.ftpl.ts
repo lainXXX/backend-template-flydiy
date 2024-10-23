@@ -125,58 +125,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCriteria;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceListCountCriteria;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}AdvanceExportCriteria;`);
-        // table.apiDefinitions.forEach(apiDefinition => {
-        //     const base = apiDefinition.base
-        //     if (base.status == 'UNFINISH') {
-        //         return true
-        //     }
-        //     const pojoClassName = className + util.capFirst(base.methodName)
-        //     const apiType = base.apiType
-        //     if (apiType == 'IMPORT' || apiType == 'NEW_IMPORT') {
-        //         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
-        //     }
-        //     if (apiType == 'NEW_IMPORT') {
-        //         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ImportResultVO;`);
-        //     }
-        //     if (apiType == 'EXPORT' || apiType == 'NEW_EXPORT') {
-        //         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
-        //         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-        //     }
-        //     if (apiType == 'ADVANCE_EXPORT') {
-        //         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-        //     }
-        //     if (apiType == 'WORK_FLOW_APPROVAL') {
-        //         entityServiceImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;`);
-        //         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
-        //     }
-        //     if (apiType == 'PROCESS_START') {
-        //         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
-        //         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStartVO;`);
-        //     }
-        //     if (apiType == 'PROCESS_TASK_HANDLE') {
-        //         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
-        //     }
-        //     if (apiType == 'PROCESS_TASKS') {
-        //         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-        //     }
-        //     if (apiType == 'PROCESS_CHART') {
-        //         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-        //     }
-        //     if (apiType == 'PROCESS_STATUS') {
-        //         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-        //     }
-        //     if (apiType == 'PROCESS_PERMS') {
-        //         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-        //         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
-        //     }
-        //     if (apiType == 'ADVANCE_SEARCH'
-        //         || apiType == 'ADVANCE_FINDONE_BY_PARAM'
-        //         || apiType == 'ADVANCE_FINDALL'
-        //         || apiType == 'ADVANCE_COUNT_SEARCH'
-        //         || apiType == 'ADVANCE_EXPORT') {
-        //         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
-        //     }
-        // })
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
@@ -208,17 +156,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         serviceRuleImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
         serviceRuleImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ExportVO;`);
         serviceRuleImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}AdvanceExportVO;`);
-        // table.apiDefinitions.forEach(apiDefinition => {
-        //     const base = apiDefinition.base;
-        //     if (base.status == 'UNFINISH') {
-        //         return true
-        //     }
-        //     const pojoClassName = className + util.capFirst(base.methodName)
-        //     const apiType = base.apiType
-        //     if (apiType == 'EXPORT' || apiType == 'ADVANCE_EXPORT') {
-        //         serviceRuleImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-        //     }
-        // })
+
         await fs.writeFile(`${autoSourceBasePath}/service/basics/${className}ServiceRule.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/Table_ServiceRule.ftpl.ejs`),
             {
@@ -251,7 +189,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
-
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}ImportExcelForm;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.enums.ImportRuleEnum;`);
@@ -299,102 +236,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
 
-        // let hasWorkFlow = false;
-        //
-        // table.apiDefinitions.forEach(apiDefinition => {
-        //
-        //     const base = apiDefinition.base;
-        //
-        //     if (base.status === 'UNFINISH') {
-        //         return true
-        //     }
-        //
-        //     const pojoClassName = className + util.capFirst(base.methodName);
-        //     const apiType = base.apiType
-        //
-        //     if (apiType === 'IMPORT' || apiType == 'NEW_IMPORT') {
-        //         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
-        //         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
-        //         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.enums.ImportRuleEnum;`);
-        //     }
-        //     if (apiType == 'NEW_IMPORT') {
-        //         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ImportResultVO;`);
-        //     }
-        //     if (apiType == 'EXPORT' || apiType == 'NEW_EXPORT') {
-        //         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${pojoClassName}Query;`);
-        //         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-        //     }
-        //
-        //     if (apiType == 'ADVANCE_EXPORT') {
-        //         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-        //     }
-        //
-        //     if (apiType === 'ADVANCE_SEARCH'
-        //         || apiType === 'ADVANCE_FINDONE_BY_PARAM'
-        //         || apiType === 'ADVANCE_FINDALL'
-        //         || apiType === 'ADVANCE_COUNT_SEARCH'
-        //         || apiType === 'ADVANCE_EXPORT'
-        //     ) {
-        //         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${pojoClassName}Criteria;`);
-        //     }
-        //
-        //     if (apiType === 'START_WORK_FLOW' || apiType === 'WORK_FLOW_APPROVAL') {
-        //         hasWorkFlow = true;
-        //     }
-        //
-        //     if (apiType == 'PROCESS_START') {
-        //         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}ProcessStructUtil;`);
-        //         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
-        //         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStartVO;`);
-        //         entityServiceImplImprots.push(`import cn.flydiy.cloud.common.io.PropertiesUtils;`);
-        //         entityServiceImplImprots.push(`import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;`);
-        //         entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.enums.BusinessRefTypeEnum;`);
-        //         entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessStatusQuery;`);
-        //         entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessStartedResultDTO;`);
-        //         entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessStatusDTO;`);
-        //         entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.form.ProcessStartForm;`);
-        //         entityServiceImplImprots.push(`import cn.flydiy.cloud.base.enums.StatusCodeEnum;`);
-        //         entityServiceImplImprots.push(`import cn.hutool.json.JSONUtil;`);
-        //     }
-        //     if (apiType == 'PROCESS_TASK_HANDLE') {
-        //         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${pojoClassName}Form;`);
-        //         entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.form.TaskHandleForm;`);
-        //         entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.enums.TaskHandleActionEnum;`);
-        //     }
-        //     if (apiType == 'PROCESS_TASKS') {
-        //         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-        //         entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.TaskListQuery;`);
-        //         entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.TaskListDTO;`);
-        //     }
-        //     if (apiType == 'PROCESS_CHART') {
-        //         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-        //         entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessChartQuery;`);
-        //         entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessChartDTO;`);
-        //     }
-        //     if (apiType == 'PROCESS_STATUS') {
-        //         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-        //     }
-        //     if (apiType == 'PROCESS_PERMS') {
-        //         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessPermsVO;`);
-        //         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}ProcessPermsQuery;`);
-        //         entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.query.ProcessNodeModelActionQuery;`);
-        //         entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.process.engine.support.pojo.dto.ProcessNodeModelActionPermsDTO;`);
-        //     }
-        //     if (enableTreeList && apiType == 'TREE_LIST') {
-        //         entityServiceImplImprots.push(`import cn.flydiy.cloud.common.utils.TreeUtil;`);
-        //     }
-        //
-        // });
-
-        // if (hasWorkFlow) {
-        //     entityServiceImplImprots.push(`import com.fasterxml.jackson.databind.ObjectMapper;`);
-        //     entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.constant.ProcessStatusEnum;`);
-        //     entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.feign.FlowCenterFeignClient;`);
-        //     entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.service.FlowCenterService;`);
-        //     entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessHandlerParamsVo;`);
-        //     entityServiceImplImprots.push(`import cn.flydiy.cloud.plugin.flowcenter.pojo.vo.ProcessOperationVO;`);
-        //     entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
-        // }
         if (projectInfo.templateCode === 'server-runtime') {
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.extend.datascope.RuntimeDataSocpeFieldFilterUtil;`);
         }
@@ -490,6 +331,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
+        serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ExportVO;`);
 
         if (enableStaffMulti) {
             serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.MultiUserRefMapper;`);
@@ -504,42 +346,24 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiFileRefPO;`);
         }
 
-        serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ExportVO;`);
-
-        // table.apiDefinitions.forEach(apiDefinition => {
-        //
-        //     const base = apiDefinition.base;
-        //
-        //     if (base.status === 'UNFINISH') {
-        //         return true
-        //     }
-        //
-        //     const pojoClassName = className + util.capFirst(base.methodName);
-        //     const apiType = base.apiType;
-        //
-        //     if (apiType === 'EXPORT') {
-        //         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${pojoClassName}VO;`);
-        //     }
-        // })
-
-        // await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceRuleImpl.java`, await ejs.render(
-        //     await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_ServiceRuleImpl.ftpl.ejs`),
-        //     {
-        //         basePackage: basePackage,
-        //         serviceRuleImplImprots: serviceRuleImplImprots,
-        //         projectInfo: projectInfo,
-        //         className: className,
-        //         poClassName: poClassName,
-        //         multiMeta: multiMeta,
-        //         enableStaffMulti: enableStaffMulti,
-        //         enableDeptMulti: enableDeptMulti,
-        //         hasAttachmentField: hasAttachmentField,
-        //         attachMeta: attachMeta,
-        //         table: table,
-        //         idType: idType,
-        //         baseDependence: baseDependence,
-        //         util: util,
-        //     }));
+        await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceRuleImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_ServiceRuleImpl.ftpl.ejs`),
+            {
+                basePackage: basePackage,
+                serviceRuleImplImprots: serviceRuleImplImprots,
+                projectInfo: projectInfo,
+                className: className,
+                poClassName: poClassName,
+                multiMeta: multiMeta,
+                enableStaffMulti: enableStaffMulti,
+                enableDeptMulti: enableDeptMulti,
+                hasAttachmentField: hasAttachmentField,
+                attachMeta: attachMeta,
+                table: table,
+                idType: idType,
+                baseDependence: baseDependence,
+                util: util,
+            }));
 
         basePackage = projectInfo.basePackage + ".auto.plugin.basics";
 
