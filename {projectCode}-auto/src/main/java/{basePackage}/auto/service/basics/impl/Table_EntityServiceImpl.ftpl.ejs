@@ -21,6 +21,7 @@ const voClassName = className + 'VO';
 const formClassName = className + 'Form';
 const exportVOClassName = className + 'ExportVO';
 const processTasksVOClassName = className + 'ProcessTasksVO';
+const modelConfig = table.modelConfig;
 -%>
 package <%- basePackage %>;
 
@@ -109,28 +110,26 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
  let optimisticLockName = null;
  let optimisticLockType = null;
  let parentPropertyName  = null;
- table.modelFields.forEach(field => {
-     if (field.modelConfig.enableOptimisticLock) {
-         optimisticLockName = field.fieldName;
-         optimisticLockType = field.codeFieldType;
-     }
-     if (field.enableTreeList === '1') {
-         parentPropertyName = field.fieldName;
-     }
- })
+ if (modelConfig && modelConfig.enableOptimisticLock) {
+     optimisticLockName = 'version';
+     optimisticLockType = 'Long';
+ }
+if (modelConfig && modelConfig.enableTreeStructure) {
+    parentPropertyName = 'parentId';
+}
 -%>
 
     // apiType === 'CREATE'
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public <%- idType %> <%- methodName %>(<%- className + 'Form' %> form) {
+    public <%- idType %> save(<%- className + 'Form' %> form) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("form", form);
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Form' %>(form, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'beforeOnSaveForm' %>(form, "save", context);
 
         <%- pojoPOClassName %> record = <%- className %>Convert.toPo(form);
 
@@ -139,31 +138,25 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
         records.add(record);
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnCreate(records, "<%- methodName %>", context);
-<%_ let existSavedField = false;
-apiDefinition.inputParams.forEach(inputParam => {
-    field = fn.getCurrentTableField(inputParam.propertyName);
-    if (field == null) {return true}
-    if (!field.primaryKey) { existSavedField = true }
-}); -%>
+        <%- classNameLower %>Plugin.beforeOnCreate(records, "save", context);
+<%_ let existSavedField = true; -%>
 
 <%# 验证字段组合唯一性是否重复 -%>
 <%_ table = fn.getCurrentTable();
-if (table.table.indexJson) { -%>
+if (table.modelIndex) { -%>
 
 // 验证字段组合唯一性是否重复
-<%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+<%_ table.modelIndex.forEach((complexIndex, cidx) => {
     let pairStr = "";
     complexIndex.columns.forEach((col, idx) => {
-        field = fn.getCurrentTableField(col);
-        const uniqueName = util.capFirst(field.propertyName);
+        const uniqueName = util.capFirst(col.name);
         const uniqueValue = 'record.get' + uniqueName + '()'
         if(pairStr) {
             pairStr = pairStr + ',';
         }
         pairStr = pairStr + 'Pair.of(' + pojoPOClassName + '::get' + uniqueName + ', ' + uniqueValue + ')';
     });  -%>
-    DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
+    DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>));
 <%_ });
 } -%>
 <%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
@@ -187,12 +180,12 @@ if (table.table.indexJson) { -%>
             multiFileRefMapper.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
         }
     <%_ })} -%>
-    <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>
+    <%_ if (table.extendJson && table.extendJson.enableAuditLog) {  -%>
         // 发送审计事件
         <%- pojoPOClassName %> finalRecord = record;
         applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
             // 写审计日志
-            <%_ if (table.table.logicEnable) { -%>
+            <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
             dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalRecord.getId()), <%- pojoPOClassName %>.class);
             <%_ } else { -%>
             dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()), <%- pojoPOClassName %>.class);
@@ -200,7 +193,7 @@ if (table.table.indexJson) { -%>
         }));
     <%_ } -%>
         // 执行预留后置事件
-        <%- classNameLower %>Plugin.afterOnCreate(records, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.afterOnCreate(records, "save", context);
     <%_ } -%>
 
         return record.getId();
