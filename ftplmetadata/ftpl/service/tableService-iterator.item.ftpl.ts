@@ -830,6 +830,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         // 翻译包
         tableVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
         tableVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+        tableVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.extend.web.jackson.serializer;`);
         let voConcatImports = tableVOImports.concat(commonImports);
 
         await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,

@@ -85,17 +85,17 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
         <%_ if (field.validateRule != null && field.validateRule != '') { -%>
     <%- field.validateRule %>
         <%_ } -%>
-        <%_ if (field.notNull && paramType == 'String' && !field.array) { -%>
-    @NotBlank(message = "<%- field.propertyName %>不能为空")
-        <%_ } else if (field.notNull && field.array) { -%>
-    @NotEmpty(message = "<%- field.propertyName %>不能为空")
-        <%_ } else if (field.notNull && !field.array) { -%>
-    @NotNull(message = "<%- field.propertyName %>不能为空")
+        <%_ if (field.nullable && paramType == 'String' && !field.array) { -%>
+    @NotBlank(message = "<%- field.fieldName %>不能为空")
+        <%_ } else if (field.nullable && field.array) { -%>
+    @NotEmpty(message = "<%- field.fieldName %>不能为空")
+        <%_ } else if (field.nullable && !field.array) { -%>
+    @NotNull(message = "<%- field.fieldName %>不能为空")
         <%_ } -%>
         <%_ if (field.codeFieldType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
-    private <%- paramType %> <%- field.propertyName %>;
+    private <%- paramType %> <%- field.fieldName %>;
 
     <%_ }) -%>
     /**
