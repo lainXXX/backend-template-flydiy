@@ -22,6 +22,7 @@ const formClassName = className + 'Form';
 const exportVOClassName = className + 'ExportVO';
 const processTasksVOClassName = className + 'ProcessTasksVO';
 const modelConfig = table.modelConfig;
+const importFormClassName = className + 'ImportExcelForm';
 -%>
 package <%- basePackage %>;
 
@@ -602,7 +603,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     // apiType == 'IMPORT'
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean <%- methodName %>(List<<%- methodFormClassName %>> forms) {
+    public boolean importExcel(List<<%- importFormClassName %>> forms) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -614,19 +615,19 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         }
 
         // 执行预留前置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'FormList' %>(forms, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'beforeOnImportExcelFormList' %>(forms, "importExcel", context);
 
         // 表单转换PO
         List<<%- pojoPOClassName %>> records = forms.stream().map(<%- className %>Convert::toPo).collect(Collectors.toList());
 
         // 执行预留前置事件（全部）
-        <%- classNameLower %>Plugin.beforeOnCreate(records, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnCreate(records, "importExcel", context);
 
         // 保存数据库
         saveBatch(records);
 
         // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.afterOnCreate(records, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.afterOnCreate(records, "importExcel", context);
 
         return true;
     }
@@ -634,7 +635,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     // apiType == 'NEW_IMPORT')
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public List<<%- methodFormClassName %>> importExcel(String importMode, List<<%- methodFormClassName %>> forms, ImportResultVO importResultVO) {
+    public List<<%- importFormClassName %>> importExcel(String importMode, List<<%- importFormClassName %>> forms, ImportResultVO importResultVO) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -642,7 +643,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         context.put("importMode", importMode);
 
         // 错误数据集合
-        List<<%- methodFormClassName %>> failureDataList = new ArrayList<>();
+        List<<%- importFormClassName %>> failureDataList = new ArrayList<>();
 
         // 表单校验
         if (CollUtil.isEmpty(forms)) {
@@ -652,45 +653,45 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         // 执行预留前置事件（全部）
         <%- classNameLower %>Plugin.beforeOnImportExcelFormList(forms, "importExcelByMode", context);
 
-        <%_ if (table.fields != null && table.fields.length > 0) { -%>
-            <%_ table.fields.forEach(field => { -%>
-                <%_ if (field.notNull && !field.isSysColumn) { -%>
-        List<<%- methodFormClassName %>> <%- util.uncapFirst(field.propertyName)%>NotNullCollect = forms.stream()
+        <%_ if (table.modelFields != null && table.modelFields.length > 0) { -%>
+            <%_ table.modelFields.forEach(field => { -%>
+                <%_ if (field.nullable && !field.isSys) { -%>
+        List<<%- importFormClassName %>> <%- util.uncapFirst(field.fieldName)%>NotNullCollect = forms.stream()
                 .filter(importExcelForm ->
-                        ObjUtil.isEmpty(importExcelForm.get<%- util.capFirst(field.propertyName) %>())
+                        ObjUtil.isEmpty(importExcelForm.get<%- util.capFirst(field.fieldName) %>())
                 ).collect(Collectors.toList());
 
-        if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.propertyName)%>NotNullCollect)) {
-            forms.removeAll(<%- util.uncapFirst(field.propertyName)%>NotNullCollect);
-            <%- util.uncapFirst(field.propertyName)%>NotNullCollect.forEach(importExcelForm -> {
-                importExcelForm.setErrorMessage_System("<%- field.columnDisplayName.replace(/_/g, '-') %>不能为空！");
+        if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.fieldName)%>NotNullCollect)) {
+            forms.removeAll(<%- util.uncapFirst(field.fieldName)%>NotNullCollect);
+            <%- util.uncapFirst(field.fieldName)%>NotNullCollect.forEach(importExcelForm -> {
+                importExcelForm.setErrorMessage_System("<%- field.displayName.replace(/_/g, '-') %>不能为空！");
             });
-            failureDataList.addAll(<%- util.uncapFirst(field.propertyName)%>NotNullCollect);
+            failureDataList.addAll(<%- util.uncapFirst(field.fieldName)%>NotNullCollect);
         }
 
                 <%_ } -%>
-                <%_ if (field.propertyType === 'String' && field.dataDomainId === 'TEXT' && !field.isSysColumn) { -%>
-        List<<%- methodFormClassName %>> <%- util.uncapFirst(field.propertyName)%>MaxCollect = forms.stream()
+                <%_ if (field.codeFieldType === 'String' && field.fieldType === 'TEXT' && !field.isSys) { -%>
+        List<<%- importFormClassName %>> <%- util.uncapFirst(field.fieldName)%>MaxCollect = forms.stream()
                 .filter(importExcelForm ->
-                        ObjUtil.isNotEmpty(importExcelForm.get<%- util.capFirst(field.propertyName) %>()) && importExcelForm.get<%- util.capFirst(field.propertyName) %>().length() > <%- field.dataMaxLength %>
+                        ObjUtil.isNotEmpty(importExcelForm.get<%- util.capFirst(field.fieldName) %>()) && importExcelForm.get<%- util.capFirst(field.fieldName) %>().length() > <%- field.length %>
                 ).collect(Collectors.toList());
 
-        if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.propertyName)%>MaxCollect)) {
-            forms.removeAll(<%- util.uncapFirst(field.propertyName)%>MaxCollect);
-            <%- util.uncapFirst(field.propertyName)%>MaxCollect.forEach(importExcelForm -> {
-                importExcelForm.setErrorMessage_System("<%- field.columnDisplayName.replace(/_/g, '-') %>长度超过最大长度限制！");
+        if (CollUtil.isNotEmpty(<%- util.uncapFirst(field.fieldName)%>MaxCollect)) {
+            forms.removeAll(<%- util.uncapFirst(field.fieldName)%>MaxCollect);
+            <%- util.uncapFirst(field.fieldName)%>MaxCollect.forEach(importExcelForm -> {
+                importExcelForm.setErrorMessage_System("<%- field.displayName.replace(/_/g, '-') %>长度超过最大长度限制！");
             });
-            failureDataList.addAll(<%- util.uncapFirst(field.propertyName)%>MaxCollect);
+            failureDataList.addAll(<%- util.uncapFirst(field.fieldName)%>MaxCollect);
         }
 
                 <%_ } -%>
             <%_ }) -%>
         <%_ } -%>
         <%_ table = fn.getCurrentTable()
-        if (table.table.indexJson) {
+        if (table.modelIndex && table.modelIndex.isUnique) {
         let indexColumnSize = 0; -%>
         // 验证字段组合唯一性是否重复
-        <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+        <%_ table.modelIndex.forEach((complexIndex, cidx) => {
         let pairStr = "";
         let uniqueName = "";
         let uniqueNameLower = "";
@@ -699,10 +700,9 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         let errorMessage = "";
         indexColumnSize = complexIndex.columns.length;
         complexIndex.columns.forEach((col, idx) => {
-            field = fn.getCurrentTableField(col)
-            columnDisplayName = field.columnDisplayName.replace(/_/g, '-')
-            uniqueName = util.capFirst(field.propertyName)
-            uniqueNameLower = util.uncapFirst(field.propertyName)
+            columnDisplayName = col.name.replace(/_/g, '-')
+            uniqueName = util.capFirst(col.name)
+            uniqueNameLower = util.uncapFirst(col.name)
             uniqueValue = 'importExcelForm.get' + uniqueName + '()'
             if(pairStr) {
                 pairStr = pairStr + ', ';
@@ -714,7 +714,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             errorMessage = errorMessage + columnDisplayName + '重复！';
         })  -%>
         <%_ if (indexColumnSize === 1) { -%>
-        List<<%- methodFormClassName %>> <%- uniqueNameLower %>List = forms.stream().filter(importExcelForm -> ObjUtil.isEmpty(importExcelForm.get<%- uniqueName %>())).collect(Collectors.toList());
+        List<<%- importFormClassName %>> <%- uniqueNameLower %>List = forms.stream().filter(importExcelForm -> ObjUtil.isEmpty(importExcelForm.get<%- uniqueName %>())).collect(Collectors.toList());
 
         if (CollUtil.isNotEmpty(<%- uniqueNameLower %>List)) {
             forms.removeAll(<%- uniqueNameLower %>List);
@@ -724,11 +724,11 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             failureDataList.addAll(<%- uniqueNameLower %>List);
         }
 
-        Map<Object, List<<%- methodFormClassName %>>> <%- uniqueNameLower %>Map = forms.stream().collect(Collectors.groupingBy(<%- methodClassName %>Form::get<%- uniqueName %>));
+        Map<Object, List<<%- importFormClassName %>>> <%- uniqueNameLower %>Map = forms.stream().collect(Collectors.groupingBy(<%- methodClassName %>Form::get<%- uniqueName %>));
 
         for (Object key : <%- uniqueNameLower %>Map.keySet()) {
 
-            List<<%- methodFormClassName %>> <%- uniqueNameLower %>Forms = <%- uniqueNameLower %>Map.get(key);
+            List<<%- importFormClassName %>> <%- uniqueNameLower %>Forms = <%- uniqueNameLower %>Map.get(key);
 
             if (<%- uniqueNameLower %>Forms.size() > 1) {
                 forms.removeAll(<%- uniqueNameLower %>Forms);
@@ -743,9 +743,9 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         forms.forEach(importExcelForm -> {
             Long count = 0L;
             if (ObjectUtil.isNotEmpty(importExcelForm.getId())) {
-                count = DataCheckUtil.checkUniIndexNotThrow(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%- pairStr %>), DataCheckUtil.of(Pair.of(<%- pojoPOClassName %>::getId, importExcelForm.getId())));
+                count = DataCheckUtil.checkUniIndexNotThrow(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%- pairStr %>), DataCheckUtil.of(Pair.of(<%- pojoPOClassName %>::getId, importExcelForm.getId())));
             } else {
-                count = DataCheckUtil.checkUniIndexNotThrow(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%- pairStr %>), null);
+                count = DataCheckUtil.checkUniIndexNotThrow(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%- pairStr %>), null);
             }
 
             if (count > 0) {
@@ -760,7 +760,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
          }  -%>
         if (StrUtil.equals(ImportModeEnum.CREATE.getValue(), importMode)) {
 
-            List<<%- methodFormClassName %>> idIsNotNullCollect = forms.stream()
+            List<<%- importFormClassName %>> idIsNotNullCollect = forms.stream()
                     .filter(importExcelForm ->
                             ObjUtil.isNotEmpty(importExcelForm.getId())
                     ).collect(Collectors.toList());
@@ -792,7 +792,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
         } else if (StrUtil.equals(ImportModeEnum.UPDATE.getValue(), importMode)) {
 
-            List<<%- methodFormClassName %>> idIsNullCollect = forms.stream()
+            List<<%- importFormClassName %>> idIsNullCollect = forms.stream()
                     .filter(importExcelForm ->
                             ObjUtil.isEmpty(importExcelForm.getId())
                     ).collect(Collectors.toList());
@@ -805,10 +805,10 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                 failureDataList.addAll(idIsNullCollect);
             }
 
-            List<<%- methodFormClassName %>> notExistData = new ArrayList<>();
+            List<<%- importFormClassName %>> notExistData = new ArrayList<>();
 
             forms.forEach(importExcelForm -> {
-                <%_ if (table.table.logicEnable) { -%>
+                <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
                 <%- pojoPOClassName %> <%- util.uncapFirst(pojoPOClassName) %> = logicGetById(importExcelForm.getId());
                 <%_ } else { -%>
                 <%- pojoPOClassName %> <%- util.uncapFirst(pojoPOClassName) %> = getById(importExcelForm.getId());
@@ -823,9 +823,9 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             // 移除不存在的数据
             forms.removeAll(notExistData);
 
-            <%_ if (table.table.optimisticLock) { -%>
+            <%_ if (table.enableOptimisticLock) { -%>
             // 检查乐观锁
-            List<<%- methodFormClassName %>> checkOptimisticLockFailureData = new ArrayList<>();
+            List<<%- importFormClassName %>> checkOptimisticLockFailureData = new ArrayList<>();
 
             forms.forEach(importExcelForm -> {
                 String message = checkOptimisticLockNotThrow(importExcelForm.getId(), importExcelForm.getVersion());
@@ -847,7 +847,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             <%- classNameLower %>Plugin.beforeOnUpdate(records, "importExcelByMode", context);
 
             // 更新数据
-            <%_ if (table.table.logicEnable) { -%>
+            <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
             logicUpdateBatchById(records);
             <%_ } else { -%>
             updateBatchById(records);
@@ -863,15 +863,15 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
         } else if (StrUtil.equals(ImportModeEnum.CREATE_OR_UPDATE.getValue(), importMode)) {
 
-            List<<%- methodFormClassName %>> updateDataList = forms.stream()
+            List<<%- importFormClassName %>> updateDataList = forms.stream()
                     .filter(importExcelForm ->
                             ObjUtil.isNotEmpty(importExcelForm.getId())
                     ).collect(Collectors.toList());
 
-            List<<%- methodFormClassName %>> notExistData = new ArrayList<>();
+            List<<%- importFormClassName %>> notExistData = new ArrayList<>();
 
             updateDataList.forEach(importExcelForm -> {
-                <%_ if (table.table.logicEnable) { -%>
+                <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
                 <%- pojoPOClassName %> <%- util.uncapFirst(pojoPOClassName) %> = logicGetById(importExcelForm.getId());
                 <%_ } else { -%>
                 <%- pojoPOClassName %> <%- util.uncapFirst(pojoPOClassName) %> = getById(importExcelForm.getId());
@@ -886,14 +886,14 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             // 移除不存在的数据
             forms.removeAll(notExistData);
 
-            <%_ if (table.table.optimisticLock) { -%>
+            <%_ if (table.enableOptimisticLock) { -%>
             // 检查乐观锁
-            List<<%- methodFormClassName %>> excelFormList = forms.stream()
+            List<<%- importFormClassName %>> excelFormList = forms.stream()
                     .filter(importExcelForm ->
                             ObjUtil.isNotEmpty(importExcelForm.getId())
                     ).collect(Collectors.toList());
 
-            List<<%- methodFormClassName %>> checkOptimisticLockFailureData = new ArrayList<>();
+            List<<%- importFormClassName %>> checkOptimisticLockFailureData = new ArrayList<>();
 
             excelFormList.forEach(importExcelForm -> {
                 String message = checkOptimisticLockNotThrow(importExcelForm.getId(), importExcelForm.getVersion());
@@ -927,7 +927,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
             if (CollUtil.isNotEmpty(updateData)) {
                 // 更新数据
-                <%_ if (table.table.logicEnable) { -%>
+                <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
                 logicUpdateBatchById(updateData);
                 <%_ } else { -%>
                 updateBatchById(updateData);
