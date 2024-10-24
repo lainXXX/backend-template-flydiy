@@ -20,12 +20,12 @@ public class <%- className %> {
         // 设置 master 部分
         ObjectNode masterNode = mapper.createObjectNode();
         masterNode.put("modelCode", "<%- entityName %>");
-        masterNode.put("tableName", "<%- table.table.tableName %>");
+        masterNode.put("tableName", "<%- table.name %>");
 
         // 设置 tableColumn 部分
         ObjectNode tableColumnNode = mapper.createObjectNode();
-<%_ table.fields.forEach(field =>{ -%>
-        tableColumnNode.putArray("<%- field.propertyName %>").add("$.<%- field.propertyName %>");
+<%_ table.modelFields.forEach(field =>{ -%>
+        tableColumnNode.putArray("<%- field.fieldName %>").add("$.<%- field.fieldName %>");
 <%_ }) -%>
         masterNode.set("tableColumn", tableColumnNode);
 

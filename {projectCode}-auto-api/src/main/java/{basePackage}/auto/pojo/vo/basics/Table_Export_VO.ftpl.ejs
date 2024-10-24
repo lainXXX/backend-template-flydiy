@@ -46,7 +46,7 @@ import cn.flydiy.cloud.web.base.jackson.serializer.StringEnumSerializer;
 @Data
 <%_ if (fields != null && fields.length > 0) { -%>
 @AllArgsConstructor
-<%_ }
+<%_ } -%>
 @NoArgsConstructor
 public class <%- util.capFirst(className) %> extends VO implements Serializable {
     private static final long serialVersionUID = 1L;
@@ -54,11 +54,6 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
 <%_ fields.forEach(field => {
                 let enumReplace = [];
                 let replaceContext = '';
-                let propType = field.codeFieldType;
-                if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") {
-                    propType = poClassName + util.capFirst(field.fieldName) + 'Enum'
-                }
-                propType = field.fieldType === 'ATTACHMENT' ? 'List<AttachmentFieldInfo>' : propType;
                 if (field.enumConfig && field.enumConfig.enum) {
                     let enumConfig = field.enumConfig.enum;
                     enumConfig.values.forEach(em => {
@@ -73,7 +68,7 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
      * <%- field.displayName %>
      */
     @ApiModelProperty("<%- field.displayName %>")
-                <%_ if (propType == 'Date') { -%>
+                <%_ if (field.codeFieldType == 'Date') { -%>
                     <%_ if (field.dataType == 'DATE') { -%>
     @Excel(name = "<%- field.displayName %>", exportFormat = "yyyy-MM-dd", width = 15)
                     <%_ } else if (field.dataType == 'TIME') { -%>
@@ -95,7 +90,7 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ } -%>
     @JsonProperty(value = "<%- field.fieldName %>")
-    private <%- propType %> <%- field.fieldName %>;
+    private <%- field.codeFieldType %> <%- field.fieldName %>;
 
         <%_ })-%>
 }

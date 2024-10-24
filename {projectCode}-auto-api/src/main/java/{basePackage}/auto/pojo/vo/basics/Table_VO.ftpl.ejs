@@ -92,38 +92,8 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     @JsonSerialize(using = StringEnumSerializer.class)
         <%_ } -%>
     <%_ } -%>
-    <%_
-        if (field.codeFieldType === 'Object') {
-            if (field.array) {
-    -%>
-    private List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(field.fieldName) %>VO> <%- field.fieldName %>;
-
-        <%_ } else { -%>
-    private <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(field.fieldName) %>VO <%- field.fieldName %>;
-
-        <%_ } -%>
-    <%_ } else if (field.codeFieldType == 'Object') {
-                if (field.array) { -%>
-    private List<Map<String,Object>> <%- field.fieldName %>;
-
-        <%_ } else { -%>
-    private Map<String,Object> <%- field.fieldName %>;
-
-        <%_ } -%>
-    <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") {
-        let enumName = poClassName + util.capFirst(field.fieldName) + 'Enum' -%>
-    private <%- enumName %> <%- util.toCamelCase(field.fieldName, false) %>;
-    <%_ } else if (field.codeFieldType == 'STAFF_MULTIPLE') { -%>
-    private List<String> <%- util.toCamelCase(field.fieldName, false) %>;
-    <%_ } else if (field.fieldType == 'ATTACHMENT') { -%>
-    private List<AttachmentFieldInfo> <%- util.toCamelCase(field.fieldName, false) %>;
-    <%_ } else if (field.bizType === 'AUDIT_CREATED_BY' || field.bizType === 'AUDIT_LAST_MODIFIED_BY' || field.bizType === 'AUDIT_OWNED_BY' || field.bizType === 'AUDIT_ORG_BY') { -%>
-    @JsonProperty(value = "<%- field.fieldName %>")
-    private String <%- util.toCamelCase(field.fieldName, false) %>;
-    <%_ } else { -%>
     @JsonProperty(value = "<%- field.fieldName %>")
     private <%- field.codeFieldType %> <%- util.toCamelCase(field.fieldName, false) %>;
-    <%_ }
 
-    }) -%>
+    <%_}) -%>
 }

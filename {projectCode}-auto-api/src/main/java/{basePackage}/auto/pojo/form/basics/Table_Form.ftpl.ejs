@@ -61,12 +61,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     private static final long serialVersionUID = 1L;
 
     <%_ fields.forEach(field => {
-        let paramType = field.codeFieldType;
-        if (field.bizType === 'AUDIT_CREATED_BY' || field.bizType === 'AUDIT_LAST_MODIFIED_BY' || field.bizType === 'AUDIT_OWNED_BY' || field.bizType === 'AUDIT_ORG_BY') {
-            paramType = 'String'
-        } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") {
-            paramType = poClassName + util.capFirst(field.fieldName) + 'Enum'
-        } -%>
+        let paramType = field.codeFieldType; -%>
     /**
      * <%- field.displayName %>
      */

@@ -65,11 +65,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     /**
      * <%- field.displayName %>
      */
-<%_ let paramType = field.codeFieldType;
-    if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") {
-        paramType = poClassName + util.capFirst(field.fieldName) + 'Enum'
-    }
-    paramType = field.fieldType === 'ATTACHMENT' ? 'List<AttachmentFieldInfo>' : paramType;-%>
+<%_ let paramType = field.codeFieldType; -%>
     @ApiModelProperty("<%- field.displayName %>")
         <%_ if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
             <%_ if (field.array && field.enumType == 'String') { -%>

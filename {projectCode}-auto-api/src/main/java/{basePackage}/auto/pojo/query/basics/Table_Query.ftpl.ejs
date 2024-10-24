@@ -49,68 +49,60 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
     private static final long serialVersionUID = 1L;
 
     <%_ fields.forEach(field => {
-        let paramType = field.codeFieldType;
-        if (field.bizType === 'AUDIT_CREATED_BY' || field.bizType === 'AUDIT_LAST_MODIFIED_BY' || field.bizType === 'AUDIT_OWNED_BY' || field.bizType === 'AUDIT_ORG_BY') {
-            paramType = 'String'
-        } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") {
-            paramType = poClassName + util.capFirst(field.fieldName) + 'Enum'
-        } -%>
+        let paramType = field.codeFieldType; -%>
     /**
      * <%- field.displayName %>
      */
     @ApiModelProperty("<%- field.displayName %>")
-        <%_ if (field.validateRule !== null && field.validateRule !== '') { -%>
-    <%- field.validateRule %>
-        <%_ } -%>
-        <%_ if (field.notNull && paramType == 'String') { -%>
+    <%_ if (field.nullable && paramType == 'String') { -%>
     @NotBlank(message = "<%- field.fieldName %>不能为空")
-        <%_ } else if (field.notNull) { -%>
+    <%_ } else if (field.nullable) { -%>
     @NotEmpty(message = "<%- field.fieldName %>不能为空")
-        <%_ } -%>
-        <%_ if (field.codeFieldType === 'Long') { -%>
+    <%_ } -%>
+    <%_ if (field.codeFieldType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
-        <%_ } -%>
-        <%_ if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
-            <%_ if (field.array && field.enumType == 'String') { -%>
+    <%_ } -%>
+    <%_ if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
+        <%_ if (field.array && field.enumType == 'String') { -%>
     @JsonDeserialize(using = StringEnumArrayDeserializer.class)
-            <%_ } else if (field.array && field.enumType == 'Integer') { -%>
+        <%_ } else if (field.array && field.enumType == 'Integer') { -%>
     @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
-            <%_ } else if (!field.array && field.enumType == 'Integer') { -%>
+        <%_ } else if (!field.array && field.enumType == 'Integer') { -%>
     @JsonDeserialize(using = IntegerEnumDeserializer.class)
-            <%_ } else { -%>
-    @JsonDeserialize(using = StringEnumDeserializer.class)
-            <%_ } -%>
-        <%_ } -%>
-        <%_ if (field.fieldType === 'STAFF_MULTIPLE' || field.fieldType === 'DEPT_MULTIPLE') { -%>
-    private List<String> <%- util.toCamelCase(field.fieldName, false) %> = new ArrayList<>();
-        <%_ } else if (field.fieldType === 'ATTACHMENT') { -%>
-    private List<AttachmentFieldInfo> <%- util.toCamelCase(field.fieldName, false) %> = new ArrayList<>();
         <%_ } else { -%>
-    private <%- paramType %> <%- util.toCamelCase(field.fieldName, false) %>;
+    @JsonDeserialize(using = StringEnumDeserializer.class)
         <%_ } -%>
+    <%_ } -%>
+    <%_ if (field.fieldType === 'STAFF_MULTIPLE' || field.fieldType === 'DEPT_MULTIPLE') { -%>
+    private List<String> <%- util.toCamelCase(field.fieldName, false) %> = new ArrayList<>();
+    <%_ } else if (field.fieldType === 'ATTACHMENT') { -%>
+    private List<AttachmentFieldInfo> <%- util.toCamelCase(field.fieldName, false) %> = new ArrayList<>();
+    <%_ } else { -%>
+    private <%- paramType %> <%- util.toCamelCase(field.fieldName, false) %>;
+    <%_ } -%>
 
-                <%_ if (paramType === 'String' || paramType === 'Long' || paramType === 'Date' || paramType === 'Integer' || paramType === 'BigDecimal' || paramType === 'JsonNode') { -%>
+    <%_ if (paramType === 'String' || paramType === 'Long' || paramType === 'Date' || paramType === 'Integer' || paramType === 'BigDecimal' || paramType === 'JsonNode') { -%>
     /**
      * <%- field.displayName %>集合(内置参数)
      */
     @ApiModelProperty(value ="<%- field.displayName %>集合(内置参数)", hidden = true)
     private List<<%- paramType %>> <%- util.toCamelCase(field.fieldName, false) %>_List = new ArrayList<>();
 
-                <%_ } else if (field.fieldType === 'STAFF_MULTIPLE' || field.fieldType === 'DEPT_MULTIPLE') { -%>
+    <%_ } else if (field.fieldType === 'STAFF_MULTIPLE' || field.fieldType === 'DEPT_MULTIPLE') { -%>
     /**
      * <%- field.displayName %>集合(内置参数)
      */
     @ApiModelProperty(value ="<%- field.displayName %>集合(内置参数)", hidden = true)
     private List<String> <%- util.toCamelCase(field.fieldName, false) %>_List = new ArrayList<>();
 
-                <%_ } else if (field.fieldType === 'ATTACHMENT') { -%>
+    <%_ } else if (field.fieldType === 'ATTACHMENT') { -%>
     /**
      * <%- field.displayName %>集合(内置参数)
      */
     @ApiModelProperty(value ="<%- field.displayName %>集合(内置参数)", hidden = true)
     private List<AttachmentFieldInfo> <%- util.toCamelCase(field.fieldName, false) %>_List = new ArrayList<>();
-                <%_ }  -%>
-    <%_ }) -%>
+    <%_ }  -%>
+<%_ }) -%>
     /**
      * 最大删除数量(内置参数)
      */

@@ -145,12 +145,12 @@ fields.forEach(field =>{
 <%_
     let primaryField = null
     fields.forEach(field =>{
-        if (field.fieldType === 'RELATION_MS_MASTER' || field.fieldType === 'RELATION_MS_SLAVE') {
+        if (field.fieldType === 'RELATION_MS_SLAVE') {
             return true;
         }
-        const enumConfig = field.enumConfig;
+        const modelFieldConfig = field.modelFieldConfig;
         let annotationCover = false
-        if (enumConfig && enumConfig.translate && enumConfig.translate.modelColumn) {
+        if (modelFieldConfig && modelFieldConfig.translate && modelFieldConfig.translate.modelColumn) {
             return;
         }
 -%>
@@ -226,7 +226,7 @@ fields.forEach(field =>{
         if (field.fieldType === 'ARRAY') {
             typeHandler = ', typeHandler = StringListTypeHandler.class'
         }
-        if (field.fieldType === 'JSON') {
+        if (field.fieldType === 'OBJECT') {
             typeHandler = ', typeHandler = JacksonTypeHandler.class'
         }
         if (field.extendJson && field.extendJson.encryptionConf && field.extendJson.encryptionConf.type) {
@@ -243,7 +243,7 @@ fields.forEach(field =>{
         <%_ }
          }
         -%>
-        <%_ if (field.fieldType === 'JSON') { -%>
+        <%_ if (field.fieldType === 'OBJECT') { -%>
     @Type(type = "json")
         <%_ } -%>
         <%_ if (field.codeFieldType == 'Date') { -%>
@@ -274,10 +274,9 @@ fields.forEach(field =>{
         <%_ } -%>
     <%- fn.getColumn(field) %>
     <%_ } -%>
-    <%_ if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") {
-        let propType = className + util.capFirst(field.fieldName) + 'Enum' -%>
+    <%_ if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
     @Enumerated(EnumType.STRING)
-    private <%- propType %> <%- field.fieldName %>;
+    private <%- field.codeFieldType %> <%- field.fieldName %>;
     <%_ } else if (field.fieldType === 'STAFF_MULTIPLE' || field.fieldType === 'DEPT_MULTIPLE') { -%>
     @Transient
     @TableField(exist = false)
@@ -286,8 +285,6 @@ fields.forEach(field =>{
     @Transient
     @TableField(exist = false)
     private List<AttachmentFieldInfo> <%- field.fieldName %>;
-    <%_ } else if (field.bizType === 'AUDIT_CREATED_BY' || field.bizType === 'AUDIT_LAST_MODIFIED_BY' || field.bizType === 'AUDIT_OWNED_BY' || field.bizType === 'AUDIT_ORG_BY') { -%>
-    private String <%- field.fieldName %>;
     <%_ } else { -%>
     private <%- field.codeFieldType %> <%- field.fieldName %>;
     <%_ } -%>
