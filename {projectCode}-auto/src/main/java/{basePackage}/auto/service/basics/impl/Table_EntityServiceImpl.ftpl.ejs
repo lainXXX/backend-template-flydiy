@@ -143,7 +143,7 @@ if (modelConfig && modelConfig.enableTreeStructure) {
 
 <%# 验证字段组合唯一性是否重复 -%>
 <%_ table = fn.getCurrentTable();
-if (table.modelIndex) { -%>
+if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
 // 验证字段组合唯一性是否重复
 <%_ table.modelIndex.forEach((complexIndex, cidx) => {
@@ -202,14 +202,14 @@ if (table.modelIndex) { -%>
     // apiType == 'UPDATE'
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean <%- methodName %>(<%- className + 'Form' %> form) {
+    public boolean update(<%- className + 'Form' %> form) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("form", form);
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Form' %>(form, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'beforeOnUpdateForm' %>(form, "update", context);
 
         // 获取提交表单的ID
         Object id = BeanUtil.getFieldValue(form, "id");
@@ -225,42 +225,36 @@ if (table.modelIndex) { -%>
         records.add(record);
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnUpdate(records, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnUpdate(records, "update", context);
 
-<%_ let existSavedField = false;
-apiDefinition.inputParams.forEach(inputParam => {
-    field = fn.getCurrentTableField( inputParam.propertyName);
-    if (field == null) {return true}
-    if (!field.primaryKey) { existSavedField = true }
-}); -%>
+<%_ existSavedField = true; -%>
 <%# 验证字段组合唯一性是否重复 -%>
 <%_ table = fn.getCurrentTable();
-if (table.table.indexJson) { -%>
+if (table.modelIndex && table.modelIndex.isUnique) { -%>
 // 验证字段组合唯一性是否重复
-<%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+<%_ table.modelIndex.forEach((complexIndex, cidx) => {
     let pairStr = "";
     complexIndex.columns.forEach((col, idx) => {
-        field = fn.getCurrentTableField( col);
-        const uniqueName = util.capFirst(field.propertyName);
+        const uniqueName = util.capFirst(col.name);
         const uniqueValue = 'record.get' + uniqueName + '()'
         if(pairStr) {
             pairStr = pairStr + ',';
         }
         pairStr = pairStr + 'Pair.of(' + pojoPOClassName + '::get' + uniqueName + ', ' + uniqueValue + ')';
     });  -%>
-    DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- pojoPOClassName %>::getId,record.getId())));
+    DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- pojoPOClassName %>::getId,record.getId())));
 <%_ });
 } -%>
         int updateFlag = 0;
 
     <%_ if(existSavedField) { -%><%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
-        <%_ if (table.table.optimisticLock) { -%>
+        <%_ if (table.enableOptimisticLock) { -%>
         // 检查乐观锁
         checkOptimisticLock(form.getId(), form.get<%- util.capFirst(optimisticLockName) %>());
         <%_ } -%>
         // 更新数据库
-        <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {
-        if (table.table.logicEnable) { -%>
+        <%_ if (table.extendJson && table.extendJson.enableAuditLog) {
+        if (modelConfig && modelConfig.enableLogicDelete) { -%>
         <%- className + 'PO' %> rawPo = mapper.logicSelectById(record.getId());
         <%_ } else { -%>
         <%- className + 'PO' %> rawPo = mapper.selectById(record.getId());
@@ -269,7 +263,7 @@ if (table.table.indexJson) { -%>
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
         record = RuntimeDataSocpeFieldFilterUtil.beforeWrite(record);
     <%_ }  -%>
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         updateFlag = mapper.logicUpdateById(record);
         <%_ } else { -%>
         updateFlag = mapper.updateById(record);
@@ -321,12 +315,12 @@ if (table.table.indexJson) { -%>
             }
         }
         <%_ })} -%>
-        <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>
+        <%_ if (table.extendJson && table.extendJson.enableAuditLog) {  -%>
         if (updateFlag > 0) {
             // 发送审计事件，做数据对比
             <%- className + 'PO' %> finalRecord = record;
             applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
-                <%_ if (table.table.logicEnable) { -%>
+                <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
                 <%- className + 'PO' %> nowPo = mapper.logicSelectById(finalRecord.getId());
                 <%_ } else { -%>
                 <%- className + 'PO' %> nowPo = mapper.selectById(finalRecord.getId());
@@ -339,7 +333,7 @@ if (table.table.indexJson) { -%>
         <%_ } -%>
 
         // 执行预留后置事件
-        <%- classNameLower %>Plugin.afterOnUpdate(records, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.afterOnUpdate(records, "update", context);
     <%_ } -%>
 
         return updateFlag > 0;
@@ -348,14 +342,14 @@ if (table.table.indexJson) { -%>
     // apiType == 'SAVE_OR_UPDATE'
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public <%- idType %> <%- methodName %>(<%- className + 'Form' %> form) {
+    public <%- idType %> saveOrUpdate(<%- className + 'Form' %> form) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("form", form);
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Form' %>(form, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'beforeOnSaveOrUpdateForm' %>(form, "saveOrUpdate", context);
 
         // 表单转换PO
         <%- pojoPOClassName %> record = <%- className %>Convert.toPo(form);
@@ -365,23 +359,17 @@ if (table.table.indexJson) { -%>
         records.add(record);
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnSaveOrUpdate(records, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnSaveOrUpdate(records, "saveOrUpdate", context);
 
-        <%_ let existSavedField = false
-         apiDefinition.inputParams.forEach(inputParam => {
-             field = fn.getCurrentTableField(inputParam.propertyName)
-             if (field == null) {return true}
-             if (!field.primaryKey) { existSavedField = true }
-         })  -%>
+        <%_ existSavedField = true; -%>
 <%# 验证字段组合唯一性是否重复 -%>
 <%_ table = fn.getCurrentTable()
-if (table.table.indexJson) { -%>
+if (table.modelIndex && table.modelIndex.isUnique) { -%>
     // 验证字段组合唯一性是否重复
-    <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+    <%_ table.modelIndex.forEach((complexIndex, cidx) => {
     let pairStr = "";
     complexIndex.columns.forEach((col, idx) => {
-        field = fn.getCurrentTableField( col)
-        const uniqueName = util.capFirst(field.propertyName)
+        const uniqueName = util.capFirst(col.name)
         const uniqueValue = 'record.get' + uniqueName + '()'
         if(pairStr) {
             pairStr = pairStr + ',';
@@ -389,9 +377,9 @@ if (table.table.indexJson) { -%>
         pairStr = pairStr + 'Pair.of(' + pojoPOClassName + '::get' + uniqueName + ', ' + uniqueValue + ')';
         })  -%>
     if (ObjectUtil.isEmpty(form.getId())) {
-        DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- pojoPOClassName %>::getId,record.getId())));
+        DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>), DataCheckUtil.of(Pair.of(<%- pojoPOClassName %>::getId,record.getId())));
     } else {
-        DataCheckUtil.checkUniIndex(mapper, <%- table.table.logicEnable -%>, DataCheckUtil.of(<%-pairStr %>));
+        DataCheckUtil.checkUniIndex(mapper, <%- modelConfig.enableLogicDelete -%>, DataCheckUtil.of(<%-pairStr %>));
     }
     <%_ })
     }  -%>
@@ -421,7 +409,7 @@ if (table.table.indexJson) { -%>
                 multiFileRefMapper.batchSave(<%- m.tableName %>, <%- m.columnName %>, form.get<%- util.capFirst(m.propertyName) %>(), String.valueOf(record.getId()));
             }
             <%_ })} -%>
-        <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) { -%>
+        <%_ if (table.extendJson && table.extendJson.enableAuditLog) { -%>
             // 发送审计事件
             <%- className + 'PO' %> finalRecord = record;
             applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
@@ -430,19 +418,19 @@ if (table.table.indexJson) { -%>
             }));
         <%_ } -%>
         } else {
-            <%_ if (table.table.optimisticLock) { -%>
+            <%_ if (table.enableOptimisticLock) { -%>
             // 检查乐观锁
             checkOptimisticLock(form.getId(), form.get<%- util.capFirst(optimisticLockName) %>());
             <%_ } -%>
-        <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {
-        if (table.table.logicEnable) { -%>
+        <%_ if (table.extendJson && table.extendJson.enableAuditLog) {
+        if (modelConfig && modelConfig.enableLogicDelete) { -%>
             <%- className + 'PO' %> rawPo = mapper.logicSelectById(record.getId());
         <%_ } else { -%>
             <%- className + 'PO' %> rawPo = mapper.selectById(record.getId());
         <%_ }
         } -%>
             // 更新数据库
-            <%_ if (table.table.logicEnable) { -%>
+            <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
             int updateFlag = mapper.logicUpdateById(record);
             <%_ } else { -%>
             int updateFlag = mapper.updateById(record);
@@ -494,12 +482,12 @@ if (table.table.indexJson) { -%>
             }
         }
         <%_ })} -%>
-        <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>
+        <%_ if (table.extendJson && table.extendJson.enableAuditLog) {  -%>
             if (updateFlag > 0) {
                 // 发送审计事件，做数据对比
                 <%- className + 'PO' %> finalRecord = record;
                 applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
-                <%_ if (table.table.logicEnable) { -%>
+                <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
                     <%- className + 'PO' %> nowPo = mapper.logicSelectById(finalRecord.getId());
                 <%_ } else { -%>
                     <%- className + 'PO' %> nowPo = mapper.selectById(finalRecord.getId());
@@ -513,7 +501,7 @@ if (table.table.indexJson) { -%>
         }
 
         // 执行预留后置事件
-        <%- classNameLower %>Plugin.afterOnSaveOrUpdate(records, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.afterOnSaveOrUpdate(records, "saveOrUpdate", context);
         <%_ } -%>
 
         // 返回主键
@@ -523,7 +511,7 @@ if (table.table.indexJson) { -%>
     // apiType == 'BATCH_CREATE'
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public List<<%- idType %>> <%- methodName %>(List<<%- className + 'Form' %>> forms) {
+    public List<<%- idType %>> saveBatch(List<<%- className + 'Form' %>> forms) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -535,7 +523,7 @@ if (table.table.indexJson) { -%>
         }
 
         // 执行预留前置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'FormList' %>(forms, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'beforeOnSaveBatchFormList' %>(forms, "saveBatch", context);
 
         // 创建主键集合
         List<<%- idType %>> ids = new ArrayList<>();
@@ -549,7 +537,7 @@ if (table.table.indexJson) { -%>
         }).collect(Collectors.toList());
 
         // 执行预留前置事件（全部）
-        <%- classNameLower %>Plugin.beforeOnCreate(records, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnCreate(records, "saveBatch", context);
 
         // 批量过滤数据
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
@@ -605,7 +593,7 @@ if (table.table.indexJson) { -%>
         });
 
         // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.afterOnCreate(records, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.afterOnCreate(records, "saveBatch", context);
 
         // 返回主键集合
         return ids;
