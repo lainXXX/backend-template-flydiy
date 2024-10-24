@@ -1,8 +1,6 @@
 <%_
-const inputParams = apiDefinition.inputParams
-const className = apiClassName;
-const base = apiDefinition.base
-const tables = [table]
+const fields = table.modelFields;
+const className = inParamType;
 -%>
 package <%- basePackage %>;
 
@@ -29,12 +27,10 @@ import cn.afterturn.easypoi.excel.annotation.Excel;
 import cn.afterturn.easypoi.excel.annotation.ExcelTarget;
 import java.util.*;
 <%_ let f = false -%>
-<%_ tables.forEach(entityMetadata => { -%>
-    <%_ entityMetadata.fields.forEach(field => { -%>
-        <%_ if(field.propertyType == "BigDecimal"){ -%>
+<%_ fields.forEach(field => { -%>
+        <%_ if(field.codeFieldType == "BigDecimal"){ -%>
             <%_  f = true -%>
         <%_ }  -%>
-    <%_ }) -%>
 <%_ }) -%>
 <%_ if( f == true){ -%>
 import java.math.BigDecimal;
@@ -64,69 +60,60 @@ import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumArrayDeserializer
 public class <%- util.capFirst(className) %> extends FORM implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    <%_ inputParams.forEach(inputParam => {
-        let paramType = inputParam.propertyType == 'Enum' ? (poClassName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType
-    -%>
+    <%_ fields.forEach(field => {
+        let paramType = field.codeFieldType; -%>
     /**
-     * <%- inputParam.propertyDisplayName %>
+     * <%- field.displayName %>
      */
-<%_    if (inputParam.buildIn == '0') { -%>
-    @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
-        <%_ } else { -%>
-    @ApiModelProperty(hidden = true)
-        <%_ } -%>
-        <%_ if (inputParam.propertyType == 'Enum') { -%>
-            <%_ if (inputParam.array && inputParam.enumType == 'String') { -%>
+    @ApiModelProperty("<%- field.displayName %>")
+        <%_ if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
+            <%_ if (field.array && field.enumType == 'String') { -%>
     @JsonDeserialize(using = StringEnumArrayDeserializer.class)
-            <%_ } else if (inputParam.array && inputParam.enumType == 'Integer') { -%>
+            <%_ } else if (field.array && field.enumType == 'Integer') { -%>
     @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
-            <%_ } else if (!inputParam.array && inputParam.enumType == 'Integer') { -%>
+            <%_ } else if (!field.array && field.enumType == 'Integer') { -%>
     @JsonDeserialize(using = IntegerEnumDeserializer.class)
             <%_ } else { -%>
     @JsonDeserialize(using = StringEnumDeserializer.class)
             <%_ } -%>
         <%_ } -%>
-        <%_ if (inputParam.validateRule != null && inputParam.validateRule != '') { -%>
-    <%- inputParam.validateRule %>
+        <%_ if (field.nullable && paramType == 'String') { -%>
+    @NotBlank(message = "<%- field.fieldName %>不能为空")
+        <%_ } else if (field.nullable) { -%>
+    @NotEmpty(message = "<%- field.fieldName %>不能为空")
         <%_ } -%>
-        <%_ if (inputParam.notNull && paramType == 'String' && !inputParam.array) { -%>
-    @NotBlank(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } else if (inputParam.notNull && inputParam.array) { -%>
-    @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
-    @NotNull(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } -%>
-        <%_ if (inputParam.propertyType === 'Long') { -%>
+        <%_ if (field.codeFieldType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
-        <%_ if (inputParam.propertyType == 'Date') { -%>
-                <%_ if (inputParam.columnType == 'DATE') { -%>
-    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd", exportFormat = "yyyy-MM-dd")
-                <%_ } else if (inputParam.columnType == 'TIME') { -%>
-    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", importFormat = "HH:mm:ss", exportFormat = "HH:mm:ss")
-                <%_ } else if (inputParam.columnType == 'DATETIME') { -%>
-    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
+        <%_ if (field.codeFieldType == 'Date') { -%>
+                <%_ if (field.dataType == 'DATE') { -%>
+    @Excel(name = "<%- field.displayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd", exportFormat = "yyyy-MM-dd")
+                <%_ } else if (field.dataType == 'TIME') { -%>
+    @Excel(name = "<%- field.displayName.replace(/_/g, '-') %>", importFormat = "HH:mm:ss", exportFormat = "HH:mm:ss")
+                <%_ } else if (field.dataType == 'DATETIME') { -%>
+    @Excel(name = "<%- field.displayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
                 <%_ } else { -%>
-    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
+    @Excel(name = "<%- field.displayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
                 <%_ } -%>
-        <%_ } else if (inputParam.dataDomainId === 'USER_MULTIPLE_CHOICE' || inputParam.dataDomainId === 'DEPT_MULTIPLE_CHOICE' || inputParam.dataDomainId === 'ATTACHMENT') { -%>
-        <%_ } else if (inputParam.dataDomainId == 'DICT' || inputParam.dataDomainId == 'DICT_NUM') { -%>
-    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", dict = "<%- inputParam.dictCode %>")
-        <%_ } else if (inputParam.propertyType == 'Enum') { -%>
-    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>", enumImportMethod = "getCodeByDesc")
+        <%_ } else if (field.fieldType === 'STAFF_MULTIPLE' || field.fieldType === 'DEPT_MULTIPLE' || field.fieldType === 'ATTACHMENT') { -%>
+        <%_ } else if (field.fieldType == 'DICT' || field.fieldType == 'DICT_NUM') { -%>
+    @Excel(name = "<%- field.displayName.replace(/_/g, '-') %>", dict = "<%- field.dictCode %>")
+        <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
+    @Excel(name = "<%- field.displayName.replace(/_/g, '-') %>", enumImportMethod = "getCodeByDesc")
         <%_ } else { -%>
-    @Excel(name = "<%- inputParam.propertyDisplayName.replace(/_/g, '-') %>")
+    @Excel(name = "<%- field.displayName.replace(/_/g, '-') %>")
         <%_ } -%>
-        <%_ if (inputParam.propertyType === 'USER_MULTIPLE_CHOICE' && inputParam.array) { -%>
-    private List<String> <%- inputParam.propertyName %> = new ArrayList<>();
-    <%_ } else if (inputParam.dataDomainId == 'ATTACHMENT') { -%>
-    private List<AttachmentFieldInfo> <%- util.toCamelCase(inputParam.propertyName, false) %> = new ArrayList<>();
+        <%_ if (field.codeFieldType === 'STAFF_MULTIPLE') { -%>
+    private List<String> <%- field.fieldName %> = new ArrayList<>();
+    <%_ } else if (field.fieldType == 'ATTACHMENT') { -%>
+    private List<AttachmentFieldInfo> <%- util.toCamelCase(field.fieldName, false) %> = new ArrayList<>();
         <%_ } else { -%>
     <%_ if (paramType === 'List<String>') { -%>
-    private <%- paramType %> <%- inputParam.propertyName %> = new ArrayList<>();
+    private <%- paramType %> <%- field.fieldName %> = new ArrayList<>();
     <% } else { -%>
-    private <%- paramType %> <%- inputParam.propertyName %>;
+    private <%- paramType %> <%- field.fieldName %>;
     <%_ } -%>
         <%_ } -%>
+
     <%_ }) -%>
 }

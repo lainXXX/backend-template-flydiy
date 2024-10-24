@@ -1,10 +1,8 @@
 <%_
 // 定义页面模版全局变量
-const className = apiClassName;
-const outParams = apiDefinition.outParams;
-const base = apiDefinition.base
+const fields = table.modelFields;
+const className = outParamType;
 const DATA_DOMAIN_OBJECT = 'Object';
-let field = fn.getCurrentTablePrimaryKey()
 -%>
 package <%- basePackage %>;
 
@@ -50,7 +48,7 @@ import cn.flydiy.cloud.web.base.jackson.serializer.StringEnumSerializer;
  */
 @ApiModel
 @Data
-<%_ if (outParams != null && outParams.length > 0) { -%>
+<%_ if (fields != null && fields.length > 0) { -%>
 @AllArgsConstructor
 <%_ } -%>
 @NoArgsConstructor
@@ -61,72 +59,41 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
 <%_} -%>
     private static final long serialVersionUID = 1L;
 
-    <%_
-        const translateMap = fn.getTranslateFieldsVO(outParams, poClassName);
-    -%>
-    <%_ outParams.forEach(outParam => { -%>
+    <%_ fields.forEach(field => { -%>
     /**
-     * <%- outParam.propertyDisplayName %>
+     * <%- field.displayName %>
      */
-    <%_if (outParam.returnRule !== null && outParam.returnRule !== '') { -%>
-    <%- outParam.returnRule %>
-    <%_ } -%>
-    @ApiModelProperty("<%- outParam.propertyDisplayName %>")
-    <%_ if (outParam.propertyType == 'Date') { -%>
-    @Excel(name = "<%- outParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss", width = 15)
-    <%_ } else if (outParam.dataDomainId === 'USER_MULTIPLE_CHOICE' || outParam.dataDomainId === 'DEPT_MULTIPLE_CHOICE' || outParam.dataDomainId === 'ATTACHMENT') { -%>
-    <%_ } else if (outParam.dataDomainId == 'DICT' || outParam.dataDomainId == 'DICT_NUM') { -%>
-    @Excel(name = "<%- outParam.propertyDisplayName %>", dict = "<%- outParam.dictCode %>", addressList = true, width = 15)
+    @ApiModelProperty("<%- field.displayName %>")
+    <%_ if (field.codeFieldType == 'Date') { -%>
+    @Excel(name = "<%- field.displayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss", width = 15)
+    <%_ } else if (field.fieldType === 'STAFF_MULTIPLE' || field.fieldType === 'DEPT_MULTIPLE' || field.fieldType === 'ATTACHMENT') { -%>
+    <%_ } else if (field.fieldType == 'DICT' || field.fieldType == 'DICT_NUM') { -%>
+    @Excel(name = "<%- field.displayName %>", dict = "<%- field.dictCode %>", addressList = true, width = 15)
     <%_ } else { -%>
-    @Excel(name = "<%- outParam.propertyDisplayName %>", width = 15)
+    @Excel(name = "<%- field.displayName %>", width = 15)
     <%_ } -%>
-    <%_ if (outParam.propertyType === 'Long') { -%>
+    <%_ if (field.codeFieldType === 'Long') { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
+    <%_ } else if (field.bizType === 'AUDIT_CREATED_BY' || field.bizType === 'AUDIT_LAST_MODIFIED_BY' || field.bizType === 'AUDIT_ORG_BY') { -%>
+    @JsonSerialize(using = AuditorByUsernameSerializer.class)
+    <%_ } else if (field.bizType === 'AUDIT_OWNED_BY' || field.bizType === 'DEPT_SINGLE_CHOICE') { -%>
+    @JsonSerialize(using = OrgByOrgIdSerializer.class)
+    <%_ } else if (field.bizType === 'USER_SINGLE_CHOICE') { -%>
+    @JsonSerialize(using = EmpUserByUserIdSerializer.class)
+    <%_ } else if (field.bizType === 'USER_MULTIPLE_CHOICE') { -%>
+    @JsonSerialize(using = EmpUsersByUserIdsSerializer.class)
+    <%_ } else if (field.bizType === 'DEPT_MULTIPLE_CHOICE') { -%>
+    @JsonSerialize(using = OrgByOrgIdsSerializer.class)
     <%_ } -%>
-    <%_ if (outParam.propertyType == 'Enum' || outParam.enumField) { -%>
-        <%_ if (outParam.enumType == 'Integer') { -%>
+    <%_ if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
+        <%_ if (field.enumType == 'Integer') { -%>
     @JsonSerialize(using = IntegerEnumSerializer.class)
         <%_ } else { -%>
     @JsonSerialize(using = StringEnumSerializer.class)
         <%_ } -%>
     <%_ } -%>
-    <%_ const translate = translateMap.get(outParam.propertyName);
-        if (translate) {
-            const bindField = fn.getCurrentTableFieldById(translate.modelColumn)
-            const refTable = fn.getTableById(translate.refModel)
-            const refField = fn.getFieldById(translate.refModel, translate.refColumn)
-            const showField = fn.getFieldById(translate.refModel, translate.refColumnShow) -%>
-    @TranslateField(bindField = "<%-bindField.propertyName %>", refMapper = "<%-util.uncapFirst(refTable.table.className) %>Mapper", refField ="<%-refField.columnName %>" , showField = "<%-showField.propertyName %>", logicEnabled = <%-refTable.table.logicEnable %>)
-        <%_ } -%>
-    <%_
-        if (outParam.propertyType === 'Object') {
-            if (outParam.array) {
-    -%>
-    private List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO> <%- outParam.propertyName %>;
+    @JsonProperty(value = "<%- field.fieldName %>")
+    private <%- field.codeFieldType %> <%- util.toCamelCase(field.fieldName, false) %>;
 
-        <%_ } else { -%>
-    private <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(outParam.propertyName) %>VO <%- outParam.propertyName %>;
-
-        <%_ } -%>
-    <%_ } else if (outParam.propertyType == 'Object') {
-                if (outParam.array) { -%>
-    private List<Map<String,Object>> <%- outParam.propertyName %>;
-
-        <%_ } else { -%>
-    private Map<String,Object> <%- outParam.propertyName %>;
-
-        <%_ } -%>
-    <%_ } else if (outParam.propertyType == 'Enum') {
-        let enumName = poClassName + util.capFirst(outParam.propertyName) + 'Enum' -%>
-    private <%- enumName %> <%- util.toCamelCase(outParam.propertyName, false) %>;
-    <%_ } else if (outParam.propertyType == 'USER_MULTIPLE_CHOICE') { -%>
-    private List<String> <%- util.toCamelCase(outParam.propertyName, false) %>;
-    <%_ } else if (outParam.dataDomainId == 'ATTACHMENT') { -%>
-    private List<AttachmentFieldInfo> <%- util.toCamelCase(outParam.propertyName, false) %>;
-    <%_ } else { -%>
-    @JsonProperty(value = "<%- outParam.propertyName %>")
-    private <%- outParam.propertyType %> <%- util.toCamelCase(outParam.propertyName, false) %>;
-
-    <%_ }
-    }) -%>
+    <%_}) -%>
 }
