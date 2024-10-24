@@ -769,6 +769,24 @@ export class FN {
     };
 
     /**
+     * 根据类名获取主键策略
+     * @param tables
+     * @param className
+     */
+    static getPrimaryKeyGenerationType_V8 = (tables: Model_8_0[], className: any) => {
+        for (const item of tables) {
+            if (item.code === className) {
+                for (const field of item.modelFields) {
+                    if (field.isPrimaryKey) {
+                        return field.primaryKeyPolicy;
+                    }
+                }
+            }
+        }
+        return null;
+    };
+
+    /**
      * 根据类名和属性名获取字段信息
      * @param tables
      * @param className

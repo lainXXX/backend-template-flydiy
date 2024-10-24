@@ -51,12 +51,6 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
         const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
         const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
 
-        // 主键id数据类型
-        let idType = null;
-        // 类名
-        let className = null;
-        let poClassName = null;
-        let treeClassName = null;
         // Ejs模版文件基础路径
         const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
         // 代码源文件的基础路径
@@ -80,16 +74,6 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
             autoSourceApiBasePath: autoSourceApiBasePath,
             autoEjsApiBasePath: autoEjsApiBasePath,
         }
-
-
-        // const hasTreeListMapping = {}
-        // this.in.logicInfos.forEach((api) => {
-        //     if (api.apiType === 'TREE_LIST') {
-        //         //是否有创建树形逻辑接口
-        //         hasTreeListMapping[api.referenceId] = true
-        //     }
-        // })
-
 
         const itemList = tables.map((table) => {
             let associationModelIds: string[] = []
