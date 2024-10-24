@@ -129,9 +129,12 @@ export class InitModelRelationIterator extends MainIteratorHandler<Model_7_0, an
             }
         }
 
-        // 模型自定义字段
+        // 模型字段
         if (modelFieldList != null && modelFieldList.length > 0) {
             for (let modelField of modelFieldList) {
+                if (modelField.fieldType == ModelFieldBizTypeEnum.RELATION_MS_SLAVE) {
+                    continue;
+                }
                 const modelColumn70 = new ModelColumn_7_0();
                 modelColumn70.id = modelField.id;
                 modelColumn70.modelId = modelField.modelId;
@@ -171,10 +174,12 @@ export class InitModelRelationIterator extends MainIteratorHandler<Model_7_0, an
                         modelColumn70.sequenceRuleStatus = sequenceRule[0].status;
                     }
                 }
-                if (modelField.fieldType == ModelFieldBizTypeEnum.RELATION_MS_SLAVE || modelField.fieldType == ModelFieldBizTypeEnum.RELATION_MS_MASTER) {
+                if (modelField.fieldType == ModelFieldBizTypeEnum.RELATION_MS_MASTER) {
                     modelColumn70.dataDomainId = 'MASTER_SLAVE';
                 } else if (modelField.fieldType == ModelFieldBizTypeEnum.RELATION_SINGLE_REF) {
                     modelColumn70.dataDomainId = 'REF';
+                } else if (modelField.fieldType == "FILE_IMAGE" || modelField.fieldType == "FILE_ATTACHMENT") {
+                    modelColumn70.dataDomainId = "ATTACHMENT"
                 } else {
                     modelColumn70.dataDomainId = modelField.fieldType;
                 }

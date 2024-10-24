@@ -253,7 +253,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 staffMulti.columnName = table.code + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
                 staffMulti.propertyName = util.toCamelCase(field.fieldName, false);
                 staffMulti.varName = util.toCamelCase(field.columnName, false) + 'Staff';
-                staffMulti.type = 'STAFF_MULTIPLE';
+                staffMulti.type = 'USER_MULTIPLE_CHOICE';
                 staffMulti.multiMapper = 'multiUserRefMapper';
                 staffMulti.poName = 'MultiUserRefPO';
                 staffMulti.multiField = "userId";
@@ -265,7 +265,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 deptMulti.columnName = table.code + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
                 deptMulti.propertyName = util.toCamelCase(field.fieldName, false);
                 deptMulti.varName = util.toCamelCase(field.columnName, false) + 'Dept';
-                deptMulti.type = 'DEPT_MULTIPLE';
+                deptMulti.type = 'DEPT_MULTIPLE_CHOICE';
                 deptMulti.multiMapper = 'multiDeptRefMapper';
                 deptMulti.poName = 'MultiDeptRefPO';
                 deptMulti.multiField = "deptId";

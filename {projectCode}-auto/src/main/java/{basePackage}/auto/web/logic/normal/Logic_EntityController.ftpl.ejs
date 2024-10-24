@@ -134,7 +134,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         const unPackageOutParams = fn.getUnPackageOutputParams(apiDefinition);
         // 人员多选refData
         let staffRefData = [];
-        let staffFields = unPackageOutParams.filter(t => "STAFF_MULTIPLE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId);
+        let staffFields = unPackageOutParams.filter(t => "USER_MULTIPLE_CHOICE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId);
         staffFields.forEach(field => {
             let refData = {};
             refData.fieldName = field.propertyName;
@@ -146,7 +146,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         unPackageOutParams.forEach(outParam => {
             if(outParam.propertyType === 'Object' && base.apiType !== 'TREE_LIST') {
                 if (outParam.children != null && outParam.children.length > 0) {
-                    let slaveStaffFields = outParam.children.filter(t => "STAFF_MULTIPLE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId);
+                    let slaveStaffFields = outParam.children.filter(t => "USER_MULTIPLE_CHOICE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId);
                     slaveStaffFields.forEach(field => {
                         let refData = {};
                         let refField;
@@ -204,7 +204,7 @@ api.apiDefinitions.forEach(apiDefinition => {
 
         // 部门多选refData
         let deptRefData = [];
-        let deptFields = unPackageOutParams.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId || "orgBy" == t.propertyName);
+        let deptFields = unPackageOutParams.filter(t => "DEPT_MULTIPLE_CHOICE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId || "orgBy" == t.propertyName);
         deptFields.forEach(field => {
             let refData = {};
             refData.fieldName = field.propertyName;
@@ -215,7 +215,7 @@ api.apiDefinitions.forEach(apiDefinition => {
         unPackageOutParams.forEach(outParam => {
             if(outParam.propertyType === 'Object' && base.apiType !== 'TREE_LIST') {
                 if (outParam.children != null && outParam.children.length > 0) {
-                    let slaveDeptFields = outParam.children.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId || "orgBy" == t.propertyName);
+                    let slaveDeptFields = outParam.children.filter(t => "DEPT_MULTIPLE_CHOICE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId || "orgBy" == t.propertyName);
                     slaveDeptFields.forEach(field => {
                         let refData = {};
                         let refField;

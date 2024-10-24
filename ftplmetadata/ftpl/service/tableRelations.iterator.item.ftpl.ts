@@ -213,7 +213,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
 
         // 人员多选refData
         let staffRefData: StaffRefData_6_0[] = [];
-        let staffFields = masterTableInfo.fields.filter(t => "STAFF_MULTIPLE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId);
+        let staffFields = masterTableInfo.fields.filter(t => "USER_MULTIPLE_CHOICE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId);
         staffFields.forEach(field => {
             const refData: StaffRefData_6_0 = new StaffRefData_6_0();
             refData.fieldName = field.propertyName;
@@ -225,7 +225,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         // 人员多选从表字段
         tableRelation.children.forEach(child => {
             const slaveTableInfo = fn.getTable(child.slaveClassName);
-            let slaveStaffFields = slaveTableInfo.fields.filter(t => "STAFF_MULTIPLE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId);
+            let slaveStaffFields = slaveTableInfo.fields.filter(t => "USER_MULTIPLE_CHOICE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId);
             slaveStaffFields.forEach(field => {
                 const refData: StaffRefData_6_0 = new StaffRefData_6_0();
                 refData.fieldName = field.propertyName;
@@ -241,7 +241,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
 
         // 部门多选refData
         let deptRefData: DeptRefData_6_0[] = [];
-        let deptFields = masterTableInfo.fields.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId || "orgBy" == t.propertyName);
+        let deptFields = masterTableInfo.fields.filter(t => "DEPT_MULTIPLE_CHOICE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId || "orgBy" == t.propertyName);
         deptFields.forEach(field => {
             const refData: DeptRefData_6_0 = new DeptRefData_6_0();
             refData.fieldName = field.propertyName;
@@ -253,7 +253,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         // 部门多选从表字段
         tableRelation.children.forEach(child => {
             const slaveTableInfo = fn.getTable(child.slaveClassName);
-            let slaveDeptFields = slaveTableInfo.fields.filter(t => "DEPT_MULTIPLE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId || "orgBy" == t.propertyName);
+            let slaveDeptFields = slaveTableInfo.fields.filter(t => "DEPT_MULTIPLE_CHOICE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId || "orgBy" == t.propertyName);
             slaveDeptFields.forEach(field => {
                 const refData: DeptRefData_6_0 = new DeptRefData_6_0();
                 refData.fieldName = field.propertyName;
@@ -448,25 +448,25 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
             let slaveAttachMeta: AttachmentField_6_0[] = [];
             let slaveTableInfo = fn.getTable(child.slaveClassName);
             slaveTableInfo.fields.forEach(field => {
-                if (field.dataDomainId === 'STAFF_MULTIPLE') {
+                if (field.dataDomainId === 'USER_MULTIPLE_CHOICE') {
                     let staffMulti = new StaffDeptMulti_6_0();
                     staffMulti.tableName = slaveTableInfo.table.className + 'PO.TABLE_NAME';
                     staffMulti.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
                     staffMulti.propertyName = util.toCamelCase(field.propertyName, false);
                     staffMulti.varName = util.uncapFirst(slaveTableInfo.table.className) + util.capFirst(child.slavePropertyName) + util.toCamelCase(field.columnName, true) + 'Staff';
-                    staffMulti.type = 'STAFF_MULTIPLE';
+                    staffMulti.type = 'USER_MULTIPLE_CHOICE';
                     staffMulti.multiMapper = 'multiUserRefMapper';
                     staffMulti.poName = 'MultiUserRefPO';
                     staffMulti.multiField = "userId";
                     slaveMultiMeta.push(staffMulti);
                     enableStaffMulti = true;
-                } else if (field.dataDomainId === 'DEPT_MULTIPLE') {
+                } else if (field.dataDomainId === 'DEPT_MULTIPLE_CHOICE') {
                     let deptMulti = new StaffDeptMulti_6_0();
                     deptMulti.tableName = slaveTableInfo.table.className + 'PO.TABLE_NAME';
                     deptMulti.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
                     deptMulti.propertyName = util.toCamelCase(field.propertyName, false);
                     deptMulti.varName = util.uncapFirst(slaveTableInfo.table.className) + util.capFirst(child.slavePropertyName) + util.toCamelCase(field.columnName, true) + 'Dept';
-                    deptMulti.type = 'DEPT_MULTIPLE';
+                    deptMulti.type = 'DEPT_MULTIPLE_CHOICE';
                     deptMulti.multiMapper = 'multiDeptRefMapper';
                     deptMulti.poName = 'MultiDeptRefPO';
                     deptMulti.multiField = "deptId";
@@ -493,25 +493,25 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         let multiMeta: StaffDeptMulti_6_0[] = [];
         let attachMeta: AttachmentField_6_0[] = [];
         table.fields.forEach(field => {
-            if (field.dataDomainId === 'STAFF_MULTIPLE') {
+            if (field.dataDomainId === 'USER_MULTIPLE_CHOICE') {
                 let staffMulti = new StaffDeptMulti_6_0();
                 staffMulti.tableName = table.table.className + 'PO.TABLE_NAME';
                 staffMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
                 staffMulti.propertyName = util.toCamelCase(field.propertyName, false);
                 staffMulti.varName = util.toCamelCase(field.columnName, false) + 'Staff';
-                staffMulti.type = 'STAFF_MULTIPLE';
+                staffMulti.type = 'USER_MULTIPLE_CHOICE';
                 staffMulti.multiMapper = 'multiUserRefMapper';
                 staffMulti.poName = 'MultiUserRefPO';
                 staffMulti.multiField = "userId";
                 multiMeta.push(staffMulti);
                 enableStaffMulti = true;
-            } else if (field.dataDomainId === 'DEPT_MULTIPLE') {
+            } else if (field.dataDomainId === 'DEPT_MULTIPLE_CHOICE') {
                 let deptMulti = new StaffDeptMulti_6_0();
                 deptMulti.tableName = table.table.className + 'PO.TABLE_NAME';
                 deptMulti.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
                 deptMulti.propertyName = util.toCamelCase(field.propertyName, false);
                 deptMulti.varName = util.toCamelCase(field.columnName, false) + 'Dept';
-                deptMulti.type = 'DEPT_MULTIPLE';
+                deptMulti.type = 'DEPT_MULTIPLE_CHOICE';
                 deptMulti.multiMapper = 'multiDeptRefMapper';
                 deptMulti.poName = 'MultiDeptRefPO';
                 deptMulti.multiField = "deptId";
