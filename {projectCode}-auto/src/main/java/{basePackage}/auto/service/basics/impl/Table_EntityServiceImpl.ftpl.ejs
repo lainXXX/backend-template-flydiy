@@ -1565,27 +1565,27 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'COUNT_SEARCH'
     @Override
-    public Long <%- methodName %>(<%- className %>Query query) {
+    public Long listCount(<%- className %>Query query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("query", query);
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'beforeOnListCountQuery' %>(query, "listCount", context);
 
         // 构造MPJLambdaWrapper
         MPJLambdaWrapper<<%- pojoPOClassName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
         queryWrapper.getSelectColumns().clear();
 
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
         <%_ } else { -%>
         Long count = mapper.selectCount(queryWrapper);
         <%_ } -%>
 
         // 执行预留后置事件
-        <%- classNameLower %>Plugin.afterOnQueryCount(count, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.afterOnQueryCount(count, "listCount", context);
 
         return count;
     }
@@ -1593,27 +1593,27 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     // apiType == 'DELETE_BY_PARAM'
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Long <%- methodName %>(<%- className %>Query query) {
+    public Long deleteByParam(<%- className %>Query query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("query", query);
 
         // 执行预留前置事件（查询参数）
-        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'beforeOnDeleteByParamQuery' %>(query, "deleteByParam", context);
 
         // 构造MPJLambdaWrapper
         MPJLambdaWrapper<<%- pojoPOClassName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         // 查询要删除数据
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         List<<%- pojoPOClassName %>> records = mapper.logicSelectList(queryWrapper);
         <%_ } else { -%>
         List<<%- pojoPOClassName %>> records = mapper.selectList(queryWrapper);
         <%_ } -%>
 
         // 执行预留前置事件（将要被删除的数据）
-        <%- classNameLower %>Plugin.beforeOnDelete(records, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnDelete(records, "deleteByParam", context);
 
         // 如果没有数据，则返回
         if (records.isEmpty()) {
@@ -1633,7 +1633,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
         // 删除数据
         List<<%- idType %>> ids = records.stream().map(<%- pojoPOClassName %>::getId).collect(Collectors.toList());
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         logicRemoveByIds(ids);
         <%_ } else { -%>
         mapper.deleteBatchIds(ids);
@@ -1653,7 +1653,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%_ })} -%>
 
         // 执行预留后置事件（已被删除的数据）
-        <%- classNameLower %>Plugin.afterOnDelete(records, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.afterOnDelete(records, "deleteByParam", context);
 
         // 返回删除数量
         return Long.valueOf(records.size());
@@ -1661,20 +1661,20 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'FINDONE_BY_PARAM'
     @Override
-    public <%- className + 'VO' %> <%- methodName %>(<%- className %>Query query) {
+    public <%- className + 'VO' %> listOne(<%- className %>Query query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("query", query);
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'beforeOnListOneQuery' %>(query, "listOne", context);
 
         // 构造QueryWrapper
         MPJLambdaWrapper<<%- pojoPOClassName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         // 查询数据
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         List<<%- pojoPOClassName %>> records = mapper.logicSelectList(queryWrapper);
         <%_ } else { -%>
         List<<%- pojoPOClassName %>> records = mapper.selectList(queryWrapper);
@@ -1711,16 +1711,15 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%_ })} -%>
 
         // 执行预留后置事件
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'afterOnListOneQuery' %>(result, "listOne", context);
 
         return result;
     }
 
     // apiType == 'FUZZY_FINDALL'
     @Override
-    public List<<%- className + 'VO' %>> <%- methodName %>(<%- className %>FuzzyQuery query) {
+    public List<<%- className + 'VO' %>> fuzzyList(<%- className %>FuzzyQuery query) {
 
-        <%_ const fuzzyConfig = table.table.fuzzyMatchConfig; -%>
         <%_ if (fuzzyConfig && fuzzyConfig.length > 0) { -%>
 
 
@@ -1729,7 +1728,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         context.put("query", query);
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'beforeOnFuzzyListQuery' %>(query, "fuzzyList", context);
 
         // 构造QueryWrapper
         LambdaQueryWrapper<<%- pojoPOClassName %>> queryWrapper = Wrappers.<<%-pojoPOClassName%>>lambdaQuery();
@@ -1738,13 +1737,13 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             queryWrapper.and(t -> {
             <%_ for (let columnId of fuzzyConfig) {
             let tableField = fn.getCurrentTableFieldById( columnId); -%>
-                t.or().like(<%-pojoPOClassName%>::get<%-util.toCamelCase(tableField.columnName, true) %>, query.getKeyword());
+                t.or().like(<%-pojoPOClassName%>::get<%-util.toCamelCase(tableField.fieldName, true) %>, query.getKeyword());
             <%_ } -%>
             });
         }
 
         // 查询数据
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         List<<%- pojoPOClassName %>> records = mapper.logicSelectList(queryWrapper);
         <%_ } else { -%>
         List<<%- pojoPOClassName %>> records = mapper.selectList(queryWrapper);
@@ -1756,7 +1755,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             List<<%- className + 'VO' %>> results = new ArrayList<>();
 
             // 执行预留后置事件（全部）
-            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.<%- 'afterOnFuzzyListQueryList' %>(results, "fuzzyList", context);
 
             return results;
         }
@@ -1767,7 +1766,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
 
             // 执行预留后置事件（单条）
-            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.<%- 'afterOnFuzzyListQuery' %>(result, "fuzzyList", context);
 
             return result;
 
@@ -1798,7 +1797,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%_ })} -%>
 
         // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'afterOnFuzzyListQueryList' %>(results, "fuzzyList", context);
 
         return results;
         <%_ } else { -%>
