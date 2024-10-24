@@ -950,14 +950,14 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     // apiType == 'BATCH_UPDATE'
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean <%- methodName %>(List<<%- className + 'Form' %>> forms) {
+    public boolean updateBatch(List<<%- className + 'Form' %>> forms) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("forms", forms);
 
         // 执行预留前置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'FormList' %>(forms, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'beforeOnUpdateBatchFormList' %>(forms, "updateBatch", context);
 
         // 表单校验
         if (CollUtil.isEmpty(forms)) {
@@ -981,13 +981,13 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         }).collect(Collectors.toList());
 
         // 执行预留前置事件（全部）
-        <%- classNameLower %>Plugin.beforeOnUpdate(records, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnUpdate(records, "updateBatch", context);
 
         // 批量更新数据库
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
         records = RuntimeDataSocpeFieldFilterUtil.beforeWrite(records);
     <%_ }  -%>
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         logicUpdateBatchById(records);
         <%_ } else { -%>
         updateBatchById(records);
@@ -1057,7 +1057,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     <%_ } -%>
 
         // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.afterOnUpdate(records, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.afterOnUpdate(records, "updateBatch", context);
 
         // 返回成功
         return true;
@@ -1066,7 +1066,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     // apiType == 'BATCH_DELETE'
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public boolean <%- methodName %>(List<<%- idType %>> ids) {
+    public boolean deleteByIds(List<<%- idType %>> ids) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -1077,27 +1077,27 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             throw new ValidatorException(ValidatorExceptionEnum.PARAMETER_ERROR, "入参不允许为空");
         }
 
-        if (ids.size() > <%- maxRemoveSize %>) {
-            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{<%- maxRemoveSize %>});
+        if (ids.size() > 10000) {
+            throw new ValidatorException(ValidatorExceptionEnum.MAX_NUMBER_IS_EXCEED_WHEN_DELETE, "", new Object[]{10000});
         }
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnDeleteByIds(ids, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnDeleteByIds(ids, "deleteByIds", context);
 
 
 
         // 查询数据库
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         List<<%- pojoPOClassName %>> records = mapper.logicSelectBatchByIds(ids);
         <%_ } else { -%>
         List<<%- pojoPOClassName %>> records = mapper.selectBatchIds(ids);
         <%_ } -%>
 
         // 执行预留前置事件（即将被删除的数据）
-        <%- classNameLower %>Plugin.beforeOnDelete(records, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnDelete(records, "deleteByIds", context);
 
         // 删除数据
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         logicRemoveByIds(ids);
         <%_ } else { -%>
         mapper.deleteBatchIds(ids);
@@ -1117,7 +1117,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%_ })} -%>
 
         // 执行预留前置事件（已被删除的数据）
-        <%- classNameLower %>Plugin.afterOnDelete(records, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.afterOnDelete(records, "deleteByIds", context);
 
         // 删除成功
         return true;
@@ -1125,17 +1125,17 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'FINDONE'
     @Override
-    public <%- className + 'VO' %> <%- methodName %>(<%- idType %> id) {
+    public <%- className + 'VO' %> findById(<%- idType %> id) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("id", id);
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnQueryById(id, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnQueryById(id, "findById", context);
 
         // 查询数据库
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         <%- pojoPOClassName %> record = mapper.logicSelectById(id);
         <%_ } else { -%>
         <%- pojoPOClassName %> record = mapper.selectById(id);
@@ -1166,7 +1166,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
         <%_ })} -%>
         // 执行预留后置事件
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'afterOnFindByIdQuery' %>(result, "findById", context);
 
         // 返回结果
         return result;
@@ -1174,17 +1174,17 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'BATCH_FINDONE'
     @Override
-    public List<<%- className + 'VO' %>> <%- methodName %>(List<<%- idType %>> ids) {
+    public List<<%- className + 'VO' %>> findByIds(List<<%- idType %>> ids) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("ids", ids);
 
         // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.beforeOnQueryByIds(ids, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnQueryByIds(ids, "findByIds", context);
 
         // 查询数据库
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         List<<%- pojoPOClassName %>> records = mapper.logicSelectBatchByIds(ids);
         <%_ } else { -%>
         List<<%- pojoPOClassName %>> records = mapper.selectBatchIds(ids);
@@ -1215,14 +1215,14 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
             <%_ })} -%>
                 // 执行预留后置事件（单条）
-                <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+                <%- classNameLower %>Plugin.<%- 'afterOnFindByIdsQuery' %>(result, "findByIds", context);
                 // 添加到结果集
                 results.add(result);
             }
         });
 
         // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'afterOnFindByIdsQueryList' %>(results, "findByIds", context);
 
         // 返回结果
         return results;
@@ -1230,7 +1230,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'SEARCH'
     @Override
-    public PageData<<%- className + 'VO' %>> <%- methodName %>(<%- className %>Query query, PageQuery pageQuery) {
+    public PageData<<%- className + 'VO' %>> pageList(<%- className %>Query query, PageQuery pageQuery) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -1249,7 +1249,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         }
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'beforeOnPageListQuery' %>(query, "pageList", context);
 
         // 分页查询数据
         PageData<<%- className + 'VO' %>> pageResultVO = new PageData<>();
@@ -1261,7 +1261,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         MPJLambdaWrapper<<%- pojoPOClassName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
 
         // 执行查询
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
         <%_ } else { -%>
         IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
@@ -1277,7 +1277,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             // 创建空集合
             List<<%- className + 'VO' %>> results = new ArrayList<>();
             // 执行预留后置事件（全部）
-            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.<%- 'afterOnPageListQueryList' %>(results, "pageList", context);
             // 设置结果
             pageResultVO.setRows(results);
         } else {
@@ -1288,7 +1288,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                 // 转换VO对象
                 <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
                 // 执行预留后置事件（单条）
-                <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+                <%- classNameLower %>Plugin.<%- 'afterOnPageListQuery' %>(result, "pageList", context);
                 // 返回VO对象
                 return result;
             }).collect(Collectors.toList());
@@ -1317,7 +1317,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             <%_ })} -%>
 
             // 执行预留后置事件（全部）
-            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.<%- 'afterOnPageListQueryList' %>(results, "pageList", context);
 
             // 设置结果
             pageResultVO.setRows(results);
@@ -1329,9 +1329,13 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'FUZZY_SEARCH'
     @Override
-    public PageData<<%- className + 'VO' %>> <%- methodName %>(<%- className %>FuzzyQuery query, PageQuery pageQuery) {
+    public PageData<<%- className + 'VO' %>> fuzzyPageList(<%- className %>FuzzyQuery query, PageQuery pageQuery) {
 
-        <%_ const fuzzyConfig = table.table.fuzzyMatchConfig; -%>
+        <%_ let fuzzyConfig = null;
+            if (modelConfig) {
+                fuzzyConfig = modelConfig.fuzzyMatchColumns
+            }
+        -%>
         <%_ if (fuzzyConfig && fuzzyConfig.length > 0) { -%>
 
         // 构建上下文
@@ -1351,7 +1355,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         }
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'beforeOnFuzzyPageListQuery' %>(query, "fuzzyPageList", context);
 
         // 分页查询数据
         PageData<<%- className + 'VO' %>> pageResultVO = new PageData<>();
@@ -1366,13 +1370,13 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             queryWrapper.and(t -> {
                 <%_ for (let columnId of fuzzyConfig) {
                 let tableField = fn.getCurrentTableFieldById( columnId); -%>
-                t.or().like(<%-pojoPOClassName%>::get<%-util.toCamelCase(tableField.columnName, true) %>, query.getKeyword());
+                t.or().like(<%-pojoPOClassName%>::get<%-util.toCamelCase(tableField.fieldName, true) %>, query.getKeyword());
             <%_ } -%>
             });
         }
 
 
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
         <%_ } else { -%>
         IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
@@ -1387,7 +1391,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             List<<%- className + 'VO' %>> results = new ArrayList<>();
 
             // 执行预留后置事件（全部）
-            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.<%- 'afterOnFuzzyPageListQueryList' %>(results, "fuzzyPageList", context);
 
             pageResultVO.setRows(results);
 
@@ -1400,7 +1404,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                 <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
 
                 // 执行预留后置事件（单条）
-                <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+                <%- classNameLower %>Plugin.<%- 'afterOnFuzzyPageListQuery' %>(result, "fuzzyPageList", context);
 
                 return result;
 
@@ -1431,7 +1435,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             <%_ })} -%>
 
             // 执行预留后置事件（全部）
-            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.<%- 'afterOnFuzzyPageListQueryList' %>(results, "fuzzyPageList", context);
 
             pageResultVO.setRows(results);
 
@@ -1445,7 +1449,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'FUZZY_SEARCH'
     @Override
-    public PageData<<%- className + 'VO' %>> <%- methodName %>(<%- className %>FuzzyQuery query, PageQuery pageQuery, Map<String, String> sort) {
+    public PageData<<%- className + 'VO' %>> fuzzyPageList(<%- className %>FuzzyQuery query, PageQuery pageQuery, Map<String, String> sort) {
 
         <%_ if (fuzzyConfig && fuzzyConfig.length > 0) { -%>
 
@@ -1466,7 +1470,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         }
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'beforeOnFuzzyPageListQuery' %>(query, "fuzzyPageList", context);
 
         // 分页查询数据
         PageData<<%- className + 'VO' %>> pageResultVO = new PageData<>();
@@ -1481,7 +1485,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             queryWrapper.and(t -> {
             <%_ for (let columnId of fuzzyConfig) {
                 let tableField = fn.getCurrentTableFieldById( columnId); -%>
-                t.or().like(<%-pojoPOClassName%>::get<%-util.toCamelCase(tableField.columnName, true) %>, query.getKeyword());
+                t.or().like(<%-pojoPOClassName%>::get<%-util.toCamelCase(tableField.fieldName, true) %>, query.getKeyword());
             <%_ } -%>
             });
         }
@@ -1503,7 +1507,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         List<<%- className + 'VO' %>> results = new ArrayList<>();
 
         // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'afterOnFuzzyPageListQueryList' %>(results, "fuzzyPageList", context);
 
         pageResultVO.setRows(results);
 
@@ -1516,7 +1520,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
 
         // 执行预留后置事件（单条）
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'afterOnFuzzyPageListQuery' %>(result, "fuzzyPageList", context);
 
         return result;
 
@@ -1547,7 +1551,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%_ })} -%>
 
         // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'afterOnFuzzyPageListQueryList' %>(results, "fuzzyPageList", context);
 
         pageResultVO.setRows(results);
 
