@@ -47,7 +47,7 @@ public class <%- util.capFirst(utilClassName) %> {
         -%>
         <%_ if (masterFields != null && masterFields.length > 0) { -%>
         <%_ for (const masterField of masterFields) {
-            if (masterField.dataDomainId === 'STAFF_MULTIPLE') {
+            if (masterField.dataDomainId === 'USER_MULTIPLE_CHOICE') {
                 masterStaffs.push(masterField);-%>
         if (CollUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>())) {
             lambdaWrapper.leftJoin("t_multi_user_ref AS t<%- x %> ON t<%- x %>.ref_id = t.id AND t<%- x %>.table_name like \"<%- tableName %>%\" AND t<%- x %>.field_name like \"<%- masterField.columnName %>%\" ");
@@ -57,7 +57,7 @@ public class <%- util.capFirst(utilClassName) %> {
             <%_ x = x +1;
                 continue;
             }
-            if (masterField.dataDomainId === 'DEPT_MULTIPLE') {
+            if (masterField.dataDomainId === 'DEPT_MULTIPLE_CHOICE') {
                 masterDepts.push(masterField);-%>
         if (CollUtil.isNotEmpty(query.get<%- util.capFirst(masterField.propertyName) %>())) {
             lambdaWrapper.leftJoin("t_multi_dept_ref AS t<%- x %> ON t<%- x %>.ref_id = t.id AND t<%- x %>.table_name like \"<%- tableName %>%\" AND t<%- x %>.field_name like \"<%- masterField.columnName  %>%\" ");
@@ -201,10 +201,10 @@ public class <%- util.capFirst(utilClassName) %> {
 
         <%_ if (slaveFields != null && slaveFields.length > 0) { -%>
             <%_ for (const slaveField of slaveFields) { -%>
-        <%_ if (slaveField.dataDomainId === 'STAFF_MULTIPLE') {
+        <%_ if (slaveField.dataDomainId === 'USER_MULTIPLE_CHOICE') {
                 continue;
             }
-            if (slaveField.dataDomainId === 'DEPT_MULTIPLE') {
+            if (slaveField.dataDomainId === 'DEPT_MULTIPLE_CHOICE') {
                 continue;
             }
         -%>
