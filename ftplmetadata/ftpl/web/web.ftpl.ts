@@ -134,11 +134,10 @@ export class WebFtpl extends MainHandler {
 
                 // 是否有树形接口
                 let enableTreeList = false;
-                // tableInfo.modelFields.forEach(field => {
-                //     if (field.enableTreeList === '1') {
-                //         enableTreeList = true;
-                //     }
-                // });
+                const modelConfig = tableInfo.modelConfig;
+                if (modelConfig!= null && modelConfig.enableTreeStructure) {
+                    enableTreeList = true;
+                }
 
                 let f = false
 
