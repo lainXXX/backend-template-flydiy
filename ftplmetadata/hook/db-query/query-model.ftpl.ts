@@ -125,7 +125,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.enable_tree_structure AS enableTreeStructure, " +
             "t1.enable_index AS enableIndex, " +
             "t1.enable_workflow AS enableWorkflow, " +
-            "t1.fuzzy_match_columns AS fuzzyMatchColumns, " +
+            "t1.fuzzy_match_field_names AS fuzzyMatchFieldNames, " +
             "t1.extend_json AS extendJson " +
             "FROM t2_model_config t1 " +
             "WHERE t1.work_id = ? " +
@@ -202,11 +202,13 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.primary_key_policy AS primaryKeyPolicy, " +
             "t1.is_sys AS isSys, " +
             "t1.dict_code AS dictCode, " +
-            "t1.enum_config AS enumConfig, " +
+            "t1.model_field_config AS modelFieldConfig, " +
+            "t1.code_config AS codeConfig, " +
             "t1.ref_work_id AS refWorkId, " +
             "t1.ref_project_id AS refProjectId, " +
             "t1.ref_model_code AS refModelCode, " +
             "t1.ref_model_field_name AS refModelFieldName, " +
+            "t1.ref_count AS refCount, " +
             "t1.extend_json AS extendJson, " +
             "t1.sort AS sort, " +
             "t2.code_field_type AS codeFieldType " +

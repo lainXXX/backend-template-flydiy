@@ -3,7 +3,7 @@ import {BasicConfig, Project} from "./entity/project";
 import {
     ColumnConfigEnum, ColumnConfigEnumValue,
     ColumnConfigTranslate,
-    EnumConfig,
+    ModelFieldConfig,
     Model_Config_V2, Model_Field_8_0,
     Model_Field_Type_Mapping_V2,
     Model_Field_V2,
@@ -141,9 +141,9 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
         fieldMetadata.sort = modelField.sort;
 
         // 字段翻译
-        const enumConfigMetadata: EnumConfig = new EnumConfig();
+        const enumConfigMetadata: ModelFieldConfig = new ModelFieldConfig();
         const columnConfigTranslate: ColumnConfigTranslate = new ColumnConfigTranslate();
-        const columnConfig = modelField.enumConfig;
+        const columnConfig = modelField.modelFieldConfig;
         if (columnConfig && columnConfig.translate && columnConfig.translate) {
             const translateConfig = columnConfig.translate;
             if (translateConfig.modelColumn && translateConfig.refModel && translateConfig.refColumn && translateConfig.refColumnShow) {
@@ -176,10 +176,24 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
             // 设置该枚举字段对应的数据类型
             fieldMetadata.enumType = columnConfigEnum.type
         }
-        fieldMetadata.enumConfig = enumConfigMetadata;
+        fieldMetadata.modelFieldConfig = enumConfigMetadata;
+
+        const codeFieldType = this.convertCodeFieldType(fieldMetadata);
+        fieldMetadata.codeFieldType = codeFieldType;
 
         // 返回构建好的字段元数据对象
         return fieldMetadata;
+    }
+
+    /**
+     * 将字段的codeFieldType转换为枚举类型
+     * @param field
+     * @private
+     */
+    private convertCodeFieldType(field: Model_Field_8_0): string {
+
+
+        return field.codeFieldType;
     }
 }
 

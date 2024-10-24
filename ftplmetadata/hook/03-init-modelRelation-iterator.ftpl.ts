@@ -114,7 +114,7 @@ export class InitModelRelationIterator extends MainIteratorHandler<Model_7_0, an
                         model70.enableTenant = modelConfig[0].enableTenant;
                         model70.enableLogicDelete = modelConfig[0].enableLogicDelete;
                         model70.enableOptimisticLock = modelConfig[0].enableOptimisticLock;
-                        model70.fuzzyMatchConfig = modelConfig[0].fuzzyMatchColumns;
+                        model70.fuzzyMatchConfig = modelConfig[0].fuzzyMatchFieldNames;
 
                         const modelConfigExtendJson = modelConfig[0].extendJson;
                         if (modelConfigExtendJson != null) {
@@ -165,7 +165,7 @@ export class InitModelRelationIterator extends MainIteratorHandler<Model_7_0, an
                 } else {
                     modelColumn70.dataDomainId = sysModelField.fieldType;
                 }
-                const enumConfig = sysModelField.enumConfig;
+                const enumConfig = sysModelField.modelFieldConfig;
                 if (enumConfig != null) {
                     const columnConfig: ColumnConfig_7_0 = new ColumnConfig_7_0();
                     const translate = enumConfig.translate;
@@ -288,7 +288,7 @@ export class InitModelRelationIterator extends MainIteratorHandler<Model_7_0, an
                 } else {
                     modelColumn70.dataDomainId = modelField.fieldType;
                 }
-                const enumConfig = modelField.enumConfig;
+                const enumConfig = modelField.modelFieldConfig;
                 if (enumConfig != null) {
                     const columnConfig: ColumnConfig_7_0 = new ColumnConfig_7_0();
                     const translate = enumConfig.translate;
