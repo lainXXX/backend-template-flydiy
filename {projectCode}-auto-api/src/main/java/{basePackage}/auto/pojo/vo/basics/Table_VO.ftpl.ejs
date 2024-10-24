@@ -74,7 +74,7 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     @ApiModelProperty("<%- outParam.propertyDisplayName %>")
     <%_ if (outParam.propertyType == 'Date') { -%>
     @Excel(name = "<%- outParam.propertyDisplayName %>", exportFormat = "yyyy-MM-dd HH:mm:ss", width = 15)
-    <%_ } else if (outParam.dataDomainId === 'STAFF_MULTIPLE' || outParam.dataDomainId === 'DEPT_MULTIPLE' || outParam.dataDomainId === 'ATTACHMENT') { -%>
+    <%_ } else if (outParam.dataDomainId === 'USER_MULTIPLE_CHOICE' || outParam.dataDomainId === 'DEPT_MULTIPLE_CHOICE' || outParam.dataDomainId === 'ATTACHMENT') { -%>
     <%_ } else if (outParam.dataDomainId == 'DICT' || outParam.dataDomainId == 'DICT_NUM') { -%>
     @Excel(name = "<%- outParam.propertyDisplayName %>", dict = "<%- outParam.dictCode %>", addressList = true, width = 15)
     <%_ } else { -%>
@@ -119,7 +119,7 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     <%_ } else if (outParam.propertyType == 'Enum') {
         let enumName = poClassName + util.capFirst(outParam.propertyName) + 'Enum' -%>
     private <%- enumName %> <%- util.toCamelCase(outParam.propertyName, false) %>;
-    <%_ } else if (outParam.propertyType == 'STAFF_MULTIPLE') { -%>
+    <%_ } else if (outParam.propertyType == 'USER_MULTIPLE_CHOICE') { -%>
     private List<String> <%- util.toCamelCase(outParam.propertyName, false) %>;
     <%_ } else if (outParam.dataDomainId == 'ATTACHMENT') { -%>
     private List<AttachmentFieldInfo> <%- util.toCamelCase(outParam.propertyName, false) %>;

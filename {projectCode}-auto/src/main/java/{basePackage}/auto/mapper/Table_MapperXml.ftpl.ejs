@@ -6,7 +6,7 @@
 <!DOCTYPE mapper PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN" "http://mybatis.org/dtd/mybatis-3-mapper.dtd">
 <mapper namespace="<%- basePackage %>.auto.dao.<%- className %>Mapper">
     <sql id="Base_Column_List">
-    <%_ table.modelFields.filter(m => m.fieldType !== 'STAFF_MULTIPLE' && m.fieldType !== 'DEPT_MULTIPLE').forEach((field, index)  => { -%>
+    <%_ table.modelFields.filter(m => m.fieldType !== 'USER_MULTIPLE_CHOICE' && m.fieldType !== 'DEPT_MULTIPLE_CHOICE').forEach((field, index)  => { -%>
         <%_ if (field.logic) { -%>
             <%_ logicField = field -%>
         <%_ } -%>
@@ -29,7 +29,7 @@
     <update id="updateByPrimaryKeySelective">
         update <%- table.name %>
         <set >
-            <%_ table.modelFields.filter(m => m.fieldType !== 'STAFF_MULTIPLE' && m.fieldType !== 'DEPT_MULTIPLE').forEach(field => { -%>
+            <%_ table.modelFields.filter(m => m.fieldType !== 'USER_MULTIPLE_CHOICE' && m.fieldType !== 'DEPT_MULTIPLE_CHOICE').forEach(field => { -%>
                 <%_ if (field.fieldName == 'id') { return true} -%>
             <if test = "<%- field.fieldName %> != null">
                 <%- field.columnName %> = #{<%- field.fieldName %>},
