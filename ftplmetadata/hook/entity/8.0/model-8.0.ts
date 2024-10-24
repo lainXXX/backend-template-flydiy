@@ -100,7 +100,7 @@ export class ModelIndex_V2 {
     /**
      * 是否为唯一索引
      */
-    unique: string;
+    isUnique: string;
 }
 
 /**
@@ -588,7 +588,7 @@ export class Model_Index_8_0 {
     /**
      * 是否为唯一索引
      */
-    unique: boolean;
+    isUnique: boolean;
 }
 
 /**

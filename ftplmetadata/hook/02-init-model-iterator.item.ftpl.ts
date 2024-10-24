@@ -74,7 +74,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                     indexMetadata.modelId = modelIndex.modelId;
                     indexMetadata.name = modelIndex.name;
                     indexMetadata.columns = modelIndex.columns;
-                    indexMetadata.unique = modelIndex.unique == "1" ? true : false;
+                    indexMetadata.isUnique = modelIndex.isUnique == "1" ? true : false;
                     modelIndexMetadataList.push(indexMetadata);
                 }
             }
