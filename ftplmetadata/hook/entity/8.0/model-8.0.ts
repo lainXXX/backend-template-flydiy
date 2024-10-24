@@ -151,7 +151,7 @@ export class Model_Config_V2 {
     /**
      * 模糊匹配字段
      */
-    fuzzyMatchColumns: string[];
+    fuzzyMatchFieldNames: string[];
 
     /**
      * 模型配置扩展信息
@@ -250,9 +250,14 @@ export class Model_Field_V2 {
     dictCode: string
 
     /**
-     * 枚举配置
+     * 表字段配置
      */
-    enumConfig: EnumConfig;
+    modelFieldConfig: ModelFieldConfig;
+
+    /**
+     * 生成代码相关配置信息
+     */
+    codeConfig: string;
 
     /**
      * 关联应用
@@ -273,6 +278,11 @@ export class Model_Field_V2 {
      * 关联模型字段名
      */
     refModelFieldName: string;
+
+    /**
+     * 关联数量
+     */
+    refCount: string;
 
     /**
      * 模型字段扩展信息
@@ -730,7 +740,7 @@ export class Model_Field_8_0 {
     /**
      * 枚举配置
      */
-    enumConfig: EnumConfig;
+    modelFieldConfig: ModelFieldConfig;
 
     /**
      * 枚举类型
@@ -796,7 +806,7 @@ export class ExtendJsonEncryptionConf_8_0 {
     value: String; //值，例如rsa
 }
 
-export class EnumConfig {
+export class ModelFieldConfig {
     translate: ColumnConfigTranslate; // 自定义注解
     enum: ColumnConfigEnum; // 枚举字段
 }
