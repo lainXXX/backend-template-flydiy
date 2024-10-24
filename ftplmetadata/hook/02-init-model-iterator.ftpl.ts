@@ -191,9 +191,18 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
      * @private
      */
     private convertCodeFieldType(field: Model_Field_8_0): string {
+        let codeFieldType = field.codeFieldType;
+        if (field.fieldType == 'DATETIME' || field.fieldType == 'BOOLEAN'
+            || field.fieldType == 'LONG_TEXT' || field.fieldType == 'NUMBER'
+            || field.fieldType == 'TEXT' || field.fieldType == 'DICT_MULTIPLE_CHOICE'
+            || field.fieldType == 'TAG' || field.fieldType == 'SEQ') {
+            codeFieldType = field.fieldType;
+        } else if (field.fieldType == "DEPT_MULTIPLE_CHOICE" || field.fieldType == "USER_MULTIPLE_CHOICE") {
+            codeFieldType = "List<String>";
+        } else if (field.fieldType == "LOCATION_ADDRESS" || field.fieldType == "LOCATION_MAP")
 
 
-        return field.codeFieldType;
+        return codeFieldType;
     }
 }
 
