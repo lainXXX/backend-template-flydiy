@@ -236,7 +236,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.id AS id, " +
             "t1.name AS name, " +
             "t1.model_id AS modelId, " +
-            "t1.unique AS 'unique', " +
+            "t1.is_unique AS isUnique, " +
             "t1.columns AS columns " +
             "FROM t2_model_index t1 " +
             "WHERE t1.work_id = ? " +
