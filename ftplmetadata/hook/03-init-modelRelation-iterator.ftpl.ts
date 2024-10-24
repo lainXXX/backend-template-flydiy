@@ -260,7 +260,7 @@ export class InitModelRelationIterator extends MainIteratorHandler<Model_7_0, an
                         const modelIndex70: ModelIndex_7_0 = new ModelIndex_7_0();
                         modelIndex70.indexName = modelIndex.name;
                         modelIndex70.modelId = modelIndex.modelId;
-                        if (modelIndex.unique == "1") {
+                        if (modelIndex.isUnique == "1") {
                             modelIndex70.indexType = 'unique';
                         } else {
                             modelIndex70.indexType = 'common';
