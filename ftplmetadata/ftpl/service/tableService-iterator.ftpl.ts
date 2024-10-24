@@ -95,13 +95,13 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
             let associationModelIds: string[] = []
             associationModelIds.push(table.id);
             for (const modelColumn of this.in.modelColumns) {
-                if (modelColumn.enumConfig
-                    && modelColumn.enumConfig.translate
-                    && modelColumn.enumConfig.translate.modelColumn
-                    && modelColumn.enumConfig.translate.refModel
-                    && modelColumn.enumConfig.translate.refColumn
-                    && modelColumn.enumConfig.translate.refColumnShow) {
-                    associationModelIds.push(modelColumn.enumConfig.translate.refModel)
+                if (modelColumn.modelFieldConfig
+                    && modelColumn.modelFieldConfig.translate
+                    && modelColumn.modelFieldConfig.translate.modelColumn
+                    && modelColumn.modelFieldConfig.translate.refModel
+                    && modelColumn.modelFieldConfig.translate.refColumn
+                    && modelColumn.modelFieldConfig.translate.refColumnShow) {
+                    associationModelIds.push(modelColumn.modelFieldConfig.translate.refModel)
                 }
                 if (modelColumn.refModelCode === table.code) {
                     associationModelIds.push(modelColumn.modelId)
