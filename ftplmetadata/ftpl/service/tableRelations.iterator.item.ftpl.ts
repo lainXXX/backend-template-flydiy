@@ -22,7 +22,6 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
     }
 
     private async runEach(tableRelation: TableRelation_6_0, ext: TableRelationExt, options: TableRelationOption) {
-        const fieldSysList = options.fieldSysList;
         const projectInfo = options.projectInfo;
         const tableClassNamePrefix = options.tableClassNamePrefix;
         const tableRelationClassNamePrefix = options.tableRelationClassNamePrefix;
@@ -48,13 +47,13 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
         const table = ext.table;
 
         let auditorFields: string[] = [];
-        if (fieldSysList != null && fieldSysList.length > 0) {
-            for (const item of fieldSysList) {
-                if (item.dataDomainId === 'USER_ID') {
-                    auditorFields.push(item.propertyName)
-                }
-            }
-        }
+        // if (table.masterFields != null && fieldSysList.length > 0) {
+        //     for (const item of fieldSysList) {
+        //         if (item.dataDomainId === 'USER_ID') {
+        //             auditorFields.push(item.propertyName)
+        //         }
+        //     }
+        // }
 
 
         // 获取主键类型
