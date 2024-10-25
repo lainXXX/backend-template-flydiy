@@ -549,6 +549,32 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         // 返回结果
         return pageResultVO;
     }
+
+<%_ table = fn.getCurrentTable()
+    if (table.modelIndex && table.modelIndex.isUnique) { -%>
+    @Override
+    public Long listCountByUnique(<%- className %>Query query) {
+
+        // 验证字段组合唯一性是否重复
+        LambdaQueryWrapper<<%- pojoPOClassName %>> queryWrapper = Wrappers.<<%- pojoPOClassName %>>lambdaQuery();
+
+    <%_ table.modelIndex.forEach((complexIndex, cidx) => {
+        complexIndex.columns.forEach((col, idx) => {
+            const uniqueName = util.capFirst(col.name)
+            const uniqueGet = 'get' + uniqueName
+            const uniqueValue = 'query.get' + uniqueName + '()' -%>
+        queryWrapper.eq(ObjectUtil.isNotEmpty(<%- uniqueValue %>), <%- pojoPOClassName %>::<%- uniqueGet %>, <%- uniqueValue %>);
+
+        <%_ }) -%>
+    <%_ }); -%>
+        queryWrapper.ne(ObjectUtil.isNotEmpty(query.getId()), <%- pojoPOClassName %>::getId, query.getId());
+
+        Long count = mapper.logicSelectCount(queryWrapper);
+
+        return count;
+    }
+<%_ } -%>
+
 <%_ if (projectInfo.modelVersionType != "NEW") {-%>
 
     // apiType == 'SAVE_OR_UPDATE'
@@ -3362,31 +3388,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             return "版本号不一致，数据已经被修改，请重新获取最新数据！";
         }
         return null;
-    }
-<%_ } -%>
-
-<%_ table = fn.getCurrentTable()
-    if (table.modelIndex && table.modelIndex.isUnique) { -%>
-    @Override
-    public Long listCountByUnique(<%- className %>Query query) {
-
-        // 验证字段组合唯一性是否重复
-        LambdaQueryWrapper<<%- pojoPOClassName %>> queryWrapper = Wrappers.<<%- pojoPOClassName %>>lambdaQuery();
-
-    <%_ table.modelIndex.forEach((complexIndex, cidx) => {
-        complexIndex.columns.forEach((col, idx) => {
-            const uniqueName = util.capFirst(col.name)
-            const uniqueGet = 'get' + uniqueName
-            const uniqueValue = 'query.get' + uniqueName + '()' -%>
-        queryWrapper.eq(ObjectUtil.isNotEmpty(<%- uniqueValue %>), <%- pojoPOClassName %>::<%- uniqueGet %>, <%- uniqueValue %>);
-
-        <%_ }) -%>
-    <%_ }); -%>
-        queryWrapper.ne(ObjectUtil.isNotEmpty(query.getId()), <%- pojoPOClassName %>::getId, query.getId());
-
-        Long count = mapper.logicSelectCount(queryWrapper);
-
-        return count;
     }
 <%_ } -%>
 
