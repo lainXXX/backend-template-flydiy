@@ -1457,4 +1457,65 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
+    <%_ if (projectInfo.modelVersionType != 'OLD') { -%>
+    /**
+     * 根据模式新增
+     */
+    @ApiOperation(value = "模型-根据模式新增", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_CREATE")
+            })
+    })
+    @DataScope(value = {"<%- dataScopes %>"})
+    @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/save-by-mode"})
+    public ResponseInfo<<%- className %>SaveByModeResultVO> save(@RequestBody <%- className %>SaveByModeForm form) {
+
+        // 调用Service
+        <%- className %>SaveByModeResultVO result = <%- classNameLower %>Service.saveByMode(form);
+
+        // 返回结果
+        return ResponseInfo.<<%- className %>SaveByModeResultVO>success().data(result);
+
+    }
+
+    /**
+     * 根据模式更新
+     */
+    @ApiOperation(value = "模型-根据模式更新", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_UPDATE")
+            })
+    })
+    @DataScope(value = {"<%- dataScopes %>"})
+    @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/update-by-mode"})
+    public ResponseInfo<<%- className %>UpdateByModeResultVO> save(@RequestBody <%- className %>UpdateByModeForm form) {
+
+        // 调用Service
+        <%- className %>UpdateByModeResultVO result = <%- classNameLower %>Service.updateByMode(form);
+
+        // 返回结果
+        return ResponseInfo.<<%- className %>UpdateByModeResultVO>success().data(result);
+
+    }
+
+    /**
+     * 根据模式删除
+     */
+    @ApiOperation(value = "模型-根据模式删除", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_DELETE")
+            })
+    })
+    @DataScope(value = {"<%- dataScopes %>"})
+    @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/delete-by-mode"})
+    public ResponseInfo<Long> delete(@RequestBody <%- className %>DeleteByModeCriteria query) {
+
+        // 调用Service
+        Long count = <%- classNameLower %>Service.deleteByMode(query);
+
+        // 返回结果
+        return ResponseInfo.<Long>success().data(count);
+
+    }
+    <%_ } -%>
 }

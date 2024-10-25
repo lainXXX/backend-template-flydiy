@@ -1,4 +1,4 @@
-import {ejs, fs, util} from '@flydiy/sandbox';
+import {dataSource, ejs, fs, util} from '@flydiy/sandbox';
 import {MainHandler} from "../../handler.interface";
 import {FN} from "../../function/util/fn.util";
 import {Model_8_0, Model_Field_8_0, Model_Field_V2} from "../../hook/entity/8.0/model-8.0";
@@ -138,7 +138,7 @@ export class WebFtpl extends MainHandler {
                 // 是否有树形接口
                 let enableTreeList = false;
                 const modelConfig = tableInfo.modelConfig;
-                if (modelConfig!= null && modelConfig.enableTreeStructure) {
+                if (modelConfig != null && modelConfig.enableTreeStructure) {
                     enableTreeList = true;
                 }
 
@@ -214,7 +214,7 @@ export class WebFtpl extends MainHandler {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}AdvanceExportVO;`);
                 }
                 if (skipControllers.indexOf('EXPORT') == -1 || skipControllers.indexOf('ADVANCE_EXPORT') == -1) {
-                    if ( projectInfo.modelVersionType != 'NEW') {
+                    if (projectInfo.modelVersionType != 'NEW') {
                         basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ExportResultVO;`);
                     }
                 }
@@ -243,6 +243,15 @@ export class WebFtpl extends MainHandler {
                 let staffFields: Model_Field_8_0[] = tableInfo.modelFields.filter(t => "USER_MULTIPLE_CHOICE" == t.fieldType || "USER_SINGLE_CHOICE" == t.fieldType);
                 let deptFields: Model_Field_8_0[] = tableInfo.modelFields.filter(t => "DEPT_MULTIPLE_CHOICE" == t.fieldType || "DEPT_SINGLE_CHOICE" == t.fieldType || "orgBy" == t.fieldName);
 
+                let dataScopes: string = null;
+                if (projectInfo.modelVersionType != "OLD") {
+                    let dataScopeArray: string[] = [];
+                    this.buildDataScope(dataScopeArray, tableInfo)
+                    if (dataScopeArray != null && dataScopeArray.length > 0) {
+                        dataScopes = dataScopeArray.join(", ");
+                    }
+                }
+
                 await fs.writeFile(`${autoSourceBasePath}/web/basics/normal/${className}Controller.java`, await ejs.renderFtplEjs(
                     `/${autoEjsBasePath}/web/basics/normal/Table_EntityController.ftpl.ejs`,
                     {
@@ -262,7 +271,8 @@ export class WebFtpl extends MainHandler {
                         auditorFields: auditorFields,
                         dictFields: dictFields,
                         staffFields: staffFields,
-                        deptFields: deptFields
+                        deptFields: deptFields,
+                        dataScopes: dataScopes
                     }));
 
                 basePackage = projectInfo.basePackage + ".auto.web.basics.inner";
@@ -286,7 +296,8 @@ export class WebFtpl extends MainHandler {
                         auditorFields: auditorFields,
                         dictFields: dictFields,
                         staffFields: staffFields,
-                        deptFields: deptFields
+                        deptFields: deptFields,
+                        dataScopes: dataScopes
                     }));
             }
 
@@ -560,6 +571,29 @@ export class WebFtpl extends MainHandler {
             {
                 basePackage: basePackage
             }));
+    }
 
+    /**
+     * 构建数据范围数组
+     * 该方法用于递归地构建一个包含所有子表代码的数据范围数组
+     * 它首先将当前表的编码（首字母大写）添加到数组中，然后对当前表的所有子表递归执行相同的操作
+     *
+     * @param dataScopeArray 数据范围数组，用于存储所有子表的代码
+     * @param tableInfo 当前表的信息，包括表代码和子表信息
+     */
+    private buildDataScope(dataScopeArray: string[], tableInfo: Model_8_0) {
+        // 将当前表的编码（首字母大写）添加到数据范围数组中
+        dataScopeArray.push(util.capFirst(tableInfo.code));
+        // 检查当前表是否有子表，如果有，则遍历所有子表
+        if (tableInfo.children != null && tableInfo.children.length > 0) {
+            for (let child of tableInfo.children) {
+                // 将子表的代码（首字母大写）添加到数据范围数组中
+                dataScopeArray.push(util.capFirst(child.code));
+                // 检查子表是否有自己的子表，如果有，则递归调用buildDataScope方法
+                if (child.children != null && child.children.length > 0) {
+                    this.buildDataScope(dataScopeArray, child);
+                }
+            }
+        }
     }
 }
