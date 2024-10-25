@@ -1039,8 +1039,50 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                     {
                         basePackage: basePackage,
                         className: className,
-                        poClassName: poClassName,
                         util: util,
+                    }
+                )
+            )
+            let apiType = "Delete";
+            let apiClassName = util.capFirst(entityName) + "DeleteByModeCriteria";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${apiClassName}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/Table_AdvanceByMode_ApiQuery.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        extendClassName: className,
+                        apiClassName: apiClassName,
+                        util: util,
+                        apiType: apiType
+                    }
+                )
+            )
+
+            apiType = "PageList";
+            apiClassName = util.capFirst(entityName) + "PageListByModeCriteria";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${apiClassName}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/Table_AdvanceByMode_ApiQuery.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        extendClassName: className,
+                        apiClassName: apiClassName,
+                        util: util,
+                        apiType: apiType
+                    }
+                )
+            )
+            apiType = "List";
+            apiClassName = util.capFirst(entityName) + "ListByModeCriteria";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${apiClassName}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/Table_AdvanceByMode_ApiQuery.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        extendClassName: className,
+                        apiClassName: apiClassName,
+                        util: util,
+                        apiType: apiType
                     }
                 )
             )

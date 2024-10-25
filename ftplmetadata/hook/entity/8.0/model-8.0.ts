@@ -544,6 +544,11 @@ export class Model_8_0 {
     relationType: string;
 
     /**
+     * 关联数量
+     */
+    refCount: string;
+
+    /**
      * 关联字段
      */
     relationField: Model_Field_8_0;
@@ -766,6 +771,11 @@ export class Model_Field_8_0 {
      * 关联模型字段名
      */
     refModelFieldName: string;
+
+    /**
+     * 关联数量
+     */
+    refCount: string;
 
     /**
      * 模型字段扩展信息
