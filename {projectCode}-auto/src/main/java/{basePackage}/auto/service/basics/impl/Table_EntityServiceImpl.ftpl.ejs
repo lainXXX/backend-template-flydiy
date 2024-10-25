@@ -23,6 +23,8 @@ const exportVOClassName = className + 'ExportVO';
 const processTasksVOClassName = className + 'ProcessTasksVO';
 const modelConfig = table.modelConfig;
 const importFormClassName = className + 'ImportExcelForm';
+const exportMethodClassName = className + 'Export';
+const exportMethodVOClassName = className + 'ExportVO';
 -%>
 package <%- basePackage %>;
 
@@ -724,7 +726,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             failureDataList.addAll(<%- uniqueNameLower %>List);
         }
 
-        Map<Object, List<<%- importFormClassName %>>> <%- uniqueNameLower %>Map = forms.stream().collect(Collectors.groupingBy(<%- methodClassName %>Form::get<%- uniqueName %>));
+        Map<Object, List<<%- importFormClassName %>>> <%- uniqueNameLower %>Map = forms.stream().collect(Collectors.groupingBy(<%- className %>ImportExcelForm::get<%- uniqueName %>));
 
         for (Object key : <%- uniqueNameLower %>Map.keySet()) {
 
@@ -1807,7 +1809,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'FUZZY_FINDALL'
     @Override
-    public List<<%- className + 'VO' %>> <%- methodName %>(<%- className %>FuzzyQuery query, Map<String, String> sort) {
+    public List<<%- className + 'VO' %>> fuzzyList(<%- className %>FuzzyQuery query, Map<String, String> sort) {
 
         <%_ if (fuzzyConfig && fuzzyConfig.length > 0) { -%>
         // 构建上下文
@@ -1815,7 +1817,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         context.put("query", query);
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'beforeOnFuzzyListQuery' %>(query, "fuzzyList", context);
 
         // 构造QueryWrapper
         LambdaQueryWrapper<<%- pojoPOClassName %>> queryWrapper = Wrappers.<<%-pojoPOClassName%>>lambdaQuery();
@@ -1823,7 +1825,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         queryWrapper.and(t -> {
         <%_ for (let columnId of fuzzyConfig) {
         let tableField = fn.getCurrentTableFieldById( columnId); -%>
-        t.or().like(<%-pojoPOClassName%>::get<%-util.toCamelCase(tableField.columnName, true) %>, query.getKeyword());
+        t.or().like(<%-pojoPOClassName%>::get<%-util.toCamelCase(tableField.fieldName, true) %>, query.getKeyword());
         <%_ } -%>
         });
         }
@@ -1841,7 +1843,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         // 创建空集合
         List<<%- className + 'VO' %>> results = new ArrayList<>();
         // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'afterOnFuzzyListQueryList' %>(results, "fuzzyList", context);
         // 返回空集合
         return results;
         }
@@ -1851,7 +1853,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         // 转换VO对象
         <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
         // 执行预留后置事件（单条）
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'afterOnFuzzyListQuery' %>(result, "fuzzyList", context);
         // 返回VO对象
         return result;
         }).collect(Collectors.toList());
@@ -1881,7 +1883,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%_ })} -%>
 
         // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'afterOnFuzzyListQueryList' %>(results, "fuzzyList", context);
 
         return results;
         <%_ } else { -%>
@@ -1891,14 +1893,14 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'FINDALL'
     @Override
-    public List<<%- className + 'VO' %>> <%- methodName %>(<%- className %>Query query) {
+    public List<<%- className + 'VO' %>> list(<%- className %>Query query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("query", query);
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'beforeOnListQuery' %>(query, "list", context);
 
         // 构造MPJLambdaWrapper
         MPJLambdaWrapper<<%- pojoPOClassName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
@@ -1908,7 +1910,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         List<<%- pojoPOClassName %>> records = new ArrayList<>();
 
         // 查询数据
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         for (int i = 1; i <= pageIndexMax; i++) {
@@ -1935,7 +1937,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             // 创建空集合
             List<<%- className + 'VO' %>> results = new ArrayList<>();
             // 执行预留后置事件（全部）
-            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.<%- 'afterOnListQueryList' %>(results, "list", context);
             // 返回空集合
             return results;
         }
@@ -1945,7 +1947,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             // 转换VO对象
             <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
             // 执行预留后置事件（单条）
-            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.<%- 'afterOnListQuery' %>(result, "list", context);
             // 返回VO对象
             return result;
         }).collect(Collectors.toList());
@@ -1976,7 +1978,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%_ })} -%>
 
         // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'afterOnListQueryList' %>(results, "list", context);
 
         // 返回结果
         return results;
@@ -1984,14 +1986,14 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'EXPORT'
     @Override
-    public List<<%- methodVOClassName %>> <%- methodName %>(<%- methodClassName %>Query query) {
+    public List<<%- exportMethodVOClassName %>> export(<%- exportMethodClassName %>Query query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("query", query);
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'beforeOnExportQuery' %>(query, "export", context);
 
         // 构造MPJLambdaWrapper
         MPJLambdaWrapper<<%- pojoPOClassName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
@@ -2001,7 +2003,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         List<<%- pojoPOClassName %>> records = new ArrayList<>();
 
         // 查询数据
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
         queryWrapper.selectAll(<%- className %>PO.class, "t");
@@ -2024,25 +2026,25 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         // 如果没有数据，则返回空集合
         if (CollUtil.isEmpty(records)) {
             // 创建空集合
-            List<<%- methodVOClassName %>> results = new ArrayList<>();
+            List<<%- exportMethodVOClassName %>> results = new ArrayList<>();
             // 执行预留后置事件（全部）
-            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.<%- 'afterOnExportQueryList' %>(results, "export", context);
             // 返回空集合
             return results;
         }
 
         // 转换数据
-        List<<%- methodVOClassName %>> results = records.stream().map(record -> {
+        List<<%- exportMethodVOClassName %>> results = records.stream().map(record -> {
             // 转换VO对象
-            <%- methodVOClassName %> result = <%- className %>Convert.to<%- methodNameUpper %>Vo(record);
+            <%- exportMethodVOClassName %> result = <%- className %>Convert.toExportVo(record);
             // 执行预留后置事件（单条）
-            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.<%- 'afterOnExportQuery' %>(result, "export", context);
             // 返回VO对象
             return result;
         }).collect(Collectors.toList());
 
         // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'afterOnExportQueryList' %>(results, "export", context);
 
         // 返回结果
         return results;
@@ -2050,7 +2052,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'EXPORT'
     @Override
-    public List<<%- methodVOClassName %>> <%- methodName %>(<%- methodClassName %>Query query, int pageIndex, int pageSize) {
+    public List<<%- exportMethodVOClassName %>> export(<%- exportMethodClassName %>Query query, int pageIndex, int pageSize) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -2059,7 +2061,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         context.put("pageSize", pageSize);
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Query' %>(query, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'beforeOnExportQuery' %>(query, "export", context);
 
         // 构造MPJLambdaWrapper
         MPJLambdaWrapper<<%- pojoPOClassName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
@@ -2067,7 +2069,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         IPage<<%- pojoPOClassName %>> page = new Page<>(pageIndex, pageSize);
 
         // 查询数据
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
         <%_ } else { -%>
         IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
@@ -2076,35 +2078,35 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         // 获取数据
         List<<%- pojoPOClassName %>> records = pageResult.getRecords();
 
-        // 创建<%- methodVOClassName %>对象集合
-        List<<%- methodVOClassName %>> results = new ArrayList<>();
+        // 创建<%- exportMethodVOClassName %>对象集合
+        List<<%- exportMethodVOClassName %>> results = new ArrayList<>();
 
         // 如果没有数据，则返回空集合
         if (CollUtil.isEmpty(records)) {
             // 执行预留后置事件（全部）
-            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "export", context);
+            <%- classNameLower %>Plugin.<%- 'afterOnExportQueryList' %>(results, "export", context);
             // 返回空集合
             return results;
         } else {
             // 转换数据
             results = records.stream().map(record -> {
                 // 转换VO对象
-                <%- methodVOClassName %> result = <%- className %>Convert.to<%- methodNameUpper %>Vo(record);
+                <%- exportMethodVOClassName %> result = <%- className %>Convert.toExportVo(record);
                 // 执行预留后置事件（单条）
-                <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+                <%- classNameLower %>Plugin.<%- 'afterOnExportQuery' %>(result, "export", context);
                 // 返回VO对象
                 return result;
             }).collect(Collectors.toList());
         }
 
         // 过滤空数据
-        List<<%- methodVOClassName %>> exportDataList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
+        List<<%- exportMethodVOClassName %>> exportDataList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
 
         // 翻译数据
-        exportDataList = ExcelTranslateUtil.translate(exportDataList, <%- methodVOClassName %>.class);
+        exportDataList = ExcelTranslateUtil.translate(exportDataList, <%- exportMethodVOClassName %>.class);
 
         // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'afterOnExportQueryList' %>(exportDataList, "export", context);
 
         // 返回结果
         return exportDataList;
@@ -2112,7 +2114,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'EXPORT'
     @Override
-    public List<<%- methodVOClassName %>> getExportDataByIds(List<<%- idType %>> ids) {
+    public List<<%- exportMethodVOClassName %>> getExportDataByIds(List<<%- idType %>> ids) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -2122,31 +2124,31 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%- classNameLower %>Plugin.beforeOnQueryByIds(ids, "getExportDataByIds", context);
 
         // 查询数据库
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         List<<%- pojoPOClassName %>> records = mapper.logicSelectBatchByIds(ids);
         <%_ } else { -%>
         List<<%- pojoPOClassName %>> records = mapper.selectBatchIds(ids);
         <%_ } -%>
 
         // 循环包装
-        List<<%- methodClassName + 'VO' %>> results = new ArrayList<>();
+        List<<%- exportMethodClassName + 'VO' %>> results = new ArrayList<>();
 
         records.forEach(record -> {
             if (record != null) {
                 // 转换为VO对象
-                <%- methodClassName + 'VO' %> result = <%- className %>Convert.to<%- methodNameUpper %>Vo(record);
+                <%- exportMethodClassName + 'VO' %> result = <%- className %>Convert.toExportVo(record);
                 // 执行预留后置事件（单条）
-                <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "getExportDataByIds", context);
+                <%- classNameLower %>Plugin.<%- 'afterOnExportQuery' %>(result, "getExportDataByIds", context);
                 // 添加到结果集
                 results.add(result);
             }
         });
 
         // 翻译数据
-        List<<%- methodClassName + 'VO' %>> exportDataList = ExcelTranslateUtil.translate(results, <%- methodVOClassName %>.class);
+        List<<%- exportMethodClassName + 'VO' %>> exportDataList = ExcelTranslateUtil.translate(results, <%- exportMethodVOClassName %>.class);
 
         // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "getExportDataByIds", context);
+        <%- classNameLower %>Plugin.<%- 'afterOnExportQueryList' %>(exportDataList, "getExportDataByIds", context);
 
         // 返回结果
         return exportDataList;
@@ -2154,7 +2156,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'ADVANCE_SEARCH'
     @Override
-    public PageData<<%- className + 'VO' %>> <%- methodName %>(<%- methodClassName %>Criteria query, PageQuery pageQuery) {
+    public PageData<<%- className + 'VO' %>> advancePageList(<%- className %>AdvancePageListCriteria query, PageQuery pageQuery) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -2162,18 +2164,18 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         context.put("pageQuery", pageQuery);
 
         // 校验入参
-        if (pageQuery.getPageSize() > <%- maxPageSize %>) {
-            throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{<%- maxPageSize %>});
+        if (pageQuery.getPageSize() > 10000) {
+            throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{10000});
         }
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnQuery(query, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnQuery(query, "advancePageList", context);
 
         // 分页查询数据
         PageData<<%- className + 'VO' %>> pageResultVO = new PageData<>();
         pageResultVO.setPageIndex(pageQuery.getPageIndex());
         pageResultVO.setPageSize(pageQuery.getPageSize());
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         IPage<<%- pojoPOClassName %>> pageResult = logicPage(pageQuery, query);
         <%_ } else { -%>
         IPage<<%- pojoPOClassName %>> pageResult = page(pageQuery, query);
@@ -2189,7 +2191,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             // 创建空集合
             List<<%- className + 'VO' %>> results = new ArrayList<>();
             // 执行预留后置事件（全部）
-            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.<%- 'afterOnAdvancePageListQueryList' %>(results, "advancePageList", context);
             // 设置数据
             pageResultVO.setRows(results);
         } else {
@@ -2200,7 +2202,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                 // 转换为VO对象
                 <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
                 // 执行预留后置事件（单条）
-                <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+                <%- classNameLower %>Plugin.<%- 'afterOnAdvancePageListQuery' %>(result, "advancePageList", context);
                 // 返回VO对象
                 return result;
             }).collect(Collectors.toList());
@@ -2230,7 +2232,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             <%_ })} -%>
 
             // 执行预留后置事件（全部）
-            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.<%- 'afterOnAdvancePageListQueryList' %>(results, "advancePageList", context);
 
             // 设置数据
             pageResultVO.setRows(results);
@@ -2242,17 +2244,17 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'ADVANCE_FINDONE_BY_PARAM'
     @Override
-    public <%- className + 'VO' %> <%- methodName %>(<%- methodClassName %>Criteria query) {
+    public <%- className + 'VO' %> advanceListOne(<%- className %>AdvanceListOneCriteria query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("query", query);
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnQuery(query, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnQuery(query, "advanceListOne", context);
 
         // 查询数据
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         <%- pojoPOClassName %> record = logicGetOne(query);
         <%_ } else { -%>
         <%- pojoPOClassName %> record = getOne(query);
@@ -2278,24 +2280,24 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%_ })} -%>
 
         // 执行预留后置事件
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'afterOnAdvanceListOneQuery' %>(result, "advanceListOne", context);
 
         return result;
     }
 
     // apiType == 'ADVANCE_FINDALL'
     @Override
-    public List<<%- className + 'VO' %>> <%- methodName %>(<%- methodClassName %>Criteria query) {
+    public List<<%- className + 'VO' %>> advanceList(<%- className %>AdvanceListCriteria query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("query", query);
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnQuery(query, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnQuery(query, "advanceList", context);
 
         // 查询数据
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         List<<%- pojoPOClassName %>> records = logicList(query);
         <%_ } else { -%>
         List<<%- pojoPOClassName %>> records = list(query);
@@ -2306,7 +2308,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             // 创建空集合
             List<<%- className + 'VO' %>> results = new ArrayList<>();
             // 执行预留后置事件（全部）
-            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.<%- 'afterOnAdvanceListQueryList' %>(results, "advanceList", context);
             // 返回空集合
             return results;
         }
@@ -2317,7 +2319,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
 
             // 执行预留后置事件（单条）
-            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.<%- 'afterOnAdvanceListQuery' %>(result, "advanceList", context);
 
             return result;
 
@@ -2348,7 +2350,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%_ })} -%>
 
         // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'afterOnAdvanceListQueryList' %>(results, "advanceList", context);
 
         // 返回结果
         return results;
@@ -2356,24 +2358,24 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'ADVANCE_COUNT_SEARCH'
     @Override
-    public Long <%- methodName %>(<%- methodClassName %>Criteria query) {
+    public Long advanceListCount(<%- className %>AdvanceListCountCriteria query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("query", query);
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnQuery(query, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnQuery(query, "advanceListCount", context);
 
         // 查询数据
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         Long count = logicCount(query);
         <%_ } else { -%>
         Long count = count(query);
         <%_ } -%>
 
         // 执行预留后置事件
-        <%- classNameLower %>Plugin.afterOnQueryCount(count, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.afterOnQueryCount(count, "advanceListCount", context);
 
         // 返回结果
         return count;
@@ -2381,7 +2383,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'ADVANCE_EXPORT'
     @Override
-    public List<<%- methodVOClassName %>> <%- methodName %>(<%- methodClassName %>Criteria query, int pageIndex, int pageSize) {
+    public List<<%- className %>AdvanceExportVO> advanceExport(<%- className %>AdvanceExportCriteria query, int pageIndex, int pageSize) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -2390,12 +2392,12 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         context.put("pageSize", pageSize);
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnQuery(query, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnQuery(query, "advanceExport", context);
 
         // 分页查询数据
         IPage<<%- pojoPOClassName %>> page = new Page<>(pageIndex, pageSize);
 
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         IPage<<%- pojoPOClassName %>> pageResult = logicPage(page, query);
         <%_ } else { -%>
         IPage<<%- pojoPOClassName %>> pageResult = page(page, query);
@@ -2404,35 +2406,35 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         // 获取数据
         List<<%- pojoPOClassName %>> records = pageResult.getRecords();
 
-        // 创建<%- methodVOClassName %>对象集合
-        List<<%- methodVOClassName %>> results = new ArrayList<>();
+        // 创建<%- className %>AdvanceExportVO对象集合
+        List<<%- className %>AdvanceExportVO> results = new ArrayList<>();
 
         // 如果没有数据，则返回空集合
         if (CollUtil.isEmpty(records)) {
             // 执行预留后置事件（全部）
-            <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(results, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.<%- 'afterOnAdvanceExportQueryList' %>(results, "advanceExport", context);
             // 返回空集合
             return results;
         } else {
             // 数据转换
             results = records.stream().map(record -> {
                 // 转换VO对象
-                <%- methodVOClassName %> result = <%- className %>Convert.to<%- methodNameUpper %>Vo(record);
+                <%- className %>AdvanceExportVO result = <%- className %>Convert.toAdvanceExportVo(record);
                 // 执行预留后置事件（单条）
-                <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "<%- methodName %>", context);
+                <%- classNameLower %>Plugin.<%- 'afterOnAdvanceExportQuery' %>(result, "advanceExport", context);
                 // 返回VO对象
                 return result;
             }).collect(Collectors.toList());
         }
 
         // 过滤空数据
-        List<<%- methodVOClassName %>> exportDataList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
+        List<<%- className %>AdvanceExportVO> exportDataList = results.stream().filter(result -> ObjectIsNotNullUtil.isAllFieldNotNull(result)).collect(Collectors.toList());
 
         // 翻译数据
-        exportDataList = ExcelTranslateUtil.translate(exportDataList, <%- methodVOClassName %>.class);
+        exportDataList = ExcelTranslateUtil.translate(exportDataList, <%- className %>AdvanceExportVO.class);
 
         // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'afterOnAdvanceExportQueryList' %>(exportDataList, "advanceExport", context);
 
         // 返回结果
         return exportDataList;
@@ -2440,7 +2442,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'ADVANCE_EXPORT'
     @Override
-    public List<<%- methodVOClassName %>> getAdvanceExportDataByIds(List<<%- idType %>> ids) {
+    public List<<%- className %>AdvanceExportVO> getAdvanceExportDataByIds(List<<%- idType %>> ids) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -2450,30 +2452,30 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%- classNameLower %>Plugin.beforeOnQueryByIds(ids, "getExportDataByIds", context);
 
         // 查询数据库
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         List<<%- pojoPOClassName %>> records = mapper.logicSelectBatchByIds(ids);
         <%_ } else { -%>
         List<<%- pojoPOClassName %>> records = mapper.selectBatchIds(ids);
         <%_ } -%>
 
         // 循环包装
-        List<<%- methodClassName + 'VO' %>> results = new ArrayList<>();
+        List<<%- className + 'AdvanceExportVO' %>> results = new ArrayList<>();
         records.forEach(record -> {
             if (record != null) {
                 // 转换为VO对象
-                <%- methodClassName + 'VO' %> result = <%- className %>Convert.to<%- methodNameUpper %>Vo(record);
+                <%- className + 'AdvanceExportVO' %> result = <%- className %>Convert.toAdvanceExportVo(record);
                 // 执行预留后置事件（单条）
-                <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'Query' %>(result, "getExportDataByIds", context);
+                <%- classNameLower %>Plugin.<%- 'afterOnAdvanceExportQuery' %>(result, "getExportDataByIds", context);
                 // 添加到结果集
                 results.add(result);
             }
         });
 
         // 翻译数据
-        List<<%- methodClassName + 'VO' %>> exportDataList = ExcelTranslateUtil.translate(results, <%- methodVOClassName %>.class);
+        List<<%- className + 'AdvanceExportVO' %>> exportDataList = ExcelTranslateUtil.translate(results, <%- className %>AdvanceExportVO.class);
 
         // 执行预留后置事件（全部）
-        <%- classNameLower %>Plugin.<%- 'afterOn' + methodNameUpper + 'QueryList' %>(exportDataList, "getExportDataByIds", context);
+        <%- classNameLower %>Plugin.<%- 'afterOnAdvanceExportQueryList' %>(exportDataList, "getExportDataByIds", context);
 
         // 返回结果
         return exportDataList;
@@ -2481,7 +2483,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'ADVANCE_EXPORT'
     @Override
-    public Long getAdvanceExportTotal(<%- methodClassName %>Criteria query) {
+    public Long getAdvanceExportTotal(<%- className %>AdvanceExportCriteria query) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
@@ -2491,7 +2493,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%- classNameLower %>Plugin.beforeOnQuery(query, "getAdvanceExportTotal", context);
 
         // 查询数据
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         Long count = logicCount(query);
         <%_ } else { -%>
         Long count = count(query);
@@ -2504,14 +2506,14 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     // apiType == 'PROCESS_START'
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public <%- className %>ProcessStartVO <%- methodName %>(<%- className %>ProcessStartForm form) {
+    public <%- className %>ProcessStartVO processStart(<%- className %>ProcessStartForm form) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("form", form);
 
         // 流程执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnProcessStartForm(form, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnProcessStartForm(form, "processStart", context);
 
         // 表单转换PO
         <%- pojoPOClassName %> record = <%- className %>Convert.toPo(form);
@@ -2523,7 +2525,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         // 判断id是否为null，null就新增，否则更新
         if (record.getId() == null) {
             // 执行预留前置事件
-            <%- classNameLower %>Plugin.beforeOnCreate(records, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.beforeOnCreate(records, "processStart", context);
 
             mapper.insert(record);
 
@@ -2536,10 +2538,10 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             <%_ })} -%>
 
             // 执行预留后置事件
-            <%- classNameLower %>Plugin.afterOnCreate(records, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.afterOnCreate(records, "processStart", context);
         } else {
             // 执行预留前置事件
-            <%- classNameLower %>Plugin.beforeOnUpdate(records, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.beforeOnUpdate(records, "processStart", context);
 
             // 校验id
             Object id = BeanUtil.getFieldValue(form, "id");
@@ -2558,7 +2560,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             mapper.updateById(record);
 
             // 执行预留后置事件
-            <%- classNameLower %>Plugin.afterOnUpdate(records, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.afterOnUpdate(records, "processStart", context);
         }
 
         <%- className %>ProcessStartVO vo = null;
@@ -2642,7 +2644,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         }
 
         // 执行预留后置事件
-        <%- classNameLower %>Plugin.afterOnProcessStartForm(form, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.afterOnProcessStartForm(form, "processStart", context);
 
         return vo;
     }
@@ -2722,14 +2724,14 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     // apiType == 'PROCESS_TASK_HANDLE'
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public Boolean <%- methodName %>(<%- className %>ProcessTaskHandleForm form) {
+    public Boolean processTaskHandle(<%- className %>ProcessTaskHandleForm form) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("form", form);
 
         // 流程执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnProcessTaskHandleForm(form, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnProcessTaskHandleForm(form, "processTaskHandle", context);
 
         // 表单转换PO
         <%- pojoPOClassName %> record = <%- className %>Convert.toPo(form);
@@ -2739,7 +2741,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         records.add(record);
 
         // 流程执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnUpdate(records, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnUpdate(records, "processTaskHandle", context);
 
         // 校验id
         Object id = BeanUtil.getFieldValue(form, "id");
@@ -2758,7 +2760,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         mapper.updateById(record);
 
         // 执行后置前置事件
-        <%- classNameLower %>Plugin.afterOnUpdate(records, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.afterOnUpdate(records, "processTaskHandle", context);
 
         // 再查询一次
         <%- pojoPOClassName %> nowRecord = mapper.selectById(form.getId());
@@ -2800,14 +2802,14 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             if (Optional.ofNullable(taskHandleResponseInfo.getData()).orElse(Boolean.FALSE)) {
 
                 // 执行预留后置事件
-                <%- classNameLower %>Plugin.afterOnProcessTaskHandleForm(form, "<%- methodName %>", context);
+                <%- classNameLower %>Plugin.afterOnProcessTaskHandleForm(form, "processTaskHandle", context);
                 return Boolean.TRUE;
             } else {
                 // 事务回滚
                 TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
 
                 // 执行预留后置事件
-                <%- classNameLower %>Plugin.afterOnProcessTaskHandleForm(form, "<%- methodName %>", context);
+                <%- classNameLower %>Plugin.afterOnProcessTaskHandleForm(form, "processTaskHandle", context);
                 return Boolean.FALSE;
             }
 
@@ -2816,14 +2818,14 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             TransactionAspectSupport.currentTransactionStatus().setRollbackOnly();
 
             // 执行预留后置事件
-            <%- classNameLower %>Plugin.afterOnProcessTaskHandleForm(form, "<%- methodName %>", context);
+            <%- classNameLower %>Plugin.afterOnProcessTaskHandleForm(form, "processTaskHandle", context);
             return Boolean.FALSE;
         }
     }
 
     // apiType == 'PROCESS_TASKS'
     @Override
-    public List<<%- processTasksVOClassName %>> <%- methodName %>(<%- idType %> id) {
+    public List<<%- processTasksVOClassName %>> processTasks(<%- idType %> id) {
 
         // 获取当前登录用户信息
         User loginUser = SecurityUtils.getLoginUser().orElseThrow(() -> new RuntimeException("获取当前用户失败"));
@@ -2858,7 +2860,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'PROCESS_CHART'
     @Override
-    public <%- className %>ProcessChartVO <%- methodName %>(<%- idType %> id) {
+    public <%- className %>ProcessChartVO processChart(<%- idType %> id) {
 
         // 获取当前登录用户信息
         User loginUser = SecurityUtils.getLoginUser().orElseThrow(() -> new RuntimeException("获取当前用户失败"));
@@ -2892,7 +2894,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'PROCESS_STATUS'
     @Override
-    public <%- className %>ProcessStatusVO <%- methodName %>(<%- idType %> id) {
+    public <%- className %>ProcessStatusVO processStatus(<%- idType %> id) {
 
         // 获取当前登录用户信息
         User loginUser = SecurityUtils.getLoginUser().orElseThrow(() -> new RuntimeException("获取当前用户失败"));
@@ -2926,7 +2928,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     // apiType == 'PROCESS_PERMS'
     @Override
-    public <%- className %>ProcessPermsVO <%- methodName %>(<%- className %>ProcessPermsQuery query) {
+    public <%- className %>ProcessPermsVO processPerms(<%- className %>ProcessPermsQuery query) {
         // 获取当前登录用户信息
         User loginUser = SecurityUtils.getLoginUser().orElseThrow(() -> new RuntimeException("获取当前用户失败"));
         String applicationName = Optional.ofNullable(PropertiesUtils.getInstance().getProperty("spring.application.name")).orElseThrow(() -> new RuntimeException("获取当前服务名称失败"));
@@ -2961,14 +2963,14 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     // apiType == 'START_WORK_FLOW'
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public ResponseInfo<<%- defaultObjectClassName %>> <%- methodName %>(<%- className %>DTO dto) {
+    public ResponseInfo<<%- defaultObjectClassName %>> startFlow(<%- className %>DTO dto) {
 
         // 构建上下文
         Map<String, Object> context = new HashMap<>();
         context.put("form", dto);
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.<%- 'beforeOn' + methodNameUpper + 'Form' %>(dto, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.<%- 'beforeOnStartFlowForm' %>(dto, "startFlow", context);
 
         // 表单转换PO
         <%- pojoPOClassName %> record = <%- className %>Convert.toPo(dto);
@@ -2978,7 +2980,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         records.add(record);
 
         // 执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnCreate(records, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.beforeOnCreate(records, "startFlow", context);
 
         // 判断id是否为null，null就新增，否则更新
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
@@ -3020,8 +3022,8 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         // 获取当前登录用户信息
         User user = SecurityUtils.getLoginUser().get();
         ProcessOperationVO processOperationVO = new ProcessOperationVO();
-        processOperationVO.setProcessCode("<%- table.table.workKey %>");
-        processOperationVO.setTenantId("<%- table.table.workTenantId %>");
+        processOperationVO.setProcessCode("");
+        processOperationVO.setTenantId("");
         processOperationVO.setBusinessId(record.getId().toString());
         processOperationVO.setSelectAssignees(dto.getSelectAssignees());
 
@@ -3047,7 +3049,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         }
 
         // 执行预留后置事件
-        <%- classNameLower %>Plugin.afterOnCreate(records, "<%- methodName %>", context);
+        <%- classNameLower %>Plugin.afterOnCreate(records, "startFlow", context);
 
         return ResponseInfo.<<%- defaultObjectClassName %>>success().data(record.getId());
     }
@@ -3084,7 +3086,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     // apiType == 'WORK_FLOW_APPROVAL'
     @Override
     @Transactional(rollbackFor = Exception.class)
-    public <%- idType %> <%- methodName %>(ApprovalForm form) {
+    public <%- idType %> flowApproval(ApprovalForm form) {
 
         ProcessHandlerParamsVo processHandlerParamsVo = new ProcessHandlerParamsVo();
         BeanUtil.copyProperties(form,processHandlerParamsVo);
@@ -3112,7 +3114,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         }
 
         // 获取实体对象
-    <%_ if (table.table.logicEnable) { -%>
+    <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         <%- pojoPOClassName %> record = mapper.logicSelectById(id);
     <%_ } else { -%>
         <%- pojoPOClassName %> record = mapper.selectById(id);
@@ -3123,7 +3125,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         // 更新实体对象的流程状态
         record.setFlowStatus(state);
 
-    <%_ if (table.table.logicEnable) { -%>
+    <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         return this.logicUpdateById(record);
     <%_ } else { -%>
         return this.updateById(record);
