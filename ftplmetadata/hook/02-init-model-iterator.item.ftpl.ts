@@ -94,14 +94,28 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
     /**
      * 构建模型之间的关系
      * @param model 当前模型
+     * @param parentModelCode 父模型编码
      * @param currentModelFieldList 当前模型的字段列表
-     * @param modelFieldList 所有模型的字段列表
+     * @param modelFieldMap 模型字段映射
      * @param modelList 所有模型的列表
+     * @param depth 递归深度
+     * @param maxDepth 最大递归深度
      */
-    private buildRelation(model: Model_8_0, parentModelCode: string, currentModelFieldList: Model_Field_8_0[], modelFieldMap: Map<string, Model_Field_8_0[]>, modelList: Model_V2[]){
+    private buildRelation(
+        model: Model_8_0,
+        parentModelCode: string,
+        currentModelFieldList: Model_Field_8_0[],
+        modelFieldMap: Map<string, Model_Field_8_0[]>,
+        modelList: Model_V2[],
+        depth: number = 0,
+        maxDepth: number = 4
+    ) {
         const children: Model_8_0[] = [];
         for (let currentModelField of currentModelFieldList) {
             if (currentModelField.refModelCode != null && currentModelField.refModelCode === parentModelCode) {
+                continue;
+            }
+            if (depth == 3 && currentModelField.fieldType != ModelFieldBizTypeEnum.RELATION_SINGLE_REF) {
                 continue;
             }
             // 检查当前模型字段是否为关系类型
@@ -129,9 +143,11 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                                 child.relationField = refFieldList[0];
                             }
                             // 递归构建子模型的关系
-                            const childModelFieldList: Model_Field_8_0[] = modelFieldMap.get(child.id);
-                            if (childModelFieldList && childModelFieldList.length > 0) {
-                                this.buildRelation(child, child.code, childModelFieldList, modelFieldMap, modelList);
+                            if (depth < maxDepth) {
+                                const childModelFieldList: Model_Field_8_0[] = modelFieldMap.get(child.id);
+                                if (childModelFieldList && childModelFieldList.length > 0) {
+                                    this.buildRelation(child, child.code, childModelFieldList, modelFieldMap, modelList, depth + 1, maxDepth);
+                                }
                             }
                         }
                     }
