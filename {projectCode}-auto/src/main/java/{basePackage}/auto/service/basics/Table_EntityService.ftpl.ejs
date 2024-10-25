@@ -412,5 +412,20 @@ public interface <%- className %>Service extends CrudService<<%- pojoPOClassName
      */
     Long listCountByUnique(<%- className %>Query query);
 <%_ } -%>
+<%_ table.modelFields.forEach(field => {
+    if (field.fieldType == "RELATION_SINGLE_REF" || field.fieldType == "RELATION_MS_MASTER" || field.fieldType == "RELATION_MS_SLAVE") {
+        let refTable = fn.getTableByCode(field.refModelCode)
+        let refField = fn.getFieldByTableCodeFieldName(field.refModelCode, field.refModelFieldName)
+-%>
+
+    /**
+     * 根据关联表查询数据
+     *
+     * @param <%- util.uncapFirst(refTable.code) + util.capFirst(refField.fieldName) %>s 查询入参
+     * @return 数据实体集合
+     */
+    List<<%- exportVOClassName %>> list<%- util.capFirst(field.fieldName) %>By<%- util.capFirst(refTable.code) + util.capFirst(refField.fieldName) %>s(List<<%- field.codeFieldType %>> <%- util.uncapFirst(refTable.code) + util.capFirst(refField.fieldName) %>s);
+<%_ }
+}) -%>
 
 }

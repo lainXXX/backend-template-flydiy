@@ -66,7 +66,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             getTable: (className: any) => FN.getTable(associationModels, className),
             getTranslateFieldsVO: (outParams: OutParam_6_0[], className: String) => FN.getTranslateFieldsVO(associationModels, outParams, className),
             getTableById: (id: any) => FN.getTableById(associationModels, id),
+            getTableByCode: (code: any) => FN.getTableByCode(associationModels, code),
             getFieldById: (tableId: any, fieldId: any) => FN.getFieldById(associationModels, tableId, fieldId),
+            getFieldByTableCodeFieldName: (tableCode: any, fieldName: any) => FN.getFieldByTableCodeFieldName(associationModels, tableCode, fieldName),
 
         }
 
@@ -293,27 +295,27 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.convert.system.AttachmentFieldInfoConvert;`);
         }
 
-        // await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceImpl.java`, await ejs.render(
-        //     await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_EntityServiceImpl.ftpl.ejs`),
-        //     {
-        //         enableTreeList: enableTreeList,
-        //         hasWorkFlow: true,
-        //         basePackage: basePackage,
-        //         entityServiceImplImprots: entityServiceImplImprots,
-        //         projectInfo: projectInfo,
-        //         className: className,
-        //         poClassName: poClassName,
-        //         multiMeta: multiMeta,
-        //         enableStaffMulti: enableStaffMulti,
-        //         enableDeptMulti: enableDeptMulti,
-        //         attachMeta: attachMeta,
-        //         hasAttachmentField: hasAttachmentField,
-        //         table: table,
-        //         idType: idType,
-        //         baseDependence: baseDependence,
-        //         util: util,
-        //         fn: fn2
-        //     }));
+        await fs.writeFile(`${autoSourceBasePath}/service/basics/impl/${className}ServiceImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/service/basics/impl/Table_EntityServiceImpl.ftpl.ejs`),
+            {
+                enableTreeList: enableTreeList,
+                hasWorkFlow: true,
+                basePackage: basePackage,
+                entityServiceImplImprots: entityServiceImplImprots,
+                projectInfo: projectInfo,
+                className: className,
+                poClassName: poClassName,
+                multiMeta: multiMeta,
+                enableStaffMulti: enableStaffMulti,
+                enableDeptMulti: enableDeptMulti,
+                attachMeta: attachMeta,
+                hasAttachmentField: hasAttachmentField,
+                table: table,
+                idType: idType,
+                baseDependence: baseDependence,
+                util: util,
+                fn: fn2
+            }));
 
         let serviceRuleImplImprots: string[] = [];
         serviceRuleImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);

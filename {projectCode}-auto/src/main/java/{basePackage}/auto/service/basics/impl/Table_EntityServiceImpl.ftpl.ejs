@@ -3389,18 +3389,18 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     }
 <%_ } -%>
 
-<%_ table.fields.forEach(field => {
-    if (field.dataDomainId == "REF" || field.dataDomainId == "MASTER_SLAVE") {
-        let refTable = fn.getTableById(field.refModelId)
-        let refField = fn.getFieldById(field.refModelId, field.refModelColumnId)
+<%_ table.modelFields.forEach(field => {
+    if (field.fieldType == "RELATION_SINGLE_REF" || field.fieldType == "RELATION_MS_MASTER" || field.fieldType == "RELATION_MS_SLAVE") {
+        let refTable = fn.getTableByCode(field.refModelCode)
+        let refField = fn.getFieldByTableCodeFieldName(field.refModelCode, field.refModelFieldName)
 -%>
     @Override
-    public List<<%- exportVOClassName %>> list<%- util.capFirst(field.propertyName) %>By<%- util.capFirst(refTable.table.className) + util.capFirst(refField.propertyName) %>s(List<<%- field.propertyType %>> <%- util.uncapFirst(refTable.table.className) + util.capFirst(refField.propertyName) %>s) {
+    public List<<%- exportVOClassName %>> list<%- util.capFirst(field.fieldName) %>By<%- util.capFirst(refTable.code) + util.capFirst(refField.fieldName) %>s(List<<%- field.codeFieldType %>> <%- util.uncapFirst(refTable.code) + util.capFirst(refField.fieldName) %>s) {
 
         List<<%- exportVOClassName %>> results = new ArrayList<>();
 
         List<<%- classPOName %>> records = mapper.logicSelectList(Wrappers.<<%- classPOName %>>lambdaQuery()
-                .in(<%- className %>PO::get<%- util.capFirst(field.propertyName) %>, <%- util.uncapFirst(refTable.table.className) + util.capFirst(refField.propertyName) %>s));
+                .in(<%- className %>PO::get<%- util.capFirst(field.fieldName) %>, <%- util.uncapFirst(refTable.code) + util.capFirst(refField.fieldName) %>s));
 
         if (CollUtil.isEmpty(records)) {
             return results;
