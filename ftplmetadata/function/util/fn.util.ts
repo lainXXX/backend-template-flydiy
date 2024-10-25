@@ -626,6 +626,25 @@ export class FN {
     };
 
     /**
+     * 根据模型编码和属性名获取字段信息
+     * @param tables
+     * @param tableCode
+     * @param fieldName
+     */
+    static getFieldByTableCodeFieldName = (tables: any[], tableCode: any, fieldName: any) => {
+        for (const table of tables) {
+            if (table.code === tableCode) {
+                for (const field of table.modelFields) {
+                    if (field.fieldName === fieldName) {
+                        return field;
+                    }
+                }
+            }
+        }
+        return null;
+    };
+
+    /**
      * 根据类名和属性名获取字段信息（V8）
      * @param tables
      * @param tableId
@@ -893,6 +912,20 @@ export class FN {
     static getTableById = (tables: any[], id: any) => {
         for (const table of tables) {
             if (table.table.id === id) {
+                return table;
+            }
+        }
+        return null;
+    };
+
+    /**
+     * 根据模型编码获取表信息
+     * @param tables
+     * @param id
+     */
+    static getTableByCode = (tables: any[], code: any) => {
+        for (const table of tables) {
+            if (table.code === code) {
                 return table;
             }
         }

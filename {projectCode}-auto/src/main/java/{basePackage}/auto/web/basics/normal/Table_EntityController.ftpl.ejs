@@ -63,13 +63,13 @@ import java.util.stream.Collectors;
 public class <%- className %>Controller {
 
     @Resource
-    private <%- className %>Service <%- classNameLower %>Service;
-
-    @Resource
     private ExcelTemplate excelTemplate;
 
     @Resource
     private IExcelDictHandler excelDictHandler;
+
+    @Resource
+    private <%- className %>Service <%- classNameLower %>Service;
 <%_
     let auditFields = [];
     let expression = ''
@@ -204,35 +204,6 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_  if (skipControllers.indexOf('SAVE_OR_UPDATE') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
-    /**
-     * 单条新增或更新
-     */
-    @ApiOperation(value = "单条新增或更新", extensions = {
-            @Extension(name = "apiBaseParams", properties = {
-                    @ExtensionProperty(name = "apiType", value = "SAVE_OR_UPDATE")
-            })
-    })
-    @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/save-or-update"})
-    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-    @DataScope(value = {"<%- className %>"})
-    <%_} -%>
-    public ResponseInfo<<%- idType %>> saveOrUpdate(@RequestBody <%- className %>Form form) {
-
-        // 验证入参
-        ParameterSupport.validateParameter(form);
-
-        // 验证表单是否完整
-        ParameterSupport.validateForm(form);
-
-        // 格式化入参
-        ParameterSupport.formatParameter(form);
-
-        // 调用Service
-        return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.saveOrUpdate(form));
-    }
-
-    <%_ } -%>
     <%_ if (skipControllers.indexOf('UPDATE') == -1) { -%>
     /**
      * 单条更新
@@ -262,64 +233,6 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('BATCH_CREATE') == -1) { -%>
-    /**
-     * 批量新增
-     */
-    @ApiOperation(value = "批量新增", extensions = {
-            @Extension(name = "apiBaseParams", properties = {
-                    @ExtensionProperty(name = "apiType", value = "BATCH_CREATE")
-            })
-    })
-    @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/save-batch"})
-    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-    @DataScope(value = {"<%- className %>"})
-    <%_} -%>
-    public ResponseInfo<List<<%- idType %>>> saveBatch(@RequestBody List<<%- className %>Form> forms) {
-
-        // 验证入参
-        ParameterSupport.validateParameter(forms);
-
-        // 验证表单是否完整
-        forms.forEach(form -> ParameterSupport.validateForm(form));
-
-        // 格式化入参
-        ParameterSupport.formatParameter(forms);
-
-        // 调用Service
-        return ResponseInfo.<List<<%- idType %>>>success().data(<%- classNameLower %>Service.saveBatch(forms));
-    }
-
-    <%_ } -%>
-    <%_ if (skipControllers.indexOf('BATCH_UPDATE') == -1) { -%>
-    /**
-     * 批量更新
-     */
-    @ApiOperation(value = "批量更新", extensions = {
-            @Extension(name = "apiBaseParams", properties = {
-                    @ExtensionProperty(name = "apiType", value = "BATCH_UPDATE")
-            })
-    })
-    @PutMapping({"/api/v1/table/<%- className.toLowerCase() %>/update-batch"})
-    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-    @DataScope(value = {"<%- className %>"})
-    <%_ } -%>
-    public ResponseInfo<Boolean> updateBatch(@RequestBody List<<%- className %>Form> forms) {
-
-        // 验证入参
-        ParameterSupport.validateParameter(forms);
-
-        // 验证表单是否完整
-        forms.forEach(form -> ParameterSupport.validateForm(form));
-
-        // 格式化入参
-        ParameterSupport.formatParameter(forms);
-
-        // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.updateBatch(forms));
-    }
-
-    <%_ } -%>
     <%_ if (skipControllers.indexOf('DELETE') == -1) { -%>
     /**
      * 根据ID删除
@@ -337,26 +250,6 @@ public class <%- className %>Controller {
 
         // 调用Service
         return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.deleteById(id));
-    }
-
-    <%_ } -%>
-    <%_ if (skipControllers.indexOf('BATCH_DELETE') == -1) { -%>
-    /**
-     * 根据IDS删除
-     */
-    @ApiOperation(value = "根据IDS删除", extensions = {
-            @Extension(name = "apiBaseParams", properties = {
-                    @ExtensionProperty(name = "apiType", value = "BATCH_DELETE")
-            })
-    })
-    @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/delete-by-ids"})
-    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-    @DataScope(value = {"<%- className %>"})
-    <%_ } -%>
-    public ResponseInfo<Boolean> deleteByIds(@RequestBody List<<%- idType %>> ids) {
-
-        // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.deleteByIds(ids));
     }
 
     <%_ } -%>
@@ -402,9 +295,166 @@ public class <%- className %>Controller {
 
         return ResponseInfo.<<%- className %>VO>success().data(result);
     }
-    
+
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('BATCH_FINDONE') == -1) { -%>
+    <%_ if (skipControllers.indexOf('SEARCH') == -1) { -%>
+    /**
+     * 分页列表查询
+     */
+    @ApiOperation(value = "分页列表查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "SEARCH")
+            })
+    })
+    @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/page-list"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    @RenderToRefs(
+            value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                    <%_ if (dictExpression == '') { -%>
+                        @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                    <%_ } else { -%>
+                        @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                        @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                    <%_ } -%>
+            }
+    )
+    public ResponseInfo<PageData<<%- className %>VO>> pageList(PageQuery pageDTO, @RequestBody <%- className %>Query query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        PageData<<%- className %>VO> pageResult = <%- classNameLower %>Service.pageList(query, pageDTO);
+
+        // 格式化出参
+        pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
+
+        return ResponseInfo.<PageData<<%- className %>VO>>success().data(pageResult);
+    }
+
+    <%_ } -%>
+    <%_  if (skipControllers.indexOf('SAVE_OR_UPDATE') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 单条新增或更新
+     */
+    @ApiOperation(value = "单条新增或更新", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "SAVE_OR_UPDATE")
+            })
+    })
+    @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/save-or-update"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_} -%>
+    public ResponseInfo<<%- idType %>> saveOrUpdate(@RequestBody <%- className %>Form form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 验证表单是否完整
+        ParameterSupport.validateForm(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.saveOrUpdate(form));
+    }
+
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('BATCH_CREATE') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 批量新增
+     */
+    @ApiOperation(value = "批量新增", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "BATCH_CREATE")
+            })
+    })
+    @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/save-batch"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_} -%>
+    public ResponseInfo<List<<%- idType %>>> saveBatch(@RequestBody List<<%- className %>Form> forms) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(forms);
+
+        // 验证表单是否完整
+        forms.forEach(form -> ParameterSupport.validateForm(form));
+
+        // 格式化入参
+        ParameterSupport.formatParameter(forms);
+
+        // 调用Service
+        return ResponseInfo.<List<<%- idType %>>>success().data(<%- classNameLower %>Service.saveBatch(forms));
+    }
+
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('BATCH_UPDATE') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 批量更新
+     */
+    @ApiOperation(value = "批量更新", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "BATCH_UPDATE")
+            })
+    })
+    @PutMapping({"/api/v1/table/<%- className.toLowerCase() %>/update-batch"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    public ResponseInfo<Boolean> updateBatch(@RequestBody List<<%- className %>Form> forms) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(forms);
+
+        // 验证表单是否完整
+        forms.forEach(form -> ParameterSupport.validateForm(form));
+
+        // 格式化入参
+        ParameterSupport.formatParameter(forms);
+
+        // 调用Service
+        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.updateBatch(forms));
+    }
+
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('BATCH_DELETE') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 根据IDS删除
+     */
+    @ApiOperation(value = "根据IDS删除", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "BATCH_DELETE")
+            })
+    })
+    @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/delete-by-ids"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    public ResponseInfo<Boolean> deleteByIds(@RequestBody List<<%- idType %>> ids) {
+
+        // 调用Service
+        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.deleteByIds(ids));
+    }
+
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('BATCH_FINDONE') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 根据ID批量查询
      */
@@ -448,7 +498,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('EXPORT') == -1) { -%>
+    <%_ if (skipControllers.indexOf('EXPORT') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 导出
      */
@@ -504,7 +554,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('IMPORT') == -1) { -%>
+    <%_ if (skipControllers.indexOf('IMPORT') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 导入
      */
@@ -527,7 +577,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('NEW_IMPORT') == -1) { -%>
+    <%_ if (skipControllers.indexOf('NEW_IMPORT') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 新版导入
      */
@@ -604,57 +654,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('SEARCH') == -1) { -%>
-    /**
-     * 分页列表查询
-     */
-    @ApiOperation(value = "分页列表查询", extensions = {
-            @Extension(name = "apiBaseParams", properties = {
-                    @ExtensionProperty(name = "apiType", value = "SEARCH")
-            })
-    })
-    @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/page-list"})
-    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-    @DataScope(value = {"<%- className %>"})
-    <%_ } -%>
-    @RenderToRefs(
-            value = {
-                <%_ if (staffExpression != '') { -%>
-                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
-                <%_ } -%>
-                <%_ if (deptExpression != '') { -%>
-                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
-                <%_ } -%>
-                <%_ if (enumExpression != '') { -%>
-                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
-                <%_ } -%>
-                    <%_ if (dictExpression == '') { -%>
-                        @RenderToRef(type = "auditor", expression = {<%- expression %>})
-                    <%_ } else { -%>
-                        @RenderToRef(type = "auditor", expression = {<%- expression %>}),
-                        @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
-                    <%_ } -%>
-            }
-    )
-    public ResponseInfo<PageData<<%- className %>VO>> pageList(PageQuery pageDTO, @RequestBody <%- className %>Query query) {
-
-        // 验证入参
-        ParameterSupport.validateParameter(query);
-
-        // 格式化入参
-        ParameterSupport.formatParameter(query);
-
-        // 调用Service
-        PageData<<%- className %>VO> pageResult = <%- classNameLower %>Service.pageList(query, pageDTO);
-
-        // 格式化出参
-        pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
-
-        return ResponseInfo.<PageData<<%- className %>VO>>success().data(pageResult);
-    }
-
-    <%_ } -%>
-    <%_ if (skipControllers.indexOf('FUZZY_SEARCH') == -1) { -%>
+    <%_ if (skipControllers.indexOf('FUZZY_SEARCH') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 分页列表模糊查询
      */
@@ -704,7 +704,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('COUNT_SEARCH') == -1) { -%>
+    <%_ if (skipControllers.indexOf('COUNT_SEARCH') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 根据条件查询数量
      */
@@ -730,7 +730,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('DELETE_BY_PARAM') == -1) { -%>
+    <%_ if (skipControllers.indexOf('DELETE_BY_PARAM') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 根据条件删除
      */
@@ -756,7 +756,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('FINDONE_BY_PARAM') == -1) { -%>
+    <%_ if (skipControllers.indexOf('FINDONE_BY_PARAM') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 单条记录查询
      */
@@ -806,7 +806,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('FINDALL') == -1) { -%>
+    <%_ if (skipControllers.indexOf('FINDALL') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 不分页列表查询
      */
@@ -856,7 +856,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('FUZZY_FINDALL') == -1) { -%>
+    <%_ if (skipControllers.indexOf('FUZZY_FINDALL') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 不分页列表模糊查询
      */
@@ -906,7 +906,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('START_WORK_FLOW') == -1) { -%>
+    <%_ if (skipControllers.indexOf('START_WORK_FLOW') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 启动流程
      */
@@ -932,7 +932,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('WORK_FLOW_APPROVAL') == -1) { -%>
+    <%_ if (skipControllers.indexOf('WORK_FLOW_APPROVAL') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 流程审批
      */
@@ -958,7 +958,7 @@ public class <%- className %>Controller {
 }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('PROCESS_START') == -1) { -%>
+    <%_ if (skipControllers.indexOf('PROCESS_START') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 新版启动流程
      */
@@ -984,7 +984,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('PROCESS_TASK_HANDLE') == -1) { -%>
+    <%_ if (skipControllers.indexOf('PROCESS_TASK_HANDLE') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 新版流程任务操作
      */
@@ -1010,7 +1010,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('PROCESS_TASKS') == -1) { -%>
+    <%_ if (skipControllers.indexOf('PROCESS_TASKS') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 新版查询审批任务列表
      */
@@ -1035,7 +1035,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('PROCESS_CHART') == -1) { -%>
+    <%_ if (skipControllers.indexOf('PROCESS_CHART') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 新版查询流程图
      */
@@ -1060,7 +1060,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('PROCESS_STATUS') == -1) { -%>
+    <%_ if (skipControllers.indexOf('PROCESS_STATUS') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 查询流程状态
      */
@@ -1085,7 +1085,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('PROCESS_PERMS') == -1) { -%>
+    <%_ if (skipControllers.indexOf('PROCESS_PERMS') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 获取节点模型字段权限和操作权限
      */
@@ -1111,7 +1111,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('ADVANCE_SEARCH') == -1) { -%>
+    <%_ if (skipControllers.indexOf('ADVANCE_SEARCH') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 高级分页列表查询
      */
@@ -1161,7 +1161,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('ADVANCE_FINDONE_BY_PARAM') == -1) { -%>
+    <%_ if (skipControllers.indexOf('ADVANCE_FINDONE_BY_PARAM') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 高级单条记录查询
      */
@@ -1211,7 +1211,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('ADVANCE_FINDALL') == -1) { -%>
+    <%_ if (skipControllers.indexOf('ADVANCE_FINDALL') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 高级不分页查询
      */
@@ -1261,7 +1261,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('ADVANCE_COUNT_SEARCH') == -1) { -%>
+    <%_ if (skipControllers.indexOf('ADVANCE_COUNT_SEARCH') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 高级根据条件查询数量
      */
@@ -1287,7 +1287,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('ADVANCE_EXPORT') == -1) { -%>
+    <%_ if (skipControllers.indexOf('ADVANCE_EXPORT') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 高级导出
      */
@@ -1343,7 +1343,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('UNIVERSAL_SELECTION') == -1) { -%>
+    <%_ if (skipControllers.indexOf('UNIVERSAL_SELECTION') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 通用选择查询
      */
@@ -1412,7 +1412,7 @@ public class <%- className %>Controller {
     }
 
     <%_ } -%>
-    <%_ if (skipControllers.indexOf('TREE_LIST') == -1) { -%>
+    <%_ if (skipControllers.indexOf('TREE_LIST') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
     /**
      * 树形数据查询
      */
@@ -1456,5 +1456,66 @@ public class <%- className %>Controller {
         return ResponseInfo.<List<<%- className %>VO>>success().data(<%- classNameLower %>Service.treeList(query));
     }
 
+    <%_ } -%>
+    <%_ if (projectInfo.modelVersionType != 'OLD') { -%>
+    /**
+     * 根据模式新增
+     */
+    @ApiOperation(value = "模型-根据模式新增", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_CREATE")
+            })
+    })
+    @DataScope(value = {"<%- dataScopes %>"})
+    @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/save-by-mode"})
+    public ResponseInfo<<%- className %>SaveByModeResultVO> save(@RequestBody <%- className %>SaveByModeForm form) {
+
+        // 调用Service
+        <%- className %>SaveByModeResultVO result = <%- classNameLower %>Service.saveByMode(form);
+
+        // 返回结果
+        return ResponseInfo.<<%- className %>SaveByModeResultVO>success().data(result);
+
+    }
+
+    /**
+     * 根据模式更新
+     */
+    @ApiOperation(value = "模型-根据模式更新", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_UPDATE")
+            })
+    })
+    @DataScope(value = {"<%- dataScopes %>"})
+    @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/update-by-mode"})
+    public ResponseInfo<<%- className %>UpdateByModeResultVO> save(@RequestBody <%- className %>UpdateByModeForm form) {
+
+        // 调用Service
+        <%- className %>UpdateByModeResultVO result = <%- classNameLower %>Service.updateByMode(form);
+
+        // 返回结果
+        return ResponseInfo.<<%- className %>UpdateByModeResultVO>success().data(result);
+
+    }
+
+    /**
+     * 根据模式删除
+     */
+    @ApiOperation(value = "模型-根据模式删除", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_DELETE")
+            })
+    })
+    @DataScope(value = {"<%- dataScopes %>"})
+    @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/delete-by-mode"})
+    public ResponseInfo<Long> delete(@RequestBody <%- className %>DeleteByModeCriteria query) {
+
+        // 调用Service
+        Long count = <%- classNameLower %>Service.deleteByMode(query);
+
+        // 返回结果
+        return ResponseInfo.<Long>success().data(count);
+
+    }
     <%_ } -%>
 }
