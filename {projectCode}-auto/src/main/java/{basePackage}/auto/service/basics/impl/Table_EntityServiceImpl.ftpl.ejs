@@ -3137,7 +3137,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     public List<<%- voClassName %>> selectByUniqueKeyArray(List<<%- defaultObjectClassName %>> uniqueKeyArray, String fieldCode) {
         QueryWrapper<<%- pojoPOClassName %>> queryWrapper = new QueryWrapper<>();
         queryWrapper.in(fieldCode, uniqueKeyArray);
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         List<<%- pojoPOClassName %>> records = mapper.logicSelectList(queryWrapper);
         <%_ } else { -%>
         List<<%- pojoPOClassName %>> records = mapper.selectList(queryWrapper);
@@ -3166,7 +3166,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         // 查询数据
         List<<%- pojoPOClassName %>> records = new ArrayList<>();
 
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
         queryWrapper.selectAll(<%- className %>PO.class, "t");
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
@@ -3236,7 +3236,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         // 查询数据
         List<<%- pojoPOClassName %>> records = new ArrayList<>();
 
-        <%_ if (table.table.logicEnable) { -%>
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         Long count = mapper.logicSelectCount(queryWrapper);
         queryWrapper.selectAll(<%- className %>PO.class, "t");
         int pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
@@ -3297,7 +3297,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%- classNameLower %>Plugin.beforeOnDeleteById(id, "delete<%- className %>ById", context);
 
         // 验证数据是否存在
-    <%_ if (table.table.logicEnable) { -%>
+    <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         <%- pojoPOClassName %> record = mapper.logicSelectById(id);
     <%_ } else { -%>
         <%- pojoPOClassName %> record = mapper.selectById(id);
@@ -3314,7 +3314,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%- classNameLower %>Plugin.beforeOnDelete(records, "delete<%- className %>ById", context);
 
         // 删除主表数据
-    <%_ if (table.table.logicEnable) { -%>
+    <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         logicRemoveById(id);
     <%_ } else { -%>
         mapper.deleteById(id);
@@ -3330,7 +3330,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(id));
     <%_ })} -%>
 
-    <%_ if (table.table.extendJson && table.table.extendJson.enableAuditLog) {  -%>
+    <%_ if (table.extendJson && table.extendJson.enableAuditLog) {  -%>
         // 发送审计事件，做数据对比
         <%- pojoPOClassName %> finalRecord = record;
         applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
@@ -3345,7 +3345,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return true;
     }
 
-<%_ if (table.table.optimisticLock) { -%>
+<%_ if (table.enableOptimisticLock) { -%>
     private void checkOptimisticLock(<%- idType %> id, <%- optimisticLockType %> <%- optimisticLockName %>) {
         // 检查乐观锁版本号是否一致
         <%- pojoPOClassName %> record = mapper.selectById(id);
@@ -3365,17 +3365,16 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 <%_ } -%>
 
 <%_ table = fn.getCurrentTable()
-    if (table.table.indexJson) { -%>
+    if (table.modelIndex && table.modelIndex.isUnique) { -%>
     @Override
     public Long listCountByUnique(<%- className %>Query query) {
 
         // 验证字段组合唯一性是否重复
         LambdaQueryWrapper<<%- pojoPOClassName %>> queryWrapper = Wrappers.<<%- pojoPOClassName %>>lambdaQuery();
 
-    <%_ table.table.indexJson.forEach((complexIndex, cidx) => {
+    <%_ table.modelIndex.forEach((complexIndex, cidx) => {
         complexIndex.columns.forEach((col, idx) => {
-            field = fn.getCurrentTableField( col)
-            const uniqueName = util.capFirst(field.propertyName)
+            const uniqueName = util.capFirst(col.name)
             const uniqueGet = 'get' + uniqueName
             const uniqueValue = 'query.get' + uniqueName + '()' -%>
         queryWrapper.eq(ObjectUtil.isNotEmpty(<%- uniqueValue %>), <%- pojoPOClassName %>::<%- uniqueGet %>, <%- uniqueValue %>);
