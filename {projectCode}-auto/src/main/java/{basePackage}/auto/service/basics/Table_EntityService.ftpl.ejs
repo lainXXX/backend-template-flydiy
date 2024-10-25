@@ -41,20 +41,45 @@ public interface <%- className %>Service extends CrudService<<%- pojoPOClassName
     <%- idType %> save(<%- className %>Form form);
 
     /**
-     * 单条新增或更新
-     *
-     * @param form 新增数据
-     * @return 数据实体id
-     */
-    <%- idType %> saveOrUpdate(<%- className %>Form form);
-
-    /**
      * 单条更新
      *
      * @param form 修改数据
      * @return 是否成功
      */
     boolean update(<%- className %>Form form);
+
+    /**
+     * 根据ID查询
+     *
+     * @param id 查询数据id
+     * @return 数据实体
+     */
+    <%- className %>VO findById(<%- idType %> id);
+
+    /**
+     * 根据ID删除数据
+     *
+     * @param id 删除数据id
+     * @return 是否成功
+     */
+    boolean deleteById(<%- idType %> id);
+
+    /**
+     * 分页列表查询
+     *
+     * @param query     查询数据入参
+     * @param pageQuery 分页参数
+     * @return 数据实体集合
+     */
+    PageData<<%- voClassName %>> pageList(<%- className %>Query query, PageQuery pageQuery);
+<%_ if (projectInfo.modelVersionType != "NEW") {-%>
+    /**
+     * 单条新增或更新
+     *
+     * @param form 新增数据
+     * @return 数据实体id
+     */
+    <%- idType %> saveOrUpdate(<%- className %>Form form);
 
     /**
      * 批量新增
@@ -81,29 +106,12 @@ public interface <%- className %>Service extends CrudService<<%- pojoPOClassName
     boolean deleteByIds(List<<%- idType %>> ids);
 
     /**
-     * 根据ID查询
-     *
-     * @param id 查询数据id
-     * @return 数据实体
-     */
-    <%- className %>VO findById(<%- idType %> id);
-
-    /**
      * 根据ID批量查询
      *
      * @param ids 查询数据ids
      * @return 数据实体集合
      */
     List<<%- voClassName %>> findByIds(List<<%- idType %>> ids);
-
-    /**
-     * 分页列表查询
-     *
-     * @param query     查询数据入参
-     * @param pageQuery 分页参数
-     * @return 数据实体集合
-     */
-    PageData<<%- voClassName %>> pageList(<%- className %>Query query, PageQuery pageQuery);
 
     /**
      * 分页列表模糊查询
@@ -375,7 +383,7 @@ public interface <%- className %>Service extends CrudService<<%- pojoPOClassName
      * @return 数据实体集合
      */
     List<<%- voClassName %>> selectByUniqueKeyArray(List<<%- defaultObjectClassName %>> uniqueKeyArray, String fieldCode);
-<%_ if (enableTreeList) { -%>
+    <%_ if (enableTreeList) { -%>
 
     /**
      * 树形数据查询接口
@@ -392,17 +400,9 @@ public interface <%- className %>Service extends CrudService<<%- pojoPOClassName
      * @return 平铺数据
      */
     List<<%- voClassName %>> lazyTreeList(<%- className %>Query query);
-<%_ } -%>
-
-    /**
-     * 根据ID删除数据
-     *
-     * @param id 删除数据id
-     * @return 是否成功
-     */
-    boolean deleteById(<%- idType %> id);
-<%_ table = fn.getCurrentTable()
-    if (table.modelIndex) { -%>
+    <%_ } -%>
+    <%_ table = fn.getCurrentTable()
+        if (table.modelIndex) { -%>
 
     /**
      * 根据唯一键查询数据数量
@@ -411,7 +411,7 @@ public interface <%- className %>Service extends CrudService<<%- pojoPOClassName
      * @return 数量
      */
     Long listCountByUnique(<%- className %>Query query);
-<%_ } -%>
+    <%_ } -%>
 <%_ table.modelFields.forEach(field => {
     if (field.fieldType == "RELATION_SINGLE_REF" || field.fieldType == "RELATION_MS_MASTER" || field.fieldType == "RELATION_MS_SLAVE") {
         let refTable = fn.getTableByCode(field.refModelCode)
@@ -427,5 +427,57 @@ public interface <%- className %>Service extends CrudService<<%- pojoPOClassName
     List<<%- exportVOClassName %>> list<%- util.capFirst(field.fieldName) %>By<%- util.capFirst(refTable.code) + util.capFirst(refField.fieldName) %>s(List<<%- field.codeFieldType %>> <%- util.uncapFirst(refTable.code) + util.capFirst(refField.fieldName) %>s);
 <%_ }
 }) -%>
+<%_ } -%>
+<%_ if (projectInfo.modelVersionType != "OLD") {-%>
 
+    /**
+     * 模型-根据模式新增
+     *
+     * @param form 新增对象
+     * @return 数据实体id
+     */
+    <%- className %>SaveByModeResultVO saveByMode(<%- className %>SaveByModeForm form);
+
+    /**
+     * 模型-根据模式更新
+     *
+     * @param form 更新对象
+     * @return 是否成功
+     */
+    <%- className %>UpdateByModeResultVO updateByMode(<%- className %>UpdateByModeForm form);
+
+    /**
+     * 模型-根据模式删除
+     *
+     * @param query 删除对象
+     * @return 删除的条数
+     */
+    Long deleteByMode(<%- className %>DeleteByModeCriteria query);
+
+    /**
+     * 模型-根据模式查询
+     *
+     * @param query 查询对象
+     * @return 数据实体集合
+     */
+    Object list(<%- className %>ListByModeCriteria query);
+
+    /**
+     * 模型-根据模式列表
+     *
+     * @param query     查询对象
+     * @param pageQuery 分页信息对象
+     * @return 数据实体集合
+     */
+    PageData<<%- className %>PageListByModeVO> pageList(<%- className %>PageListByModeCriteria query, PageQuery pageQuery);
+
+    /**
+     * 模型-流程
+     *
+     * @param form 操作对象
+     * @return 流程操作结果
+     */
+    <%- className %>FlowVO flow(<%- className %>FlowForm form);
+
+<%_ } -%>
 }
