@@ -121,7 +121,7 @@ public class <%- className %>PO extends <%- inheritClass %><%- implementInterfac
     private static final long serialVersionUID = 1L;
 <%_ let hasGenerateTable = false;
 fields.forEach(field =>{
-    if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'ATTACHMENT') {
+    if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'FILE_ATTACHMENT') {
         if (!hasGenerateTable) {
             hasGenerateTable = true; -%>
     /**
@@ -135,7 +135,7 @@ fields.forEach(field =>{
      */
     public static final String <%- util.toUpperCase(field.columnName) + '_NAME' %> = "<%- field.columnName %>";
     <%_ }
-    if (field.fieldType === 'ATTACHMENT') { -%>
+    if (field.fieldType === 'FILE_ATTACHMENT') { -%>
     /**
      * 附件字段唯一标识：<%- field.displayName %>
      */
@@ -174,7 +174,7 @@ fields.forEach(field =>{
         <%_ }
     } -%>
      <%_
-     if (!annotationCover && field.fieldType !== 'USER_MULTIPLE_CHOICE' && field.fieldType !== 'DEPT_MULTIPLE_CHOICE' && field.fieldType !== 'ATTACHMENT') {
+     if (!annotationCover && field.fieldType !== 'USER_MULTIPLE_CHOICE' && field.fieldType !== 'DEPT_MULTIPLE_CHOICE' && field.fieldType !== 'FILE_ATTACHMENT') {
          if (field.isPrimaryKey) { -%>
     @Id
             <%_ primaryField = field
@@ -277,11 +277,11 @@ fields.forEach(field =>{
     <%_ if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
     @Enumerated(EnumType.STRING)
     private <%- field.codeFieldType %> <%- field.fieldName %>;
-    <%_ } else if (field.fieldType === 'STAFF_MULTIPLE' || field.fieldType === 'DEPT_MULTIPLE') { -%>
+    <%_ } else if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
     @Transient
     @TableField(exist = false)
     private <%- field.codeFieldType %> <%- field.fieldName %>;
-    <%_ } else if (field.fieldType === 'ATTACHMENT') { -%>
+    <%_ } else if (field.fieldType === 'FILE_ATTACHMENT') { -%>
     @Transient
     @TableField(exist = false)
     private List<AttachmentFieldInfo> <%- field.fieldName %>;

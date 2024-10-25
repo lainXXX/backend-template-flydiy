@@ -179,7 +179,7 @@ export class InitModelRelationIterator extends MainIteratorHandler<Model_7_0, an
                 } else if (modelField.fieldType == ModelFieldBizTypeEnum.RELATION_SINGLE_REF) {
                     modelColumn70.dataDomainId = 'REF';
                 } else if (modelField.fieldType == "FILE_IMAGE" || modelField.fieldType == "FILE_ATTACHMENT") {
-                    modelColumn70.dataDomainId = "ATTACHMENT"
+                    modelColumn70.dataDomainId = "FILE_ATTACHMENT"
                 } else {
                     modelColumn70.dataDomainId = modelField.fieldType;
                 }

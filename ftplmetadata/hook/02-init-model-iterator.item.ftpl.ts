@@ -139,6 +139,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                             child.displayName = refModel.displayName;
                             child.description = refModel.description;
                             child.relationType = currentModelField.fieldType;
+                            child.modelFields = refModelFieldList;
                             if (refFieldList && refFieldList.length > 0) {
                                 child.relationField = refFieldList[0];
                             }

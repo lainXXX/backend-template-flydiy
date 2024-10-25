@@ -73,9 +73,9 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
     @JsonDeserialize(using = StringEnumDeserializer.class)
         <%_ } -%>
     <%_ } -%>
-    <%_ if (field.fieldType === 'STAFF_MULTIPLE' || field.fieldType === 'DEPT_MULTIPLE') { -%>
+    <%_ if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
     private List<String> <%- util.toCamelCase(field.fieldName, false) %> = new ArrayList<>();
-    <%_ } else if (field.fieldType === 'ATTACHMENT') { -%>
+    <%_ } else if (field.fieldType === 'FILE_ATTACHMENT') { -%>
     private List<AttachmentFieldInfo> <%- util.toCamelCase(field.fieldName, false) %> = new ArrayList<>();
     <%_ } else { -%>
     private <%- paramType %> <%- util.toCamelCase(field.fieldName, false) %>;
@@ -88,14 +88,14 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
     @ApiModelProperty(value ="<%- field.displayName %>集合(内置参数)", hidden = true)
     private List<<%- paramType %>> <%- util.toCamelCase(field.fieldName, false) %>_List = new ArrayList<>();
 
-    <%_ } else if (field.fieldType === 'STAFF_MULTIPLE' || field.fieldType === 'DEPT_MULTIPLE') { -%>
+    <%_ } else if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
     /**
      * <%- field.displayName %>集合(内置参数)
      */
     @ApiModelProperty(value ="<%- field.displayName %>集合(内置参数)", hidden = true)
     private List<String> <%- util.toCamelCase(field.fieldName, false) %>_List = new ArrayList<>();
 
-    <%_ } else if (field.fieldType === 'ATTACHMENT') { -%>
+    <%_ } else if (field.fieldType === 'FILE_ATTACHMENT') { -%>
     /**
      * <%- field.displayName %>集合(内置参数)
      */

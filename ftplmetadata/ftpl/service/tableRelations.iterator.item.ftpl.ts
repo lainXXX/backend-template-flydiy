@@ -471,7 +471,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                     deptMulti.multiField = "deptId";
                     slaveMultiMeta.push(deptMulti);
                     enableDeptMulti = true;
-                } else if (field.dataDomainId === 'ATTACHMENT') {
+                } else if (field.dataDomainId === 'FILE_ATTACHMENT') {
                     let attach = new AttachmentField_6_0();
                     attach.tableName = slaveTableInfo.table.className + 'PO.TABLE_NAME';
                     attach.columnName = slaveTableInfo.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
@@ -516,7 +516,7 @@ export class TableRelationIteratorItemFtpl extends MainIteratorItemHandler<Table
                 deptMulti.multiField = "deptId";
                 multiMeta.push(deptMulti);
                 enableDeptMulti = true;
-            } else if (field.dataDomainId === 'ATTACHMENT') {
+            } else if (field.dataDomainId === 'FILE_ATTACHMENT') {
                 let attach = new AttachmentField_6_0();
                 attach.tableName = table.table.className + 'PO.TABLE_NAME';
                 attach.columnName = table.table.className + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
