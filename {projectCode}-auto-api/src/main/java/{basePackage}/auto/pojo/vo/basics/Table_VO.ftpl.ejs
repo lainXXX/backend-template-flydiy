@@ -76,13 +76,13 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ } else if (field.bizType === 'AUDIT_CREATED_BY' || field.bizType === 'AUDIT_LAST_MODIFIED_BY' || field.bizType === 'AUDIT_ORG_BY') { -%>
     @JsonSerialize(using = AuditorByUsernameSerializer.class)
-    <%_ } else if (field.bizType === 'AUDIT_OWNED_BY' || field.bizType === 'DEPT_SINGLE_CHOICE') { -%>
+    <%_ } else if (field.bizType === 'AUDIT_OWNED_BY' || field.fieldType === 'DEPT_SINGLE_CHOICE') { -%>
     @JsonSerialize(using = OrgByOrgIdSerializer.class)
-    <%_ } else if (field.bizType === 'USER_SINGLE_CHOICE') { -%>
+    <%_ } else if (field.fieldType === 'USER_SINGLE_CHOICE') { -%>
     @JsonSerialize(using = EmpUserByUserIdSerializer.class)
-    <%_ } else if (field.bizType === 'USER_MULTIPLE_CHOICE') { -%>
+    <%_ } else if (field.fieldType === 'USER_MULTIPLE_CHOICE') { -%>
     @JsonSerialize(using = EmpUsersByUserIdsSerializer.class)
-    <%_ } else if (field.bizType === 'DEPT_MULTIPLE_CHOICE') { -%>
+    <%_ } else if (field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
     @JsonSerialize(using = OrgByOrgIdsSerializer.class)
     <%_ } -%>
     <%_ if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
