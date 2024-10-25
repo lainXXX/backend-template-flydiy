@@ -115,7 +115,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
             if (currentModelField.refModelCode != null && currentModelField.refModelCode === parentModelCode) {
                 continue;
             }
-            if (depth == 3 && currentModelField.fieldType != ModelFieldBizTypeEnum.RELATION_SINGLE_REF) {
+            if (depth == 3 && currentModelField.fieldType == ModelFieldBizTypeEnum.RELATION_MS_SLAVE) {
                 continue;
             }
             // 检查当前模型字段是否为关系类型
@@ -139,6 +139,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                             child.displayName = refModel.displayName;
                             child.description = refModel.description;
                             child.relationType = currentModelField.fieldType;
+                            child.refCount = currentModelField.refCount;
                             child.modelFields = refModelFieldList;
                             if (refFieldList && refFieldList.length > 0) {
                                 child.relationField = refFieldList[0];
