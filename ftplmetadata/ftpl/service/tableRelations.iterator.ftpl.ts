@@ -1,22 +1,19 @@
 import {Iterator, IteratorItem, MainIteratorHandler} from "../../handler.interface";
-import {ColumnConfig_6_0, FieldSys_6_0, TableRelation_6_0} from "../../hook/entity/6.0/model-6.0";
 import {FN} from "../../function/util/fn.util";
-import {ModelColumn_7_0} from "../../hook/entity/7.0/model-7.0";
+import {Model_8_0, Model_Field_V2} from "../../hook/entity/8.0/model-8.0";
 
 export function register() {
     return new TableRelationsIteratorFtpl();
 }
 
-export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelation_6_0, TableRelationExt, TableRelationOption> {
+export class TableRelationsIteratorFtpl extends MainIteratorHandler<Model_8_0, TableRelationExt, TableRelationOption> {
     in: {
         projectInfo: any,
-        tableRelations: any,
         baseDependence: any,
-        tables: any,
+        tables: Model_8_0[],
         projectCode: string,
         basePackage: string,
-        fieldSysList: any,
-        modelColumns: ModelColumn_7_0[],
+        modelColumns: Model_Field_V2[],
     }
     fn: {
         getPrimaryKey: any
@@ -26,45 +23,36 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
     init(MD: any) {
         this.in = {
             projectInfo: MD.projectInfo,
-            tableRelations: MD.tableRelations,
             baseDependence: MD.projectInfo.baseDependence,
-            tables: MD.tables,
+            tables: MD.tables as Model_8_0[],
             projectCode: MD.projectCode,
             basePackage: MD.basePackage,
-            fieldSysList: MD.fieldSysList,
-            modelColumns: MD.modelColumns as ModelColumn_7_0[],
+            modelColumns: MD.modelColumns as Model_Field_V2[],
         }
 
         this.fn = {
-            getPrimaryKey: (className: any) => FN.getPrimaryKey(this.in.tables, className),
-            getPrimaryKeyGenerationType: (className: any) => FN.getPrimaryKeyGenerationType(this.in.tables, className)
+            getPrimaryKey: (className: any) => FN.getPrimaryKey_V8(this.in.tables, className),
+            getPrimaryKeyGenerationType: (className: any) => FN.getPrimaryKeyGenerationType_V8(this.in.tables, className)
         }
 
     }
 
-    prepare(): Iterator<TableRelation_6_0, TableRelationExt, TableRelationOption> {
+    prepare(): Iterator<Model_8_0, TableRelationExt, TableRelationOption> {
 
         const projectInfo = this.in.projectInfo;
-        const tableRelations = this.in.tableRelations;
+
+        if (projectInfo.modelVersionType != "NEW") {
+            return;
+        }
+
         const tables = this.in.tables;
         const baseDependence = this.in.baseDependence;
-
-        const fieldSysList: FieldSys_6_0[] = this.in.fieldSysList;
-
 
         // 数据表模型类名前缀
         const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
         // 主从表模型类名前缀
         const tableRelationClassNamePrefix = projectInfo.tableRelationClassNamePrefix;
 
-        // 主键id数据类型
-        let idType = null;
-        // 添加前缀后的类名
-        let className = null;
-        // 主表对应类名
-        let masterClassName = null;
-        // 未添加前缀的类名
-        let tableRelationClassName = null;
         // Ejs模版文件基础路径
         const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
         // Ejs模版文件基础路径api包
@@ -77,7 +65,6 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
         // XML模版文件基础路径
         const autoXmlBasePath = `${this.in.projectCode}-auto/src/main/resources/mapper/auto`;
         const options: TableRelationOption = {
-            fieldSysList: fieldSysList,
             projectInfo: projectInfo,
             tableClassNamePrefix: tableClassNamePrefix,
             tableRelationClassNamePrefix: tableRelationClassNamePrefix,
@@ -89,37 +76,37 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
             autoEjsApiBasePath: autoEjsApiBasePath,
         }
 
-        const itemList = tableRelations.map((tableRelation) => {
+        const itemList = tables.map((table) => {
             let associationModelIds: string[] = []
-            associationModelIds.push(tableRelation.base.id);
+            associationModelIds.push(table.id);
             for (const modelColumn of this.in.modelColumns) {
-                if (modelColumn.refModelId === tableRelation.base.id) {
+                if (modelColumn.refModelCode === table.code) {
                     associationModelIds.push(modelColumn.modelId)
-                } else if (modelColumn.modelId === tableRelation.base.id && modelColumn.refModelId) {
-                    associationModelIds.push(modelColumn.refModelId)
+                } else if (modelColumn.modelId === table.id && modelColumn.refModelCode) {
+                    associationModelIds.push(modelColumn.modelId)
                 }
             }
 
             // 这里还要再遍历一次，找到从表关联的模型
             for (const modelColumn of this.in.modelColumns) {
                 for (const modelId of associationModelIds) {
-                    if (modelColumn.modelId === modelId && modelColumn.refModelId) {
-                        if (!associationModelIds.includes(modelColumn.refModelId)) {
-                            associationModelIds.push(modelColumn.refModelId)
+                    if (modelColumn.modelId === modelId && modelColumn.refModelCode) {
+                        if (!associationModelIds.includes(modelColumn.modelId)) {
+                            associationModelIds.push(modelColumn.modelId)
                         }
                     }
                 }
             }
 
-            const associationModels = tables.filter(table => associationModelIds.includes(table.table.id))
+            const associationModels = tables.filter(table => associationModelIds.includes(table.id))
             const ext: TableRelationExt = {
-                masterPrimaryKeyField: this.fn.getPrimaryKey(tableRelation.base.masterClassName),
-                masterPrimaryKeyGenerationType: this.fn.getPrimaryKeyGenerationType(tableRelation.base.masterClassName),
-                table: tables.find(table => table.table.id == tableRelation.base.id),
+                masterPrimaryKeyField: this.fn.getPrimaryKey(table.code),
+                masterPrimaryKeyGenerationType: this.fn.getPrimaryKeyGenerationType(table.code),
+                table: tables.find(item => item.id == table.id),
                 associationModels: associationModels,
             }
 
-            return new IteratorItem(tableRelation, ext);
+            return new IteratorItem(table, ext);
         });
         return new Iterator(itemList, options)
     }
@@ -127,7 +114,6 @@ export class TableRelationsIteratorFtpl extends MainIteratorHandler<TableRelatio
 }
 
 export class TableRelationOption {
-    fieldSysList: any;
     projectInfo: any;
     tableClassNamePrefix: any;
     tableRelationClassNamePrefix: any;

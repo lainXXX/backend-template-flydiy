@@ -27,7 +27,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
 
 
         const tableClassNamePrefix = options.tableClassNamePrefix;
-        const logicClassNamePrefix = options.logicClassNamePrefix;
         const projectInfo = options.projectInfo;
         const autoSourceBasePath = options.autoSourceBasePath;
         const autoEjsBasePath = options.autoEjsBasePath;
@@ -78,11 +77,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         let poClassName = table.code;
         //是否有创建树形逻辑接口
         let hasTreeList = ext.hasTreeList;
-        // for (const api of this.in.logicInfos...) {
-        //     if(api.apiType === 'TREE_LIST' && table.table.id === api.referenceId){
-        //         hasTreeList = true;
-        //     }
-        // }
+
 
         let treeClassName = null;
         // 是否有树形接口
