@@ -7,7 +7,7 @@ import {
 } from "../../hook/entity/6.0/model-6.0";
 import {util} from "@flydiy/sandbox";
 import {ApiDefinition_6_0, InputParam_6_0, OutParam_6_0} from "../../hook/entity/6.0/logic-6.0";
-import {Model_8_0,Model_Field_8_0} from "../../hook/entity/8.0/model-8.0";
+import {Model_8_0, Model_Field_8_0, ModelFieldConfig} from "../../hook/entity/8.0/model-8.0";
 
 /**
  * 公共函数
@@ -593,6 +593,20 @@ export class FN {
     };
 
     /**
+     * 根据类名获取表信息（V8）
+     * @param tables
+     * @param className
+     */
+    static getTable_V8 = (tables: Model_8_0[], className: any) => {
+        for (const table of tables) {
+            if (table.code === className) {
+                return table;
+            }
+        }
+        return null;
+    };
+
+    /**
      * 根据类名和属性名获取字段信息
      * @param tables
      * @param tableId
@@ -602,6 +616,25 @@ export class FN {
         for (const table of tables) {
             if (table.table.id === tableId) {
                 for (const field of table.fields) {
+                    if (field.id === fieldId) {
+                        return field;
+                    }
+                }
+            }
+        }
+        return null;
+    };
+
+    /**
+     * 根据类名和属性名获取字段信息（V8）
+     * @param tables
+     * @param tableId
+     * @param fieldId
+     */
+    static getFieldById_V8 = (tables: Model_8_0[], tableId: any, fieldId: any) => {
+        for (const table of tables) {
+            if (table.id === tableId) {
+                for (const field of table.modelFields) {
                     if (field.id === fieldId) {
                         return field;
                     }
@@ -715,6 +748,34 @@ export class FN {
     };
 
     /**
+     * 校验翻译字段（V8）
+     *
+     * @param outParams VO字段数组
+     * @param className 当前PO类名
+     */
+    static checkTranslateField_V8 = (tables: Model_8_0[], columnConfig: ModelFieldConfig) => {
+
+        // 查询PO中所有的翻译字段
+        if (columnConfig
+            && columnConfig.translate
+            && columnConfig.translate.modelColumn
+            && columnConfig.translate.refModel
+            && columnConfig.translate.refColumn
+            && columnConfig.translate.refColumnShow) {
+            // 过滤掉关联模型中已经被删除的字段
+            const translateConfig: ColumnConfigTranslate_6_0 = columnConfig.translate;
+
+            // 检查关联模型 字段 && 显示字段是否存在
+            let field = FN.getFieldById(tables, translateConfig.refModel, translateConfig.refColumn);
+            let showField = FN.getFieldById(tables, translateConfig.refModel, translateConfig.refColumnShow);
+            if (field && showField) {
+                return true;
+            }
+        }
+        return false
+    };
+
+    /**
      * 获取主键（V8）
      * @param modelList
      * @param modelCode
@@ -806,6 +867,25 @@ export class FN {
     };
 
     /**
+     * 根据类名和属性名获取字段信息（V8）
+     * @param tables
+     * @param className
+     * @param propertyName
+     */
+    static getField_V8 = (tables: Model_8_0[], className: any, propertyName: any) => {
+        for (const table of tables) {
+            if (table.code === className) {
+                for (const field of table.modelFields) {
+                    if (field.fieldName === propertyName) {
+                        return field;
+                    }
+                }
+            }
+        }
+        return null;
+    };
+
+    /**
      * 根据模型Id获取表信息
      * @param tables
      * @param id
@@ -813,6 +893,21 @@ export class FN {
     static getTableById = (tables: any[], id: any) => {
         for (const table of tables) {
             if (table.table.id === id) {
+                return table;
+            }
+        }
+        return null;
+    };
+
+
+    /**
+     * 根据模型Id获取表信息（V8）
+     * @param tables
+     * @param id
+     */
+    static getTableById_V8 = (tables: Model_8_0[], id: any) => {
+        for (const table of tables) {
+            if (table.id === id) {
                 return table;
             }
         }

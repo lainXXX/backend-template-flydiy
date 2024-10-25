@@ -134,24 +134,24 @@ api.apiDefinitions.forEach(apiDefinition => {
         const unPackageOutParams = fn.getUnPackageOutputParams(apiDefinition);
         // 人员多选refData
         let staffRefData = [];
-        let staffFields = unPackageOutParams.filter(t => "USER_MULTIPLE_CHOICE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId);
+        let staffFields = unPackageOutParams.filter(t => "USER_MULTIPLE_CHOICE" == t.dataDomainId || "USER_SINGLE_CHOICE" == t.dataDomainId);
         staffFields.forEach(field => {
             let refData = {};
             refData.fieldName = field.propertyName;
             refData.classType = "master";
-            refData.isRadio = "STAFF_RADIO" == field.dataDomainId;
+            refData.isRadio = "USER_SINGLE_CHOICE" == field.dataDomainId;
             staffRefData.push(refData);
         });
 
         unPackageOutParams.forEach(outParam => {
             if(outParam.propertyType === 'Object' && base.apiType !== 'TREE_LIST') {
                 if (outParam.children != null && outParam.children.length > 0) {
-                    let slaveStaffFields = outParam.children.filter(t => "USER_MULTIPLE_CHOICE" == t.dataDomainId || "STAFF_RADIO" == t.dataDomainId);
+                    let slaveStaffFields = outParam.children.filter(t => "USER_MULTIPLE_CHOICE" == t.dataDomainId || "USER_SINGLE_CHOICE" == t.dataDomainId);
                     slaveStaffFields.forEach(field => {
                         let refData = {};
                         let refField;
                         refData.fieldName = field.propertyName;
-                        refData.isRadio = "STAFF_RADIO" == field.dataDomainId;
+                        refData.isRadio = "USER_SINGLE_CHOICE" == field.dataDomainId;
                         refData.classType = "oneToMany";
                         if (outParam.refModelCode != null && outParam.refModelCode != '' && field.entityAttrId != null && field.entityAttrId != '') {
                             refField = fn.getFieldByModelCodeAndId(tables, outParam.refModelCode, field.entityAttrId)
@@ -204,23 +204,23 @@ api.apiDefinitions.forEach(apiDefinition => {
 
         // 部门多选refData
         let deptRefData = [];
-        let deptFields = unPackageOutParams.filter(t => "DEPT_MULTIPLE_CHOICE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId || "orgBy" == t.propertyName);
+        let deptFields = unPackageOutParams.filter(t => "DEPT_MULTIPLE_CHOICE" == t.dataDomainId || "DEPT_SINGLE_CHOICE" == t.dataDomainId || "orgBy" == t.propertyName);
         deptFields.forEach(field => {
             let refData = {};
             refData.fieldName = field.propertyName;
             refData.classType = "master";
-            refData.isRadio = "DEPT_RADIO" == field.dataDomainId || "orgBy" == field.propertyName;
+            refData.isRadio = "DEPT_SINGLE_CHOICE" == field.dataDomainId || "orgBy" == field.propertyName;
             deptRefData.push(refData);
         });
         unPackageOutParams.forEach(outParam => {
             if(outParam.propertyType === 'Object' && base.apiType !== 'TREE_LIST') {
                 if (outParam.children != null && outParam.children.length > 0) {
-                    let slaveDeptFields = outParam.children.filter(t => "DEPT_MULTIPLE_CHOICE" == t.dataDomainId || "DEPT_RADIO" == t.dataDomainId || "orgBy" == t.propertyName);
+                    let slaveDeptFields = outParam.children.filter(t => "DEPT_MULTIPLE_CHOICE" == t.dataDomainId || "DEPT_SINGLE_CHOICE" == t.dataDomainId || "orgBy" == t.propertyName);
                     slaveDeptFields.forEach(field => {
                         let refData = {};
                         let refField;
                         refData.fieldName = field.propertyName;
-                        refData.isRadio = "DEPT_RADIO" == field.dataDomainId  || "orgBy" == field.propertyName;
+                        refData.isRadio = "DEPT_SINGLE_CHOICE" == field.dataDomainId  || "orgBy" == field.propertyName;
                         refData.classType = "oneToMany";
                         if (outParam.refModelCode != null && outParam.refModelCode != '' && field.entityAttrId != null && field.entityAttrId != '') {
                             refField = fn.getFieldByModelCodeAndId(tables, outParam.refModelCode, field.entityAttrId)

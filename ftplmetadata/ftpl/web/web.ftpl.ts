@@ -222,13 +222,11 @@ export class WebFtpl extends MainHandler {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}DownloadTemplateVO;`);
                 }
 
-
-
                 basePackage = projectInfo.basePackage + ".auto.web.basics.normal";
                 let dictFields: string[] = tableInfo.modelFields.filter(t => "DICT_SINGLE_CHOICE" == t.fieldType || "DICT_MULTIPLE_CHOICE" == t.fieldType).map(k => k.fieldName);
                 let enumFields: string[] = tableInfo.modelFields.filter(t => "ENUM_SINGLE_CHOICE" == t.fieldType || "ENUM_MULTIPLE_CHOICE" == t.fieldType).map(k => k.fieldName);
-                let staffFields: string[] = tableInfo.modelFields.filter(t => "USER_MULTIPLE_CHOICE" == t.fieldType || "USER_SINGLE_CHOICE" == t.fieldType).map(k => k.fieldName);
-                let deptFields: string[] = tableInfo.modelFields.filter(t => "DEPT_MULTIPLE_CHOICE" == t.fieldType || "DEPT_SINGLE_CHOICE" == t.fieldType || "orgBy" == t.fieldName).map(k => k.fieldName);
+                let staffFields: Model_Field_8_0[] = tableInfo.modelFields.filter(t => "USER_MULTIPLE_CHOICE" == t.fieldType || "USER_SINGLE_CHOICE" == t.fieldType);
+                let deptFields: Model_Field_8_0[] = tableInfo.modelFields.filter(t => "DEPT_MULTIPLE_CHOICE" == t.fieldType || "DEPT_SINGLE_CHOICE" == t.fieldType || "orgBy" == t.fieldName);
 
                 await fs.writeFile(`${autoSourceBasePath}/web/basics/normal/${className}Controller.java`, await ejs.renderFtplEjs(
                     `/${autoEjsBasePath}/web/basics/normal/Table_EntityController.ftpl.ejs`,
