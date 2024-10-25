@@ -1028,5 +1028,22 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                     util: util,
                 }));
 
+        // V8版本相关POJO类
+        if (projectInfo.modelVersionType != "OLD") {
+            // Criteria
+            basePackage = projectInfo.basePackage + ".auto.pojo.criteria.basics";
+            className = util.capFirst(entityName) + "QueryByModeCriteria";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${className}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/criteria/Table_AdvanceByMode_Query.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        className: className,
+                        poClassName: poClassName,
+                        util: util,
+                    }
+                )
+            )
+        }
     }
 }
