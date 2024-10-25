@@ -121,16 +121,19 @@ export class WebFtpl extends MainHandler {
                 let basicControllerImports: string[] = [];
 
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
-                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}DTO;`);
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
-                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}FuzzyQuery;`);
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
                 basicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
-                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
-                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
-                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.extend.poi.excel.*;`);
-                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
-                basicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportRuleEnum;`);
+
+                if (projectInfo.modelVersionType != 'NEW') {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}DTO;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}FuzzyQuery;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.extend.poi.excel.*;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportRuleEnum;`);
+                }
 
                 // 是否有树形接口
                 let enableTreeList = false;
@@ -147,79 +150,91 @@ export class WebFtpl extends MainHandler {
                     skipControllers = tableInfo.extendJson.skipControllers;
                 }
 
-                if (skipControllers.indexOf("ADVANCE_SEARCH") == -1) {
+                if (skipControllers.indexOf("ADVANCE_SEARCH") == -1 && projectInfo.modelVersionType != 'NEW') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvancePageList"}Criteria;`);
                 }
 
-                if (skipControllers.indexOf("ADVANCE_FINDONE_BY_PARAM") == -1) {
+                if (skipControllers.indexOf("ADVANCE_FINDONE_BY_PARAM") == -1 && projectInfo.modelVersionType != 'NEW') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceListOne"}Criteria;`);
                 }
 
-                if (skipControllers.indexOf("ADVANCE_FINDALL") == -1) {
+                if (skipControllers.indexOf("ADVANCE_FINDALL") == -1 && projectInfo.modelVersionType != 'NEW') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceList"}Criteria;`);
                 }
 
-                if (skipControllers.indexOf("ADVANCE_COUNT_SEARCH") == -1) {
+                if (skipControllers.indexOf("ADVANCE_COUNT_SEARCH") == -1 && projectInfo.modelVersionType != 'NEW') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceListCount"}Criteria;`);
                 }
 
-                if (skipControllers.indexOf("ADVANCE_EXPORT") == -1) {
+                if (skipControllers.indexOf("ADVANCE_EXPORT") == -1 && projectInfo.modelVersionType != 'NEW') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceExport"}Criteria;`);
                 }
 
-                if (skipControllers.indexOf('WORK_FLOW_APPROVAL') == -1) {
+                if (skipControllers.indexOf('WORK_FLOW_APPROVAL') == -1 && projectInfo.modelVersionType != 'NEW') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.ApprovalForm;`);
                 }
-                if (skipControllers.indexOf('PROCESS_START') == -1) {
+                if (skipControllers.indexOf('PROCESS_START') == -1 && projectInfo.modelVersionType != 'NEW') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}ProcessStartForm;`);
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStartVO;`);
                 }
-                if (skipControllers.indexOf('PROCESS_TASK_HANDLE') == -1) {
+                if (skipControllers.indexOf('PROCESS_TASK_HANDLE') == -1 && projectInfo.modelVersionType != 'NEW') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}ProcessTaskHandleForm;`);
                 }
-                if (skipControllers.indexOf('PROCESS_TASKS') == -1) {
+                if (skipControllers.indexOf('PROCESS_TASKS') == -1 && projectInfo.modelVersionType != 'NEW') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessTasksVO;`);
                 }
-                if (skipControllers.indexOf('PROCESS_CHART') == -1) {
+                if (skipControllers.indexOf('PROCESS_CHART') == -1 && projectInfo.modelVersionType != 'NEW') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessChartVO;`);
                 }
-                if (skipControllers.indexOf('PROCESS_STATUS') == -1) {
+                if (skipControllers.indexOf('PROCESS_STATUS') == -1 && projectInfo.modelVersionType != 'NEW') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessStatusVO;`);
                 }
-                if (skipControllers.indexOf('UNIVERSAL_SELECTION') == -1) {
+                if (skipControllers.indexOf('UNIVERSAL_SELECTION') == -1 && projectInfo.modelVersionType != 'NEW') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}UniversalSelectionQuery;`);
                 }
-                if (skipControllers.indexOf('PROCESS_PERMS') == -1) {
+                if (skipControllers.indexOf('PROCESS_PERMS') == -1 && projectInfo.modelVersionType != 'NEW') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ProcessPermsVO;`);
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}ProcessPermsQuery;`);
                 }
-                if (skipControllers.indexOf('EXPORT') == -1) {
+                if (skipControllers.indexOf('EXPORT') == -1 && projectInfo.modelVersionType != 'NEW') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}ExportQuery;`);
 
-                    if (f == false) {
+                    if (f == false && projectInfo.modelVersionType != 'NEW') {
                         basicControllerImports.push('import javax.servlet.http.HttpServletRequest;');
                         basicControllerImports.push('import javax.servlet.http.HttpServletResponse;');
                     }
                     f = true
                 }
 
-                if (skipControllers.indexOf('EXPORT') == -1) {
+                if (skipControllers.indexOf('EXPORT') == -1 && projectInfo.modelVersionType != 'NEW') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}ExportVO;`);
                 }
 
-                if (skipControllers.indexOf('ADVANCE_EXPORT') == -1) {
+                if (skipControllers.indexOf('ADVANCE_EXPORT') == -1 && projectInfo.modelVersionType != 'NEW') {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}AdvanceExportVO;`);
                 }
                 if (skipControllers.indexOf('EXPORT') == -1 || skipControllers.indexOf('ADVANCE_EXPORT') == -1) {
-                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ExportResultVO;`);
+                    if ( projectInfo.modelVersionType != 'NEW') {
+                        basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ExportResultVO;`);
+                    }
                 }
 
-                if (skipControllers.indexOf('IMPORT') == -1) {
+                if (skipControllers.indexOf('IMPORT') == -1 && projectInfo.modelVersionType != 'NEW') {
                     basicControllerImports.push('import org.springframework.web.multipart.MultipartFile;');
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}ImportExcelForm;`);
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.ImportResultVO;`);
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}DownloadTemplateQuery;`);
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}DownloadTemplateVO;`);
+                }
+
+                if (projectInfo.modelVersionType != "OLD") {
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}SaveByModeForm;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}UpdateByModeForm;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}SaveByModeResultVO;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}UpdateByModeResultVO;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}DeleteByModeCriteria`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}PageListByModeCriteria`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}ListByModeCriteria`);
                 }
 
                 basePackage = projectInfo.basePackage + ".auto.web.basics.normal";
