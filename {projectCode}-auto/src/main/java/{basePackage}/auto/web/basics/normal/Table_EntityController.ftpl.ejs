@@ -42,6 +42,10 @@ import cn.flydiy.cloud.runtime.support.security.authorization.registry.Permissio
 <%_ } else { -%>
 import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
 <%_ } -%>
+<%_ if (projectInfo.modelVersionType != "OLD") { -%>
+import cn.flydiy.cloud.web.jackson.annotation.BeforeRender;
+import cn.flydiy.cloud.web.jackson.annotation.BeforeRenders;
+<%_ } -%>
 import cn.flydiy.cloud.web.jackson.annotation.RenderToRef;
 import cn.flydiy.cloud.web.jackson.annotation.RenderToRefs;
 import org.springframework.http.MediaType;
@@ -70,111 +74,7 @@ public class <%- className %>Controller {
 
     @Resource
     private <%- className %>Service <%- classNameLower %>Service;
-<%_
-    let auditFields = [];
-    let expression = ''
-    let dictArr = [];
-    let dictExpression = '';
-    if (auditorFields != null && auditorFields.length > 0) {
-        for (const item of auditorFields) {
-            if (skipControllers.indexOf('FINDONE') == -1 || skipControllers.indexOf('ADVANCE_FINDONE_BY_PARAM') == -1 || skipControllers.indexOf('FINDONE_BY_PARAM') == -1) {
-                auditFields.push('"$.data.' + item + '"')
-            } else if (skipControllers.indexOf('BATCH_FINDONE') == -1 || skipControllers.indexOf('TREE_LIST') == -1 || skipControllers.indexOf('ADVANCE_FINDALL') == -1 || skipControllers.indexOf('FUZZY_FINDALL') == -1 || skipControllers.indexOf('FINDALL') == -1) {
-                auditFields.push('"$.data[*].' + item + '"')
-            } else if (skipControllers.indexOf('SEARCH') == -1 || skipControllers.indexOf('FUZZY_SEARCH') == -1 || skipControllers.indexOf('ADVANCE_SEARCH') == -1) {
-                auditFields.push('"$.data.rows[*].' + item + '"')
-            }
-        }
-    }
-    if (auditFields != null && auditFields.length > 0) {
-        expression = auditFields.join(', ');
-    }
-    // 运行态生成字典refData
-    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
-        for (const item of dictFields) {
-            if (skipControllers.indexOf('FINDONE') == -1 || skipControllers.indexOf('ADVANCE_FINDONE_BY_PARAM') == -1 || skipControllers.indexOf('FINDONE_BY_PARAM') == -1) {
-                dictArr.push('"$.data.' + item + '"')
-            } else if (skipControllers.indexOf('BATCH_FINDONE') == -1 || skipControllers.indexOf('TREE_LIST') == -1 || skipControllers.indexOf('ADVANCE_FINDALL') == -1 || skipControllers.indexOf('FUZZY_FINDALL') == -1 || skipControllers.indexOf('FINDALL') == -1) {
-                dictArr.push('"$.data[*].' + item + '"')
-            } else if (skipControllers.indexOf('SEARCH') == -1 || skipControllers.indexOf('FUZZY_SEARCH') == -1 || skipControllers.indexOf('ADVANCE_SEARCH') == -1) {
-                dictArr.push('"$.data.rows[*].' + item + '"')
-            }
-        }
-    }
-    if (dictArr != null && dictArr.length > 0) {
-        dictExpression = dictArr.join(', ');
-    }
-    // 运行态生成枚举refData
-    let enumArr = [];
-    let enumExpression = '';
-    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
-        for (const item of enumFields) {
-            if (skipControllers.indexOf('FINDONE') == -1 || skipControllers.indexOf('ADVANCE_FINDONE_BY_PARAM') == -1 || skipControllers.indexOf('FINDONE_BY_PARAM') == -1) {
-                enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.' + item + '", tag = "' + className + util.capFirst(item) + '")')
-            } else if (skipControllers.indexOf('BATCH_FINDONE') == -1 || skipControllers.indexOf('TREE_LIST') == -1 || skipControllers.indexOf('ADVANCE_FINDALL') == -1 || skipControllers.indexOf('FUZZY_FINDALL') == -1 || skipControllers.indexOf('FINDALL') == -1) {
-                enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
-            } else if (skipControllers.indexOf('SEARCH') == -1 || skipControllers.indexOf('FUZZY_SEARCH') == -1 || skipControllers.indexOf('ADVANCE_SEARCH') == -1) {
-                enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
-            }
-        }
-    }
-    if (enumArr != null && enumArr.length > 0) {
-        enumExpression = enumArr.join(', ');
-    }
-    // 运行态生成人员多选refData
-    let staffArr = [];
-    let staffExpression = '';
-    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
-        for (const item of staffFields) {
-            if (item.fieldType == 'USER_SINGLE_CHOICE') {
-                if (skipControllers.indexOf('FINDONE') == -1 || skipControllers.indexOf('ADVANCE_FINDONE_BY_PARAM') == -1 || skipControllers.indexOf('FINDONE_BY_PARAM') == -1) {
-                    staffArr.push('"$.data.' + item.fieldName + '"')
-                } else if (skipControllers.indexOf('BATCH_FINDONE') || skipControllers.indexOf('TREE_LIST') == -1 || skipControllers.indexOf('ADVANCE_FINDALL') == -1 || skipControllers.indexOf('FUZZY_FINDALL') == -1 || skipControllers.indexOf('FINDALL') == -1) {
-                    staffArr.push('"$.data[*].' + item.fieldName + '"')
-                } else if (skipControllers.indexOf('SEARCH') == -1 || skipControllers.indexOf('FUZZY_SEARCH') == -1 || skipControllers.indexOf('ADVANCE_SEARCH') == -1) {
-                    staffArr.push('"$.data.rows[*].' + item.fieldName + '"')
-                }
-            } else {
-                if (skipControllers.indexOf('FINDONE') == -1 || skipControllers.indexOf('ADVANCE_FINDONE_BY_PARAM') == -1 || skipControllers.indexOf('FINDONE_BY_PARAM') == -1) {
-                    staffArr.push('"$.data.' + item.fieldName + '[*]"')
-                } else if (skipControllers.indexOf('BATCH_FINDONE') == -1 || skipControllers.indexOf('TREE_LIST') == -1 || skipControllers.indexOf('ADVANCE_FINDALL') == -1 || skipControllers.indexOf('FUZZY_FINDALL') == -1 || skipControllers.indexOf('FINDALL') == -1) {
-                    staffArr.push('"$.data[*].' + item.fieldName + '[*]"')
-                } else if (skipControllers.indexOf('SEARCH') == -1 || skipControllers.indexOf('FUZZY_SEARCH') == -1 || skipControllers.indexOf('ADVANCE_SEARCH') == -1) {
-                    staffArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
-                }
-            }
-        }
-    }
-    if (staffArr != null && staffArr.length > 0) {
-        staffExpression = staffArr.join(', ');
-    }
-    // 运行态生成部门多选refData
-    let deptArr = [];
-    let deptExpression = '';
-    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
-        for (const item of deptFields) {
-            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
-                if (skipControllers.indexOf('FINDONE') == -1 || skipControllers.indexOf('ADVANCE_FINDONE_BY_PARAM') == -1 || skipControllers.indexOf('FINDONE_BY_PARAM') == -1) {
-                    deptArr.push('"$.data.' + item.fieldName + '"')
-                } else if (skipControllers.indexOf('BATCH_FINDONE') == -1 || skipControllers.indexOf('TREE_LIST') == -1 || skipControllers.indexOf('ADVANCE_FINDALL') == -1 || skipControllers.indexOf('FUZZY_FINDALL') == -1 || skipControllers.indexOf('FINDALL') == -1) {
-                    deptArr.push('"$.data[*].' + item.fieldName + '"')
-                } else if (skipControllers.indexOf('SEARCH') == -1 || skipControllers.indexOf('FUZZY_SEARCH') == -1 || skipControllers.indexOf('ADVANCE_SEARCH') == -1) {
-                    deptArr.push('"$.data.rows[*].' + item.fieldName + '"')
-                }
-            } else {
-                if (skipControllers.indexOf('FINDONE') == -1 || skipControllers.indexOf('ADVANCE_FINDONE_BY_PARAM') == -1 || skipControllers.indexOf('FINDONE_BY_PARAM') == -1) {
-                    deptArr.push('"$.data.' + item.fieldName + '[*]"')
-                } else if (skipControllers.indexOf('BATCH_FINDONE') == -1 || skipControllers.indexOf('TREE_LIST') == -1 || skipControllers.indexOf('ADVANCE_FINDALL') == -1 || skipControllers.indexOf('FUZZY_FINDALL') == -1 || skipControllers.indexOf('FINDALL') == -1) {
-                    deptArr.push('"$.data[*].' + item.fieldName + '[*]"')
-                } else if (skipControllers.indexOf('SEARCH') == -1 || skipControllers.indexOf('FUZZY_SEARCH') == -1 || skipControllers.indexOf('ADVANCE_SEARCH') == -1) {
-                    deptArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
-                }
-            }
-        }
-    }
-    if (deptArr != null && deptArr.length > 0) {
-        deptExpression = deptArr.join(', ');
-    } -%>
+
     <%_ if (skipControllers.indexOf('CREATE') == -1) { -%>
     /**
      * 单条新增
@@ -266,6 +166,69 @@ public class <%- className %>Controller {
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data.' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data.' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.' + item.fieldName + '"')
+            } else if (item.fieldName == 'USER_MULTIPLE_CHOICE'){
+                staffArr.push('"$.data.' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.' + item.fieldName + '"')
+            } else if (item.fieldType == 'DEPT_MULTIPLE_CHOICE') {
+                deptArr.push('"$.data.' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -310,6 +273,69 @@ public class <%- className %>Controller {
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldName == 'USER_MULTIPLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'DEPT_MULTIPLE_CHOICE') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -467,6 +493,69 @@ public class <%- className %>Controller {
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'USER_MULTIPLE_CHOICE') {
+                staffArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'DEPT_MULTIPLE_CHOICE')  {
+                deptArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -667,6 +756,69 @@ public class <%- className %>Controller {
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'USER_MULTIPLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'DEPT_MULTIPLE_CHOICE') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -769,6 +921,69 @@ public class <%- className %>Controller {
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data.' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data.' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.' + item.fieldName + '"')
+            } else if (item.fieldType == "USER_MULTIPLE_CHOICE") {
+                staffArr.push('"$.data.' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.' + item.fieldName + '"')
+            } else if (item.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                deptArr.push('"$.data.' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -819,6 +1034,67 @@ public class <%- className %>Controller {
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "USER_MULTIPLE_CHOICE") {
+                staffArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                deptArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -869,6 +1145,67 @@ public class <%- className %>Controller {
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+        <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "USER_MULTIPLE_CHOICE") {
+                staffArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                deptArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -1124,6 +1461,69 @@ public class <%- className %>Controller {
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'USER_MULTIPLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'DEPT_MULTIPLE_CHOICE') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -1174,6 +1574,69 @@ public class <%- className %>Controller {
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data.' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data.' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.' + item.fieldName + '"')
+            } else if (item.fieldType == "USER_MULTIPLE_CHOICE") {
+                staffArr.push('"$.data.' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.' + item.fieldName + '"')
+            } else if (item.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                deptArr.push('"$.data.' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -1224,6 +1687,67 @@ public class <%- className %>Controller {
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "USER_MULTIPLE_CHOICE") {
+                staffArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                deptArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -1356,6 +1880,69 @@ public class <%- className %>Controller {
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'USER_MULTIPLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'DEPT_MULTIPLE_CHOICE') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -1425,6 +2012,67 @@ public class <%- className %>Controller {
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "USER_MULTIPLE_CHOICE") {
+                staffArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                deptArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -1466,7 +2114,7 @@ public class <%- className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "MODEL_CREATE")
             })
     })
-    @DataScope(value = {"<%- dataScopes %>"})
+    @DataScope(value = {<%- dataScopes %>})
     @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/save-by-mode"})
     public ResponseInfo<<%- className %>SaveByModeResultVO> save(@RequestBody <%- className %>SaveByModeForm form) {
 
@@ -1486,7 +2134,7 @@ public class <%- className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "MODEL_UPDATE")
             })
     })
-    @DataScope(value = {"<%- dataScopes %>"})
+    @DataScope(value = {<%- dataScopes %>})
     @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/update-by-mode"})
     public ResponseInfo<<%- className %>UpdateByModeResultVO> save(@RequestBody <%- className %>UpdateByModeForm form) {
 
@@ -1506,7 +2154,7 @@ public class <%- className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "MODEL_DELETE")
             })
     })
-    @DataScope(value = {"<%- dataScopes %>"})
+    @DataScope(value = {<%- dataScopes %>})
     @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/delete-by-mode"})
     public ResponseInfo<Long> delete(@RequestBody <%- className %>DeleteByModeCriteria query) {
 
@@ -1526,8 +2174,59 @@ public class <%- className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "MODEL_LIST")
             })
     })
-    @DataScope(value = {"<%- dataScopes %>"})
+    @DataScope(value = {<%- dataScopes %>})
     @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/list-by-mode"})
+    <%_
+    let userFields = [];
+    let userExpression = '';
+    let orgFields = [];
+    let orgExpression = '';
+    let auditorFields = [];
+    let auditorExpression = '';
+    if (userArray != null && userArray.length > 0) {
+        for (const item of userArray) {
+            userFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (userFields != null && userFields.length > 0) {
+        userExpression = userFields.join(', ');
+    }
+    if (orgArray != null && orgArray.length > 0) {
+        for (const item of orgArray) {
+            orgFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (orgFields != null && orgFields.length > 0) {
+        orgExpression = orgFields.join(', ');
+    }
+    if (auditorArray != null && auditorArray.length > 0) {
+        for (const item of auditorArray) {
+            auditorFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (auditorFields != null && auditorFields.length > 0) {
+        auditorExpression = auditorFields.join(', ');
+    }
+    -%>
+    @BeforeRenders(
+            value = {
+                    <%_ if (userExpression != '') { -%>
+                    @BeforeRender(type = "user", expression = {
+                            <%- userExpression %>
+                    }),
+                    <%_ } -%>
+                    <%_ if (orgExpression != '') { -%>
+                    @BeforeRender(type = "org", expression = {
+                            <%- orgExpression %>
+                    }),
+                    <%_ } -%>
+                    <%_ if (auditorExpression != '') { -%>
+                    @BeforeRender(type = "auditor", expression = {
+                            <%- auditorExpression %>
+                    }),
+                    <%_ } -%>
+            }
+    )
     public ResponseInfo<Object> listByMode(@RequestBody <%- className %>ListByModeCriteria query) {
 
         // 调用Service
@@ -1546,16 +2245,86 @@ public class <%- className %>Controller {
                     @ExtensionProperty(name = "apiType", value = "MODEL_PAGE")
             })
     })
-    @DataScope(value = {"<%- dataScopes %>"})
+    @DataScope(value = {<%- dataScopes %>})
     @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/page-list-by-mode"})
+    <%_
+    let userPageListFields = [];
+    let userPageListExpression = '';
+    let orgPageListFields = [];
+    let orgPageListExpression = '';
+    let auditorPageListFields = [];
+    let auditorPageListExpression = '';
+    if (userArray != null && userArray.length > 0) {
+        for (const item of userArray) {
+            userPageListFields.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (userPageListFields != null && userPageListFields.length > 0) {
+        userPageListExpression = userPageListFields.join(', ');
+    }
+    if (orgArray != null && orgArray.length > 0) {
+        for (const item of orgArray) {
+            orgPageListFields.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (orgPageListFields != null && orgPageListFields.length > 0) {
+        orgPageListExpression = orgPageListFields.join(', ');
+    }
+    if (auditorArray != null && auditorArray.length > 0) {
+        for (const item of auditorArray) {
+            auditorPageListFields.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (auditorPageListFields != null && auditorPageListFields.length > 0) {
+        auditorPageListExpression = auditorPageListFields.join(', ');
+    }
+    -%>
+    @BeforeRenders(
+            value = {
+                    <%_ if (userPageListExpression != '') { -%>
+                    @BeforeRender(type = "user", expression = {
+                            <%- userPageListExpression %>
+                    }),
+                    <%_ } -%>
+                    <%_ if (orgPageListExpression != '') { -%>
+                    @BeforeRender(type = "org", expression = {
+                            <%- orgPageListExpression %>
+                    }),
+                    <%_ } -%>
+                    <%_ if (auditorPageListExpression != '') { -%>
+                    @BeforeRender(type = "auditor", expression = {
+                            <%- auditorPageListExpression %>
+                    }),
+                    <%_ } -%>
+            }
+    )
     public ResponseInfo<PageData<<%- className %>PageListByModeVO>> pageListByMode(PageQuery pageQuery, @RequestBody <%- className %>PageListByModeCriteria query) {
 
         // 调用Service
-        PageData<<%- className %>PageListByModeVO> pageResult = orderModelService.pageListByMode(query, pageQuery);
+        PageData<<%- className %>PageListByModeVO> pageResult = <%- classNameLower %>Service.pageListByMode(query, pageQuery);
 
         // 返回结果
         return ResponseInfo.<PageData<<%- className %>PageListByModeVO>>success().data(pageResult);
 
+    }
+
+    /**
+     * 模型-新版流程
+     */
+    @ApiOperation(value = "模型-新版流程", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_FLOW")
+            })
+    })
+    @DataScope(value = {<%- dataScopes %>})
+    @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/flow"})
+    public ResponseInfo<<%- className %>FlowVO> flow(@RequestBody <%- className %>FlowForm form) {
+
+        // 调用Service
+        <%- className %>FlowVO result = <%- classNameLower %>Service.flow(form);
+
+        // 返回结果
+        return ResponseInfo.<<%- className %>FlowVO>success().data(result);
     }
     <%_ } -%>
 }

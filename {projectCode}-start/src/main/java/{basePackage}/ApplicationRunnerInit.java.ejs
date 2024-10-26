@@ -21,11 +21,13 @@ public class ApplicationRunnerInit implements ApplicationRunner {
     @Override
     public void run(ApplicationArguments args){
         log.info("execute-->ApplicationRunner");
+        <%_ if (requiredRules && requiredRules.length > 0) { -%>
         <%_ requiredRules.forEach(requiredRule => {
             if (requiredRule.requiredRuleStr){
         -%>
         RequiredRuleSupport.registerRequiredRule("<%- requiredRule.requiredRuleStr %>");
         <%_ }}) -%>
+        <%_ } -%>
     }
 
 }

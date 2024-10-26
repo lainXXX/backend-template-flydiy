@@ -2,12 +2,11 @@
 <%_ const classNameLower = util.uncapFirst(className) -%>
 package <%- basePackage %>;
 
-import cn.afterturn.easypoi.excel.ExcelExportUtil;
 import cn.afterturn.easypoi.excel.ExcelImportUtil;
-import cn.afterturn.easypoi.excel.entity.ImportParams;
+import cn.afterturn.easypoi.excel.ExcelExportUtil;
 import cn.afterturn.easypoi.excel.entity.ExportParams;
+import cn.afterturn.easypoi.excel.entity.ImportParams;
 import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
-import cn.afterturn.easypoi.excel.entity.params.ExcelExportEntity;
 import cn.afterturn.easypoi.excel.entity.result.ExcelImportResult;
 import cn.afterturn.easypoi.handler.inter.IExcelDictHandler;
 import cn.flydiy.cloud.base.exception.plugin.PoiException;
@@ -45,6 +44,10 @@ import cn.flydiy.cloud.runtime.support.security.inner.annotation.Inner;
 import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
 import cn.flydiy.cloud.security.annotation.Inner;
 <%_ } -%>
+<%_ if (projectInfo.modelVersionType != "OLD") { -%>
+import cn.flydiy.cloud.web.jackson.annotation.BeforeRender;
+import cn.flydiy.cloud.web.jackson.annotation.BeforeRenders;
+<%_ } -%>
 import cn.flydiy.cloud.web.jackson.annotation.RenderToRef;
 import cn.flydiy.cloud.web.jackson.annotation.RenderToRefs;
 import org.springframework.http.MediaType;
@@ -58,7 +61,7 @@ import java.util.stream.Collectors;
 
 /**
  * Controller控制器
- * 
+ *
  * @author 飞速低代码平台
  */
 @Api(tags = "<%- className %>InnerController")
@@ -66,118 +69,14 @@ import java.util.stream.Collectors;
 public class <%- className %>InnerController {
 
     @Resource
-    private <%- className %>Service <%- classNameLower %>Service;
-
-    @Resource
     private ExcelTemplate excelTemplate;
 
     @Resource
     private IExcelDictHandler excelDictHandler;
-<%_
-    let auditFields = [];
-    let expression = ''
-    let dictArr = [];
-    let dictExpression = '';
-    if (auditorFields != null && auditorFields.length > 0) {
-        for (const item of auditorFields) {
-            if (skipControllers.indexOf('FINDONE') == -1 || skipControllers.indexOf('ADVANCE_FINDONE_BY_PARAM') == -1 || skipControllers.indexOf('FINDONE_BY_PARAM') == -1) {
-                auditFields.push('"$.data.' + item + '"')
-            } else if (skipControllers.indexOf('BATCH_FINDONE') == -1 || skipControllers.indexOf('TREE_LIST') == -1 || skipControllers.indexOf('ADVANCE_FINDALL') == -1 || skipControllers.indexOf('FUZZY_FINDALL') == -1 || skipControllers.indexOf('FINDALL') == -1) {
-                auditFields.push('"$.data[*].' + item + '"')
-            } else if (skipControllers.indexOf('SEARCH') == -1 || skipControllers.indexOf('FUZZY_SEARCH') == -1 || skipControllers.indexOf('ADVANCE_SEARCH') == -1) {
-                auditFields.push('"$.data.rows[*].' + item + '"')
-            }
-        }
-    }
-    if (auditFields != null && auditFields.length > 0) {
-        expression = auditFields.join(', ');
-    }
-    // 运行态生成字典refData
-    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
-        for (const item of dictFields) {
-            if (skipControllers.indexOf('FINDONE') == -1 || skipControllers.indexOf('ADVANCE_FINDONE_BY_PARAM') == -1 || skipControllers.indexOf('FINDONE_BY_PARAM') == -1) {
-                dictArr.push('"$.data.' + item + '"')
-            } else if (skipControllers.indexOf('BATCH_FINDONE') == -1 || skipControllers.indexOf('TREE_LIST') == -1 || skipControllers.indexOf('ADVANCE_FINDALL') == -1 || skipControllers.indexOf('FUZZY_FINDALL') == -1 || skipControllers.indexOf('FINDALL') == -1) {
-                dictArr.push('"$.data[*].' + item + '"')
-            } else if (skipControllers.indexOf('SEARCH') == -1 || skipControllers.indexOf('FUZZY_SEARCH') == -1 || skipControllers.indexOf('ADVANCE_SEARCH') == -1) {
-                dictArr.push('"$.data.rows[*].' + item + '"')
-            }
-        }
-    }
-    if (dictArr != null && dictArr.length > 0) {
-        dictExpression = dictArr.join(', ');
-    }
-    // 运行态生成枚举refData
-    let enumArr = [];
-    let enumExpression = '';
-    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
-        for (const item of enumFields) {
-            if (skipControllers.indexOf('FINDONE') == -1 || skipControllers.indexOf('ADVANCE_FINDONE_BY_PARAM') == -1 || skipControllers.indexOf('FINDONE_BY_PARAM') == -1) {
-                enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.' + item + '", tag = "' + className + util.capFirst(item) + '")')
-            } else if (skipControllers.indexOf('BATCH_FINDONE') == -1 || skipControllers.indexOf('TREE_LIST') == -1 || skipControllers.indexOf('ADVANCE_FINDALL') == -1 || skipControllers.indexOf('FUZZY_FINDALL') == -1 || skipControllers.indexOf('FINDALL') == -1) {
-                enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
-            } else if (skipControllers.indexOf('SEARCH') == -1 || skipControllers.indexOf('FUZZY_SEARCH') == -1 || skipControllers.indexOf('ADVANCE_SEARCH') == -1) {
-                enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
-            }
-        }
-    }
-    if (enumArr != null && enumArr.length > 0) {
-        enumExpression = enumArr.join(', ');
-    }
-    // 运行态生成人员多选refData
-    let staffArr = [];
-    let staffExpression = '';
-    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
-        for (const item of staffFields) {
-            if (item.fieldType == 'USER_SINGLE_CHOICE') {
-                if (skipControllers.indexOf('FINDONE') == -1 || skipControllers.indexOf('ADVANCE_FINDONE_BY_PARAM') == -1 || skipControllers.indexOf('FINDONE_BY_PARAM') == -1) {
-                    staffArr.push('"$.data.' + item.fieldName + '"')
-                } else if (skipControllers.indexOf('BATCH_FINDONE') || skipControllers.indexOf('TREE_LIST') == -1 || skipControllers.indexOf('ADVANCE_FINDALL') == -1 || skipControllers.indexOf('FUZZY_FINDALL') == -1 || skipControllers.indexOf('FINDALL') == -1) {
-                    staffArr.push('"$.data[*].' + item.fieldName + '"')
-                } else if (skipControllers.indexOf('SEARCH') == -1 || skipControllers.indexOf('FUZZY_SEARCH') == -1 || skipControllers.indexOf('ADVANCE_SEARCH') == -1) {
-                    staffArr.push('"$.data.rows[*].' + item.fieldName + '"')
-                }
-            } else {
-                if (skipControllers.indexOf('FINDONE') == -1 || skipControllers.indexOf('ADVANCE_FINDONE_BY_PARAM') == -1 || skipControllers.indexOf('FINDONE_BY_PARAM') == -1) {
-                    staffArr.push('"$.data.' + item.fieldName + '[*]"')
-                } else if (skipControllers.indexOf('BATCH_FINDONE') == -1 || skipControllers.indexOf('TREE_LIST') == -1 || skipControllers.indexOf('ADVANCE_FINDALL') == -1 || skipControllers.indexOf('FUZZY_FINDALL') == -1 || skipControllers.indexOf('FINDALL') == -1) {
-                    staffArr.push('"$.data[*].' + item.fieldName + '[*]"')
-                } else if (skipControllers.indexOf('SEARCH') == -1 || skipControllers.indexOf('FUZZY_SEARCH') == -1 || skipControllers.indexOf('ADVANCE_SEARCH') == -1) {
-                    staffArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
-                }
-            }
-        }
-    }
-    if (staffArr != null && staffArr.length > 0) {
-        staffExpression = staffArr.join(', ');
-    }
-    // 运行态生成部门多选refData
-    let deptArr = [];
-    let deptExpression = '';
-    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
-        for (const item of deptFields) {
-            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
-                if (skipControllers.indexOf('FINDONE') == -1 || skipControllers.indexOf('ADVANCE_FINDONE_BY_PARAM') == -1 || skipControllers.indexOf('FINDONE_BY_PARAM') == -1) {
-                    deptArr.push('"$.data.' + item.fieldName + '"')
-                } else if (skipControllers.indexOf('BATCH_FINDONE') == -1 || skipControllers.indexOf('TREE_LIST') == -1 || skipControllers.indexOf('ADVANCE_FINDALL') == -1 || skipControllers.indexOf('FUZZY_FINDALL') == -1 || skipControllers.indexOf('FINDALL') == -1) {
-                    deptArr.push('"$.data[*].' + item.fieldName + '"')
-                } else if (skipControllers.indexOf('SEARCH') == -1 || skipControllers.indexOf('FUZZY_SEARCH') == -1 || skipControllers.indexOf('ADVANCE_SEARCH') == -1) {
-                    deptArr.push('"$.data.rows[*].' + item.fieldName + '"')
-                }
-            } else {
-                if (skipControllers.indexOf('FINDONE') == -1 || skipControllers.indexOf('ADVANCE_FINDONE_BY_PARAM') == -1 || skipControllers.indexOf('FINDONE_BY_PARAM') == -1) {
-                    deptArr.push('"$.data.' + item.fieldName + '[*]"')
-                } else if (skipControllers.indexOf('BATCH_FINDONE') == -1 || skipControllers.indexOf('TREE_LIST') == -1 || skipControllers.indexOf('ADVANCE_FINDALL') == -1 || skipControllers.indexOf('FUZZY_FINDALL') == -1 || skipControllers.indexOf('FINDALL') == -1) {
-                    deptArr.push('"$.data[*].' + item.fieldName + '[*]"')
-                } else if (skipControllers.indexOf('SEARCH') == -1 || skipControllers.indexOf('FUZZY_SEARCH') == -1 || skipControllers.indexOf('ADVANCE_SEARCH') == -1) {
-                    deptArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
-                }
-            }
-        }
-    }
-    if (deptArr != null && deptArr.length > 0) {
-        deptExpression = deptArr.join(', ');
-    } -%>
+
+    @Resource
+    private <%- className %>Service <%- classNameLower %>Service;
+
     <%_ if (skipControllers.indexOf('CREATE') == -1) { -%>
     /**
      * 单条新增
@@ -188,7 +87,7 @@ public class <%- className %>InnerController {
                     @ExtensionProperty(name = "apiType", value = "CREATE")
             })
     })
-    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>"})
+    @PostMapping({"/!-inner/!-inner/api/v1/table/<%- className.toLowerCase() %>"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_} -%>
@@ -212,13 +111,13 @@ public class <%- className %>InnerController {
     /**
      * 单条更新
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "单条更新", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "UPDATE")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
-    @PutMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>"})
+    @PutMapping({"/!-inner/!-inner/api/v1/table/<%- className.toLowerCase() %>"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
@@ -242,12 +141,12 @@ public class <%- className %>InnerController {
     /**
      * 根据ID删除
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "根据ID删除", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "DELETE")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @DeleteMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/{id}"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
@@ -263,16 +162,79 @@ public class <%- className %>InnerController {
     /**
      * 根据ID查询
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "根据ID查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "FINDONE")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @GetMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/{id}"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data.' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data.' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.' + item.fieldName + '"')
+            } else if (item.fieldName == 'USER_MULTIPLE_CHOICE'){
+                staffArr.push('"$.data.' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.' + item.fieldName + '"')
+            } else if (item.fieldType == 'DEPT_MULTIPLE_CHOICE') {
+                deptArr.push('"$.data.' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -308,16 +270,79 @@ public class <%- className %>InnerController {
     /**
      * 分页列表查询
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "分页列表查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "SEARCH")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/page-list"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldName == 'USER_MULTIPLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'DEPT_MULTIPLE_CHOICE') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -359,12 +384,12 @@ public class <%- className %>InnerController {
     /**
      * 单条新增或更新
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "单条新增或更新", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "SAVE_OR_UPDATE")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/save-or-update"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
@@ -389,12 +414,12 @@ public class <%- className %>InnerController {
     /**
      * 批量新增
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "批量新增", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "BATCH_CREATE")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/save-batch"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
@@ -419,12 +444,12 @@ public class <%- className %>InnerController {
     /**
      * 批量更新
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "批量更新", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "BATCH_UPDATE")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PutMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/update-batch"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
@@ -449,12 +474,12 @@ public class <%- className %>InnerController {
     /**
      * 根据IDS删除
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "根据IDS删除", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "BATCH_DELETE")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/delete-by-ids"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
@@ -470,16 +495,79 @@ public class <%- className %>InnerController {
     /**
      * 根据ID批量查询
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "根据ID批量查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "BATCH_FINDONE")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/find-by-ids"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'USER_MULTIPLE_CHOICE') {
+                staffArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'DEPT_MULTIPLE_CHOICE')  {
+                deptArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -515,12 +603,12 @@ public class <%- className %>InnerController {
     /**
      * 导出
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "导出", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "EXPORT")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/export"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
@@ -572,12 +660,12 @@ public class <%- className %>InnerController {
     /**
      * 导入
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "导入", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "IMPORT")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/import-excel"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
@@ -596,12 +684,12 @@ public class <%- className %>InnerController {
     /**
      * 新版导入
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "新版导入", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "NEW_IMPORT")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/import-excel/big-data"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
@@ -650,12 +738,12 @@ public class <%- className %>InnerController {
         return ResponseInfo.<ImportResultVO>success(importResultVO);
     }
 
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "下载模板", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "DOWNLOAD_TEMPLATE")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping(value = "/!-inner/api/v1/table/<%- util.toLowerCase(className) %>/download-template")
     public void downloadTemplate(@RequestBody <%- className %>DownloadTemplateQuery query, HttpServletRequest request, HttpServletResponse response) {
 
@@ -675,16 +763,79 @@ public class <%- className %>InnerController {
     /**
      * 分页列表模糊查询
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "分页列表模糊查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "FUZZY_SEARCH")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/fuzzy-page-list"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'USER_MULTIPLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'DEPT_MULTIPLE_CHOICE') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -726,12 +877,12 @@ public class <%- className %>InnerController {
     /**
      * 根据条件查询数量
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "根据条件查询数量", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "COUNT_SEARCH")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/list-count"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
@@ -753,12 +904,12 @@ public class <%- className %>InnerController {
     /**
      * 根据条件删除
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "根据条件删除", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "DELETE_BY_PARAM")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/delete-by-param"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
@@ -780,16 +931,79 @@ public class <%- className %>InnerController {
     /**
      * 单条记录查询
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "单条记录查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "FINDONE_BY_PARAM")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/list-one"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data.' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data.' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.' + item.fieldName + '"')
+            } else if (item.fieldType == "USER_MULTIPLE_CHOICE") {
+                staffArr.push('"$.data.' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.' + item.fieldName + '"')
+            } else if (item.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                deptArr.push('"$.data.' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -831,16 +1045,77 @@ public class <%- className %>InnerController {
     /**
      * 不分页列表查询
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "不分页列表查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "FINDALL")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/list"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "USER_MULTIPLE_CHOICE") {
+                staffArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                deptArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -882,16 +1157,77 @@ public class <%- className %>InnerController {
     /**
      * 不分页列表模糊查询
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "不分页列表模糊查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "FUZZY_FINDALL")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/fuzzy-list"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+        <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "USER_MULTIPLE_CHOICE") {
+                staffArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                deptArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -933,12 +1269,12 @@ public class <%- className %>InnerController {
     /**
      * 启动流程
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "启动流程", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "START_WORK_FLOW")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/start-flow"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
@@ -960,12 +1296,12 @@ public class <%- className %>InnerController {
     /**
      * 流程审批
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "流程审批", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "WORK_FLOW_APPROVAL")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/flow-approval"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
@@ -987,12 +1323,12 @@ public class <%- className %>InnerController {
     /**
      * 新版启动流程
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "新版启动流程", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "PROCESS_START")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/process-start"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
@@ -1014,12 +1350,12 @@ public class <%- className %>InnerController {
     /**
      * 新版流程任务操作
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "新版流程任务操作", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "PROCESS_TASK_HANDLE")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/process-task-handle"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
@@ -1041,12 +1377,12 @@ public class <%- className %>InnerController {
     /**
      * 新版查询审批任务列表
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "新版查询审批任务列表", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "PROCESS_TASKS")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @GetMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/process-tasks/{id}"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
@@ -1067,12 +1403,12 @@ public class <%- className %>InnerController {
     /**
      * 新版查询流程图
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "新版查询流程图", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "PROCESS_CHART")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @GetMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/process-chart/{id}"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
@@ -1093,12 +1429,12 @@ public class <%- className %>InnerController {
     /**
      * 查询流程状态
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "查询流程状态", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "PROCESS_STATUS")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @GetMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/process-status/{id}"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
@@ -1119,12 +1455,12 @@ public class <%- className %>InnerController {
     /**
      * 获取节点模型字段权限和操作权限
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "获取节点模型字段权限和操作权限", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "PROCESS_PERMS")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/process-perms"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
@@ -1146,16 +1482,79 @@ public class <%- className %>InnerController {
     /**
      * 高级分页列表查询
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "高级分页列表查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "ADVANCE_SEARCH")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/advance-page-list"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'USER_MULTIPLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'DEPT_MULTIPLE_CHOICE') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -1197,16 +1596,79 @@ public class <%- className %>InnerController {
     /**
      * 高级单条记录查询
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "高级单条记录查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "ADVANCE_FINDONE_BY_PARAM")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/advance-list-one"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data.' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data.' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.' + item.fieldName + '"')
+            } else if (item.fieldType == "USER_MULTIPLE_CHOICE") {
+                staffArr.push('"$.data.' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.' + item.fieldName + '"')
+            } else if (item.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                deptArr.push('"$.data.' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -1248,16 +1710,77 @@ public class <%- className %>InnerController {
     /**
      * 高级不分页查询
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "高级不分页查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "ADVANCE_FINDALL")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/advance-list"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "USER_MULTIPLE_CHOICE") {
+                staffArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                deptArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -1299,12 +1822,12 @@ public class <%- className %>InnerController {
     /**
      * 高级根据条件查询数量
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "高级根据条件查询数量", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "ADVANCE_COUNT_SEARCH")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/advance-list-count"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
@@ -1326,12 +1849,12 @@ public class <%- className %>InnerController {
     /**
      * 高级导出
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "高级导出", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "ADVANCE_EXPORT")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/advance-export"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
@@ -1383,16 +1906,79 @@ public class <%- className %>InnerController {
     /**
      * 通用选择查询
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "通用选择查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "UNIVERSAL_SELECTION")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/universal-selection"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'USER_MULTIPLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'DEPT_MULTIPLE_CHOICE') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -1453,16 +2039,77 @@ public class <%- className %>InnerController {
     /**
      * 树形数据查询
      */
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "树形数据查询", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "TREE_LIST")
             })
     })
-    @Inner(needLoginUser = true, injectLoginUser = true)
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/tree-list"})
     <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @DataScope(value = {"<%- className %>"})
     <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "USER_MULTIPLE_CHOICE") {
+                staffArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                deptArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -1494,5 +2141,233 @@ public class <%- className %>InnerController {
         return ResponseInfo.<List<<%- className %>VO>>success().data(<%- classNameLower %>Service.treeList(query));
     }
 
+    <%_ } -%>
+    <%_ if (projectInfo.modelVersionType != 'OLD') { -%>
+    /**
+     * 根据模式新增
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "模型-根据模式新增", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_CREATE")
+            })
+    })
+    @DataScope(value = {<%- dataScopes %>})
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/save-by-mode"})
+    public ResponseInfo<<%- className %>SaveByModeResultVO> save(@RequestBody <%- className %>SaveByModeForm form) {
+
+        // 调用Service
+        <%- className %>SaveByModeResultVO result = <%- classNameLower %>Service.saveByMode(form);
+
+        // 返回结果
+        return ResponseInfo.<<%- className %>SaveByModeResultVO>success().data(result);
+
+    }
+
+    /**
+     * 根据模式更新
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "模型-根据模式更新", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_UPDATE")
+            })
+    })
+    @DataScope(value = {<%- dataScopes %>})
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/update-by-mode"})
+    public ResponseInfo<<%- className %>UpdateByModeResultVO> save(@RequestBody <%- className %>UpdateByModeForm form) {
+
+        // 调用Service
+        <%- className %>UpdateByModeResultVO result = <%- classNameLower %>Service.updateByMode(form);
+
+        // 返回结果
+        return ResponseInfo.<<%- className %>UpdateByModeResultVO>success().data(result);
+
+    }
+
+    /**
+     * 根据模式删除
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "模型-根据模式删除", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_DELETE")
+            })
+    })
+    @DataScope(value = {<%- dataScopes %>})
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/delete-by-mode"})
+    public ResponseInfo<Long> delete(@RequestBody <%- className %>DeleteByModeCriteria query) {
+
+        // 调用Service
+        Long count = <%- classNameLower %>Service.deleteByMode(query);
+
+        // 返回结果
+        return ResponseInfo.<Long>success().data(count);
+
+    }
+
+    /**
+     * 模型-根据模式查询
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "模型-根据模式查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_LIST")
+            })
+    })
+    @DataScope(value = {<%- dataScopes %>})
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/list-by-mode"})
+    <%_
+    let userFields = [];
+    let userExpression = '';
+    let orgFields = [];
+    let orgExpression = '';
+    let auditorFields = [];
+    let auditorExpression = '';
+    if (userArray != null && userArray.length > 0) {
+        for (const item of userArray) {
+            userFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (userFields != null && userFields.length > 0) {
+        userExpression = userFields.join(', ');
+    }
+    if (orgArray != null && orgArray.length > 0) {
+        for (const item of orgArray) {
+            orgFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (orgFields != null && orgFields.length > 0) {
+        orgExpression = orgFields.join(', ');
+    }
+    if (auditorArray != null && auditorArray.length > 0) {
+        for (const item of auditorArray) {
+            auditorFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (auditorFields != null && auditorFields.length > 0) {
+        auditorExpression = auditorFields.join(', ');
+    }
+    -%>
+    @BeforeRenders(
+            value = {
+                    <%_ if (userExpression != '') { -%>
+                    @BeforeRender(type = "user", expression = {
+                            <%- userExpression %>
+                    }),
+                    <%_ } -%>
+                    <%_ if (orgExpression != '') { -%>
+                    @BeforeRender(type = "org", expression = {
+                            <%- orgExpression %>
+                    }),
+                    <%_ } -%>
+                    <%_ if (auditorExpression != '') { -%>
+                    @BeforeRender(type = "auditor", expression = {
+                            <%- auditorExpression %>
+                    }),
+                    <%_ } -%>
+            }
+    )
+    public ResponseInfo<Object> listByMode(@RequestBody <%- className %>ListByModeCriteria query) {
+
+        // 调用Service
+        Object results = <%- classNameLower %>Service.listByMode(query);
+
+        // 返回结果
+        return ResponseInfo.<Object>success().data(results);
+
+    }
+
+    /**
+     * 模型-根据模式列表信查询
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "模型-根据模式列表信查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_PAGE")
+            })
+    })
+    @DataScope(value = {<%- dataScopes %>})
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/page-list-by-mode"})
+    <%_
+    let userPageListFields = [];
+    let userPageListExpression = '';
+    let orgPageListFields = [];
+    let orgPageListExpression = '';
+    let auditorPageListFields = [];
+    let auditorPageListExpression = '';
+    if (userArray != null && userArray.length > 0) {
+        for (const item of userArray) {
+            userPageListFields.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (userPageListFields != null && userPageListFields.length > 0) {
+        userPageListExpression = userPageListFields.join(', ');
+    }
+    if (orgArray != null && orgArray.length > 0) {
+        for (const item of orgArray) {
+            orgPageListFields.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (orgPageListFields != null && orgPageListFields.length > 0) {
+        orgPageListExpression = orgPageListFields.join(', ');
+    }
+    if (auditorArray != null && auditorArray.length > 0) {
+        for (const item of auditorArray) {
+            auditorPageListFields.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (auditorPageListFields != null && auditorPageListFields.length > 0) {
+        auditorPageListExpression = auditorPageListFields.join(', ');
+    }
+    -%>
+    @BeforeRenders(
+            value = {
+                    <%_ if (userPageListExpression != '') { -%>
+                    @BeforeRender(type = "user", expression = {
+                            <%- userPageListExpression %>
+                    }),
+                    <%_ } -%>
+                    <%_ if (orgPageListExpression != '') { -%>
+                    @BeforeRender(type = "org", expression = {
+                            <%- orgPageListExpression %>
+                    }),
+                    <%_ } -%>
+                    <%_ if (auditorPageListExpression != '') { -%>
+                    @BeforeRender(type = "auditor", expression = {
+                            <%- auditorPageListExpression %>
+                    }),
+                    <%_ } -%>
+            }
+    )
+    public ResponseInfo<PageData<<%- className %>PageListByModeVO>> pageListByMode(PageQuery pageQuery, @RequestBody <%- className %>PageListByModeCriteria query) {
+
+        // 调用Service
+        PageData<<%- className %>PageListByModeVO> pageResult = <%- classNameLower %>Service.pageListByMode(query, pageQuery);
+
+        // 返回结果
+        return ResponseInfo.<PageData<<%- className %>PageListByModeVO>>success().data(pageResult);
+
+    }
+
+    /**
+     * 模型-新版流程
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "模型-新版流程", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_FLOW")
+            })
+    })
+    @DataScope(value = {<%- dataScopes %>})
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/flow"})
+    public ResponseInfo<<%- className %>FlowVO> flow(@RequestBody <%- className %>FlowForm form) {
+
+        // 调用Service
+        <%- className %>FlowVO result = <%- classNameLower %>Service.flow(form);
+
+        // 返回结果
+        return ResponseInfo.<<%- className %>FlowVO>success().data(result);
+    }
     <%_ } -%>
 }
