@@ -1,7 +1,5 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
-import {TableInfo_6_0} from "../../hook/entity/6.0/model-6.0";
 import {
-    ApiDefinition_6_0,
     AttachmentField_6_0,
     OutParam_6_0,
     StaffDeptMulti_6_0
@@ -131,10 +129,10 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}UpdateByModeForm;`);
             entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}SaveByModeResultVO;`);
             entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}UpdateByModeResultVO;`);
-            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}DeleteByModeCriteria`);
-            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}PageListByModeCriteria`);
-            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}ListByModeCriteria`);
-            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basic.${className}PageListByModeVO`);
+            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}DeleteByModeCriteria;`);
+            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}PageListByModeCriteria;`);
+            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}ListByModeCriteria;`);
+            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basic.${className}PageListByModeVO;`);
         }
 
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
@@ -185,23 +183,24 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         }
 
         basePackage = projectInfo.basePackage + ".auto.service.basics.impl";
-
         let entityServiceImplImprots: string[] = [];
+
+        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
+        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
+        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.convert.basics.${className}Convert;`);
+        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${className}Plugin;`);
+        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
+        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
+        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
+        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
+        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
+
         if (projectInfo.modelVersionType != "NEW") {
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.DataCheckUtil;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.DataCheckUtil.Pair;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
-            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
-            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
-            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.convert.basics.${className}Convert;`);
-            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${className}Plugin;`);
-            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
-            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}DTO;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}FuzzyQuery;`);
-            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
-            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
-            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}ImportExcelForm;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
@@ -260,10 +259,10 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}UpdateByModeForm;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}SaveByModeResultVO;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}UpdateByModeResultVO;`);
-            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}DeleteByModeCriteria`);
-            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}PageListByModeCriteria`);
-            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}ListByModeCriteria`);
-            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basic.${className}PageListByModeVO`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}DeleteByModeCriteria;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}PageListByModeCriteria;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}ListByModeCriteria;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basic.${className}PageListByModeVO;`);
         }
 
         // serviceImpl
@@ -297,7 +296,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 deptMulti.multiField = "deptId";
                 multiMeta.push(deptMulti);
                 enableDeptMulti = true;
-            } else if (field.fieldType === 'FILE_ATTACHMENT') {
+            } else if (field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE') {
                 let attach = new AttachmentField_6_0();
                 attach.tableName = table.code + 'PO.TABLE_NAME';
                 attach.columnName = table.code + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
@@ -1127,6 +1126,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
 
             // VO对象
             let tableByModeVOImports: string[] = [];
+            basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
             tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
             tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
             tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.extend.web.jackson.serializer.*;`);
@@ -1197,6 +1197,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             )
 
             // Form对象
+            basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
             apiType = "Save";
             apiClassName = util.capFirst(entityName) + "SaveByModeForm";
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${apiClassName}.java`,
