@@ -62,7 +62,12 @@ import org.springframework.transaction.interceptor.TransactionAspectSupport;
 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
 import cn.flydiy.cloud.plugin.process.engine.support.feign.ProcessEngineFeignClient;
 <%_ } -%>
-
+<%_ if (projectInfo.modelVersionType != "OLD") { -%>
+import org.springframework.jdbc.datasource.DataSourceTransactionManager;
+import org.springframework.transaction.TransactionDefinition;
+import org.springframework.transaction.TransactionStatus;
+import com.fasterxml.jackson.databind.ObjectMapper;
+<%_ } -%>
 import cn.hutool.core.collection.CollUtil;
 import javax.annotation.Resource;
 import java.io.Serializable;
@@ -109,7 +114,19 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
 
     private static final String FLOW_STATE_START = "PAUTH";
 
-<%_ }
+<%_ } -%>
+<%_ if (projectInfo.modelVersionType != "OLD") { -%>
+    @Resource
+    private DataSourceTransactionManager dataSourceTransactionManager;
+
+    @Resource
+    private TransactionDefinition transactionDefinition;
+
+    @Resource
+    private ObjectMapper objectMapper;
+
+<%_ } -%>
+<%_
  let optimisticLockName = null;
  let optimisticLockType = null;
  let parentPropertyName  = null;
@@ -121,8 +138,6 @@ if (modelConfig && modelConfig.enableTreeStructure) {
     parentPropertyName = 'parentId';
 }
 -%>
-
-    // apiType === 'CREATE'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public <%- idType %> save(<%- className + 'Form' %> form) {
@@ -3370,6 +3385,10 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
         return results;
     }
+
+<%_ } -%>
+<%_ if(projectInfo.modelVersionType != "OLD") { -%>
+
 <%_ } -%>
 
 <%_ if (table.enableOptimisticLock) { -%>

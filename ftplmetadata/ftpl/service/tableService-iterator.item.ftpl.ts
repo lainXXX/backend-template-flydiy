@@ -23,7 +23,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
 
     private async runEach(table: Model_8_0, ext: TableServiceExt, options: TableServiceOption) {
 
-
         const tableClassNamePrefix = options.tableClassNamePrefix;
         const projectInfo = options.projectInfo;
         const autoSourceBasePath = options.autoSourceBasePath;
@@ -272,7 +271,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         let enableDeptMulti = false;
         let hasAttachmentField = false;
         table.modelFields.forEach(field => {
-            if (field.fieldType === 'USER_SINGLE_CHOICE' || field.fieldType === 'USER_MULTIPLE_CHOICE') {
+            if (field.fieldType === 'USER_MULTIPLE_CHOICE') {
                 let staffMulti = new StaffDeptMulti_6_0();
                 staffMulti.tableName = table.code + 'PO.TABLE_NAME';
                 staffMulti.columnName = table.code + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
@@ -284,7 +283,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 staffMulti.multiField = "userId";
                 multiMeta.push(staffMulti);
                 enableStaffMulti = true;
-            } else if (field.fieldType === 'DEPT_SINGLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE') {
+            } else if (field.fieldType === 'DEPT_MULTIPLE_CHOICE') {
                 let deptMulti = new StaffDeptMulti_6_0();
                 deptMulti.tableName = table.code + 'PO.TABLE_NAME';
                 deptMulti.columnName = table.code + 'PO.' + util.toUpperCase(field.columnName) + '_NAME';
