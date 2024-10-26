@@ -15,6 +15,7 @@ import {
     ModelIndex_V2,
     Sequence_Rule_V2
 } from "./entity/8.0/model-8.0";
+import {Project} from "./entity/project";
 
 
 export function register() {
@@ -25,6 +26,7 @@ export class InitModelRelationIterator extends MainIteratorHandler<Model_7_0, an
 
 
     in: {
+        projectInfo: Project,
         modelList: Model_V2[],
         modelFieldList: Model_Field_V2[],
         sysModelFieldList: Model_Field_V2[],
@@ -39,6 +41,7 @@ export class InitModelRelationIterator extends MainIteratorHandler<Model_7_0, an
 
     init(MD: any) {
         this.in = {
+            projectInfo: MD.projectInfo as Project,
             modelList: MD.modelList as Model_V2[],
             modelFieldList: MD.modelFieldList as Model_Field_V2[],
             sysModelFieldList: MD.sysModelFieldList as Model_Field_V2[],
@@ -50,12 +53,17 @@ export class InitModelRelationIterator extends MainIteratorHandler<Model_7_0, an
 
     prepare(): Iterator<Model_7_0, any, ModelRelationOption> {
 
+        const projectInfo: Project = this.in.projectInfo;
         const modelList: Model_V2[] = this.in.modelList;
         const modelFieldList: Model_Field_V2[] = this.in.modelFieldList;
         const sysModelFieldList: Model_Field_V2[] = this.in.sysModelFieldList;
         const modelIndexList: ModelIndex_V2[] = this.in.modelIndexList;
         const modelConfigList: Model_Config_V2[] = this.in.modelConfigList;
         const sequenceRuleList: Sequence_Rule_V2[] = this.in.sequenceRuleList;
+
+        if (projectInfo.modelVersionType != "NEW") {
+            return;
+        }
 
         // 将8.0的元数据转换为7.0的元数据
         const model70s :Model_7_0[] = [];
