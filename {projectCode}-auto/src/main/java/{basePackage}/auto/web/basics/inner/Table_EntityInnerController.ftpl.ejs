@@ -39,8 +39,10 @@ import cn.flydiy.cloud.log.enums.Level;
 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
 import cn.flydiy.cloud.runtime.support.datascope.annotation.DataScope;
 import cn.flydiy.cloud.runtime.support.security.authorization.registry.PermissionRegistry;
+import cn.flydiy.cloud.runtime.support.security.inner.annotation.Inner;
 <%_ } else { -%>
 import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
+import cn.flydiy.cloud.security.annotation.Inner;
 <%_ } -%>
 <%_ if (projectInfo.modelVersionType != "OLD") { -%>
 import cn.flydiy.cloud.web.jackson.annotation.BeforeRender;
@@ -2150,7 +2152,7 @@ public class <%- className %>InnerController {
                     @ExtensionProperty(name = "apiType", value = "MODEL_CREATE")
             })
     })
-    @DataScope(value = {"<%- dataScopes %>"})
+    @DataScope(value = {<%- dataScopes %>})
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/save-by-mode"})
     public ResponseInfo<<%- className %>SaveByModeResultVO> save(@RequestBody <%- className %>SaveByModeForm form) {
 
@@ -2171,7 +2173,7 @@ public class <%- className %>InnerController {
                     @ExtensionProperty(name = "apiType", value = "MODEL_UPDATE")
             })
     })
-    @DataScope(value = {"<%- dataScopes %>"})
+    @DataScope(value = {<%- dataScopes %>})
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/update-by-mode"})
     public ResponseInfo<<%- className %>UpdateByModeResultVO> save(@RequestBody <%- className %>UpdateByModeForm form) {
 
@@ -2192,7 +2194,7 @@ public class <%- className %>InnerController {
                     @ExtensionProperty(name = "apiType", value = "MODEL_DELETE")
             })
     })
-    @DataScope(value = {"<%- dataScopes %>"})
+    @DataScope(value = {<%- dataScopes %>})
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/delete-by-mode"})
     public ResponseInfo<Long> delete(@RequestBody <%- className %>DeleteByModeCriteria query) {
 
@@ -2213,7 +2215,7 @@ public class <%- className %>InnerController {
                     @ExtensionProperty(name = "apiType", value = "MODEL_LIST")
             })
     })
-    @DataScope(value = {"<%- dataScopes %>"})
+    @DataScope(value = {<%- dataScopes %>})
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/list-by-mode"})
     <%_
     let userFields = [];
@@ -2285,7 +2287,7 @@ public class <%- className %>InnerController {
                     @ExtensionProperty(name = "apiType", value = "MODEL_PAGE")
             })
     })
-    @DataScope(value = {"<%- dataScopes %>"})
+    @DataScope(value = {<%- dataScopes %>})
     @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/page-list-by-mode"})
     <%_
     let userPageListFields = [];
@@ -2341,11 +2343,31 @@ public class <%- className %>InnerController {
     public ResponseInfo<PageData<<%- className %>PageListByModeVO>> pageListByMode(PageQuery pageQuery, @RequestBody <%- className %>PageListByModeCriteria query) {
 
         // 调用Service
-        PageData<<%- className %>PageListByModeVO> pageResult = orderModelService.pageListByMode(query, pageQuery);
+        PageData<<%- className %>PageListByModeVO> pageResult = <%- classNameLower %>Service.pageListByMode(query, pageQuery);
 
         // 返回结果
         return ResponseInfo.<PageData<<%- className %>PageListByModeVO>>success().data(pageResult);
 
+    }
+
+    /**
+     * 模型-新版流程
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "模型-新版流程", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_FLOW")
+            })
+    })
+    @DataScope(value = {<%- dataScopes %>})
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/flow"})
+    public ResponseInfo<<%- className %>FlowVO> flow(@RequestBody <%- className %>FlowForm form) {
+
+        // 调用Service
+        <%- className %>FlowVO result = <%- classNameLower %>Service.flow(form);
+
+        // 返回结果
+        return ResponseInfo.<<%- className %>FlowVO>success().data(result);
     }
     <%_ } -%>
 }

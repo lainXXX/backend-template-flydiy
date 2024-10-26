@@ -595,12 +595,12 @@ export class WebFtpl extends MainHandler {
      */
     private buildDataScope(dataScopeArray: string[], tableInfo: Model_8_0) {
         // 将当前表的编码（首字母大写）添加到数据范围数组中
-        dataScopeArray.push(util.capFirst(tableInfo.code));
+        dataScopeArray.push('"' + util.capFirst(tableInfo.code) + '"');
         // 检查当前表是否有子表，如果有，则遍历所有子表
         if (tableInfo.children != null && tableInfo.children.length > 0) {
             for (let child of tableInfo.children) {
                 // 将子表的代码（首字母大写）添加到数据范围数组中
-                dataScopeArray.push(util.capFirst(child.code));
+                dataScopeArray.push('"' + util.capFirst(child.code) + '"');
                 // 检查子表是否有自己的子表，如果有，则递归调用buildDataScope方法
                 if (child.children != null && child.children.length > 0) {
                     this.buildDataScope(dataScopeArray, child);
