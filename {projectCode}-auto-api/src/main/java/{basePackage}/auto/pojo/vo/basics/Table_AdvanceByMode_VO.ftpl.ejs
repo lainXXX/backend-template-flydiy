@@ -4,12 +4,12 @@ const firstChildren = table.children;
 -%>
 package <%- basePackage %>;
 
+import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import io.swagger.annotations.ApiModel;
 import io.swagger.annotations.ApiModelProperty;
 import org.hibernate.validator.constraints.Length;
 import cn.flydiy.cloud.base.data.pojo.vo.VO;
-import cn.flydiy.cloud.base.data.pojo.criteria.filter.*;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.AllArgsConstructor;
@@ -73,7 +73,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                 <%_ if (field.fieldType == "RELATION_MS_MASTER") { -%>
                     <%_ if ('REF_MANY') { -%>
     @Valid
-    private List<<%- util.capFirst(field.refModelCode) %>VO> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
+    private List<<%- util.capFirst(field.refModelCode)  + 'VO' %>> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
 
                     <%_ } else { -%>
     @Valid
@@ -81,11 +81,16 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
 
                     <%_ } -%>
                 <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_SLAVE") { -%>
+    private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
+
+    /**
+     * <%- field.displayName %>
+     */
     @Valid
     private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
 
                 <%_ } else { -%>
-    private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
+    private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
 
                 <%_ } -%>
         <%_ }) -%>
@@ -99,7 +104,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
         @Data
         @NoArgsConstructor
         @EqualsAndHashCode(callSuper = true)
-        public static class <%- util.capFirst(firstChild.code) %>Criteria extends VO {
+        public static class <%- util.capFirst(firstChild.code) %>VO extends VO {
             private static final long serialVersionUID = 1L;
 
             <%_ if (firstChild.modelFields != null && firstChild.modelFields.length > 0) { -%>
@@ -136,8 +141,13 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
             @Valid
             private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
 
-                    <%_ } -%>
+                        <%_ } -%>
                     <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_SLAVE") { -%>
+            private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
+
+            /**
+             * <%- field.displayName %>
+             */
             @Valid
             private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
 
@@ -156,7 +166,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
             @Data
             @NoArgsConstructor
             @EqualsAndHashCode(callSuper = true)
-            public static class <%- util.capFirst(secondChild.code) %>Criteria extends VO {
+            public static class <%- util.capFirst(secondChild.code) %>VO extends VO {
                 private static final long serialVersionUID = 1L;
 
                     <%_ if (secondChild.modelFields != null && secondChild.modelFields.length > 0) { -%>
@@ -195,6 +205,11 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
 
                             <%_ } -%>
                         <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_SLAVE") { -%>
+                private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
+
+                /**
+                 * <%- field.displayName %>
+                 */
                 @Valid
                 private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
 
@@ -213,7 +228,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                 @Data
                 @NoArgsConstructor
                 @EqualsAndHashCode(callSuper = true)
-                public static class <%- util.capFirst(thirdChild.code) %>Criteria extends VO {
+                public static class <%- util.capFirst(thirdChild.code) %>VO extends VO {
                     private static final long serialVersionUID = 1L;
 
                             <%_ if (thirdChild.modelFields != null && thirdChild.modelFields.length > 0) { -%>
@@ -252,6 +267,11 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                                 <%_ } -%>
 
                             <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_SLAVE") { -%>
+                    private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
+
+                    /**
+                     * <%- field.displayName %>
+                     */
                     @Valid
                     private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
 
@@ -270,7 +290,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                     @Data
                     @NoArgsConstructor
                     @EqualsAndHashCode(callSuper = true)
-                    public static class <%- util.capFirst(fourthChild.code) %>Criteria extends VO {
+                    public static class <%- util.capFirst(fourthChild.code) %>VO extends VO {
                         private static final long serialVersionUID = 1L;
 
                                 <%_ if (fourthChild.modelFields != null && fourthChild.modelFields.length > 0) { -%>
@@ -309,6 +329,11 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                                     <%_ } -%>
 
                                 <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_SLAVE") { -%>
+                        private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
+
+                        /**
+                         * <%- field.displayName %>
+                         */
                         @Valid
                         private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
 

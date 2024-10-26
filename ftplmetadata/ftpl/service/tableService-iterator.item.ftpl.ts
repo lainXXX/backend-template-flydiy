@@ -1115,11 +1115,12 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 )
             )
 
-            // 导包
+            // VO对象
             let tableByModeVOImports: string[] = [];
             tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
             tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
             tableByModeVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.extend.web.jackson.serializer.*;`);
+
             apiType = "PageList";
             apiClassName = util.capFirst(entityName) + "PageListByModeVO";
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${apiClassName}.java`,
@@ -1177,6 +1178,41 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                         apiClassName: apiClassName,
                         util: util,
                         apiType: apiType
+                    }
+                )
+            )
+
+            // Form对象
+            apiType = "Save";
+            apiClassName = util.capFirst(entityName) + "SaveByModeForm";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${apiClassName}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_AdvanceByMode_Result_VO.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        entityName: entityName,
+                        extendClassName: className,
+                        apiClassName: apiClassName,
+                        util: util,
+                        apiType: apiType,
+                        tableByModeFormImports: commonImports
+                    }
+                )
+            )
+
+            apiType = "Update";
+            apiClassName = util.capFirst(entityName) + "UpdateByModeForm";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${apiClassName}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_AdvanceByMode_Result_VO.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        entityName: entityName,
+                        extendClassName: className,
+                        apiClassName: apiClassName,
+                        util: util,
+                        apiType: apiType,
+                        tableByModeFormImports: commonImports
                     }
                 )
             )
