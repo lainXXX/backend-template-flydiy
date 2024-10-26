@@ -100,7 +100,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
     private MultiFileRefMapper multiFileRefMapper;
 
 <%_ } -%>
-<%_ if(hasWorkFlow) { -%>
+<%_ if(projectInfo.modelVersionType != "NEW" && hasWorkFlow) { -%>
     @Resource
     private FlowCenterFeignClient flowCenterFeignClient;
 
@@ -341,6 +341,241 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
         return updateFlag > 0;
     }
+
+    // apiType == 'FINDONE'
+    @Override
+    public <%- className + 'VO' %> findById(<%- idType %> id) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("id", id);
+
+        // 执行预留前置事件
+        <%- classNameLower %>Plugin.beforeOnQueryById(id, "findById", context);
+
+        // 查询数据库
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
+        <%- pojoPOClassName %> record = mapper.logicSelectById(id);
+        <%_ } else { -%>
+        <%- pojoPOClassName %> record = mapper.selectById(id);
+        <%_ } -%>
+
+        // 如果没有数据，则返回空对象
+        if (record == null) {
+            return new <%- className + 'VO' %>();
+        }
+
+        // 转换VO
+        <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
+
+        <%_ if (multiMeta.length > 0) { -%>
+        // 查询人员部门多选记录
+        <%_ multiMeta.forEach(m => { -%>
+        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(id));
+        List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
+        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
+
+        <%_ })} -%>
+        <%_ if (attachMeta.length > 0) { -%>
+        // 查询附件
+        <%_ attachMeta.forEach(m => { -%>
+        List<<%- defaultMultiFileRefPOClassName %>> <%- m.propertyName %>POList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(id));
+        List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- m.propertyName %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
+        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
+
+        <%_ })} -%>
+        // 执行预留后置事件
+        <%- classNameLower %>Plugin.<%- 'afterOnFindByIdQuery' %>(result, "findById", context);
+
+        // 返回结果
+        return result;
+    }
+
+    @Override
+    @Transactional(rollbackFor = Exception.class)
+    public boolean deleteById(<%- idType %> id) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("id", id);
+
+        // 执行预留前置事件
+        <%- classNameLower %>Plugin.beforeOnDeleteById(id, "delete<%- className %>ById", context);
+
+        // 验证数据是否存在
+    <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
+        <%- pojoPOClassName %> record = mapper.logicSelectById(id);
+    <%_ } else { -%>
+        <%- pojoPOClassName %> record = mapper.selectById(id);
+    <%_ } -%>
+        if (record == null) {
+            return false;
+        }
+
+        // 使用集合透传给钩子
+        List<<%- pojoPOClassName %>> records = new ArrayList<>();
+        records.add(record);
+
+        // 执行预留前置事件
+        <%- classNameLower %>Plugin.beforeOnDelete(records, "delete<%- className %>ById", context);
+
+        // 删除主表数据
+    <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
+        logicRemoveById(id);
+    <%_ } else { -%>
+        mapper.deleteById(id);
+    <%_ } -%>
+    <%_ if (multiMeta.length > 0) { -%>
+        // 删除人员部门多选数据
+    <%_ multiMeta.forEach(m => { -%>
+        <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(id));
+    <%_ })} -%>
+    <%_ if (attachMeta.length > 0) { -%>
+        // 删除附件
+    <%_ attachMeta.forEach(m => { -%>
+        multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(id));
+    <%_ })} -%>
+
+    <%_ if (table.extendJson && table.extendJson.enableAuditLog) {  -%>
+        // 发送审计事件，做数据对比
+        <%- pojoPOClassName %> finalRecord = record;
+        applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+            // 写审计日志
+            dataAuditLoggingStorer.onDelete(finalRecord, <%- pojoPOClassName %>.class);
+        }));
+    <%_ } -%>
+
+        // 执行预留后置事件
+        <%- classNameLower %>Plugin.afterOnDelete(records, "delete<%- className %>ById", context);
+
+        return true;
+    }
+
+    // apiType == 'SEARCH'
+    @Override
+    public PageData<<%- className + 'VO' %>> pageList(<%- className %>Query query, PageQuery pageQuery) {
+
+        // 构建上下文
+        Map<String, Object> context = new HashMap<>();
+        context.put("query", query);
+        context.put("pageQuery", pageQuery);
+
+        // 单页最大数量
+        Long maxOutput = query.get_maxOutput_();
+        if (ObjUtil.isEmpty(maxOutput)) {
+            maxOutput = 10000L;
+        }
+
+        // 校验入参
+        if (pageQuery.getPageSize() > maxOutput) {
+            throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{maxOutput});
+        }
+
+        // 执行预留前置事件
+        <%- classNameLower %>Plugin.<%- 'beforeOnPageListQuery' %>(query, "pageList", context);
+
+        // 分页查询数据
+        PageData<<%- className + 'VO' %>> pageResultVO = new PageData<>();
+        pageResultVO.setPageIndex(pageQuery.getPageIndex());
+        pageResultVO.setPageSize(pageQuery.getPageSize());
+        IPage<<%- pojoPOClassName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
+
+        // 构造QueryWrapper
+        MPJLambdaWrapper<<%- pojoPOClassName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
+
+        // 执行查询
+        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
+        IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
+        <%_ } else { -%>
+        IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
+        <%_ } -%>
+
+        // 获取数据
+        List<<%- pojoPOClassName %>> records = pageResult.getRecords();
+
+        // 判断是否为空
+        if (CollUtil.isEmpty(records)) {
+            // 设置总数量
+            pageResultVO.setTotal(pageResult.getTotal());
+            // 创建空集合
+            List<<%- className + 'VO' %>> results = new ArrayList<>();
+            // 执行预留后置事件（全部）
+            <%- classNameLower %>Plugin.<%- 'afterOnPageListQueryList' %>(results, "pageList", context);
+            // 设置结果
+            pageResultVO.setRows(results);
+        } else {
+            // 设置总数量
+            pageResultVO.setTotal(pageResult.getTotal());
+            // 数据转换
+            List<<%- className + 'VO' %>> results = records.stream().map(record -> {
+                // 转换VO对象
+                <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
+                // 执行预留后置事件（单条）
+                <%- classNameLower %>Plugin.<%- 'afterOnPageListQuery' %>(result, "pageList", context);
+                // 返回VO对象
+                return result;
+            }).collect(Collectors.toList());
+            <%_ if (multiMeta.length > 0 || attachMeta.length > 0) { -%>
+            List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
+            <%_ } -%>
+            <%_ if (multiMeta.length > 0) { -%>
+            // 查询人员部门多选记录
+            <%_ multiMeta.forEach(m => { -%>
+            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+            Map<String, List<<%- defaultStringClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
+            for (<%- className + 'VO' %> result : results) {
+                List<<%- defaultStringClassName %>> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                result.set<%- util.capFirst(m.propertyName) %>(multiIds);
+            }
+            <%_ })} -%>
+            <%_ if (attachMeta.length > 0) { -%>
+            // 查询附件
+            <%_ attachMeta.forEach(m => { -%>
+            List<<%- m.poName %>> <%- m.propertyName %>POList = multiFileRefMapper.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
+            Map<String, List<<%- defaultMultiFileRefPOClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
+            for (<%- className + 'VO' %> result : results) {
+                List<<%- defaultMultiFileRefPOClassName %>> attachFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
+                result.set<%- util.capFirst(m.propertyName) %>(AttachmentFieldInfoConvert.toVOs(attachFieldInfoPOList));
+            }
+            <%_ })} -%>
+
+            // 执行预留后置事件（全部）
+            <%- classNameLower %>Plugin.<%- 'afterOnPageListQueryList' %>(results, "pageList", context);
+
+            // 设置结果
+            pageResultVO.setRows(results);
+        }
+
+        // 返回结果
+        return pageResultVO;
+    }
+
+<%_ table = fn.getCurrentTable()
+    if (table.modelIndex && table.modelIndex.isUnique) { -%>
+    @Override
+    public Long listCountByUnique(<%- className %>Query query) {
+
+        // 验证字段组合唯一性是否重复
+        LambdaQueryWrapper<<%- pojoPOClassName %>> queryWrapper = Wrappers.<<%- pojoPOClassName %>>lambdaQuery();
+
+    <%_ table.modelIndex.forEach((complexIndex, cidx) => {
+        complexIndex.columns.forEach((col, idx) => {
+            const uniqueName = util.capFirst(col.name)
+            const uniqueGet = 'get' + uniqueName
+            const uniqueValue = 'query.get' + uniqueName + '()' -%>
+        queryWrapper.eq(ObjectUtil.isNotEmpty(<%- uniqueValue %>), <%- pojoPOClassName %>::<%- uniqueGet %>, <%- uniqueValue %>);
+
+        <%_ }) -%>
+    <%_ }); -%>
+        queryWrapper.ne(ObjectUtil.isNotEmpty(query.getId()), <%- pojoPOClassName %>::getId, query.getId());
+
+        Long count = mapper.logicSelectCount(queryWrapper);
+
+        return count;
+    }
+<%_ } -%>
+
+<%_ if (projectInfo.modelVersionType != "NEW") {-%>
 
     // apiType == 'SAVE_OR_UPDATE'
     @Override
@@ -1125,55 +1360,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return true;
     }
 
-    // apiType == 'FINDONE'
-    @Override
-    public <%- className + 'VO' %> findById(<%- idType %> id) {
-
-        // 构建上下文
-        Map<String, Object> context = new HashMap<>();
-        context.put("id", id);
-
-        // 执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnQueryById(id, "findById", context);
-
-        // 查询数据库
-        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
-        <%- pojoPOClassName %> record = mapper.logicSelectById(id);
-        <%_ } else { -%>
-        <%- pojoPOClassName %> record = mapper.selectById(id);
-        <%_ } -%>
-
-        // 如果没有数据，则返回空对象
-        if (record == null) {
-            return new <%- className + 'VO' %>();
-        }
-
-        // 转换VO
-        <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
-
-        <%_ if (multiMeta.length > 0) { -%>
-        // 查询人员部门多选记录
-        <%_ multiMeta.forEach(m => { -%>
-        List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(id));
-        List<<%- defaultStringClassName %>> <%- m.propertyName %>MultiIds = <%- m.propertyName %>POList.stream().map(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>).collect(Collectors.toList());
-        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>MultiIds);
-
-        <%_ })} -%>
-        <%_ if (attachMeta.length > 0) { -%>
-        // 查询附件
-        <%_ attachMeta.forEach(m => { -%>
-        List<<%- defaultMultiFileRefPOClassName %>> <%- m.propertyName %>POList = multiFileRefMapper.selectByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(id));
-        List<<%- defaultAttachmentFieldInfoClassName %>> <%- m.propertyName %>Attachments = <%- m.propertyName %>POList.stream().map(AttachmentFieldInfoConvert::toVO).collect(Collectors.toList());
-        result.set<%- util.capFirst(m.propertyName) %>(<%- m.propertyName %>Attachments);
-
-        <%_ })} -%>
-        // 执行预留后置事件
-        <%- classNameLower %>Plugin.<%- 'afterOnFindByIdQuery' %>(result, "findById", context);
-
-        // 返回结果
-        return result;
-    }
-
     // apiType == 'BATCH_FINDONE'
     @Override
     public List<<%- className + 'VO' %>> findByIds(List<<%- idType %>> ids) {
@@ -1228,105 +1414,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
         // 返回结果
         return results;
-    }
-
-    // apiType == 'SEARCH'
-    @Override
-    public PageData<<%- className + 'VO' %>> pageList(<%- className %>Query query, PageQuery pageQuery) {
-
-        // 构建上下文
-        Map<String, Object> context = new HashMap<>();
-        context.put("query", query);
-        context.put("pageQuery", pageQuery);
-
-        // 单页最大数量
-        Long maxOutput = query.get_maxOutput_();
-        if (ObjUtil.isEmpty(maxOutput)) {
-            maxOutput = 10000L;
-        }
-
-        // 校验入参
-        if (pageQuery.getPageSize() > maxOutput) {
-            throw new ValidatorException(ValidatorExceptionEnum.PAGE_SIZE_IS_EXCEED_WHEN_SELECT_BY_PAGE, "", new Object[]{maxOutput});
-        }
-
-        // 执行预留前置事件
-        <%- classNameLower %>Plugin.<%- 'beforeOnPageListQuery' %>(query, "pageList", context);
-
-        // 分页查询数据
-        PageData<<%- className + 'VO' %>> pageResultVO = new PageData<>();
-        pageResultVO.setPageIndex(pageQuery.getPageIndex());
-        pageResultVO.setPageSize(pageQuery.getPageSize());
-        IPage<<%- pojoPOClassName %>> page = new Page<>(pageQuery.getPageIndex(), pageQuery.getPageSize());
-
-        // 构造QueryWrapper
-        MPJLambdaWrapper<<%- pojoPOClassName %>> queryWrapper = <%- className %>SearchUtil.constructWrapper(query);
-
-        // 执行查询
-        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
-        IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
-        <%_ } else { -%>
-        IPage<<%- pojoPOClassName %>> pageResult = mapper.selectPage(page, queryWrapper);
-        <%_ } -%>
-
-        // 获取数据
-        List<<%- pojoPOClassName %>> records = pageResult.getRecords();
-
-        // 判断是否为空
-        if (CollUtil.isEmpty(records)) {
-            // 设置总数量
-            pageResultVO.setTotal(pageResult.getTotal());
-            // 创建空集合
-            List<<%- className + 'VO' %>> results = new ArrayList<>();
-            // 执行预留后置事件（全部）
-            <%- classNameLower %>Plugin.<%- 'afterOnPageListQueryList' %>(results, "pageList", context);
-            // 设置结果
-            pageResultVO.setRows(results);
-        } else {
-            // 设置总数量
-            pageResultVO.setTotal(pageResult.getTotal());
-            // 数据转换
-            List<<%- className + 'VO' %>> results = records.stream().map(record -> {
-                // 转换VO对象
-                <%- className + 'VO' %> result = <%- className %>Convert.toVo(record);
-                // 执行预留后置事件（单条）
-                <%- classNameLower %>Plugin.<%- 'afterOnPageListQuery' %>(result, "pageList", context);
-                // 返回VO对象
-                return result;
-            }).collect(Collectors.toList());
-            <%_ if (multiMeta.length > 0 || attachMeta.length > 0) { -%>
-            List<<%- defaultStringClassName %>> refIds = records.stream().map(t -> String.valueOf(t.getId())).collect(Collectors.toList());
-            <%_ } -%>
-            <%_ if (multiMeta.length > 0) { -%>
-            // 查询人员部门多选记录
-            <%_ multiMeta.forEach(m => { -%>
-            List<<%- m.poName %>> <%- m.propertyName %>POList = <%- m.multiMapper %>.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
-            Map<String, List<<%- defaultStringClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId(), Collectors.mapping(<%- m.poName %>::get<%- util.capFirst(m.multiField) %>, Collectors.toList())));
-            for (<%- className + 'VO' %> result : results) {
-                List<<%- defaultStringClassName %>> multiIds = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
-                result.set<%- util.capFirst(m.propertyName) %>(multiIds);
-            }
-            <%_ })} -%>
-            <%_ if (attachMeta.length > 0) { -%>
-            // 查询附件
-            <%_ attachMeta.forEach(m => { -%>
-            List<<%- m.poName %>> <%- m.propertyName %>POList = multiFileRefMapper.selectByRefIds(<%- m.tableName %>, <%- m.columnName %>, refIds);
-            Map<String, List<<%- defaultMultiFileRefPOClassName %>>> <%- m.propertyName %>RefMap = <%- m.propertyName %>POList.stream().collect(Collectors.groupingBy(t -> t.getRefId()));
-            for (<%- className + 'VO' %> result : results) {
-                List<<%- defaultMultiFileRefPOClassName %>> attachFieldInfoPOList = <%- m.propertyName %>RefMap.get(String.valueOf(result.getId()));
-                result.set<%- util.capFirst(m.propertyName) %>(AttachmentFieldInfoConvert.toVOs(attachFieldInfoPOList));
-            }
-            <%_ })} -%>
-
-            // 执行预留后置事件（全部）
-            <%- classNameLower %>Plugin.<%- 'afterOnPageListQueryList' %>(results, "pageList", context);
-
-            // 设置结果
-            pageResultVO.setRows(results);
-        }
-
-        // 返回结果
-        return pageResultVO;
     }
 
     // apiType == 'FUZZY_SEARCH'
@@ -3285,66 +3372,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     }
 <%_ } -%>
 
-    @Override
-    @Transactional(rollbackFor = Exception.class)
-    public boolean deleteById(<%- idType %> id) {
-
-        // 构建上下文
-        Map<String, Object> context = new HashMap<>();
-        context.put("id", id);
-
-        // 执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnDeleteById(id, "delete<%- className %>ById", context);
-
-        // 验证数据是否存在
-    <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
-        <%- pojoPOClassName %> record = mapper.logicSelectById(id);
-    <%_ } else { -%>
-        <%- pojoPOClassName %> record = mapper.selectById(id);
-    <%_ } -%>
-        if (record == null) {
-            return false;
-        }
-
-        // 使用集合透传给钩子
-        List<<%- pojoPOClassName %>> records = new ArrayList<>();
-        records.add(record);
-
-        // 执行预留前置事件
-        <%- classNameLower %>Plugin.beforeOnDelete(records, "delete<%- className %>ById", context);
-
-        // 删除主表数据
-    <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
-        logicRemoveById(id);
-    <%_ } else { -%>
-        mapper.deleteById(id);
-    <%_ } -%>
-    <%_ if (multiMeta.length > 0) { -%>
-        // 删除人员部门多选数据
-    <%_ multiMeta.forEach(m => { -%>
-        <%- m.multiMapper %>.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(id));
-    <%_ })} -%>
-    <%_ if (attachMeta.length > 0) { -%>
-        // 删除附件
-    <%_ attachMeta.forEach(m => { -%>
-        multiFileRefMapper.deleteByRefId(<%- m.tableName %>, <%- m.columnName %>, String.valueOf(id));
-    <%_ })} -%>
-
-    <%_ if (table.extendJson && table.extendJson.enableAuditLog) {  -%>
-        // 发送审计事件，做数据对比
-        <%- pojoPOClassName %> finalRecord = record;
-        applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
-            // 写审计日志
-            dataAuditLoggingStorer.onDelete(finalRecord, <%- pojoPOClassName %>.class);
-        }));
-    <%_ } -%>
-
-        // 执行预留后置事件
-        <%- classNameLower %>Plugin.afterOnDelete(records, "delete<%- className %>ById", context);
-
-        return true;
-    }
-
 <%_ if (table.enableOptimisticLock) { -%>
     private void checkOptimisticLock(<%- idType %> id, <%- optimisticLockType %> <%- optimisticLockName %>) {
         // 检查乐观锁版本号是否一致
@@ -3361,31 +3388,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             return "版本号不一致，数据已经被修改，请重新获取最新数据！";
         }
         return null;
-    }
-<%_ } -%>
-
-<%_ table = fn.getCurrentTable()
-    if (table.modelIndex && table.modelIndex.isUnique) { -%>
-    @Override
-    public Long listCountByUnique(<%- className %>Query query) {
-
-        // 验证字段组合唯一性是否重复
-        LambdaQueryWrapper<<%- pojoPOClassName %>> queryWrapper = Wrappers.<<%- pojoPOClassName %>>lambdaQuery();
-
-    <%_ table.modelIndex.forEach((complexIndex, cidx) => {
-        complexIndex.columns.forEach((col, idx) => {
-            const uniqueName = util.capFirst(col.name)
-            const uniqueGet = 'get' + uniqueName
-            const uniqueValue = 'query.get' + uniqueName + '()' -%>
-        queryWrapper.eq(ObjectUtil.isNotEmpty(<%- uniqueValue %>), <%- pojoPOClassName %>::<%- uniqueGet %>, <%- uniqueValue %>);
-
-        <%_ }) -%>
-    <%_ }); -%>
-        queryWrapper.ne(ObjectUtil.isNotEmpty(query.getId()), <%- pojoPOClassName %>::getId, query.getId());
-
-        Long count = mapper.logicSelectCount(queryWrapper);
-
-        return count;
     }
 <%_ } -%>
 
@@ -3417,4 +3419,5 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     }
 <%_ }
 }) -%>
+<%_ } -%>
 }

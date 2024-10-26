@@ -72,6 +72,17 @@ public interface <%- className %>Service extends CrudService<<%- pojoPOClassName
      * @return 数据实体集合
      */
     PageData<<%- voClassName %>> pageList(<%- className %>Query query, PageQuery pageQuery);
+    <%_ table = fn.getCurrentTable()
+        if (table.modelIndex && table.modelIndex.isUnique) { -%>
+
+    /**
+     * 根据唯一键查询数据数量
+     *
+     * @param query 查询入参
+     * @return 数量
+     */
+    Long listCountByUnique(<%- className %>Query query);
+    <%_ } -%>
 <%_ if (projectInfo.modelVersionType != "NEW") {-%>
 
     /**
@@ -402,17 +413,6 @@ public interface <%- className %>Service extends CrudService<<%- pojoPOClassName
      */
     List<<%- voClassName %>> lazyTreeList(<%- className %>Query query);
     <%_ } -%>
-    <%_ table = fn.getCurrentTable()
-        if (table.modelIndex) { -%>
-
-    /**
-     * 根据唯一键查询数据数量
-     *
-     * @param query 查询入参
-     * @return 数量
-     */
-    Long listCountByUnique(<%- className %>Query query);
-    <%_ } -%>
 <%_ table.modelFields.forEach(field => {
     if (field.fieldType == "RELATION_SINGLE_REF" || field.fieldType == "RELATION_MS_MASTER" || field.fieldType == "RELATION_MS_SLAVE") {
         let refTable = fn.getTableByCode(field.refModelCode)
@@ -470,7 +470,7 @@ public interface <%- className %>Service extends CrudService<<%- pojoPOClassName
      * @param pageQuery 分页信息对象
      * @return 数据实体集合
      */
-    PageData<<%- className %>PageListByModeVO> pageList(<%- className %>PageListByModeCriteria query, PageQuery pageQuery);
+    PageData<<%- className %>PageListByModeVO> pageListByMode(<%- className %>PageListByModeCriteria query, PageQuery pageQuery);
 
     /**
      * 模型-流程

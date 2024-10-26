@@ -1517,5 +1517,45 @@ public class <%- className %>Controller {
         return ResponseInfo.<Long>success().data(count);
 
     }
+
+    /**
+     * 模型-根据模式查询
+     */
+    @ApiOperation(value = "模型-根据模式查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_LIST")
+            })
+    })
+    @DataScope(value = {"<%- dataScopes %>"})
+    @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/list-by-mode"})
+    public ResponseInfo<Object> listByMode(@RequestBody <%- className %>ListByModeCriteria query) {
+
+        // 调用Service
+        Object results = <%- classNameLower %>Service.listByMode(query);
+
+        // 返回结果
+        return ResponseInfo.<Object>success().data(results);
+
+    }
+
+    /**
+     * 模型-根据模式列表信查询
+     */
+    @ApiOperation(value = "模型-根据模式列表信查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_PAGE")
+            })
+    })
+    @DataScope(value = {"<%- dataScopes %>"})
+    @PostMapping({"/api/v1/table/<%- className.toLowerCase() %>/page-list-by-mode"})
+    public ResponseInfo<PageData<<%- className %>PageListByModeVO>> pageListByMode(PageQuery pageQuery, @RequestBody <%- className %>PageListByModeCriteria query) {
+
+        // 调用Service
+        PageData<<%- className %>PageListByModeVO> pageResult = orderModelService.pageListByMode(query, pageQuery);
+
+        // 返回结果
+        return ResponseInfo.<PageData<<%- className %>PageListByModeVO>>success().data(pageResult);
+
+    }
     <%_ } -%>
 }
