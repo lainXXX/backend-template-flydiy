@@ -577,169 +577,334 @@ public class <%- className %>Convert {
 
     /*******************************模型修改转换START**********************************/
 
-/**
-* Form转PO对象，主表修改
-*
-* @param source 新增Form对象
-* @return PO对象
-*/
-public static <%- poClassName %>PO toPo(<%- className %>UpdateByModeForm.<%- className %> source) {
-if (source == null) {
-return null;
-}
-<%- poClassName %>PO target = new <%- poClassName %>PO();
-
-<%_ table.modelFields.forEach(field => {
-    const columnConfig = field.modelFieldConfig;
-    if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
-        return;
+    /**
+    * Form转PO对象，主表修改
+    *
+    * @param source 新增Form对象
+    * @return PO对象
+    */
+    public static <%- poClassName %>PO toPo(<%- className %>UpdateByModeForm.<%- className %> source) {
+    if (source == null) {
+    return null;
     }
-if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+    <%- poClassName %>PO target = new <%- poClassName %>PO();
 
-    // 序列号规则解析赋值,只在数据新增时生成序列号
-    FindSequenceQueryRule <%- util.uncapFirst(field.fieldName) %>Query = FindSequenceQueryRule.builder()
-    .workId("<%- projectInfo.workId %>")
-    .projectId("<%- projectInfo.id %>")
-    .modelId("<%- table.id %>")
-    .columnId("<%- field.id %>")
-    .build();
+    <%_ table.modelFields.forEach(field => {
+        const columnConfig = field.modelFieldConfig;
+        if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+            return;
+        }
+    if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
 
-    <%_ if (idType === 'String') { -%>
-    if (StrUtil.isBlank(source.getId())) {
-    <%_ } else { -%>
-    if (null == source.getId()) {
-    <%_ } -%>
-    target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- table.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
+        // 序列号规则解析赋值,只在数据新增时生成序列号
+        FindSequenceQueryRule <%- util.uncapFirst(field.fieldName) %>Query = FindSequenceQueryRule.builder()
+        .workId("<%- projectInfo.workId %>")
+        .projectId("<%- projectInfo.id %>")
+        .modelId("<%- table.id %>")
+        .columnId("<%- field.id %>")
+        .build();
+
+        <%_ if (idType === 'String') { -%>
+        if (StrUtil.isBlank(source.getId())) {
+        <%_ } else { -%>
+        if (null == source.getId()) {
+        <%_ } -%>
+        target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- table.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
+        }
+    <%_ }else{ -%>
+        target.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
+    <%_ }
+    }) -%>
+
+    return target;
     }
-<%_ }else{ -%>
-    target.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
-<%_ }
-}) -%>
 
-return target;
-}
-
-<%_ const slaveTableUpdate = table.children;
-if (slaveTableUpdate != null && slaveTableUpdate.length > 0) {
-slaveTableUpdate.forEach(slaveTableOne => {
-if (slaveTableOne.relationType == 'RELATION_MS_MASTER') {
-    const slaveTablePoClassName = slaveTableOne.code;
-    const slaveTableClassName = util.capFirst(projectInfo.tableClassNamePrefix) + slaveTablePoClassName; -%>
-/**
-* Form转PO对象，从表修改
-*
-* @param source 新增Form对象
-* @return PO对象
-*/
-public static <%- slaveTablePoClassName %>PO toPo(<%- className %>UpdateByModeForm.<%- className %>.<%- slaveTableClassName %> source) {
-if (source == null) {
-return null;
-}
-<%- slaveTablePoClassName %>PO target = new <%- slaveTablePoClassName %>PO();
-
-<%_ slaveTable.modelFields.forEach(field => {
-    const columnConfig = field.modelFieldConfig;
-    if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
-        return;
+    <%_ const slaveTableUpdate = table.children;
+    if (slaveTableUpdate != null && slaveTableUpdate.length > 0) {
+    slaveTableUpdate.forEach(slaveTableOne => {
+    if (slaveTableOne.relationType == 'RELATION_MS_MASTER') {
+        const slaveTablePoClassName = slaveTableOne.code;
+        const slaveTableClassName = util.capFirst(projectInfo.tableClassNamePrefix) + slaveTablePoClassName; -%>
+    /**
+    * Form转PO对象，从表修改
+    *
+    * @param source 新增Form对象
+    * @return PO对象
+    */
+    public static <%- slaveTablePoClassName %>PO toPo(<%- className %>UpdateByModeForm.<%- className %>.<%- slaveTableClassName %> source) {
+    if (source == null) {
+    return null;
     }
-if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+    <%- slaveTablePoClassName %>PO target = new <%- slaveTablePoClassName %>PO();
 
-    // 序列号规则解析赋值,只在数据新增时生成序列号
-    FindSequenceQueryRule <%- util.uncapFirst(field.fieldName) %>Query = FindSequenceQueryRule.builder()
-    .workId("<%- projectInfo.workId %>")
-    .projectId("<%- projectInfo.id %>")
-    .modelId("<%- table.id %>")
-    .columnId("<%- field.id %>")
-    .build();
+    <%_ slaveTable.modelFields.forEach(field => {
+        const columnConfig = field.modelFieldConfig;
+        if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+            return;
+        }
+    if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
 
-    <%_ if (idType === 'String') { -%>
-    if (StrUtil.isBlank(source.getId())) {
-    <%_ } else { -%>
-    if (null == source.getId()) {
-    <%_ } -%>
-    target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- table.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
+        // 序列号规则解析赋值,只在数据新增时生成序列号
+        FindSequenceQueryRule <%- util.uncapFirst(field.fieldName) %>Query = FindSequenceQueryRule.builder()
+        .workId("<%- projectInfo.workId %>")
+        .projectId("<%- projectInfo.id %>")
+        .modelId("<%- table.id %>")
+        .columnId("<%- field.id %>")
+        .build();
+
+        <%_ if (idType === 'String') { -%>
+        if (StrUtil.isBlank(source.getId())) {
+        <%_ } else { -%>
+        if (null == source.getId()) {
+        <%_ } -%>
+        target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- table.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
+        }
+    <%_ }else{ -%>
+        target.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
+    <%_ }
+    }) -%>
+
+    return target;
     }
-<%_ }else{ -%>
-    target.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
-<%_ }
-}) -%>
 
-return target;
-}
+    <%_ const grandsonTable = slaveTable.children;
+    if (grandsonTable != null && grandsonTable.length > 0) {
+    grandsonTable.forEach(grandsonTableOne => {
+    if (grandsonTableOne.relationType == 'RELATION_MS_MASTER') {
+        const grandsonTablePoClassName = grandsonTableOne.code;
+        const grandsonTableClassName = util.capFirst(projectInfo.tableClassNamePrefix) + grandsonTablePoClassName; -%>
 
-<%_ const grandsonTable = slaveTable.children;
-if (grandsonTable != null && grandsonTable.length > 0) {
-grandsonTable.forEach(grandsonTableOne => {
-if (grandsonTableOne.relationType == 'RELATION_MS_MASTER') {
-    const grandsonTablePoClassName = grandsonTableOne.code;
-    const grandsonTableClassName = util.capFirst(projectInfo.tableClassNamePrefix) + grandsonTablePoClassName; -%>
-
-/**
-* Form转PO对象，孙表修改
-*
-* @param source 新增Form对象
-* @return PO对象
-*/
-public static <%- grandsonTablePoClassName %>PO toPo(<%- className %>UpdateByModelForm.<%- className %>.<%- slaveTableClassName %>.<%- grandsonTableClassName %> source) {
-if (source == null) {
-return null;
-}
-<%- grandsonTablePoClassName %>PO target = new <%- grandsonTablePoClassName %>PO();
-
-<%_ grandsonTable.modelFields.forEach(field => {
-    const columnConfig = field.modelFieldConfig;
-    if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
-        return;
+    /**
+    * Form转PO对象，孙表修改
+    *
+    * @param source 新增Form对象
+    * @return PO对象
+    */
+    public static <%- grandsonTablePoClassName %>PO toPo(<%- className %>UpdateByModelForm.<%- className %>.<%- slaveTableClassName %>.<%- grandsonTableClassName %> source) {
+    if (source == null) {
+    return null;
     }
-if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+    <%- grandsonTablePoClassName %>PO target = new <%- grandsonTablePoClassName %>PO();
 
-    // 序列号规则解析赋值,只在数据新增时生成序列号
-    FindSequenceQueryRule <%- util.uncapFirst(field.fieldName) %>Query = FindSequenceQueryRule.builder()
-    .workId("<%- projectInfo.workId %>")
-    .projectId("<%- projectInfo.id %>")
-    .modelId("<%- table.id %>")
-    .columnId("<%- field.id %>")
-    .build();
+    <%_ grandsonTable.modelFields.forEach(field => {
+        const columnConfig = field.modelFieldConfig;
+        if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+            return;
+        }
+    if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
 
-    <%_ if (idType === 'String') { -%>
-    if (StrUtil.isBlank(source.getId())) {
-    <%_ } else { -%>
-    if (null == source.getId()) {
-    <%_ } -%>
-    target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- table.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
+        // 序列号规则解析赋值,只在数据新增时生成序列号
+        FindSequenceQueryRule <%- util.uncapFirst(field.fieldName) %>Query = FindSequenceQueryRule.builder()
+        .workId("<%- projectInfo.workId %>")
+        .projectId("<%- projectInfo.id %>")
+        .modelId("<%- table.id %>")
+        .columnId("<%- field.id %>")
+        .build();
+
+        <%_ if (idType === 'String') { -%>
+        if (StrUtil.isBlank(source.getId())) {
+        <%_ } else { -%>
+        if (null == source.getId()) {
+        <%_ } -%>
+        target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- table.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
+        }
+    <%_ }else{ -%>
+        target.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
+    <%_ }
+    }) -%>
+
+    return target;
     }
-<%_ }else{ -%>
-    target.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
-<%_ }
-}) -%>
 
-return target;
-}
+    <%_                }
+    })
+    }
+    -%>
 
-<%_                }
-})
-}
--%>
-
-<%_
-}
-})
-}
--%>
+    <%_
+    }
+    })
+    }
+    -%>
 
     /*******************************模型修改转换END**********************************/
 
-    /*******************************模型不分页列表转换START**********************************/
+    /*******************************模型工作流转换START**********************************/
 
+    /**
+    * Form转PO对象，主表修改-工作流
+    *
+    * @param source 新增Form对象
+    * @return PO对象
+    */
+    public static <%- poClassName %>PO toPo(<%- className %>FlowByModeForm.<%- className %> source) {
+    if (source == null) {
+    return null;
+    }
+    <%- poClassName %>PO target = new <%- poClassName %>PO();
+
+    <%_ table.modelFields.forEach(field => {
+        const columnConfig = field.modelFieldConfig;
+        if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+            return;
+        }
+    if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+
+        // 序列号规则解析赋值,只在数据新增时生成序列号
+        FindSequenceQueryRule <%- util.uncapFirst(field.fieldName) %>Query = FindSequenceQueryRule.builder()
+        .workId("<%- projectInfo.workId %>")
+        .projectId("<%- projectInfo.id %>")
+        .modelId("<%- table.id %>")
+        .columnId("<%- field.id %>")
+        .build();
+
+        <%_ if (idType === 'String') { -%>
+        if (StrUtil.isBlank(source.getId())) {
+        <%_ } else { -%>
+        if (null == source.getId()) {
+        <%_ } -%>
+        target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- table.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
+        }
+    <%_ }else{ -%>
+        target.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
+    <%_ }
+    }) -%>
+
+    return target;
+    }
+
+    <%_ const slaveTableFlow = table.children;
+    if (slaveTableFlow != null && slaveTableFlow.length > 0) {
+    slaveTableFlow.forEach(slaveTableOne => {
+    if (slaveTableOne.relationType == 'RELATION_MS_MASTER') {
+        const slaveTablePoClassName = slaveTableOne.code;
+        const slaveTableClassName = util.capFirst(projectInfo.tableClassNamePrefix) + slaveTablePoClassName; -%>
+    /**
+    * Form转PO对象，从表修改
+    *
+    * @param source 新增Form对象
+    * @return PO对象
+    */
+    public static <%- slaveTablePoClassName %>PO toPo(<%- className %>FlowByModeForm.<%- className %>.<%- slaveTableClassName %> source) {
+    if (source == null) {
+    return null;
+    }
+    <%- slaveTablePoClassName %>PO target = new <%- slaveTablePoClassName %>PO();
+
+    <%_ slaveTable.modelFields.forEach(field => {
+        const columnConfig = field.modelFieldConfig;
+        if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+            return;
+        }
+    if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+
+        // 序列号规则解析赋值,只在数据新增时生成序列号
+        FindSequenceQueryRule <%- util.uncapFirst(field.fieldName) %>Query = FindSequenceQueryRule.builder()
+        .workId("<%- projectInfo.workId %>")
+        .projectId("<%- projectInfo.id %>")
+        .modelId("<%- table.id %>")
+        .columnId("<%- field.id %>")
+        .build();
+
+        <%_ if (idType === 'String') { -%>
+        if (StrUtil.isBlank(source.getId())) {
+        <%_ } else { -%>
+        if (null == source.getId()) {
+        <%_ } -%>
+        target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- table.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
+        }
+    <%_ }else{ -%>
+        target.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
+    <%_ }
+    }) -%>
+
+    return target;
+    }
+
+    <%_ const grandsonTable = slaveTable.children;
+    if (grandsonTable != null && grandsonTable.length > 0) {
+    grandsonTable.forEach(grandsonTableOne => {
+    if (grandsonTableOne.relationType == 'RELATION_MS_MASTER') {
+        const grandsonTablePoClassName = grandsonTableOne.code;
+        const grandsonTableClassName = util.capFirst(projectInfo.tableClassNamePrefix) + grandsonTablePoClassName; -%>
+
+    /**
+    * Form转PO对象，孙表修改
+    *
+    * @param source 新增Form对象
+    * @return PO对象
+    */
+    public static <%- grandsonTablePoClassName %>PO toPo(<%- className %>FlowByModelForm.<%- className %>.<%- slaveTableClassName %>.<%- grandsonTableClassName %> source) {
+    if (source == null) {
+    return null;
+    }
+    <%- grandsonTablePoClassName %>PO target = new <%- grandsonTablePoClassName %>PO();
+
+    <%_ grandsonTable.modelFields.forEach(field => {
+        const columnConfig = field.modelFieldConfig;
+        if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+            return;
+        }
+    if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+
+        // 序列号规则解析赋值,只在数据新增时生成序列号
+        FindSequenceQueryRule <%- util.uncapFirst(field.fieldName) %>Query = FindSequenceQueryRule.builder()
+        .workId("<%- projectInfo.workId %>")
+        .projectId("<%- projectInfo.id %>")
+        .modelId("<%- table.id %>")
+        .columnId("<%- field.id %>")
+        .build();
+
+        <%_ if (idType === 'String') { -%>
+        if (StrUtil.isBlank(source.getId())) {
+        <%_ } else { -%>
+        if (null == source.getId()) {
+        <%_ } -%>
+        target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- table.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
+        }
+    <%_ }else{ -%>
+        target.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
+    <%_ }
+    }) -%>
+
+    return target;
+    }
+
+    <%_                }
+    })
+    }
+    -%>
+
+    <%_
+    }
+    })
+    }
+    -%>
+
+    /*******************************模型工作流转换END**********************************/
+
+    /*******************************模型不分页列表转换START**********************************/
+<%_
+    let masterTable = table;
+    let masterTableRef = [];
+    let slaveTable = [];
+    let slaveTableRef = [];
+    let grandsonTable = [];
+    let grandsonTableRef = [];
+    let childrenTable = table.children;
+    if (childrenTable != null && childrenTable.length > 0) {
+        childrenTable.forEach(childrenTableOne => {
+            if (childrenTableOne.relationType == 'RELATION_MS_MASTER') {
+
+            }
+        })
+    }
+-%>
     /*******************************模型不分页列表转换END**********************************/
 
     /*******************************模型分页列表转换START**********************************/
 
     /*******************************模型分页列表转换END**********************************/
-
-    /*******************************模型工作流转换START**********************************/
-
-    /*******************************模型工作流转换END**********************************/
 
 <%_ } -%>
 
