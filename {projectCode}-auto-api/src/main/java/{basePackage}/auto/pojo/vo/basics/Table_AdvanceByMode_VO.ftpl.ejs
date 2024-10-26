@@ -19,11 +19,7 @@ import javax.validation.Valid;
 import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
-<%_ if (tableByModeVOImports != null && tableByModeVOImports.length > 0) { -%>
-    <%_ tableByModeVOImports.forEach(vImport => { -%>
-<%- vImport %>
-    <%_}) -%>
-<%_} -%>
+
 import lombok.Data;
 import lombok.AllArgsConstructor;
 import lombok.EqualsAndHashCode;
@@ -71,7 +67,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
     <%_ } -%>
     @ApiModelProperty("<%- field.displayName %>")
                 <%_ if (field.fieldType == "RELATION_MS_MASTER") { -%>
-                    <%_ if ('REF_MANY') { -%>
+                    <%_ if (field.refCount == 'REF_MANY') { -%>
     @Valid
     private List<<%- util.capFirst(field.refModelCode)  + 'VO' %>> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
 
@@ -87,6 +83,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
      * <%- field.displayName %>
      */
     @Valid
+    @ApiModelProperty("<%- field.displayName %>")
     private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
 
                 <%_ } else { -%>
@@ -133,7 +130,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
             <%_ } -%>
             @ApiModelProperty("<%- field.displayName %>")
                     <%_ if (field.fieldType == "RELATION_MS_MASTER") { -%>
-                        <%_ if ('REF_MANY') { -%>
+                        <%_ if (field.refCount == 'REF_MANY') { -%>
             @Valid
             private List<<%- util.capFirst(field.refModelCode) %>VO> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
 
@@ -152,7 +149,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
             private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
 
                     <%_ } else { -%>
-            private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
+            private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
 
                     <%_ } -%>
                 <%_ }) -%>
@@ -195,7 +192,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                 <%_ } -%>
                 @ApiModelProperty("<%- field.displayName %>")
                         <%_ if (field.fieldType == "RELATION_MS_MASTER") { -%>
-                            <%_ if ('REF_MANY') { -%>
+                            <%_ if (field.refCount == 'REF_MANY') { -%>
                 @Valid
                 private List<<%- util.capFirst(field.refModelCode) %>VO> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
 
@@ -214,7 +211,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                 private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
 
                         <%_ } else { -%>
-                private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
+                private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
 
                         <%_ } -%>
                     <%_ }) -%>
@@ -257,7 +254,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                     <%_ } -%>
                     @ApiModelProperty("<%- field.displayName %>")
                             <%_ if (field.fieldType == "RELATION_MS_MASTER") { -%>
-                                <%_ if ('REF_MANY') { -%>
+                                <%_ if (field.refCount == 'REF_MANY') { -%>
                     @Valid
                     private List<<%- util.capFirst(field.refModelCode) %>VO> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
 
@@ -276,7 +273,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                     private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
 
                             <%_ } else { -%>
-                    private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
+                    private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
 
                             <%_ } -%>
                         <%_ }) -%>
@@ -319,7 +316,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                         <%_ } -%>
                         @ApiModelProperty("<%- field.displayName %>")
                                 <%_ if (field.fieldType == "RELATION_MS_MASTER") { -%>
-                                    <%_ if ('REF_MANY') { -%>
+                                    <%_ if (field.refCount == 'REF_MANY') { -%>
                         @Valid
                         private List<<%- util.capFirst(field.refModelCode) %>VO> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
 
@@ -338,7 +335,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                         private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
 
                                 <%_ } else { -%>
-                        private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
+                        private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
 
                                 <%_ } -%>
                             <%_ }) -%>
