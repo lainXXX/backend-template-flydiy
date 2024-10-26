@@ -22,6 +22,7 @@ export class ProjectInfo_6_0 {
     templateCode: string; // 模板编码
     frameworkVersion: string;
     parentFrameworkVersion: string;
+    modelVersionType: string;
 }
 
 export type ComponentType = 'auto' | 'ext' | 'auto-api' | 'ext-api';

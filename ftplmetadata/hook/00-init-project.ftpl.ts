@@ -101,6 +101,7 @@ export class InitProject extends MainHandler {
         projectInfo.templateCode = project.templateCode;
         projectInfo.frameworkVersion = project.frameworkVersion;
         projectInfo.parentFrameworkVersion = project.parentFrameworkVersion;
+        projectInfo.modelVersionType = project.modelVersionType;
 
         const baseDependence = new BaseDependence_6_0();
         baseDependence.shaId = project.sha;
