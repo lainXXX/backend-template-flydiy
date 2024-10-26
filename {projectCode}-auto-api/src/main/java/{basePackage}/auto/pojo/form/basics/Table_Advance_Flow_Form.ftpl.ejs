@@ -1,0 +1,596 @@
+<%_
+const fields = table.modelFields;
+const firstChildren = table.children;
+let optionArray = [];
+optionArray.push(util.capFirst(table.code))
+-%>
+package <%- basePackage %>;
+
+import com.fasterxml.jackson.databind.JsonNode;
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import cn.flydiy.cloud.base.data.pojo.form.FORM;
+import lombok.Data;
+import lombok.AllArgsConstructor;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+
+import javax.validation.Valid;
+import java.io.Serializable;
+import java.util.*;
+<%_ if (tableByModeFormImports != null && tableByModeFormImports.length > 0) { -%>
+    <%_ tableByModeFormImports.forEach(vImport => { -%>
+<%- vImport %>
+    <%_}) -%>
+<%_} -%>
+import com.fasterxml.jackson.databind.annotation.JsonSerialize;
+import cn.flydiy.cloud.web.base.jackson.serializer.LongJsonSerializer;
+import cn.flydiy.cloud.web.base.jackson.serializer.StringEnumSerializer;
+
+/**
+ * <%- table.displayName %>Form对象
+ *
+ * @author 飞速低代码平台
+ */
+@ApiModel
+@Data
+@NoArgsConstructor
+@EqualsAndHashCode(callSuper = true)
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
+public class <%- util.capFirst(apiClassName) %> extends FORM {
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 操作类型
+     */
+    @ApiModelProperty("操作类型")
+    private Action action;
+
+    /**
+     * 操作数据
+     */
+    @ApiModelProperty("操作数据")
+    private JsonNode actionData;
+
+    /**
+     * 流程配置项
+     */
+    @ApiModelProperty(value = "流程配置项", hidden = true)
+    private <%- util.capFirst(apiClassName) %>Option __option__ = new <%- util.capFirst(apiClassName) %>Option();
+
+    /**
+     * 操作类型
+     */
+    public enum Action {
+
+        start,
+        handleTask,
+        tasks,
+        chart,
+        status,
+        perms,
+        ;
+    }
+
+    @Data
+    @NoArgsConstructor
+    public static class StartForm implements Serializable {
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 数据
+         */
+        @ApiModelProperty(value = "数据", required = true)
+        private <%- util.capFirst(entityName) %> data;
+
+        /**
+         * 流程定义标识（最新版本）
+         */
+        @ApiModelProperty(value = "流程定义标识（最新版本）", required = false)
+        private String processDefinitionKey;
+
+        /**
+         * 流程定义ID（指定版本）
+         */
+        @ApiModelProperty(value = "流程定义ID（指定版本）", required = false)
+        private String processDefinitionId;
+
+        /**
+         * 优先级
+         */
+        @ApiModelProperty(value = "优先级", required = false)
+        private Integer priority;
+
+        /**
+         * 申请标题
+         */
+        @ApiModelProperty(value = "申请标题", required = false)
+        private String title;
+
+        /**
+         * 自选审批人JSON格式，等同于：Map<String, List<String>>
+         */
+        @ApiModelProperty(value = "自选审批人", required = false)
+        private String selfSelectAssignees;
+
+    }
+
+    @Data
+    @NoArgsConstructor
+    public static class HandleTaskForm implements Serializable {
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 数据
+         */
+        @ApiModelProperty(value = "数据", required = true)
+        private <%- util.capFirst(entityName) %> data;
+
+        /**
+         * 动作类型（agree:同意（审批人）,revoke:撤销（发起人）,reject:驳回（审批人）,transfer:转审（审批人）,beforeAddsign:加签，在我之前（审批人）,afterAddsign:加签，在我之后（审批人）,cooperationAddsign:协作加签（审批人）,back:退回（审批人）
+         */
+        @ApiModelProperty(value = "动作类型（agree:同意（审批人）,revoke:撤销（发起人）,reject:驳回（审批人）,transfer:转审（审批人）,beforeAddsign:加签，在我之前（审批人）,afterAddsign:加签，在我之后（审批人）,cooperationAddsign:协作加签（审批人）,back:退回（审批人）", required = true)
+        private String action;
+
+        /**
+         * 目标用户（多个）
+         */
+        @ApiModelProperty(value = "目标用户（多个）", required = false)
+        private List<String> targetUsers;
+
+        /**
+         * 退回的目标节点（仅action=back）
+         */
+        @ApiModelProperty(value = "退回的目标节点（仅action=back）", required = false)
+        private String targetNode;
+
+        /**
+         * 评论
+         */
+        @ApiModelProperty(value = "评论", required = false)
+        private Comment comment;
+
+        /**
+         * 下一个节点数据
+         */
+        @ApiModelProperty(value = "下一个节点数据", required = false)
+        private List<NextNodeApproval> nextNodeApprovals;
+
+        /**
+         * 下一个节点数据
+         */
+        @Data
+        @NoArgsConstructor
+        public static class NextNodeApproval implements Serializable {
+            private static final long serialVersionUID = 1L;
+
+            /**
+             * 下一个节点ID
+             */
+            @ApiModelProperty(value = "下一个节点ID", required = false)
+            private String nextNodeId;
+
+            /**
+             * 下一个节点审批人
+             */
+            @ApiModelProperty(value = "下一个节点审批人", required = false)
+            private List<String> approvalUserIds;
+
+        }
+
+        /**
+         * 评论
+         */
+        @Data
+        @NoArgsConstructor
+        public static class Comment implements Serializable {
+            private static final long serialVersionUID = 1L;
+
+            /**
+             * 文字评论
+             */
+            @ApiModelProperty(value = "文字评论", required = false)
+            protected String text;
+
+            /**
+             * 评论附件
+             */
+            @ApiModelProperty(value = "评论附件", required = false)
+            protected List<Attachment> attachments;
+
+            public Comment(String text, List<Attachment> attachments) {
+                this.text = text;
+                this.attachments = null == attachments ? Collections.emptyList() : attachments;
+            }
+
+            /**
+             * 评论附件
+             */
+            @Data
+            @NoArgsConstructor
+            public static class Attachment implements Serializable {
+                private static final long serialVersionUID = 1L;
+
+                /**
+                 * 文件ID
+                 */
+                @ApiModelProperty(value = "文件ID", required = false)
+                private String id;
+
+                /**
+                 * 文件名
+                 */
+                @ApiModelProperty(value = "文件名", required = false)
+                private String name;
+
+                /**
+                 * 文件类型
+                 */
+                @ApiModelProperty(value = "文件类型", required = false)
+                private String type;
+
+                /**
+                 * 访问地址
+                 */
+                @ApiModelProperty(value = "访问地址", required = false)
+                private String url;
+            }
+        }
+
+    }
+
+    @Data
+    @NoArgsConstructor
+    public static class TasksQuery implements Serializable {
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 主键
+         */
+        @JsonDeserialize(using = LongJsonDeserializer.class)
+        @ApiModelProperty("主键")
+        private Long id;
+
+    }
+
+    @Data
+    @NoArgsConstructor
+    public static class ChartQuery implements Serializable {
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 主键
+         */
+        @JsonDeserialize(using = LongJsonDeserializer.class)
+        @ApiModelProperty("主键")
+        private Long id;
+
+    }
+
+    @Data
+    @NoArgsConstructor
+    public static class StatusQuery implements Serializable {
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 主键
+         */
+        @JsonDeserialize(using = LongJsonDeserializer.class)
+        @ApiModelProperty("主键")
+        private Long id;
+
+    }
+
+    @Data
+    @NoArgsConstructor
+    public static class PermsQuery implements Serializable {
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 主键
+         */
+        @JsonDeserialize(using = LongJsonDeserializer.class)
+        @ApiModelProperty("主键")
+        private Long id;
+
+        /**
+         * 流程定义标识（最新版本）
+         */
+        @ApiModelProperty(value = "流程定义标识（最新版本）", required = false)
+        private String processDefinitionKey;
+
+        /**
+         * 节点id
+         */
+        @ApiModelProperty(value = "节点id", required = false)
+        private String nodeId;
+
+    }
+
+    /**
+    * <%- table.displayName %>
+    */
+    @Data
+    @NoArgsConstructor
+    public static class <%- util.capFirst(entityName) %> extends Serializable {
+    private static final long serialVersionUID = 1L;
+
+    <%_ if (fields != null && fields.length > 0) { -%>
+        <%_ fields.forEach(field => {
+            if (apiType == "Save" && field.bizType == "ID") {
+                return;
+            } -%>
+    /**
+     * <%- field.displayName %>
+     */
+    <%_ if (field.codeFieldType === 'Long') { -%>
+    @JsonSerialize(using = LongJsonSerializer.class)
+    <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
+        <%_ if (field.enumType == 'Integer') { -%>
+    @JsonSerialize(using = IntegerEnumSerializer.class)
+        <%_ } else { -%>
+    @JsonSerialize(using = StringEnumSerializer.class)
+        <%_ } -%>
+    <%_ } -%>
+    @ApiModelProperty("<%- field.displayName %>")
+                <%_ if (field.fieldType == "RELATION_MS_MASTER") { -%>
+                    <%_ if (field.refCount == 'REF_MANY') { -%>
+    @Valid
+    private List<<%- util.capFirst(field.refModelCode) %>> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
+
+                    <%_ } else { -%>
+    @Valid
+    private <%- util.capFirst(field.refModelCode) %> <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>();
+
+                    <%_ } -%>
+                <%_ } else { -%>
+    private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
+
+                <%_ } -%>
+        <%_ }) -%>
+    <%_ } -%>
+
+    <%_ if (firstChildren != null && firstChildren.length > 0) { -%>
+        <%_ firstChildren.forEach(firstChild => {
+            if (firstChild.relationType == 'RELATION_SINGLE_REF' || firstChild.relationType == "RELATION_MS_SLAVE") {
+                return;
+            }
+            optionArray.push(util.capFirst(table.code) + "_" + util.capFirst(firstChild.code))
+        -%>
+        /**
+         * <%- firstChild.displayName %>
+         */
+        @Data
+        @NoArgsConstructor
+        public static class <%- util.capFirst(firstChild.code) %> extends Serializable {
+            private static final long serialVersionUID = 1L;
+
+            <%_ if (firstChild.modelFields != null && firstChild.modelFields.length > 0) { -%>
+                <%_ firstChild.modelFields.forEach(field => {
+                    if (apiType == "Save" && field.bizType == "ID") {
+                        return;
+                    } -%>
+            /**
+             * <%- field.displayName %>
+             */
+            <%_ if (field.codeFieldType === 'Long') { -%>
+            @JsonSerialize(using = LongJsonSerializer.class)
+            <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
+                 <%_ if (field.enumType == 'Integer') { -%>
+            @JsonSerialize(using = IntegerEnumSerializer.class)
+                 <%_ } else { -%>
+            @JsonSerialize(using = StringEnumSerializer.class)
+                <%_ } -%>
+            <%_ } -%>
+            @ApiModelProperty("<%- field.displayName %>")
+                    <%_ if (field.fieldType == "RELATION_MS_MASTER") { -%>
+                        <%_ if (field.refCount == 'REF_MANY') { -%>
+            @Valid
+            private List<<%- util.capFirst(field.refModelCode) %>> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
+
+                        <%_ } else { -%>
+            @Valid
+            private <%- util.capFirst(field.refModelCode) %> <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>();
+
+                        <%_ } -%>
+                    <%_ } else { -%>
+            private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
+
+                    <%_ } -%>
+                <%_ }) -%>
+            <%_ } -%>
+
+            <%_ if (firstChild.children != null && firstChild.children.length > 0) { -%>
+                <%_ firstChild.children.forEach(secondChild => {
+                    if (secondChild.relationType == 'RELATION_SINGLE_REF' || secondChild.relationType == "RELATION_MS_SLAVE") {
+                        return;
+                    }
+                    optionArray.push(util.capFirst(table.code) + "_" + util.capFirst(firstChild.code) + "_" + util.capFirst(secondChild.code))
+                -%>
+            /**
+             * <%- secondChild.displayName %>
+             */
+            @Data
+            @NoArgsConstructor
+            public static class <%- util.capFirst(secondChild.code) %> extends Serializable {
+                private static final long serialVersionUID = 1L;
+
+                    <%_ if (secondChild.modelFields != null && secondChild.modelFields.length > 0) { -%>
+                        <%_ secondChild.modelFields.forEach(field => {
+                            if (apiType == "Save" && field.bizType == "ID") {
+                                return;
+                            } -%>
+                /**
+                 * <%- field.displayName %>
+                 */
+                <%_ if (field.codeFieldType === 'Long') { -%>
+                @JsonSerialize(using = LongJsonSerializer.class)
+                <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
+                    <%_ if (field.enumType == 'Integer') { -%>
+                @JsonSerialize(using = IntegerEnumSerializer.class)
+                    <%_ } else { -%>
+                @JsonSerialize(using = StringEnumSerializer.class)
+                    <%_ } -%>
+                <%_ } -%>
+                @ApiModelProperty("<%- field.displayName %>")
+                        <%_ if (field.fieldType == "RELATION_MS_MASTER") { -%>
+                            <%_ if (field.refCount == 'REF_MANY') { -%>
+                @Valid
+                private List<<%- util.capFirst(field.refModelCode) %>> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
+
+                            <%_ } else { -%>
+                @Valid
+                private <%- util.capFirst(field.refModelCode) %> <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>();
+
+                            <%_ } -%>
+                        <%_ } else { -%>
+                private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
+
+                        <%_ } -%>
+                    <%_ }) -%>
+                <%_ } -%>
+
+                    <%_ if (secondChild.children != null && secondChild.children.length > 0) { -%>
+                        <%_ secondChild.children.forEach(thirdChild => {
+                            if (thirdChild.relationType == 'RELATION_SINGLE_REF' || thirdChild.relationType == "RELATION_MS_SLAVE") {
+                                return;
+                            }
+                            optionArray.push(util.capFirst(table.code) + "_" + util.capFirst(firstChild.code) + "_" + util.capFirst(secondChild.code) + "_" + util.capFirst(thirdChild.code))
+                        -%>
+                /**
+                 * <%- thirdChild.displayName %>
+                 */
+                @Data
+                @NoArgsConstructor
+                public static class <%- util.capFirst(thirdChild.code) %> extends Serializable {
+                    private static final long serialVersionUID = 1L;
+
+                            <%_ if (thirdChild.modelFields != null && thirdChild.modelFields.length > 0) { -%>
+                                <%_ thirdChild.modelFields.forEach(field => {
+                                    if (apiType == "Save" && field.bizType == "ID") {
+                                        return;
+                                    } -%>
+                    /**
+                     * <%- field.displayName %>
+                     */
+                    <%_ if (field.codeFieldType === 'Long') { -%>
+                    @JsonSerialize(using = LongJsonSerializer.class)
+                    <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
+                        <%_ if (field.enumType == 'Integer') { -%>
+                    @JsonSerialize(using = IntegerEnumSerializer.class)
+                        <%_ } else { -%>
+                    @JsonSerialize(using = StringEnumSerializer.class)
+                        <%_ } -%>
+                    <%_ } -%>
+                    @ApiModelProperty("<%- field.displayName %>")
+                            <%_ if (field.fieldType == "RELATION_MS_MASTER") { -%>
+                                <%_ if (field.refCount == 'REF_MANY') { -%>
+                    @Valid
+                    private List<<%- util.capFirst(field.refModelCode) %>> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
+
+                                <%_ } else { -%>
+                    @Valid
+                    private <%- util.capFirst(field.refModelCode) %> <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>();
+
+                                <%_ } -%>
+                            <%_ } else { -%>
+                    private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
+
+                            <%_ } -%>
+                        <%_ }) -%>
+                    <%_ } -%>
+
+                        <%_ if (thirdChild.children != null && thirdChild.children.length > 0) { -%>
+                            <%_ thirdChild.children.forEach(fourthChild => {
+                                if (fourthChild.relationType == 'RELATION_SINGLE_REF' || fourthChild.relationType == "RELATION_MS_SLAVE") {
+                                    return;
+                                }
+                                optionArray.push(util.capFirst(table.code) + "_" + util.capFirst(firstChild.code) + "_" + util.capFirst(secondChild.code) + "_" + util.capFirst(thirdChild.code) + "_" + util.capFirst(fourthChild.code))
+                            -%>
+                    /**
+                     * <%- fourthChild.displayName %>
+                     */
+                    @Data
+                    @NoArgsConstructor
+                    public static class <%- util.capFirst(fourthChild.code) %> extends Serializable {
+                        private static final long serialVersionUID = 1L;
+
+                                <%_ if (fourthChild.modelFields != null && fourthChild.modelFields.length > 0) { -%>
+                                    <%_ fourthChild.modelFields.forEach(field => {
+                                        if (apiType == "Save" && field.bizType == "ID") {
+                                            return;
+                                        } -%>
+                        /**
+                         * <%- field.displayName %>
+                         */
+                        <%_ if (field.codeFieldType === 'Long') { -%>
+                        @JsonSerialize(using = LongJsonSerializer.class)
+                        <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
+                            <%_ if (field.enumType == 'Integer') { -%>
+                        @JsonSerialize(using = IntegerEnumSerializer.class)
+                            <%_ } else { -%>
+                        @JsonSerialize(using = StringEnumSerializer.class)
+                            <%_ } -%>
+                        <%_ } -%>
+                        @ApiModelProperty("<%- field.displayName %>")
+                                <%_ if (field.fieldType == "RELATION_MS_MASTER") { -%>
+                                    <%_ if (field.refCount == 'REF_MANY') { -%>
+                        @Valid
+                        private List<<%- util.capFirst(field.refModelCode) %>> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
+
+                                    <%_ } else { -%>
+                        @Valid
+                        private <%- util.capFirst(field.refModelCode) %> <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>();
+
+                                    <%_ } -%>
+                                <%_ } else { -%>
+                        private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
+
+                                    <%_ } -%>
+                                <%_ }) -%>
+                            <%_ } -%>
+                        }
+                                    <%_ }) -%>
+                                <%_ } -%>
+                    }
+                            <%_ }) -%>
+                        <%_ } -%>
+                }
+                    <%_ }) -%>
+                <%_ } -%>
+            }
+            <%_ }) -%>
+        <%_ } -%>
+    }
+
+    /**
+     * 流程配置项
+     */
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class <%- util.capFirst(apiClassName) %>Option implements Serializable {
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 排除的模型集合
+         */
+        @ApiModelProperty(value = "排除的模型集合", hidden = true)
+        private List<ModelPath> excludes = new ArrayList<>();
+
+        /**
+         * 模型路径
+         */
+        public enum ModelPath {
+        <%_ if (optionArray != null && optionArray.length > 0) { -%>
+               <%_ optionArray.forEach(option => { -%>
+            <%- option %>,
+                <%_}) -%>
+        <%_ } -%>
+            ;
+        }
+
+    }
+
+}
