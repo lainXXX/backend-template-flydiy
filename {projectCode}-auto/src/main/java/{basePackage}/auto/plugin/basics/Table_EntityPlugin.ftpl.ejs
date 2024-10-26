@@ -1,8 +1,5 @@
 <%# 定义页面模版变量 -%>
-<%_
-const classNameLower = util.uncapFirst(className);
-const firstChildren = table.children;
--%>
+<%_ const classNameLower = util.uncapFirst(className); -%>
 package <%- basePackage %>;
 
 <%_ if (entityPluginImprots != null && entityPluginImprots.length > 0) { -%>
@@ -828,77 +825,4 @@ public interface <%- className %>Plugin {
      */
     default void afterOnSaveOrUpdate(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) {}
 
-    <%_ if (projectInfo.modelVersionType != "OLD") { -%>
-    /**
-     * 查询数据之前的操作
-     * 共有一处调用该方法：
-     * 1. OrderMasterServiceImpl 根据条件查询数量
-     *
-     * @param query      查询对象（条件）
-     * @param methodName 方法名称
-     * @param context    上下文
-     */
-    default void beforeOnListQuery(OrderModelListCriteria query, String methodName, Map<String, Object> context) {
-    }
-
-    /**
-     * 查询数据之后的操作（单条记录）
-     * 共有一处调用该方法：
-     * 1. OrderMasterServiceImpl 不分页查询
-     *
-     * @param result     单个结果（VO）
-     * @param methodName 方法名称
-     * @param context    上下文
-     */
-    default void afterOnListQuery(OrderModelListVO result, String methodName, Map<String, Object> context) {
-    }
-
-    /**
-     * 查询数据之后的操作（多条记录）
-     * 共有一处调用该方法：
-     * 1. OrderMasterServiceImpl 不分页查询
-     *
-     * @param results    多个结果（VO）
-     * @param methodName 方法名称
-     * @param context    上下文
-     */
-    default void afterOnListQuery(List<OrderModelListVO> results, String methodName, Map<String, Object> context) {
-    }
-
-    /**
-     * 查询数据之前的操作
-     * 共有一处调用该方法：
-     * 1. OrderMasterServiceImpl 根据条件查询数量
-     *
-     * @param query      查询对象（条件）
-     * @param methodName 方法名称
-     * @param context    上下文
-     */
-    default void beforeOnPageQuery(OrderModelPageListCriteria query, String methodName, Map<String, Object> context) {
-    }
-
-    /**
-     * 查询数据之后的操作（单条记录）
-     * 共有一处调用该方法：
-     * 1. OrderMasterServiceImpl 分页查询
-     *
-     * @param result     单个结果（VO）
-     * @param methodName 方法名称
-     * @param context    上下文
-     */
-    default void afterOnPageQuery(OrderModelPageListVO result, String methodName, Map<String, Object> context) {
-    }
-
-    /**
-     * 查询数据之后的操作（多条记录）
-     * 共有一处调用该方法：
-     * 1. OrderMasterServiceImpl 分页查询
-     *
-     * @param results    多个结果（VO）
-     * @param methodName 方法名称
-     * @param context    上下文
-     */
-    default void afterOnPageQuery(List<OrderModelPageListVO> results, String methodName, Map<String, Object> context) {
-    }
-    <%_ } -%>
 }
