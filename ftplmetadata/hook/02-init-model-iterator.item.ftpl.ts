@@ -141,6 +141,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                             child.relationType = currentModelField.fieldType;
                             child.refCount = currentModelField.refCount;
                             child.modelFields = refModelFieldList;
+                            child.masterRelationField = currentModelField;
                             if (refFieldList && refFieldList.length > 0) {
                                 child.relationField = refFieldList[0];
                             }
