@@ -262,6 +262,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}PageListByModeCriteria;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}ListByModeCriteria;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basic.${className}PageListByModeVO;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.RollHandleUtil;`);
         }
 
         // serviceImpl
