@@ -235,7 +235,7 @@ export class WebFtpl extends MainHandler {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}DeleteByModeCriteria;`);
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}PageListByModeCriteria;`);
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}ListByModeCriteria;`);
-                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basic.${className}PageListByModeVO;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}PageListByModeVO;`);
                 }
 
                 basePackage = projectInfo.basePackage + ".auto.web.basics.normal";
