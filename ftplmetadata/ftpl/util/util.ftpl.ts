@@ -143,5 +143,12 @@ export class UtilFtpl extends MainHandler {
                 webUtilImports: webUtilImports
             }));
 
+        // 模型QueryWrapper构造工具类（抽象）
+        await fs.writeFile(`${autoSourceBasePath}/util/AbstractModelSearchUtil.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/AbstractModelSearchUtil.ftpl.ejs`),
+            {
+                basePackage: basePackage
+            }));
+
     }
 }
