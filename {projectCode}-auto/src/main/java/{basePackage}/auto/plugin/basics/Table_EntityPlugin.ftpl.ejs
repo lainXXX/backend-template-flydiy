@@ -1,5 +1,8 @@
 <%# 定义页面模版变量 -%>
-<%_ const classNameLower = util.uncapFirst(className); -%>
+<%_
+const classNameLower = util.uncapFirst(className);
+const firstChildren = table.children;
+-%>
 package <%- basePackage %>;
 
 <%_ if (entityPluginImprots != null && entityPluginImprots.length > 0) { -%>
@@ -825,4 +828,314 @@ public interface <%- className %>Plugin {
      */
     default void afterOnSaveOrUpdate(List<<%- poClassName + 'PO' %>> records, String methodName, Map<String, Object> context) {}
 
+    <%_ if (projectInfo.modelVersionType != "OLD") { -%>
+    // ======================V8======================
+    /**
+     * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 根据条件查询数量
+     *
+     * @param query      查询对象（条件）
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void beforeOnListByModeQuery(<%- className %>ListByModeCriteria query, String methodName, Map<String, Object> context) {
+    }
+
+    /**
+     * 查询数据之后的操作（单条记录）
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 不分页查询
+     *
+     * @param result     单个结果（VO）
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void afterOnListByModeQuery(<%- className %>ListByModeVO result, String methodName, Map<String, Object> context) {
+    }
+
+    /**
+     * 查询数据之后的操作（多条记录）
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 不分页查询
+     *
+     * @param results    多个结果（VO）
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void afterOnListByModeQuery(List<<%- className %>ListByModeVO> results, String methodName, Map<String, Object> context) {
+    }
+
+    /**
+     * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>rMasterServiceImpl 根据条件查询数量
+     *
+     * @param query      查询对象（条件）
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void beforeOnPageByModeQuery(<%- className %>PageListByModeCriteria query, String methodName, Map<String, Object> context) {
+    }
+
+    /**
+     * 查询数据之后的操作（单条记录）
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 分页查询
+     *
+     * @param result     单个结果（VO）
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void afterOnPageByModeQuery(<%- className %>PageListByModeVO result, String methodName, Map<String, Object> context) {
+    }
+
+    /**
+     * 查询数据之后的操作（多条记录）
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 分页查询
+     *
+     * @param results    多个结果（VO）
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void afterOnPageByModeQuery(List<<%- className %>PageListByModeVO> results, String methodName, Map<String, Object> context) {
+    }
+
+    /**
+     * 保存数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 单条新增
+     *
+     * @param form       表单
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void beforeOnCreateByModeForm(<%- className %>SaveByModeForm.<%- className %> form, String methodName, Map<String, Object> context) {
+    }
+
+    <%_ if (firstChildren != null && firstChildren.length > 0) { -%>
+     <%_ firstChildren.forEach(firstChild => { -%>
+    /**
+     * 保存数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 单条新增
+     *
+     * @param form       表单
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void beforeOnCreateByModeForm(<%- className %>SaveByModeForm.<%- util.capFirst(firstChild.code) %> form, String methodName, Map<String, Object> context) {
+    }
+
+        <%_ if (firstChild.children != null && firstChild.children.length > 0) { -%>
+         <%_ firstChild.children.forEach(secondChild => { -%>
+    /**
+     * 保存数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 单条新增
+     *
+     * @param form       表单
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void beforeOnCreateByModeForm(<%- className %>SaveByModeForm.<%- util.capFirst(firstChild.code) %>.<%- util.capFirst(secondChild.code) %> form, String methodName, Map<String, Object> context) {
+    }
+
+         <%_ }) -%>
+        <%_ } -%>
+     <%_ }) -%>
+    <%_ } -%>
+    /**
+     * 更新数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 单条新增
+     *
+     * @param form       表单
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void beforeOnUpdateByModeForm(<%- className %>UpdateByModeForm.<%- className %> form, String methodName, Map<String, Object> context) {
+    }
+
+    <%_ if (firstChildren != null && firstChildren.length > 0) { -%>
+     <%_ firstChildren.forEach(firstChild => { -%>
+    /**
+     * 更新数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 单条新增
+     *
+     * @param form       表单
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void beforeOnUpdateByModeForm(<%- className %>UpdateByModeForm.<%- util.capFirst(firstChild.code) %> form, String methodName, Map<String, Object> context) {
+    }
+
+        <%_ if (firstChild.children != null && firstChild.children.length > 0) { -%>
+         <%_ firstChild.children.forEach(secondChild => { -%>
+    /**
+     * 更新数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 单条新增
+     *
+     * @param form       表单
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void beforeOnUpdateByModeForm(<%- className %>UpdateByModeForm.<%- util.capFirst(firstChild.code) %>.<%- util.capFirst(secondChild.code) %> form, String methodName, Map<String, Object> context) {
+    }
+
+         <%_ }) -%>
+        <%_ } -%>
+     <%_ }) -%>
+    <%_ } -%>
+    /**
+     * 保存数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 单条新增
+     *
+     * @param form       表单
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void beforeOnCreateByModeForm(<%- className %>FlowForm.<%- className %> form, String methodName, Map<String, Object> context) {
+    }
+
+    <%_ if (firstChildren != null && firstChildren.length > 0) { -%>
+     <%_ firstChildren.forEach(firstChild => { -%>
+    /**
+     * 保存数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 单条新增
+     *
+     * @param form       表单
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void beforeOnCreateByModeForm(<%- className %>FlowForm.<%- util.capFirst(firstChild.code) %> form, String methodName, Map<String, Object> context) {
+    }
+
+        <%_ if (firstChild.children != null && firstChild.children.length > 0) { -%>
+         <%_ firstChild.children.forEach(secondChild => { -%>
+    /**
+     * 保存数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 单条新增
+     *
+     * @param form       表单
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void beforeOnCreateByModeForm(<%- className %>FlowForm.<%- util.capFirst(firstChild.code) %>.<%- util.capFirst(secondChild.code) %> form, String methodName, Map<String, Object> context) {
+    }
+
+         <%_ }) -%>
+        <%_ } -%>
+     <%_ }) -%>
+    <%_ } -%>
+    /**
+     * 更新数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 单条新增
+     *
+     * @param form       表单
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void beforeOnUpdateByModeForm(<%- className %>FlowForm.<%- className %> form, String methodName, Map<String, Object> context) {
+    }
+
+    <%_ if (firstChildren != null && firstChildren.length > 0) { -%>
+     <%_ firstChildren.forEach(firstChild => { -%>
+    /**
+     * 更新数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 单条新增
+     *
+     * @param form       表单
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void beforeOnUpdateByModeForm(<%- className %>FlowForm.<%- util.capFirst(firstChild.code) %> form, String methodName, Map<String, Object> context) {
+    }
+
+        <%_ if (firstChild.children != null && firstChild.children.length > 0) { -%>
+         <%_ firstChild.children.forEach(secondChild => { -%>
+    /**
+     * 更新数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 单条新增
+     *
+     * @param form       表单
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void beforeOnUpdateByModeForm(<%- className %>FlowForm.<%- util.capFirst(firstChild.code) %>.<%- util.capFirst(secondChild.code) %> form, String methodName, Map<String, Object> context) {
+    }
+
+         <%_ }) -%>
+        <%_ } -%>
+     <%_ }) -%>
+    <%_ } -%>
+    /**
+     * 查询数据之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 根据条件删除
+     *
+     * @param query      查询对象
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void beforeOnDelete(<%- className %>DeleteByModeCriteria query, String methodName, Map<String, Object> context) {
+    }
+
+    /**
+     * 启动流程之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 启动流程
+     *
+     * @param form       表单
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void beforeOnFlowStartForm(<%- className %>FlowForm.StartForm form, String methodName, Map<String, Object> context) {
+    }
+
+    /**
+     * 启动流程之后的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 启动流程
+     *
+     * @param result     流程启动结果信息
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void afterOnFlowStartForm(<%- className %>FlowVO.StartResultVO result, String methodName, Map<String, Object> context) {
+    }
+
+    /**
+     * 流程任务操作之前的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 流程任务操作
+     *
+     * @param form       表单
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void beforeOnFlowHandleTaskForm(<%- className %>FlowForm.HandleTaskForm form, String methodName, Map<String, Object> context) {
+    }
+
+    /**
+     * 流程任务操作之后的操作
+     * 共有一处调用该方法：
+     * 1. <%- className %>MasterServiceImpl 流程任务操作
+     *
+     * @param result     流程启动结果信息
+     * @param methodName 方法名称
+     * @param context    上下文
+     */
+    default void afterOnFlowHandleTaskForm(<%- className %>FlowVO.HandleTaskResultVO result, String methodName, Map<String, Object> context) {
+    }
+    <%_ } -%>
 }
