@@ -11,6 +11,7 @@ import org.springframework.cloud.openfeign.FeignClient;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 
+<%_ if(projectInfo.modelVersionType != "NEW") { -%>
 /**
  * 序列号规则接口（旧版）
  *
@@ -18,6 +19,15 @@ import org.springframework.web.bind.annotation.RequestBody;
  */
 @Api(tags = "序列号规则接口")
 @FeignClient(name = "nts-foundation-md")
+<%_ } else { -%>
+/**
+ * 序列号规则相关接口（系统内置，运行态）
+ *
+ * @author 飞速低代码平台
+ */
+@Api(tags = "序列号规则接口")
+@FeignClient(name = "nts-foundation-runtime-system", url = "${lowcode.runtime.admin.address:}")
+<%_ } -%>
 public interface SequenceRuleApi {
 
     /**
