@@ -217,7 +217,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return record.getId();
     }
 
-    // apiType == 'UPDATE'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean update(<%- className + 'Form' %> form) {
@@ -357,7 +356,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return updateFlag > 0;
     }
 
-    // apiType == 'FINDONE'
     @Override
     public <%- className + 'VO' %> findById(<%- idType %> id) {
 
@@ -466,7 +464,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return true;
     }
 
-    // apiType == 'SEARCH'
     @Override
     public PageData<<%- className + 'VO' %>> pageList(<%- className %>Query query, PageQuery pageQuery) {
 
@@ -592,7 +589,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
 <%_ if (projectInfo.modelVersionType != "NEW") {-%>
 
-    // apiType == 'SAVE_OR_UPDATE'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public <%- idType %> saveOrUpdate(<%- className + 'Form' %> form) {
@@ -761,7 +757,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return record.getId();
     }
 
-    // apiType == 'BATCH_CREATE'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public List<<%- idType %>> saveBatch(List<<%- className + 'Form' %>> forms) {
@@ -852,7 +847,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return ids;
     }
 
-    // apiType == 'IMPORT'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean importExcel(List<<%- importFormClassName %>> forms) {
@@ -884,7 +878,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return true;
     }
 
-    // apiType == 'NEW_IMPORT')
     @Override
     @Transactional(rollbackFor = Exception.class)
     public List<<%- importFormClassName %>> importExcel(String importMode, List<<%- importFormClassName %>> forms, ImportResultVO importResultVO) {
@@ -1199,7 +1192,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return failureDataList;
     }
 
-    // apiType == 'BATCH_UPDATE'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean updateBatch(List<<%- className + 'Form' %>> forms) {
@@ -1315,7 +1307,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return true;
     }
 
-    // apiType == 'BATCH_DELETE'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public boolean deleteByIds(List<<%- idType %>> ids) {
@@ -1335,8 +1326,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
         // 执行预留前置事件
         <%- classNameLower %>Plugin.beforeOnDeleteByIds(ids, "deleteByIds", context);
-
-
 
         // 查询数据库
         <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
@@ -1375,7 +1364,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return true;
     }
 
-    // apiType == 'BATCH_FINDONE'
     @Override
     public List<<%- className + 'VO' %>> findByIds(List<<%- idType %>> ids) {
 
@@ -1431,7 +1419,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return results;
     }
 
-    // apiType == 'FUZZY_SEARCH'
     @Override
     public PageData<<%- className + 'VO' %>> fuzzyPageList(<%- className %>FuzzyQuery query, PageQuery pageQuery) {
 
@@ -1478,7 +1465,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             <%_ } -%>
             });
         }
-
 
         <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         IPage<<%- pojoPOClassName %>> pageResult = mapper.logicSelectPage(page, queryWrapper);
@@ -1551,7 +1537,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     <%_ } -%>
     }
 
-    // apiType == 'FUZZY_SEARCH'
     @Override
     public PageData<<%- className + 'VO' %>> fuzzyPageList(<%- className %>FuzzyQuery query, PageQuery pageQuery, Map<String, String> sort) {
 
@@ -1658,7 +1643,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%- classNameLower %>Plugin.<%- 'afterOnFuzzyPageListQueryList' %>(results, "fuzzyPageList", context);
 
         pageResultVO.setRows(results);
-
         }
 
         return pageResultVO;
@@ -1667,7 +1651,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%_ } -%>
     }
 
-    // apiType == 'COUNT_SEARCH'
     @Override
     public Long listCount(<%- className %>Query query) {
 
@@ -1694,7 +1677,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return count;
     }
 
-    // apiType == 'DELETE_BY_PARAM'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Long deleteByParam(<%- className %>Query query) {
@@ -1763,7 +1745,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return Long.valueOf(records.size());
     }
 
-    // apiType == 'FINDONE_BY_PARAM'
     @Override
     public <%- className + 'VO' %> listOne(<%- className %>Query query) {
 
@@ -1820,7 +1801,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return result;
     }
 
-    // apiType == 'FUZZY_FINDALL'
     @Override
     public List<<%- className + 'VO' %>> fuzzyList(<%- className %>FuzzyQuery query) {
 
@@ -1909,7 +1889,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%_ } -%>
     }
 
-    // apiType == 'FUZZY_FINDALL'
     @Override
     public List<<%- className + 'VO' %>> fuzzyList(<%- className %>FuzzyQuery query, Map<String, String> sort) {
 
@@ -1993,7 +1972,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%_ } -%>
     }
 
-    // apiType == 'FINDALL'
     @Override
     public List<<%- className + 'VO' %>> list(<%- className %>Query query) {
 
@@ -2086,7 +2064,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return results;
     }
 
-    // apiType == 'EXPORT'
     @Override
     public List<<%- exportMethodVOClassName %>> export(<%- exportMethodClassName %>Query query) {
 
@@ -2152,7 +2129,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return results;
     }
 
-    // apiType == 'EXPORT'
     @Override
     public List<<%- exportMethodVOClassName %>> export(<%- exportMethodClassName %>Query query, int pageIndex, int pageSize) {
 
@@ -2214,7 +2190,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return exportDataList;
     }
 
-    // apiType == 'EXPORT'
     @Override
     public List<<%- exportMethodVOClassName %>> getExportDataByIds(List<<%- idType %>> ids) {
 
@@ -2256,7 +2231,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return exportDataList;
     }
 
-    // apiType == 'ADVANCE_SEARCH'
     @Override
     public PageData<<%- className + 'VO' %>> advancePageList(<%- className %>AdvancePageListCriteria query, PageQuery pageQuery) {
 
@@ -2344,7 +2318,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return pageResultVO;
     }
 
-    // apiType == 'ADVANCE_FINDONE_BY_PARAM'
     @Override
     public <%- className + 'VO' %> advanceListOne(<%- className %>AdvanceListOneCriteria query) {
 
@@ -2387,7 +2360,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return result;
     }
 
-    // apiType == 'ADVANCE_FINDALL'
     @Override
     public List<<%- className + 'VO' %>> advanceList(<%- className %>AdvanceListCriteria query) {
 
@@ -2458,7 +2430,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return results;
     }
 
-    // apiType == 'ADVANCE_COUNT_SEARCH'
     @Override
     public Long advanceListCount(<%- className %>AdvanceListCountCriteria query) {
 
@@ -2483,7 +2454,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return count;
     }
 
-    // apiType == 'ADVANCE_EXPORT'
     @Override
     public List<<%- className %>AdvanceExportVO> advanceExport(<%- className %>AdvanceExportCriteria query, int pageIndex, int pageSize) {
 
@@ -2542,7 +2512,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return exportDataList;
     }
 
-    // apiType == 'ADVANCE_EXPORT'
     @Override
     public List<<%- className %>AdvanceExportVO> getAdvanceExportDataByIds(List<<%- idType %>> ids) {
 
@@ -2583,7 +2552,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return exportDataList;
     }
 
-    // apiType == 'ADVANCE_EXPORT'
     @Override
     public Long getAdvanceExportTotal(<%- className %>AdvanceExportCriteria query) {
 
@@ -2605,7 +2573,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return count;
     }
 
-    // apiType == 'PROCESS_START'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public <%- className %>ProcessStartVO processStart(<%- className %>ProcessStartForm form) {
@@ -2751,7 +2718,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return vo;
     }
 
-    // apiType == 'PROCESS_START'
     @Override
     public <%- className %>ProcessStartVO processStart(<%- pojoPOClassName %> record, String title, String processDefinitionKey, String processDefinitionId, Integer priority) {
 
@@ -2823,7 +2789,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return vo;
     }
 
-    // apiType == 'PROCESS_TASK_HANDLE'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public Boolean processTaskHandle(<%- className %>ProcessTaskHandleForm form) {
@@ -2925,7 +2890,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         }
     }
 
-    // apiType == 'PROCESS_TASKS'
     @Override
     public List<<%- processTasksVOClassName %>> processTasks(<%- idType %> id) {
 
@@ -2960,7 +2924,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return CollUtil.newArrayList();
     }
 
-    // apiType == 'PROCESS_CHART'
     @Override
     public <%- className %>ProcessChartVO processChart(<%- idType %> id) {
 
@@ -2994,7 +2957,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return null;
     }
 
-    // apiType == 'PROCESS_STATUS'
     @Override
     public <%- className %>ProcessStatusVO processStatus(<%- idType %> id) {
 
@@ -3062,7 +3024,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return null;
     }
 
-    // apiType == 'START_WORK_FLOW'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public ResponseInfo<<%- defaultObjectClassName %>> startFlow(<%- className %>DTO dto) {
@@ -3156,7 +3117,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return ResponseInfo.<<%- defaultObjectClassName %>>success().data(record.getId());
     }
 
-    // apiType == 'WORK_FLOW_APPROVAL'
     @Override
     public boolean flowCenterChangeStateById(ProcessHandlerParamsVo processHandlerParamsVo, String state) {
 
@@ -3185,7 +3145,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return this.updateById(record);
     }
 
-    // apiType == 'WORK_FLOW_APPROVAL'
     @Override
     @Transactional(rollbackFor = Exception.class)
     public <%- idType %> flowApproval(ApprovalForm form) {
@@ -3204,7 +3163,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         }
     }
 
-    // apiType == 'WORK_FLOW_APPROVAL'
     @Override
     public boolean workflowChangeStateById(ProcessHandlerParamsVo params, String state) {
 
@@ -3234,7 +3192,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     <%_ } -%>
     }
 
-    // apiType === 'UNIVERSAL_SELECTION'
     @Override
     public List<<%- voClassName %>> selectByUniqueKeyArray(List<<%- defaultObjectClassName %>> uniqueKeyArray, String fieldCode) {
         QueryWrapper<<%- pojoPOClassName %>> queryWrapper = new QueryWrapper<>();
@@ -3249,7 +3206,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     }
 
 <%_ if (enableTreeList) { -%>
-    // apiType === 'TREE_LIST'
     @Override
     public List<<%- voClassName %>> treeList(<%- className %>Query query) {
 
@@ -3319,7 +3275,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return resultTree;
     }
 
-    // apiType === 'TREE_LIST'
     @Override
     public List<<%- voClassName %>> lazyTreeList(<%- className %>Query query) {
 
