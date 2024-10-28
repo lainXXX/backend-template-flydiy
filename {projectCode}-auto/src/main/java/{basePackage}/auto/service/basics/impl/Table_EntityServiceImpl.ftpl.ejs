@@ -3376,7 +3376,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                 List<<%- className %>PO> masterRecords = CollUtil.newArrayList(masterRecord);
 
                 // 执行预留前置事件
-                <%- util.uncapFirst(className) %>Plugin.beforeOnCreateByMode(masterRecords, "saveByMode", context);
+                <%- util.uncapFirst(className) %>Plugin.beforeOnCreate(masterRecords, "saveByMode", context);
 
                 masterRecord = CollUtil.getFirst(masterRecords);
 
@@ -3451,7 +3451,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                             List<<%- util.capFirst(child.code) %>PO> slaveRecords = CollUtil.newArrayList(slaveRecord);
 
                             // 执行预留前置事件
-                            <%- util.uncapFirst(child.code) %>Plugin.beforeOnCreateByMode(slaveRecords, "saveByMode", context);
+                            <%- util.uncapFirst(child.code) %>Plugin.beforeOnCreate(slaveRecords, "saveByMode", context);
                             slaveRecord = CollUtil.getFirst(slaveRecords);
 
                             // 数据权限过滤
@@ -3525,7 +3525,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                         List<<%- util.capFirst(tertiary.code) %>PO> tertiaryRecords = CollUtil.newArrayList(tertiaryRecord);
 
                                         // 执行预留前置事件
-                                        <%- util.uncapFirst(tertiary.code) %>Plugin.beforeOnCreateByMode(tertiaryRecords, "saveByMode", context);
+                                        <%- util.uncapFirst(tertiary.code) %>Plugin.beforeOnCreate(tertiaryRecords, "saveByMode", context);
                                         tertiaryRecord = CollUtil.getFirst(tertiaryRecords);
 
                                         // 数据权限过滤
@@ -3645,7 +3645,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                 List<<%- className %>PO> masterRecords = CollUtil.newArrayList(masterRecord);
 
                 // 执行预留前置事件
-                <%- util.uncapFirst(className) %>Plugin.beforeOnUpdateByMode(masterRecords, "updateByMode", context);
+                <%- util.uncapFirst(className) %>Plugin.beforeOnUpdate(masterRecords, "updateByMode", context);
 
                 masterRecord = CollUtil.getFirst(masterRecords);
 
@@ -3769,7 +3769,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                             List<<%- util.capFirst(child.code) %>PO> slaveRecords = CollUtil.newArrayList(slaveRecord);
 
                             // 执行预留前置事件
-                            <%- util.uncapFirst(child.code) %>Plugin.beforeOnUpdateByMode(slaveRecords, "updateByMode", context);
+                            <%- util.uncapFirst(child.code) %>Plugin.beforeOnUpdate(slaveRecords, "updateByMode", context);
                             slaveRecord = CollUtil.getFirst(slaveRecords);
 
                             // 数据权限过滤
@@ -3889,7 +3889,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                             List<<%- util.capFirst(tertiary.code) %>PO> tertiaryRecords = CollUtil.newArrayList(tertiaryRecord);
 
                                             // 执行预留前置事件
-                                            <%- util.uncapFirst(tertiary.code) %>Plugin.beforeOnUpdateByMode(tertiaryRecords, "updateByMode", context);
+                                            <%- util.uncapFirst(tertiary.code) %>Plugin.beforeOnUpdate(tertiaryRecords, "updateByMode", context);
                                             tertiaryRecord = CollUtil.getFirst(tertiaryRecords);
 
                                             // 数据权限过滤
@@ -4049,7 +4049,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                                 List<<%- util.capFirst(tertiary.code) %>PO> tertiaryRecords = CollUtil.newArrayList(tertiaryRecord);
 
                                                 // 执行预留前置事件
-                                                <%- util.uncapFirst(tertiary.code) %>Plugin.beforeOnUpdateByMode(tertiaryRecords, "updateByMode", context);
+                                                <%- util.uncapFirst(tertiary.code) %>Plugin.beforeOnUpdate(tertiaryRecords, "updateByMode", context);
                                                 tertiaryRecord = CollUtil.getFirst(tertiaryRecords);
 
                                                 // 数据权限过滤
@@ -4240,7 +4240,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
         // 删除数量超过限制，则滚动分批删除
         if (count > 1000) {
-                                                                                                                                                                                                            List<<%-%>>> deletedCounts = CollUtil.newArrayList(0L);
             List<<%- idType %>> deletedCounts = CollUtil.newArrayList();
             List<MPJLambdaWrapper<<%- className %>PO>> wrappers = CollUtil.newArrayList(wrapper);
             RollHandleUtil.<<%- idType %>, <%- className %>PO>handle(
@@ -4298,8 +4297,9 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                             // ======================以下是主模型的从模型的删除======================
                             for (<%- idType %> masterId : masterIds) {
 
-                                <%_ for (let child of table.children) { -%>
-                                    <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
+                                <%_ if (table.children != null && table.children.length > 0) { -%>
+                                    <%_ for (let child of table.children) { -%>
+                                        <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
                                 // 先查数量再决定删除方式，防止删除数量过多
                                 Long count = this.find<%- util.capFirst(child.code) %>CountBy<%- child.relationField.fieldName%>(masterId);
 
@@ -4351,6 +4351,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                     }
                                 }
                                     <%_ } -%>
+                                <%_ } -%>
                                 <%_ } -%>
                             }
 
@@ -4420,8 +4421,9 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             // ======================以下是主模型的从模型的删除======================
             for (Long masterId : masterIds) {
 
-                <%_ for (let child of table.children) { -%>
-                    <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
+                 <%_ if (table.children != null && table.children.length > 0) { -%>
+                     <%_ for (let child of table.children) { -%>
+                        <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
                 // 先查数量再决定删除方式，防止删除数量过多
                 Long count = this.find<%- util.capFirst(child.code) %>CountBy<%- child.relationField.fieldName%>(masterId);
 
@@ -4473,6 +4475,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                     }
                 }
                     <%_ } -%>
+                <%_ } -%>
                 <%_ } -%>
             }
 
