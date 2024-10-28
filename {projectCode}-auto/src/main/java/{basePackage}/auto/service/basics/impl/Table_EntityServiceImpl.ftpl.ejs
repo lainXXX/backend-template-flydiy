@@ -4140,7 +4140,11 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                         List<Long> slaveIds = slaveList.stream().map(<%- util.capFirst(child.code) %>PO::getId).collect(Collectors.toList());
 
                                         // 删除从模型数据
+                                        <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
+                                        <%- util.uncapFirst(child.code) %>Service.logicRemoveByIds(slaveIds);
+                                        <%_ } else { -%>
                                         <%- util.uncapFirst(child.code) %>Service.removeByIds(slaveIds);
+                                        <%_ } -%>
 
                                         <%_ if (child.children != null && child.children.length > 0) { -%>
                                             <%_ for (let tertiary of child.children) { -%>
@@ -4158,7 +4162,11 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                 List<Long> slaveIds = slaveList.stream().map(<%- util.capFirst(child.code) %>PO::getId).collect(Collectors.toList());
 
                                 // 删除从模型数据
-                                orderItemGroupService.removeByIds(slaveIds);
+                                <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
+                                <%- util.uncapFirst(child.code) %>Service.logicRemoveByIds(slaveIds);
+                                <%_ } else { -%>
+                                <%- util.uncapFirst(child.code) %>Service.removeByIds(slaveIds);
+                                <%_ } -%>
 
                                 <%_ if (child.children != null && child.children.length > 0) { -%>
                                     <%_ for (let tertiary of child.children) { -%>
@@ -4200,6 +4208,279 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
         // 返回结果
         return result;
+    }
+
+    @Override
+    public Long deleteByMode(<%- className %>DeleteByModeCriteria query) {
+
+        // 构建上下文
+        Map<String, Object> context = MapUtil.<String, Object>builder()
+                .put("query", query)
+                .build();
+
+        // 执行预留前置事件
+        orderModelPlugin.beforeOnDeleteByMode(query, "deleteByMode", context);
+
+        // 构建查询条件
+        MPJLambdaWrapper<<%- className %>PO> wrapper = <%- className %>SearchUtil.constructWrapper(query);
+        wrapper.getSelectColumns().clear();
+
+        // 查询主模型数据总数量
+        // 先查数量再决定删除方式，防止删除数量过多
+        <%_ if (table.modelConfig && table.modelConfig.enableLogicDelete) { -%>
+        Long count = mapper.logicSelectCount(wrapper);
+        <%_ } else { -%>
+        Long count = mapper.selectCount(wrapper);
+        <%_ } -%>
+
+        // 没有数据直接返回
+        if (count == null || count == 0) {
+            return 0L;
+        }
+
+        // 删除数量超过限制，则滚动分批删除
+        if (count > 1000) {
+                                                                                                                                                                                                            List<<%-%>>> deletedCounts = CollUtil.newArrayList(0L);
+            List<<%- idType %>> deletedCounts = CollUtil.newArrayList();
+            List<MPJLambdaWrapper<<%- className %>PO>> wrappers = CollUtil.newArrayList(wrapper);
+            RollHandleUtil.<<%- idType %>, <%- className %>PO>handle(
+                    1000,
+                    (size, lastId) -> {
+                        MPJLambdaWrapper<<%- className %>PO> rawWrapper = CollUtil.getFirst(wrappers);
+                        // 深拷贝
+                        MPJLambdaWrapper<<%- className %>PO> rollWrapper = ObjUtil.clone(rawWrapper);
+                        wrapper.selectAll(<%- className %>PO.class);
+                        rollWrapper.gt(lastId != null, <%- className %>PO::getId, lastId)
+                                .orderByAsc(<%- className %>PO::getId)
+                                .last("limit " + size);
+                        return mapper.selectList(rollWrapper);
+                    },
+                    (masterRecords) -> {
+
+                        // 开启事务
+                        TransactionStatus transactionStatus = dataSourceTransactionManager.getTransaction(transactionDefinition);
+
+                        try {
+                            // 获取主模型的所有id
+                            List<<%- idType %>> masterIds = masterRecords.stream().map(<%- className %>PO::getId).collect(Collectors.toList());
+
+                            // 删除主模型数据
+                            <%_ if (table.modelConfig && table.modelConfig.enableLogicDelete) { -%>
+                            mapper.logicDeleteBatchIds(masterIds);
+                            <%_ } else { -%>
+                            mapper.deleteBatchIds(masterIds);
+                            <%_ } -%>
+
+                            // ======================以下是主模型的关联字段的删除======================
+                            List<String> refIds = masterIds.stream().map(String::valueOf).collect(Collectors.toList());
+
+                            <%_ if (table.modelFields != null && table.modelFields.length > 0) { -%>
+                                <%_ for (let field of table.modelFields) { -%>
+                                    <%_ if (field.fieldType == "USER_MULTIPLE_CHOICE") { -%>
+                            // 删除-人员多选关联
+                            multiUserRefMapper.deleteByRefIds(<%- className %>PO.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, refIds);
+
+                                    <%_ } -%>
+                                    <%_ if (field.fieldType == "DEPT_MULTIPLE_CHOICE") { -%>
+                            // 删除-部门多选关联
+                            multiDeptRefMapper.deleteByRefIds(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, refIds);
+
+                                    <%_ } -%>
+                                    <%_ if (field.fieldType == "FILE_ATTACHMENT" || field.fieldType == "FILE_IMAGE") { -%>
+                            // 删除-附件数据
+                            multiFileRefMapper.deleteByRefId(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, refIds);
+
+                                    <%_ } -%>
+                                <%_ } -%>
+                            <%_ } -%>
+                            // ======================以上是主模型的关联字段的删除======================
+
+                            // ======================以下是主模型的从模型的删除======================
+                            for (<%- idType %> masterId : masterIds) {
+
+                                <%_ for (let child of table.children) { -%>
+                                    <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
+                                // 先查数量再决定删除方式，防止删除数量过多
+                                Long count = this.find<%- util.capFirst(child.code) %>CountBy<%- child.relationField.fieldName%>(masterId);
+
+                                // 删除数量超过限制，则滚动分批删除
+                                if (count > 100) {
+                                    RollHandleUtil.<<%- idType %>, <%- util.capFirst(child.code) %>PO>handle(
+                                            100,
+                                            (size, lastId) -> this.find<%- util.capFirst(child.code) %>CountBy<%- util.capFirst(child.relationField.fieldName) %>(masterId, size, lastId),
+                                            (slaveList) -> {
+                                                List<<%- idType %>> slaveIds = slaveList.stream().map(<%- util.capFirst(child.code) %>PO::getId).collect(Collectors.toList());
+
+                                                // 删除从模型数据
+                                                <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
+                                                <%- util.uncapFirst(child.code) %>Service.logicRemoveByIds(slaveIds);
+                                                <%_ } else { -%>
+                                                <%- util.uncapFirst(child.code) %>Service.removeByIds(slaveIds);
+                                                <%_ } -%>
+
+                                                <%_ if (child.children != null && child.children.length > 0) { -%>
+                                                    <%_ for (let tertiary of child.children) { -%>
+                                                        <%_ if (tertiary.relationType == "RELATION_MS_SLAVE") { -%>
+                                                // 删除孙模型数据
+                                                this.delete<%- util.capFirst(tertiary.code) + "By" + util.capFirst(child.code) + util.capFirst(tertiary.masterRelationField) %>ByIdIn(slaveIds);
+                                                        <%_ } -%>
+                                                    <%_ } -%>
+                                                <%_ } -%>
+                                            });
+                                } else {
+                                    List<<%- util.capFirst(child.code) %>PO> slaveList = this.findO<%- util.capFirst(child.code) %>ListBy<%- util.capFirst(child.relationField.fieldName) %>(masterId);
+
+                                    if (CollUtil.isNotEmpty(slaveList)) {
+                                        List<Long> slaveIds = slaveList.stream().map(<%- util.capFirst(child.code) %>PO::getId).collect(Collectors.toList());
+
+                                        // 删除从模型数据
+                                        <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
+                                        <%- util.uncapFirst(child.code) %>Service.logicRemoveByIds(slaveIds);
+                                        <%_ } else { -%>
+                                        <%- util.uncapFirst(child.code) %>Service.removeByIds(slaveIds);
+                                        <%_ } -%>
+
+                                        <%_ if (child.children != null && child.children.length > 0) { -%>
+                                            <%_ for (let tertiary of child.children) { -%>
+                                                <%_ if (tertiary.relationType == "RELATION_MS_SLAVE") { -%>
+                                        // 删除孙模型数据
+                                        this.delete<%- util.capFirst(tertiary.code) + "By" + util.capFirst(child.code) + util.capFirst(tertiary.masterRelationField) %>ByIdIn(slaveIds);
+                                                <%_ } -%>
+                                            <%_ } -%>
+                                        <%_ } -%>
+                                    }
+                                }
+                                    <%_ } -%>
+                                <%_ } -%>
+                            }
+
+                            // ======================以上是主模型的从模型的删除======================
+
+                            // 提交事务
+                            dataSourceTransactionManager.commit(transactionStatus);
+
+                            // 记录删除数量
+                            Long deletedCount = CollUtil.getFirst(deletedCounts) + masterRecords.size();
+                            deletedCounts.clear();
+                            deletedCounts.add(deletedCount);
+
+                        } catch (Exception e) {
+                            logger.error(e.getMessage(), e);
+
+                            // 事务回滚
+                            dataSourceTransactionManager.rollback(transactionStatus);
+                        }
+
+                    });
+
+            // 返回结果
+            return CollUtil.getFirst(deletedCounts);
+        } else {
+
+            // 查询主模型数据
+            wrapper.selectAll(<%- classPOName %>.class);
+            List<<%- classPOName %>> masterRecords = mapper.selectList(wrapper);
+
+
+            // 获取主模型的所有id
+            List<<%- idType %>> masterIds = masterRecords.stream().map(<%- classPOName %>::getId).collect(Collectors.toList());
+
+            // 删除主模型数据
+            <%_ if (table.modelConfig && table.modelConfig.enableLogicDelete) { -%>
+            mapper.logicDeleteBatchIds(masterIds);
+            <%_ } else { -%>
+            mapper.deleteBatchIds(masterIds);
+            <%_ } -%>
+
+            // ======================以下是主模型的关联字段的删除======================
+            List<String> refIds = masterIds.stream().map(String::valueOf).collect(Collectors.toList());
+
+            <%_ if (table.modelFields != null && table.modelFields.length > 0) { -%>
+                <%_ for (let field of table.modelFields) { -%>
+                    <%_ if (field.fieldType == "USER_MULTIPLE_CHOICE") { -%>
+            // 删除-人员多选关联
+            multiUserRefMapper.deleteByRefIds(<%- className %>PO.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, refIds);
+
+                    <%_ } -%>
+                    <%_ if (field.fieldType == "DEPT_MULTIPLE_CHOICE") { -%>
+            // 删除-部门多选关联
+            multiDeptRefMapper.deleteByRefIds(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, refIds);
+
+                    <%_ } -%>
+                    <%_ if (field.fieldType == "FILE_ATTACHMENT" || field.fieldType == "FILE_IMAGE") { -%>
+            // 删除-附件数据
+            multiFileRefMapper.deleteByRefId(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, refIds);
+
+                    <%_ } -%>
+                <%_ } -%>
+            <%_ } -%>
+
+            // ======================以上是主模型的关联字段的删除======================
+
+            // ======================以下是主模型的从模型的删除======================
+            for (Long masterId : masterIds) {
+
+                <%_ for (let child of table.children) { -%>
+                    <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
+                // 先查数量再决定删除方式，防止删除数量过多
+                Long count = this.find<%- util.capFirst(child.code) %>CountBy<%- child.relationField.fieldName%>(masterId);
+
+                // 删除数量超过限制，则滚动分批删除
+                if (count > 100) {
+                    RollHandleUtil.<<%- idType %>, <%- util.capFirst(child.code) %>PO>handle(
+                            100,
+                            (size, lastId) -> this.find<%- util.capFirst(child.code) %>CountBy<%- util.capFirst(child.relationField.fieldName) %>(masterId, size, lastId),
+                            (slaveList) -> {
+                                List<<%- idType %>> slaveIds = slaveList.stream().map(<%- util.capFirst(child.code) %>PO::getId).collect(Collectors.toList());
+
+                                // 删除从模型数据
+                                <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
+                                <%- util.uncapFirst(child.code) %>Service.logicRemoveByIds(slaveIds);
+                                <%_ } else { -%>
+                                <%- util.uncapFirst(child.code) %>Service.removeByIds(slaveIds);
+                                <%_ } -%>
+
+                                <%_ if (child.children != null && child.children.length > 0) { -%>
+                                    <%_ for (let tertiary of child.children) { -%>
+                                        <%_ if (tertiary.relationType == "RELATION_MS_SLAVE") { -%>
+                                // 删除孙模型数据
+                                this.delete<%- util.capFirst(tertiary.code) + "By" + util.capFirst(child.code) + util.capFirst(tertiary.masterRelationField) %>ByIdIn(slaveIds);
+                                        <%_ } -%>
+                                    <%_ } -%>
+                                <%_ } -%>
+                            });
+                } else {
+                    List<<%- util.capFirst(child.code) %>PO> slaveList = this.findO<%- util.capFirst(child.code) %>ListBy<%- util.capFirst(child.relationField.fieldName) %>(masterId);
+
+                    if (CollUtil.isNotEmpty(slaveList)) {
+                        List<<%- idType %>> slaveIds = slaveList.stream().map(<%- util.capFirst(child.code) %>PO::getId).collect(Collectors.toList());
+
+                        // 删除从模型数据
+                        <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
+                        <%- util.uncapFirst(child.code) %>Service.logicRemoveByIds(slaveIds);
+                        <%_ } else { -%>
+                        <%- util.uncapFirst(child.code) %>Service.removeByIds(slaveIds);
+                        <%_ } -%>
+
+                        <%_ if (child.children != null && child.children.length > 0) { -%>
+                            <%_ for (let tertiary of child.children) { -%>
+                                <%_ if (tertiary.relationType == "RELATION_MS_SLAVE") { -%>
+                        // 删除孙模型数据
+                        this.delete<%- util.capFirst(tertiary.code) + "By" + util.capFirst(child.code) + util.capFirst(tertiary.masterRelationField) %>ByIdIn(slaveIds);
+                                <%_ } -%>
+                            <%_ } -%>
+                        <%_ } -%>
+                    }
+                }
+                    <%_ } -%>
+                <%_ } -%>
+            }
+
+            // ======================以上是主模型的从模型的删除======================
+
+            // 返回结果
+            return (long) masterRecords.size();
+        }
     }
 <%_ } -%>
 
