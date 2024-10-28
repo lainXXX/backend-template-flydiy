@@ -1159,6 +1159,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                         apiClassName: apiClassName,
                         util: util,
                         apiType: apiType,
+                        tableByModeVOImports: tableByModeVOImports,
                         table: table
                     }
                 )
