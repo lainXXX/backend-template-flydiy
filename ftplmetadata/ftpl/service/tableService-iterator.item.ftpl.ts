@@ -131,7 +131,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}DeleteByModeCriteria;`);
             entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}PageListByModeCriteria;`);
             entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}ListByModeCriteria;`);
-            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basic.${className}PageListByModeVO;`);
+            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}PageListByModeVO;`);
         }
 
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
@@ -261,7 +261,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}DeleteByModeCriteria;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}PageListByModeCriteria;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}ListByModeCriteria;`);
-            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basic.${className}PageListByModeVO;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}PageListByModeVO;`);
         }
 
         // serviceImpl
@@ -554,7 +554,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         const entityName = util.capFirst(tableClassNamePrefix) + util.capFirst(table.code);
         const moduleType = 'ENTITY';
 
-        if (projectInfo.modelVersionType != "NEW") {
             basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
             // 默认FORM对象
             let inParamType = util.capFirst(entityName) + 'Form';
@@ -1094,7 +1093,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                         poClassName: poClassName,
                         util: util,
                     }));
-        }
+
         // V8版本相关POJO类
         if (projectInfo.modelVersionType != "OLD") {
             // Criteria
