@@ -201,19 +201,19 @@ export class JacksonHandlerFtpl extends MainHandler {
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/extend/package-info.ftpl.ejs`),
             {basePackage: basePackage}));
 
-        basePackage = projectInfo.basePackage + ".auto.extend.extend.web";
+        basePackage = projectInfo.basePackage + ".auto.extend.web";
 
         await fs.writeFile(`${autoSourceApiBasePath}/extend/web/package-info.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/extend/web/package-info.ftpl.ejs`),
             {basePackage: basePackage}));
 
-        basePackage = projectInfo.basePackage + ".auto.extend.extend.web.jackson";
+        basePackage = projectInfo.basePackage + ".auto.extend.web.jackson";
 
         await fs.writeFile(`${autoSourceApiBasePath}/extend/web/jackson/package-info.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/extend/web/jackson/package-info.ftpl.ejs`),
             {basePackage: basePackage}));
 
-        basePackage = projectInfo.basePackage + ".auto.extend.extend.web.jackson.serializer";
+        basePackage = projectInfo.basePackage + ".auto.extend.web.jackson.serializer";
 
         await fs.writeFile(`${autoSourceApiBasePath}/extend/web/jackson/serializer/AuditorByUsernameSerializer.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsApiBasePath}/extend/web/jackson/serializer/AuditorByUsernameSerializer.ftpl.ejs`),
