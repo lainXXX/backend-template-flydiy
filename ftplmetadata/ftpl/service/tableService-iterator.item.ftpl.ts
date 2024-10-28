@@ -554,546 +554,547 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         const entityName = util.capFirst(tableClassNamePrefix) + util.capFirst(table.code);
         const moduleType = 'ENTITY';
 
-        basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
-        // 默认FORM对象
-        let inParamType = util.capFirst(entityName) + 'Form';
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_Form.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    // apiDefinition: basicFormApiDefinition,
-                    projectInfo: projectInfo,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    moduleType: moduleType,
-                    table: table,
-                    // tables: tables,
-                    baseDependence: baseDependence,
-                    inParamType: inParamType,
-                    tableFormImports: commonImports,
-                    // hasAttachmentField: hasAttachmentField,
-                    util: util,
-                }));
+        if (projectInfo.modelVersionType != "NEW") {
+            basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
+            // 默认FORM对象
+            let inParamType = util.capFirst(entityName) + 'Form';
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_Form.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        // apiDefinition: basicFormApiDefinition,
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        moduleType: moduleType,
+                        table: table,
+                        // tables: tables,
+                        baseDependence: baseDependence,
+                        inParamType: inParamType,
+                        tableFormImports: commonImports,
+                        // hasAttachmentField: hasAttachmentField,
+                        util: util,
+                    }));
 
-        // ImportFORM对象
-        inParamType = util.capFirst(entityName) + 'ImportExcelForm';
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_Import_Form.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    projectInfo: projectInfo,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    moduleType: moduleType,
-                    table: table,
-                    baseDependence: baseDependence,
-                    inParamType: inParamType,
-                    tableFormImports: commonImports,
-                    util: util,
-                }));
+            // ImportFORM对象
+            inParamType = util.capFirst(entityName) + 'ImportExcelForm';
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_Import_Form.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        moduleType: moduleType,
+                        table: table,
+                        baseDependence: baseDependence,
+                        inParamType: inParamType,
+                        tableFormImports: commonImports,
+                        util: util,
+                    }));
 
-        inParamType = 'ApprovalForm';
-        basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
+            inParamType = 'ApprovalForm';
+            basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
 
-        // ApprovalForm对象
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_Approve_Form.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    projectInfo: projectInfo,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    moduleType: moduleType,
-                    tables: table,
-                    baseDependence: baseDependence,
-                    inParamType: inParamType,
-                    util: util,
-                }));
+            // ApprovalForm对象
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_Approve_Form.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        moduleType: moduleType,
+                        tables: table,
+                        baseDependence: baseDependence,
+                        inParamType: inParamType,
+                        util: util,
+                    }));
 
-        // 新版流程任务操作（form生成）
-        inParamType = util.capFirst(entityName) + 'ProcessTaskHandleForm';
-        basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Process_Task_Handle_Table_Form.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    projectInfo: projectInfo,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    moduleType: moduleType,
-                    table: table,
-                    baseDependence: baseDependence,
-                    inParamType: inParamType,
-                    tableFormImports: commonImports,
-                    util: util,
-                }));
-        //
-        // 新版启动流程处理（form生成）
-        inParamType = util.capFirst(entityName) + 'ProcessStartForm';
-        basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Start_Process_Table_Form.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    projectInfo: projectInfo,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    moduleType: moduleType,
-                    table: table,
-                    baseDependence: baseDependence,
-                    inParamType: inParamType,
-                    tableFormImports: commonImports,
-                    util: util,
-                }));
+            // 新版流程任务操作（form生成）
+            inParamType = util.capFirst(entityName) + 'ProcessTaskHandleForm';
+            basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Process_Task_Handle_Table_Form.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        moduleType: moduleType,
+                        table: table,
+                        baseDependence: baseDependence,
+                        inParamType: inParamType,
+                        tableFormImports: commonImports,
+                        util: util,
+                    }));
+            //
+            // 新版启动流程处理（form生成）
+            inParamType = util.capFirst(entityName) + 'ProcessStartForm';
+            basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Start_Process_Table_Form.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        moduleType: moduleType,
+                        table: table,
+                        baseDependence: baseDependence,
+                        inParamType: inParamType,
+                        tableFormImports: commonImports,
+                        util: util,
+                    }));
 
-        //生成获取模型结构信息工具类(util获取结构生成)
-        let inParamUtilType = util.capFirst(entityName) + 'ProcessStructUtil';
-        await fs.writeFile(`${autoSourceBasePath}/util/${inParamUtilType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_ProcessStructUtil.ftpl.ejs`),
-                {
-                    basePackage: projectInfo.basePackage + ".auto.util",
-                    projectInfo: projectInfo,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    moduleType: moduleType,
-                    table: table,
-                    baseDependence: baseDependence,
-                    className: inParamUtilType,
-                    tableFormImports: commonImports,
-                    util: util,
-                }));
+            //生成获取模型结构信息工具类(util获取结构生成)
+            let inParamUtilType = util.capFirst(entityName) + 'ProcessStructUtil';
+            await fs.writeFile(`${autoSourceBasePath}/util/${inParamUtilType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_ProcessStructUtil.ftpl.ejs`),
+                    {
+                        basePackage: projectInfo.basePackage + ".auto.util",
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        moduleType: moduleType,
+                        table: table,
+                        baseDependence: baseDependence,
+                        className: inParamUtilType,
+                        tableFormImports: commonImports,
+                        util: util,
+                    }));
 
-        // 默认Query对象
-        inParamType = util.capFirst(entityName) + 'Query';
-        basePackage = projectInfo.basePackage + ".auto.pojo.query.basics";
+            // 默认Query对象
+            inParamType = util.capFirst(entityName) + 'Query';
+            basePackage = projectInfo.basePackage + ".auto.pojo.query.basics";
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_Query.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    projectInfo: projectInfo,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    baseDependence: baseDependence,
-                    inParamType: inParamType,
-                    tableQueryImports: commonImports,
-                    util: util,
-                    table: table,
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_Query.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        baseDependence: baseDependence,
+                        inParamType: inParamType,
+                        tableQueryImports: commonImports,
+                        util: util,
+                        table: table,
+                    }));
 
-        let inParamTypeUniversalSelection = util.capFirst(entityName) + 'UniversalSelectionQuery';
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamTypeUniversalSelection}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_UniversalSelectionQuery.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    projectInfo: projectInfo,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    baseDependence: baseDependence,
-                    inParamType: inParamTypeUniversalSelection,
-                    baseQuery: inParamType,
-                    tableQueryImports: commonImports,
-                    util: util,
-                }));
+            let inParamTypeUniversalSelection = util.capFirst(entityName) + 'UniversalSelectionQuery';
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamTypeUniversalSelection}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_UniversalSelectionQuery.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        baseDependence: baseDependence,
+                        inParamType: inParamTypeUniversalSelection,
+                        baseQuery: inParamType,
+                        tableQueryImports: commonImports,
+                        util: util,
+                    }));
 
-        // FuzzyQuery对象
-        inParamType = util.capFirst(entityName) + 'FuzzyQuery';
+            // FuzzyQuery对象
+            inParamType = util.capFirst(entityName) + 'FuzzyQuery';
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_Query.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    table: table,
-                    projectInfo: projectInfo,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    baseDependence: baseDependence,
-                    inParamType: inParamType,
-                    tableQueryImports: commonImports,
-                    util: util,
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_Query.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        table: table,
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        baseDependence: baseDependence,
+                        inParamType: inParamType,
+                        tableQueryImports: commonImports,
+                        util: util,
+                    }));
 
-        // ExportQuery对象
-        let exportQueryImprots: string[] = [];
-        exportQueryImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${util.capFirst(entityName)}Query;`);
-        exportQueryImprots.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
-        inParamType = util.capFirst(entityName) + 'ExportQuery';
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_Export_Query.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    exportQueryImprots: exportQueryImprots,
-                    projectInfo: projectInfo,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    baseDependence: baseDependence,
-                    inParamType: inParamType,
-                    idType: idType,
-                    util: util,
-                    isDownloadTemplate: false,
-                }));
+            // ExportQuery对象
+            let exportQueryImprots: string[] = [];
+            exportQueryImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${util.capFirst(entityName)}Query;`);
+            exportQueryImprots.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
+            inParamType = util.capFirst(entityName) + 'ExportQuery';
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_Export_Query.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        exportQueryImprots: exportQueryImprots,
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        baseDependence: baseDependence,
+                        inParamType: inParamType,
+                        idType: idType,
+                        util: util,
+                        isDownloadTemplate: false,
+                    }));
 
-        inParamType = util.capFirst(entityName) + 'DownloadTemplateQuery';
+            inParamType = util.capFirst(entityName) + 'DownloadTemplateQuery';
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_Export_Query.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    exportQueryImprots: exportQueryImprots,
-                    projectInfo: projectInfo,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    baseDependence: baseDependence,
-                    inParamType: inParamType,
-                    idType: idType,
-                    util: util,
-                    isDownloadTemplate: true,
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_Export_Query.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        exportQueryImprots: exportQueryImprots,
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        baseDependence: baseDependence,
+                        inParamType: inParamType,
+                        idType: idType,
+                        util: util,
+                        isDownloadTemplate: true,
+                    }));
 
-        // 新版流程权限操作Query对象
-        let processPermsImports: string[] = [];
-        processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.ProcessPermsParameterCriteria;`);
-        inParamType = util.capFirst(entityName) + 'ProcessPermsQuery';
-        basePackage = projectInfo.basePackage + ".auto.pojo.query.basics";
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Process_Perms_Table_Query.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    projectInfo: projectInfo,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    moduleType: moduleType,
-                    table: table,
-                    baseDependence: baseDependence,
-                    inParamType: inParamType,
-                    idType: idType,
-                    processPermsImports: processPermsImports,
-                    util: util,
-                }));
+            // 新版流程权限操作Query对象
+            let processPermsImports: string[] = [];
+            processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.ProcessPermsParameterCriteria;`);
+            inParamType = util.capFirst(entityName) + 'ProcessPermsQuery';
+            basePackage = projectInfo.basePackage + ".auto.pojo.query.basics";
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/query/basics/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Process_Perms_Table_Query.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        projectInfo: projectInfo,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        moduleType: moduleType,
+                        table: table,
+                        baseDependence: baseDependence,
+                        inParamType: inParamType,
+                        idType: idType,
+                        processPermsImports: processPermsImports,
+                        util: util,
+                    }));
 
-        // 高级查询Query
-        let advanceQueryImports: string[] = [];
-        advanceQueryImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
+            // 高级查询Query
+            let advanceQueryImports: string[] = [];
+            advanceQueryImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
 
-        // 入参对象的命名
-        basePackage = projectInfo.basePackage + ".auto.pojo.criteria";
-        inParamType = util.capFirst(entityName) + 'AdvanceListCountCriteria';
+            // 入参对象的命名
+            basePackage = projectInfo.basePackage + ".auto.pojo.criteria";
+            inParamType = util.capFirst(entityName) + 'AdvanceListCountCriteria';
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_AdvanceQuery.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    projectInfo: projectInfo,
-                    poClassName: poClassName,
-                    baseDependence: baseDependence,
-                    advanceQueryImports: advanceQueryImports,
-                    table: table,
-                    inParamType: inParamType,
-                    idType: idType,
-                    util: util,
-                    fn: fn2
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_AdvanceQuery.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        projectInfo: projectInfo,
+                        poClassName: poClassName,
+                        baseDependence: baseDependence,
+                        advanceQueryImports: advanceQueryImports,
+                        table: table,
+                        inParamType: inParamType,
+                        idType: idType,
+                        util: util,
+                        fn: fn2
+                    }));
 
-        inParamType = util.capFirst(entityName) + 'AdvanceListOneCriteria';
+            inParamType = util.capFirst(entityName) + 'AdvanceListOneCriteria';
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_AdvanceQuery.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    projectInfo: projectInfo,
-                    poClassName: poClassName,
-                    baseDependence: baseDependence,
-                    advanceQueryImports: advanceQueryImports,
-                    table: table,
-                    inParamType: inParamType,
-                    idType: idType,
-                    util: util,
-                    fn: fn2
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_AdvanceQuery.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        projectInfo: projectInfo,
+                        poClassName: poClassName,
+                        baseDependence: baseDependence,
+                        advanceQueryImports: advanceQueryImports,
+                        table: table,
+                        inParamType: inParamType,
+                        idType: idType,
+                        util: util,
+                        fn: fn2
+                    }));
 
-        inParamType = util.capFirst(entityName) + 'AdvanceListCriteria';
+            inParamType = util.capFirst(entityName) + 'AdvanceListCriteria';
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_AdvanceQuery.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    projectInfo: projectInfo,
-                    poClassName: poClassName,
-                    baseDependence: baseDependence,
-                    advanceQueryImports: advanceQueryImports,
-                    table: table,
-                    inParamType: inParamType,
-                    idType: idType,
-                    util: util,
-                    fn: fn2
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_AdvanceQuery.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        projectInfo: projectInfo,
+                        poClassName: poClassName,
+                        baseDependence: baseDependence,
+                        advanceQueryImports: advanceQueryImports,
+                        table: table,
+                        inParamType: inParamType,
+                        idType: idType,
+                        util: util,
+                        fn: fn2
+                    }));
 
-        inParamType = util.capFirst(entityName) + 'AdvancePageListCriteria';
+            inParamType = util.capFirst(entityName) + 'AdvancePageListCriteria';
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_AdvanceQuery.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    projectInfo: projectInfo,
-                    poClassName: poClassName,
-                    baseDependence: baseDependence,
-                    advanceQueryImports: advanceQueryImports,
-                    table: table,
-                    inParamType: inParamType,
-                    idType: idType,
-                    util: util,
-                    fn: fn2
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_AdvanceQuery.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        projectInfo: projectInfo,
+                        poClassName: poClassName,
+                        baseDependence: baseDependence,
+                        advanceQueryImports: advanceQueryImports,
+                        table: table,
+                        inParamType: inParamType,
+                        idType: idType,
+                        util: util,
+                        fn: fn2
+                    }));
 
-        inParamType = util.capFirst(entityName) + 'AdvanceListCountCriteria';
+            inParamType = util.capFirst(entityName) + 'AdvanceListCountCriteria';
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_AdvanceQuery.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    projectInfo: projectInfo,
-                    poClassName: poClassName,
-                    baseDependence: baseDependence,
-                    advanceQueryImports: advanceQueryImports,
-                    table: table,
-                    inParamType: inParamType,
-                    idType: idType,
-                    util: util,
-                    fn: fn2
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_AdvanceQuery.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        projectInfo: projectInfo,
+                        poClassName: poClassName,
+                        baseDependence: baseDependence,
+                        advanceQueryImports: advanceQueryImports,
+                        table: table,
+                        inParamType: inParamType,
+                        idType: idType,
+                        util: util,
+                        fn: fn2
+                    }));
 
-        inParamType = util.capFirst(entityName) + 'AdvanceExportCriteria';
+            inParamType = util.capFirst(entityName) + 'AdvanceExportCriteria';
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_AdvanceQuery.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    projectInfo: projectInfo,
-                    poClassName: poClassName,
-                    baseDependence: baseDependence,
-                    advanceQueryImports: advanceQueryImports,
-                    table: table,
-                    inParamType: inParamType,
-                    idType: idType,
-                    util: util,
-                    fn: fn2
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/criteria/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/basics/Table_AdvanceQuery.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        projectInfo: projectInfo,
+                        poClassName: poClassName,
+                        baseDependence: baseDependence,
+                        advanceQueryImports: advanceQueryImports,
+                        table: table,
+                        inParamType: inParamType,
+                        idType: idType,
+                        util: util,
+                        fn: fn2
+                    }));
 
-        // VO
-        let outParamType = util.capFirst(entityName) + 'VO';
-        basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
+            // VO
+            let outParamType = util.capFirst(entityName) + 'VO';
+            basePackage = projectInfo.basePackage + ".auto.pojo.vo.basics";
 
-        // 导包
-        let tableVOImports: string[] = [];
-        // 翻译包
-        tableVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
-        tableVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
-        tableVOImports.push(`import ${projectInfo.basePackage}.auto.extend.web.jackson.serializer.AuditorByUsernameSerializer;`);
-        tableVOImports.push(`import ${projectInfo.basePackage}.auto.extend.web.jackson.serializer.EmpUserByUserIdSerializer;`);
-        tableVOImports.push(`import ${projectInfo.basePackage}.auto.extend.web.jackson.serializer.EmpUsersByUserIdsSerializer;`);
-        tableVOImports.push(`import ${projectInfo.basePackage}.auto.extend.web.jackson.serializer.OrgByOrgIdSerializer;`);
-        tableVOImports.push(`import ${projectInfo.basePackage}.auto.extend.web.jackson.serializer.OrgByOrgIdsSerializer;`);
-        let voConcatImports = tableVOImports.concat(commonImports);
+            // 导包
+            let tableVOImports: string[] = [];
+            // 翻译包
+            tableVOImports.push(`import ${projectInfo.basePackage}.auto.annotation.TranslateField;`);
+            tableVOImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+            tableVOImports.push(`import ${projectInfo.basePackage}.auto.extend.web.jackson.serializer.AuditorByUsernameSerializer;`);
+            tableVOImports.push(`import ${projectInfo.basePackage}.auto.extend.web.jackson.serializer.EmpUserByUserIdSerializer;`);
+            tableVOImports.push(`import ${projectInfo.basePackage}.auto.extend.web.jackson.serializer.EmpUsersByUserIdsSerializer;`);
+            tableVOImports.push(`import ${projectInfo.basePackage}.auto.extend.web.jackson.serializer.OrgByOrgIdSerializer;`);
+            tableVOImports.push(`import ${projectInfo.basePackage}.auto.extend.web.jackson.serializer.OrgByOrgIdsSerializer;`);
+            let voConcatImports = tableVOImports.concat(commonImports);
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_VO.ftpl.ejs`),
-                {
-                    enableTreeList: enableTreeList,
-                    basePackage: basePackage,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    table: table,
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    outParamType: outParamType,
-                    tableVOImports: voConcatImports,
-                    util: util,
-                    fn: fn2
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_VO.ftpl.ejs`),
+                    {
+                        enableTreeList: enableTreeList,
+                        basePackage: basePackage,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        table: table,
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        outParamType: outParamType,
+                        tableVOImports: voConcatImports,
+                        util: util,
+                        fn: fn2
+                    }));
 
-        outParamType = util.capFirst(entityName) + 'AdvanceExportVO';
+            outParamType = util.capFirst(entityName) + 'AdvanceExportVO';
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_Export_VO.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    fn: fn2,
-                    table: table,
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    outParamType: outParamType,
-                    exportImports: commonImports,
-                    util: util,
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_Export_VO.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        fn: fn2,
+                        table: table,
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        outParamType: outParamType,
+                        exportImports: commonImports,
+                        util: util,
+                    }));
 
-        outParamType = util.capFirst(entityName) + 'DownloadTemplateVO';
+            outParamType = util.capFirst(entityName) + 'DownloadTemplateVO';
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_Export_VO.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    fn: fn2,
-                    table: table,
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    outParamType: outParamType,
-                    exportImports: commonImports,
-                    util: util,
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_Export_VO.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        fn: fn2,
+                        table: table,
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        outParamType: outParamType,
+                        exportImports: commonImports,
+                        util: util,
+                    }));
 
-        outParamType = util.capFirst(entityName) + 'ExportVO';
+            outParamType = util.capFirst(entityName) + 'ExportVO';
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_Export_VO.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    fn: fn2,
-                    table: table,
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    outParamType: outParamType,
-                    exportImports: commonImports,
-                    util: util,
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Table_Export_VO.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        fn: fn2,
+                        table: table,
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        outParamType: outParamType,
+                        exportImports: commonImports,
+                        util: util,
+                    }));
 
-        outParamType = util.capFirst(entityName) + 'ProcessPermsVO';
-        processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.TaskPerms;`);
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Perms_VO.ftpl.ejs`),
-                {
-                    enableTreeList: enableTreeList,
-                    basePackage: basePackage,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    table: table,
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    processPermsImports: processPermsImports,
-                    outParamType: outParamType,
-                    util: util,
-                    fn: fn2
-                }));
+            outParamType = util.capFirst(entityName) + 'ProcessPermsVO';
+            processPermsImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.TaskPerms;`);
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Perms_VO.ftpl.ejs`),
+                    {
+                        enableTreeList: enableTreeList,
+                        basePackage: basePackage,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        table: table,
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        processPermsImports: processPermsImports,
+                        outParamType: outParamType,
+                        util: util,
+                        fn: fn2
+                    }));
 
-        outParamType = util.capFirst(entityName) + 'ProcessStatusVO';
+            outParamType = util.capFirst(entityName) + 'ProcessStatusVO';
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Status_VO.ftpl.ejs`),
-                {
-                    enableTreeList: enableTreeList,
-                    basePackage: basePackage,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    table: table,
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    outParamType: outParamType,
-                    tableVOImports: voConcatImports,
-                    util: util,
-                    fn: fn2
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Status_VO.ftpl.ejs`),
+                    {
+                        enableTreeList: enableTreeList,
+                        basePackage: basePackage,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        table: table,
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        outParamType: outParamType,
+                        tableVOImports: voConcatImports,
+                        util: util,
+                        fn: fn2
+                    }));
 
-        outParamType = util.capFirst(entityName) + 'ProcessChartVO';
+            outParamType = util.capFirst(entityName) + 'ProcessChartVO';
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Chart_Table_VO.ftpl.ejs`),
-                {
-                    enableTreeList: enableTreeList,
-                    basePackage: basePackage,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    table: table,
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    outParamType: outParamType,
-                    tableVOImports: voConcatImports,
-                    util: util,
-                    fn: fn2
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Chart_Table_VO.ftpl.ejs`),
+                    {
+                        enableTreeList: enableTreeList,
+                        basePackage: basePackage,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        table: table,
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        outParamType: outParamType,
+                        tableVOImports: voConcatImports,
+                        util: util,
+                        fn: fn2
+                    }));
 
-        outParamType = util.capFirst(entityName) + 'ProcessTasksVO';
+            outParamType = util.capFirst(entityName) + 'ProcessTasksVO';
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Tasks_Table_VO.ftpl.ejs`),
-                {
-                    enableTreeList: enableTreeList,
-                    basePackage: basePackage,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    table: table,
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    outParamType: outParamType,
-                    tableVOImports: voConcatImports,
-                    util: util,
-                    fn: fn2
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Process_Tasks_Table_VO.ftpl.ejs`),
+                    {
+                        enableTreeList: enableTreeList,
+                        basePackage: basePackage,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        table: table,
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        outParamType: outParamType,
+                        tableVOImports: voConcatImports,
+                        util: util,
+                        fn: fn2
+                    }));
 
-        outParamType = util.capFirst(entityName) + 'ProcessStartVO';
+            outParamType = util.capFirst(entityName) + 'ProcessStartVO';
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Start_Process_Table_VO.ftpl.ejs`),
-                {
-                    enableTreeList: enableTreeList,
-                    basePackage: basePackage,
-                    entityName: entityName,
-                    poClassName: poClassName,
-                    table: table,
-                    projectInfo: projectInfo,
-                    baseDependence: baseDependence,
-                    outParamType: outParamType,
-                    tableVOImports: voConcatImports,
-                    util: util,
-                    fn: fn2
-                }));
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/vo/basics/${outParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/vo/basics/Start_Process_Table_VO.ftpl.ejs`),
+                    {
+                        enableTreeList: enableTreeList,
+                        basePackage: basePackage,
+                        entityName: entityName,
+                        poClassName: poClassName,
+                        table: table,
+                        projectInfo: projectInfo,
+                        baseDependence: baseDependence,
+                        outParamType: outParamType,
+                        tableVOImports: voConcatImports,
+                        util: util,
+                        fn: fn2
+                    }));
 
-        // DTO对象
-        basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
-        inParamType = util.capFirst(entityName) + 'DTO';
-        className = util.capFirst(entityName);
+            // DTO对象
+            basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
+            inParamType = util.capFirst(entityName) + 'DTO';
+            className = util.capFirst(entityName);
 
-        await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
-            await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_DTO.ftpl.ejs`),
-                {
-                    basePackage: basePackage,
-                    apiClassName: className,
-                    poClassName: poClassName,
-                    util: util,
-                }));
-
+            await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${inParamType}.java`,
+                await ejs.render(
+                    await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/form/basics/Table_DTO.ftpl.ejs`),
+                    {
+                        basePackage: basePackage,
+                        apiClassName: className,
+                        poClassName: poClassName,
+                        util: util,
+                    }));
+        }
         // V8版本相关POJO类
         if (projectInfo.modelVersionType != "OLD") {
             // Criteria
