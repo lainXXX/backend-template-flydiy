@@ -67,6 +67,10 @@ import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import cn.hutool.core.bean.BeanUtil;
+import cn.hutool.core.collection.ListUtil;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.NumberUtil;
 <%_ } -%>
 import cn.hutool.core.collection.CollUtil;
 import javax.annotation.Resource;
@@ -180,9 +184,9 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 <%# 验证是否除主键外需要保存的字段，没有则不处理数据库操作 -%>
     <%_ if(existSavedField) { -%>
         // 写入数据库
-    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+        <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
         record = RuntimeDataSocpeFieldFilterUtil.beforeWrite(record);
-    <%_ }  -%>
+        <%_ }  -%>
         mapper.insert(record);
 
     <%_ if (multiMeta.length > 0) {
@@ -587,7 +591,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     }
 <%_ } -%>
 
-<%_ if (projectInfo.modelVersionType != "NEW") {-%>
+<%_ if (projectInfo.modelVersionType != "NEW") { -%>
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -2990,7 +2994,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return null;
     }
 
-    // apiType == 'PROCESS_PERMS'
     @Override
     public <%- className %>ProcessPermsVO processPerms(<%- className %>ProcessPermsQuery query) {
         // 获取当前登录用户信息
@@ -3342,8 +3345,276 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     }
 
 <%_ } -%>
-<%_ if(projectInfo.modelVersionType != "OLD") { -%>
+<%_ } -%>
+<%_ if (projectInfo.modelVersionType != "OLD") { -%>
+    @Override
+    public <%- className %>SaveByModeResultVO saveByMode(<%- className %>SaveByModeForm form) {
 
+        // 构建返回结果集
+        <%- className %>SaveByModeResultVO result = new <%- className %>SaveByModeResultVO();
+
+        // 循环保存数据
+        for (<%- className %>SaveByModeForm.<%- className %> masterForm : form.get<%- className %>s()) {
+
+            // 开启事务
+            TransactionStatus transactionStatus = dataSourceTransactionManager.getTransaction(transactionDefinition);
+
+            try {
+
+                // 构建上下文
+                Map<String, Object> context = MapUtil.<String, Object>builder()
+                        .put("form", masterForm)
+                        .build();
+
+                // 执行预留前置事件
+                <%- util.uncapFirst(className) %>Plugin.beforeOnCreateByModeForm(masterForm, "saveByMode", context);
+
+                // 表单转换PO
+                <%- className %>PO masterRecord = <%- className %>Convert.toPo(masterForm);
+
+                // 使用集合透传给钩子
+                List<<%- className %>PO> masterRecords = CollUtil.newArrayList(masterRecord);
+
+                // 执行预留前置事件
+                <%- util.uncapFirst(className) %>Plugin.beforeOnCreateByMode(masterRecords, "saveByMode", context);
+
+                masterRecord = CollUtil.getFirst(masterRecords);
+
+                // 数据权限过滤
+                masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
+
+                <%_ if (table.modelFields != null && table.modelFields.length > 0) { -%>
+                // ======================以下是主模型的引用模型保存校验======================
+                <%_ table.modelFields.forEach(field => { -%>
+                    <%_ if (field.fieldType == "RELATION_SINGLE_REF" || field.fieldType == "RELATION_MS_MASTER") { -%>
+                // 引用模型-<%- field.refModelCode %>-校验
+                if (!form.get__option__().getExcludes().contains(<%- className %>SaveByModeForm.<%- className %>SaveByModeFormOption.ModelPath.<%- util.capFirst(table.code) + "_" + util.capFirst(field.refModelCode)%>)) {
+                    if (masterRecord.get<%- util.capFirst(field.fieldName) %>() != null) {
+                        <%- util.capFirst(field.refModelCode )%>PO refRecord = <%- util.uncapFirst(field.refModelCode )%>Service.getBy<%- util.capFirst(field.refModelFieldName) %>(masterRecord.get<%- util.capFirst(field.fieldName) %>());
+                        if (refRecord == null) {
+                            throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST, "<%- util.uncapFirst(field.fieldName) %>无效，数据不存在", new Object[]{});
+                        }
+                    }
+                }
+
+                        <%_ } -%>
+                    <%_ }) -%>
+                // ======================以上是主模型的引用模型保存校验======================
+                <%_ } -%>
+
+                // 插入主模型数据
+                mapper.insert(masterRecord);
+
+                // ======================以下是主模型的关联字段的保存======================
+                <%_ if (table.modelFields != null && table.modelFields.length > 0) { -%>
+                    <%_ for (let field of table.modelFields) { -%>
+                        <%_ if (field.fieldType == "USER_MULTIPLE_CHOICE") { -%>
+                if (CollUtil.isNotEmpty(form.get<%- util.capFirst(field.fieldName) %>())) {
+                    // 保存主表人员多选记录
+                    multiUserRefMapper.batchSave(<%- classPOName %>.TABLE_NAME, <%- util.toUpperCase(field.columnName) + "_NAME" %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(masterRecord.getId()));
+                }
+                        <%_ } -%>
+                        <%_ if (field.fieldType == "DEPT_MULTIPLE_CHOICE") { -%>
+                if (CollUtil.isNotEmpty(form.get<%- util.capFirst(field.fieldName) %>())) {
+                    // 保存主表部门多选记录
+                    multiDeptRefMapper.batchSave(<%- classPOName %>.TABLE_NAME, <%- util.toUpperCase(field.columnName) + "_NAME" %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(masterRecord.getId()));
+                }
+                        <%_ } -%>
+                        <%_ if (field.fieldType == "FILE_ATTACHMENT" || field.fieldType == "FILE_IMAGE") { -%>
+                if (CollUtil.isNotEmpty(form.get<%- util.capFirst(field.fieldName) %>())) {
+                    // 保存主表附件记录
+                    multiFileRefMapper.batchSave(<%- classPOName %>.TABLE_NAME, <%- util.toUpperCase(field.columnName) + "_NAME" %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(masterRecord.getId()));
+                }
+                        <%_ } -%>
+                    <%_ } -%>
+                <%_ } -%>
+                // ======================以上是主模型的关联字段的保存======================
+
+                <%_ if (table.children != null && table.children.length > 0) { -%>
+                // ======================以下是主模型的从模型的保存======================
+                    <%_ for (let child of table.children) { -%>
+                        <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
+                // 从表-<%- child.code %>-保存
+                if (!form.get__option__().getExcludes().contains(<%- className %>SaveByModeForm.<%- className %>SaveByModeFormOption.ModelPath.<%- util.capFirst(table.code) + "_" + util.capFirst(child.code)%>)) {
+                    if (masterForm.get<%- util.capFirst(child.masterRelationField.fieldName)%>() != null) {
+                        for (<%- className %>SaveByModeForm.<%- className %>.<%- util.capFirst(child.code) %> slaveForm : masterForm.get<%- util.capFirst(child.masterRelationField.fieldName)%>()) {
+
+                            // 执行预留前置事件
+                            <%- util.uncapFirst(className) %>Plugin.beforeOnCreateByModeForm(slaveForm, "saveByMode", context);
+
+                            // 表单转换PO
+                            <%- util.capFirst(child.code) %>PO slaveRecord = <%- className %>Convert.toPo(slaveForm);
+                            // 关联主模型ID
+                            slaveRecord.set<%- util.capFirst(child.relationField.fieldName) %>(masterRecord.getId());
+
+                            // 使用集合透传给钩子
+                            List<<%- util.capFirst(child.code) %>PO> slaveRecords = CollUtil.newArrayList(slaveRecord);
+
+                            // 执行预留前置事件
+                            <%- util.uncapFirst(child.code) %>Plugin.beforeOnCreateByMode(slaveRecords, "saveByMode", context);
+                            slaveRecord = CollUtil.getFirst(slaveRecords);
+
+                            // 数据权限过滤
+                            slaveRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slaveRecord);
+
+                            <%_ if (child.modelFields != null && child.modelFields.length > 0) { -%>
+                            // ======================以下是从模型的引用模型保存校验======================
+                                <%_ for (let field of child.modelFields) { -%>
+                                    <%_ if (field.fieldType == "RELATION_SINGLE_REF" || field.fieldType == "RELATION_MS_MASTER") { -%>
+                            // 引用模型-<%- field.refModelCode %>-校验
+                            if (!form.get__option__().getExcludes().contains(<%- className %>SaveByModeForm.<%- className %>SaveByModeFormOption.ModelPath.<%- util.capFirst(table.code) + "_" + util.capFirst(child.code) + "_" + util.capFirst(field.refModelCode) %>)) {
+                                if (slaveRecord.get<%- util.capFirst(field.fieldName) %>() != null) {
+                                    <%- util.capFirst(field.refModelCode )%>PO refRecord = <%- util.uncapFirst(field.refModelCode )%>Service.getBy<%- util.capFirst(field.refModelFieldName) %>(slaveRecord.get<%- util.capFirst(field.fieldName) %>());
+                                    if (refRecord == null) {
+                                        throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST, "<%- util.uncapFirst(field.fieldName) %>无效，数据不存在", new Object[]{});
+                                    }
+                                }
+                            }
+
+                                    <%_ } -%>
+                                <%_ } -%>
+                            // ======================以上是从模型的引用模型保存校验======================
+                            <%_ } -%>
+
+                            // 插入从模型数据
+                            <%- util.uncapFirst(child.code) %>Service.getMapper().insert(slaveRecord);
+
+                            // ======================以下是从模型的关联字段的保存======================
+                            <%_ if (child.modelFields != null && child.modelFields.length > 0) { -%>
+                                <%_ for (let field of child.modelFields) { -%>
+                                    <%_ if (field.fieldType == "USER_MULTIPLE_CHOICE") { -%>
+                            if (CollUtil.isNotEmpty(form.get<%- util.capFirst(field.fieldName) %>())) {
+                                // 保存主表人员多选记录
+                                multiUserRefMapper.batchSave(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.toUpperCase(field.columnName) + "_NAME" %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(slaveRecord.getId()));
+                            }
+                                    <%_ } -%>
+                                    <%_ if (field.fieldType == "DEPT_MULTIPLE_CHOICE") { -%>
+                            if (CollUtil.isNotEmpty(form.get<%- util.capFirst(field.fieldName) %>())) {
+                                // 保存主表部门多选记录
+                                multiDeptRefMapper.batchSave(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.toUpperCase(field.columnName) + "_NAME" %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(slaveRecord.getId()));
+                            }
+                                    <%_ } -%>
+                                    <%_ if (field.fieldType == "FILE_ATTACHMENT" || field.fieldType == "FILE_IMAGE") { -%>
+                            if (CollUtil.isNotEmpty(form.get<%- util.capFirst(field.fieldName) %>())) {
+                                // 保存主表附件记录
+                                multiFileRefMapper.batchSave(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.toUpperCase(field.columnName) + "_NAME" %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(slaveRecord.getId()));
+                            }
+                                    <%_ } -%>
+                                <%_ } -%>
+                            <%_ } -%>
+                            // ======================以上是从模型的关联字段的保存======================
+
+                            <%_ if (child.children != null && child.children.length > 0) { -%>
+                            // ======================以下是从模型的孙模型的保存======================
+                                <%_ for (let tertiary of child.children) { -%>
+                                    <%_ if (tertiary.relationType == "RELATION_MS_SLAVE") { -%>
+                            // 孙表-<%- tertiary.code %>-保存
+                            if (!form.get__option__().getExcludes().contains(<%- className %>SaveByModeForm.<%- className %>SaveByModeFormOption.ModelPath.<%- util.capFirst(table.code) + "_" + util.capFirst(child.code) + "_" + util.capFirst(tertiary.code) %>)) {
+                                if (masterForm.get<%- util.capFirst(child.masterRelationField.fieldName)%>() != null) {
+                                    for (<%- className %>SaveByModeForm.<%- className %>.<%- util.capFirst(child.code) %>.<%- util.capFirst(tertiary.code) %> tertiaryForm : slaveForm.get<%- util.capFirst(child.masterRelationField.fieldName)%>()) {
+
+                                        // 执行预留前置事件
+                                        <%- util.uncapFirst(className) %>Plugin.beforeOnCreateByModeForm(tertiaryForm, "saveByMode", context);
+
+                                        // 表单转换PO
+                                        <%- util.capFirst(tertiary.code) %>PO tertiaryRecord = <%- className %>Convert.toPo(tertiaryForm);
+                                        // 关联主模型ID
+                                        tertiaryRecord.set<%- util.capFirst(child.relationField.fieldName) %>(slaveRecord.getId());
+
+                                        // 使用集合透传给钩子
+                                        List<<%- util.capFirst(tertiary.code) %>PO> tertiaryRecords = CollUtil.newArrayList(tertiaryRecord);
+
+                                        // 执行预留前置事件
+                                        <%- util.uncapFirst(tertiary.code) %>Plugin.beforeOnCreateByMode(tertiaryRecords, "saveByMode", context);
+                                        tertiaryRecord = CollUtil.getFirst(tertiaryRecords);
+
+                                        // 数据权限过滤
+                                        tertiaryRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(tertiaryRecord);
+
+                                        <%_ if (tertiary.modelFields != null && tertiary.modelFields.length > 0) { -%>
+                                        // ======================以下是从模型的引用模型保存校验======================
+                                            <%_ for (let field of child.modelFields) { -%>
+                                                <%_ if (field.fieldType == "RELATION_SINGLE_REF" || field.fieldType == "RELATION_MS_MASTER") { -%>
+                                        // 引用模型-<%- field.refModelCode %>-校验
+                                        if (!form.get__option__().getExcludes().contains(<%- className %>SaveByModeForm.<%- className %>SaveByModeFormOption.ModelPath.<%- util.capFirst(table.code) + "_" + util.capFirst(child.code) + "_" + util.capFirst(tertiary.code) + "_" + util.capFirst(field.refModelCode)%>>)) {
+                                            if (tertiaryRecord.get<%- util.capFirst(field.fieldName) %>() != null) {
+                                                <%- util.capFirst(field.refModelCode )%>PO refRecord = <%- util.uncapFirst(field.refModelCode )%>Service.getBy<%- util.capFirst(field.refModelFieldName) %>(tertiaryRecord.get<%- util.capFirst(field.fieldName) %>());
+                                                if (refRecord == null) {
+                                                    throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST, "<%- util.uncapFirst(field.fieldName) %>无效，数据不存在", new Object[]{});
+                                                }
+                                            }
+                                        }
+
+                                                <%_ } -%>
+                                            <%_ } -%>
+                                        <%_ } -%>
+                            // ======================以上是从模型的引用模型保存校验======================
+
+
+                            // 插入孙模型数据
+                            <%- util.uncapFirst(tertiary.code) %>Service.getMapper().insert(slaveRecord);
+
+                            // ======================以下是从模型的关联字段的保存======================
+                                        <%_ if (tertiary.modelFields != null && tertiary.modelFields.length > 0) { -%>
+                                            <%_ for (let field of tertiary.modelFields) { -%>
+                                                <%_ if (field.fieldType == "USER_MULTIPLE_CHOICE") { -%>
+                            if (CollUtil.isNotEmpty(form.get<%- util.capFirst(field.fieldName) %>())) {
+                                // 保存主表人员多选记录
+                                multiUserRefMapper.batchSave(<%- util.capFirst(tertiary.code) %>PO.TABLE_NAME, <%- util.toUpperCase(field.columnName) + "_NAME" %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(tertiaryRecord.getId()));
+                            }
+                                                <%_ } -%>
+                                                <%_ if (field.fieldType == "DEPT_MULTIPLE_CHOICE") { -%>
+                            if (CollUtil.isNotEmpty(form.get<%- util.capFirst(field.fieldName) %>())) {
+                                // 保存主表部门多选记录
+                                multiDeptRefMapper.batchSave(<%- util.capFirst(tertiary.code) %>PO.TABLE_NAME, <%- util.toUpperCase(field.columnName) + "_NAME" %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(tertiaryRecord.getId()));
+                            }
+                                                <%_ } -%>
+                                                <%_ if (field.fieldType == "FILE_ATTACHMENT" || field.fieldType == "FILE_IMAGE") { -%>
+                            if (CollUtil.isNotEmpty(form.get<%- util.capFirst(field.fieldName) %>())) {
+                                // 保存主表附件记录
+                                multiFileRefMapper.batchSave(<%- util.capFirst(tertiary.code) %>PO.TABLE_NAME, <%- util.toUpperCase(field.columnName) + "_NAME" %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(tertiaryRecord.getId()));
+                            }
+                                                <%_ } -%>
+                                            <%_ } -%>
+                                        <%_ } -%>
+                            // ======================以上是从模型的孙模型的保存======================
+                        }
+                    }
+                }
+                                    <%_ } -%>
+                                <%_ } -%>
+                         <%_ } -%>
+                        <%_ } -%>
+                    <%_ } -%>
+                <%_ } -%>
+
+                // 使用集合透传给钩子
+                masterRecords = CollUtil.newArrayList(masterRecord);
+
+                // 执行预留后置事件
+                <%- classNameLower %>Plugin.afterOnCreate(masterRecords, "saveByMode", context);
+                masterRecord = CollUtil.getFirst(masterRecords);
+
+                // 提交事务
+                dataSourceTransactionManager.commit(transactionStatus);
+
+                // 记录成功的结果
+                result.getRecords().add(new <%- className %>SaveByModeResultVO.Record(masterRecord.getId(), null));
+
+            } catch (Exception e) {
+                logger.error(e.getMessage(), e);
+
+                // 记录失败的结果
+                result.getRecords().add(new <%- className %>SaveByModeResultVO.Record(null, e.getMessage()));
+
+                // 事务回滚
+                dataSourceTransactionManager.rollback(transactionStatus);
+            }
+        }
+
+        // 返回结果
+        return result;
+    }
 <%_ } -%>
 
 <%_ if (table.enableOptimisticLock) { -%>
@@ -3393,5 +3664,4 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     }
 <%_ }
 }) -%>
-<%_ } -%>
 }

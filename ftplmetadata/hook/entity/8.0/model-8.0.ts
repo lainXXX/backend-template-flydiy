@@ -549,7 +549,12 @@ export class Model_8_0 {
     refCount: string;
 
     /**
-     * 关联字段
+     * 主表字段
+     */
+    masterRelationField: Model_Field_8_0;
+
+    /**
+     * 关联字段（从表）
      */
     relationField: Model_Field_8_0;
 
