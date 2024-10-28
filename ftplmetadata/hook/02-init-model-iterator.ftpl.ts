@@ -213,7 +213,7 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
             if (modelFieldConfig != null) {
                 const columnConfigEnum = modelFieldConfig.enum;
                 if (columnConfigEnum != null && columnConfigEnum.code != null) {
-                    codeFieldType = util.capFirst(model.code) + util.capFirst(columnConfigEnum.code) + "Enum";
+                    codeFieldType = util.capFirst(model.code) + util.capFirst(field.fieldName) + "Enum";
                 } else {
                     if (field.dataType == "VARCHAR") {
                         codeFieldType = "String";

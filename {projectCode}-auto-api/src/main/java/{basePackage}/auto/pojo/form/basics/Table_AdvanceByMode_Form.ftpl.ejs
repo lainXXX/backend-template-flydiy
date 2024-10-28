@@ -2,7 +2,6 @@
 const fields = table.modelFields;
 const firstChildren = table.children;
 let optionArray = [];
-optionArray.push(util.capFirst(table.code))
 -%>
 package <%- basePackage %>;
 
@@ -46,13 +45,13 @@ public class <%- util.capFirst(apiClassName) %> extends FORM {
      */
     @Valid
     @ApiModelProperty("需要保存的<%- table.displayName %>集合")
-    private List<<%- util.capFirst(entityName) %>> orders = new ArrayList<>();
+    private List<<%- util.capFirst(entityName) %>> <%- util.uncapFirst(entityName) %>s = new ArrayList<>();
 
     /**
      * 保存配置项
      */
     @ApiModelProperty(value = "保存配置项", hidden = true)
-    private OrderModelSaveOption __option__ = new OrderModelSaveOption();
+    private <%- util.capFirst(apiClassName) %>Option __option__ = new OrderModelSaveOption();
 
     /**
     * <%- table.displayName %>
