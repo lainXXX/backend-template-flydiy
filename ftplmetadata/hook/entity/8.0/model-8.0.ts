@@ -823,7 +823,7 @@ export class ExtendJsonEncryptionConf_8_0 {
 
 export class ModelFieldConfig {
     translate: ColumnConfigTranslate; // 自定义注解
-    enum: ColumnConfigEnum; // 枚举字段
+    enumConfig: ColumnConfigEnum; // 枚举字段
 }
 
 export class ColumnConfigTranslate {

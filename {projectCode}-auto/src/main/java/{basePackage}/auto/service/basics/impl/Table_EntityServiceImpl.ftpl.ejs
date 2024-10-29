@@ -4672,22 +4672,22 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                 <%_ if (table.children != null && table.children.length > 0) { -%>
                     <%_ for (let child of table.children) { -%>
                         <%_ if (child.relationType == "RELATION_SINGLE_REF" || child.relationType == "RELATION_MS_MASTER") { -%>
-                            <%_ quoteModelList.push(<%- util.uncapFirst(child.code) %>PO) -%>
+                            <%_ quoteModelList.push(util.uncapFirst(child.code) + "PO") -%>
                 // 关联数据-单个（<%- util.capFirst(child.code) %>，引用）
                 <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(child.code) %>PO = <%- util.uncapFirst(child.code) %>POMap.get(masterRecord.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
 
                         <%_ } -%>
                         <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
-                            <%_ quoteModelList.push(<%- util.uncapFirst(child.code) %>POs) -%>
+                            <%_ quoteModelList.push(util.uncapFirst(child.code) + "POs") -%>
                 // 关联数据-单个（<%- util.capFirst(child.code) %>，主从）
                 <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(child.code) %>POs = <%- util.uncapFirst(child.code) %>POMap.get(masterRecord.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
 
                             <%_ if (child.children != null && child.children.length > 0) { -%>
                                 <%_ for (let tertiary of child.children) { -%>
-                                    <%_ quoteModelList.push(<%- util.uncapFirst(tertiary.code) %>POMap) -%>
+                                    <%_ quoteModelList.push(util.uncapFirst(tertiary.code) + "POMap") -%>
                                     <%_ if (tertiary.relationField == "RELATION_MS_SLAVE" && tertiary.children != null && tertiary.children.length > 0) { -%>
                                         <%_ for (let tertiaryChild of tertiary.children) { -%>
-                                            <%_ quoteModelList.push(<%- util.uncapFirst(tertiaryChild.code) %>POMap) -%>
+                                            <%_ quoteModelList.push(util.uncapFirst(tertiaryChild.code) + "POMap") -%>
                                         <%_ } -%>
                                     <%_ } -%>
                                 <%_ } -%>
@@ -4790,16 +4790,14 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
 <%_ table.modelFields.forEach(field => {
     if (field.fieldType == "RELATION_SINGLE_REF" || field.fieldType == "RELATION_MS_MASTER" || field.fieldType == "RELATION_MS_SLAVE") {
-        let refTable = fn.getTableByCode(field.refModelCode)
-        let refField = fn.getFieldByTableCodeFieldName(field.refModelCode, field.refModelFieldName)
 -%>
     @Override
-    public List<<%- exportVOClassName %>> list<%- util.capFirst(field.fieldName) %>By<%- util.capFirst(refTable.code) + util.capFirst(refField.fieldName) %>s(List<<%- field.codeFieldType %>> <%- util.uncapFirst(refTable.code) + util.capFirst(refField.fieldName) %>s) {
+    public List<<%- exportVOClassName %>> list<%- util.capFirst(field.fieldName) %>By<%- util.capFirst(field.refModelCode) + util.capFirst(field.refModelFieldName) %>s(List<<%- field.codeFieldType %>> <%- util.uncapFirst(field.refModelCode) + util.capFirst(field.refModelFieldName) %>s) {
 
         List<<%- exportVOClassName %>> results = new ArrayList<>();
 
         List<<%- classPOName %>> records = mapper.logicSelectList(Wrappers.<<%- classPOName %>>lambdaQuery()
-                .in(<%- className %>PO::get<%- util.capFirst(field.fieldName) %>, <%- util.uncapFirst(refTable.code) + util.capFirst(refField.fieldName) %>s));
+                .in(<%- className %>PO::get<%- util.capFirst(field.fieldName) %>, <%- util.uncapFirst(field.refModelCode) + util.capFirst(field.refModelFieldName) %>s));
 
         if (CollUtil.isEmpty(records)) {
             return results;

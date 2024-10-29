@@ -1,8 +1,8 @@
 package <%- basePackage %>;
 <%_ let enumType = 'String';
     let interfaceType = 'IStringEnum';
-    if (field.modelFieldConfig && field.modelFieldConfig.enum && field.modelFieldConfig.enum.type) {
-        enumType = field.modelFieldConfig.enum.type;
+    if (field.modelFieldConfig && field.modelFieldConfig.enumConfig && field.modelFieldConfig.enumConfig.type) {
+        enumType = field.modelFieldConfig.enumConfig.type;
     }
     if (enumType === 'Integer') {
         interfaceType = 'IIntegerEnum';
@@ -25,8 +25,8 @@ import lombok.Getter;
 @Getter
 @AllArgsConstructor
 public enum <%-className %> implements <%-interfaceType %>, IEnum {
-    <%_ if (field.modelFieldConfig && field.modelFieldConfig.enum) {
-        let enumConfig = field.modelFieldConfig.enum;
+    <%_ if (field.modelFieldConfig && field.modelFieldConfig.enumConfig) {
+        let enumConfig = field.modelFieldConfig.enumConfig;
         enumConfig.values.forEach(em => {
         let enumName = field.fieldName + "_" + em.value -%>
 <%_ if (enumType == 'Integer') { -%>
@@ -74,7 +74,7 @@ public enum <%-className %> implements <%-interfaceType %>, IEnum {
 
     @Override
     public String enumName() {
-        return "<%- field.modelFieldConfig.enum.name %>";
+        return "<%- field.modelFieldConfig.enumConfig.name %>";
     }
 
 }

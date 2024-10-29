@@ -1,9 +1,6 @@
 import {BasicConfig} from "../entity/project";
 import {DatabaseMetadataHandler} from "../../handler.interface";
 import {
-    Compute_Rule_V2,
-    ExtendJson_8_0, ExtendJsonAnnotation_8_0, ExtendJsonEncryptionConf_8_0, ExtendJsonMapperAnnotation_8_0,
-    Model_8_0, Model_Config_Extend_Json,
     Model_Config_V2,
     Model_Field_Type_Mapping_V2,
     Model_Field_V2,

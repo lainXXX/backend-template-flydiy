@@ -157,10 +157,10 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
         }
 
         // 枚举
-        if (columnConfig && columnConfig.enum && columnConfig.enum.code) {
+        if (columnConfig && columnConfig.enumConfig && columnConfig.enumConfig.code) {
             const columnConfigEnum: ColumnConfigEnum = new ColumnConfigEnum();
             const enumValues: ColumnConfigEnumValue[] = [];
-            const enumConfig = columnConfig.enum;
+            const enumConfig = columnConfig.enumConfig;
             columnConfigEnum.code = enumConfig.code;
             columnConfigEnum.desc = enumConfig.desc;
             columnConfigEnum.name = enumConfig.name;
@@ -172,7 +172,7 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
                 enumValues.push(columnConfigEnumValue);
             }
             columnConfigEnum.values = enumValues;
-            enumConfigMetadata.enum = columnConfigEnum;
+            enumConfigMetadata.enumConfig = columnConfigEnum;
 
             // 设置该枚举字段对应的数据类型
             fieldMetadata.enumType = columnConfigEnum.type
@@ -229,7 +229,7 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
         } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_SINGLE_CHOICE") {
             const modelFieldConfig = field.modelFieldConfig;
             if (modelFieldConfig != null) {
-                const columnConfigEnum = modelFieldConfig.enum;
+                const columnConfigEnum = modelFieldConfig.enumConfig;
                 if (columnConfigEnum != null && columnConfigEnum.code != null) {
                     codeFieldType = util.capFirst(model.code) + util.capFirst(field.fieldName) + "Enum";
                 } else {
@@ -243,7 +243,7 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
         } else if (field.fieldType == "ENUM_MULTIPLE_CHOICE") {
             const modelFieldConfig = field.modelFieldConfig;
             if (modelFieldConfig != null) {
-                const columnConfigEnum = modelFieldConfig.enum;
+                const columnConfigEnum = modelFieldConfig.enumConfig;
                 if (columnConfigEnum != null && columnConfigEnum.code != null) {
                     codeFieldType = "List<" + util.capFirst(model.code) + util.capFirst(columnConfigEnum.code) + "Enum>";
                 } else {
