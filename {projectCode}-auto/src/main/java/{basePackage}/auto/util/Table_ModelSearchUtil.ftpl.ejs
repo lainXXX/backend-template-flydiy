@@ -3,25 +3,25 @@ let tableChildrenList = [];
 let masterTableChildren = table.children;
 if (masterTableChildren != null && masterTableChildren.length > 0) {
     masterTableChildren.forEach(masterTableChildrenOne => {
-        if (masterTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || masterTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
+        if (masterTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || masterTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
             tableChildrenList.push(masterTableChildrenOne);
         }
-        if (masterTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
+        if (masterTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
             tableChildrenList.push(masterTableChildrenOne);
             let slaveTable = masterTableChildrenOne;
             let slaveTableChildren = slaveTable.children;
             if (slaveTableChildren != null && slaveTableChildren.length > 0) {
                 slaveTableChildren.forEach(slaveTableChildrenOne => {
-                    if (slaveTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || tableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
+                    if (slaveTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || tableChildrenOne.relationType == 'RELATION_MS_MASTER') {
                         tableChildrenList.push(slaveTableChildrenOne);
                     }
-                    if (slaveTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
+                    if (slaveTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
                         tableChildrenList.push(slaveTableChildrenOne);
                         let grandsonTable = slaveTableChildrenOne;
                         let grandsonTableChildren = grandsonTable.children;
                         if (grandsonTableChildren != null && grandsonTableChildren.length > 0) {
                             grandsonTableChildren.forEach(grandsonTableChildrenOne => {
-                                if (grandsonTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || grandsonTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
+                                if (grandsonTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || grandsonTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
                                     tableChildrenList.push(grandsonTableChildrenOne);
                                 }
                             })
@@ -195,7 +195,7 @@ table.modelFields.forEach(field => {
 
 <%_ if (table.children != null && table.children.length > 0) {
     table.children.forEach(tableOne => {
-        if (tableOne.relationType == 'RELATION_SINGLE_REF' || tableOne.relationType == 'RELATION_MS_SLAVE') {
+        if (tableOne.relationType == 'RELATION_SINGLE_REF' || tableOne.relationType == 'RELATION_MS_MASTER') {
             let masterTableRefClassName = util.capFirst(tableOne.code);
             let masterRelationField = util.capFirst(tableOne.masterRelationField.fieldName);
             let relationField = util.capFirst(tableOne.relationField.fieldName); -%>
@@ -205,7 +205,7 @@ table.modelFields.forEach(field => {
                                     queryWrapper = buildQueryWrapper(queryWrapper, criteria, <%- masterTableRefClassName %>PO.class, aliasMap, aliasRefMap);
                                 }
 <%_     }
-        if (tableOne.relationType == 'RELATION_MS_MASTER') {
+        if (tableOne.relationType == 'RELATION_MS_SLAVE') {
             let slaveTableClassName = util.capFirst(tableOne.code);
             let masterRelationField = util.capFirst(tableOne.masterRelationField.fieldName);
             let relationField = util.capFirst(tableOne.relationField.fieldName); -%>
@@ -217,7 +217,7 @@ table.modelFields.forEach(field => {
 <%_         let slaveTable = tableOne;
             if (slaveTable.children != null && slaveTable.children.length > 0) {
                 slaveTable.children.forEach(slaveTableOne => {
-                    if (slaveTableOne.relationType == 'RELATION_SINGLE_REF' || slaveTableOne.relationType == 'RELATION_MS_SLAVE') {
+                    if (slaveTableOne.relationType == 'RELATION_SINGLE_REF' || slaveTableOne.relationType == 'RELATION_MS_MASTER') {
                         let slaveTableRefClassName = util.capFirst(slaveTableOne.code);
                         let masterRelationField = util.capFirst(slaveTableOne.masterRelationField.fieldName);
                         let relationField = util.capFirst(slaveTableOne.relationField.fieldName); -%>
@@ -227,7 +227,7 @@ table.modelFields.forEach(field => {
                                     queryWrapper = buildQueryWrapper(queryWrapper, criteria, <%- slaveTableRefClassName %>PO.class, aliasMap, aliasRefMap);
                                 }
 <%_                 }
-                    if (slaveTableOne.relationType == 'RELATION_MS_MASTER') {
+                    if (slaveTableOne.relationType == 'RELATION_MS_SLAVE') {
                         let grandsonTableClassName = util.capFirst(slaveTableOne.code);
                         let masterRelationField = util.capFirst(slaveTableOne.masterRelationField.fieldName);
                         let relationField = util.capFirst(slaveTableOne.relationField.fieldName); -%>
