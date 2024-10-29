@@ -143,5 +143,19 @@ export class UtilFtpl extends MainHandler {
                 webUtilImports: webUtilImports
             }));
 
+        // 生成模型QueryWrapper构造工具类（抽象）
+        await fs.writeFile(`${autoSourceBasePath}/util/AbstractModelSearchUtil.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/AbstractModelSearchUtil.ftpl.ejs`),
+            {
+                basePackage: basePackage
+            }));
+
+        // 生成滚动处理工具
+        await fs.writeFile(`${autoSourceBasePath}/util/RollHandleUtil.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/RollHandleUtil.ftpl.ejs`),
+            {
+                basePackage: basePackage
+            }));
+
     }
 }
