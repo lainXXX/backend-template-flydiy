@@ -60,13 +60,24 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 return null;
             },
 
+            getPrimaryKey: (table: Model_8_0) => {
+                if (table.modelFields == null || table.modelFields.length == 0) {
+                    return null;
+                }
+                for (const field of table.modelFields) {
+                    if (field.isPrimaryKey) {
+                        return field;
+                    }
+                }
+                return null;
+            },
+
             getTable: (className: any) => FN.getTable(associationModels, className),
             getTranslateFieldsVO: (outParams: OutParam_6_0[], className: String) => FN.getTranslateFieldsVO(associationModels, outParams, className),
             getTableById: (id: any) => FN.getTableById(associationModels, id),
             getTableByCode: (code: any) => FN.getTableByCode(associationModels, code),
             getFieldById: (tableId: any, fieldId: any) => FN.getFieldById(associationModels, tableId, fieldId),
             getFieldByTableCodeFieldName: (tableCode: any, fieldName: any) => FN.getFieldByTableCodeFieldName(associationModels, tableCode, fieldName),
-
         }
 
         // 获取主键类型
@@ -253,6 +264,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.extend.datascope.RuntimeDataSocpeFieldFilterUtil;`);
         }
 
+        let pluginImports: string[] = [];
+        let serviceImports: string[] = [];
         if (projectInfo.modelVersionType != "OLD") {
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}SaveByModeForm;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}UpdateByModeForm;`);
@@ -263,6 +276,30 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}ListByModeCriteria;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}PageListByModeVO;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.RollHandleUtil;`);
+
+            const children = table.children;
+            if (children != null && children.length > 0) {
+                children.forEach(child => {
+                    serviceImports.push(util.capFirst(child.code) + 'Service');
+                    entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(child.code)}PO;`);
+                    entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(child.code)}Service;`);
+                    if (child.relationType == "RELATION_MS_SLAVE") {
+                        pluginImports.push(util.capFirst(child.code) + 'Plugin');
+                        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${util.capFirst(child.code)}Plugin;`);
+                    }
+                    if (child.children != null && child.children.length > 0) {
+                        child.children.forEach(tertiary => {
+                            serviceImports.push(util.capFirst(tertiary.code) + 'Service');
+                            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(tertiary.code)}PO;`);
+                            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(tertiary.code)}Service;`);
+                            if (tertiary.relationType == "RELATION_MS_SLAVE") {
+                                pluginImports.push(util.capFirst(tertiary.code) + 'Plugin');
+                                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${util.capFirst(tertiary.code)}Plugin;`);
+                            }
+                        })
+                    }
+                })
+            }
         }
 
         // serviceImpl
@@ -341,6 +378,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 table: table,
                 idType: idType,
                 baseDependence: baseDependence,
+                pluginImports: pluginImports,
+                serviceImports: serviceImports,
                 util: util,
                 fn: fn2
             }));
@@ -496,6 +535,27 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             {
                 basePackage: basePackage,
                 searchUtilImprots: searchUtilImprots,
+                projectInfo: projectInfo,
+                className: className,
+                poClassName: poClassName,
+                table: table,
+                baseDependence: baseDependence,
+                util: util
+            }));
+        let modelSearchUtilImprots: string[] = [];
+        if (enableStaffMulti) {
+            modelSearchUtilImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiUserRefPO;`);
+        }
+        if (enableDeptMulti) {
+            modelSearchUtilImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
+        }
+
+        // TableModelUtil
+        await fs.writeFile(`${autoSourceBasePath}/util/${className}ModelSearchUtil.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_ModelSearchUtil.ftpl.ejs`),
+            {
+                basePackage: basePackage,
+                modelSearchUtilImprots: modelSearchUtilImprots,
                 projectInfo: projectInfo,
                 className: className,
                 poClassName: poClassName,

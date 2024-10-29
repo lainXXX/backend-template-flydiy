@@ -1,9 +1,6 @@
 import {BasicConfig} from "../entity/project";
 import {DatabaseMetadataHandler} from "../../handler.interface";
 import {
-    Compute_Rule_V2,
-    ExtendJson_8_0, ExtendJsonAnnotation_8_0, ExtendJsonEncryptionConf_8_0, ExtendJsonMapperAnnotation_8_0,
-    Model_8_0, Model_Config_Extend_Json,
     Model_Config_V2,
     Model_Field_Type_Mapping_V2,
     Model_Field_V2,
@@ -160,7 +157,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.primary_key_policy AS primaryKeyPolicy, " +
             "t1.is_sys AS isSys, " +
             "t1.dict_code AS dictCode, " +
-            "t1.model_field_config AS enumConfig, " +
+            "t1.model_field_config AS modelFieldConfig, " +
             "t1.ref_work_id AS refWorkId, " +
             "t1.ref_project_id AS refProjectId, " +
             "t1.ref_model_code AS refModelCode, " +
@@ -210,19 +207,15 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.ref_model_field_name AS refModelFieldName, " +
             "t1.ref_count AS refCount, " +
             "t1.extend_json AS extendJson, " +
-            "t1.sort AS sort, " +
-            "t2.code_field_type AS codeFieldType " +
+            "t1.sort AS sort " +
             "FROM t2_model_field t1 " +
-            "LEFT JOIN t2_model_field_type_mapping t2 ON t2.field_type = t1.field_type AND (t2.data_type = t1.data_type OR t2.data_type is null) " +
             "WHERE t1.work_id = ? " +
             "AND t1.project_id = ? " +
-            "AND t2.db_type = ? " +
             "AND t1.is_deleted = '0' " +
             "ORDER BY t1.sort ASC",
             [
                 workId,
-                projectId,
-                databaseType
+                projectId
             ]
         );
 

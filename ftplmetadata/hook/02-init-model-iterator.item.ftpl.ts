@@ -84,9 +84,10 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
 
         // 模型关联关系构造
         if (currentModelFieldList != null && currentModelFieldList.length > 0) {
-            this.buildRelation(modelMetadata, model.code, currentModelFieldList, modelFieldMap, modelList);
+            const parentModelCodeList: string[] = [];
+            parentModelCodeList.push(modelMetadata.code)
+            this.buildRelation(modelMetadata, parentModelCodeList, currentModelFieldList, modelFieldMap, modelList);
         }
-
         return {
             "tables": modelMetadata
         }
@@ -104,7 +105,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
      */
     private buildRelation(
         model: Model_8_0,
-        parentModelCode: string,
+        parentModelCodeList: string[],
         currentModelFieldList: Model_Field_8_0[],
         modelFieldMap: Map<string, Model_Field_8_0[]>,
         modelList: Model_V2[],
@@ -113,7 +114,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
     ) {
         const children: Model_8_0[] = [];
         for (let currentModelField of currentModelFieldList) {
-            if (currentModelField.refModelCode != null && currentModelField.refModelCode === parentModelCode) {
+            if (currentModelField.refModelCode != null && parentModelCodeList.includes(currentModelField.refModelCode)) {
                 continue;
             }
             if (depth == 3 && currentModelField.fieldType == ModelFieldBizTypeEnum.RELATION_MS_SLAVE) {
@@ -150,7 +151,8 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                             if (depth < maxDepth) {
                                 const childModelFieldList: Model_Field_8_0[] = modelFieldMap.get(child.id);
                                 if (childModelFieldList && childModelFieldList.length > 0) {
-                                    this.buildRelation(child, child.code, childModelFieldList, modelFieldMap, modelList, depth + 1, maxDepth);
+                                    parentModelCodeList.push(child.code);
+                                    this.buildRelation(child, parentModelCodeList, childModelFieldList, modelFieldMap, modelList, depth + 1, maxDepth);
                                 }
                             }
                         }
