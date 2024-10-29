@@ -3592,15 +3592,15 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                             <%_ } -%>
                                         <%_ } -%>
                             // ======================以上是从模型的孙模型的保存======================
-                        }
-                    }
-                }
                                     <%_ } -%>
                                 <%_ } -%>
                          <%_ } -%>
                         <%_ } -%>
                     <%_ } -%>
                 <%_ } -%>
+                        }
+                    }
+                }
 
                 // 使用集合透传给钩子
                 masterRecords = CollUtil.newArrayList(masterRecord);
@@ -3689,7 +3689,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                 <%_ if (table.modelConfig && table.modelConfig.enableLogicDelete) { -%>
                 int updateFlag = mapper.logicUpdateById(masterRecord);
                 <%_ } else { -%>
-                mapper.updateById(masterRecord);
+                int updateFlag = mapper.updateById(masterRecord);
                 <%_ } -%>
 
                 // ======================以下是主模型的关联字段的更新======================
@@ -4137,21 +4137,23 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                         <%_ } -%>
                     <%_ } -%>
                     } else {
-                        // 主模型ID
-                        final Long masterId = masterRecord.getId();
                         <%_ for (let child of table.children) { -%>
                             <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
 
+                        // 主模型<%- util.capFirst(child.masterRelationField.fieldName) %>
+                        final <%- child.masterRelationField.codeFieldType %> <%- util.uncapFirst(child.relationField.fieldName) %> = masterRecord.get<%- util.capFirst(child.masterRelationField.fieldName) %>();
+
                         // 先查数量再决定删除方式，防止删除数量过多
-                        Long count = this.find<%- util.capFirst(child.code) %>CountBy<%- child.relationField.fieldName%>(masterId);
+                        Long count = this.find<%- util.capFirst(child.code) %>CountBy<%- util.capFirst(child.relationField.fieldName)%>(<%- util.uncapFirst(child.relationField.fieldName) %>);
 
                         // 删除数量超过限制，则滚动分批删除
                         if (count > 100) {
                             RollHandleUtil.<Long, <%- util.capFirst(child.code) %>PO>handle(
                                     100,
-                                    (size, lastId) -> this.find<%- util.capFirst(child.code) %>CountBy<%- util.capFirst(child.relationField.fieldName) %>(masterId, size, lastId),
+                                    (size, lastId) -> this.find<%- util.capFirst(child.code) %>ListBy<%- util.capFirst(child.relationField.fieldName) %>(<%- util.uncapFirst(child.relationField.fieldName) %>, size, lastId),
                                     (slaveList) -> {
-                                        List<Long> slaveIds = slaveList.stream().map(<%- util.capFirst(child.code) %>PO::getId).collect(Collectors.toList());
+                                        <%_ let primaryKey = fn.getPrimaryKey(child) -%>
+                                        List<<%- primaryKey.codeFieldType %>> slaveIds = slaveList.stream().map(<%- util.capFirst(child.code) %>PO::getId).collect(Collectors.toList());
 
                                         // 删除从模型数据
                                         <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
@@ -4163,14 +4165,16 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                         <%_ if (child.children != null && child.children.length > 0) { -%>
                                             <%_ for (let tertiary of child.children) { -%>
                                                 <%_ if (tertiary.relationType == "RELATION_MS_SLAVE") { -%>
+                                        List<<%- tertiary.masterRelationField.codeFieldType %>> <%- util.uncapFirst(tertiary.masterRelationField.fieldName) %>s = slaveList.stream().map(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(tertiary.masterRelationField.fieldName) %>).collect(Collectors.toList());
+
                                         // 删除孙模型数据
-                                        this.delete<%- util.capFirst(tertiary.code) + "By" + util.capFirst(child.code) + util.capFirst(tertiary.masterRelationField) %>ByIdIn(slaveIds);
+                                        this.delete<%- util.capFirst(tertiary.code)%>By<%- util.capFirst(child.code)%><%- util.capFirst(tertiary.masterRelationField.fieldName) %>In(<%- util.uncapFirst(tertiary.masterRelationField.fieldName) %>s);
                                                 <%_ } -%>
                                             <%_ } -%>
                                         <%_ } -%>
                                     });
                         } else {
-                            List<<%- util.capFirst(child.code) %>PO> slaveList = this.findO<%- util.capFirst(child.code) %>ListBy<%- util.capFirst(child.relationField.fieldName) %>(masterId);
+                            List<<%- util.capFirst(child.code) %>PO> slaveList = this.this.find<%- util.capFirst(child.code) %>ListBy<%- util.capFirst(child.relationField.fieldName) %>(<%- util.uncapFirst(child.relationField.fieldName) %>);
 
                             if (CollUtil.isNotEmpty(slaveList)) {
                                 List<Long> slaveIds = slaveList.stream().map(<%- util.capFirst(child.code) %>PO::getId).collect(Collectors.toList());
@@ -4185,8 +4189,10 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                 <%_ if (child.children != null && child.children.length > 0) { -%>
                                     <%_ for (let tertiary of child.children) { -%>
                                         <%_ if (tertiary.relationType == "RELATION_MS_SLAVE") { -%>
+                                List<<%- tertiary.masterRelationField.codeFieldType %>> <%- util.uncapFirst(tertiary.masterRelationField.fieldName) %>s = slaveList.stream().map(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(tertiary.masterRelationField.fieldName) %>).collect(Collectors.toList());
+
                                 // 删除孙模型数据
-                                this.delete<%- util.capFirst(tertiary.code) + "By" + util.capFirst(child.code) + util.capFirst(tertiary.masterRelationField) %>ByIdIn(slaveIds);
+                                this.delete<%- util.capFirst(tertiary.code)%>By<%- util.capFirst(child.code)%><%- util.capFirst(tertiary.masterRelationField.fieldName) %>In(<%- util.uncapFirst(tertiary.masterRelationField.fieldName) %>s);
                                         <%_ } -%>
                                     <%_ } -%>
                                 <%_ } -%>
@@ -4195,6 +4201,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                             <%_ } -%>
                         <%_ } -%>
                     }
+                }
                 <%_ } -%>
                 // 使用集合透传给钩子
                 masterRecords = CollUtil.newArrayList(masterRecord);
@@ -4336,7 +4343,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                                     <%_ for (let tertiary of child.children) { -%>
                                                         <%_ if (tertiary.relationType == "RELATION_MS_SLAVE") { -%>
                                                 // 删除孙模型数据
-                                                this.delete<%- util.capFirst(tertiary.code) + "By" + util.capFirst(child.code) + util.capFirst(tertiary.masterRelationField) %>ByIdIn(slaveIds);
+                                                this.delete<%- util.capFirst(tertiary.code)%>By<%- util.capFirst(child.code)%><%- util.capFirst(tertiary.masterRelationField.fieldName) %>In(slaveIds);
                                                         <%_ } -%>
                                                     <%_ } -%>
                                                 <%_ } -%>
@@ -4784,7 +4791,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     <%_ if (table.children != null && table.children.length > 0) { -%>
         <%_ for (let child of table.children) { -%>
-            <%_ if (child.relationField == "RELATION_MS_SLAVE") { -%>
+            <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
     /**
      * 根据主模型<%- util.capFirst(child.masterRelationField.fieldName) %>滚动查询从模型（<%- util.capFirst(child.code) %>）数据
      *
@@ -4829,7 +4836,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
      * @param <%- util.uncapFirst(child.relationField.fieldName) %> 主模型<%- util.capFirst(child.masterRelationField.fieldName) %>
      * @return Long
      */
-    private Long find<%- util.capFirst(child.code) %>CountBy<%- util.capFirst(child.relationField.fieldName)%>(Long orderId) {
+    private Long find<%- util.capFirst(child.code) %>CountBy<%- util.capFirst(child.relationField.fieldName)%>(<%- child.relationField.codeFieldType%> <%- util.uncapFirst(child.relationField.fieldName)%>) {
         LambdaQueryWrapper<<%- util.capFirst(child.code) %>PO> wrapper = Wrappers.<<%- util.capFirst(child.code) %>PO>lambdaQuery()
                 .eq(<%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>, <%- util.uncapFirst(child.relationField.fieldName)%>);
         <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
@@ -4841,7 +4848,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
                 <%_ if (child.children != null && child.children.length > 0) { -%>
                     <%_ for (let tertiary of child.children) { -%>
-                        <%_ if (tertiary.relationField == "RELATION_MS_SLAVE") { -%>
+                        <%_ if (tertiary.relationType == "RELATION_MS_SLAVE") { -%>
     /**
      * 根据从模型（<%- util.capFirst(child.code)%>）<%- util.capFirst(tertiary.masterRelationField.fieldName) %>s删除孙模型（<%- util.capFirst(tertiary.code)%>）数据
      *

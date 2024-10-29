@@ -266,6 +266,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
 
         let pluginImports: string[] = [];
         let serviceImports: string[] = [];
+        let enableStaffMulti = false;
+        let enableDeptMulti = false;
+        let hasAttachmentField = false;
         if (projectInfo.modelVersionType != "OLD") {
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}SaveByModeForm;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}UpdateByModeForm;`);
@@ -277,9 +280,44 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}PageListByModeVO;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.RollHandleUtil;`);
 
+            const modelFields = table.modelFields;
+
+            if (modelFields!= null && modelFields.length > 0) {
+                const userList = modelFields.filter(modelField => "USER_MULTIPLE_CHOICE" === modelField.fieldType);
+                if (userList != null && userList.length > 0) {
+                    enableStaffMulti = true;
+                }
+                const deptList = modelFields.filter(modelField => "DEPT_MULTIPLE_CHOICE" === modelField.fieldType);
+                if (deptList != null && deptList.length > 0) {
+                    enableDeptMulti = true;
+                }
+                const attachmentList = modelFields.filter(modelField => "FILE_IMAGE" === modelField.fieldType || "FILE_ATTACHMENT" === modelField.fieldType);
+                if (attachmentList != null && attachmentList.length > 0) {
+                    hasAttachmentField = true;
+                }
+            }
+
             const children = table.children;
             if (children != null && children.length > 0) {
                 children.forEach(child => {
+
+                    const childModelFields = child.modelFields;
+
+                    if (childModelFields!= null && childModelFields.length > 0) {
+                        const userList = childModelFields.filter(modelField => "USER_MULTIPLE_CHOICE" === modelField.fieldType);
+                        if (userList != null && userList.length > 0) {
+                            enableStaffMulti = true;
+                        }
+                        const deptList = childModelFields.filter(modelField => "DEPT_MULTIPLE_CHOICE" === modelField.fieldType);
+                        if (deptList != null && deptList.length > 0) {
+                            enableDeptMulti = true;
+                        }
+                        const attachmentList = childModelFields.filter(modelField => "FILE_IMAGE" === modelField.fieldType || "FILE_ATTACHMENT" === modelField.fieldType);
+                        if (attachmentList != null && attachmentList.length > 0) {
+                            hasAttachmentField = true;
+                        }
+                    }
+
                     serviceImports.push(util.capFirst(child.code) + 'Service');
                     entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(child.code)}PO;`);
                     entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(child.code)}Service;`);
@@ -289,6 +327,24 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                     }
                     if (child.children != null && child.children.length > 0) {
                         child.children.forEach(tertiary => {
+
+                            const tertiaryModelFields = tertiary.modelFields;
+
+                            if (tertiaryModelFields!= null && tertiaryModelFields.length > 0) {
+                                const userList = tertiaryModelFields.filter(modelField => "USER_MULTIPLE_CHOICE" === modelField.fieldType);
+                                if (userList != null && userList.length > 0) {
+                                    enableStaffMulti = true;
+                                }
+                                const deptList = tertiaryModelFields.filter(modelField => "DEPT_MULTIPLE_CHOICE" === modelField.fieldType);
+                                if (deptList != null && deptList.length > 0) {
+                                    enableDeptMulti = true;
+                                }
+                                const attachmentList = tertiaryModelFields.filter(modelField => "FILE_IMAGE" === modelField.fieldType || "FILE_ATTACHMENT" === modelField.fieldType);
+                                if (attachmentList != null && attachmentList.length > 0) {
+                                    hasAttachmentField = true;
+                                }
+                            }
+
                             serviceImports.push(util.capFirst(tertiary.code) + 'Service');
                             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(tertiary.code)}PO;`);
                             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(tertiary.code)}Service;`);
@@ -305,9 +361,6 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         // serviceImpl
         let multiMeta: StaffDeptMulti_6_0[] = [];
         let attachMeta: AttachmentField_6_0[] = [];
-        let enableStaffMulti = false;
-        let enableDeptMulti = false;
-        let hasAttachmentField = false;
         table.modelFields.forEach(field => {
             if (field.fieldType === 'USER_MULTIPLE_CHOICE') {
                 let staffMulti = new StaffDeptMulti_6_0();
