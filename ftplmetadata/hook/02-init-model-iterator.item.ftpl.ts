@@ -38,6 +38,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
         modelMetadata.id = model.id;
         modelMetadata.name = model.name;
         modelMetadata.code = model.code;
+        modelMetadata.displayName = model.displayName;
         modelMetadata.description = model.description;
         modelMetadata.extendJson = model.extendJson;
 

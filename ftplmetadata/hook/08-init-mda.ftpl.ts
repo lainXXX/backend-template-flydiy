@@ -1,0 +1,74 @@
+import {util} from '@flydiy/sandbox';
+import {Model, ModelField} from "./entity/8.0/mda-8.0";
+import {MainHandler} from "../handler.interface";
+
+export function register() {
+    return new InitMdaComponent();
+}
+
+export class InitMdaComponent extends MainHandler {
+
+    in: {
+        tables: any,
+    }
+
+    out = {
+        mda: undefined
+    };
+
+    init(MD: any) {
+        this.in = {
+            tables: MD.tables,
+        }
+    }
+
+    async action() {
+
+        let models: Model[] = []
+
+        if (this.in.tables) {
+            for (let i = 0; i < this.in.tables.length; i++) {
+                let table  = this.in.tables[i]
+
+                let model: Model = new Model()
+                model.modelCode = table.code
+                model.modelName = table.displayName
+
+                let modelFields: ModelField[] = []
+
+                if (table.modelFields) {
+                    for (let i = 0; i < table.modelFields.length; i++) {
+                        let field = table.modelFields[i]
+
+                        let modelField: ModelField = new ModelField()
+                        modelField.bizType = field.bizType
+                        modelField.fieldType = field.fieldType
+                        modelField.fieldName = field.fieldName
+                        modelField.displayName = field.displayName
+                        modelField.isSys = field.isSys
+                        modelField.length = field.length
+                        modelField.precision = field.precision
+                        modelField.nullable = field.nullable
+                        modelField.precision = field.precision
+                        modelField.defaultValue = field.defaultValue
+                        modelField.refModelCode = field.refModelCode
+                        modelField.refModelFieldName = field.refModelFieldName
+                        modelField.refCount = field.refCount
+
+                        modelFields.push(modelField)
+                    }
+
+                }
+                model.modelFields = modelFields
+
+                models.push(model);
+            }
+        }
+
+        this.out.mda = {
+            "models": models
+        };
+    }
+
+
+}
