@@ -264,6 +264,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.extend.datascope.RuntimeDataSocpeFieldFilterUtil;`);
         }
 
+        let pluginImports: string[] = [];
+        let serviceImports: string[] = [];
         if (projectInfo.modelVersionType != "OLD") {
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}SaveByModeForm;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}UpdateByModeForm;`);
@@ -274,6 +276,30 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}ListByModeCriteria;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}PageListByModeVO;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.RollHandleUtil;`);
+
+            const children = table.children;
+            if (children != null && children.length > 0) {
+                children.forEach(child => {
+                    serviceImports.push(util.capFirst(child.code) + 'Service');
+                    entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(child.code)}PO;`);
+                    entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(child.code)}Service;`);
+                    if (child.relationType == "RELATION_MS_SLAVE") {
+                        pluginImports.push(util.capFirst(child.code) + 'Plugin');
+                        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${util.capFirst(child.code)}Plugin;`);
+                    }
+                    if (child.children != null && child.children.length > 0) {
+                        child.children.forEach(tertiary => {
+                            serviceImports.push(util.capFirst(tertiary.code) + 'Service');
+                            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(tertiary.code)}PO;`);
+                            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(tertiary.code)}Service;`);
+                            if (tertiary.relationType == "RELATION_MS_SLAVE") {
+                                pluginImports.push(util.capFirst(tertiary.code) + 'Plugin');
+                                entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${util.capFirst(tertiary.code)}Plugin;`);
+                            }
+                        })
+                    }
+                })
+            }
         }
 
         // serviceImpl
@@ -352,6 +378,8 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 table: table,
                 idType: idType,
                 baseDependence: baseDependence,
+                pluginImports: pluginImports,
+                serviceImports: serviceImports,
                 util: util,
                 fn: fn2
             }));

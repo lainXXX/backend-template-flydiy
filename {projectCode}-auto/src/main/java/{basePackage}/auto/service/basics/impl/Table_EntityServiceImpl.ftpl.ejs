@@ -89,11 +89,25 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
     @Resource
     private <%- className %>Plugin <%- classNameLower %>Plugin;
 
+    <%_ if (projectInfo.modelVersionType != "OLD" && pluginImports.length > 0) { -%>
+        <%_ pluginImports.forEach(pluginImport => { -%>
+    @Resource
+    private <%- pluginImport %> <%- util.uncapFirst(pluginImport) %>;
+
+        <%_ }) -%>
+    <%_ } -%>
 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
     @Resource
     private ProcessEngineFeignClient processEngineFeignClient;
 
 <%_ } -%>
+    <%_ if (projectInfo.modelVersionType != "OLD" && serviceImports.length > 0) { -%>
+        <%_ serviceImports.forEach(serviceImport => { -%>
+    @Resource
+    private <%- serviceImport %> <%- util.uncapFirst(serviceImport) %>;
+
+        <%_ }) -%>
+    <%_ } -%>
 <%_ if (enableStaffMulti) { -%>
     @Resource
     private MultiUserRefMapper multiUserRefMapper;
