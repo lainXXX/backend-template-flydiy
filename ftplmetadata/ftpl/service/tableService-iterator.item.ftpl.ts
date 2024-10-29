@@ -60,13 +60,24 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 return null;
             },
 
+            getPrimaryKey: (table: Model_8_0) => {
+                if (table.modelFields == null || table.modelFields.length == 0) {
+                    return null;
+                }
+                for (const field of table.modelFields) {
+                    if (field.isPrimaryKey) {
+                        return field;
+                    }
+                }
+                return null;
+            },
+
             getTable: (className: any) => FN.getTable(associationModels, className),
             getTranslateFieldsVO: (outParams: OutParam_6_0[], className: String) => FN.getTranslateFieldsVO(associationModels, outParams, className),
             getTableById: (id: any) => FN.getTableById(associationModels, id),
             getTableByCode: (code: any) => FN.getTableByCode(associationModels, code),
             getFieldById: (tableId: any, fieldId: any) => FN.getFieldById(associationModels, tableId, fieldId),
             getFieldByTableCodeFieldName: (tableCode: any, fieldName: any) => FN.getFieldByTableCodeFieldName(associationModels, tableCode, fieldName),
-
         }
 
         // 获取主键类型

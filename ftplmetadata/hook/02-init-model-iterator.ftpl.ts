@@ -193,11 +193,29 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
      */
     private convertCodeFieldType(field: Model_Field_V2, model: Model_V2, modelList: Model_V2[], modelFieldList: Model_Field_V2[]): string {
         let codeFieldType = field.codeFieldType;
-        if (field.fieldType == 'DATETIME' || field.fieldType == 'BOOLEAN'
-            || field.fieldType == 'LONG_TEXT' || field.fieldType == 'NUMBER'
-            || field.fieldType == 'TEXT' || field.fieldType == 'DICT_MULTIPLE_CHOICE'
-            || field.fieldType == 'TAG' || field.fieldType == 'SEQ') {
-            codeFieldType = field.codeFieldType;
+        if (field.fieldType == "LONG_TEXT" || field.fieldType == "TEXT"
+            || field.fieldType == "VERSION" || field.fieldType == "SEQ" || field.fieldType == "DICT_SINGLE_CHOICE") {
+            codeFieldType = "String";
+        } else if (field.fieldType == 'DATETIME') {
+            codeFieldType = "Date";
+        } else if (field.fieldType == "BOOL") {
+            codeFieldType = "Boolean";
+        } else if (field.fieldType == "TAG") {
+            codeFieldType = "List<String>";
+        } else if (field.fieldType == "NUMBER") {
+            if (field.dataType == "INT") {
+                codeFieldType = "Integer";
+            } else if (field.dataType == "BIGINT") {
+                codeFieldType = "Long";
+            } else if (field.dataType == "DECIMAL") {
+                codeFieldType = "BigDecimal";
+            }
+        } else if (field.fieldType == 'DICT_MULTIPLE_CHOICE') {
+            if (field.dataType == "INT") {
+                codeFieldType = "List<Integer>";
+            } else if (field.dataType == "VARCHAR") {
+                codeFieldType = "List<String>";
+            }
         } else if (field.fieldType == "DEPT_MULTIPLE_CHOICE" || field.fieldType == "USER_MULTIPLE_CHOICE") {
             codeFieldType = "List<String>";
         } else if (field.fieldType == "LOCATION_ADDRESS" || field.fieldType == "LOCATION_MAP"
