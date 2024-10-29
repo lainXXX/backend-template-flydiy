@@ -4174,7 +4174,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                         <%_ } -%>
                                     });
                         } else {
-                            List<<%- util.capFirst(child.code) %>PO> slaveList = this.this.find<%- util.capFirst(child.code) %>ListBy<%- util.capFirst(child.relationField.fieldName) %>(<%- util.uncapFirst(child.relationField.fieldName) %>);
+                            List<<%- util.capFirst(child.code) %>PO> slaveList = this.find<%- util.capFirst(child.code) %>ListBy<%- util.capFirst(child.relationField.fieldName) %>(<%- util.uncapFirst(child.relationField.fieldName) %>);
 
                             if (CollUtil.isNotEmpty(slaveList)) {
                                 List<Long> slaveIds = slaveList.stream().map(<%- util.capFirst(child.code) %>PO::getId).collect(Collectors.toList());
@@ -4322,7 +4322,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                     <%_ for (let child of table.children) { -%>
                                         <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
                                 // 先查数量再决定删除方式，防止删除数量过多
-                                Long count = this.find<%- util.capFirst(child.code) %>CountBy<%- child.relationField.fieldName%>(masterId);
+                                Long count = this.find<%- util.capFirst(child.code) %>CountBy<%- util.capFirst(child.relationField.fieldName)%>(masterId);
 
                                 // 删除数量超过限制，则滚动分批删除
                                 if (count > 100) {
@@ -4349,7 +4349,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                                 <%_ } -%>
                                             });
                                 } else {
-                                    List<<%- util.capFirst(child.code) %>PO> slaveList = this.findO<%- util.capFirst(child.code) %>ListBy<%- util.capFirst(child.relationField.fieldName) %>(masterId);
+                                    List<<%- util.capFirst(child.code) %>PO> slaveList = this.find<%- util.capFirst(child.code) %>ListBy<%- util.capFirst(child.relationField.fieldName) %>(masterId);
 
                                     if (CollUtil.isNotEmpty(slaveList)) {
                                         List<Long> slaveIds = slaveList.stream().map(<%- util.capFirst(child.code) %>PO::getId).collect(Collectors.toList());
@@ -4446,7 +4446,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                      <%_ for (let child of table.children) { -%>
                         <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
                 // 先查数量再决定删除方式，防止删除数量过多
-                Long count = this.find<%- util.capFirst(child.code) %>CountBy<%- child.relationField.fieldName%>(masterId);
+                Long count = this.find<%- util.capFirst(child.code) %>CountBy<%- util.capFirst(child.relationField.fieldName)%>(masterId);
 
                 // 删除数量超过限制，则滚动分批删除
                 if (count > 100) {
