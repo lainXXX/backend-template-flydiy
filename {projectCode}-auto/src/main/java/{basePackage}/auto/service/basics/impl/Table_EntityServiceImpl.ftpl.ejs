@@ -3397,16 +3397,16 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                 // 数据权限过滤
                 masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
 
-                <%_ if (table.modelFields != null && table.modelFields.length > 0) { -%>
+                <%_ if (table.children != null && table.children.length > 0) { -%>
                 // ======================以下是主模型的引用模型保存校验======================
-                <%_ table.modelFields.forEach(field => { -%>
-                    <%_ if (field.fieldType == "RELATION_SINGLE_REF" || field.fieldType == "RELATION_MS_MASTER") { -%>
-                // 引用模型-<%- field.refModelCode %>-校验
-                if (!form.get__option__().getExcludes().contains(<%- className %>SaveByModeForm.<%- className %>SaveByModeFormOption.ModelPath.<%- util.capFirst(table.code) + "_" + util.capFirst(field.refModelCode)%>)) {
-                    if (masterRecord.get<%- util.capFirst(field.fieldName) %>() != null) {
-                        <%- util.capFirst(field.refModelCode )%>PO refRecord = <%- util.uncapFirst(field.refModelCode )%>Service.getBy<%- util.capFirst(field.refModelFieldName) %>(masterRecord.get<%- util.capFirst(field.fieldName) %>());
+                <%_ table.children.forEach(child => { -%>
+                    <%_ if (child.relationType == "RELATION_SINGLE_REF" || child.relationType == "RELATION_MS_MASTER") { -%>
+                // 引用模型-<%- child.code %>-校验
+                if (!form.get__option__().getExcludes().contains(<%- className %>SaveByModeForm.<%- className %>SaveByModeFormOption.ModelPath.<%- util.capFirst(table.code) + "_" + util.capFirst(child.code)%>)) {
+                    if (masterRecord.get<%- util.capFirst(child.masterRelationField.fieldName) %>() != null) {
+                        <%- util.capFirst(child.code )%>PO refRecord = <%- util.uncapFirst(child.code )%>Service.getBy<%- util.capFirst(child.relationField.fieldName) %>(masterRecord.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
                         if (refRecord == null) {
-                            throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST, "<%- util.uncapFirst(field.fieldName) %>无效，数据不存在", new Object[]{});
+                            throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST, "<%- util.uncapFirst(child.masterRelationField.fieldName) %>无效，数据不存在", new Object[]{});
                         }
                     }
                 }
@@ -3471,16 +3471,16 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                             // 数据权限过滤
                             slaveRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(slaveRecord);
 
-                            <%_ if (child.modelFields != null && child.modelFields.length > 0) { -%>
+                            <%_ if (child.children != null && child.children.length > 0) { -%>
                             // ======================以下是从模型的引用模型保存校验======================
-                                <%_ for (let field of child.modelFields) { -%>
-                                    <%_ if (field.fieldType == "RELATION_SINGLE_REF" || field.fieldType == "RELATION_MS_MASTER") { -%>
-                            // 引用模型-<%- field.refModelCode %>-校验
-                            if (!form.get__option__().getExcludes().contains(<%- className %>SaveByModeForm.<%- className %>SaveByModeFormOption.ModelPath.<%- util.capFirst(table.code) + "_" + util.capFirst(child.code) + "_" + util.capFirst(field.refModelCode) %>)) {
-                                if (slaveRecord.get<%- util.capFirst(field.fieldName) %>() != null) {
-                                    <%- util.capFirst(field.refModelCode )%>PO refRecord = <%- util.uncapFirst(field.refModelCode )%>Service.getBy<%- util.capFirst(field.refModelFieldName) %>(slaveRecord.get<%- util.capFirst(field.fieldName) %>());
+                                <%_ for (let tertiary of child.children) { -%>
+                                    <%_ if (tertiary.relationType == "RELATION_SINGLE_REF" || tertiary.relationType == "RELATION_MS_MASTER") { -%>
+                            // 引用模型-<%- tertiary.code %>-校验
+                            if (!form.get__option__().getExcludes().contains(<%- className %>SaveByModeForm.<%- className %>SaveByModeFormOption.ModelPath.<%- util.capFirst(table.code) + "_" + util.capFirst(child.code) + "_" + util.capFirst(tertiary.code) %>)) {
+                                if (slaveRecord.get<%- util.capFirst(tertiary.masterRelationField.fieldName) %>() != null) {
+                                    <%- util.capFirst(tertiary.code)%>PO refRecord = <%- util.uncapFirst(tertiary.code)%>Service.getBy<%- util.capFirst(tertiary.relationField.fieldName) %>(slaveRecord.get<%- util.capFirst(tertiary.masterRelationField.fieldName) %>());
                                     if (refRecord == null) {
-                                        throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST, "<%- util.uncapFirst(field.fieldName) %>无效，数据不存在", new Object[]{});
+                                        throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST, "<%- util.uncapFirst(tertiary.masterRelationField.fieldName) %>无效，数据不存在", new Object[]{});
                                     }
                                 }
                             }
