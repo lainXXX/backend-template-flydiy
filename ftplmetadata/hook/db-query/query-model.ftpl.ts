@@ -160,7 +160,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.primary_key_policy AS primaryKeyPolicy, " +
             "t1.is_sys AS isSys, " +
             "t1.dict_code AS dictCode, " +
-            "t1.enum_config AS enumConfig, " +
+            "t1.model_field_config AS enumConfig, " +
             "t1.ref_work_id AS refWorkId, " +
             "t1.ref_project_id AS refProjectId, " +
             "t1.ref_model_code AS refModelCode, " +

@@ -71,7 +71,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
         <%_ } -%>
     <%_ } -%>
     @ApiModelProperty("<%- field.displayName %>")
-                <%_ if (field.fieldType == "RELATION_MS_MASTER") { -%>
+                <%_ if (field.fieldType == "RELATION_MS_SLAVE") { -%>
                     <%_ if (field.refCount == 'REF_MANY') { -%>
     @Valid
     private List<<%- util.capFirst(field.refModelCode)  + 'VO' %>> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
@@ -81,8 +81,8 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
     private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
 
                     <%_ } -%>
-                <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_SLAVE") { -%>
-    private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
+                <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
+    private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>Id;
 
     /**
      * <%- field.displayName %>
@@ -102,14 +102,75 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
         /**
          * <%- firstChild.displayName %>
          */
+    @Data
+    @NoArgsConstructor
+    @EqualsAndHashCode(callSuper = true)
+    public static class <%- util.capFirst(firstChild.code) %>VO extends VO {
+        private static final long serialVersionUID = 1L;
+
+        <%_ if (firstChild.modelFields != null && firstChild.modelFields.length > 0) { -%>
+            <%_ firstChild.modelFields.forEach(field => { -%>
+        /**
+         * <%- field.displayName %>
+         */
+        <%_ if (field.codeFieldType === 'Long') { -%>
+        @JsonSerialize(using = LongJsonSerializer.class)
+        <%_ } else if (field.bizType === 'AUDIT_CREATED_BY' || field.bizType === 'AUDIT_LAST_MODIFIED_BY' || field.bizType === 'AUDIT_ORG_BY') { -%>
+        @JsonSerialize(using = AuditorByUsernameSerializer.class)
+        <%_ } else if (field.bizType === 'AUDIT_OWNED_BY' || field.fieldType === 'DEPT_SINGLE_CHOICE') { -%>
+        @JsonSerialize(using = OrgByOrgIdSerializer.class)
+        <%_ } else if (field.fieldType === 'USER_SINGLE_CHOICE') { -%>
+        @JsonSerialize(using = EmpUserByUserIdSerializer.class)
+        <%_ } else if (field.fieldType === 'USER_MULTIPLE_CHOICE') { -%>
+        @JsonSerialize(using = EmpUsersByUserIdsSerializer.class)
+        <%_ } else if (field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
+        @JsonSerialize(using = OrgByOrgIdsSerializer.class)
+        <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
+             <%_ if (field.enumType == 'Integer') { -%>
+        @JsonSerialize(using = IntegerEnumSerializer.class)
+            <%_ } else { -%>
+        @JsonSerialize(using = StringEnumSerializer.class)
+            <%_ } -%>
+        <%_ } -%>
+        @ApiModelProperty("<%- field.displayName %>")
+                <%_ if (field.fieldType == "RELATION_MS_SLAVE") { -%>
+                    <%_ if (field.refCount == 'REF_MANY') { -%>
+        @Valid
+        private List<<%- util.capFirst(field.refModelCode) %>VO> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
+
+                    <%_ } else { -%>
+        @Valid
+        private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
+
+                    <%_ } -%>
+                <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
+        private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
+
+        /**
+         * <%- field.displayName %>
+         */
+        @Valid
+        private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
+
+                <%_ } else { -%>
+        private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
+
+                <%_ } -%>
+            <%_ }) -%>
+        <%_ } -%>
+            <%_ if (firstChild.children != null && firstChild.children.length > 0) { -%>
+                <%_ firstChild.children.forEach(secondChild => { -%>
+        /**
+         * <%- secondChild.displayName %>
+         */
         @Data
         @NoArgsConstructor
         @EqualsAndHashCode(callSuper = true)
-        public static class <%- util.capFirst(firstChild.code) %>VO extends VO {
+        public static class <%- util.capFirst(secondChild.code) %>VO extends VO {
             private static final long serialVersionUID = 1L;
 
-            <%_ if (firstChild.modelFields != null && firstChild.modelFields.length > 0) { -%>
-                <%_ firstChild.modelFields.forEach(field => { -%>
+                <%_ if (secondChild.modelFields != null && secondChild.modelFields.length > 0) { -%>
+                    <%_ secondChild.modelFields.forEach(field => { -%>
             /**
              * <%- field.displayName %>
              */
@@ -126,14 +187,14 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
             <%_ } else if (field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
             @JsonSerialize(using = OrgByOrgIdsSerializer.class)
             <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
-                 <%_ if (field.enumType == 'Integer') { -%>
+            <%_ if (field.enumType == 'Integer') { -%>
             @JsonSerialize(using = IntegerEnumSerializer.class)
-                <%_ } else { -%>
+            <%_ } else { -%>
             @JsonSerialize(using = StringEnumSerializer.class)
                 <%_ } -%>
             <%_ } -%>
             @ApiModelProperty("<%- field.displayName %>")
-                    <%_ if (field.fieldType == "RELATION_MS_MASTER") { -%>
+                    <%_ if (field.fieldType == "RELATION_MS_SLAVE") { -%>
                         <%_ if (field.refCount == 'REF_MANY') { -%>
             @Valid
             private List<<%- util.capFirst(field.refModelCode) %>VO> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
@@ -143,8 +204,8 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
             private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
 
                         <%_ } -%>
-                    <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_SLAVE") { -%>
-            private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
+                    <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
+            private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>Id;
 
             /**
              * <%- field.displayName %>
@@ -158,19 +219,19 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                     <%_ } -%>
                 <%_ }) -%>
             <%_ } -%>
-            <%_ if (firstChild.children != null && firstChild.children.length > 0) { -%>
-                <%_ firstChild.children.forEach(secondChild => { -%>
+                    <%_ if (secondChild.children != null && secondChild.children.length > 0) { -%>
+                        <%_ secondChild.children.forEach(thirdChild => { -%>
             /**
-             * <%- secondChild.displayName %>
+             * <%- thirdChild.displayName %>
              */
             @Data
             @NoArgsConstructor
             @EqualsAndHashCode(callSuper = true)
-            public static class <%- util.capFirst(secondChild.code) %>VO extends VO {
+            public static class <%- util.capFirst(thirdChild.code) %>VO extends VO {
                 private static final long serialVersionUID = 1L;
 
-                    <%_ if (secondChild.modelFields != null && secondChild.modelFields.length > 0) { -%>
-                        <%_ secondChild.modelFields.forEach(field => { -%>
+                        <%_ if (thirdChild.modelFields != null && thirdChild.modelFields.length > 0) { -%>
+                            <%_ thirdChild.modelFields.forEach(field => { -%>
                 /**
                  * <%- field.displayName %>
                  */
@@ -194,7 +255,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                     <%_ } -%>
                 <%_ } -%>
                 @ApiModelProperty("<%- field.displayName %>")
-                        <%_ if (field.fieldType == "RELATION_MS_MASTER") { -%>
+                        <%_ if (field.fieldType == "RELATION_MS_SLAVE") { -%>
                             <%_ if (field.refCount == 'REF_MANY') { -%>
                 @Valid
                 private List<<%- util.capFirst(field.refModelCode) %>VO> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
@@ -202,10 +263,10 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                             <%_ } else { -%>
                 @Valid
                 private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
-
                             <%_ } -%>
-                        <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_SLAVE") { -%>
-                private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
+
+                        <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
+                private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>Id;
 
                 /**
                  * <%- field.displayName %>
@@ -219,19 +280,19 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                         <%_ } -%>
                     <%_ }) -%>
                 <%_ } -%>
-                    <%_ if (secondChild.children != null && secondChild.children.length > 0) { -%>
-                        <%_ secondChild.children.forEach(thirdChild => { -%>
+                        <%_ if (thirdChild.children != null && thirdChild.children.length > 0) { -%>
+                            <%_ thirdChild.children.forEach(fourthChild => { -%>
                 /**
-                 * <%- thirdChild.displayName %>
+                 * <%- fourthChild.displayName %>
                  */
                 @Data
                 @NoArgsConstructor
                 @EqualsAndHashCode(callSuper = true)
-                public static class <%- util.capFirst(thirdChild.code) %>VO extends VO {
+                public static class <%- util.capFirst(fourthChild.code) %>VO extends VO {
                     private static final long serialVersionUID = 1L;
 
-                            <%_ if (thirdChild.modelFields != null && thirdChild.modelFields.length > 0) { -%>
-                                <%_ thirdChild.modelFields.forEach(field => { -%>
+                            <%_ if (fourthChild.modelFields != null && fourthChild.modelFields.length > 0) { -%>
+                                <%_ fourthChild.modelFields.forEach(field => { -%>
                     /**
                      * <%- field.displayName %>
                      */
@@ -255,7 +316,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                         <%_ } -%>
                     <%_ } -%>
                     @ApiModelProperty("<%- field.displayName %>")
-                            <%_ if (field.fieldType == "RELATION_MS_MASTER") { -%>
+                            <%_ if (field.fieldType == "RELATION_MS_SLAVE") { -%>
                                 <%_ if (field.refCount == 'REF_MANY') { -%>
                     @Valid
                     private List<<%- util.capFirst(field.refModelCode) %>VO> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
@@ -265,7 +326,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                     private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
                                 <%_ } -%>
 
-                            <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_SLAVE") { -%>
+                            <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
                     private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
 
                     /**
@@ -280,77 +341,16 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                             <%_ } -%>
                         <%_ }) -%>
                     <%_ } -%>
-                        <%_ if (thirdChild.children != null && thirdChild.children.length > 0) { -%>
-                            <%_ thirdChild.children.forEach(fourthChild => { -%>
-                    /**
-                     * <%- fourthChild.displayName %>
-                     */
-                    @Data
-                    @NoArgsConstructor
-                    @EqualsAndHashCode(callSuper = true)
-                    public static class <%- util.capFirst(fourthChild.code) %>VO extends VO {
-                        private static final long serialVersionUID = 1L;
-
-                                <%_ if (fourthChild.modelFields != null && fourthChild.modelFields.length > 0) { -%>
-                                    <%_ fourthChild.modelFields.forEach(field => { -%>
-                        /**
-                         * <%- field.displayName %>
-                         */
-                        <%_ if (field.codeFieldType === 'Long') { -%>
-                        @JsonSerialize(using = LongJsonSerializer.class)
-                        <%_ } else if (field.bizType === 'AUDIT_CREATED_BY' || field.bizType === 'AUDIT_LAST_MODIFIED_BY' || field.bizType === 'AUDIT_ORG_BY') { -%>
-                        @JsonSerialize(using = AuditorByUsernameSerializer.class)
-                        <%_ } else if (field.bizType === 'AUDIT_OWNED_BY' || field.fieldType === 'DEPT_SINGLE_CHOICE') { -%>
-                        @JsonSerialize(using = OrgByOrgIdSerializer.class)
-                        <%_ } else if (field.fieldType === 'USER_SINGLE_CHOICE') { -%>
-                        @JsonSerialize(using = EmpUserByUserIdSerializer.class)
-                        <%_ } else if (field.fieldType === 'USER_MULTIPLE_CHOICE') { -%>
-                        @JsonSerialize(using = EmpUsersByUserIdsSerializer.class)
-                        <%_ } else if (field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
-                        @JsonSerialize(using = OrgByOrgIdsSerializer.class)
-                        <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
-                        <%_ if (field.enumType == 'Integer') { -%>
-                        @JsonSerialize(using = IntegerEnumSerializer.class)
-                        <%_ } else { -%>
-                        @JsonSerialize(using = StringEnumSerializer.class)
-                            <%_ } -%>
-                        <%_ } -%>
-                        @ApiModelProperty("<%- field.displayName %>")
-                                <%_ if (field.fieldType == "RELATION_MS_MASTER") { -%>
-                                    <%_ if (field.refCount == 'REF_MANY') { -%>
-                        @Valid
-                        private List<<%- util.capFirst(field.refModelCode) %>VO> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
-
-                                    <%_ } else { -%>
-                        @Valid
-                        private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
-                                    <%_ } -%>
-
-                                <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_SLAVE") { -%>
-                        private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
-
-                        /**
-                         * <%- field.displayName %>
-                         */
-                        @Valid
-                        private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
-
-                                <%_ } else { -%>
-                        private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
-
-                                <%_ } -%>
-                            <%_ }) -%>
-                        <%_ } -%>
-                    }
+                }
                                 <%_ }) -%>
                             <%_ } -%>
-                }
+            }
                         <%_ }) -%>
                     <%_ } -%>
-            }
+        }
                 <%_ }) -%>
             <%_ } -%>
-        }
+    }
         <%_ }) -%>
     <%_ } -%>
 }
