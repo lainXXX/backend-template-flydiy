@@ -503,6 +503,27 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                 baseDependence: baseDependence,
                 util: util
             }));
+        let modelSearchUtilImprots: string[] = [];
+        if (enableStaffMulti) {
+            modelSearchUtilImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiUserRefPO;`);
+        }
+        if (enableDeptMulti) {
+            modelSearchUtilImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
+        }
+
+        // TableModelUtil
+        await fs.writeFile(`${autoSourceBasePath}/util/${className}ModelSearchUtil.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_ModelSearchUtil.ftpl.ejs`),
+            {
+                basePackage: basePackage,
+                modelSearchUtilImprots: modelSearchUtilImprots,
+                projectInfo: projectInfo,
+                className: className,
+                poClassName: poClassName,
+                table: table,
+                baseDependence: baseDependence,
+                util: util
+            }));
 
         basePackage = projectInfo.basePackage + ".auto.pojo.query.basics.rule";
 
