@@ -61,6 +61,9 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     private static final long serialVersionUID = 1L;
 
     <%_ fields.forEach(field => {
+        if (field.fieldType === 'RELATION_MS_SLAVE') {
+            return true;
+        }
         let paramType = field.codeFieldType; -%>
     /**
      * <%- field.displayName %>
