@@ -468,7 +468,7 @@ public class <%- className %>Convert {
 <%_ const slaveTableSave = table.children;
     if (slaveTableSave != null && slaveTableSave.length > 0) {
         slaveTableSave.forEach(slaveTableOne => {
-            if (slaveTableOne.relationType == 'RELATION_MS_MASTER') {
+            if (slaveTableOne.relationType == 'RELATION_MS_SLAVE') {
                 const slaveTablePoClassName = slaveTableOne.code;
                 const slaveTableClassName = util.capFirst(projectInfo.tableClassNamePrefix) + slaveTablePoClassName; -%>
     /**
@@ -483,7 +483,7 @@ public class <%- className %>Convert {
         }
         <%- slaveTablePoClassName %>PO target = new <%- slaveTablePoClassName %>PO();
 
-        <%_ slaveTable.modelFields.forEach(field => {
+        <%_ slaveTableOne.modelFields.forEach(field => {
             const columnConfig = field.modelFieldConfig;
             if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                 return;
@@ -513,10 +513,10 @@ public class <%- className %>Convert {
         return target;
     }
 
-    <%_ const grandsonTable = slaveTable.children;
+    <%_ const grandsonTable = slaveTableOne.children;
         if (grandsonTable != null && grandsonTable.length > 0) {
             grandsonTable.forEach(grandsonTableOne => {
-                if (grandsonTableOne.relationType == 'RELATION_MS_MASTER') {
+                if (grandsonTableOne.relationType == 'RELATION_MS_SLAVE') {
                     const grandsonTablePoClassName = grandsonTableOne.code;
                     const grandsonTableClassName = util.capFirst(projectInfo.tableClassNamePrefix) + grandsonTablePoClassName; -%>
 
@@ -532,7 +532,7 @@ public class <%- className %>Convert {
         }
         <%- grandsonTablePoClassName %>PO target = new <%- grandsonTablePoClassName %>PO();
 
-    <%_ grandsonTable.modelFields.forEach(field => {
+    <%_ grandsonTableOne.modelFields.forEach(field => {
         const columnConfig = field.modelFieldConfig;
         if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
             return;
@@ -622,7 +622,7 @@ public class <%- className %>Convert {
     <%_ const slaveTableUpdate = table.children;
     if (slaveTableUpdate != null && slaveTableUpdate.length > 0) {
     slaveTableUpdate.forEach(slaveTableOne => {
-    if (slaveTableOne.relationType == 'RELATION_MS_MASTER') {
+    if (slaveTableOne.relationType == 'RELATION_MS_SLAVE') {
         const slaveTablePoClassName = slaveTableOne.code;
         const slaveTableClassName = util.capFirst(projectInfo.tableClassNamePrefix) + slaveTablePoClassName; -%>
     /**
@@ -637,7 +637,7 @@ public class <%- className %>Convert {
     }
     <%- slaveTablePoClassName %>PO target = new <%- slaveTablePoClassName %>PO();
 
-    <%_ slaveTable.modelFields.forEach(field => {
+    <%_ slaveTableOne.modelFields.forEach(field => {
         const columnConfig = field.modelFieldConfig;
         if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
             return;
@@ -667,10 +667,10 @@ public class <%- className %>Convert {
     return target;
     }
 
-    <%_ const grandsonTable = slaveTable.children;
+    <%_ const grandsonTable = slaveTableOne.children;
     if (grandsonTable != null && grandsonTable.length > 0) {
     grandsonTable.forEach(grandsonTableOne => {
-    if (grandsonTableOne.relationType == 'RELATION_MS_MASTER') {
+    if (grandsonTableOne.relationType == 'RELATION_MS_SLAVE') {
         const grandsonTablePoClassName = grandsonTableOne.code;
         const grandsonTableClassName = util.capFirst(projectInfo.tableClassNamePrefix) + grandsonTablePoClassName; -%>
 
@@ -686,7 +686,7 @@ public class <%- className %>Convert {
     }
     <%- grandsonTablePoClassName %>PO target = new <%- grandsonTablePoClassName %>PO();
 
-    <%_ grandsonTable.modelFields.forEach(field => {
+    <%_ grandsonTableOne.modelFields.forEach(field => {
         const columnConfig = field.modelFieldConfig;
         if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
             return;
@@ -776,7 +776,7 @@ public class <%- className %>Convert {
     <%_ const slaveTableFlow = table.children;
     if (slaveTableFlow != null && slaveTableFlow.length > 0) {
     slaveTableFlow.forEach(slaveTableOne => {
-    if (slaveTableOne.relationType == 'RELATION_MS_MASTER') {
+    if (slaveTableOne.relationType == 'RELATION_MS_SLAVE') {
         const slaveTablePoClassName = slaveTableOne.code;
         const slaveTableClassName = util.capFirst(projectInfo.tableClassNamePrefix) + slaveTablePoClassName; -%>
     /**
@@ -791,7 +791,7 @@ public class <%- className %>Convert {
     }
     <%- slaveTablePoClassName %>PO target = new <%- slaveTablePoClassName %>PO();
 
-    <%_ slaveTable.modelFields.forEach(field => {
+    <%_ slaveTableOne.modelFields.forEach(field => {
         const columnConfig = field.modelFieldConfig;
         if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
             return;
@@ -821,10 +821,10 @@ public class <%- className %>Convert {
     return target;
     }
 
-    <%_ const grandsonTable = slaveTable.children;
+    <%_ const grandsonTable = slaveTableOne.children;
     if (grandsonTable != null && grandsonTable.length > 0) {
     grandsonTable.forEach(grandsonTableOne => {
-    if (grandsonTableOne.relationType == 'RELATION_MS_MASTER') {
+    if (grandsonTableOne.relationType == 'RELATION_MS_SLAVE') {
         const grandsonTablePoClassName = grandsonTableOne.code;
         const grandsonTableClassName = util.capFirst(projectInfo.tableClassNamePrefix) + grandsonTablePoClassName; -%>
 
@@ -840,7 +840,7 @@ public class <%- className %>Convert {
     }
     <%- grandsonTablePoClassName %>PO target = new <%- grandsonTablePoClassName %>PO();
 
-    <%_ grandsonTable.modelFields.forEach(field => {
+    <%_ grandsonTableOne.modelFields.forEach(field => {
         const columnConfig = field.modelFieldConfig;
         if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
             return;
@@ -891,29 +891,29 @@ public class <%- className %>Convert {
     let masterTableChildren = masterTable.children;
     if (masterTableChildren != null && masterTableChildren.length > 0) {
         masterTableChildren.forEach(masterTableChildrenOne => {
-            if (masterTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || masterTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
+            if (masterTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || masterTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
                 // 主表的引用表
                 params = params + ', ' + util.capFirst(masterTableChildrenOne.code) + 'PO ' + util.uncapFirst(masterTableChildrenOne.code) + 'PO';
             }
-            if (masterTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
+            if (masterTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
                 // 从表
                 let slaveTable = masterTableChildrenOne;
                 params = params + ', List<' + util.capFirst(slaveTable.code) + 'PO> ' + util.uncapFirst(slaveTable.code) + 'POs';
                 let slaveTableChildren = slaveTable.children;
                 if (slaveTableChildren != null && slaveTableChildren.length > 0) {
                     slaveTableChildren.forEach(slaveTableOneChildrenOne => {
-                        if (slaveTableOneChildrenOne.relationType == 'RELATION_SINGLE_REF' || slaveTableOneChildrenOne.relationType == 'RELATION_MS_SLAVE') {
+                        if (slaveTableOneChildrenOne.relationType == 'RELATION_SINGLE_REF' || slaveTableOneChildrenOne.relationType == 'RELATION_MS_MASTER') {
                             // 从表的引用表
                             params = params + ', Map<' + slaveTableOneChildrenOne.relationField.codeFieldType + ', ' + util.capFirst(slaveTableOneChildrenOne.code) + 'PO> ' + util.uncapFirst(slaveTableOneChildrenOne.code) + 'POMap';
                         }
-                        if (slaveTableOneChildrenOne.relationType == 'RELATION_MS_MASTER') {
+                        if (slaveTableOneChildrenOne.relationType == 'RELATION_MS_SLAVE') {
                             // 孙表
                             let grandsonTable = slaveTableOneChildrenOne;
                             params = params + ', Map<' + grandsonTable.relationField.codeFieldType + ', List<' + util.capFirst(grandsonTable.code) + 'PO>> ' + util.uncapFirst(grandsonTable.code) + 'POMap';
                             let grandsonTableChildren = grandsonTable.children;
                             if (grandsonTableChildren != null && grandsonTableChildren.length > 0) {
                                 grandsonTableChildren.forEach(grandsonTableChildrenOne => {
-                                    if (grandsonTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || grandsonTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
+                                    if (grandsonTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || grandsonTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
                                         // 孙表的引用表
                                         params = params + ', Map<' + grandsonTableChildrenOne.relationField.codeFieldType + ', ' + util.capFirst(grandsonTableChildrenOne.code) + 'PO> ' + util.uncapFirst(grandsonTableChildrenOne.code) + 'POMap';
                                     }
@@ -947,10 +947,10 @@ public class <%- className %>Convert {
             let mothedSlaveTable = [];
             if (masterTableChildren != null && masterTableChildren.length > 0) {
                 masterTableChildren.forEach(masterTableChildrenOne => {
-                    if (masterTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || masterTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
+                    if (masterTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || masterTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
                         mothedMasterTableRef.push(masterTableChildrenOne);
                     }
-                    if (masterTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
+                    if (masterTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
                         mothedSlaveTable.push(masterTableChildrenOne);
                     }
                 })
@@ -985,10 +985,10 @@ public class <%- className %>Convert {
                     let mothedSlaveTableChildren = slaveTableOne.children;
                     if (mothedSlaveTableChildren != null && mothedSlaveTableChildren.length > 0) {
                         mothedSlaveTableChildren.forEach(mothedSlaveTableChildrenOne => {
-                            if (mothedSlaveTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || mothedSlaveTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
+                            if (mothedSlaveTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || mothedSlaveTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
                                 mothedSlaveTableRef.push(mothedSlaveTableChildrenOne);
                             }
-                            if (mothedSlaveTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
+                            if (mothedSlaveTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
                                 mothedGrandsonTable.push(mothedSlaveTableChildrenOne);
                             }
                         })
@@ -997,7 +997,7 @@ public class <%- className %>Convert {
                 <%_ if (mothedSlaveTableRef != null && mothedSlaveTableRef.length > 0) {
                     mothedSlaveTableRef.forEach(slaveTableRefOne => { -%>
                     // 单个从表的引用表
-                    <%- util.capFirst(masterTable.code) %>ModelListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO <%- util.uncapFirst(slaveTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ModelListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO;
+                    <%- util.capFirst(masterTable.code) %>ModelListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO <%- util.uncapFirst(slaveTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ModelListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO();
                     <%- util.capFirst(slaveTableRefOne.code) %>PO <%- util.uncapFirst(slaveTableRefOne.code) %>PO = <%- util.capFirst(slaveTableRefOne.code) %>POMap.get(source.get<%- util.capFirst(slaveTableRefOne.relationField.fieldName) %>);
                     if (<%- util.uncapFirst(slaveTableRefOne.code) %>PO != null) {
                     <%_ slaveTableRefOne.modelFields.forEach(field => { -%>
@@ -1024,7 +1024,7 @@ public class <%- className %>Convert {
                                     let mothedGrandsonTableChildren = grandsonTableOne.children;
                                     if (mothedGrandsonTableChildren != null && mothedGrandsonTableChildren.length > 0) {
                                         mothedGrandsonTableChildren.forEach(mothedGrandsonTableChildrenOne => {
-                                            if (mothedGrandsonTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || mothedGrandsonTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
+                                            if (mothedGrandsonTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || mothedGrandsonTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
                                                 mothedGrandsonTableRef.push(mothedGrandsonTableChildrenOne);
                                             }
                                         })
@@ -1082,10 +1082,10 @@ public class <%- className %>Convert {
      mothedSlaveTable = [];
     if (masterTableChildren != null && masterTableChildren.length > 0) {
     masterTableChildren.forEach(masterTableChildrenOne => {
-        if (masterTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || masterTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
+        if (masterTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || masterTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
             mothedMasterTableRef.push(masterTableChildrenOne);
         }
-        if (masterTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
+        if (masterTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
             mothedSlaveTable.push(masterTableChildrenOne);
         }
     })
@@ -1120,10 +1120,10 @@ public class <%- className %>Convert {
     let mothedSlaveTableChildren = slaveTableOne.children;
     if (mothedSlaveTableChildren != null && mothedSlaveTableChildren.length > 0) {
         mothedSlaveTableChildren.forEach(mothedSlaveTableChildrenOne => {
-            if (mothedSlaveTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || mothedSlaveTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
+            if (mothedSlaveTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || mothedSlaveTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
                 mothedSlaveTableRef.push(mothedSlaveTableChildrenOne);
             }
-            if (mothedSlaveTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
+            if (mothedSlaveTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
                 mothedGrandsonTable.push(mothedSlaveTableChildrenOne);
             }
         })
@@ -1132,7 +1132,7 @@ public class <%- className %>Convert {
     <%_ if (mothedSlaveTableRef != null && mothedSlaveTableRef.length > 0) {
     mothedSlaveTableRef.forEach(slaveTableRefOne => { -%>
     // 单个从表的引用表
-    <%- util.capFirst(masterTable.code) %>ModelPageListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO <%- util.uncapFirst(slaveTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ModelPageListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO;
+    <%- util.capFirst(masterTable.code) %>ModelPageListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO <%- util.uncapFirst(slaveTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ModelPageListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO();
     <%- util.capFirst(slaveTableRefOne.code) %>PO <%- util.uncapFirst(slaveTableRefOne.code) %>PO = <%- util.capFirst(slaveTableRefOne.code) %>POMap.get(source.get<%- util.capFirst(slaveTableRefOne.relationField.fieldName) %>);
     if (<%- util.uncapFirst(slaveTableRefOne.code) %>PO != null) {
     <%_ slaveTableRefOne.modelFields.forEach(field => { -%>
@@ -1159,7 +1159,7 @@ public class <%- className %>Convert {
             let mothedGrandsonTableChildren = grandsonTableOne.children;
             if (mothedGrandsonTableChildren != null && mothedGrandsonTableChildren.length > 0) {
                 mothedGrandsonTableChildren.forEach(mothedGrandsonTableChildrenOne => {
-                    if (mothedGrandsonTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || mothedGrandsonTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
+                    if (mothedGrandsonTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || mothedGrandsonTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
                         mothedGrandsonTableRef.push(mothedGrandsonTableChildrenOne);
                     }
                 })
