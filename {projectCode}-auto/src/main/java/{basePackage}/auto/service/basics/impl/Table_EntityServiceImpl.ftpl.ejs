@@ -3820,10 +3820,10 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                 if (slaveForm.get<%- util.capFirst(field.fieldName) %>() != null) {
                                     if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(field.fieldName) %>())) {
                                         // 删除所有人员多选数据
-                                        multiUserRefMapper.deleteByRefId(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(slaveForm.getId()));
+                                        multiUserRefMapper.deleteByRefId(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(slaveForm.getId()));
                                     } else {
                                       // 删除人员多选数据
-                                        List<MultiUserRefPO> multiPOList = multiUserRefMapper.selectByRefId(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
+                                        List<MultiUserRefPO> multiPOList = multiUserRefMapper.selectByRefId(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
                                         List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(field.fieldName) %>().contains(t.getUserId())).map(MultiUserRefPO::getId).collect(Collectors.toList());
                                         if (CollUtil.isNotEmpty(deleteIds)) {
                                             multiUserRefMapper.deleteBatchIds(deleteIds);
@@ -3832,7 +3832,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                         List<String> multiIds = multiPOList.stream().map(MultiUserRefPO::getUserId).collect(Collectors.toList());
                                         List<String> insertIds = CollUtil.subtractToList(slaveForm.get<%- util.capFirst(field.fieldName) %>(), multiIds);
                                         if (CollUtil.isNotEmpty(insertIds)) {
-                                            multiUserRefMapper.batchSave(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, insertIds, String.valueOf(slaveRecord.getId()));
+                                            multiUserRefMapper.batchSave(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, insertIds, String.valueOf(slaveRecord.getId()));
                                         }
                                     }
                                 }
@@ -3841,10 +3841,10 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                 if (slaveForm.get<%- util.capFirst(field.fieldName) %>() != null) {
                                     if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(field.fieldName) %>())) {
                                         // 删除所有部门多选数据
-                                        multiDeptRefMapper.deleteByRefId(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
+                                        multiDeptRefMapper.deleteByRefId(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
                                     } else {
                                         // 删除部门多选数据
-                                        List<MultiDeptRefPO> multiPOList = multiDeptRefMapper.selectByRefId(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
+                                        List<MultiDeptRefPO> multiPOList = multiDeptRefMapper.selectByRefId(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
                                         List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(field.fieldName) %>().contains(t.getDeptId())).map(MultiDeptRefPO::getId).collect(Collectors.toList());
                                         if (CollUtil.isNotEmpty(deleteIds)) {
                                             multiDeptRefMapper.deleteBatchIds(deleteIds);
@@ -3853,7 +3853,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                         List<String> multiIds = multiPOList.stream().map(MultiDeptRefPO::getDeptId).collect(Collectors.toList());
                                         List<String> insertIds = CollUtil.subtractToList(slaveForm.get<%- util.capFirst(field.fieldName) %>(), multiIds);
                                         if (CollUtil.isNotEmpty(insertIds)) {
-                                            multiDeptRefMapper.batchSave(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, insertIds, String.valueOf(slaveRecord.getId()));
+                                            multiDeptRefMapper.batchSave(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, insertIds, String.valueOf(slaveRecord.getId()));
                                         }
                                     }
                                 }
@@ -3862,10 +3862,10 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                 if (slaveForm.get<%- util.capFirst(field.fieldName) %>() != null) {
                                     if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(field.fieldName) %>())) {
                                         // 删除所有附件数据
-                                        multiFileRefMapper.deleteByRefId(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
+                                        multiFileRefMapper.deleteByRefId(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
                                     } else {
                                         // 删除附件数据
-                                        List<MultiFileRefPO> multiPOList = multiFileRefMapper.selectByRefId(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
+                                        List<MultiFileRefPO> multiPOList = multiFileRefMapper.selectByRefId(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
                                         List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(field.fieldName) %>().contains(t.getDeptId())).map(MultiFileRefPO::getId).collect(Collectors.toList());
                                         if (CollUtil.isNotEmpty(deleteIds)) {
                                             multiFileRefMapper.deleteBatchIds(deleteIds);
@@ -3874,7 +3874,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                         List<String> multiIds = multiPOList.stream().map(MultiFileRefPO::getDeptId).collect(Collectors.toList());
                                         List<String> insertIds = CollUtil.subtractToList(slaveForm.get<%- util.capFirst(field.fieldName) %>(), multiIds);
                                         if (CollUtil.isNotEmpty(insertIds)) {
-                                            multiFileRefMapper.batchSave(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, insertIds, String.valueOf(slaveRecord.getId()));
+                                            multiFileRefMapper.batchSave(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, insertIds, String.valueOf(slaveRecord.getId()));
                                         }
                                     }
                                 }
@@ -3979,10 +3979,10 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                     if (slaveForm.get<%- util.capFirst(field.fieldName) %>() != null) {
                                         if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(field.fieldName) %>())) {
                                             // 删除所有人员多选数据
-                                            multiUserRefMapper.deleteByRefId(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(slaveForm.getId()));
+                                            multiUserRefMapper.deleteByRefId(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(slaveForm.getId()));
                                         } else {
                                           // 删除人员多选数据
-                                            List<MultiUserRefPO> multiPOList = multiUserRefMapper.selectByRefId(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
+                                            List<MultiUserRefPO> multiPOList = multiUserRefMapper.selectByRefId(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
                                             List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(field.fieldName) %>().contains(t.getUserId())).map(MultiUserRefPO::getId).collect(Collectors.toList());
                                             if (CollUtil.isNotEmpty(deleteIds)) {
                                                 multiUserRefMapper.deleteBatchIds(deleteIds);
@@ -3991,7 +3991,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                             List<String> multiIds = multiPOList.stream().map(MultiUserRefPO::getUserId).collect(Collectors.toList());
                                             List<String> insertIds = CollUtil.subtractToList(slaveForm.get<%- util.capFirst(field.fieldName) %>(), multiIds);
                                             if (CollUtil.isNotEmpty(insertIds)) {
-                                                multiUserRefMapper.batchSave(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, insertIds, String.valueOf(slaveRecord.getId()));
+                                                multiUserRefMapper.batchSave(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, insertIds, String.valueOf(slaveRecord.getId()));
                                             }
                                         }
                                     }
@@ -4000,10 +4000,10 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                     if (slaveForm.get<%- util.capFirst(field.fieldName) %>() != null) {
                                         if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(field.fieldName) %>())) {
                                             // 删除所有部门多选数据
-                                            multiDeptRefMapper.deleteByRefId(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
+                                            multiDeptRefMapper.deleteByRefId(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
                                         } else {
                                             // 删除部门多选数据
-                                            List<MultiDeptRefPO> multiPOList = multiDeptRefMapper.selectByRefId(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
+                                            List<MultiDeptRefPO> multiPOList = multiDeptRefMapper.selectByRefId(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
                                             List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(field.fieldName) %>().contains(t.getDeptId())).map(MultiDeptRefPO::getId).collect(Collectors.toList());
                                             if (CollUtil.isNotEmpty(deleteIds)) {
                                                 multiDeptRefMapper.deleteBatchIds(deleteIds);
@@ -4012,7 +4012,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                             List<String> multiIds = multiPOList.stream().map(MultiDeptRefPO::getDeptId).collect(Collectors.toList());
                                             List<String> insertIds = CollUtil.subtractToList(slaveForm.get<%- util.capFirst(field.fieldName) %>(), multiIds);
                                             if (CollUtil.isNotEmpty(insertIds)) {
-                                                multiDeptRefMapper.batchSave(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, insertIds, String.valueOf(slaveRecord.getId()));
+                                                multiDeptRefMapper.batchSave(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, insertIds, String.valueOf(slaveRecord.getId()));
                                             }
                                         }
                                     }
@@ -4021,10 +4021,10 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                     if (slaveForm.get<%- util.capFirst(field.fieldName) %>() != null) {
                                         if (CollUtil.isEmpty(slaveForm.get<%- util.capFirst(field.fieldName) %>())) {
                                             // 删除所有附件数据
-                                            multiFileRefMapper.deleteByRefId(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
+                                            multiFileRefMapper.deleteByRefId(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
                                         } else {
                                             // 删除附件数据
-                                            List<MultiFileRefPO> multiPOList = multiFileRefMapper.selectByRefId(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
+                                            List<MultiFileRefPO> multiPOList = multiFileRefMapper.selectByRefId(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
                                             List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(field.fieldName) %>().contains(t.getDeptId())).map(MultiFileRefPO::getId).collect(Collectors.toList());
                                             if (CollUtil.isNotEmpty(deleteIds)) {
                                                 multiFileRefMapper.deleteBatchIds(deleteIds);
@@ -4033,7 +4033,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                             List<String> multiIds = multiPOList.stream().map(MultiFileRefPO::getDeptId).collect(Collectors.toList());
                                             List<String> insertIds = CollUtil.subtractToList(slaveForm.get<%- util.capFirst(field.fieldName) %>(), multiIds);
                                             if (CollUtil.isNotEmpty(insertIds)) {
-                                                multiFileRefMapper.batchSave(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, insertIds, String.valueOf(slaveRecord.getId()));
+                                                multiFileRefMapper.batchSave(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, insertIds, String.valueOf(slaveRecord.getId()));
                                             }
                                         }
                                     }
@@ -4069,16 +4069,16 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                                 // 数据权限过滤
                                                 tertiaryRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(tertiaryRecord);
 
-                                                <%_ if (tertiary.modelFields != null && tertiary.modelFields.length > 0) { -%>
+                                                <%_ if (tertiary.children != null && tertiary.children.length > 0) { -%>
                                                 // ======================以下是从模型的引用模型保存校验======================
-                                                    <%_ for (let field of child.modelFields) { -%>
-                                                        <%_ if (field.fieldType == "RELATION_SINGLE_REF" || field.fieldType == "RELATION_MS_MASTER") { -%>
-                                                // 引用模型-<%- field.refModelCode %>-校验
-                                                if (!form.get__option__().getExcludes().contains(<%- className %>SaveByModeForm.<%- className %>SaveByModeFormOption.ModelPath.<%- util.capFirst(table.code) + "_" + util.capFirst(child.code) + "_" + util.capFirst(tertiary.code) + "_" + util.capFirst(field.refModelCode)%>>)) {
-                                                    if (tertiaryRecord.get<%- util.capFirst(field.fieldName) %>() != null) {
-                                                        <%- util.capFirst(field.refModelCode )%>PO refRecord = <%- util.uncapFirst(field.refModelCode )%>Service.getBy<%- util.capFirst(field.refModelFieldName) %>(tertiaryRecord.get<%- util.capFirst(field.fieldName) %>());
+                                                    <%_ for (let item of tertiary.children) { -%>
+                                                        <%_ if (item.relationType == "RELATION_SINGLE_REF" || item.relationType == "RELATION_MS_MASTER") { -%>
+                                                // 引用模型-<%- item.code %>-校验
+                                                if (!form.get__option__().getExcludes().contains(<%- className %>SaveByModeForm.<%- className %>SaveByModeFormOption.ModelPath.<%- util.capFirst(table.code) + "_" + util.capFirst(child.code) + "_" + util.capFirst(tertiary.code) + "_" + util.capFirst(item.code)%>>)) {
+                                                    if (tertiaryRecord.get<%- util.capFirst(item.masterRelationField.fieldName) %>() != null) {
+                                                        <%- util.capFirst(item.code)%>PO refRecord = <%- util.uncapFirst(item.code)%>Service.getBy<%- util.capFirst(item.relationField.fieldName) %>(tertiaryRecord.get<%- util.capFirst(item.masterRelationField.fieldName) %>());
                                                         if (refRecord == null) {
-                                                            throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST, "<%- util.uncapFirst(field.fieldName) %>无效，数据不存在", new Object[]{});
+                                                            throw new ValidatorException(ValidatorExceptionEnum.DATA_IS_NOT_EXIST, "<%- util.uncapFirst(item.masterRelationField.fieldName) %>无效，数据不存在", new Object[]{});
                                                         }
                                                     }
                                                 }
@@ -4140,8 +4140,8 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                         <%_ for (let child of table.children) { -%>
                             <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
 
-                        // 主模型<%- util.capFirst(child.masterRelationField.fieldName) %>
-                        final <%- child.masterRelationField.codeFieldType %> <%- util.uncapFirst(child.relationField.fieldName) %> = masterRecord.get<%- util.capFirst(child.masterRelationField.fieldName) %>();
+                        // 主模型<%- util.capFirst(child.relationField.refModelFieldName) %>
+                        final <%- child.relationField.codeFieldType %> <%- util.uncapFirst(child.relationField.fieldName) %> = masterRecord.get<%- util.capFirst(child.relationField.refModelFieldName) %>();
 
                         // 先查数量再决定删除方式，防止删除数量过多
                         Long count = this.find<%- util.capFirst(child.code) %>CountBy<%- util.capFirst(child.relationField.fieldName)%>(<%- util.uncapFirst(child.relationField.fieldName) %>);
@@ -4174,7 +4174,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                         <%_ } -%>
                                     });
                         } else {
-                            List<<%- util.capFirst(child.code) %>PO> slaveList = this.this.find<%- util.capFirst(child.code) %>ListBy<%- util.capFirst(child.relationField.fieldName) %>(<%- util.uncapFirst(child.relationField.fieldName) %>);
+                            List<<%- util.capFirst(child.code) %>PO> slaveList = this.find<%- util.capFirst(child.code) %>ListBy<%- util.capFirst(child.relationField.fieldName) %>(<%- util.uncapFirst(child.relationField.fieldName) %>);
 
                             if (CollUtil.isNotEmpty(slaveList)) {
                                 List<Long> slaveIds = slaveList.stream().map(<%- util.capFirst(child.code) %>PO::getId).collect(Collectors.toList());
@@ -4322,7 +4322,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                     <%_ for (let child of table.children) { -%>
                                         <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
                                 // 先查数量再决定删除方式，防止删除数量过多
-                                Long count = this.find<%- util.capFirst(child.code) %>CountBy<%- child.relationField.fieldName%>(masterId);
+                                Long count = this.find<%- util.capFirst(child.code) %>CountBy<%- util.capFirst(child.relationField.fieldName)%>(masterId);
 
                                 // 删除数量超过限制，则滚动分批删除
                                 if (count > 100) {
@@ -4349,7 +4349,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                                 <%_ } -%>
                                             });
                                 } else {
-                                    List<<%- util.capFirst(child.code) %>PO> slaveList = this.findO<%- util.capFirst(child.code) %>ListBy<%- util.capFirst(child.relationField.fieldName) %>(masterId);
+                                    List<<%- util.capFirst(child.code) %>PO> slaveList = this.find<%- util.capFirst(child.code) %>ListBy<%- util.capFirst(child.relationField.fieldName) %>(masterId);
 
                                     if (CollUtil.isNotEmpty(slaveList)) {
                                         List<Long> slaveIds = slaveList.stream().map(<%- util.capFirst(child.code) %>PO::getId).collect(Collectors.toList());
@@ -4446,7 +4446,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                      <%_ for (let child of table.children) { -%>
                         <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
                 // 先查数量再决定删除方式，防止删除数量过多
-                Long count = this.find<%- util.capFirst(child.code) %>CountBy<%- child.relationField.fieldName%>(masterId);
+                Long count = this.find<%- util.capFirst(child.code) %>CountBy<%- util.capFirst(child.relationField.fieldName)%>(masterId);
 
                 // 删除数量超过限制，则滚动分批删除
                 if (count > 100) {
