@@ -449,6 +449,9 @@ public class <%- className %>Convert {
             if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
                 return;
             }
+            if (field.bizType == 'ID') {
+                return;
+            }
             if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
 
         // 序列号规则解析赋值,只在数据新增时生成序列号
@@ -474,7 +477,7 @@ public class <%- className %>Convert {
         return target;
     }
 
-<%_ const slaveTableSave = table.children;
+<%_ let slaveTableSave = table.children;
     if (slaveTableSave != null && slaveTableSave.length > 0) {
         slaveTableSave.forEach(slaveTableOne => {
             if (slaveTableOne.relationType == 'RELATION_MS_SLAVE') {
@@ -495,6 +498,9 @@ public class <%- className %>Convert {
         <%_ slaveTableOne.modelFields.forEach(field => {
             const columnConfig = field.modelFieldConfig;
             if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                return;
+            }
+            if (field.bizType == 'ID') {
                 return;
             }
         if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
@@ -546,15 +552,18 @@ public class <%- className %>Convert {
         if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
             return;
         }
+        if (field.bizType == 'ID') {
+            return;
+        }
     if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
 
         // 序列号规则解析赋值,只在数据新增时生成序列号
         FindSequenceQueryRule <%- util.uncapFirst(field.fieldName) %>Query = FindSequenceQueryRule.builder()
-        .workId("<%- projectInfo.workId %>")
-        .projectId("<%- projectInfo.id %>")
-        .modelId("<%- table.id %>")
-        .columnId("<%- field.id %>")
-        .build();
+            .workId("<%- projectInfo.workId %>")
+            .projectId("<%- projectInfo.id %>")
+            .modelId("<%- table.id %>")
+            .columnId("<%- field.id %>")
+            .build();
 
         <%_ if (idType === 'String') { -%>
         if (StrUtil.isBlank(source.getId())) {
@@ -593,95 +602,95 @@ public class <%- className %>Convert {
     * @return PO对象
     */
     public static <%- poClassName %>PO toPo(<%- className %>UpdateByModeForm.<%- className %> source) {
-    if (source == null) {
-    return null;
-    }
-    <%- poClassName %>PO target = new <%- poClassName %>PO();
-
-    <%_ table.modelFields.forEach(field => {
-        const columnConfig = field.modelFieldConfig;
-        if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
-            return;
+        if (source == null) {
+            return null;
         }
-    if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+        <%- poClassName %>PO target = new <%- poClassName %>PO();
+
+        <%_ table.modelFields.forEach(field => {
+            const columnConfig = field.modelFieldConfig;
+            if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                return;
+            }
+            if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
 
         // 序列号规则解析赋值,只在数据新增时生成序列号
         FindSequenceQueryRule <%- util.uncapFirst(field.fieldName) %>Query = FindSequenceQueryRule.builder()
-        .workId("<%- projectInfo.workId %>")
-        .projectId("<%- projectInfo.id %>")
-        .modelId("<%- table.id %>")
-        .columnId("<%- field.id %>")
-        .build();
+                .workId("<%- projectInfo.workId %>")
+                .projectId("<%- projectInfo.id %>")
+                .modelId("<%- table.id %>")
+                .columnId("<%- field.id %>")
+                .build();
 
         <%_ if (idType === 'String') { -%>
         if (StrUtil.isBlank(source.getId())) {
         <%_ } else { -%>
         if (null == source.getId()) {
         <%_ } -%>
-        target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- table.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
+            target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- table.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
         }
-    <%_ }else{ -%>
+        <%_ }else{ -%>
         target.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
-    <%_ }
-    }) -%>
+        <%_ }
+        }) -%>
 
-    return target;
+        return target;
     }
 
-    <%_ const slaveTableUpdate = table.children;
-    if (slaveTableUpdate != null && slaveTableUpdate.length > 0) {
-    slaveTableUpdate.forEach(slaveTableOne => {
-    if (slaveTableOne.relationType == 'RELATION_MS_SLAVE') {
-        const slaveTablePoClassName = slaveTableOne.code;
-        const slaveTableClassName = util.capFirst(projectInfo.tableClassNamePrefix) + slaveTablePoClassName; -%>
+<%_ slaveTableSave = table.children;
+    if (slaveTableSave != null && slaveTableSave.length > 0) {
+        slaveTableSave.forEach(slaveTableOne => {
+            if (slaveTableOne.relationType == 'RELATION_MS_SLAVE') {
+                const slaveTablePoClassName = slaveTableOne.code;
+                const slaveTableClassName = util.capFirst(projectInfo.tableClassNamePrefix) + slaveTablePoClassName; -%>
     /**
-    * Form转PO对象，从表修改
-    *
-    * @param source 新增Form对象
-    * @return PO对象
-    */
+     * Form转PO对象，从表修改
+     *
+     * @param source 新增Form对象
+     * @return PO对象
+     */
     public static <%- slaveTablePoClassName %>PO toPo(<%- className %>UpdateByModeForm.<%- className %>.<%- slaveTableClassName %> source) {
-    if (source == null) {
-    return null;
-    }
-    <%- slaveTablePoClassName %>PO target = new <%- slaveTablePoClassName %>PO();
-
-    <%_ slaveTableOne.modelFields.forEach(field => {
-        const columnConfig = field.modelFieldConfig;
-        if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
-            return;
+        if (source == null) {
+            return null;
         }
-    if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+        <%- slaveTablePoClassName %>PO target = new <%- slaveTablePoClassName %>PO();
+
+        <%_ slaveTableOne.modelFields.forEach(field => {
+            const columnConfig = field.modelFieldConfig;
+            if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                return;
+            }
+        if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
 
         // 序列号规则解析赋值,只在数据新增时生成序列号
         FindSequenceQueryRule <%- util.uncapFirst(field.fieldName) %>Query = FindSequenceQueryRule.builder()
-        .workId("<%- projectInfo.workId %>")
-        .projectId("<%- projectInfo.id %>")
-        .modelId("<%- table.id %>")
-        .columnId("<%- field.id %>")
-        .build();
+            .workId("<%- projectInfo.workId %>")
+            .projectId("<%- projectInfo.id %>")
+            .modelId("<%- table.id %>")
+            .columnId("<%- field.id %>")
+            .build();
 
         <%_ if (idType === 'String') { -%>
         if (StrUtil.isBlank(source.getId())) {
         <%_ } else { -%>
         if (null == source.getId()) {
         <%_ } -%>
-        target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- table.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
+            target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- table.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
         }
-    <%_ }else{ -%>
+        <%_ }else{ -%>
         target.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
-    <%_ }
-    }) -%>
+        <%_ }
+        }) -%>
 
-    return target;
+        return target;
     }
 
     <%_ const grandsonTable = slaveTableOne.children;
-    if (grandsonTable != null && grandsonTable.length > 0) {
-    grandsonTable.forEach(grandsonTableOne => {
-    if (grandsonTableOne.relationType == 'RELATION_MS_SLAVE') {
-        const grandsonTablePoClassName = grandsonTableOne.code;
-        const grandsonTableClassName = util.capFirst(projectInfo.tableClassNamePrefix) + grandsonTablePoClassName; -%>
+        if (grandsonTable != null && grandsonTable.length > 0) {
+            grandsonTable.forEach(grandsonTableOne => {
+                if (grandsonTableOne.relationType == 'RELATION_MS_SLAVE') {
+                    const grandsonTablePoClassName = grandsonTableOne.code;
+                    const grandsonTableClassName = util.capFirst(projectInfo.tableClassNamePrefix) + grandsonTablePoClassName; -%>
 
     /**
     * Form转PO对象，孙表修改
@@ -690,10 +699,10 @@ public class <%- className %>Convert {
     * @return PO对象
     */
     public static <%- grandsonTablePoClassName %>PO toPo(<%- className %>UpdateByModelForm.<%- className %>.<%- slaveTableClassName %>.<%- grandsonTableClassName %> source) {
-    if (source == null) {
-    return null;
-    }
-    <%- grandsonTablePoClassName %>PO target = new <%- grandsonTablePoClassName %>PO();
+        if (source == null) {
+            return null;
+        }
+        <%- grandsonTablePoClassName %>PO target = new <%- grandsonTablePoClassName %>PO();
 
     <%_ grandsonTableOne.modelFields.forEach(field => {
         const columnConfig = field.modelFieldConfig;
@@ -704,11 +713,11 @@ public class <%- className %>Convert {
 
         // 序列号规则解析赋值,只在数据新增时生成序列号
         FindSequenceQueryRule <%- util.uncapFirst(field.fieldName) %>Query = FindSequenceQueryRule.builder()
-        .workId("<%- projectInfo.workId %>")
-        .projectId("<%- projectInfo.id %>")
-        .modelId("<%- table.id %>")
-        .columnId("<%- field.id %>")
-        .build();
+            .workId("<%- projectInfo.workId %>")
+            .projectId("<%- projectInfo.id %>")
+            .modelId("<%- table.id %>")
+            .columnId("<%- field.id %>")
+            .build();
 
         <%_ if (idType === 'String') { -%>
         if (StrUtil.isBlank(source.getId())) {
@@ -722,19 +731,19 @@ public class <%- className %>Convert {
     <%_ }
     }) -%>
 
-    return target;
+        return target;
     }
 
-    <%_                }
-    })
-    }
+<%_                }
+            })
+        }
     -%>
 
-    <%_
+<%_
+            }
+        })
     }
-    })
-    }
-    -%>
+-%>
 
     /*******************************模型修改转换END**********************************/
 
@@ -746,96 +755,96 @@ public class <%- className %>Convert {
     * @param source 新增Form对象
     * @return PO对象
     */
-    public static <%- poClassName %>PO toPo(<%- className %>FlowByModeForm.<%- className %> source) {
-    if (source == null) {
-    return null;
-    }
-    <%- poClassName %>PO target = new <%- poClassName %>PO();
-
-    <%_ table.modelFields.forEach(field => {
-        const columnConfig = field.modelFieldConfig;
-        if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
-            return;
+    public static <%- poClassName %>PO toPo(<%- className %>FlowForm.<%- className %> source) {
+        if (source == null) {
+            return null;
         }
-    if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+        <%- poClassName %>PO target = new <%- poClassName %>PO();
+
+        <%_ table.modelFields.forEach(field => {
+            const columnConfig = field.modelFieldConfig;
+            if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                return;
+            }
+            if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
 
         // 序列号规则解析赋值,只在数据新增时生成序列号
         FindSequenceQueryRule <%- util.uncapFirst(field.fieldName) %>Query = FindSequenceQueryRule.builder()
-        .workId("<%- projectInfo.workId %>")
-        .projectId("<%- projectInfo.id %>")
-        .modelId("<%- table.id %>")
-        .columnId("<%- field.id %>")
-        .build();
+                .workId("<%- projectInfo.workId %>")
+                .projectId("<%- projectInfo.id %>")
+                .modelId("<%- table.id %>")
+                .columnId("<%- field.id %>")
+                .build();
 
         <%_ if (idType === 'String') { -%>
         if (StrUtil.isBlank(source.getId())) {
         <%_ } else { -%>
         if (null == source.getId()) {
         <%_ } -%>
-        target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- table.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
+            target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- table.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
         }
-    <%_ }else{ -%>
+        <%_ }else{ -%>
         target.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
-    <%_ }
-    }) -%>
+        <%_ }
+        }) -%>
 
-    return target;
+        return target;
     }
 
-    <%_ const slaveTableFlow = table.children;
-    if (slaveTableFlow != null && slaveTableFlow.length > 0) {
-    slaveTableFlow.forEach(slaveTableOne => {
-    if (slaveTableOne.relationType == 'RELATION_MS_SLAVE') {
-        const slaveTablePoClassName = slaveTableOne.code;
-        const slaveTableClassName = util.capFirst(projectInfo.tableClassNamePrefix) + slaveTablePoClassName; -%>
+<%_ slaveTableSave = table.children;
+    if (slaveTableSave != null && slaveTableSave.length > 0) {
+        slaveTableSave.forEach(slaveTableOne => {
+            if (slaveTableOne.relationType == 'RELATION_MS_SLAVE') {
+                const slaveTablePoClassName = slaveTableOne.code;
+                const slaveTableClassName = util.capFirst(projectInfo.tableClassNamePrefix) + slaveTablePoClassName; -%>
     /**
-    * Form转PO对象，从表修改
-    *
-    * @param source 新增Form对象
-    * @return PO对象
-    */
-    public static <%- slaveTablePoClassName %>PO toPo(<%- className %>FlowByModeForm.<%- className %>.<%- slaveTableClassName %> source) {
-    if (source == null) {
-    return null;
-    }
-    <%- slaveTablePoClassName %>PO target = new <%- slaveTablePoClassName %>PO();
-
-    <%_ slaveTableOne.modelFields.forEach(field => {
-        const columnConfig = field.modelFieldConfig;
-        if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
-            return;
+     * Form转PO对象，从表修改
+     *
+     * @param source 新增Form对象
+     * @return PO对象
+     */
+    public static <%- slaveTablePoClassName %>PO toPo(<%- className %>FlowForm.<%- className %>.<%- slaveTableClassName %> source) {
+        if (source == null) {
+            return null;
         }
-    if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
+        <%- slaveTablePoClassName %>PO target = new <%- slaveTablePoClassName %>PO();
+
+        <%_ slaveTableOne.modelFields.forEach(field => {
+            const columnConfig = field.modelFieldConfig;
+            if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                return;
+            }
+        if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
 
         // 序列号规则解析赋值,只在数据新增时生成序列号
         FindSequenceQueryRule <%- util.uncapFirst(field.fieldName) %>Query = FindSequenceQueryRule.builder()
-        .workId("<%- projectInfo.workId %>")
-        .projectId("<%- projectInfo.id %>")
-        .modelId("<%- table.id %>")
-        .columnId("<%- field.id %>")
-        .build();
+            .workId("<%- projectInfo.workId %>")
+            .projectId("<%- projectInfo.id %>")
+            .modelId("<%- table.id %>")
+            .columnId("<%- field.id %>")
+            .build();
 
         <%_ if (idType === 'String') { -%>
         if (StrUtil.isBlank(source.getId())) {
         <%_ } else { -%>
         if (null == source.getId()) {
         <%_ } -%>
-        target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- table.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
+            target.set<%- util.capFirst(field.fieldName) %>(SequenceRuleUtil.parse(<%- util.uncapFirst(field.fieldName) %>Query,"<%-projectInfo.moduleName %>","<%- table.name %>","<%- field.columnName %>","<%- field.sequenceRule %>", BeanUtil.beanToMap(source)));
         }
-    <%_ }else{ -%>
+        <%_ }else{ -%>
         target.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
-    <%_ }
-    }) -%>
+        <%_ }
+        }) -%>
 
-    return target;
+        return target;
     }
 
     <%_ const grandsonTable = slaveTableOne.children;
-    if (grandsonTable != null && grandsonTable.length > 0) {
-    grandsonTable.forEach(grandsonTableOne => {
-    if (grandsonTableOne.relationType == 'RELATION_MS_SLAVE') {
-        const grandsonTablePoClassName = grandsonTableOne.code;
-        const grandsonTableClassName = util.capFirst(projectInfo.tableClassNamePrefix) + grandsonTablePoClassName; -%>
+        if (grandsonTable != null && grandsonTable.length > 0) {
+            grandsonTable.forEach(grandsonTableOne => {
+                if (grandsonTableOne.relationType == 'RELATION_MS_SLAVE') {
+                    const grandsonTablePoClassName = grandsonTableOne.code;
+                    const grandsonTableClassName = util.capFirst(projectInfo.tableClassNamePrefix) + grandsonTablePoClassName; -%>
 
     /**
     * Form转PO对象，孙表修改
@@ -843,11 +852,11 @@ public class <%- className %>Convert {
     * @param source 新增Form对象
     * @return PO对象
     */
-    public static <%- grandsonTablePoClassName %>PO toPo(<%- className %>FlowByModelForm.<%- className %>.<%- slaveTableClassName %>.<%- grandsonTableClassName %> source) {
-    if (source == null) {
-    return null;
-    }
-    <%- grandsonTablePoClassName %>PO target = new <%- grandsonTablePoClassName %>PO();
+    public static <%- grandsonTablePoClassName %>PO toPo(<%- className %>FlowForm.<%- className %>.<%- slaveTableClassName %>.<%- grandsonTableClassName %> source) {
+        if (source == null) {
+            return null;
+        }
+        <%- grandsonTablePoClassName %>PO target = new <%- grandsonTablePoClassName %>PO();
 
     <%_ grandsonTableOne.modelFields.forEach(field => {
         const columnConfig = field.modelFieldConfig;
@@ -858,11 +867,11 @@ public class <%- className %>Convert {
 
         // 序列号规则解析赋值,只在数据新增时生成序列号
         FindSequenceQueryRule <%- util.uncapFirst(field.fieldName) %>Query = FindSequenceQueryRule.builder()
-        .workId("<%- projectInfo.workId %>")
-        .projectId("<%- projectInfo.id %>")
-        .modelId("<%- table.id %>")
-        .columnId("<%- field.id %>")
-        .build();
+            .workId("<%- projectInfo.workId %>")
+            .projectId("<%- projectInfo.id %>")
+            .modelId("<%- table.id %>")
+            .columnId("<%- field.id %>")
+            .build();
 
         <%_ if (idType === 'String') { -%>
         if (StrUtil.isBlank(source.getId())) {
@@ -876,19 +885,19 @@ public class <%- className %>Convert {
     <%_ }
     }) -%>
 
-    return target;
+        return target;
     }
 
-    <%_                }
-    })
-    }
+<%_                }
+            })
+        }
     -%>
 
-    <%_
+<%_
+            }
+        })
     }
-    })
-    }
-    -%>
+-%>
 
     /*******************************模型工作流转换END**********************************/
 
@@ -940,15 +949,14 @@ public class <%- className %>Convert {
     /**
      * PO转VO对象
      *
-     * @param orderPO PO对象
      * @return VO对象
      */
-    public static <%- util.capFirst(masterTable.code) %>ModelListVO toListVo(<%- params %>) {
+    public static <%- util.capFirst(masterTable.code) %>ListByModeVO toListByModeVo(<%- params %>) {
         if (<%- util.uncapFirst(masterTable.code) %>PO == null) {
-            return new <%- util.capFirst(masterTable.code) %>ModelListVO();
+            return new <%- util.capFirst(masterTable.code) %>ListByModeVO();
         }
         // 主表
-        <%- util.capFirst(masterTable.code) %>ModelListVO masterTarget = new <%- util.capFirst(masterTable.code) %>ModelListVO();
+        <%- util.capFirst(masterTable.code) %>ListByModeVO masterTarget = new <%- util.capFirst(masterTable.code) %>ListByModeVO();
         <%_ masterTable.modelFields.forEach(field => { -%>
         masterTarget.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(masterTable.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
         <%_ }) -%>
@@ -967,7 +975,7 @@ public class <%- className %>Convert {
         <%_ if (mothedMasterTableRef != null && mothedMasterTableRef.length > 0) {
             mothedMasterTableRef.forEach(masterTableRefOne => { -%>
         // 主表的引用表
-        <%- util.capFirst(masterTable.code) %>ModelListVO.<%- util.capFirst(masterTableRefOne.code) %>VO <%- util.uncapFirst(masterTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ModelListVO.<%- util.capFirst(masterTableRefOne.code) %>VO();
+        <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(masterTableRefOne.code) %>VO <%- util.uncapFirst(masterTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(masterTableRefOne.code) %>VO();
         if (<%- util.uncapFirst(masterTableRefOne.code) %>PO != null) {
         <%_
         masterTableRefOne.modelFields.forEach(field => { -%>
@@ -981,11 +989,11 @@ public class <%- className %>Convert {
         <%_ if (mothedSlaveTable != null && mothedSlaveTable.length > 0) {
             mothedSlaveTable.forEach(slaveTableOne => { -%>
         // 从表
-        List<<%- util.capFirst(masterTable.code) %>ModelListVO.<%- util.capFirst(slaveTableOne.code) %>VO> <%- util.uncapFirst(slaveTableOne.code) %>VOs = new ArrayList<>();
+        List<<%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO> <%- util.uncapFirst(slaveTableOne.code) %>VOs = new ArrayList<>();
         if (CollUtil.isNotEmpty(<%- util.uncapFirst(slaveTableOne.code) %>POs)) {
             <%- util.uncapFirst(slaveTableOne.code) %>POs.forEach(source -> {
                 // 单个从表
-                <%- util.capFirst(masterTable.code) %>ModelListVO.<%- util.capFirst(slaveTableOne.code) %>VO slaveTarget = new <%- util.capFirst(masterTable.code) %>ModelListVO.<%- util.capFirst(slaveTableOne.code) %>VO();
+                <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO slaveTarget = new <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO();
                 <%_ slaveTableOne.modelFields.forEach(field => { -%>
                     slaveTarget.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
                 <%_ }) -%>
@@ -1006,8 +1014,8 @@ public class <%- className %>Convert {
                 <%_ if (mothedSlaveTableRef != null && mothedSlaveTableRef.length > 0) {
                     mothedSlaveTableRef.forEach(slaveTableRefOne => { -%>
                     // 单个从表的引用表
-                    <%- util.capFirst(masterTable.code) %>ModelListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO <%- util.uncapFirst(slaveTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ModelListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO();
-                    <%- util.capFirst(slaveTableRefOne.code) %>PO <%- util.uncapFirst(slaveTableRefOne.code) %>PO = <%- util.capFirst(slaveTableRefOne.code) %>POMap.get(source.get<%- util.capFirst(slaveTableRefOne.relationField.fieldName) %>);
+                    <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO <%- util.uncapFirst(slaveTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO();
+                    <%- util.capFirst(slaveTableRefOne.code) %>PO <%- util.uncapFirst(slaveTableRefOne.code) %>PO = <%- util.uncapFirst(slaveTableRefOne.code) %>POMap.get(source.get<%- util.capFirst(slaveTableRefOne.relationField.fieldName) %>);
                     if (<%- util.uncapFirst(slaveTableRefOne.code) %>PO != null) {
                     <%_ slaveTableRefOne.modelFields.forEach(field => { -%>
                         <%- util.uncapFirst(slaveTableRefOne.code) %>VO.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(slaveTableRefOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
@@ -1019,13 +1027,13 @@ public class <%- className %>Convert {
                 <%_ if (mothedGrandsonTable != null && mothedGrandsonTable.length > 0) {
                     mothedGrandsonTable.forEach(grandsonTableOne => {  -%>
                     // 孙表
-                    List<<%- util.capFirst(masterTable.code) %>ModelListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO> <%- util.uncapFirst(grandsonTableOne.code) %>VOs = new ArrayList<>();
+                    List<<%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO> <%- util.uncapFirst(grandsonTableOne.code) %>VOs = new ArrayList<>();
                     if (CollUtil.isNotEmpty(<%- util.uncapFirst(grandsonTableOne.code) %>POMap)) {
                         List<<%- util.capFirst(grandsonTableOne.code) %>PO> <%- util.uncapFirst(grandsonTableOne.code) %>POs = <%- util.uncapFirst(grandsonTableOne.code) %>POMap.get(source.getId());
                         if (CollUtil.isNotEmpty(<%- util.uncapFirst(grandsonTableOne.code) %>POs)) {
                             for (<%- util.capFirst(grandsonTableOne.code) %>PO <%- util.uncapFirst(grandsonTableOne.code) %>PO : <%- util.uncapFirst(grandsonTableOne.code) %>POs) {
                                 // 单个孙表
-                                <%- util.capFirst(masterTable.code) %>ModelListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO tertiaryTarget = new <%- util.capFirst(masterTable.code) %>ModelListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO();
+                                <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO tertiaryTarget = new <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO();
                                 <%_ grandsonTableOne.modelFields.forEach(field => { -%>
                                 tertiaryTarget.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(grandsonTableOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
                                 <%_ }) -%>
@@ -1042,7 +1050,7 @@ public class <%- className %>Convert {
                                 <%_ if (mothedGrandsonTableRef != null && mothedGrandsonTableRef.length > 0) {
                                     mothedGrandsonTableRef.forEach(grandsonTableRefOne => { -%>
                                 // 单个孙表的引用表
-                                <%- util.capFirst(masterTable.code) %>ModelListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO.<%- util.capFirst(grandsonTableRefOne.code) %>VO <%- util.uncapFirst(grandsonTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ModelListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO.<%- util.capFirst(grandsonTableRefOne.code) %>VO();
+                                <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO.<%- util.capFirst(grandsonTableRefOne.code) %>VO <%- util.uncapFirst(grandsonTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO.<%- util.capFirst(grandsonTableRefOne.code) %>VO();
                                 <%- util.capFirst(grandsonTableRefOne.code) %>PO <%- util.uncapFirst(grandsonTableRefOne.code) %>PO = <%- util.uncapFirst(grandsonTableRefOne.code) %>POMap.get(<%- util.uncapFirst(grandsonTableOne.code) %>PO.getProductId());
                                 if (<%- util.uncapFirst(grandsonTableRefOne.code) %>PO != null) {
                                 <%_ grandsonTableRefOne.modelFields.forEach(field => {-%>
@@ -1075,134 +1083,133 @@ public class <%- className %>Convert {
     /**
     * PO转VO对象
     *
-    * @param orderPO PO对象
     * @return VO对象
     */
-    public static <%- util.capFirst(masterTable.code) %>ModelPageListVO toListVo(<%- params %>) {
-    if (<%- util.uncapFirst(masterTable.code) %>PO == null) {
-    return new <%- util.capFirst(masterTable.code) %>ModelPageListVO();
-    }
-    // 主表
-    <%- util.capFirst(masterTable.code) %>ModelPageListVO masterTarget = new <%- util.capFirst(masterTable.code) %>ModelPageListVO();
-    <%_ masterTable.modelFields.forEach(field => { -%>
-    masterTarget.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(masterTable.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
-    <%_ }) -%>
-    <%_  mothedMasterTableRef = [];
-     mothedSlaveTable = [];
-    if (masterTableChildren != null && masterTableChildren.length > 0) {
-    masterTableChildren.forEach(masterTableChildrenOne => {
-        if (masterTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || masterTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
-            mothedMasterTableRef.push(masterTableChildrenOne);
+    public static <%- util.capFirst(masterTable.code) %>PageListByModeVO toPageListByModeVo(<%- params %>) {
+        if (<%- util.uncapFirst(masterTable.code) %>PO == null) {
+            return new <%- util.capFirst(masterTable.code) %>PageListByModeVO();
         }
-        if (masterTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
-            mothedSlaveTable.push(masterTableChildrenOne);
-        }
-    })
-    } -%>
-    <%_ if (mothedMasterTableRef != null && mothedMasterTableRef.length > 0) {
-    mothedMasterTableRef.forEach(masterTableRefOne => { -%>
-    // 主表的引用表
-    <%- util.capFirst(masterTable.code) %>ModelPageListVO.<%- util.capFirst(masterTableRefOne.code) %>VO <%- util.uncapFirst(masterTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ModelPageListVO.<%- util.capFirst(masterTableRefOne.code) %>VO();
-    if (<%- util.uncapFirst(masterTableRefOne.code) %>PO != null) {
-    <%_
-    masterTableRefOne.modelFields.forEach(field => { -%>
-    <%- util.uncapFirst(masterTableRefOne.code) %>VO.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(masterTableRefOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
-    <%_
-    }) -%>
-    }
-    masterTarget.set<%- util.capFirst(masterTableRefOne.code) %>(<%- util.uncapFirst(masterTableRefOne.code) %>VO);
-    <%_    }
-    )} -%>
-    <%_ if (mothedSlaveTable != null && mothedSlaveTable.length > 0) {
-    mothedSlaveTable.forEach(slaveTableOne => { -%>
-    // 从表
-    List<<%- util.capFirst(masterTable.code) %>ModelPageListVO.<%- util.capFirst(slaveTableOne.code) %>VO> <%- util.uncapFirst(slaveTableOne.code) %>VOs = new ArrayList<>();
-    if (CollUtil.isNotEmpty(<%- util.uncapFirst(slaveTableOne.code) %>POs)) {
-    <%- util.uncapFirst(slaveTableOne.code) %>POs.forEach(source -> {
-    // 单个从表
-    <%- util.capFirst(masterTable.code) %>ModelPageListVO.<%- util.capFirst(slaveTableOne.code) %>VO slaveTarget = new <%- util.capFirst(masterTable.code) %>ModelPageListVO.<%- util.capFirst(slaveTableOne.code) %>VO();
-    <%_ slaveTableOne.modelFields.forEach(field => { -%>
-    slaveTarget.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
-    <%_ }) -%>
-    <%_ let mothedSlaveTableRef = [];
-    let mothedGrandsonTable = [];
-    let mothedSlaveTableChildren = slaveTableOne.children;
-    if (mothedSlaveTableChildren != null && mothedSlaveTableChildren.length > 0) {
-        mothedSlaveTableChildren.forEach(mothedSlaveTableChildrenOne => {
-            if (mothedSlaveTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || mothedSlaveTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
-                mothedSlaveTableRef.push(mothedSlaveTableChildrenOne);
-            }
-            if (mothedSlaveTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
-                mothedGrandsonTable.push(mothedSlaveTableChildrenOne);
-            }
-        })
-    }
-    -%>
-    <%_ if (mothedSlaveTableRef != null && mothedSlaveTableRef.length > 0) {
-    mothedSlaveTableRef.forEach(slaveTableRefOne => { -%>
-    // 单个从表的引用表
-    <%- util.capFirst(masterTable.code) %>ModelPageListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO <%- util.uncapFirst(slaveTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ModelPageListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO();
-    <%- util.capFirst(slaveTableRefOne.code) %>PO <%- util.uncapFirst(slaveTableRefOne.code) %>PO = <%- util.capFirst(slaveTableRefOne.code) %>POMap.get(source.get<%- util.capFirst(slaveTableRefOne.relationField.fieldName) %>);
-    if (<%- util.uncapFirst(slaveTableRefOne.code) %>PO != null) {
-    <%_ slaveTableRefOne.modelFields.forEach(field => { -%>
-        <%- util.uncapFirst(slaveTableRefOne.code) %>VO.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(slaveTableRefOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
-    <%_ }) -%>
-    }
-    slaveTarget.set<%- util.capFirst(slaveTableRefOne.code) %>(<%- util.uncapFirst(slaveTableRefOne.code) %>VO);
-    <%_    })
-    } -%>
-    <%_ if (mothedGrandsonTable != null && mothedGrandsonTable.length > 0) {
-    mothedGrandsonTable.forEach(grandsonTableOne => {  -%>
-    // 孙表
-    List<<%- util.capFirst(masterTable.code) %>ModelPageListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO> <%- util.uncapFirst(grandsonTableOne.code) %>VOs = new ArrayList<>();
-    if (CollUtil.isNotEmpty(<%- util.uncapFirst(grandsonTableOne.code) %>POMap)) {
-    List<<%- util.capFirst(grandsonTableOne.code) %>PO> <%- util.uncapFirst(grandsonTableOne.code) %>POs = <%- util.uncapFirst(grandsonTableOne.code) %>POMap.get(source.getId());
-        if (CollUtil.isNotEmpty(<%- util.uncapFirst(grandsonTableOne.code) %>POs)) {
-        for (<%- util.capFirst(grandsonTableOne.code) %>PO <%- util.uncapFirst(grandsonTableOne.code) %>PO : <%- util.uncapFirst(grandsonTableOne.code) %>POs) {
-        // 单个孙表
-        <%- util.capFirst(masterTable.code) %>ModelPageListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO tertiaryTarget = new <%- util.capFirst(masterTable.code) %>ModelPageListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO();
-        <%_ grandsonTableOne.modelFields.forEach(field => { -%>
-            tertiaryTarget.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(grandsonTableOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
+        // 主表
+        <%- util.capFirst(masterTable.code) %>PageListByModeVO masterTarget = new <%- util.capFirst(masterTable.code) %>PageListByModeVO();
+        <%_ masterTable.modelFields.forEach(field => { -%>
+        masterTarget.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(masterTable.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
         <%_ }) -%>
-        <%_ let mothedGrandsonTableRef = [];
-            let mothedGrandsonTableChildren = grandsonTableOne.children;
-            if (mothedGrandsonTableChildren != null && mothedGrandsonTableChildren.length > 0) {
-                mothedGrandsonTableChildren.forEach(mothedGrandsonTableChildrenOne => {
-                    if (mothedGrandsonTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || mothedGrandsonTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
-                        mothedGrandsonTableRef.push(mothedGrandsonTableChildrenOne);
+        <%_ mothedMasterTableRef = [];
+            mothedSlaveTable = [];
+            if (masterTableChildren != null && masterTableChildren.length > 0) {
+                masterTableChildren.forEach(masterTableChildrenOne => {
+                    if (masterTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || masterTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
+                        mothedMasterTableRef.push(masterTableChildrenOne);
+                    }
+                    if (masterTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
+                        mothedSlaveTable.push(masterTableChildrenOne);
                     }
                 })
-            }
-        -%>
-        <%_ if (mothedGrandsonTableRef != null && mothedGrandsonTableRef.length > 0) {
-        mothedGrandsonTableRef.forEach(grandsonTableRefOne => { -%>
-            // 单个孙表的引用表
-            <%- util.capFirst(masterTable.code) %>ModelPageListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO.<%- util.capFirst(grandsonTableRefOne.code) %>VO <%- util.uncapFirst(grandsonTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ModelPageListVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO.<%- util.capFirst(grandsonTableRefOne.code) %>VO();
-            <%- util.capFirst(grandsonTableRefOne.code) %>PO <%- util.uncapFirst(grandsonTableRefOne.code) %>PO = <%- util.uncapFirst(grandsonTableRefOne.code) %>POMap.get(<%- util.uncapFirst(grandsonTableOne.code) %>PO.getProductId());
-            if (<%- util.uncapFirst(grandsonTableRefOne.code) %>PO != null) {
-            <%_ grandsonTableRefOne.modelFields.forEach(field => {-%>
-            <%- util.uncapFirst(grandsonTableRefOne.code) %>VO.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(grandsonTableRefOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
-            <%_ }) -%>
-            }
-            tertiaryTarget.set<%- util.capFirst(grandsonTableRefOne.code) %>(<%- util.uncapFirst(grandsonTableRefOne.code) %>VO);
-            <%- util.uncapFirst(grandsonTableOne.code) %>VOs.add(tertiaryTarget);
-        <%_    })
-        } -%>
+            } -%>
+        <%_ if (mothedMasterTableRef != null && mothedMasterTableRef.length > 0) {
+            mothedMasterTableRef.forEach(masterTableRefOne => { -%>
+        // 主表的引用表
+        <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(masterTableRefOne.code) %>VO <%- util.uncapFirst(masterTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(masterTableRefOne.code) %>VO();
+        if (<%- util.uncapFirst(masterTableRefOne.code) %>PO != null) {
+        <%_
+        masterTableRefOne.modelFields.forEach(field => { -%>
+            <%- util.uncapFirst(masterTableRefOne.code) %>VO.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(masterTableRefOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
+        <%_
+        }) -%>
         }
-        }
-        }
-        slaveTarget.set<%- util.capFirst(grandsonTableOne.code) %>s(<%- util.uncapFirst(grandsonTableOne.code) %>VOs);
+        masterTarget.set<%- util.capFirst(masterTableRefOne.code) %>(<%- util.uncapFirst(masterTableRefOne.code) %>VO);
+        <%_    }
+        )} -%>
+        <%_ if (mothedSlaveTable != null && mothedSlaveTable.length > 0) {
+            mothedSlaveTable.forEach(slaveTableOne => { -%>
+        // 从表
+        List<<%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO> <%- util.uncapFirst(slaveTableOne.code) %>VOs = new ArrayList<>();
+        if (CollUtil.isNotEmpty(<%- util.uncapFirst(slaveTableOne.code) %>POs)) {
+            <%- util.uncapFirst(slaveTableOne.code) %>POs.forEach(source -> {
+                // 单个从表
+                <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO slaveTarget = new <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO();
+                <%_ slaveTableOne.modelFields.forEach(field => { -%>
+                    slaveTarget.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
+                <%_ }) -%>
+                <%_ let mothedSlaveTableRef = [];
+                    let mothedGrandsonTable = [];
+                    let mothedSlaveTableChildren = slaveTableOne.children;
+                    if (mothedSlaveTableChildren != null && mothedSlaveTableChildren.length > 0) {
+                        mothedSlaveTableChildren.forEach(mothedSlaveTableChildrenOne => {
+                            if (mothedSlaveTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || mothedSlaveTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
+                                mothedSlaveTableRef.push(mothedSlaveTableChildrenOne);
+                            }
+                            if (mothedSlaveTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
+                                mothedGrandsonTable.push(mothedSlaveTableChildrenOne);
+                            }
+                        })
+                    }
+                -%>
+                <%_ if (mothedSlaveTableRef != null && mothedSlaveTableRef.length > 0) {
+                    mothedSlaveTableRef.forEach(slaveTableRefOne => { -%>
+                    // 单个从表的引用表
+                    <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO <%- util.uncapFirst(slaveTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO();
+                    <%- util.capFirst(slaveTableRefOne.code) %>PO <%- util.uncapFirst(slaveTableRefOne.code) %>PO = <%- util.uncapFirst(slaveTableRefOne.code) %>POMap.get(source.get<%- util.capFirst(slaveTableRefOne.relationField.fieldName) %>);
+                    if (<%- util.uncapFirst(slaveTableRefOne.code) %>PO != null) {
+                    <%_ slaveTableRefOne.modelFields.forEach(field => { -%>
+                        <%- util.uncapFirst(slaveTableRefOne.code) %>VO.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(slaveTableRefOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
+                    <%_ }) -%>
+                    }
+                    slaveTarget.set<%- util.capFirst(slaveTableRefOne.code) %>(<%- util.uncapFirst(slaveTableRefOne.code) %>VO);
+                <%_    })
+                } -%>
+                <%_ if (mothedGrandsonTable != null && mothedGrandsonTable.length > 0) {
+                    mothedGrandsonTable.forEach(grandsonTableOne => {  -%>
+                    // 孙表
+                    List<<%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO> <%- util.uncapFirst(grandsonTableOne.code) %>VOs = new ArrayList<>();
+                    if (CollUtil.isNotEmpty(<%- util.uncapFirst(grandsonTableOne.code) %>POMap)) {
+                        List<<%- util.capFirst(grandsonTableOne.code) %>PO> <%- util.uncapFirst(grandsonTableOne.code) %>POs = <%- util.uncapFirst(grandsonTableOne.code) %>POMap.get(source.getId());
+                        if (CollUtil.isNotEmpty(<%- util.uncapFirst(grandsonTableOne.code) %>POs)) {
+                            for (<%- util.capFirst(grandsonTableOne.code) %>PO <%- util.uncapFirst(grandsonTableOne.code) %>PO : <%- util.uncapFirst(grandsonTableOne.code) %>POs) {
+                                // 单个孙表
+                                <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO tertiaryTarget = new <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO();
+                                <%_ grandsonTableOne.modelFields.forEach(field => { -%>
+                                tertiaryTarget.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(grandsonTableOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
+                                <%_ }) -%>
+                                <%_ let mothedGrandsonTableRef = [];
+                                    let mothedGrandsonTableChildren = grandsonTableOne.children;
+                                    if (mothedGrandsonTableChildren != null && mothedGrandsonTableChildren.length > 0) {
+                                        mothedGrandsonTableChildren.forEach(mothedGrandsonTableChildrenOne => {
+                                            if (mothedGrandsonTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || mothedGrandsonTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
+                                                mothedGrandsonTableRef.push(mothedGrandsonTableChildrenOne);
+                                            }
+                                        })
+                                    }
+                                -%>
+                                <%_ if (mothedGrandsonTableRef != null && mothedGrandsonTableRef.length > 0) {
+                                    mothedGrandsonTableRef.forEach(grandsonTableRefOne => { -%>
+                                // 单个孙表的引用表
+                                <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO.<%- util.capFirst(grandsonTableRefOne.code) %>VO <%- util.uncapFirst(grandsonTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO.<%- util.capFirst(grandsonTableRefOne.code) %>VO();
+                                <%- util.capFirst(grandsonTableRefOne.code) %>PO <%- util.uncapFirst(grandsonTableRefOne.code) %>PO = <%- util.uncapFirst(grandsonTableRefOne.code) %>POMap.get(<%- util.uncapFirst(grandsonTableOne.code) %>PO.getProductId());
+                                if (<%- util.uncapFirst(grandsonTableRefOne.code) %>PO != null) {
+                                <%_ grandsonTableRefOne.modelFields.forEach(field => {-%>
+                                    <%- util.uncapFirst(grandsonTableRefOne.code) %>VO.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(grandsonTableRefOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
+                                <%_}) -%>
+                                }
+                                tertiaryTarget.set<%- util.capFirst(grandsonTableRefOne.code) %>(<%- util.uncapFirst(grandsonTableRefOne.code) %>VO);
+                                <%- util.uncapFirst(grandsonTableOne.code) %>VOs.add(tertiaryTarget);
+                                <%_    })
+                                } -%>
+                            }
+                        }
+                    }
+                    slaveTarget.set<%- util.capFirst(grandsonTableOne.code) %>s(<%- util.uncapFirst(grandsonTableOne.code) %>VOs);
 
-        <%- util.uncapFirst(slaveTableRefOne.code) %>VOs.add(slaveTarget);
-        <%_    })
-        } -%>
-        });
+                    <%- util.uncapFirst(slaveTableRefOne.code) %>VOs.add(slaveTarget);
+                <%_    })
+                } -%>
+            });
         }
         masterTarget.set<%- util.capFirst(slaveTableOne.code) %>s(<%- util.uncapFirst(slaveTableOne.code) %>VOs);
         <%_    })
         } -%>
         return masterTarget;
-        }
+    }
 
     /*******************************模型分页列表转换END**********************************/
 
