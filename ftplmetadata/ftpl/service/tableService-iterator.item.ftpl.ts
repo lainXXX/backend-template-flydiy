@@ -545,9 +545,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
 
 
         let convertImprots: string[] = [];
-        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
-        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}Form;`);
-        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
+        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.*;`);
+        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.*;`);
+        convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.*;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.util.SequenceRuleUtil;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.FindSequenceQueryRule;`);
         convertImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.*;`);
