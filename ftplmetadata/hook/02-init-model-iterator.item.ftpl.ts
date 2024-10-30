@@ -41,6 +41,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
         modelMetadata.displayName = model.displayName;
         modelMetadata.description = model.description;
         modelMetadata.extendJson = model.extendJson;
+        modelMetadata.displayName = model.displayName;
 
         // 模型配置信息
         if (modelConfigList != null && modelConfigList.length > 0) {

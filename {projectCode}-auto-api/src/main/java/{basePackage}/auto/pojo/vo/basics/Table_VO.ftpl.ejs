@@ -59,7 +59,10 @@ public class <%- util.capFirst(className) %> extends VO implements Serializable 
 <%_} -%>
     private static final long serialVersionUID = 1L;
 
-    <%_ fields.forEach(field => { -%>
+    <%_ fields.forEach(field => {
+        if (field.fieldType === 'RELATION_MS_SLAVE') {
+            return true;
+        } -%>
     /**
      * <%- field.displayName %>
      */
