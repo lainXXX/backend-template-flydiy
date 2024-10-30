@@ -10,6 +10,7 @@ export class InitMdaComponent extends MainHandler {
 
     in: {
         tables: any,
+        projectInfo: any,
     }
 
     out = {
@@ -23,6 +24,9 @@ export class InitMdaComponent extends MainHandler {
     }
 
     async action() {
+
+        // 基础包名
+        let basePackage = this.in.projectInfo.basePackage;
 
         // 模型+模型字段
         let models: Model[] = [];
@@ -70,7 +74,8 @@ export class InitMdaComponent extends MainHandler {
         }
 
         this.out.mda = {
-            "models": models
+            "models": models,
+            "basePackage": basePackage
         };
     }
 
