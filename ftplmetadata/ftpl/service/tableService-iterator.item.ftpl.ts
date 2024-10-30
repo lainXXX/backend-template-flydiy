@@ -322,7 +322,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                         }
                     }
 
-                    serviceImports.push(util.capFirst(child.code) + 'Service');
+                    if (child.code != undefined && child.code != null) {
+                        serviceImports.push(util.capFirst(child.code) + 'Service');
+                    }
                     entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(child.code)}PO;`);
                     entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(child.code)}Service;`);
                     if (child.relationType == "RELATION_MS_SLAVE") {
@@ -581,38 +583,34 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         basePackage = projectInfo.basePackage + ".auto.util";
 
         let searchUtilImprots: string[] = [];
-        searchUtilImprots.push(`import  ${projectInfo.basePackage}.auto.enums.SearchTypeEnum;`);
-        searchUtilImprots.push(`import  ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
-        searchUtilImprots.push(`import  ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${className}QueryRule;`);
-        searchUtilImprots.push(`import  ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
+        searchUtilImprots.push(`import ${projectInfo.basePackage}.auto.enums.SearchTypeEnum;`);
+        searchUtilImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${poClassName}PO;`);
+        searchUtilImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${className}QueryRule;`);
+        searchUtilImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
 
+        if (projectInfo.modelVersionType != "OLD") {
+            searchUtilImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}QueryByModeCriteria;`);
+            searchUtilImprots.push(`import java.util.Map;`);
+            searchUtilImprots.push(`import cn.hutool.core.map.MapUtil;`);
+            searchUtilImprots.push(`import cn.hutool.core.util.StrUtil;`);
+            searchUtilImprots.push(`import cn.flydiy.cloud.base.data.pojo.criteria.BaseCriteria;`);
+            searchUtilImprots.push(`import cn.flydiy.cloud.base.utils.GenericClassUtil;`);
+            searchUtilImprots.push(`import java.lang.reflect.Field;`);
+            searchUtilImprots.push(`import cn.flydiy.cloud.base.data.pojo.criteria.filter.Filter;`);
+            searchUtilImprots.push(`import java.lang.reflect.Method;`);
+            if (enableStaffMulti) {
+                searchUtilImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiUserRefPO;`);
+            }
+            if (enableDeptMulti) {
+                searchUtilImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
+            }
+        }
         // util
         await fs.writeFile(`${autoSourceBasePath}/util/${className}SearchUtil.java`, await ejs.render(
             await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_SearchUtil.ftpl.ejs`),
             {
                 basePackage: basePackage,
                 searchUtilImprots: searchUtilImprots,
-                projectInfo: projectInfo,
-                className: className,
-                poClassName: poClassName,
-                table: table,
-                baseDependence: baseDependence,
-                util: util
-            }));
-        let modelSearchUtilImprots: string[] = [];
-        if (enableStaffMulti) {
-            modelSearchUtilImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiUserRefPO;`);
-        }
-        if (enableDeptMulti) {
-            modelSearchUtilImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
-        }
-
-        // TableModelUtil
-        await fs.writeFile(`${autoSourceBasePath}/util/${className}ModelSearchUtil.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/util/Table_ModelSearchUtil.ftpl.ejs`),
-            {
-                basePackage: basePackage,
-                modelSearchUtilImprots: modelSearchUtilImprots,
                 projectInfo: projectInfo,
                 className: className,
                 poClassName: poClassName,

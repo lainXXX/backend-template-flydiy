@@ -265,6 +265,16 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
                     codeFieldType = this.convertCodeFieldType(refModelField, refModel, modelList, modelFieldList);
                 }
             }
+        } else if (field.fieldType == "TREE") {
+            const refModelList = modelList.filter(model => model.code == field.refModelCode);
+            if (refModelList && refModelList.length > 0) {
+                const refModel = refModelList[0];
+                const refModelFieldList = modelFieldList.filter(modelField => modelField.modelId == refModel.id && modelField.fieldName == field.refModelFieldName);
+                if (refModelFieldList && refModelFieldList.length > 0) {
+                    const refModelField = refModelFieldList[0];
+                    codeFieldType = this.convertCodeFieldType(refModelField, refModel, modelList, modelFieldList);
+                }
+            }
         }
         return codeFieldType;
     }
