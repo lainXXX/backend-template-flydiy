@@ -24,8 +24,8 @@ export class InitMdaComponent extends MainHandler {
 
     async action() {
 
+        // 模型+模型字段
         let models: Model[] = []
-
         if (this.in.tables) {
             for (let i = 0; i < this.in.tables.length; i++) {
                 let table  = this.in.tables[i]
@@ -33,6 +33,7 @@ export class InitMdaComponent extends MainHandler {
                 let model: Model = new Model()
                 model.modelCode = table.code
                 model.modelName = table.displayName
+                model.enableTreeStructure = table.modelConfig.enableTreeStructure
 
                 let modelFields: ModelField[] = []
 
