@@ -16,6 +16,11 @@ export class Model {
     modelCode: string;
 
     /**
+     * 表名称
+     */
+    tableName: string;
+
+    /**
      * 是否开启树结构
      */
     enableTreeStructure: boolean;
@@ -55,6 +60,11 @@ export class ModelField {
      * 字段名称
      */
     fieldName: string;
+
+    /**
+     * 数据库列名
+     */
+    columnName: string;
 
     /**
      * 字段显示名称
