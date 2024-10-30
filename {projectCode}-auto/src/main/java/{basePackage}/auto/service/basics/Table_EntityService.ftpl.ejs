@@ -3,6 +3,7 @@
 const classNameLower = util.uncapFirst(className);
 const defaultStringClassName = 'String';
 const defaultObjectClassName = 'Object';
+const config = table.modelConfig;
 
 const pojoPOClassName = poClassName + 'PO';
 const voClassName = className + 'VO';
@@ -15,7 +16,11 @@ package <%- basePackage %>;
 import cn.flydiy.cloud.base.response.ResponseInfo;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
+<%_ if (config.enableTreeStructure) {-%>
+import cn.flydiy.cloud.data.mybatis.service.SimpleTreeService;
+<%_ } else{ -%>
 import cn.flydiy.cloud.data.mybatis.service.CrudService;
+<%_ } -%>
 <%_ if (entityServiceImprots != null && entityServiceImprots.length > 0) { -%>
     <%_ entityServiceImprots.forEach(entityServiceImprot => { -%>
 <%- entityServiceImprot %>
@@ -30,7 +35,11 @@ import java.util.List;
  *
  * @author 飞速低代码平台
  */
+<%_ if (config.enableTreeStructure) {-%>
+public interface <%- className %>Service extends SimpleTreeService<<%- pojoPOClassName %>, <%- idType %>, <%- className %>Mapper> {
+<%_ } else { -%>
 public interface <%- className %>Service extends CrudService<<%- pojoPOClassName %>, <%- idType %>, <%- className %>Mapper> {
+<%_ } -%>
 
     /**
      * 单条新增
