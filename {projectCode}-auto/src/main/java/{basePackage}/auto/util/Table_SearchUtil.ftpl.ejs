@@ -38,6 +38,7 @@ package <%- basePackage %>;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 <%_ if (searchUtilImprots != null && searchUtilImprots.length > 0) { -%>
     <%_ searchUtilImprots.forEach(searchUtilImprot => { -%>
 <%- searchUtilImprot %>
@@ -203,7 +204,7 @@ table.modelFields.forEach(field => {
 <%_     }
         if (tableOne.relationType == 'RELATION_MS_SLAVE') {
             let slaveTableClassName = util.capFirst(tableOne.code);
-            let masterRelationField = util.capFirst(tableOne.masterRelationField.fieldName);
+            let masterRelationField = util.capFirst(tableOne.relationField.refModelFieldName);
             let relationField = util.capFirst(tableOne.relationField.fieldName); -%>
                                 // 构建主模型的从模型条件
                                 if (criteria instanceof <%- className %>QueryByModeCriteria.<%- slaveTableClassName %>Criteria) {
@@ -329,6 +330,9 @@ table.modelFields.forEach(field => {
             let i = 1
         -%>
             <%_ for (const field of fields) {
+                if (field.fieldType == "RELATION_MS_SLAVE") {
+                    continue;
+                }
                 if (field.fieldType === 'USER_MULTIPLE_CHOICE') {
                     haveStaff = true;
                     staffs.push(field);-%>
