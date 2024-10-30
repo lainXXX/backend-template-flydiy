@@ -145,12 +145,9 @@ fields.forEach(field =>{
 <%_
     let primaryField = null
     fields.forEach(field =>{
-        if (field.fieldType === 'RELATION_MS_SLAVE') {
-            return true;
-        }
         const modelFieldConfig = field.modelFieldConfig;
         let annotationCover = false
-        if (modelFieldConfig && modelFieldConfig.translate && modelFieldConfig.translate.modelColumn) {
+        if (field.fieldType === 'RELATION_MS_SLAVE' || (modelFieldConfig && modelFieldConfig.translate && modelFieldConfig.translate.modelColumn)) {
             return;
         }
 -%>
