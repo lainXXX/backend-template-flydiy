@@ -112,15 +112,15 @@ export class ModelRule {
     /**
      * 必填规则
      */
-    required: string[];
+    requiredRules: string[];
 
     /**
      * 提交校验规则
      */
-    submitCheck: string[];
+    submitCheckRules: string[];
 
     /**
      * 计算规则
      */
-    compute: string[];
+    computedRules: string[];
 }

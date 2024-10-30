@@ -84,19 +84,19 @@ export class InitMdaComponent extends MainHandler {
             for (let model of models) {
                 let modelRule: ModelRule = new ModelRule();
 
-                // 从 computeRuleList 过滤出与当前模型代码匹配的计算规则
-                let computeRule = computeRuleList.filter(computeRule => model.modelCode === computeRule.refModelCode);
+                // 从 computeRuleList 过滤出与当前模型编码匹配的计算规则
+                let computedRules = computeRuleList.filter(computeRule => model.modelCode === computeRule.refModelCode);
 
-                // 从 requiredRuleList 过滤出包含当前模型代码的必填规则
-                let requiredRule = requiredRuleList.filter(requiredRule =>
+                // 从 requiredRuleList 过滤出包含当前模型编码的必填规则
+                let requiredRules = requiredRuleList.filter(requiredRule =>
                     toArray(requiredRule.refModelCodes).includes(model.modelCode)
                 );
 
-                // 从 submitRuleList 过滤出与当前模型代码匹配的提交检查规则
-                let submitRule = submitRuleList.filter(submitRule => model.modelCode === submitRule.refModelCode);
+                // 从 submitRuleList 过滤出与当前模型编码匹配的提交检查规则
+                let submitCheckRules = submitRuleList.filter(submitCheckRule => model.modelCode === submitCheckRule.refModelCode);
 
                 // 如果三个规则都为空，则跳过当前模型
-                if (computeRule.length === 0 && requiredRule.length === 0 && submitRule.length === 0) {
+                if (computedRules.length === 0 && requiredRules.length === 0 && submitCheckRules.length === 0) {
                     continue;
                 }
 
@@ -104,20 +104,21 @@ export class InitMdaComponent extends MainHandler {
                 modelRule.modelCode = model.modelCode;
                 // 仅在对应的规则数组不为空时赋值
                 // if (computeRule.length > 0) {
-                    modelRule.compute = computeRule; // 赋值计算规则
+                modelRule.computedRules = computedRules; // 赋值计算规则
                 // }
                 // if (requiredRule.length > 0) {
-                    modelRule.required = requiredRule; // 赋值必填规则
+                modelRule.requiredRules = requiredRules; // 赋值必填规则
                 // }
                 // if (submitRule.length > 0) {
-                    modelRule.submitCheck = submitRule; // 赋值提交检查规则
+                modelRule.submitCheckRules = submitCheckRules; // 赋值提交检查规则
                 // }
 
-                 // 将组装好的模型规则添加到模型规则列表中
+                // 将组装好的模型规则添加到模型规则列表中
                 modelRules.push(modelRule);
             }
 
         }
+
         // 将逗号分隔的字符串转换为数组的辅助函数
         function toArray(str: string): string[] {
             return str ? str.split(',') : [];  // 若字符串存在则分割为数组，否则返回空数组
@@ -127,8 +128,6 @@ export class InitMdaComponent extends MainHandler {
             "models": models,
             "modelRules": modelRules
         };
-        debugger
     }
-
 
 }

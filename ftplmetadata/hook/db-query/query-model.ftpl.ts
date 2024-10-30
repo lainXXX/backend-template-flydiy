@@ -327,26 +327,25 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
         /**
          * 模型序列号规则信息
          */
-        // const sequenceRuleList: Array<Sequence_Rule_V2> = await this.ds.query(
-        //     "SELECT " +
-        //     "t1.id AS id, " +
-        //     "t1.model_id AS modelId, " +
-        //     "t1.column_id AS modelColumnId, " +
-        //     "t1.sequence_rule AS sequenceRule, " +
-        //     "t1.rule_demo AS ruleDemo, " +
-        //     "t1.description AS description, " +
-        //     "t1.status AS status, " +
-        //     "t1.extend_json AS extendJson " +
-        //     "FROM t2_form_rule_sequence " +
-        //     "WHERE " +
-        //     "work_id = ? " +
-        //     "AND project_id = ? " +
-        //     "AND is_deleted = '0'",
-        //     [
-        //         workId,
-        //         projectId
-        //     ]
-        // );
-        // this.out.sequenceRuleList = sequenceRuleList;
+        const sequenceRuleList: Array<Sequence_Rule_V2> = await this.ds.query(
+            "SELECT " +
+            "t1.id AS id, " +
+            "t1.model_id AS modelId, " +
+            "t1.field_id AS fieldId, " +
+            "t1.sequence_rule AS sequenceRule, " +
+            "t1.rule_demo AS ruleDemo, " +
+            "t1.description AS description, " +
+            "t1.status AS status, " +
+            "t1.extend_json AS extendJson " +
+            "FROM t2_model_sequence_rule t1 " +
+            "WHERE " +
+            "work_id = ? " +
+            "AND project_id = ? ",
+            [
+                workId,
+                projectId
+            ]
+        );
+        this.out.sequenceRuleList = sequenceRuleList;
     }
 }

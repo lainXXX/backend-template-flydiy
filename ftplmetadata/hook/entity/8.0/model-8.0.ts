@@ -479,7 +479,7 @@ export class Sequence_Rule_V2 {
     /**
      * 模型字段ID
      */
-    modelColumnId: string;
+    fieldId: string;
 
     /**
      * 序列号规则
