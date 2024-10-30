@@ -144,6 +144,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}PageListByModeCriteria;`);
             entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}ListByModeCriteria;`);
             entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}PageListByModeVO;`);
+            entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}FlowVO;`);
         }
 
         entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.dao.${className}Mapper;`);
@@ -280,6 +281,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}PageListByModeCriteria;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}ListByModeCriteria;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}PageListByModeVO;`);
+            entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}FlowVO;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.RollHandleUtil;`);
 
             const modelFields = table.modelFields;
