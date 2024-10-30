@@ -206,6 +206,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}VO;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${className}Service;`);
         entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.${className}SearchUtil;`);
+        entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.MasterRefUtil;`);
 
         if (projectInfo.modelVersionType != "NEW") {
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.util.DataCheckUtil;`);

@@ -4601,7 +4601,8 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             // 主模型所有<%- util.capFirst(child.relationField.refModelFieldName) %>集合
             List<<%- child.relationField.codeFieldType %>> <%- util.uncapFirst(child.relationField.refModelFieldName) %>List = masterRecords.stream().map(<%- classPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList());
 
-            Map<<%- child.relationField.codeFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(child.code) %>POMap = MasterRefUtil.getListRefMap(
+            // 查询关联数据（<%- util.capFirst(child.code) %>，主从）
+            Map<<%- child.relationField.codeFieldType %>, List<<%- util.capFirst(child.code) %>PO>> <%- util.uncapFirst(child.code) %>POMap = MasterRefUtil.getListRefMap(
                     <%- util.uncapFirst(child.relationField.refModelFieldName) %>List,
                     <%- util.uncapFirst(child.code) %>Service.getMapper(),
                     <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>,
@@ -4643,14 +4644,14 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                     <%_ let primaryKey = fn.getPrimaryKey(tertiary)
                                         let enableLogicDelete = tertiary.modelConfig && tertiary.modelConfig.enableLogicDelete ? tertiary.modelConfig.enableLogicDelete : false;
                                     -%>
-            // 从模型所有<%- util.uncapFirst(tertiary.masterRelationField.fieldName) %>集合
-            List<<%- tertiary.masterRelationField.codeFieldType %>> <%- util.uncapFirst(tertiary.masterRelationField.fieldName) %>List = <%- util.uncapFirst(child.code) %>POMap.values().stream()
+            // 从模型所有<%- util.uncapFirst(tertiary.relationField.refModelFieldName) %>集合
+            List<<%- tertiary.relationField.codeFieldType %>> <%- util.uncapFirst(tertiary.relationField.refModelFieldName) %>List = <%- util.uncapFirst(child.code) %>POMap.values().stream()
                     .flatMap(Collection::stream)
-                    .map(<%- util.uncapFirst(child.code) %>PO::get<%- util.capFirst(tertiary.masterRelationField.fieldName) %>)
+                    .map(<%- util.uncapFirst(child.code) %>PO::get<%- util.capFirst(tertiary.relationField.refModelFieldName) %>)
                     .collect(Collectors.toList());
 
-            Map<<%- tertiary.relationField.codeFieldType %>, <%- util.capFirst(tertiary.code) %>PO> <%- util.uncapFirst(tertiary.code) %>POMap = MasterRefUtil.getListRefMap(
-                    <%- util.uncapFirst(tertiary.masterRelationField.fieldName) %>List,
+            Map<<%- tertiary.relationField.codeFieldType %>, List<<%- util.capFirst(tertiary.code) %>PO>> <%- util.uncapFirst(tertiary.code) %>POMap = MasterRefUtil.getListRefMap(
+                    <%- util.uncapFirst(tertiary.relationField.refModelFieldName) %>List,
                     <%- util.uncapFirst(tertiary.code) %>Service.getMapper(),
                     <%- util.capFirst(tertiary.code) %>PO::get<%- util.capFirst(tertiary.relationField.fieldName) %>,
                     <%- enableLogicDelete %>
@@ -4704,13 +4705,13 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                         <%_ if (child.relationType == "RELATION_SINGLE_REF" || child.relationType == "RELATION_MS_MASTER") { -%>
                             <%_ quoteModelList.push(util.uncapFirst(child.code) + "PO") -%>
                 // 关联数据-单个（<%- util.capFirst(child.code) %>，引用）
-                <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(child.code) %>PO = <%- util.uncapFirst(child.code) %>POMap.get(masterRecord.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
+                <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(child.code) %>PO = <%- util.uncapFirst(child.code) %>POMap.get(masterRecord.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
 
                         <%_ } -%>
                         <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
                             <%_ quoteModelList.push(util.uncapFirst(child.code) + "POs") -%>
-                // 关联数据-单个（<%- util.capFirst(child.code) %>，主从）
-                <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(child.code) %>POs = <%- util.uncapFirst(child.code) %>POMap.get(masterRecord.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
+                // 关联数据（<%- util.capFirst(child.code) %>，主从）
+                List<<%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(child.code) %>POs = <%- util.uncapFirst(child.code) %>POMap.get(masterRecord.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
 
                             <%_ if (child.children != null && child.children.length > 0) { -%>
                                 <%_ for (let tertiary of child.children) { -%>
