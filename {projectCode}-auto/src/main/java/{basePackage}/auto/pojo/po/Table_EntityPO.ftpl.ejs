@@ -8,7 +8,11 @@ const encryptionPackage = projectInfo.basePackage
 -%>
 package <%- basePackage %>;
 
+<%_ if (config.enableTreeStructure) {-%>
+import cn.flydiy.cloud.data.mybatis.pojo.po.SimpleTreePO;
+<%_ } else { -%>
 import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
+<%_ } -%>
 import com.baomidou.mybatisplus.annotation.*;
 import com.fasterxml.jackson.databind.JsonNode;
 import org.springframework.data.annotation.CreatedBy;
@@ -78,7 +82,7 @@ if (entityMetadata.extendJson && entityMetadata.extendJson.annotation && entityM
             f = true
         }
 }) -%>
-<%_ if( f === true){ -%>
+<%_ if( f === true) { -%>
 @TypeDefs({
     @TypeDef(name = "json", typeClass = JsonType.class)
 })
@@ -118,8 +122,20 @@ if (entityMetadata.extendJson && entityMetadata.extendJson.annotation && entityM
         implementInterface = ' implements ' + config.extendJson.implement_interface
     }
 -%>
+<%_ if (config.enableTreeStructure) {-%>
+public class <%- className %>PO extends SimpleTreePO<<%- className %>PO, <%- idType %>> {
+<%_ } else { -%>
 public class <%- className %>PO extends <%- inheritClass %><%- implementInterface %> {
+<%_ } -%>
     private static final long serialVersionUID = 1L;
+    <%_ if(config.enableTreeStructure) { -%>
+
+    /**
+     * 根节点编号
+     */
+    public static final Long ROOT_ID = 0L;
+
+    <%_ } -%>
 <%_ let hasGenerateTable = false;
 fields.forEach(field =>{
     if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE') {
@@ -298,5 +314,46 @@ fields.forEach(field =>{
 
     <%_ if (config && config.extendJson && config.extendJson.implement_content) { -%>
         <%- config.extendJson.implement_content %>
+
     <%_ } -%>
+    <%_ if (config.enableTreeStructure) {
+        let fieldName;
+        let columnName;
+        fields.forEach(field =>{
+            if (field.fieldType == 'TREE') {
+                fieldName = field.fieldName;
+                columnName = field.columnName;
+            }
+        })-%>
+    @Override
+    public Long getRootId() {
+        return ROOT_ID;
+    }
+
+    @Override
+    public void setParentId(Long parentId) {
+    <%_ if (fieldName != null) { -%>
+        this.<%- fieldName %> = parentId;
+    <%_ } -%>
+    }
+
+    @Override
+    public Long getParentId() {
+    <%_ if (fieldName != null) { -%>
+        return this.<%- fieldName %> = parentId;
+    <%_ } else { -%>
+        return null;
+    <%_ } -%>
+    }
+
+    @Override
+    public String getParentColumnName() {
+    <%_ if (fieldName != null) { -%>
+        return "<%- columnName %>";
+    <%_ } else { -%>
+        return null;
+    <%_ } -%>
+    }
+    <%_ } -%>
+
 }
