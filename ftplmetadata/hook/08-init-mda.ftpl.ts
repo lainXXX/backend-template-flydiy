@@ -13,7 +13,7 @@ export class InitMdaComponent extends MainHandler {
     }
 
     out = {
-        mda: undefined
+        mda: undefined,
     };
 
     init(MD: any) {
@@ -25,42 +25,42 @@ export class InitMdaComponent extends MainHandler {
     async action() {
 
         // 模型+模型字段
-        let models: Model[] = []
+        let models: Model[] = [];
         if (this.in.tables) {
             for (let i = 0; i < this.in.tables.length; i++) {
-                let table  = this.in.tables[i]
+                let table  = this.in.tables[i];
 
-                let model: Model = new Model()
-                model.modelCode = table.code
-                model.modelName = table.displayName
-                model.enableTreeStructure = table.modelConfig.enableTreeStructure
+                let model: Model = new Model();
+                model.modelCode = table.code;
+                model.modelName = table.displayName;
+                model.enableTreeStructure = table.modelConfig.enableTreeStructure;
 
-                let modelFields: ModelField[] = []
+                let modelFields: ModelField[] = [];
 
                 if (table.modelFields) {
                     for (let i = 0; i < table.modelFields.length; i++) {
-                        let field = table.modelFields[i]
+                        let field = table.modelFields[i];
 
-                        let modelField: ModelField = new ModelField()
-                        modelField.bizType = field.bizType
-                        modelField.fieldType = field.fieldType
-                        modelField.fieldName = field.fieldName
-                        modelField.displayName = field.displayName
-                        modelField.isSys = field.isSys
-                        modelField.length = field.length
-                        modelField.precision = field.precision
-                        modelField.nullable = field.nullable
-                        modelField.precision = field.precision
-                        modelField.defaultValue = field.defaultValue
-                        modelField.refModelCode = field.refModelCode
-                        modelField.refModelFieldName = field.refModelFieldName
-                        modelField.refCount = field.refCount
+                        let modelField: ModelField = new ModelField();
+                        modelField.bizType = field.bizType;
+                        modelField.fieldType = field.fieldType;
+                        modelField.fieldName = field.fieldName;
+                        modelField.displayName = field.displayName;
+                        modelField.isSys = field.isSys;
+                        modelField.length = field.length;
+                        modelField.precision = field.precision;
+                        modelField.nullable = field.nullable;
+                        modelField.precision = field.precision;
+                        modelField.defaultValue = field.defaultValue;
+                        modelField.refModelCode = field.refModelCode;
+                        modelField.refModelFieldName = field.refModelFieldName;
+                        modelField.refCount = field.refCount;
 
-                        modelFields.push(modelField)
+                        modelFields.push(modelField);
                     }
 
                 }
-                model.modelFields = modelFields
+                model.modelFields = modelFields;
 
                 models.push(model);
             }
