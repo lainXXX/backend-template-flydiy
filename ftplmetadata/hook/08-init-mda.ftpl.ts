@@ -32,7 +32,7 @@ export class InitMdaComponent extends MainHandler {
     async action() {
         // 模型+模型字段
         let models: Model[] = [];
-
+        let modelRules: ModelRule[] = [];
         if (this.in.tables) {
             for (let i = 0; i < this.in.tables.length; i++) {
                 let table = this.in.tables[i];
@@ -73,67 +73,55 @@ export class InitMdaComponent extends MainHandler {
             }
         }
 
-        // 初始化 modelRules 数组
-        // let modelRules = [];
-        let modelRules: ModelRule[] = [];
-        // 检查 computeRuleList、submitRuleList 和 requiredRuleList 是否存在
+        // 获取计算规则、提交规则和必填规则列表，若不存在则使用默认值
         const computeRuleList = this.in.computeRuleList || [Compute_Rule_V2];
         const submitRuleList = this.in.submitRuleList || [Submit_Rule_V2];
         const requiredRuleList = this.in.requiredRuleList || [Required_Rule_V2];
-        debugger
-        // 模型规则 计算规则
-        for (let computeRule of computeRuleList) {
-            let modelRule = {
-                modelCode: computeRule.refModelCode,
-                required: [], // 初始化 required 数组
-                submitCheck: [], // 初始化 submitCheck 数组
-                compute: [] // 初始化 compute 数组
-            };
 
-            // 填充 compute 数组
-            modelRule.compute.push({
-                id: computeRule.id,
-                refModelId: computeRule.refModelId,
-                refModelCode: computeRule.refModelCode,
-                refModelFieldId: computeRule.refModelFieldId,
-                refModelFieldName: computeRule.refModelFieldName,
-                formula: computeRule.formula,
-                formulaShow: computeRule.formulaShow
-            });
+        // 检查 models 是否存在且长度大于0
+        if (models.length > 0) {
+            // 遍历每个模型
+            for (let model of models) {
+                let modelRule: ModelRule = new ModelRule();
 
-            // 从 submitRuleList 中查找对应的 submitCheck
-            for (let submitRule of submitRuleList) {
-                if (submitRule.refModelCode === computeRule.refModelCode) {
-                    modelRule.submitCheck.push({
-                        id: submitRule.id,
-                        refModelId: submitRule.refModelId,
-                        refModelCode: submitRule.refModelCode,
-                        refModelFieldId: submitRule.refModelFieldId,
-                        refModelFieldName: submitRule.refModelFieldName,
-                        rule_json: submitRule.ruleJson
-                    });
+                // 从 computeRuleList 过滤出与当前模型代码匹配的计算规则
+                let computeRule = computeRuleList.filter(computeRule => model.modelCode === computeRule.refModelCode);
+
+                // 从 requiredRuleList 过滤出包含当前模型代码的必填规则
+                let requiredRule = requiredRuleList.filter(requiredRule =>
+                    toArray(requiredRule.refModelCodes).includes(model.modelCode)
+                );
+
+                // 从 submitRuleList 过滤出与当前模型代码匹配的提交检查规则
+                let submitRule = submitRuleList.filter(submitRule => model.modelCode === submitRule.refModelCode);
+
+                // 如果三个规则都为空，则跳过当前模型
+                if (computeRule.length === 0 && requiredRule.length === 0 && submitRule.length === 0) {
+                    continue;
                 }
+
+                // 设置模型规则的模型代码
+                modelRule.modelCode = model.modelCode;
+                // 仅在对应的规则数组不为空时赋值
+                // if (computeRule.length > 0) {
+                    modelRule.compute = computeRule; // 赋值计算规则
+                // }
+                // if (requiredRule.length > 0) {
+                    modelRule.required = requiredRule; // 赋值必填规则
+                // }
+                // if (submitRule.length > 0) {
+                    modelRule.submitCheck = submitRule; // 赋值提交检查规则
+                // }
+
+                 // 将组装好的模型规则添加到模型规则列表中
+                modelRules.push(modelRule);
             }
 
-            // 从 requiredRuleList 中查找对应的 required
-            for (let requiredRule of requiredRuleList) {
-                if (requiredRule.refModelCodes === computeRule.refModelCode) {
-                    modelRule.required.push({
-                        id: requiredRule.id,
-                        refModelId: requiredRule.refModelId,
-                        refModelCode: requiredRule.refModelCodes,
-                        refModelFieldId: requiredRule.refModelFieldId,
-                        logicOperator: requiredRule.logicOperator,
-                        refModelFieldName: requiredRule.refModelFieldName,
-                        condition_expression: requiredRule.conditionExpression,
-                        action_expression: requiredRule.actionExpression,
-                    });
-                }
-            }
-
-            modelRules.push(modelRule); // 将 modelRule 添加到 modelRules 数组中
         }
-
+        // 将逗号分隔的字符串转换为数组的辅助函数
+        function toArray(str: string): string[] {
+            return str ? str.split(',') : [];  // 若字符串存在则分割为数组，否则返回空数组
+        }
 
         this.out.mda = {
             "models": models,

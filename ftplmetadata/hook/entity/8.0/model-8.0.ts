@@ -314,12 +314,12 @@ export class Required_Rule_V2 {
     /**
      * 关联模型
      */
-    refModelCodes: string;
+    refModelCodes: string[];
 
     /**
      * 关联模型字段名
      */
-    refModelFieldNames: string;
+    refModelFieldNames: string[];
 
     /**
      * 关联模型字段ID

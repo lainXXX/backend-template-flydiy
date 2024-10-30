@@ -6,9 +6,10 @@ import cn.flydiy.cloud.base.data.enums.IEnum;
 import cn.flydiy.cloud.base.data.service.impl.BaseServiceImpl;
 import cn.flydiy.cloud.base.enums.StatusCodeEnum;
 import cn.flydiy.cloud.base.response.ResponseInfo;
+import cn.flydiy.cloud.runtime.mda.bean.ModelRule;
 import cn.flydiy.cloud.runtime.mda.bean.Model;
 import cn.flydiy.cloud.runtime.mda.bean.ModelVisualAngle;
-import cn.flydiy.cloud.runtime.mda.share.ModelMetaStore;
+import cn.flydiy.cloud.runtime.mda.share.MdaStore;
 import cn.hutool.core.bean.BeanUtil;
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ArrayUtil;
@@ -56,7 +57,7 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
     private String appCode;
 
     @Autowired
-    private ModelMetaStore modelMetaStore;
+    private MdaStore mdaStore;
 
     @Override
     public CommonDataVO query(CommonDataQuery query) {
@@ -109,16 +110,22 @@ public class CommonServiceImpl extends BaseServiceImpl implements CommonService 
             for (String modelCode : modelCodes) {
 
                 // 从注册模型存储实例中获取模型元数据
-                Model model = modelMetaStore.getModel(modelCode);
+                Model model = mdaStore.getModel(modelCode);
 
                 // 获取关联的三层关系
-                Set<String> refModelCodes = modelMetaStore.getModelRefs(model.getModelCode(), 4);
-                List<Model> refModels = refModelCodes.stream().map(refModelCode -> modelMetaStore.getModel(refModelCode)).collect(Collectors.toList());
+                Set<String> relationModelCodes = mdaStore.getRelationModelCodes(model.getModelCode(), 4);
+                List<Model> relationModels = relationModelCodes.stream().map(relationModelCode -> mdaStore.getModel(relationModelCode)).collect(Collectors.toList());
+
+                // 获取模型关联的规则
+                Set<String> allModelCodes = CollUtil.newHashSet(relationModelCodes);
+                allModelCodes.add(modelCode);
+                Map<String, ModelRule> modelRuleMap = mdaStore.getModelRuleMap(allModelCodes);
 
                 // 构建该模型的视角
                 ModelVisualAngle modelVisualAngle = ModelVisualAngle.builder()
                         .masterModel(model)
-                        .refModels(refModels)
+                        .relationModels(relationModels)
+                        .modelRuleMap(modelRuleMap)
                         .build();
 
                 modelVisualAngles.add(modelVisualAngle);
