@@ -41,6 +41,11 @@ import cn.flydiy.cloud.common.collection.MapUtils;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
+<%_ if (config.enableTreeStructure) {-%>
+import cn.flydiy.cloud.data.mybatis.service.impl.SimpleTreeServiceImpl;
+<%_ } else { -%>
+import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
+<%_ } -%>
 import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
 import cn.flydiy.cloud.base.exception.plugin.ValidatorException;
 import cn.flydiy.cloud.base.exception.plugin.enums.ValidatorExceptionEnum;
@@ -84,7 +89,11 @@ import java.util.stream.Collectors;
  * @author 飞速低代码平台
  */
 @Service
+<%_ if (config.enableTreeStructure) {-%>
+public class <%- className %>ServiceImpl extends SimpleTreeServiceImpl<<%- pojoPOClassName %>, <%- idType %>, <%- className %>Mapper> implements <%- className %>Service {
+<%_ } else { -%>
 public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClassName %>, <%- idType %>, <%- className %>Mapper> implements <%- className %>Service {
+<%_ } -%>
 
     @Resource
     private <%- className %>Plugin <%- classNameLower %>Plugin;
