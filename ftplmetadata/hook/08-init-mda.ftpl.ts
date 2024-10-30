@@ -10,6 +10,7 @@ export class InitMdaComponent extends MainHandler {
 
     in: {
         tables: any,
+        projectInfo: any,
     }
 
     out = {
@@ -24,6 +25,9 @@ export class InitMdaComponent extends MainHandler {
 
     async action() {
 
+        // 基础包名
+        let basePackage = this.in.projectInfo.basePackage;
+
         // 模型+模型字段
         let models: Model[] = [];
         if (this.in.tables) {
@@ -33,6 +37,7 @@ export class InitMdaComponent extends MainHandler {
                 let model: Model = new Model();
                 model.modelCode = table.code;
                 model.modelName = table.displayName;
+                model.tableName = table.name;
                 model.enableTreeStructure = table.modelConfig.enableTreeStructure;
                 model.enableLogicDelete = table.modelConfig.enableLogicDelete;
 
@@ -46,6 +51,7 @@ export class InitMdaComponent extends MainHandler {
                         modelField.bizType = field.bizType;
                         modelField.fieldType = field.fieldType;
                         modelField.fieldName = field.fieldName;
+                        modelField.columnName = columnName;
                         modelField.displayName = field.displayName;
                         modelField.isSys = field.isSys;
                         modelField.length = field.length;
@@ -68,7 +74,8 @@ export class InitMdaComponent extends MainHandler {
         }
 
         this.out.mda = {
-            "models": models
+            "models": models,
+            "basePackage": basePackage
         };
     }
 
