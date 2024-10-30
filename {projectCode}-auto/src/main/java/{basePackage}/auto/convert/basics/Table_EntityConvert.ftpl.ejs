@@ -1014,7 +1014,15 @@ public class <%- className %>Convert {
         <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(masterTableRefOne.code) %>VO <%- util.uncapFirst(masterTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(masterTableRefOne.code) %>VO();
         if (<%- util.uncapFirst(masterTableRefOne.code) %>PO != null) {
         <%_
-        masterTableRefOne.modelFields.forEach(field => { -%>
+        masterTableRefOne.modelFields.forEach(field => {
+            const columnConfig = field.modelFieldConfig;
+            if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                return;
+            }
+            if (field.fieldType === 'RELATION_MS_SLAVE') {
+                return;
+            }
+        -%>
             <%- util.uncapFirst(masterTableRefOne.code) %>VO.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(masterTableRefOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
         <%_
         }) -%>
