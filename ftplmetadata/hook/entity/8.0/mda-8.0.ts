@@ -21,6 +21,11 @@ export class Model {
     enableTreeStructure: boolean;
 
     /**
+     * 是否开启逻辑删除
+     */
+    enableLogicDelete: boolean;
+
+    /**
      * 模型描述
      */
     description: string;
