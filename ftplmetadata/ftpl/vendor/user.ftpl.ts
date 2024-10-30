@@ -136,7 +136,8 @@ export class UserFtpl extends MainHandler {
             dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.GetDictByCodesQuery;`);
             dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.ListDictDataByTypeCodeQuery;`);
             dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.GetDictByCodesVO;`);
-
+            dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.DictsQuery;`);
+            dictApiImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.DictVO;`);
             // 生成运行态字典操作相关Api类
             await fs.writeFile(`${autoSourceApiBasePath}/api/system/RuntimeDictApi.java`, await ejs.render(
                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/api/system/RuntimeDictApi.ftpl.ejs`),
