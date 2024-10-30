@@ -1,6 +1,8 @@
 <%_
 const fields = table.modelFields;
 const firstChildren = table.children;
+let skipModelCode = []
+skipModelCode.push(table.code)
 -%>
 package <%- basePackage %>;
 
@@ -36,28 +38,53 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
     <%_ if (fields != null && fields.length > 0) { -%>
         <%_ fields.forEach(field => {
             if (field.fieldType == 'OBJECT') { return; } -%>
+
+                <%_ if (util.capFirst(field.codeFieldType) == 'Java.time.Instant') { -%>
     /**
      * <%- field.displayName %>
      */
     @ApiModelProperty("<%- field.displayName %>")
-                <%_ if (util.capFirst(field.codeFieldType) == 'Java.time.Instant') { -%>
     private InstantFilter <%- util.uncapFirst(field.fieldName) %>;
 
                 <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE" || field.fieldType == 'ARRAY') { -%>
+    /**
+     * <%- field.displayName %>
+     */
+    @ApiModelProperty("<%- field.displayName %>")
     private StringFilter <%- util.uncapFirst(field.fieldName) %>;
 
                 <%_ } else if (field.fieldType == "RELATION_MS_SLAVE") { -%>
+    /**
+     * <%- field.displayName %>
+     */
+    @ApiModelProperty("<%- field.displayName %>")
     private <%- util.capFirst(field.refModelCode) %>Criteria <%- util.uncapFirst(field.refModelCode) %>Criteria;
 
                 <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
+    /**
+     * <%- field.displayName %>
+     */
+    @ApiModelProperty("<%- field.displayName %>")
     private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
 
+    /**
+     * <%- field.refModelCode %>查询Criteria对象
+     */
+    @ApiModelProperty("<%- field.refModelCode %>查询Criteria对象")
     private <%- util.capFirst(field.refModelCode) %>Criteria <%- util.uncapFirst(field.refModelCode) %>Criteria;
 
                 <%_ } else if (field.fieldType == "USER_MULTIPLE_CHOICE" || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'FILE_ATTACHMENT' || field.fieldType == 'FILE_IMAGE') { -%>
+    /**
+     * <%- field.displayName %>
+     */
+    @ApiModelProperty("<%- field.displayName %>")
     private <%- util.capFirst(field.fieldName) %>Criteria <%- util.uncapFirst(field.fieldName) %>Criteria;
 
                 <%_ } else { -%>
+    /**
+     * <%- field.displayName %>
+     */
+    @ApiModelProperty("<%- field.displayName %>")
     private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
 
                 <%_ } -%>
@@ -206,7 +233,9 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
         <%_ }) -%>
     <%_ } -%>
     <%_ if (firstChildren != null && firstChildren.length > 0) { -%>
-        <%_ firstChildren.forEach(firstChild => { -%>
+        <%_ firstChildren.forEach(firstChild => {
+            skipModelCode.push(firstChild.code)
+        -%>
     /**
      * <%- firstChild.displayName %>根据模式查询Criteria对象
      */
@@ -219,28 +248,65 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
         <%_ if (firstChild.modelFields != null && firstChild.modelFields.length > 0) { -%>
             <%_ firstChild.modelFields.forEach(field => {
                 if (field.fieldType == 'OBJECT') { return; } -%>
+                <%_ if (util.capFirst(field.codeFieldType) == 'Java.time.Instant') { -%>
         /**
          * <%- field.displayName %>
          */
         @ApiModelProperty("<%- field.displayName %>")
-                <%_ if (util.capFirst(field.codeFieldType) == 'Java.time.Instant') { -%>
         private InstantFilter <%- util.uncapFirst(field.fieldName) %>;
 
                 <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE" || field.fieldType == 'ARRAY') { -%>
+        /**
+         * <%- field.displayName %>
+         */
+        @ApiModelProperty("<%- field.displayName %>")
         private StringFilter <%- util.uncapFirst(field.fieldName) %>;
 
-                <%_ } else if (field.fieldType == "RELATION_MS_SLAVE") { -%>
+                <%_ } else if (field.fieldType == "RELATION_MS_SLAVE" && !skipModelCode.includes(field.refModelCode)) { -%>
+        /**
+         * <%- field.displayName %>
+         */
+        @ApiModelProperty("<%- field.displayName %>")
         private <%- util.capFirst(field.refModelCode) %>Criteria <%- util.uncapFirst(field.refModelCode) %>Criteria;
 
-                <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
+                <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF') { -%>
+        /**
+         * <%- field.displayName %>
+         */
+        @ApiModelProperty("<%- field.displayName %>")
         private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
 
+        /**
+         * <%- field.refModelCode %>查询Criteria对象
+         */
+        @ApiModelProperty("<%- field.refModelCode %>查询Criteria对象")
+        private <%- util.capFirst(field.refModelCode) %>Criteria <%- util.uncapFirst(field.refModelCode) %>Criteria;
+
+                <%_ } else if (field.fieldType == "RELATION_MS_MASTER" && !skipModelCode.includes(field.refModelCode)) { -%>
+        /**
+         * <%- field.displayName %>
+         */
+        @ApiModelProperty("<%- field.displayName %>")
+        private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
+
+        /**
+         * <%- field.refModelCode %>查询Criteria对象
+         */
+        @ApiModelProperty("<%- field.refModelCode %>查询Criteria对象")
         private <%- util.capFirst(field.refModelCode) %>Criteria <%- util.uncapFirst(field.refModelCode) %>Criteria;
 
                 <%_ } else if (field.fieldType == "USER_MULTIPLE_CHOICE" || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'FILE_ATTACHMENT' || field.fieldType == 'FILE_IMAGE') { -%>
+        /**
+         * <%- field.displayName %>
+         */
+        @ApiModelProperty("<%- field.displayName %>")
         private <%- util.capFirst(field.fieldName) %>Criteria <%- util.uncapFirst(field.fieldName) %>Criteria;
 
-                <%_ } else { -%>
+                <%_ } else if (field.fieldType != "RELATION_MS_SLAVE") { -%>
+        /**
+         * <%- field.displayName %>
+         */
+        @ApiModelProperty("<%- field.displayName %>")
         private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
 
                 <%_ } -%>
@@ -251,13 +317,13 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
          * OR条件集合
          */
         @ApiModelProperty(value ="OR条件集合", hidden=true)
-        private List<<%- util.capFirst(firstChild.code) %>> _OR_;
+        private List<<%- util.capFirst(firstChild.code) %>Criteria> _OR_;
 
         /**
          * AND条件集合
          */
         @ApiModelProperty(value ="AND条件集合", hidden=true)
-        private List<<%- util.capFirst(firstChild.code) %>> _AND_;
+        private List<<%- util.capFirst(firstChild.code) %>Criteria> _AND_;
 
         <%_ if (firstChild.modelFields != null && firstChild.modelFields.length > 0) { -%>
             <%_ firstChild.modelFields.forEach(field => { -%>
@@ -357,7 +423,9 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
             <%_ }) -%>
         <%_ } -%>
         <%_ if (firstChild.children != null && firstChild.children.length > 0) { -%>
-            <%_ firstChild.children.forEach(secondChild => { -%>
+            <%_ firstChild.children.forEach(secondChild => {
+                skipModelCode.push(secondChild.code)
+            -%>
         /**
          * <%- secondChild.displayName %>根据模式查询Criteria对象
          */
@@ -370,28 +438,65 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
                 <%_ if (secondChild.modelFields != null && secondChild.modelFields.length > 0) { -%>
                     <%_ secondChild.modelFields.forEach(field => {
                         if (field.fieldType == 'OBJECT') { return; } -%>
+                        <%_ if (util.capFirst(field.codeFieldType) == 'Java.time.Instant') { -%>
             /**
              * <%- field.displayName %>
              */
             @ApiModelProperty("<%- field.displayName %>")
-                        <%_ if (util.capFirst(field.codeFieldType) == 'Java.time.Instant') { -%>
             private InstantFilter <%- util.uncapFirst(field.fieldName) %>;
 
                         <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE" || field.fieldType == 'ARRAY') { -%>
+            /**
+             * <%- field.displayName %>
+             */
+            @ApiModelProperty("<%- field.displayName %>")
             private StringFilter <%- util.uncapFirst(field.fieldName) %>;
 
-                        <%_ } else if (field.fieldType == "RELATION_MS_SLAVE") { -%>
+                        <%_ } else if (field.fieldType == "RELATION_MS_SLAVE" && !skipModelCode.includes(field.refModelCode)) { -%>
+            /**
+             * <%- field.displayName %>
+             */
+            @ApiModelProperty("<%- field.displayName %>")
             private <%- util.capFirst(field.refModelCode) %>Criteria <%- util.uncapFirst(field.refModelCode) %>Criteria;
 
-                        <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
+                        <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF') { -%>
+            /**
+             * <%- field.displayName %>
+             */
+            @ApiModelProperty("<%- field.displayName %>")
             private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
 
+            /**
+             * <%- field.refModelCode %>查询Criteria对象
+             */
+            @ApiModelProperty("<%- field.refModelCode %>查询Criteria对象")
+            private <%- util.capFirst(field.refModelCode) %>Criteria <%- util.uncapFirst(field.refModelCode) %>Criteria;
+
+                        <%_ } else if (field.fieldType == "RELATION_MS_MASTER" && !skipModelCode.includes(field.refModelCode)) { -%>
+            /**
+             * <%- field.displayName %>
+             */
+            @ApiModelProperty("<%- field.displayName %>")
+            private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
+
+            /**
+             * <%- field.refModelCode %>查询Criteria对象
+             */
+            @ApiModelProperty("<%- field.refModelCode %>查询Criteria对象")
             private <%- util.capFirst(field.refModelCode) %>Criteria <%- util.uncapFirst(field.refModelCode) %>Criteria;
 
                         <%_ } else if (field.fieldType == "USER_MULTIPLE_CHOICE" || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'FILE_ATTACHMENT' || field.fieldType == 'FILE_IMAGE') { -%>
+            /**
+             * <%- field.displayName %>
+             */
+            @ApiModelProperty("<%- field.displayName %>")
             private <%- util.capFirst(field.fieldName) %>Criteria <%- util.uncapFirst(field.fieldName) %>Criteria;
 
-                        <%_ } else { -%>
+                        <%_ } else if (field.fieldType != "RELATION_MS_SLAVE")  { -%>
+            /**
+             * <%- field.displayName %>
+             */
+            @ApiModelProperty("<%- field.displayName %>")
             private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
 
                         <%_ } -%>
@@ -402,13 +507,13 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
              * OR条件集合
              */
             @ApiModelProperty(value ="OR条件集合", hidden=true)
-            private List<<%- util.capFirst(secondChild.code) %>> _OR_;
+            private List<<%- util.capFirst(secondChild.code) %>Criteria> _OR_;
 
             /**
              * AND条件集合
              */
             @ApiModelProperty(value ="AND条件集合", hidden=true)
-            private List<<%- util.capFirst(secondChild.code) %>> _AND_;
+            private List<<%- util.capFirst(secondChild.code) %>Criteria> _AND_;
 
                 <%_ if (secondChild.modelFields != null && secondChild.modelFields.length > 0) { -%>
                 <%_ secondChild.modelFields.forEach(field => { -%>
@@ -508,7 +613,9 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
                 <%_ }) -%>
             <%_ } -%>
                 <%_ if (secondChild.children != null && secondChild.children.length > 0) { -%>
-                    <%_ secondChild.children.forEach(thirdChild => { -%>
+                    <%_ secondChild.children.forEach(thirdChild => {
+                        skipModelCode.push(thirdChild.code)
+                    -%>
             /**
              * <%- thirdChild.displayName %>根据模式查询Criteria对象
              */
@@ -521,28 +628,65 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
                         <%_ if (thirdChild.modelFields != null && thirdChild.modelFields.length > 0) { -%>
                             <%_ thirdChild.modelFields.forEach(field => {
                                 if (field.fieldType == 'OBJECT') { return; } -%>
+                                <%_ if (util.capFirst(field.codeFieldType) == 'Java.time.Instant') { -%>
                 /**
                  * <%- field.displayName %>
                  */
                 @ApiModelProperty("<%- field.displayName %>")
-                                <%_ if (util.capFirst(field.codeFieldType) == 'Java.time.Instant') { -%>
                 private InstantFilter <%- util.uncapFirst(field.fieldName) %>;
 
                                 <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE" || field.fieldType == 'ARRAY') { -%>
+                /**
+                 * <%- field.displayName %>
+                 */
+                @ApiModelProperty("<%- field.displayName %>")
                 private StringFilter <%- util.uncapFirst(field.fieldName) %>;
 
-                                <%_ } else if (field.fieldType == "RELATION_MS_SLAVE") { -%>
+                                <%_ } else if (field.fieldType == "RELATION_MS_SLAVE" && !skipModelCode.includes(field.refModelCode)) { -%>
+                /**
+                 * <%- field.displayName %>
+                 */
+                @ApiModelProperty("<%- field.displayName %>")
                 private <%- util.capFirst(field.refModelCode) %>Criteria <%- util.uncapFirst(field.refModelCode) %>Criteria;
 
-                                <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
+                                <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF') { -%>
+                /**
+                 * <%- field.displayName %>
+                 */
+                @ApiModelProperty("<%- field.displayName %>")
                 private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
 
+                /**
+                 * <%- field.refModelCode %>查询Criteria对象
+                 */
+                @ApiModelProperty("<%- field.refModelCode %>查询Criteria对象")
+                private <%- util.capFirst(field.refModelCode) %>Criteria <%- util.uncapFirst(field.refModelCode) %>Criteria;
+
+                <%_ } else if (field.fieldType == "RELATION_MS_MASTER" && !skipModelCode.includes(field.refModelCode)) { -%>
+                /**
+                 * <%- field.displayName %>
+                 */
+                @ApiModelProperty("<%- field.displayName %>")
+                private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
+
+                /**
+                 * <%- field.refModelCode %>查询Criteria对象
+                 */
+                @ApiModelProperty("<%- field.refModelCode %>查询Criteria对象")
                 private <%- util.capFirst(field.refModelCode) %>Criteria <%- util.uncapFirst(field.refModelCode) %>Criteria;
 
                                 <%_ } else if (field.fieldType == "USER_MULTIPLE_CHOICE" || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'FILE_ATTACHMENT' || field.fieldType == 'FILE_IMAGE') { -%>
+                /**
+                 * <%- field.displayName %>
+                 */
+                @ApiModelProperty("<%- field.displayName %>")
                 private <%- util.capFirst(field.fieldName) %>Criteria <%- util.uncapFirst(field.fieldName) %>Criteria;
 
-                                <%_ } else { -%>
+                                <%_ } else if (field.fieldType != "RELATION_MS_SLAVE")  { -%>
+                /**
+                 * <%- field.displayName %>
+                 */
+                @ApiModelProperty("<%- field.displayName %>")
                 private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
 
                                 <%_ } -%>
@@ -553,13 +697,13 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
                  * OR条件集合
                  */
                 @ApiModelProperty(value ="OR条件集合", hidden=true)
-                private List<<%- util.capFirst(thirdChild.code) %>> _OR_;
+                private List<<%- util.capFirst(thirdChild.code) %>Criteria> _OR_;
 
                 /**
                  * AND条件集合
                  */
                 @ApiModelProperty(value ="AND条件集合", hidden=true)
-                private List<<%- util.capFirst(thirdChild.code) %>> _AND_;
+                private List<<%- util.capFirst(thirdChild.code) %>Criteria> _AND_;
 
                     <%_ if (thirdChild.modelFields != null && thirdChild.modelFields.length > 0) { -%>
                     <%_ thirdChild.modelFields.forEach(field => { -%>
@@ -659,7 +803,9 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
                     <%_ }) -%>
                 <%_ } -%>
                     <%_ if (thirdChild.children != null && thirdChild.children.length > 0) { -%>
-                        <%_ thirdChild.children.forEach(fourthChild => { -%>
+                        <%_ thirdChild.children.forEach(fourthChild => {
+                            skipModelCode.push(fourthChild.code)
+                        -%>
                 /**
                  * <%- fourthChild.displayName %>根据模式查询Criteria对象
                  */
@@ -672,28 +818,65 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
                             <%_ if (fourthChild.modelFields != null && fourthChild.modelFields.length > 0) { -%>
                                 <%_ fourthChild.modelFields.forEach(field => {
                                     if (field.fieldType == 'OBJECT') { return; } -%>
+                                    <%_ if (util.capFirst(field.codeFieldType) == 'Java.time.Instant') { -%>
                     /**
                      * <%- field.displayName %>
                      */
                     @ApiModelProperty("<%- field.displayName %>")
-                                    <%_ if (util.capFirst(field.codeFieldType) == 'Java.time.Instant') { -%>
                     private InstantFilter <%- util.uncapFirst(field.fieldName) %>;
 
                                     <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE" || field.fieldType == 'ARRAY') { -%>
+                    /**
+                     * <%- field.displayName %>
+                     */
+                    @ApiModelProperty("<%- field.displayName %>")
                     private StringFilter <%- util.uncapFirst(field.fieldName) %>;
 
-                                    <%_ } else if (field.fieldType == "RELATION_MS_SLAVE") { -%>
+                                    <%_ } else if (field.fieldType == "RELATION_MS_SLAVE" && !skipModelCode.includes(field.refModelCode)) { -%>
+                    /**
+                     * <%- field.displayName %>
+                     */
+                    @ApiModelProperty("<%- field.displayName %>")
                     private <%- util.capFirst(field.refModelCode) %>Criteria <%- util.uncapFirst(field.refModelCode) %>Criteria;
 
-                                    <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
+                                    <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF') { -%>
+                    /**
+                     * <%- field.displayName %>
+                     */
+                    @ApiModelProperty("<%- field.displayName %>")
                     private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
 
+                    /**
+                     * <%- field.refModelCode %>查询Criteria对象
+                     */
+                    @ApiModelProperty("<%- field.refModelCode %>查询Criteria对象")
+                    private <%- util.capFirst(field.refModelCode) %>Criteria <%- util.uncapFirst(field.refModelCode) %>Criteria;
+
+                                    <%_ } else if (field.fieldType == "RELATION_MS_MASTER" && !skipModelCode.includes(field.refModelCode)) { -%>
+                    /**
+                     * <%- field.displayName %>
+                     */
+                    @ApiModelProperty("<%- field.displayName %>")
+                    private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
+
+                    /**
+                     * <%- field.refModelCode %>查询Criteria对象
+                     */
+                    @ApiModelProperty("<%- field.refModelCode %>查询Criteria对象")
                     private <%- util.capFirst(field.refModelCode) %>Criteria <%- util.uncapFirst(field.refModelCode) %>Criteria;
 
                                     <%_ } else if (field.fieldType == "USER_MULTIPLE_CHOICE" || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'FILE_ATTACHMENT' || field.fieldType == 'FILE_IMAGE') { -%>
+                    /**
+                     * <%- field.displayName %>
+                     */
+                    @ApiModelProperty("<%- field.displayName %>")
                     private <%- util.capFirst(field.fieldName) %>Criteria <%- util.uncapFirst(field.fieldName) %>Criteria;
 
-                                    <%_ } else { -%>
+                                    <%_ } else if (field.fieldType != "RELATION_MS_SLAVE")  { -%>
+                    /**
+                     * <%- field.displayName %>
+                     */
+                    @ApiModelProperty("<%- field.displayName %>")
                     private <%- util.capFirst(field.codeFieldType) %>Filter <%- util.uncapFirst(field.fieldName) %>;
 
                                     <%_ } -%>
@@ -704,13 +887,13 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
                      * OR条件集合
                      */
                     @ApiModelProperty(value ="OR条件集合", hidden=true)
-                    private List<<%- util.capFirst(fourthChild.code) %>> _OR_;
+                    private List<<%- util.capFirst(fourthChild.code) %>Criteria> _OR_;
 
                     /**
                      * AND条件集合
                      */
                     @ApiModelProperty(value ="AND条件集合", hidden=true)
-                    private List<<%- util.capFirst(fourthChild.code) %>> _AND_;
+                    private List<<%- util.capFirst(fourthChild.code) %>Criteria> _AND_;
 
                         <%_ if (fourthChild.modelFields != null && fourthChild.modelFields.length > 0) { -%>
                         <%_ fourthChild.modelFields.forEach(field => { -%>
