@@ -231,9 +231,9 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
             // 写审计日志
             <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
-            dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalRecord.getId()));
+            dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalRecord.getId()), <%- pojoPOClassName %>.class);
             <%_ } else { -%>
-            dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()));
+            dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()), <%- pojoPOClassName %>.class);
             <%_ } -%>
         }));
     <%_ } -%>
@@ -371,7 +371,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                 <%_ } -%>
                 List<<%- defaultChangeClassName %>> changes = t.apply(rawPo, nowPo);
                 // 写审计日志
-                dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes);
+                dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes, <%- pojoPOClassName %>.class);
             }));
         }
         <%_ } -%>
@@ -481,7 +481,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%- pojoPOClassName %> finalRecord = record;
         applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
             // 写审计日志
-            dataAuditLoggingStorer.onDelete(finalRecord);
+            dataAuditLoggingStorer.onDelete(finalRecord, <%- pojoPOClassName %>.class);
         }));
     <%_ } -%>
 
@@ -690,7 +690,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             <%- className + 'PO' %> finalRecord = record;
             applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                 // 写审计日志
-                dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()));
+                dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()), <%- pojoPOClassName %>.class);
             }));
         <%_ } -%>
         } else {
@@ -770,7 +770,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                 <%_ } -%>
                     List<<%- defaultChangeClassName %>> changes = t.apply(rawPo, nowPo);
                     // 写审计日志
-                    dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes);
+                    dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes, <%- pojoPOClassName %>.class);
                 }));
             }
             <%_ } -%>
