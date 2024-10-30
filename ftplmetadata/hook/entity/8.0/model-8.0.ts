@@ -307,29 +307,40 @@ export class Required_Rule_V2 {
     id: string;
 
     /**
+     * 关联模型主键
+     */
+    refModelIds: string;
+
+    /**
+     * 关联模型
+     */
+    refModelCodes: string;
+
+    /**
+     * 关联模型字段名
+     */
+    refModelFieldNames: string;
+
+    /**
+     * 关联模型字段ID
+     */
+    refModelFieldIds: string;
+
+    /**
      * 逻辑类型
      */
-    logicalOperator: string;
+    logicOperator: string;
 
     /**
-     * 条件json
+     * 如果表达式
      */
-    conditionJson: string;
+    conditionExpression: string;
 
     /**
-     * 条件模型IDS
+     * 那么表达式
      */
-    conditionModelIds: string;
+    actionExpression: string;
 
-    /**
-     * 必填规则json
-     */
-    requiredJson: string;
-
-    /**
-     * 必填模型IDS
-     */
-    requiredModelIds: string;
 }
 
 /**
@@ -343,24 +354,34 @@ export class Compute_Rule_V2 {
     id: string;
 
     /**
-     * 模型主键
+     * 关联模型主键
      */
-    modelId: string;
+    refModelId: string;
 
     /**
-     * 模型字段ID
+     * 关联模型
      */
-    modelColumnId: string;
+    refModelCode: string;
 
     /**
-     * 计算公式
+     * 关联模型字段名
+     */
+    refModelFieldName: string;
+
+    /**
+     * 关联模型字段ID
+     */
+    refModelFieldId: string;
+
+    /**
+     * 公式
      */
     formula: string;
 
     /**
-     * 计算公式翻译
+     * 公式显示
      */
-    formulaTranslate: string;
+    formula_show: string;
 
     /**
      * 计算规则扩展信息
