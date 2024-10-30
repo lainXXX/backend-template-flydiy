@@ -249,7 +249,7 @@ table.modelFields.forEach(field => {
                                     queryWrapper.leftJoin(TableInfoHelper.getTableInfo(MultiUserRefPO.class).getTableName() + " AS " + alias + " " +
                                         "ON " + alias + ".ref_id = " + aliasMap.get(<%- poClassName + 'PO' %>.class) + ".id " +
                                         "AND " + alias + ".table_name LIKE '" + TableInfoHelper.getTableInfo(<%- poClassName + 'PO' %>.class).getTableName() + "%' " +
-                                        "AND " + alias + ".field_name LIKE '" + <%- poClassName + 'PO' %>.MERCHANDISER_IDS_SIGN + "%'"
+                                        "AND " + alias + ".field_name LIKE '" + <%- poClassName + 'PO' %>.<%- util.toUpperCase(field.columnName) + '_NAME' %> + "%'"
                                     );
                                     queryWrapper = buildQueryWrapper(queryWrapper, criteria, MultiUserRefPO.class, alias);
                                 }
@@ -262,9 +262,22 @@ table.modelFields.forEach(field => {
                                     queryWrapper.leftJoin(TableInfoHelper.getTableInfo(MultiDeptRefPO.class).getTableName() + " AS " + alias + " " +
                                         "ON " + alias + ".ref_id = " + aliasMap.get(<%- poClassName + 'PO' %>.class) + ".id " +
                                         "AND " + alias + ".table_name LIKE '" + TableInfoHelper.getTableInfo(<%- poClassName + 'PO' %>.class).getTableName() + "%' " +
-                                        "AND " + alias + ".field_name LIKE '" + <%- poClassName + 'PO' %>.INVOLVED_DEPT_IDS_SIGN + "%'"
+                                        "AND " + alias + ".field_name LIKE '" + <%- poClassName + 'PO' %>.<%- util.toUpperCase(field.columnName) + '_NAME' %> + "%'"
                                     );
                                     queryWrapper = buildQueryWrapper(queryWrapper, criteria, MultiDeptRefPO.class, alias);
+                                }
+<%_ }
+    if (field.fieldType === 'FILE_ATTACHMENT' || field.fieldType == 'FILE_IMAGE') {
+    let fieldName = util.capFirst(field.fieldName) -%>
+                                // 关联附件关联字段
+                                if (criteria instanceof <%- className %>QueryByModeCriteria.<%- fieldName %>Criteria) {
+                                    String alias = aliasRefMap.get(<%- poClassName + 'PO' %>.class).get(MultiFileRefPO.class);
+                                    queryWrapper.leftJoin(TableInfoHelper.getTableInfo(MultiFileRefPO.class).getTableName() + " AS " + alias + " " +
+                                        "ON " + alias + ".ref_id = " + aliasMap.get(<%- poClassName + 'PO' %>.class) + ".id " +
+                                        "AND " + alias + ".table_name LIKE '" + TableInfoHelper.getTableInfo(<%- poClassName + 'PO' %>.class).getTableName() + "%' " +
+                                        "AND " + alias + ".field_name LIKE '" + <%- poClassName + 'PO' %>.<%- util.toUpperCase(field.columnName) + '_NAME' %> + "%'"
+                                    );
+                                    queryWrapper = buildQueryWrapper(queryWrapper, criteria, MultiFileRefPO.class, alias);
                                 }
 <%_ }
 }) -%>

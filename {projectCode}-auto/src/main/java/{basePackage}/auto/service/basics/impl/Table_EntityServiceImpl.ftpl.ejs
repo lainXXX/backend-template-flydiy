@@ -222,9 +222,9 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
             // 写审计日志
             <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
-            dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalRecord.getId()), <%- pojoPOClassName %>.class);
+            dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalRecord.getId()));
             <%_ } else { -%>
-            dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()), <%- pojoPOClassName %>.class);
+            dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()));
             <%_ } -%>
         }));
     <%_ } -%>
@@ -362,7 +362,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                 <%_ } -%>
                 List<<%- defaultChangeClassName %>> changes = t.apply(rawPo, nowPo);
                 // 写审计日志
-                dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes, <%- pojoPOClassName %>.class);
+                dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes);
             }));
         }
         <%_ } -%>
@@ -472,7 +472,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%- pojoPOClassName %> finalRecord = record;
         applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
             // 写审计日志
-            dataAuditLoggingStorer.onDelete(finalRecord, <%- pojoPOClassName %>.class);
+            dataAuditLoggingStorer.onDelete(finalRecord);
         }));
     <%_ } -%>
 
@@ -681,7 +681,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
             <%- className + 'PO' %> finalRecord = record;
             applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
                 // 写审计日志
-                dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()), <%- pojoPOClassName %>.class);
+                dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()));
             }));
         <%_ } -%>
         } else {
@@ -761,7 +761,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                 <%_ } -%>
                     List<<%- defaultChangeClassName %>> changes = t.apply(rawPo, nowPo);
                     // 写审计日志
-                    dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes, <%- pojoPOClassName %>.class);
+                    dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes);
                 }));
             }
             <%_ } -%>
@@ -3425,19 +3425,19 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                         <%_ if (field.fieldType == "USER_MULTIPLE_CHOICE") { -%>
                 if (CollUtil.isNotEmpty(masterForm.get<%- util.capFirst(field.fieldName) %>())) {
                     // 保存主表人员多选记录
-                    multiUserRefMapper.batchSave(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + "_NAME" %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(masterRecord.getId()));
+                    multiUserRefMapper.batchSave(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + "_NAME" %>, masterForm.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(masterRecord.getId()));
                 }
                         <%_ } -%>
                         <%_ if (field.fieldType == "DEPT_MULTIPLE_CHOICE") { -%>
                 if (CollUtil.isNotEmpty(masterForm.get<%- util.capFirst(field.fieldName) %>())) {
                     // 保存主表部门多选记录
-                    multiDeptRefMapper.batchSave(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + "_NAME" %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(masterRecord.getId()));
+                    multiDeptRefMapper.batchSave(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + "_NAME" %>, masterForm.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(masterRecord.getId()));
                 }
                         <%_ } -%>
                         <%_ if (field.fieldType == "FILE_ATTACHMENT" || field.fieldType == "FILE_IMAGE") { -%>
                 if (CollUtil.isNotEmpty(masterForm.get<%- util.capFirst(field.fieldName) %>())) {
                     // 保存主表附件记录
-                    multiFileRefMapper.batchSave(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + "_NAME" %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(masterRecord.getId()));
+                    multiFileRefMapper.batchSave(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + "_NAME" %>, masterForm.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(masterRecord.getId()));
                 }
                         <%_ } -%>
                     <%_ } -%>
@@ -3745,12 +3745,12 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                     } else {
                         // 删除附件数据
                         List<MultiFileRefPO> multiPOList = multiFileRefMapper.selectByRefId(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(masterForm.getId()));
-                        List<String> deleteIds = multiPOList.stream().filter(t -> !masterForm.get<%- util.capFirst(field.fieldName) %>().contains(t.getDeptId())).map(MultiFileRefPO::getId).collect(Collectors.toList());
+                        List<String> deleteIds = multiPOList.stream().filter(t -> !masterForm.get<%- util.capFirst(field.fieldName) %>().contains(t.getFileId())).map(MultiFileRefPO::getId).collect(Collectors.toList());
                         if (CollUtil.isNotEmpty(deleteIds)) {
                             multiFileRefMapper.deleteBatchIds(deleteIds);
                         }
                         // 新增附件数据
-                        List<String> multiIds = multiPOList.stream().map(MultiFileRefPO::getDeptId).collect(Collectors.toList());
+                        List<String> multiIds = multiPOList.stream().map(MultiFileRefPO::getFileId).collect(Collectors.toList());
                         List<AttachmentFieldInfo> insertAttachList = masterForm.getFieldFile().stream().filter(t -> !multiIds.contains(t.getFileId())).collect(Collectors.toList());
                         if (CollUtil.isNotEmpty(insertAttachList)) {
                             multiFileRefMapper.batchSave(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, insertAttachList, String.valueOf(masterRecord.getId()));
@@ -4305,7 +4305,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                     <%_ } -%>
                                     <%_ if (field.fieldType == "FILE_ATTACHMENT" || field.fieldType == "FILE_IMAGE") { -%>
                             // 删除-附件数据
-                            multiFileRefMapper.deleteByRefId(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, refIds);
+                            multiFileRefMapper.deleteByRefIds(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, refIds);
 
                                     <%_ } -%>
                                 <%_ } -%>
@@ -4434,7 +4434,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                     <%_ } -%>
                     <%_ if (field.fieldType == "FILE_ATTACHMENT" || field.fieldType == "FILE_IMAGE") { -%>
             // 删除-附件数据
-            multiFileRefMapper.deleteByRefId(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, refIds);
+            multiFileRefMapper.deleteByRefIds(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, refIds);
 
                     <%_ } -%>
                 <%_ } -%>
@@ -4577,7 +4577,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                             let enableLogicDelete = child.modelConfig && child.modelConfig.enableLogicDelete ? child.modelConfig.enableLogicDelete : false;
                         -%>
             // 查询关联数据（<%- util.capFirst(child.code) %>，引用）
-            Map<<%- child.relationField.codeFieldType %>>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(child.code) %>POMap = MasterRefUtil.getObjectRefMap(
+            Map<<%- child.relationField.codeFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(child.code) %>POMap = MasterRefUtil.getObjectRefMap(
                     masterRecords,
                     <%- classPOName %>::get<%- util.capFirst(child.masterRelationField.fieldName) %>,
                     <%- util.uncapFirst(child.code) %>Service.getMapper(),
@@ -4705,7 +4705,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                         <%_ if (child.relationType == "RELATION_SINGLE_REF" || child.relationType == "RELATION_MS_MASTER") { -%>
                             <%_ quoteModelList.push(util.uncapFirst(child.code) + "PO") -%>
                 // 关联数据-单个（<%- util.capFirst(child.code) %>，引用）
-                <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(child.code) %>PO = <%- util.uncapFirst(child.code) %>POMap.get(masterRecord.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
+                <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(child.code) %>PO = <%- util.uncapFirst(child.code) %>POMap.get(masterRecord.get<%- util.capFirst(child.relationField.fieldName) %>());
 
                         <%_ } -%>
                         <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
@@ -4756,16 +4756,13 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
                     <%_ } -%>
                     <%_ if (field.fieldType == "FILE_ATTACHMENT" || field.fieldType == "FILE_IMAGE") { -%>
-                // 删除-附件数据
-                multiFileRefMapper.deleteByRefId(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, refIds);
                 // 查询附件数据关联记录
                 List<MultiFileRefPO> <%- util.uncapFirst(field.fieldName) %>DeptPOList = multiFileRefMapper.selectByRefId(
                         <%- classPOName %>.TABLE_NAME,
                         <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>,
                         String.valueOf(masterRecord.getId())
                 );
-                List<String> <%- util.uncapFirst(field.fieldName) %> = <%- util.uncapFirst(field.fieldName) %>DeptPOList.stream().map(MultiFileRefPO::getId).collect(Collectors.toList());
-                result.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(field.fieldName) %>);
+                result.setFieldFile(AttachmentFieldInfoConvert.toVOs(fieldFileDeptPOList));
                     <%_ } -%>
                 <%_ } -%>
             <%_ } -%>

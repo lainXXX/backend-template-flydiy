@@ -605,6 +605,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             if (enableDeptMulti) {
                 searchUtilImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiDeptRefPO;`);
             }
+            if (hasAttachmentField) {
+                searchUtilImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.MultiFileRefPO;`);
+            }
         }
         // util
         await fs.writeFile(`${autoSourceBasePath}/util/${className}SearchUtil.java`, await ejs.render(
