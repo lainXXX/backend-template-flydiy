@@ -47,6 +47,7 @@ export class InitMdaComponent extends MainHandler {
                         modelField.bizType = field.bizType;
                         modelField.fieldType = field.fieldType;
                         modelField.fieldName = field.fieldName;
+                        modelField.columnName = columnName;
                         modelField.displayName = field.displayName;
                         modelField.isSys = field.isSys;
                         modelField.length = field.length;

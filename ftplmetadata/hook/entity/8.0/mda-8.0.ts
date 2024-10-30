@@ -62,6 +62,11 @@ export class ModelField {
     fieldName: string;
 
     /**
+     * 数据库列名
+     */
+    columnName: string;
+
+    /**
      * 字段显示名称
      */
     displayName: string;
