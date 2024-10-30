@@ -20,6 +20,7 @@ export class InitMdaComponent extends MainHandler {
     init(MD: any) {
         this.in = {
             tables: MD.tables,
+            projectInfo: MD.projectInfo,
         }
     }
 
