@@ -16,6 +16,11 @@ export class Model {
     modelCode: string;
 
     /**
+     * 表名称
+     */
+    tableName: string;
+
+    /**
      * 是否开启树结构
      */
     enableTreeStructure: boolean;

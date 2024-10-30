@@ -33,6 +33,7 @@ export class InitMdaComponent extends MainHandler {
                 let model: Model = new Model();
                 model.modelCode = table.code;
                 model.modelName = table.displayName;
+                model.tableName = table.name;
                 model.enableTreeStructure = table.modelConfig.enableTreeStructure;
                 model.enableLogicDelete = table.modelConfig.enableLogicDelete;
 
