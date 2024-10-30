@@ -28,6 +28,12 @@ export class InitMdaComponent extends MainHandler {
 
         // 基础包名
         let basePackage = this.in.projectInfo.basePackage;
+        // 实体包名
+        let poPackage = this.in.projectInfo.basePackage + ".auto.po";
+        // Dao包名
+        let daoPackage = this.in.projectInfo.basePackage + ".auto.dao";
+        // 基础Service包名
+        let basicsServicePackage = this.in.projectInfo.basePackage + ".auto.service.basics";
 
         // 模型+模型字段
         let models: Model[] = [];
@@ -76,7 +82,10 @@ export class InitMdaComponent extends MainHandler {
 
         this.out.mda = {
             "models": models,
-            "basePackage": basePackage
+            "basePackage": basePackage,
+            "poPackage": poPackage,
+            "daoPackage": daoPackage,
+            "basicsServicePackage": basicsServicePackage
         };
     }
 
