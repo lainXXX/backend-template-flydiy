@@ -29,7 +29,7 @@ export class InitMdaComponent extends MainHandler {
         // 基础包名
         let basePackage = this.in.projectInfo.basePackage;
         // 实体包名
-        let poPackage = this.in.projectInfo.basePackage + ".auto.po";
+        let poPackage = this.in.projectInfo.basePackage + ".auto.pojo.po";
         // Dao包名
         let daoPackage = this.in.projectInfo.basePackage + ".auto.dao";
         // 基础Service包名
