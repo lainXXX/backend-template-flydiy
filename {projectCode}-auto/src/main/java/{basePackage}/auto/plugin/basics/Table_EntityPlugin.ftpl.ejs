@@ -914,7 +914,10 @@ public interface <%- className %>Plugin {
     }
 
     <%_ if (firstChildren != null && firstChildren.length > 0) { -%>
-     <%_ firstChildren.forEach(firstChild => { -%>
+     <%_ firstChildren.forEach(firstChild => {
+      if (firstChild.relationType == 'RELATION_SINGLE_REF' || firstChild.relationType == "RELATION_MS_MASTER") {
+       return;
+      } -%>
     /**
      * 保存数据之前的操作
      * 共有一处调用该方法：
@@ -924,11 +927,14 @@ public interface <%- className %>Plugin {
      * @param methodName 方法名称
      * @param context    上下文
      */
-    default void beforeOnCreateByModeForm(<%- className %>SaveByModeForm.<%- util.capFirst(firstChild.code) %> form, String methodName, Map<String, Object> context) {
+    default void beforeOnCreateByModeForm(<%- className %>SaveByModeForm.<%- className %>.<%- util.capFirst(firstChild.code) %> form, String methodName, Map<String, Object> context) {
     }
 
         <%_ if (firstChild.children != null && firstChild.children.length > 0) { -%>
-         <%_ firstChild.children.forEach(secondChild => { -%>
+         <%_ firstChild.children.forEach(secondChild => {
+          if (secondChild.relationType == 'RELATION_SINGLE_REF' || secondChild.relationType == "RELATION_MS_MASTER") {
+           return;
+          } -%>
     /**
      * 保存数据之前的操作
      * 共有一处调用该方法：
@@ -938,7 +944,7 @@ public interface <%- className %>Plugin {
      * @param methodName 方法名称
      * @param context    上下文
      */
-    default void beforeOnCreateByModeForm(<%- className %>SaveByModeForm.<%- util.capFirst(firstChild.code) %>.<%- util.capFirst(secondChild.code) %> form, String methodName, Map<String, Object> context) {
+    default void beforeOnCreateByModeForm(<%- className %>SaveByModeForm.<%- className %>.<%- util.capFirst(firstChild.code) %>.<%- util.capFirst(secondChild.code) %> form, String methodName, Map<String, Object> context) {
     }
 
          <%_ }) -%>
@@ -958,7 +964,10 @@ public interface <%- className %>Plugin {
     }
 
     <%_ if (firstChildren != null && firstChildren.length > 0) { -%>
-     <%_ firstChildren.forEach(firstChild => { -%>
+     <%_ firstChildren.forEach(firstChild => {
+      if (firstChild.relationType == 'RELATION_SINGLE_REF' || firstChild.relationType == "RELATION_MS_MASTER") {
+       return;
+      } -%>
     /**
      * 更新数据之前的操作
      * 共有一处调用该方法：
@@ -968,11 +977,14 @@ public interface <%- className %>Plugin {
      * @param methodName 方法名称
      * @param context    上下文
      */
-    default void beforeOnUpdateByModeForm(<%- className %>UpdateByModeForm.<%- util.capFirst(firstChild.code) %> form, String methodName, Map<String, Object> context) {
+    default void beforeOnUpdateByModeForm(<%- className %>UpdateByModeForm.<%- className %>.<%- util.capFirst(firstChild.code) %> form, String methodName, Map<String, Object> context) {
     }
 
         <%_ if (firstChild.children != null && firstChild.children.length > 0) { -%>
-         <%_ firstChild.children.forEach(secondChild => { -%>
+         <%_ firstChild.children.forEach(secondChild => {
+          if (secondChild.relationType == 'RELATION_SINGLE_REF' || secondChild.relationType == "RELATION_MS_MASTER") {
+           return;
+          } -%>
     /**
      * 更新数据之前的操作
      * 共有一处调用该方法：
@@ -982,7 +994,7 @@ public interface <%- className %>Plugin {
      * @param methodName 方法名称
      * @param context    上下文
      */
-    default void beforeOnUpdateByModeForm(<%- className %>UpdateByModeForm.<%- util.capFirst(firstChild.code) %>.<%- util.capFirst(secondChild.code) %> form, String methodName, Map<String, Object> context) {
+    default void beforeOnUpdateByModeForm(<%- className %>UpdateByModeForm.<%- className %>.<%- util.capFirst(firstChild.code) %>.<%- util.capFirst(secondChild.code) %> form, String methodName, Map<String, Object> context) {
     }
 
          <%_ }) -%>
@@ -1002,7 +1014,10 @@ public interface <%- className %>Plugin {
     }
 
     <%_ if (firstChildren != null && firstChildren.length > 0) { -%>
-     <%_ firstChildren.forEach(firstChild => { -%>
+     <%_ firstChildren.forEach(firstChild => {
+      if (firstChild.relationType == 'RELATION_SINGLE_REF' || firstChild.relationType == "RELATION_MS_MASTER") {
+       return;
+      } -%>
     /**
      * 保存数据之前的操作
      * 共有一处调用该方法：
@@ -1012,11 +1027,14 @@ public interface <%- className %>Plugin {
      * @param methodName 方法名称
      * @param context    上下文
      */
-    default void beforeOnCreateByModeForm(<%- className %>FlowForm.<%- util.capFirst(firstChild.code) %> form, String methodName, Map<String, Object> context) {
+    default void beforeOnCreateByModeForm(<%- className %>FlowForm.<%- className %>.<%- util.capFirst(firstChild.code) %> form, String methodName, Map<String, Object> context) {
     }
 
         <%_ if (firstChild.children != null && firstChild.children.length > 0) { -%>
-         <%_ firstChild.children.forEach(secondChild => { -%>
+         <%_ firstChild.children.forEach(secondChild => {
+          if (secondChild.relationType == 'RELATION_SINGLE_REF' || secondChild.relationType == "RELATION_MS_MASTER") {
+           return;
+          } -%>
     /**
      * 保存数据之前的操作
      * 共有一处调用该方法：
@@ -1026,7 +1044,7 @@ public interface <%- className %>Plugin {
      * @param methodName 方法名称
      * @param context    上下文
      */
-    default void beforeOnCreateByModeForm(<%- className %>FlowForm.<%- util.capFirst(firstChild.code) %>.<%- util.capFirst(secondChild.code) %> form, String methodName, Map<String, Object> context) {
+    default void beforeOnCreateByModeForm(<%- className %>FlowForm.<%- className %>.<%- util.capFirst(firstChild.code) %>.<%- util.capFirst(secondChild.code) %> form, String methodName, Map<String, Object> context) {
     }
 
          <%_ }) -%>
@@ -1046,7 +1064,10 @@ public interface <%- className %>Plugin {
     }
 
     <%_ if (firstChildren != null && firstChildren.length > 0) { -%>
-     <%_ firstChildren.forEach(firstChild => { -%>
+     <%_ firstChildren.forEach(firstChild => {
+      if (firstChild.relationType == 'RELATION_SINGLE_REF' || firstChild.relationType == "RELATION_MS_MASTER") {
+       return;
+      } -%>
     /**
      * 更新数据之前的操作
      * 共有一处调用该方法：
@@ -1056,11 +1077,14 @@ public interface <%- className %>Plugin {
      * @param methodName 方法名称
      * @param context    上下文
      */
-    default void beforeOnUpdateByModeForm(<%- className %>FlowForm.<%- util.capFirst(firstChild.code) %> form, String methodName, Map<String, Object> context) {
+    default void beforeOnUpdateByModeForm(<%- className %>FlowForm.<%- className %>.<%- util.capFirst(firstChild.code) %> form, String methodName, Map<String, Object> context) {
     }
 
         <%_ if (firstChild.children != null && firstChild.children.length > 0) { -%>
-         <%_ firstChild.children.forEach(secondChild => { -%>
+         <%_ firstChild.children.forEach(secondChild => {
+          if (secondChild.relationType == 'RELATION_SINGLE_REF' || secondChild.relationType == "RELATION_MS_MASTER") {
+           return;
+          } -%>
     /**
      * 更新数据之前的操作
      * 共有一处调用该方法：
@@ -1070,7 +1094,7 @@ public interface <%- className %>Plugin {
      * @param methodName 方法名称
      * @param context    上下文
      */
-    default void beforeOnUpdateByModeForm(<%- className %>FlowForm.<%- util.capFirst(firstChild.code) %>.<%- util.capFirst(secondChild.code) %> form, String methodName, Map<String, Object> context) {
+    default void beforeOnUpdateByModeForm(<%- className %>FlowForm.<%- className %>.<%- util.capFirst(firstChild.code) %>.<%- util.capFirst(secondChild.code) %> form, String methodName, Map<String, Object> context) {
     }
 
          <%_ }) -%>

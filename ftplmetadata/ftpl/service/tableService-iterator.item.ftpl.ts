@@ -1365,13 +1365,16 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                         extendClassName: className,
                         apiClassName: apiClassName,
                         util: util,
-                        tablFlowVOImports: tablFlowVOImports
+                        tablFlowVOImports: commonImports
                     }
                 )
             )
 
             // Form对象
             basePackage = projectInfo.basePackage + ".auto.pojo.form.basics";
+            let tableByModeFormImports: string[] = [];
+            tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.pojo.common.AttachmentFieldInfo;`);
+            tableByModeFormImports.push(`import ${projectInfo.basePackage}.auto.enums.*;`);
             apiType = "Save";
             apiClassName = util.capFirst(entityName) + "SaveByModeForm";
             await fs.writeFile(`${autoSourceApiBasePath}/pojo/form/basics/${apiClassName}.java`,
@@ -1384,7 +1387,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                         apiClassName: apiClassName,
                         util: util,
                         apiType: apiType,
-                        tableByModeFormImports: commonImports,
+                        tableByModeFormImports: tableByModeFormImports,
                         table: table
                     }
                 )
@@ -1402,7 +1405,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                         apiClassName: apiClassName,
                         util: util,
                         apiType: apiType,
-                        tableByModeFormImports: commonImports,
+                        tableByModeFormImports: tableByModeFormImports,
                         table: table
                     }
                 )
@@ -1419,7 +1422,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                         apiClassName: apiClassName,
                         util: util,
                         apiType: apiType,
-                        tableByModeFormImports: commonImports,
+                        tableByModeFormImports: tableByModeFormImports,
                         table: table
                     }
                 )

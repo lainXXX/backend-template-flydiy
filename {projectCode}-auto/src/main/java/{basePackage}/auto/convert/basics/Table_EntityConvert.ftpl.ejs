@@ -45,7 +45,7 @@ public class <%- className %>Convert {
              if (entityMetadata.code == util.capFirst(poClassName)){
                  entityMetadata.modelFields.forEach(field => {
                     const columnConfig = field.modelFieldConfig;
-                    if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                    if (field.fieldType === 'RELATION_MS_SLAVE' || (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn)) {
                         return;
                     }
                  let primaryKey = fn.getCurrentTablePrimaryKey()
@@ -97,8 +97,8 @@ public class <%- className %>Convert {
         if (table != null) {
              table.modelFields.forEach(item => {
                 const columnConfig = item.modelFieldConfig;
-                if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
-                   return;
+                if (item.fieldType === 'RELATION_MS_SLAVE' || (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn)) {
+                    return;
                 }
                 if (item.modelFieldConfig && item.modelFieldConfig.enum && item.fieldType === 'ENUM') {
         -%>
@@ -132,7 +132,7 @@ public class <%- className %>Convert {
     if (table != null) {
     table.modelFields.forEach(item => {
         const columnConfig = item.modelFieldConfig;
-        if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+        if (item.fieldType === 'RELATION_MS_SLAVE' || (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn)) {
             return;
         }
     if (item.modelFieldConfig && item.modelFieldConfig.enum && item.fieldType === 'ENUM') {
@@ -167,7 +167,7 @@ public class <%- className %>Convert {
              if (entityMetadata.code === util.capFirst(poClassName)){
                  entityMetadata.modelFields.forEach(field => {
                     const columnConfig = field.modelFieldConfig;
-                    if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                    if (field.fieldType === 'RELATION_MS_SLAVE' || (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn)) {
                         return;
                     }
                  if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
@@ -215,7 +215,7 @@ public class <%- className %>Convert {
              if (entityMetadata.code === util.capFirst(poClassName)){
                  entityMetadata.modelFields.forEach(field => {
                     const columnConfig = field.modelFieldConfig;
-                    if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                    if (field.fieldType === 'RELATION_MS_SLAVE' || (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn)) {
                         return;
                     }
                  if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
@@ -255,7 +255,10 @@ public class <%- className %>Convert {
     public static void toTreeVO(<%- className %>VO sourceVO, <%- treeClassName %> targetVO) {
 
         <%_if (table != null) {
-        table.modelFields.forEach(item => { -%>
+        table.modelFields.forEach(item => {
+            if (item.fieldType === 'RELATION_MS_SLAVE') {
+                return;
+            } -%>
         <%_if (item.fieldName !== 'children') {-%>
         targetVO.set<%- util.capFirst(item.fieldName) %>(sourceVO.get<%- util.capFirst(item.fieldName) %>());
         <%_}-%>
@@ -284,7 +287,7 @@ public class <%- className %>Convert {
              if (entityMetadata.code === util.capFirst(poClassName)){
                  entityMetadata.modelFields.forEach(field => {
                     const columnConfig = field.modelFieldConfig;
-                    if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                    if (field.fieldType === 'RELATION_MS_SLAVE' || (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn)) {
                         return;
                     }
                  if(field.fieldType === 'SEQ' && field.sequenceRuleStatus === '0'){-%>
@@ -332,9 +335,9 @@ public class <%- className %>Convert {
          if (table != null) {
              table.modelFields.forEach(item => {
                 const columnConfig = item.modelFieldConfig;
-                if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                if (item.fieldType === 'RELATION_MS_SLAVE' || (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn)) {
                     return;
-                }-%>
+                } -%>
         target.set<%- util.capFirst(item.fieldName) %>(source.get<%- util.capFirst(item.fieldName) %>());
             <%_ })
          } -%>
@@ -355,7 +358,10 @@ public class <%- className %>Convert {
 
         <%_ let num = 1
         if (table != null) {
-        table.modelFields.forEach(item => { -%>
+        table.modelFields.forEach(item => {
+            if (item.fieldType === 'RELATION_MS_SLAVE') {
+                return;
+            } -%>
         <%- className %>QueryRule queryRule<%- num %> = new <%- className %>QueryRule();
 
         queryRule<%- num %>.setColumnName("<%- item.columnName %>");
@@ -383,7 +389,10 @@ public class <%- className %>Convert {
         List<<%- className %>QueryRule> queryRuleList = new ArrayList<>();
         <%_ num = 1
         if (table != null) {
-        table.modelFields.forEach(item => { -%>
+        table.modelFields.forEach(item => {
+            if (item.fieldType === 'RELATION_MS_SLAVE') {
+                return;
+            } -%>
 
         <%- className %>QueryRule queryRule<%- num %> = new <%- className %>QueryRule();
 
