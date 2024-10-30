@@ -4853,7 +4853,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                             let enableLogicDelete = child.modelConfig && child.modelConfig.enableLogicDelete ? child.modelConfig.enableLogicDelete : false;
                         -%>
             // 查询关联数据（<%- util.capFirst(child.code) %>，引用）
-            Map<<%- child.relationField.codeFieldType %>>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(child.code) %>POMap = MasterRefUtil.getObjectRefMap(
+            Map<<%- child.relationField.codeFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(child.code) %>POMap = MasterRefUtil.getObjectRefMap(
                     masterRecords,
                     <%- classPOName %>::get<%- util.capFirst(child.masterRelationField.fieldName) %>,
                     <%- util.uncapFirst(child.code) %>Service.getMapper(),
@@ -4981,7 +4981,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                         <%_ if (child.relationType == "RELATION_SINGLE_REF" || child.relationType == "RELATION_MS_MASTER") { -%>
                             <%_ quoteModelList.push(util.uncapFirst(child.code) + "PO") -%>
                 // 关联数据-单个（<%- util.capFirst(child.code) %>，引用）
-                <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(child.code) %>PO = <%- util.uncapFirst(child.code) %>POMap.get(masterRecord.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
+                <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(child.code) %>PO = <%- util.uncapFirst(child.code) %>POMap.get(masterRecord.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
 
                         <%_ } -%>
                         <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
@@ -5032,16 +5032,13 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
                     <%_ } -%>
                     <%_ if (field.fieldType == "FILE_ATTACHMENT" || field.fieldType == "FILE_IMAGE") { -%>
-                // 删除-附件数据
-                multiFileRefMapper.deleteByRefId(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, refIds);
                 // 查询附件数据关联记录
                 List<MultiFileRefPO> <%- util.uncapFirst(field.fieldName) %>DeptPOList = multiFileRefMapper.selectByRefId(
                         <%- classPOName %>.TABLE_NAME,
                         <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>,
                         String.valueOf(masterRecord.getId())
                 );
-                List<String> <%- util.uncapFirst(field.fieldName) %> = <%- util.uncapFirst(field.fieldName) %>DeptPOList.stream().map(MultiFileRefPO::getId).collect(Collectors.toList());
-                result.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(field.fieldName) %>);
+                result.setFieldFile(AttachmentFieldInfoConvert.toVOs(fieldFileDeptPOList));
                     <%_ } -%>
                 <%_ } -%>
             <%_ } -%>
