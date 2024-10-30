@@ -230,6 +230,7 @@ export class WebFtpl extends MainHandler {
                 if (projectInfo.modelVersionType != "OLD") {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}SaveByModeForm;`);
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}UpdateByModeForm;`);
+                    basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}SaveByFlowForm;`);
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}SaveByModeResultVO;`);
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}UpdateByModeResultVO;`);
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}DeleteByModeCriteria;`);
