@@ -3450,8 +3450,8 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                         <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
                 // 从表-<%- child.code %>-保存
                 if (!form.get__option__().getExcludes().contains(<%- className %>SaveByModeForm.<%- className %>SaveByModeFormOption.ModelPath.<%- util.capFirst(table.code) + "_" + util.capFirst(child.code)%>)) {
-                    if (masterForm.get<%- util.capFirst(child.masterRelationField.fieldName)%>() != null) {
-                        for (<%- className %>SaveByModeForm.<%- className %>.<%- util.capFirst(child.code) %> slaveForm : masterForm.get<%- util.capFirst(child.masterRelationField.fieldName)%>()) {
+                    if (masterForm.get<%- util.capFirst(child.code)%>s() != null) {
+                        for (<%- className %>SaveByModeForm.<%- className %>.<%- util.capFirst(child.code) %> slaveForm : masterForm.get<%- util.capFirst(child.code)%>s()) {
 
                             // 执行预留前置事件
                             <%- util.uncapFirst(className) %>Plugin.beforeOnCreateByModeForm(slaveForm, "saveByMode", context);
@@ -3499,19 +3499,19 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                     <%_ if (field.fieldType == "USER_MULTIPLE_CHOICE") { -%>
                             if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(field.fieldName) %>())) {
                                 // 保存主表人员多选记录
-                                multiUserRefMapper.batchSave(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + "_NAME" %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(slaveRecord.getId()));
+                                multiUserRefMapper.batchSave(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + "_NAME" %>, slaveForm.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(slaveRecord.getId()));
                             }
                                     <%_ } -%>
                                     <%_ if (field.fieldType == "DEPT_MULTIPLE_CHOICE") { -%>
                             if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(field.fieldName) %>())) {
                                 // 保存主表部门多选记录
-                                multiDeptRefMapper.batchSave(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + "_NAME" %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(slaveRecord.getId()));
+                                multiDeptRefMapper.batchSave(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + "_NAME" %>, slaveForm.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(slaveRecord.getId()));
                             }
                                     <%_ } -%>
                                     <%_ if (field.fieldType == "FILE_ATTACHMENT" || field.fieldType == "FILE_IMAGE") { -%>
                             if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(field.fieldName) %>())) {
                                 // 保存主表附件记录
-                                multiFileRefMapper.batchSave(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + "_NAME" %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(slaveRecord.getId()));
+                                multiFileRefMapper.batchSave(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + "_NAME" %>, slaveForm.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(slaveRecord.getId()));
                             }
                                     <%_ } -%>
                                 <%_ } -%>
@@ -3524,8 +3524,8 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                     <%_ if (tertiary.relationType == "RELATION_MS_SLAVE") { -%>
                             // 孙表-<%- tertiary.code %>-保存
                             if (!form.get__option__().getExcludes().contains(<%- className %>SaveByModeForm.<%- className %>SaveByModeFormOption.ModelPath.<%- util.capFirst(table.code) + "_" + util.capFirst(child.code) + "_" + util.capFirst(tertiary.code) %>)) {
-                                if (slaveForm.get<%- util.capFirst(tertiary.masterRelationField.fieldName)%>() != null) {
-                                    for (<%- className %>SaveByModeForm.<%- className %>.<%- util.capFirst(child.code) %>.<%- util.capFirst(tertiary.code) %> tertiaryForm : slaveForm.get<%- util.capFirst(child.masterRelationField.fieldName)%>()) {
+                                if (slaveForm.get<%- util.capFirst(tertiary.code)%>s() != null) {
+                                    for (<%- className %>SaveByModeForm.<%- className %>.<%- util.capFirst(child.code) %>.<%- util.capFirst(tertiary.code) %> tertiaryForm : slaveForm.get<%- util.capFirst(tertiary.code)%>s()) {
 
                                         // 执行预留前置事件
                                         <%- util.uncapFirst(className) %>Plugin.beforeOnCreateByModeForm(tertiaryForm, "saveByMode", context);
@@ -3562,45 +3562,45 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                                 <%_ } -%>
                                             <%_ } -%>
                                         <%_ } -%>
-                            // ======================以上是从模型的引用模型保存校验======================
+                                    // ======================以上是从模型的引用模型保存校验======================
 
 
-                            // 插入孙模型数据
-                            <%- util.uncapFirst(tertiary.code) %>Service.getMapper().insert(slaveRecord);
+                                    // 插入孙模型数据
+                                    <%- util.uncapFirst(tertiary.code) %>Service.getMapper().insert(tertiaryRecord);
 
-                            // ======================以下是孙模型的关联字段的保存======================
+                                    // ======================以下是孙模型的关联字段的保存======================
                                         <%_ if (tertiary.modelFields != null && tertiary.modelFields.length > 0) { -%>
                                             <%_ for (let field of tertiary.modelFields) { -%>
                                                 <%_ if (field.fieldType == "USER_MULTIPLE_CHOICE") { -%>
-                            if (CollUtil.isNotEmpty(tertiaryForm.get<%- util.capFirst(field.fieldName) %>())) {
-                                // 保存主表人员多选记录
-                                multiUserRefMapper.batchSave(<%- util.capFirst(tertiary.code) %>PO.TABLE_NAME, <%- util.capFirst(tertiary.code) %>PO.<%- util.toUpperCase(field.columnName) + "_NAME" %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(tertiaryRecord.getId()));
-                            }
+                                    if (CollUtil.isNotEmpty(tertiaryForm.get<%- util.capFirst(field.fieldName) %>())) {
+                                        // 保存主表人员多选记录
+                                        multiUserRefMapper.batchSave(<%- util.capFirst(tertiary.code) %>PO.TABLE_NAME, <%- util.capFirst(tertiary.code) %>PO.<%- util.toUpperCase(field.columnName) + "_NAME" %>, tertiaryForm.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(tertiaryRecord.getId()));
+                                    }
                                                 <%_ } -%>
                                                 <%_ if (field.fieldType == "DEPT_MULTIPLE_CHOICE") { -%>
-                            if (CollUtil.isNotEmpty(tertiaryForm.get<%- util.capFirst(field.fieldName) %>())) {
-                                // 保存主表部门多选记录
-                                multiDeptRefMapper.batchSave(<%- util.capFirst(tertiary.code) %>PO.TABLE_NAME, <%- util.capFirst(tertiary.code) %>PO.<%- util.toUpperCase(field.columnName) + "_NAME" %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(tertiaryRecord.getId()));
-                            }
+                                    if (CollUtil.isNotEmpty(tertiaryForm.get<%- util.capFirst(field.fieldName) %>())) {
+                                        // 保存主表部门多选记录
+                                        multiDeptRefMapper.batchSave(<%- util.capFirst(tertiary.code) %>PO.TABLE_NAME, <%- util.capFirst(tertiary.code) %>PO.<%- util.toUpperCase(field.columnName) + "_NAME" %>, tertiaryForm.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(tertiaryRecord.getId()));
+                                    }
                                                 <%_ } -%>
                                                 <%_ if (field.fieldType == "FILE_ATTACHMENT" || field.fieldType == "FILE_IMAGE") { -%>
-                            if (CollUtil.isNotEmpty(tertiaryForm.get<%- util.capFirst(field.fieldName) %>())) {
-                                // 保存主表附件记录
-                                multiFileRefMapper.batchSave(<%- util.capFirst(tertiary.code) %>PO.TABLE_NAME, <%- util.capFirst(tertiary.code) %>PO.<%- util.toUpperCase(field.columnName) + "_NAME" %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(tertiaryRecord.getId()));
-                            }
+                                    if (CollUtil.isNotEmpty(tertiaryForm.get<%- util.capFirst(field.fieldName) %>())) {
+                                        // 保存主表附件记录
+                                        multiFileRefMapper.batchSave(<%- util.capFirst(tertiary.code) %>PO.TABLE_NAME, <%- util.capFirst(tertiary.code) %>PO.<%- util.toUpperCase(field.columnName) + "_NAME" %>, tertiaryForm.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(tertiaryRecord.getId()));
+                                    }
                                                 <%_ } -%>
                                             <%_ } -%>
                                         <%_ } -%>
-                            // ======================以上是从模型的孙模型的保存======================
+                                    // ======================以上是从模型的孙模型的保存======================
                                     <%_ } -%>
                                 <%_ } -%>
                          <%_ } -%>
-                        <%_ } -%>
-                    <%_ } -%>
-                <%_ } -%>
                         }
                     }
                 }
+                        <%_ } -%>
+                    <%_ } -%>
+                <%_ } -%>
 
                 // 使用集合透传给钩子
                 masterRecords = CollUtil.newArrayList(masterRecord);
@@ -3768,8 +3768,8 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                         <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
                 // 从表-<%- child.code %>-更新
                 if (!form.get__option__().getExcludes().contains(<%- className %>SaveByModeForm.<%- className %>SaveByModeFormOption.ModelPath.<%- util.capFirst(table.code) + "_" + util.capFirst(child.code)%>)) {
-                    if (CollUtil.isNotEmpty(masterForm.get<%- util.capFirst(child.masterRelationField.fieldName)%>())) {
-                        for (<%- className %>SaveByModeForm.<%- className %>.<%- util.capFirst(child.code) %> slaveForm : masterForm.get<%- util.capFirst(child.masterRelationField.fieldName)%>()) {
+                    if (CollUtil.isNotEmpty(masterForm.get<%- util.capFirst(child.code)%>s())) {
+                        for (<%- className %>UpdateByModeForm.<%- className %>.<%- util.capFirst(child.code) %> slaveForm : masterForm.get<%- util.capFirst(child.code)%>s()) {
 
                             // 执行预留前置事件
                             <%- util.uncapFirst(className) %>Plugin.beforeOnUpdateByModeForm(slaveForm, "updateByMode", context);
@@ -3820,10 +3820,10 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                 if (slaveForm.get<%- util.capFirst(field.fieldName) %>() != null) {
                                     if (CollUtil.isNotEmpty(slaveForm.get<%- util.capFirst(field.fieldName) %>())) {
                                         // 删除所有人员多选数据
-                                        multiUserRefMapper.deleteByRefId(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, form.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(slaveForm.getId()));
+                                        multiUserRefMapper.deleteByRefId(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, slaveForm.get<%- util.capFirst(field.fieldName) %>(), String.valueOf(slaveRecord.getId()));
                                     } else {
                                       // 删除人员多选数据
-                                        List<MultiUserRefPO> multiPOList = multiUserRefMapper.selectByRefId(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
+                                        List<MultiUserRefPO> multiPOList = multiUserRefMapper.selectByRefId(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveRecord.getId()));
                                         List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(field.fieldName) %>().contains(t.getUserId())).map(MultiUserRefPO::getId).collect(Collectors.toList());
                                         if (CollUtil.isNotEmpty(deleteIds)) {
                                             multiUserRefMapper.deleteBatchIds(deleteIds);
@@ -3866,12 +3866,12 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                     } else {
                                         // 删除附件数据
                                         List<MultiFileRefPO> multiPOList = multiFileRefMapper.selectByRefId(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
-                                        List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(field.fieldName) %>().contains(t.getDeptId())).map(MultiFileRefPO::getId).collect(Collectors.toList());
+                                        List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(field.fieldName) %>().contains(t.getFileId())).map(MultiFileRefPO::getId).collect(Collectors.toList());
                                         if (CollUtil.isNotEmpty(deleteIds)) {
                                             multiFileRefMapper.deleteBatchIds(deleteIds);
                                         }
                                         // 新增附件数据
-                                        List<String> multiIds = multiPOList.stream().map(MultiFileRefPO::getDeptId).collect(Collectors.toList());
+                                        List<String> multiIds = multiPOList.stream().map(MultiFileRefPO::getFileId).collect(Collectors.toList());
                                         List<String> insertIds = CollUtil.subtractToList(slaveForm.get<%- util.capFirst(field.fieldName) %>(), multiIds);
                                         if (CollUtil.isNotEmpty(insertIds)) {
                                             multiFileRefMapper.batchSave(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, insertIds, String.valueOf(slaveRecord.getId()));
@@ -4025,12 +4025,12 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                         } else {
                                             // 删除附件数据
                                             List<MultiFileRefPO> multiPOList = multiFileRefMapper.selectByRefId(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(slaveForm.getId()));
-                                            List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(field.fieldName) %>().contains(t.getDeptId())).map(MultiFileRefPO::getId).collect(Collectors.toList());
+                                            List<String> deleteIds = multiPOList.stream().filter(t -> !slaveForm.get<%- util.capFirst(field.fieldName) %>().contains(t.getFileId())).map(MultiFileRefPO::getId).collect(Collectors.toList());
                                             if (CollUtil.isNotEmpty(deleteIds)) {
                                                 multiFileRefMapper.deleteBatchIds(deleteIds);
                                             }
                                             // 新增附件数据
-                                            List<String> multiIds = multiPOList.stream().map(MultiFileRefPO::getDeptId).collect(Collectors.toList());
+                                            List<String> multiIds = multiPOList.stream().map(MultiFileRefPO::getFileId).collect(Collectors.toList());
                                             List<String> insertIds = CollUtil.subtractToList(slaveForm.get<%- util.capFirst(field.fieldName) %>(), multiIds);
                                             if (CollUtil.isNotEmpty(insertIds)) {
                                                 multiFileRefMapper.batchSave(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, insertIds, String.valueOf(slaveRecord.getId()));
@@ -4048,8 +4048,8 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                             <%_ if (tertiary.relationType == "RELATION_MS_SLAVE") { -%>
                                     // 孙表-<%- tertiary.code %>-保存
                                     if (!form.get__option__().getExcludes().contains(<%- className %>SaveByModeForm.<%- className %>SaveByModeFormOption.ModelPath.<%- util.capFirst(table.code) + "_" + util.capFirst(child.code) + "_" + util.capFirst(tertiary.code) %>)) {
-                                        if (slaveForm.get<%- util.capFirst(child.masterRelationField.fieldName)%>() != null) {
-                                            for (<%- className %>SaveByModeForm.<%- className %>.<%- util.capFirst(child.code) %>.<%- util.capFirst(tertiary.code) %> tertiaryForm : slaveForm.get<%- util.capFirst(child.masterRelationField.fieldName)%>()) {
+                                        if (slaveForm.get<%- util.capFirst(tertiary.code)%>s() != null) {
+                                            for (<%- className %>SaveByModeForm.<%- className %>.<%- util.capFirst(child.code) %>.<%- util.capFirst(tertiary.code) %> tertiaryForm : slaveForm.get<%- util.capFirst(tertiary.code)%>s()) {
 
                                                 // 执行预留前置事件
                                                 <%- util.uncapFirst(className) %>Plugin.beforeOnUpdateByModeForm(tertiaryForm, "updateByMode", context);
@@ -4134,11 +4134,8 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                 }
                             }
                         }
-                        <%_ } -%>
-                    <%_ } -%>
+
                     } else {
-                        <%_ for (let child of table.children) { -%>
-                            <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
 
                         // 主模型<%- util.capFirst(child.relationField.refModelFieldName) %>
                         final <%- child.relationField.codeFieldType %> <%- util.uncapFirst(child.relationField.fieldName) %> = masterRecord.get<%- util.capFirst(child.relationField.refModelFieldName) %>();
@@ -4198,10 +4195,10 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                 <%_ } -%>
                             }
                         }
-                            <%_ } -%>
-                        <%_ } -%>
                     }
                 }
+                            <%_ } -%>
+                        <%_ } -%>
                 <%_ } -%>
                 // 使用集合透传给钩子
                 masterRecords = CollUtil.newArrayList(masterRecord);
@@ -4240,7 +4237,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                 .build();
 
         // 执行预留前置事件
-        orderModelPlugin.beforeOnDeleteByMode(query, "deleteByMode", context);
+        <%- util.uncapFirst(className) %>Plugin.beforeOnDeleteByMode(query, "deleteByMode", context);
 
         // 构建查询条件
         MPJLambdaWrapper<<%- className %>PO> wrapper = <%- className %>SearchUtil.constructWrapper(query);
@@ -4517,7 +4514,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                 .build();
 
         // 执行预留前置事件
-        orderModelPlugin.beforeOnPageByModeQuery(query, "pageListByMode", context);
+        <%- util.uncapFirst(className) %>Plugin.beforeOnPageByModeQuery(query, "pageListByMode", context);
 
         // 构建返回结果集
         PageData<<%- className %>PageListByModeVO> pageResultVO = new PageData<>();

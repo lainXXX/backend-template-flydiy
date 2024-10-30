@@ -322,7 +322,9 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                         }
                     }
 
-                    serviceImports.push(util.capFirst(child.code) + 'Service');
+                    if (child.code != undefined && child.code != null) {
+                        serviceImports.push(util.capFirst(child.code) + 'Service');
+                    }
                     entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.po.${util.capFirst(child.code)}PO;`);
                     entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.service.basics.${util.capFirst(child.code)}Service;`);
                     if (child.relationType == "RELATION_MS_SLAVE") {
