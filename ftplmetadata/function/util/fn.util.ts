@@ -579,6 +579,20 @@ export class FN {
     };
 
     /**
+     * 根据类名和属性名获取字段信息（V8）
+     * @param tables
+     * @param className
+     */
+    static getFieldList_V8 = (tables: any[], className: string) => {
+        for (const table of tables) {
+            if (table.code === className) {
+                return table.modelFields;
+            }
+        }
+        return null;
+    };
+
+    /**
      * 根据类名获取表信息
      * @param tables
      * @param className
