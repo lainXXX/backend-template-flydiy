@@ -1,6 +1,8 @@
 <%_
 const fields = table.modelFields;
 const firstChildren = table.children;
+let modelCodeArray = [];
+modelCodeArray.push(table.code)
 -%>
 package <%- basePackage %>;
 
@@ -72,7 +74,9 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
         <%_ } -%>
     <%_ } -%>
     @ApiModelProperty("<%- field.displayName %>")
-                <%_ if (field.fieldType == "RELATION_MS_SLAVE") { -%>
+                <%_ if (field.fieldType == "RELATION_MS_SLAVE") {
+                    modelCodeArray.push(field.refModelCode)
+                -%>
                     <%_ if (field.refCount == 'REF_MANY') { -%>
     @Valid
     private List<<%- util.capFirst(field.refModelCode)  + 'VO' %>> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
@@ -82,15 +86,16 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
     private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
 
                     <%_ } -%>
-                <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
-    private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
-
-    /**
-     * <%- field.displayName %>
-     */
+                <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") {
+                    modelCodeArray.push(field.refModelCode)
+                    let refFieldType = util.capFirst(field.refModelCode) + "VO";
+                    if (field.refModelCode == table.code) {
+                        refFieldType = util.capFirst(apiClassName)
+                    }
+                -%>
     @Valid
     @ApiModelProperty("<%- field.displayName %>")
-    private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
+    private <%- refFieldType %> <%- util.uncapFirst(field.fieldName) %> = new <%- util.capFirst(field.refModelCode) %>VO();
 
                 <%_ } else { -%>
     private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
@@ -99,7 +104,11 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
         <%_ }) -%>
     <%_ } -%>
     <%_ if (firstChildren != null && firstChildren.length > 0) { -%>
-        <%_ firstChildren.forEach(firstChild => { -%>
+        <%_ firstChildren.forEach(firstChild => {
+            if (modelCodeArray.includes(firstChild.code)) {
+                return;
+            }
+        -%>
     /**
      * <%- firstChild.displayName %>
      */
@@ -145,11 +154,6 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
 
                     <%_ } -%>
                 <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
-        private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
-
-        /**
-         * <%- field.displayName %>
-         */
         @Valid
         private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
 
@@ -160,7 +164,11 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
             <%_ }) -%>
         <%_ } -%>
             <%_ if (firstChild.children != null && firstChild.children.length > 0) { -%>
-                <%_ firstChild.children.forEach(secondChild => { -%>
+                <%_ firstChild.children.forEach(secondChild => {
+                    if (modelCodeArray.includes(secondChild.code)) {
+                        return;
+                    }
+                -%>
         /**
          * <%- secondChild.displayName %>
          */
@@ -206,11 +214,6 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
 
                         <%_ } -%>
                     <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
-            private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
-
-            /**
-             * <%- field.displayName %>
-             */
             @Valid
             private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
 
@@ -221,7 +224,11 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                 <%_ }) -%>
             <%_ } -%>
                     <%_ if (secondChild.children != null && secondChild.children.length > 0) { -%>
-                        <%_ secondChild.children.forEach(thirdChild => { -%>
+                        <%_ secondChild.children.forEach(thirdChild => {
+                            if (modelCodeArray.includes(thirdChild.code)) {
+                                return;
+                            }
+                        -%>
             /**
              * <%- thirdChild.displayName %>
              */
@@ -267,7 +274,8 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                             <%_ } -%>
 
                         <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
-                private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
+                @Valid
+                private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.fieldName) %> = new <%- util.capFirst(field.refModelCode) %>VO();
 
                 /**
                  * <%- field.displayName %>
@@ -282,7 +290,11 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                     <%_ }) -%>
                 <%_ } -%>
                         <%_ if (thirdChild.children != null && thirdChild.children.length > 0) { -%>
-                            <%_ thirdChild.children.forEach(fourthChild => { -%>
+                            <%_ thirdChild.children.forEach(fourthChild => {
+                                if (modelCodeArray.includes(fourthChild.code)) {
+                                    return;
+                                }
+                            -%>
                 /**
                  * <%- fourthChild.displayName %>
                  */
@@ -328,13 +340,8 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                                 <%_ } -%>
 
                             <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
-                    private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
-
-                    /**
-                     * <%- field.displayName %>
-                     */
                     @Valid
-                    private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.refModelCode) %> = new <%- util.capFirst(field.refModelCode) %>VO();
+                    private <%- util.capFirst(field.refModelCode) %>VO <%- util.uncapFirst(field.fieldName) %> = new <%- util.capFirst(field.refModelCode) %>VO();
 
                             <%_ } else { -%>
                     private <%- util.capFirst(field.codeFieldType) %> <%- util.uncapFirst(field.fieldName) %>;
@@ -343,15 +350,23 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                         <%_ }) -%>
                     <%_ } -%>
                 }
-                                <%_ }) -%>
+                                <%_
+                                    modelCodeArray.push(fourthChild.code)
+                                }) -%>
                             <%_ } -%>
             }
-                        <%_ }) -%>
+                        <%_
+                            modelCodeArray.push(thirdChild.code)
+                        }) -%>
                     <%_ } -%>
         }
-                <%_ }) -%>
+                <%_
+                    modelCodeArray.push(secondChild.code)
+                }) -%>
             <%_ } -%>
     }
-        <%_ }) -%>
+        <%_
+            modelCodeArray.push(firstChild.code)
+        }) -%>
     <%_ } -%>
 }
