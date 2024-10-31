@@ -38,7 +38,6 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
     <%_ if (fields != null && fields.length > 0) { -%>
         <%_ fields.forEach(field => {
             if (field.fieldType == 'OBJECT') { return; } -%>
-
                 <%_ if (util.capFirst(field.codeFieldType) == 'Java.time.Instant') { -%>
     /**
      * <%- field.displayName %>
@@ -60,7 +59,7 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
     @ApiModelProperty("<%- field.displayName %>")
     private <%- util.capFirst(field.refModelCode) %>Criteria <%- util.uncapFirst(field.refModelCode) %>Criteria;
 
-                <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") { -%>
+                <%_ } else if ((field.fieldType == 'RELATION_SINGLE_REF' && !skipModelCode.includes(field.refModelCode)) || field.fieldType == "RELATION_MS_MASTER") { -%>
     /**
      * <%- field.displayName %>
      */
@@ -269,7 +268,7 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
         @ApiModelProperty("<%- field.displayName %>")
         private <%- util.capFirst(field.refModelCode) %>Criteria <%- util.uncapFirst(field.refModelCode) %>Criteria;
 
-                <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF') { -%>
+                <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' && !skipModelCode.includes(field.refModelCode)) { -%>
         /**
          * <%- field.displayName %>
          */
@@ -459,7 +458,7 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
             @ApiModelProperty("<%- field.displayName %>")
             private <%- util.capFirst(field.refModelCode) %>Criteria <%- util.uncapFirst(field.refModelCode) %>Criteria;
 
-                        <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF') { -%>
+                        <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' && !skipModelCode.includes(field.refModelCode)) { -%>
             /**
              * <%- field.displayName %>
              */
@@ -649,7 +648,7 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
                 @ApiModelProperty("<%- field.displayName %>")
                 private <%- util.capFirst(field.refModelCode) %>Criteria <%- util.uncapFirst(field.refModelCode) %>Criteria;
 
-                                <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF') { -%>
+                                <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' && !skipModelCode.includes(field.refModelCode)) { -%>
                 /**
                  * <%- field.displayName %>
                  */
@@ -839,7 +838,7 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
                     @ApiModelProperty("<%- field.displayName %>")
                     private <%- util.capFirst(field.refModelCode) %>Criteria <%- util.uncapFirst(field.refModelCode) %>Criteria;
 
-                                    <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF') { -%>
+                                    <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' && !skipModelCode.includes(field.refModelCode)) { -%>
                     /**
                      * <%- field.displayName %>
                      */
