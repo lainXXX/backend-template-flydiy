@@ -64,6 +64,11 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
         const sysModelFieldList: Model_Field_V2[] = this.in.sysModelFieldList;
         const modelFieldMap: Map<string, Model_Field_8_0[]> = new Map();
 
+        console.log("$$$$$$$$$$$$$$$$$$$$$$$$$$$$")
+        console.log(modelList)
+        console.log("$$$$$$$$$$$$$$$$$$$$$$$$$$$$")
+
+
         if (modelList != null && modelList.length > 0) {
             for (let model of modelList) {
                 const fieldMetadataList: Model_Field_8_0[] = [];
@@ -86,6 +91,10 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
                 modelFieldMap.set(model.id, fieldMetadataList);
             }
         }
+
+        console.log("&&&&&&&&&&&&&&&&&&&&&&&&&&&&&")
+        console.log(modelFieldMap)
+        console.log("&&&&&&&&&&&&&&&&&&&&&&&&&&&&&")
 
         const options: ModelOption = {
             modelFieldTypeMappingList: modelFieldTypeMappingList,
