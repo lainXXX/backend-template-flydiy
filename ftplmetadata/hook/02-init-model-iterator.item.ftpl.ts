@@ -62,9 +62,6 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
             }
         }
 
-        console.log("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1")
-        console.log(modelFieldRecord)
-        console.log("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1")
         // 获取当前模型的字段列表
         let currentModelFieldList: Model_Field_8_0[] = modelFieldRecord[model.id];
 
@@ -135,10 +132,6 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                     const refModel = refModelList[0];
                     // 根据模型字段列表筛选出引用模型的字段
                     if (modelFieldRecord != null) {
-                        console.log("@@@@@@@@@@@@@@@@@@@@@@@@@@@")
-                        console.log(modelFieldRecord)
-                        console.log("@@@@@@@@@@@@@@@@@@@@@@@@@@@")
-
                         const refModelFieldList = modelFieldRecord[refModel.id];
                         if (refModelFieldList && refModelFieldList.length > 0) {
                             const refFieldList = refModelFieldList.filter(fieldItem => fieldItem.fieldName == currentModelField.refModelFieldName);

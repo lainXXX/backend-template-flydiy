@@ -88,10 +88,6 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
             }
         }
 
-        console.log("&&&&&&&&&&&&&&&&&&&&&&&&&&&&&")
-        console.log(modelFieldRecord)
-        console.log("&&&&&&&&&&&&&&&&&&&&&&&&&&&&&")
-
         const options: ModelOption = {
             modelFieldTypeMappingList: modelFieldTypeMappingList,
             modelList: modelList,
