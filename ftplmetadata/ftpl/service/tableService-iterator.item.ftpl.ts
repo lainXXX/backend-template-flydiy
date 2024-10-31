@@ -134,7 +134,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
             entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}FuzzyQuery;`);
         }
 
-        if (projectInfo.modelVersionType != "OLD") {
+        if (projectInfo.modelVersionType == "1") {
             entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}SaveByModeForm;`);
             entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}UpdateByModeForm;`);
             entityServiceImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}FlowForm;`);
@@ -272,7 +272,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         let enableStaffMulti = false;
         let enableDeptMulti = false;
         let hasAttachmentField = false;
-        if (projectInfo.modelVersionType != "OLD") {
+        if (projectInfo.modelVersionType == "1") {
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}SaveByModeForm;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}UpdateByModeForm;`);
             entityServiceImplImprots.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}FlowForm;`);
@@ -513,7 +513,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceList"}Criteria;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceListCount"}Criteria;`);
         entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "AdvanceExport"}Criteria;`);
-        if (projectInfo.modelVersionType != "OLD") {
+        if (projectInfo.modelVersionType == "1") {
             entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "ListByMode"}Criteria;`);
             entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "DeleteByMode"}Criteria;`);
             entityPluginImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className + "PageListByMode"}Criteria;`);
@@ -590,7 +590,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
         searchUtilImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.rule.${className}QueryRule;`);
         searchUtilImprots.push(`import ${projectInfo.basePackage}.auto.pojo.query.basics.${className}Query;`);
 
-        if (projectInfo.modelVersionType != "OLD") {
+        if (projectInfo.modelVersionType == "1") {
             searchUtilImprots.push(`import ${projectInfo.basePackage}.auto.pojo.criteria.${className}QueryByModeCriteria;`);
             searchUtilImprots.push(`import java.util.Map;`);
             searchUtilImprots.push(`import cn.hutool.core.map.MapUtil;`);
@@ -1217,7 +1217,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                     }));
 
         // V8版本相关POJO类
-        if (projectInfo.modelVersionType != "OLD") {
+        if (projectInfo.modelVersionType == "1") {
             // Criteria
             basePackage = projectInfo.basePackage + ".auto.pojo.criteria";
             className = util.capFirst(entityName) + "QueryByModeCriteria";

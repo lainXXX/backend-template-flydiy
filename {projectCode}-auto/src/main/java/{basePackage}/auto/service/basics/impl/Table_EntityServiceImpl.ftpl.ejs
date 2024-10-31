@@ -68,7 +68,7 @@ import org.springframework.transaction.interceptor.TransactionAspectSupport;
 <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
 import cn.flydiy.cloud.plugin.process.engine.support.feign.ProcessEngineFeignClient;
 <%_ } -%>
-<%_ if (projectInfo.modelVersionType != "OLD") { -%>
+<%_ if (projectInfo.modelVersionType == "1") { -%>
 import org.springframework.jdbc.datasource.DataSourceTransactionManager;
 import org.springframework.transaction.TransactionDefinition;
 import org.springframework.transaction.TransactionStatus;
@@ -99,7 +99,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
     @Resource
     private <%- className %>Plugin <%- classNameLower %>Plugin;
 
-    <%_ if (projectInfo.modelVersionType != "OLD" && pluginImports.length > 0) { -%>
+    <%_ if (projectInfo.modelVersionType == "1" && pluginImports.length > 0) { -%>
         <%_ pluginImports.forEach(pluginImport => { -%>
     @Resource
     private <%- pluginImport %> <%- util.uncapFirst(pluginImport) %>;
@@ -111,7 +111,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
     private ProcessEngineFeignClient processEngineFeignClient;
 
 <%_ } -%>
-    <%_ if (projectInfo.modelVersionType != "OLD" && serviceImports.length > 0) { -%>
+    <%_ if (projectInfo.modelVersionType == "1" && serviceImports.length > 0) { -%>
         <%_ serviceImports.forEach(serviceImport => { -%>
     @Resource
     private <%- serviceImport %> <%- util.uncapFirst(serviceImport) %>;
@@ -143,7 +143,7 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
     private static final String FLOW_STATE_START = "PAUTH";
 
 <%_ } -%>
-<%_ if (projectInfo.modelVersionType != "OLD") { -%>
+<%_ if (projectInfo.modelVersionType == "1") { -%>
     @Resource
     private DataSourceTransactionManager dataSourceTransactionManager;
 
@@ -3385,7 +3385,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
 <%_ } -%>
 <%_ } -%>
-<%_ if (projectInfo.modelVersionType != "OLD") { -%>
+<%_ if (projectInfo.modelVersionType == "1") { -%>
     @Override
     public <%- className %>SaveByModeResultVO saveByMode(<%- className %>SaveByModeForm form) {
 
