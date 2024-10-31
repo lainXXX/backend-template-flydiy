@@ -262,6 +262,7 @@ export class InitMdaComponent extends MainHandler {
     }
 
     private buildAuditorArray(auditorArray: string[], tableInfo: Model_8_0, prefix: string = "") {
+        debugger
         // 检查是否有模型字段，如果没有则直接返回
         if (tableInfo.modelFields != null && tableInfo.modelFields.length > 0) {
             // 遍历每个模型字段
@@ -300,7 +301,7 @@ export class InitMdaComponent extends MainHandler {
         // 递归处理子表格信息
         if (tableInfo.children != null && tableInfo.children.length > 0) {
             for (let child of tableInfo.children) {
-                this.buildUserArray(auditorArray, child, prefix)
+                this.buildAuditorArray(auditorArray, child, prefix)
             }
         }
     }
