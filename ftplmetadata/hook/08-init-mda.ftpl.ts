@@ -91,6 +91,7 @@ export class InitMdaComponent extends MainHandler {
                         modelField.defaultValue = field.defaultValue;
                         modelField.refModelCode = field.refModelCode;
                         modelField.refModelFieldName = field.refModelFieldName;
+                        modelField.codeFieldType = field.codeFieldType;
                         modelField.refCount = field.refCount;
 
                         modelFields.push(modelField);

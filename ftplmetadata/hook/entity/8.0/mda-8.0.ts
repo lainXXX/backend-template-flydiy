@@ -62,6 +62,11 @@ export class ModelField {
     fieldType: string;
 
     /**
+     * 编码字段类型
+     */
+    codeFieldType: string;
+
+    /**
      * 字段名称
      */
     fieldName: string;
