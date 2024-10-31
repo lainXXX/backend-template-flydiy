@@ -1,14 +1,14 @@
 <%_
 const fields = entityMetadata.modelFields;
 const index = entityMetadata.modelIndex;
-const config = entityMetadata.modelConfig;
+const modelConfig = entityMetadata.modelConfig;
 const databaseType = projectInfo.databaseType;
 const primaryKeyField = fn.getPrimaryKey(entityMetadata.code) ;
 const encryptionPackage = projectInfo.basePackage
 -%>
 package <%- basePackage %>;
 
-<%_ if (config.enableTreeStructure) {-%>
+<%_ if (modelConfig.enableTreeStructure) {-%>
 import cn.flydiy.cloud.data.mybatis.pojo.po.SimpleTreePO;
 <%_ } else { -%>
 import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
@@ -114,21 +114,21 @@ if (entityMetadata.extendJson && entityMetadata.extendJson.annotation && entityM
         }
 } -%>
 <%_ let inheritClass = 'BasePO<' + idType + '>'
-    if (config && config.extendJson && config.extendJson.inherit_class) {
-        inheritClass = config.extendJson.inherit_class
+    if (modelConfig && modelConfig.extendJson && modelConfig.extendJson.inherit_class) {
+        inheritClass = modelConfig.extendJson.inherit_class
     }
     let implementInterface = ''
-    if (config && config.extendJson && config.extendJson.implement_interface) {
-        implementInterface = ' implements ' + config.extendJson.implement_interface
+    if (modelConfig && modelConfig.extendJson && modelConfig.extendJson.implement_interface) {
+        implementInterface = ' implements ' + modelConfig.extendJson.implement_interface
     }
 -%>
-<%_ if (config.enableTreeStructure) {-%>
+<%_ if (modelConfig && modelConfig.enableTreeStructure) {-%>
 public class <%- className %>PO extends SimpleTreePO<<%- className %>PO, <%- idType %>> {
 <%_ } else { -%>
 public class <%- className %>PO extends <%- inheritClass %><%- implementInterface %> {
 <%_ } -%>
     private static final long serialVersionUID = 1L;
-    <%_ if(config.enableTreeStructure) { -%>
+    <%_ if(modelConfig && modelConfig.enableTreeStructure) { -%>
 
     /**
      * 根节点编号
@@ -312,11 +312,11 @@ fields.forEach(field =>{
         super(id);
     }
 
-    <%_ if (config && config.extendJson && config.extendJson.implement_content) { -%>
-        <%- config.extendJson.implement_content %>
+    <%_ if (modelConfig && modelConfig.extendJson && modelConfig.extendJson.implement_content) { -%>
+        <%- modelConfig.extendJson.implement_content %>
 
     <%_ } -%>
-    <%_ if (config.enableTreeStructure) {
+    <%_ if (modelConfig && modelConfig.enableTreeStructure) {
         let fieldName;
         let columnName;
         fields.forEach(field =>{
