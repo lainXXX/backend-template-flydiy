@@ -33,6 +33,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
         computeRuleList: undefined,
         submitRuleList: undefined,
         sequenceRuleList: undefined,
+        numberOfEncry: 0,
     };
 
     init(MD: any) {
@@ -347,5 +348,17 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             ]
         );
         this.out.sequenceRuleList = sequenceRuleList;
+
+        /**
+         * 数据加密信息
+         */
+        const count: number = await this.ds.query(
+            "select count(*) total from t_key_configuration where project_id = ?",
+            [
+                projectId
+            ]
+        );
+
+        this.out.numberOfEncry = count;
     }
 }
