@@ -548,7 +548,7 @@ public class <%- className %>Convert {
     * @param source 新增Form对象
     * @return PO对象
     */
-    public static <%- grandsonTablePoClassName %>PO toPo(<%- className %>SaveByModelForm.<%- className %>.<%- slaveTableClassName %>.<%- grandsonTableClassName %> source) {
+    public static <%- grandsonTablePoClassName %>PO toPo(<%- className %>SaveByModeForm.<%- className %>.<%- slaveTableClassName %>.<%- grandsonTableClassName %> source) {
         if (source == null) {
             return null;
         }
@@ -714,7 +714,7 @@ public class <%- className %>Convert {
     * @param source 新增Form对象
     * @return PO对象
     */
-    public static <%- grandsonTablePoClassName %>PO toPo(<%- className %>UpdateByModelForm.<%- className %>.<%- slaveTableClassName %>.<%- grandsonTableClassName %> source) {
+    public static <%- grandsonTablePoClassName %>PO toPo(<%- className %>UpdateByModeForm.<%- className %>.<%- slaveTableClassName %>.<%- grandsonTableClassName %> source) {
         if (source == null) {
             return null;
         }
@@ -1048,7 +1048,7 @@ public class <%- className %>Convert {
                         return;
                     }
                 -%>
-                    slaveTarget.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
+                slaveTarget.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
                 <%_ }) -%>
                 <%_ let mothedSlaveTableRef = [];
                     let mothedGrandsonTable = [];
@@ -1066,10 +1066,10 @@ public class <%- className %>Convert {
                 -%>
                 <%_ if (mothedSlaveTableRef != null && mothedSlaveTableRef.length > 0) {
                     mothedSlaveTableRef.forEach(slaveTableRefOne => { -%>
-                    // 单个从表的引用表
-                    <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO <%- util.uncapFirst(slaveTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO();
-                    <%- util.capFirst(slaveTableRefOne.code) %>PO <%- util.uncapFirst(slaveTableRefOne.code) %>PO = <%- util.uncapFirst(slaveTableRefOne.code) %>POMap.get(source.get<%- util.capFirst(slaveTableRefOne.relationField.fieldName) %>());
-                    if (<%- util.uncapFirst(slaveTableRefOne.code) %>PO != null) {
+                // 单个从表的引用表
+                <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO <%- util.uncapFirst(slaveTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO();
+                <%- util.capFirst(slaveTableRefOne.code) %>PO <%- util.uncapFirst(slaveTableRefOne.code) %>PO = <%- util.uncapFirst(slaveTableRefOne.code) %>POMap.get(source.get<%- util.capFirst(slaveTableRefOne.relationField.fieldName) %>());
+                if (<%- util.uncapFirst(slaveTableRefOne.code) %>PO != null) {
                     <%_ slaveTableRefOne.modelFields.forEach(field => {
                         const columnConfig = field.modelFieldConfig;
                         if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
@@ -1079,22 +1079,22 @@ public class <%- className %>Convert {
                             return;
                         }
                     -%>
-                        <%- util.uncapFirst(slaveTableRefOne.code) %>VO.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(slaveTableRefOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
+                    <%- util.uncapFirst(slaveTableRefOne.code) %>VO.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(slaveTableRefOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
                     <%_ }) -%>
                     }
-                    slaveTarget.set<%- util.capFirst(slaveTableRefOne.code) %>(<%- util.uncapFirst(slaveTableRefOne.code) %>VO);
+                slaveTarget.set<%- util.capFirst(slaveTableRefOne.code) %>(<%- util.uncapFirst(slaveTableRefOne.code) %>VO);
                 <%_    })
                 } -%>
                 <%_ if (mothedGrandsonTable != null && mothedGrandsonTable.length > 0) {
                     mothedGrandsonTable.forEach(grandsonTableOne => {  -%>
-                    // 孙表
-                    List<<%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO> <%- util.uncapFirst(grandsonTableOne.code) %>VOs = new ArrayList<>();
-                    if (CollUtil.isNotEmpty(<%- util.uncapFirst(grandsonTableOne.code) %>POMap)) {
-                        List<<%- util.capFirst(grandsonTableOne.code) %>PO> <%- util.uncapFirst(grandsonTableOne.code) %>POs = <%- util.uncapFirst(grandsonTableOne.code) %>POMap.get(source.getId());
-                        if (CollUtil.isNotEmpty(<%- util.uncapFirst(grandsonTableOne.code) %>POs)) {
-                            for (<%- util.capFirst(grandsonTableOne.code) %>PO <%- util.uncapFirst(grandsonTableOne.code) %>PO : <%- util.uncapFirst(grandsonTableOne.code) %>POs) {
-                                // 单个孙表
-                                <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO tertiaryTarget = new <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO();
+                // 孙表
+                List<<%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO> <%- util.uncapFirst(grandsonTableOne.code) %>VOs = new ArrayList<>();
+                if (CollUtil.isNotEmpty(<%- util.uncapFirst(grandsonTableOne.code) %>POMap)) {
+                    List<<%- util.capFirst(grandsonTableOne.code) %>PO> <%- util.uncapFirst(grandsonTableOne.code) %>POs = <%- util.uncapFirst(grandsonTableOne.code) %>POMap.get(source.getId());
+                    if (CollUtil.isNotEmpty(<%- util.uncapFirst(grandsonTableOne.code) %>POs)) {
+                        for (<%- util.capFirst(grandsonTableOne.code) %>PO <%- util.uncapFirst(grandsonTableOne.code) %>PO : <%- util.uncapFirst(grandsonTableOne.code) %>POs) {
+                            // 单个孙表
+                            <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO tertiaryTarget = new <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO();
                                 <%_ grandsonTableOne.modelFields.forEach(field => {
                                     const columnConfig = field.modelFieldConfig;
                                     if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
@@ -1104,7 +1104,7 @@ public class <%- className %>Convert {
                                         return;
                                     }
                                 -%>
-                                tertiaryTarget.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(grandsonTableOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
+                            tertiaryTarget.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(grandsonTableOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
                                 <%_ }) -%>
                                 <%_ let mothedGrandsonTableRef = [];
                                     let mothedGrandsonTableChildren = grandsonTableOne.children;
@@ -1118,10 +1118,10 @@ public class <%- className %>Convert {
                                 -%>
                                 <%_ if (mothedGrandsonTableRef != null && mothedGrandsonTableRef.length > 0) {
                                     mothedGrandsonTableRef.forEach(grandsonTableRefOne => { -%>
-                                // 单个孙表的引用表
-                                <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO.<%- util.capFirst(grandsonTableRefOne.code) %>VO <%- util.uncapFirst(grandsonTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO.<%- util.capFirst(grandsonTableRefOne.code) %>VO();
-                                <%- util.capFirst(grandsonTableRefOne.code) %>PO <%- util.uncapFirst(grandsonTableRefOne.code) %>PO = <%- util.uncapFirst(grandsonTableRefOne.code) %>POMap.get(<%- util.uncapFirst(grandsonTableOne.code) %>PO.get<%- util.capFirst(grandsonTableOne.relationField.fieldName) %>());
-                                if (<%- util.uncapFirst(grandsonTableRefOne.code) %>PO != null) {
+                            // 单个孙表的引用表
+                            <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO.<%- util.capFirst(grandsonTableRefOne.code) %>VO <%- util.uncapFirst(grandsonTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO.<%- util.capFirst(grandsonTableRefOne.code) %>VO();
+                            <%- util.capFirst(grandsonTableRefOne.code) %>PO <%- util.uncapFirst(grandsonTableRefOne.code) %>PO = <%- util.uncapFirst(grandsonTableRefOne.code) %>POMap.get(<%- util.uncapFirst(grandsonTableOne.code) %>PO.get<%- util.capFirst(grandsonTableOne.relationField.fieldName) %>());
+                            if (<%- util.uncapFirst(grandsonTableRefOne.code) %>PO != null) {
                                 <%_ grandsonTableRefOne.modelFields.forEach(field => {
                                     const columnConfig = field.modelFieldConfig;
                                     if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
@@ -1131,19 +1131,19 @@ public class <%- className %>Convert {
                                         return;
                                     }
                                 -%>
-                                    <%- util.uncapFirst(grandsonTableRefOne.code) %>VO.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(grandsonTableRefOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
+                                <%- util.uncapFirst(grandsonTableRefOne.code) %>VO.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(grandsonTableRefOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
                                 <%_}) -%>
-                                }
-                                tertiaryTarget.set<%- util.capFirst(grandsonTableRefOne.code) %>(<%- util.uncapFirst(grandsonTableRefOne.code) %>VO);
-                                <%- util.uncapFirst(grandsonTableOne.code) %>VOs.add(tertiaryTarget);
+                            }
+                            tertiaryTarget.set<%- util.capFirst(grandsonTableRefOne.code) %>(<%- util.uncapFirst(grandsonTableRefOne.code) %>VO);
+                            <%- util.uncapFirst(grandsonTableOne.code) %>VOs.add(tertiaryTarget);
                                 <%_    })
                                 } -%>
-                            }
                         }
                     }
-                    slaveTarget.set<%- util.capFirst(grandsonTableOne.code) %>s(<%- util.uncapFirst(grandsonTableOne.code) %>VOs);
+                }
+                slaveTarget.set<%- util.capFirst(grandsonTableOne.code) %>s(<%- util.uncapFirst(grandsonTableOne.code) %>VOs);
 
-                    <%- util.uncapFirst(slaveTableRefOne.code) %>VOs.add(slaveTarget);
+                <%- util.uncapFirst(slaveTableOne.code) %>VOs.add(slaveTarget);
                 <%_    })
                 } -%>
             });
@@ -1229,7 +1229,7 @@ public class <%- className %>Convert {
                         return;
                     }
                 -%>
-                    slaveTarget.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
+                slaveTarget.set<%- util.capFirst(field.fieldName) %>(source.get<%- util.capFirst(field.fieldName) %>());
                 <%_ }) -%>
                 <%_ let mothedSlaveTableRef = [];
                     let mothedGrandsonTable = [];
@@ -1247,27 +1247,27 @@ public class <%- className %>Convert {
                 -%>
                 <%_ if (mothedSlaveTableRef != null && mothedSlaveTableRef.length > 0) {
                     mothedSlaveTableRef.forEach(slaveTableRefOne => { -%>
-                    // 单个从表的引用表
-                    <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO <%- util.uncapFirst(slaveTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO();
-                    <%- util.capFirst(slaveTableRefOne.code) %>PO <%- util.uncapFirst(slaveTableRefOne.code) %>PO = <%- util.uncapFirst(slaveTableRefOne.code) %>POMap.get(source.get<%- util.capFirst(slaveTableRefOne.relationField.fieldName) %>());
-                    if (<%- util.uncapFirst(slaveTableRefOne.code) %>PO != null) {
+                // 单个从表的引用表
+                <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO <%- util.uncapFirst(slaveTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO();
+                <%- util.capFirst(slaveTableRefOne.code) %>PO <%- util.uncapFirst(slaveTableRefOne.code) %>PO = <%- util.uncapFirst(slaveTableRefOne.code) %>POMap.get(source.get<%- util.capFirst(slaveTableRefOne.relationField.fieldName) %>());
+                if (<%- util.uncapFirst(slaveTableRefOne.code) %>PO != null) {
                     <%_ slaveTableRefOne.modelFields.forEach(field => { -%>
-                        <%- util.uncapFirst(slaveTableRefOne.code) %>VO.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(slaveTableRefOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
+                    <%- util.uncapFirst(slaveTableRefOne.code) %>VO.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(slaveTableRefOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
                     <%_ }) -%>
-                    }
-                    slaveTarget.set<%- util.capFirst(slaveTableRefOne.code) %>(<%- util.uncapFirst(slaveTableRefOne.code) %>VO);
+                }
+                slaveTarget.set<%- util.capFirst(slaveTableRefOne.code) %>(<%- util.uncapFirst(slaveTableRefOne.code) %>VO);
                 <%_    })
                 } -%>
                 <%_ if (mothedGrandsonTable != null && mothedGrandsonTable.length > 0) {
                     mothedGrandsonTable.forEach(grandsonTableOne => {  -%>
-                    // 孙表
-                    List<<%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO> <%- util.uncapFirst(grandsonTableOne.code) %>VOs = new ArrayList<>();
-                    if (CollUtil.isNotEmpty(<%- util.uncapFirst(grandsonTableOne.code) %>POMap)) {
-                        List<<%- util.capFirst(grandsonTableOne.code) %>PO> <%- util.uncapFirst(grandsonTableOne.code) %>POs = <%- util.uncapFirst(grandsonTableOne.code) %>POMap.get(source.getId());
-                        if (CollUtil.isNotEmpty(<%- util.uncapFirst(grandsonTableOne.code) %>POs)) {
-                            for (<%- util.capFirst(grandsonTableOne.code) %>PO <%- util.uncapFirst(grandsonTableOne.code) %>PO : <%- util.uncapFirst(grandsonTableOne.code) %>POs) {
-                                // 单个孙表
-                                <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO tertiaryTarget = new <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO();
+                // 孙表
+                List<<%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO> <%- util.uncapFirst(grandsonTableOne.code) %>VOs = new ArrayList<>();
+                if (CollUtil.isNotEmpty(<%- util.uncapFirst(grandsonTableOne.code) %>POMap)) {
+                    List<<%- util.capFirst(grandsonTableOne.code) %>PO> <%- util.uncapFirst(grandsonTableOne.code) %>POs = <%- util.uncapFirst(grandsonTableOne.code) %>POMap.get(source.getId());
+                    if (CollUtil.isNotEmpty(<%- util.uncapFirst(grandsonTableOne.code) %>POs)) {
+                        for (<%- util.capFirst(grandsonTableOne.code) %>PO <%- util.uncapFirst(grandsonTableOne.code) %>PO : <%- util.uncapFirst(grandsonTableOne.code) %>POs) {
+                            // 单个孙表
+                            <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO tertiaryTarget = new <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO();
                                 <%_ grandsonTableOne.modelFields.forEach(field => {
                                     const columnConfig = field.modelFieldConfig;
                                     if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
@@ -1277,7 +1277,7 @@ public class <%- className %>Convert {
                                         return;
                                     }
                                 -%>
-                                tertiaryTarget.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(grandsonTableOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
+                            tertiaryTarget.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(grandsonTableOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
                                 <%_ }) -%>
                                 <%_ let mothedGrandsonTableRef = [];
                                     let mothedGrandsonTableChildren = grandsonTableOne.children;
@@ -1291,10 +1291,10 @@ public class <%- className %>Convert {
                                 -%>
                                 <%_ if (mothedGrandsonTableRef != null && mothedGrandsonTableRef.length > 0) {
                                     mothedGrandsonTableRef.forEach(grandsonTableRefOne => { -%>
-                                // 单个孙表的引用表
-                                <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO.<%- util.capFirst(grandsonTableRefOne.code) %>VO <%- util.uncapFirst(grandsonTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO.<%- util.capFirst(grandsonTableRefOne.code) %>VO();
-                                <%- util.capFirst(grandsonTableRefOne.code) %>PO <%- util.uncapFirst(grandsonTableRefOne.code) %>PO = <%- util.uncapFirst(grandsonTableRefOne.code) %>POMap.get(<%- util.uncapFirst(grandsonTableOne.code) %>PO.get<%- util.capFirst(grandsonTableOne.relationField.fieldName) %>());
-                                if (<%- util.uncapFirst(grandsonTableRefOne.code) %>PO != null) {
+                            // 单个孙表的引用表
+                            <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO.<%- util.capFirst(grandsonTableRefOne.code) %>VO <%- util.uncapFirst(grandsonTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO.<%- util.capFirst(grandsonTableRefOne.code) %>VO();
+                            <%- util.capFirst(grandsonTableRefOne.code) %>PO <%- util.uncapFirst(grandsonTableRefOne.code) %>PO = <%- util.uncapFirst(grandsonTableRefOne.code) %>POMap.get(<%- util.uncapFirst(grandsonTableOne.code) %>PO.get<%- util.capFirst(grandsonTableOne.relationField.fieldName) %>());
+                            if (<%- util.uncapFirst(grandsonTableRefOne.code) %>PO != null) {
                                 <%_ grandsonTableRefOne.modelFields.forEach(field => {
                                     const columnConfig = field.modelFieldConfig;
                                     if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
@@ -1304,19 +1304,19 @@ public class <%- className %>Convert {
                                         return;
                                     }
                                 -%>
-                                    <%- util.uncapFirst(grandsonTableRefOne.code) %>VO.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(grandsonTableRefOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
+                                <%- util.uncapFirst(grandsonTableRefOne.code) %>VO.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(grandsonTableRefOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
                                 <%_}) -%>
-                                }
-                                tertiaryTarget.set<%- util.capFirst(grandsonTableRefOne.code) %>(<%- util.uncapFirst(grandsonTableRefOne.code) %>VO);
-                                <%- util.uncapFirst(grandsonTableOne.code) %>VOs.add(tertiaryTarget);
+                            }
+                            tertiaryTarget.set<%- util.capFirst(grandsonTableRefOne.code) %>(<%- util.uncapFirst(grandsonTableRefOne.code) %>VO);
+                            <%- util.uncapFirst(grandsonTableOne.code) %>VOs.add(tertiaryTarget);
                                 <%_    })
                                 } -%>
-                            }
                         }
                     }
-                    slaveTarget.set<%- util.capFirst(grandsonTableOne.code) %>s(<%- util.uncapFirst(grandsonTableOne.code) %>VOs);
+                }
+                slaveTarget.set<%- util.capFirst(grandsonTableOne.code) %>s(<%- util.uncapFirst(grandsonTableOne.code) %>VOs);
 
-                    <%- util.uncapFirst(slaveTableRefOne.code) %>VOs.add(slaveTarget);
+                <%- util.uncapFirst(slaveTableOne.code) %>VOs.add(slaveTarget);
                 <%_    })
                 } -%>
             });

@@ -4993,7 +4993,11 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         wrapper.getSelectColumns().clear();
 
         // 查询主模型数据总数量
+        <%_ if (table.modelConfig && table.modelConfig.enableLogicDelete) { -%>
+        Long count = mapper.logicSelectCount(wrapper);
+        <%_ } else { -%>
         Long count = mapper.selectCount(wrapper);
+        <%_ } -%>
 
         // 仅查询数量
         if (<%- className %>ListByModeCriteria.<%- className %>ListByModeCriteriaOption.ResultType.COUNT.equals(query.get__option__().getResultType())) {
@@ -5013,7 +5017,11 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         // 滚动分页查询主模型数据
         wrapper.selectAll(<%- classPOName %>.class, "t");
         for (int i = 1; i <= pageIndexMax; i++) {
+            <%_ if (table.modelConfig && table.modelConfig.enableLogicDelete) { -%>
+            IPage<<%- classPOName %>> pageResult = mapper.logicSelectPage(new Page<>(i, 10000L), wrapper);
+            <%_ } else { -%>
             IPage<<%- classPOName %>> pageResult = mapper.selectPage(new Page<>(i, 10000L), wrapper);
+            <%_ } -%>
             records.addAll(pageResult.getRecords());
         }
 
