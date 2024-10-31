@@ -747,7 +747,7 @@ export class WebFtpl extends MainHandler {
         // 递归处理子表格信息
         if (tableInfo.children != null && tableInfo.children.length > 0) {
             for (let child of tableInfo.children) {
-                this.buildUserArray(auditorArray, child, prefix)
+                this.buildAuditorArray(auditorArray, child, prefix)
             }
         }
     }
