@@ -60,7 +60,11 @@ import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumArrayDeserializer
 public class <%- util.capFirst(className) %> extends FORM implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    <%_ fields.forEach(field => {-%>
+    <%_ fields.forEach(field => {
+        if (field.fieldType == "RELATION_MS_SLAVE") {
+            return true;
+        }
+    -%>
     /**
      * <%- field.displayName %>
      */

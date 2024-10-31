@@ -4943,7 +4943,276 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
     @Override
     public Object listByMode(<%- className %>ListByModeCriteria query) {
-        return null;
+
+        // 构建上下文
+        Map<String, Object> context = MapUtil.<String, Object>builder()
+                .put("query", query)
+                .build();
+
+        // 执行预留前置事件
+        <%- util.uncapFirst(className) %>Plugin.beforeOnListByModeQuery(query, "list", context);
+
+        // 构建返回结果集
+        List<<%- className %>ListByModeVO> results = new ArrayList<>();
+
+        // 构建查询条件
+        MPJLambdaWrapper<<%- classPOName %>> wrapper = <%- className %>SearchUtil.constructWrapper(query);
+        wrapper.getSelectColumns().clear();
+
+        // 查询主模型数据总数量
+        Long count = mapper.selectCount(wrapper);
+
+        // 仅查询数量
+        if (<%- className %>ListByModeCriteria.<%- className %>ListByModeCriteriaOption.ResultType.COUNT.equals(query.get__option__().getResultType())) {
+            return count;
+        }
+
+        // 主模型数据集合
+        List<<%- classPOName %>> records = new ArrayList<>();
+
+        // 主模型数据总数量除以每页数量得到页码最大值
+        int pageIndexMax = 10;
+
+        if (ObjUtil.isNotEmpty(count)) {
+            pageIndexMax = NumberUtil.ceilDiv(count.intValue(), 10000);
+        }
+
+        // 滚动分页查询主模型数据
+        wrapper.selectAll(<%- classPOName %>.class, "t");
+        for (int i = 1; i <= pageIndexMax; i++) {
+            IPage<<%- classPOName %>> pageResult = mapper.selectPage(new Page<>(i, 10000L), wrapper);
+            records.addAll(pageResult.getRecords());
+        }
+
+        // 没有数据直接返回
+        if (CollUtil.isEmpty(records)) {
+
+            // 执行预留后置事件（全部）
+            <%- util.uncapFirst(className) %>Plugin.afterOnListByModeQuery(results, "list", context);
+
+            // 返回结果
+            return results;
+        }
+
+        // 主模型数据切片
+        List<List<<%- classPOName %>>> masterSplitList = ListUtil.split(records, 200);
+
+        // 循环处理主模型数据，补充关联数据
+        masterSplitList.forEach(masterRecords -> {
+
+            <%_ if (table.children != null && table.children.length > 0) { -%>
+            // ======================以下是主模型的引用模型的查询======================
+                <%_ for (let child of table.children) { -%>
+                    <%_ if (child.relationType == "RELATION_SINGLE_REF" || child.relationType == "RELATION_MS_MASTER") { -%>
+                        <%_ let primaryKey = fn.getPrimaryKey(child)
+                            let enableLogicDelete = child.modelConfig && child.modelConfig.enableLogicDelete ? child.modelConfig.enableLogicDelete : false;
+                        -%>
+            // 查询关联数据（<%- util.capFirst(child.code) %>，引用）
+            Map<<%- child.relationField.codeFieldType %>, <%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(child.code) %>POMap = MasterRefUtil.getObjectRefMap(
+                    masterRecords,
+                    <%- classPOName %>::get<%- util.capFirst(child.masterRelationField.fieldName) %>,
+                    <%- util.uncapFirst(child.code) %>Service.getMapper(),
+                    <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>,
+                    <%- enableLogicDelete %>
+            );
+                    <%_ } -%>
+                <%_ } -%>
+            // ======================以上是主模型的引用模型的查询======================
+            <%_ } -%>
+
+            <%_ if (table.children != null && table.children.length > 0) { -%>
+            // ======================以下是主模型的从模型的查询======================
+                <%_ for (let child of table.children) { -%>
+                    <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
+                        <%_ let primaryKey = fn.getPrimaryKey(child)
+                            let enableLogicDelete = child.modelConfig && child.modelConfig.enableLogicDelete ? child.modelConfig.enableLogicDelete : false;
+                        -%>
+            // 查询关联数据（<%- util.capFirst(child.code) %>，主从）
+
+            // 主模型所有<%- util.capFirst(child.relationField.refModelFieldName) %>集合
+            List<<%- child.relationField.codeFieldType %>> <%- util.uncapFirst(child.relationField.refModelFieldName) %>List = masterRecords.stream().map(<%- classPOName %>::get<%- util.capFirst(child.relationField.refModelFieldName) %>).collect(Collectors.toList());
+
+            // 查询关联数据（<%- util.capFirst(child.code) %>，主从）
+            Map<<%- child.relationField.codeFieldType %>, List<<%- util.capFirst(child.code) %>PO>> <%- util.uncapFirst(child.code) %>POMap = MasterRefUtil.getListRefMap(
+                    <%- util.uncapFirst(child.relationField.refModelFieldName) %>List,
+                    <%- util.uncapFirst(child.code) %>Service.getMapper(),
+                    <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(child.relationField.fieldName) %>,
+                    <%- enableLogicDelete %>
+            );
+
+            // 从模型集合（<%- util.capFirst(child.code) %>）
+            List<<%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(child.code) %>List = <%- util.uncapFirst(child.code) %>POMap.values().stream()
+                    .flatMap(Collection::stream)
+                    .collect(Collectors.toList());
+
+                        <%_ if (child.children != null && child.children.length > 0) { -%>
+            // ======================以下是从模型的引用模型的查询======================
+
+                            <%_ for (let tertiary of child.children) { -%>
+                                <%_ if (tertiary.relationType == "RELATION_SINGLE_REF" || tertiary.relationType == "RELATION_MS_MASTER") { -%>
+                                    <%_ let primaryKey = fn.getPrimaryKey(tertiary)
+                                        let enableLogicDelete = tertiary.modelConfig && tertiary.modelConfig.enableLogicDelete ? tertiary.modelConfig.enableLogicDelete : false;
+                                    -%>
+            // 查询关联数据-单个（<%- util.capFirst(tertiary.code) %>，引用）
+            Map<<%- tertiary.relationField.codeFieldType %>, <%- util.capFirst(tertiary.code) %>PO> <%- util.uncapFirst(tertiary.code) %>POMap = MasterRefUtil.getObjectRefMap(
+                    <%- util.uncapFirst(child.code) %>List,
+                    <%- util.capFirst(child.code) %>PO::get<%- util.capFirst(tertiary.masterRelationField.fieldName) %>,
+                    <%- util.uncapFirst(tertiary.code) %>Service.getMapper(),
+                    <%- util.capFirst(tertiary.code) %>PO::get<%- util.capFirst(tertiary.relationField.fieldName) %>,
+                    <%- enableLogicDelete %>
+            );
+
+                                <%_ } -%>
+                            <%_ } -%>
+            // ======================以上是从模型的引用模型的查询======================
+                        <%_ } -%>
+
+                        <%_ if (child.children != null && child.children.length > 0) { -%>
+            // ======================以下是从模型的孙模型的查询======================
+
+                            <%_ for (let tertiary of child.children) { -%>
+                                <%_ if (tertiary.relationType == "RELATION_MS_SLAVE") { -%>
+                                    <%_ let primaryKey = fn.getPrimaryKey(tertiary)
+                                        let enableLogicDelete = tertiary.modelConfig && tertiary.modelConfig.enableLogicDelete ? tertiary.modelConfig.enableLogicDelete : false;
+                                    -%>
+            // 从模型所有<%- util.uncapFirst(tertiary.relationField.refModelFieldName) %>集合
+            List<<%- tertiary.relationField.codeFieldType %>> <%- util.uncapFirst(tertiary.relationField.refModelFieldName) %>List = <%- util.uncapFirst(child.code) %>POMap.values().stream()
+                    .flatMap(Collection::stream)
+                    .map(<%- util.uncapFirst(child.code) %>PO::get<%- util.capFirst(tertiary.relationField.refModelFieldName) %>)
+                    .collect(Collectors.toList());
+
+            Map<<%- tertiary.relationField.codeFieldType %>, List<<%- util.capFirst(tertiary.code) %>PO>> <%- util.uncapFirst(tertiary.code) %>POMap = MasterRefUtil.getListRefMap(
+                    <%- util.uncapFirst(tertiary.relationField.refModelFieldName) %>List,
+                    <%- util.uncapFirst(tertiary.code) %>Service.getMapper(),
+                    <%- util.capFirst(tertiary.code) %>PO::get<%- util.capFirst(tertiary.relationField.fieldName) %>,
+                    <%- enableLogicDelete %>
+            );
+
+            // 孙模型集合（<%- util.capFirst(tertiary.code) %>）
+            List<<%- util.capFirst(tertiary.code) %>PO> <%- util.uncapFirst(tertiary.code) %>List = <%- util.uncapFirst(tertiary.code) %>POMap.values().stream()
+                    .flatMap(Collection::stream)
+                    .collect(Collectors.toList());
+
+                                    <%_ if (tertiary.children != null && tertiary.children.length > 0) { -%>
+            // ======================以下是孙模型的引用模型的查询======================
+
+                                        <%_ for (let item of tertiary.children) { -%>
+                                            <%_ if (item.relationType == "RELATION_SINGLE_REF" || item.relationType == "RELATION_MS_MASTER") { -%>
+                                                <%_ let primaryKey = fn.getPrimaryKey(item)
+                                                    let enableLogicDelete = item.modelConfig && item.modelConfig.enableLogicDelete ? item.modelConfig.enableLogicDelete : false;
+                                                -%>
+            // 查询关联数据-单个（<%- util.capFirst(item.code) %>，引用）
+            Map<<%- item.relationField.codeFieldType %>, <%- util.capFirst(item.code) %>PO> <%- util.uncapFirst(item.code) %>POMap = MasterRefUtil.getObjectRefMap(
+                    <%- util.uncapFirst(tertiary.code) %>List,
+                    <%- util.capFirst(tertiary.code) %>PO::get<%- util.capFirst(item.masterRelationField.fieldName) %>,
+                    <%- util.uncapFirst(item.code) %>Service.getMapper(),
+                    <%- util.capFirst(item.code) %>PO::get<%- util.capFirst(item.relationField.fieldName) %>,
+                    <%- enableLogicDelete %>
+            );
+
+                                            <%_ } -%>
+                                        <%_ } -%>
+            // ======================以上是孙模型的引用模型的查询======================
+                                    <%_ } -%>
+                                <%_ } -%>
+                            <%_ } -%>
+            // ======================以上是从模型的孙模型的查询======================
+                        <%_ } -%>
+                    <%_ } -%>
+                <%_ } -%>
+            // ======================以上是主模型的从模型的查询======================
+            <%_ } -%>
+
+            // 循环填充主模型数据关联数据
+            for (<%- classPOName %> masterRecord : masterRecords) {
+
+                <%_
+                    quoteModelList = [];
+                    quoteModelStr = "";
+                    quoteModelList.push("masterRecord")
+                -%>
+                <%_ if (table.children != null && table.children.length > 0) { -%>
+                    <%_ for (let child of table.children) { -%>
+                        <%_ if (child.relationType == "RELATION_SINGLE_REF" || child.relationType == "RELATION_MS_MASTER") { -%>
+                            <%_ quoteModelList.push(util.uncapFirst(child.code) + "PO") -%>
+                // 关联数据-单个（<%- util.capFirst(child.code) %>，引用）
+                <%- util.capFirst(child.code) %>PO <%- util.uncapFirst(child.code) %>PO = <%- util.uncapFirst(child.code) %>POMap.get(masterRecord.get<%- util.capFirst(child.masterRelationField.fieldName) %>());
+
+                        <%_ } -%>
+                        <%_ if (child.relationType == "RELATION_MS_SLAVE") { -%>
+                            <%_ quoteModelList.push(util.uncapFirst(child.code) + "POs") -%>
+                // 关联数据（<%- util.capFirst(child.code) %>，主从）
+                List<<%- util.capFirst(child.code) %>PO> <%- util.uncapFirst(child.code) %>POs = <%- util.uncapFirst(child.code) %>POMap.get(masterRecord.get<%- util.capFirst(child.relationField.refModelFieldName) %>());
+
+                            <%_ if (child.children != null && child.children.length > 0) { -%>
+                                <%_ for (let tertiary of child.children) { -%>
+                                    <%_ quoteModelList.push(util.uncapFirst(tertiary.code) + "POMap") -%>
+                                    <%_ if (tertiary.relationField == "RELATION_MS_SLAVE" && tertiary.children != null && tertiary.children.length > 0) { -%>
+                                        <%_ for (let tertiaryChild of tertiary.children) { -%>
+                                            <%_ quoteModelList.push(util.uncapFirst(tertiaryChild.code) + "POMap") -%>
+                                        <%_ } -%>
+                                    <%_ } -%>
+                                <%_ } -%>
+                            <%_ } -%>
+                        <%_ } -%>
+                    <%_ } -%>
+                <%_ } -%>
+                <%_ quoteModelStr = quoteModelList.join(", ") -%>
+                // PO转VO
+                <%- className %>ListByModeVO result = <%- className %>Convert.toListByModeVo(<%- quoteModelStr %>);
+
+                // ======================以下是主模型的关联字段的查询======================
+                <%_ if (table.modelFields != null && table.modelFields.length > 0) { -%>
+                <%_ for (let field of table.modelFields) { -%>
+                    <%_ if (field.fieldType == "USER_MULTIPLE_CHOICE") { -%>
+                // 查询人员多选关联记录
+                List<MultiUserRefPO> <%- util.uncapFirst(field.fieldName) %>StaffPOList = multiUserRefMapper.selectByRefId(
+                        <%- classPOName%>.TABLE_NAME,
+                        <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>,
+                        String.valueOf(masterRecord.getId())
+                );
+                List<String> <%- util.uncapFirst(field.fieldName) %> = <%- util.uncapFirst(field.fieldName) %>StaffPOList.stream().map(MultiUserRefPO::getUserId).collect(Collectors.toList());
+                result.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(field.fieldName) %>);
+
+                    <%_ } -%>
+                    <%_ if (field.fieldType == "DEPT_MULTIPLE_CHOICE") { -%>
+                // 查询人员多选关联记录
+                List<MultiDeptRefPO> <%- util.uncapFirst(field.fieldName) %>DeptPOList = multiDeptRefMapper.selectByRefId(
+                        <%- classPOName %>.TABLE_NAME,
+                        <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>,
+                        String.valueOf(masterRecord.getId())
+                );
+                List<String> <%- util.uncapFirst(field.fieldName) %> = <%- util.uncapFirst(field.fieldName) %>DeptPOList.stream().map(MultiDeptRefPO::getDeptId).collect(Collectors.toList());
+                result.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(field.fieldName) %>);
+
+                    <%_ } -%>
+                    <%_ if (field.fieldType == "FILE_ATTACHMENT" || field.fieldType == "FILE_IMAGE") { -%>
+                // 查询附件数据关联记录
+                List<MultiFileRefPO> <%- util.uncapFirst(field.fieldName) %>DeptPOList = multiFileRefMapper.selectByRefId(
+                        <%- classPOName %>.TABLE_NAME,
+                        <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>,
+                        String.valueOf(masterRecord.getId())
+                );
+                result.setFieldFile(AttachmentFieldInfoConvert.toVOs(fieldFileDeptPOList));
+                    <%_ } -%>
+                <%_ } -%>
+            <%_ } -%>
+
+                // ======================以上是主模型的关联字段的查询======================
+
+                // 执行预留后置事件
+                <%- util.uncapFirst(className) %>Plugin.afterOnListByModeQuery(result, "list", context);
+
+                results.add(result);
+            }
+
+        });
+
+        // 执行预留后置事件（全部）
+        <%- util.uncapFirst(className) %>Plugin.afterOnListByModeQuery(results, "list", context);
+
+        // 返回结果
+        return results;
     }
 
     @Override

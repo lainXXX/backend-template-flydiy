@@ -11,6 +11,7 @@ export class PluginFtpl extends MainHandler {
     in: {
         projectInfo: any,
         baseDependence: any,
+        tables: any,
         apis: any,
         tableRelations: any,
         sqlInfos: any,
@@ -22,6 +23,7 @@ export class PluginFtpl extends MainHandler {
         this.in = {
             projectInfo: MD.projectInfo,
             baseDependence: MD.projectInfo.baseDependence,
+            tables: MD.tables,
             apis: MD.apis,
             tableRelations: MD.tableRelations,
             sqlInfos: MD.sqlInfos,
@@ -34,6 +36,7 @@ export class PluginFtpl extends MainHandler {
     async action() {
         const projectInfo = this.in.projectInfo;
         const baseDependence = this.in.baseDependence;
+        const tables = this.in.tables;
         const tableRelations = this.in.tableRelations;
         const apis = this.in.apis;
         // 主从表模型类名前缀
@@ -51,6 +54,13 @@ export class PluginFtpl extends MainHandler {
         let allPlugins: any[] = [];
 
         let defaultPlugingImports: string[] = [];
+
+        if (tables != null && tables.length > 0) {
+            for (const table of tables) {
+                allPlugins.push(util.capFirst(table.code));
+                defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${util.capFirst(table.code)}Plugin;`);
+            }
+        }
 
         if (projectInfo.modelVersionType != "NEW") {
 

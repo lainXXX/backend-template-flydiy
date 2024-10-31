@@ -986,6 +986,10 @@ public class <%- className %>Convert {
         // 主表
         <%- util.capFirst(masterTable.code) %>ListByModeVO masterTarget = new <%- util.capFirst(masterTable.code) %>ListByModeVO();
         <%_ masterTable.modelFields.forEach(field => {
+            const columnConfig = field.modelFieldConfig;
+            if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                return;
+            }
             if (field.fieldType === 'RELATION_MS_SLAVE') {
                 return;
             }
@@ -1010,7 +1014,15 @@ public class <%- className %>Convert {
         <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(masterTableRefOne.code) %>VO <%- util.uncapFirst(masterTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(masterTableRefOne.code) %>VO();
         if (<%- util.uncapFirst(masterTableRefOne.code) %>PO != null) {
         <%_
-        masterTableRefOne.modelFields.forEach(field => { -%>
+        masterTableRefOne.modelFields.forEach(field => {
+            const columnConfig = field.modelFieldConfig;
+            if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                return;
+            }
+            if (field.fieldType === 'RELATION_MS_SLAVE') {
+                return;
+            }
+        -%>
             <%- util.uncapFirst(masterTableRefOne.code) %>VO.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(masterTableRefOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
         <%_
         }) -%>
@@ -1027,6 +1039,10 @@ public class <%- className %>Convert {
                 // 单个从表
                 <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO slaveTarget = new <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO();
                 <%_ slaveTableOne.modelFields.forEach(field => {
+                    const columnConfig = field.modelFieldConfig;
+                    if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                        return;
+                    }
                     if (field.fieldType === 'RELATION_MS_SLAVE') {
                         return;
                     }
@@ -1051,9 +1067,13 @@ public class <%- className %>Convert {
                     mothedSlaveTableRef.forEach(slaveTableRefOne => { -%>
                     // 单个从表的引用表
                     <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO <%- util.uncapFirst(slaveTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO();
-                    <%- util.capFirst(slaveTableRefOne.code) %>PO <%- util.uncapFirst(slaveTableRefOne.code) %>PO = <%- util.uncapFirst(slaveTableRefOne.code) %>POMap.get(source.get<%- util.capFirst(slaveTableRefOne.relationField.fieldName) %>);
+                    <%- util.capFirst(slaveTableRefOne.code) %>PO <%- util.uncapFirst(slaveTableRefOne.code) %>PO = <%- util.uncapFirst(slaveTableRefOne.code) %>POMap.get(source.get<%- util.capFirst(slaveTableRefOne.relationField.fieldName) %>());
                     if (<%- util.uncapFirst(slaveTableRefOne.code) %>PO != null) {
                     <%_ slaveTableRefOne.modelFields.forEach(field => {
+                        const columnConfig = field.modelFieldConfig;
+                        if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                            return;
+                        }
                         if (field.fieldType === 'RELATION_MS_SLAVE') {
                             return;
                         }
@@ -1075,6 +1095,10 @@ public class <%- className %>Convert {
                                 // 单个孙表
                                 <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO tertiaryTarget = new <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO();
                                 <%_ grandsonTableOne.modelFields.forEach(field => {
+                                    const columnConfig = field.modelFieldConfig;
+                                    if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                                        return;
+                                    }
                                     if (field.fieldType === 'RELATION_MS_SLAVE') {
                                         return;
                                     }
@@ -1095,9 +1119,13 @@ public class <%- className %>Convert {
                                     mothedGrandsonTableRef.forEach(grandsonTableRefOne => { -%>
                                 // 单个孙表的引用表
                                 <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO.<%- util.capFirst(grandsonTableRefOne.code) %>VO <%- util.uncapFirst(grandsonTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>ListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO.<%- util.capFirst(grandsonTableRefOne.code) %>VO();
-                                <%- util.capFirst(grandsonTableRefOne.code) %>PO <%- util.uncapFirst(grandsonTableRefOne.code) %>PO = <%- util.uncapFirst(grandsonTableRefOne.code) %>POMap.get(<%- util.uncapFirst(grandsonTableOne.code) %>PO.getProductId());
+                                <%- util.capFirst(grandsonTableRefOne.code) %>PO <%- util.uncapFirst(grandsonTableRefOne.code) %>PO = <%- util.uncapFirst(grandsonTableRefOne.code) %>POMap.get(<%- util.uncapFirst(grandsonTableOne.code) %>PO.get<%- util.capFirst(grandsonTableOne.relationField.fieldName) %>());
                                 if (<%- util.uncapFirst(grandsonTableRefOne.code) %>PO != null) {
                                 <%_ grandsonTableRefOne.modelFields.forEach(field => {
+                                    const columnConfig = field.modelFieldConfig;
+                                    if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                                        return;
+                                    }
                                     if (field.fieldType === 'RELATION_MS_SLAVE') {
                                         return;
                                     }
@@ -1140,6 +1168,10 @@ public class <%- className %>Convert {
         // 主表
         <%- util.capFirst(masterTable.code) %>PageListByModeVO masterTarget = new <%- util.capFirst(masterTable.code) %>PageListByModeVO();
         <%_ masterTable.modelFields.forEach(field => {
+            const columnConfig = field.modelFieldConfig;
+            if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                return;
+            }
             if (field.fieldType === 'RELATION_MS_SLAVE') {
                 return;
             }
@@ -1163,8 +1195,14 @@ public class <%- className %>Convert {
         // 主表的引用表
         <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(masterTableRefOne.code) %>VO <%- util.uncapFirst(masterTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(masterTableRefOne.code) %>VO();
         if (<%- util.uncapFirst(masterTableRefOne.code) %>PO != null) {
-        <%_
-        masterTableRefOne.modelFields.forEach(field => { -%>
+        <%_ masterTableRefOne.modelFields.forEach(field => {
+            const columnConfig = field.modelFieldConfig;
+            if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                return;
+            }
+            if (field.fieldType === 'RELATION_MS_SLAVE') {
+                return;
+            } -%>
             <%- util.uncapFirst(masterTableRefOne.code) %>VO.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(masterTableRefOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
         <%_
         }) -%>
@@ -1181,6 +1219,10 @@ public class <%- className %>Convert {
                 // 单个从表
                 <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO slaveTarget = new <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO();
                 <%_ slaveTableOne.modelFields.forEach(field => {
+                    const columnConfig = field.modelFieldConfig;
+                    if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                        return;
+                    }
                     if (field.fieldType === 'RELATION_MS_SLAVE') {
                         return;
                     }
@@ -1205,7 +1247,7 @@ public class <%- className %>Convert {
                     mothedSlaveTableRef.forEach(slaveTableRefOne => { -%>
                     // 单个从表的引用表
                     <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO <%- util.uncapFirst(slaveTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(slaveTableRefOne.code) %>VO();
-                    <%- util.capFirst(slaveTableRefOne.code) %>PO <%- util.uncapFirst(slaveTableRefOne.code) %>PO = <%- util.uncapFirst(slaveTableRefOne.code) %>POMap.get(source.get<%- util.capFirst(slaveTableRefOne.relationField.fieldName) %>);
+                    <%- util.capFirst(slaveTableRefOne.code) %>PO <%- util.uncapFirst(slaveTableRefOne.code) %>PO = <%- util.uncapFirst(slaveTableRefOne.code) %>POMap.get(source.get<%- util.capFirst(slaveTableRefOne.relationField.fieldName) %>());
                     if (<%- util.uncapFirst(slaveTableRefOne.code) %>PO != null) {
                     <%_ slaveTableRefOne.modelFields.forEach(field => { -%>
                         <%- util.uncapFirst(slaveTableRefOne.code) %>VO.set<%- util.capFirst(field.fieldName) %>(<%- util.uncapFirst(slaveTableRefOne.code) %>PO.get<%- util.capFirst(field.fieldName) %>());
@@ -1225,6 +1267,10 @@ public class <%- className %>Convert {
                                 // 单个孙表
                                 <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO tertiaryTarget = new <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO();
                                 <%_ grandsonTableOne.modelFields.forEach(field => {
+                                    const columnConfig = field.modelFieldConfig;
+                                    if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                                        return;
+                                    }
                                     if (field.fieldType === 'RELATION_MS_SLAVE') {
                                         return;
                                     }
@@ -1245,9 +1291,13 @@ public class <%- className %>Convert {
                                     mothedGrandsonTableRef.forEach(grandsonTableRefOne => { -%>
                                 // 单个孙表的引用表
                                 <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO.<%- util.capFirst(grandsonTableRefOne.code) %>VO <%- util.uncapFirst(grandsonTableRefOne.code) %>VO = new <%- util.capFirst(masterTable.code) %>PageListByModeVO.<%- util.capFirst(slaveTableOne.code) %>VO.<%- util.capFirst(grandsonTableOne.code) %>VO.<%- util.capFirst(grandsonTableRefOne.code) %>VO();
-                                <%- util.capFirst(grandsonTableRefOne.code) %>PO <%- util.uncapFirst(grandsonTableRefOne.code) %>PO = <%- util.uncapFirst(grandsonTableRefOne.code) %>POMap.get(<%- util.uncapFirst(grandsonTableOne.code) %>PO.getProductId());
+                                <%- util.capFirst(grandsonTableRefOne.code) %>PO <%- util.uncapFirst(grandsonTableRefOne.code) %>PO = <%- util.uncapFirst(grandsonTableRefOne.code) %>POMap.get(<%- util.uncapFirst(grandsonTableOne.code) %>PO.get<%- util.capFirst(grandsonTableOne.relationField.fieldName) %>());
                                 if (<%- util.uncapFirst(grandsonTableRefOne.code) %>PO != null) {
                                 <%_ grandsonTableRefOne.modelFields.forEach(field => {
+                                    const columnConfig = field.modelFieldConfig;
+                                    if (columnConfig && columnConfig.translate && columnConfig.translate.modelColumn) {
+                                        return;
+                                    }
                                     if (field.fieldType === 'RELATION_MS_SLAVE') {
                                         return;
                                     }
