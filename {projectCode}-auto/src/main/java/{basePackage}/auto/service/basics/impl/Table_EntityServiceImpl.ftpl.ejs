@@ -3836,7 +3836,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                         }
                         // 新增附件数据
                         List<String> multiIds = multiPOList.stream().map(MultiFileRefPO::getFileId).collect(Collectors.toList());
-                        List<AttachmentFieldInfo> insertAttachList = masterForm.getFieldFile().stream().filter(t -> !multiIds.contains(t.getFileId())).collect(Collectors.toList());
+                        List<AttachmentFieldInfo> insertAttachList = masterForm.get<%- util.capFirst(field.fieldName) %>().stream().filter(t -> !multiIds.contains(t.getFileId())).collect(Collectors.toList());
                         if (CollUtil.isNotEmpty(insertAttachList)) {
                             multiFileRefMapper.batchSave(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, insertAttachList, String.valueOf(masterRecord.getId()));
                         }
@@ -3961,7 +3961,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                         }
                                         // 新增附件数据
                                         List<String> multiIds = multiPOList.stream().map(MultiFileRefPO::getFileId).collect(Collectors.toList());
-                                        List<AttachmentFieldInfo> insertAttachList = slaveForm.getFieldFile().stream().filter(t -> !multiIds.contains(t.getFileId())).collect(Collectors.toList());
+                                        List<AttachmentFieldInfo> insertAttachList = slaveForm.get<%- util.capFirst(field.fieldName) %>().stream().filter(t -> !multiIds.contains(t.getFileId())).collect(Collectors.toList());
                                         if (CollUtil.isNotEmpty(insertAttachList)) {
                                             multiFileRefMapper.batchSave(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, insertAttachList, String.valueOf(slaveRecord.getId()));
                                         }
@@ -4165,7 +4165,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                             }
                                             // 新增附件数据
                                             List<String> multiIds = multiPOList.stream().map(MultiFileRefPO::getFileId).collect(Collectors.toList());
-                                            List<AttachmentFieldInfo> insertAttachList = slaveForm.getFieldFile().stream().filter(t -> !multiIds.contains(t.getFileId())).collect(Collectors.toList());
+                                            List<AttachmentFieldInfo> insertAttachList = slaveForm.get<%- util.capFirst(field.fieldName) %>().stream().filter(t -> !multiIds.contains(t.getFileId())).collect(Collectors.toList());
                                             if (CollUtil.isNotEmpty(insertAttachList)) {
                                                 multiFileRefMapper.batchSave(<%- util.capFirst(child.code) %>PO.TABLE_NAME, <%- util.capFirst(child.code) %>PO.<%- util.toUpperCase(field.columnName) + '_NAME' %>, insertAttachList, String.valueOf(slaveRecord.getId()));
                                             }
@@ -4950,7 +4950,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                         <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>,
                         String.valueOf(masterRecord.getId())
                 );
-                result.setFieldFile(AttachmentFieldInfoConvert.toVOs(fieldFileDeptPOList));
+                result.set<%- util.capFirst(field.fieldName) %>(AttachmentFieldInfoConvert.toVOs(<%- util.uncapFirst(field.fieldName) %>DeptPOList));
                     <%_ } -%>
                 <%_ } -%>
             <%_ } -%>
@@ -5234,7 +5234,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                         <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>,
                         String.valueOf(masterRecord.getId())
                 );
-                result.setFieldFile(AttachmentFieldInfoConvert.toVOs(fieldFileDeptPOList));
+                result.set<%- util.capFirst(field.fieldName) %>(AttachmentFieldInfoConvert.toVOs(<%- util.uncapFirst(field.fieldName) %>DeptPOList));
                     <%_ } -%>
                 <%_ } -%>
             <%_ } -%>
