@@ -43,10 +43,6 @@ export class ListenerFtpl extends MainHandler {
         // 代码源文件的基础路径
         const autoSourceBasePath = `${this.in.projectCode}-auto/src/main/java/${this.in.basePackage}/auto`;
 
-        if (tables == null || tables.length == 0) {
-            return;
-        }
-
         let allListeners: any[] = [];
 
         // 旧版工作流监听，无需生成
