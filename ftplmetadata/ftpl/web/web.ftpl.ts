@@ -339,155 +339,155 @@ export class WebFtpl extends MainHandler {
                 util: util,
             }));
 
-        if (apis !== null && apis.length !== 0) {
-            // logicController
-            for (const api of apis) {
-                // 主键id数据类型
-                const className = api.className;
-                const apiHasVo = api.apiDefinitions.some(m => m.outParams.some(item => item.propertyType == "Object"));
-                const logicServiceType = util.capFirst(logicClassNamePrefix) + className + 'LogicService';
-                let logicControllerImports: string[] = [];
-                let clientImports: string[] = [];
-                logicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.logic.${logicServiceType};`);
-                logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
-                logicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
-                logicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
-                logicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
-                logicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportRuleEnum;`);
-                logicControllerImports.push(`import ${projectInfo.basePackage}.auto.extend.poi.excel.*;`);
-                logicControllerImports.push(`import ${projectInfo.basePackage}.auto.annotation.Idempotent;`);
-
-                if (apiHasVo) {
-                    logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
-                    clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
-                }
-
-                const apiHasForm = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams.length);
-                if (apiHasForm) {
-                    logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
-                    clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
-                }
-
-                const apiHasQuery = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams.length);
-                if (apiHasQuery) {
-                    logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
-                    clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
-                }
-
-                const apiHasAdvanceQuery = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams.length);
-                if (apiHasAdvanceQuery) {
-                }
-
-
-                let isGenerate = false;
-                let isGenerateApi = false;
-                let isInner = false;
-                let isOpen = false;
-                api.apiDefinitions.forEach(apiDefinition => {
-                    if (apiDefinition.base.subType !== "SWAGGER" && apiDefinition.base.subType !== "JOB" && apiDefinition.base.subType !== "APPLICATION") {
-                        isGenerate = true;
-                    }
-                    if (apiDefinition.base.subType !== "SWAGGER" && apiDefinition.base.subType !== "JOB" && apiDefinition.base.subType !== "APPLICATION" && apiDefinition.base.subType !== "CONNECTOR") {
-                        isGenerateApi = true;
-                    }
-                    if (apiDefinition.exposeApi === '1' || apiDefinition.exposeApi === '3') {
-                        isInner = true;
-                    }
-                    if (apiDefinition.exposeApi === '2' || apiDefinition.exposeApi === '3') {
-                        isOpen = true
-                    }
-                })
-
-                basePackage = projectInfo.basePackage + ".auto.web.logic.normal";
-                if (isGenerate) {
-                    await fs.writeFile(`${autoSourceBasePath}/web/logic/normal/${util.capFirst(logicClassNamePrefix) + className}LogicController.java`, await ejs.renderFtplEjs(
-                        `/${autoEjsBasePath}/web/logic/normal/Logic_EntityController.ftpl.ejs`,
-                        {
-                            api: api,
-                            projectInfo: projectInfo,
-                            baseDependence: baseDependence,
-                            basePackage: basePackage,
-                            apiClassName: className,
-                            logicControllerImports: logicControllerImports,
-                            logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
-                            util: util,
-                            fn: this.fn,
-                            auditorFields: auditorFields,
-                            tables: tables
-                        }));
-                }
-
-                basePackage = projectInfo.basePackage + ".auto.web.logic.inner";
-                if (isGenerateApi && isInner) {
-                    await fs.writeFile(`${autoSourceBasePath}/web/logic/inner/${util.capFirst(logicClassNamePrefix) + className}LogicInnerController.java`, await ejs.renderFtplEjs(
-                        `/${autoEjsBasePath}/web/logic/inner/Logic_EntityInnerController.ftpl.ejs`,
-                        {
-                            api: api,
-                            projectInfo: projectInfo,
-                            baseDependence: baseDependence,
-                            basePackage: basePackage,
-                            apiClassName: className,
-                            logicControllerImports: logicControllerImports,
-                            logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
-                            util: util,
-                            fn: this.fn,
-                            auditorFields: auditorFields
-                        }));
-                }
-
-                basePackage = projectInfo.basePackage + ".auto.web.logic.open";
-                if (isGenerateApi && isOpen) {
-                    await fs.writeFile(`${autoSourceBasePath}/web/logic/open/${util.capFirst(logicClassNamePrefix) + className}LogicOpenController.java`, await ejs.renderFtplEjs(
-                        `/${autoEjsBasePath}/web/logic/open/Logic_EntityOpenController.ftpl.ejs`,
-                        {
-                            api: api,
-                            projectInfo: projectInfo,
-                            baseDependence: baseDependence,
-                            basePackage: basePackage,
-                            apiClassName: className,
-                            logicControllerImports: logicControllerImports,
-                            logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
-                            util: util,
-                            fn: this.fn,
-                            auditorFields: auditorFields
-                        }));
-                }
-
-                basePackage = projectInfo.basePackage + ".auto.api.inner";
-
-
-                if (isGenerateApi && isInner) {
-                    await fs.writeFile(`${autoSourceApiBasePath}/api/inner/${util.capFirst(logicClassNamePrefix) + className}InnerApi.java`, await ejs.renderFtplEjs(
-                        `/${autoEjsApiBasePath}/api/inner/Logic_FeignInnerClient.ftpl.ejs`,
-                        {
-                            api: api,
-                            projectInfo: projectInfo,
-                            baseDependence: baseDependence,
-                            basePackage: basePackage,
-                            clientImports: clientImports,
-                            apiClassName: className,
-                            util: util,
-                            fn: this.fn
-                        }));
-                }
-
-                basePackage = projectInfo.basePackage + ".auto.api.open";
-                if (isGenerateApi && isOpen) {
-                    await fs.writeFile(`${autoSourceApiBasePath}/api/open/${util.capFirst(logicClassNamePrefix) + className}OpenApi.java`, await ejs.renderFtplEjs(
-                        `/${autoEjsApiBasePath}/api/open/Logic_FeignOpenClient.ftpl.ejs`,
-                        {
-                            api: api,
-                            projectInfo: projectInfo,
-                            baseDependence: baseDependence,
-                            basePackage: basePackage,
-                            clientImports: clientImports,
-                            apiClassName: className,
-                            util: util,
-                            fn: this.fn
-                        }));
-                }
-            }
-        }
+        // if (apis !== null && apis.length !== 0) {
+        //     // logicController
+        //     for (const api of apis) {
+        //         // 主键id数据类型
+        //         const className = api.className;
+        //         const apiHasVo = api.apiDefinitions.some(m => m.outParams.some(item => item.propertyType == "Object"));
+        //         const logicServiceType = util.capFirst(logicClassNamePrefix) + className + 'LogicService';
+        //         let logicControllerImports: string[] = [];
+        //         let clientImports: string[] = [];
+        //         logicControllerImports.push(`import ${projectInfo.basePackage}.auto.service.logic.${logicServiceType};`);
+        //         logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.*;`);
+        //         logicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ExcelTranslateUtil;`);
+        //         logicControllerImports.push(`import ${projectInfo.basePackage}.auto.util.ObjectIsNotNullUtil;`);
+        //         logicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportModeEnum;`);
+        //         logicControllerImports.push(`import ${projectInfo.basePackage}.auto.enums.ImportRuleEnum;`);
+        //         logicControllerImports.push(`import ${projectInfo.basePackage}.auto.extend.poi.excel.*;`);
+        //         logicControllerImports.push(`import ${projectInfo.basePackage}.auto.annotation.Idempotent;`);
+        //
+        //         if (apiHasVo) {
+        //             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
+        //             clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.logic.*;`);
+        //         }
+        //
+        //         const apiHasForm = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'update').some(m => m.inputParams.length);
+        //         if (apiHasForm) {
+        //             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
+        //             clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.logic.*;`);
+        //         }
+        //
+        //         const apiHasQuery = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'query').some(m => m.inputParams.length);
+        //         if (apiHasQuery) {
+        //             logicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
+        //             clientImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.logic.*;`);
+        //         }
+        //
+        //         const apiHasAdvanceQuery = api.apiDefinitions.filter(m => this.fn.isInputObjectForm(m.base.apiType) === 'advance_query').some(m => m.inputParams.length);
+        //         if (apiHasAdvanceQuery) {
+        //         }
+        //
+        //
+        //         let isGenerate = false;
+        //         let isGenerateApi = false;
+        //         let isInner = false;
+        //         let isOpen = false;
+        //         api.apiDefinitions.forEach(apiDefinition => {
+        //             if (apiDefinition.base.subType !== "SWAGGER" && apiDefinition.base.subType !== "JOB" && apiDefinition.base.subType !== "APPLICATION") {
+        //                 isGenerate = true;
+        //             }
+        //             if (apiDefinition.base.subType !== "SWAGGER" && apiDefinition.base.subType !== "JOB" && apiDefinition.base.subType !== "APPLICATION" && apiDefinition.base.subType !== "CONNECTOR") {
+        //                 isGenerateApi = true;
+        //             }
+        //             if (apiDefinition.exposeApi === '1' || apiDefinition.exposeApi === '3') {
+        //                 isInner = true;
+        //             }
+        //             if (apiDefinition.exposeApi === '2' || apiDefinition.exposeApi === '3') {
+        //                 isOpen = true
+        //             }
+        //         })
+        //
+        //         basePackage = projectInfo.basePackage + ".auto.web.logic.normal";
+        //         if (isGenerate) {
+        //             await fs.writeFile(`${autoSourceBasePath}/web/logic/normal/${util.capFirst(logicClassNamePrefix) + className}LogicController.java`, await ejs.renderFtplEjs(
+        //                 `/${autoEjsBasePath}/web/logic/normal/Logic_EntityController.ftpl.ejs`,
+        //                 {
+        //                     api: api,
+        //                     projectInfo: projectInfo,
+        //                     baseDependence: baseDependence,
+        //                     basePackage: basePackage,
+        //                     apiClassName: className,
+        //                     logicControllerImports: logicControllerImports,
+        //                     logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
+        //                     util: util,
+        //                     fn: this.fn,
+        //                     auditorFields: auditorFields,
+        //                     tables: tables
+        //                 }));
+        //         }
+        //
+        //         basePackage = projectInfo.basePackage + ".auto.web.logic.inner";
+        //         if (isGenerateApi && isInner) {
+        //             await fs.writeFile(`${autoSourceBasePath}/web/logic/inner/${util.capFirst(logicClassNamePrefix) + className}LogicInnerController.java`, await ejs.renderFtplEjs(
+        //                 `/${autoEjsBasePath}/web/logic/inner/Logic_EntityInnerController.ftpl.ejs`,
+        //                 {
+        //                     api: api,
+        //                     projectInfo: projectInfo,
+        //                     baseDependence: baseDependence,
+        //                     basePackage: basePackage,
+        //                     apiClassName: className,
+        //                     logicControllerImports: logicControllerImports,
+        //                     logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
+        //                     util: util,
+        //                     fn: this.fn,
+        //                     auditorFields: auditorFields
+        //                 }));
+        //         }
+        //
+        //         basePackage = projectInfo.basePackage + ".auto.web.logic.open";
+        //         if (isGenerateApi && isOpen) {
+        //             await fs.writeFile(`${autoSourceBasePath}/web/logic/open/${util.capFirst(logicClassNamePrefix) + className}LogicOpenController.java`, await ejs.renderFtplEjs(
+        //                 `/${autoEjsBasePath}/web/logic/open/Logic_EntityOpenController.ftpl.ejs`,
+        //                 {
+        //                     api: api,
+        //                     projectInfo: projectInfo,
+        //                     baseDependence: baseDependence,
+        //                     basePackage: basePackage,
+        //                     apiClassName: className,
+        //                     logicControllerImports: logicControllerImports,
+        //                     logicClassNamePrefix: util.capFirst(logicClassNamePrefix),
+        //                     util: util,
+        //                     fn: this.fn,
+        //                     auditorFields: auditorFields
+        //                 }));
+        //         }
+        //
+        //         basePackage = projectInfo.basePackage + ".auto.api.inner";
+        //
+        //
+        //         if (isGenerateApi && isInner) {
+        //             await fs.writeFile(`${autoSourceApiBasePath}/api/inner/${util.capFirst(logicClassNamePrefix) + className}InnerApi.java`, await ejs.renderFtplEjs(
+        //                 `/${autoEjsApiBasePath}/api/inner/Logic_FeignInnerClient.ftpl.ejs`,
+        //                 {
+        //                     api: api,
+        //                     projectInfo: projectInfo,
+        //                     baseDependence: baseDependence,
+        //                     basePackage: basePackage,
+        //                     clientImports: clientImports,
+        //                     apiClassName: className,
+        //                     util: util,
+        //                     fn: this.fn
+        //                 }));
+        //         }
+        //
+        //         basePackage = projectInfo.basePackage + ".auto.api.open";
+        //         if (isGenerateApi && isOpen) {
+        //             await fs.writeFile(`${autoSourceApiBasePath}/api/open/${util.capFirst(logicClassNamePrefix) + className}OpenApi.java`, await ejs.renderFtplEjs(
+        //                 `/${autoEjsApiBasePath}/api/open/Logic_FeignOpenClient.ftpl.ejs`,
+        //                 {
+        //                     api: api,
+        //                     projectInfo: projectInfo,
+        //                     baseDependence: baseDependence,
+        //                     basePackage: basePackage,
+        //                     clientImports: clientImports,
+        //                     apiClassName: className,
+        //                     util: util,
+        //                     fn: this.fn
+        //                 }));
+        //         }
+        //     }
+        // }
 
 
         basePackage = projectInfo.basePackage + ".auto.web.system";
@@ -747,7 +747,7 @@ export class WebFtpl extends MainHandler {
         // 递归处理子表格信息
         if (tableInfo.children != null && tableInfo.children.length > 0) {
             for (let child of tableInfo.children) {
-                this.buildUserArray(auditorArray, child, prefix)
+                this.buildAuditorArray(auditorArray, child, prefix)
             }
         }
     }
