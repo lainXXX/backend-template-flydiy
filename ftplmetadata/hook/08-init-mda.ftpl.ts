@@ -1,7 +1,7 @@
 import {util} from '@flydiy/sandbox';
-import {Model, ModelField, ModelRule} from "./entity/8.0/mda-8.0";
+import {Model, ModelField, ModelFieldPath, ModelRule} from "./entity/8.0/mda-8.0";
 import {MainHandler} from "../handler.interface";
-import {Compute_Rule_V2, Required_Rule_V2, Submit_Rule_V2} from "./entity/8.0/model-8.0";
+import {Compute_Rule_V2, Model_8_0, Required_Rule_V2, Submit_Rule_V2} from "./entity/8.0/model-8.0";
 
 export function register() {
     return new InitMdaComponent();
@@ -55,6 +55,21 @@ export class InitMdaComponent extends MainHandler {
                 model.tableName = table.name;
                 model.enableTreeStructure = table.modelConfig.enableTreeStructure;
                 model.enableLogicDelete = table.modelConfig.enableLogicDelete;
+
+                let modelFieldPath = new ModelFieldPath();
+                let userArray: string[] = [];
+                let orgArray: string[] = [];
+                let auditorArray: string[] = [];
+                this.buildUserArray(userArray, table);
+                this.buildOrgArray(orgArray, table);
+                this.buildAuditorArray(auditorArray, table)
+                modelFieldPath.user = userArray;
+                modelFieldPath.org = orgArray;
+                modelFieldPath.auditor = auditorArray;
+                modelFieldPath.pageListPrefix = "$.data.rows[*].";
+                modelFieldPath.listPrefix = "$.data[*].";
+
+                model.modelFieldPath = modelFieldPath;
 
                 let modelFields: ModelField[] = [];
 
@@ -148,5 +163,147 @@ export class InitMdaComponent extends MainHandler {
             "modelRules": modelRules
         };
     }
+
+    /**
+     * 构建用户数组
+     * 该函数用于遍历表格信息，将涉及到用户的字段添加到用户数组中
+     * 根据表格信息、模型字段、关系类型等，决定如何构建用户数组
+     *
+     * @param userArray 用户数组，用于存储找到的用户相关字段
+     * @param tableInfo 表格信息对象，包含模型字段、关系类型等信息
+     * @param prefix 字段前缀，用于处理关系字段的前缀，默认为空
+     */
+    private buildUserArray(userArray: string[], tableInfo: Model_8_0, prefix: string = "") {
+        // 检查是否有模型字段，如果没有则直接返回
+        if (tableInfo.modelFields != null && tableInfo.modelFields.length > 0) {
+            // 遍历每个模型字段
+            for (let modelField of tableInfo.modelFields) {
+                // 检查关系类型，并根据关系类型设置字段前缀
+                if (modelField.fieldType != undefined && modelField.fieldType != null) {
+                    // 主关系或单引用关系，在字段前缀后添加"*."
+                    if (modelField.fieldType == "RELATION_MS_MASTER" || modelField.fieldType == "RELATION_SINGLE_REF") {
+                        prefix = prefix + "*."
+                    } else if (modelField.fieldType == "RELATION_MS_SLAVE") {
+                        // 从关系，根据引用数量设置字段前缀
+                        if (modelField.refCount != undefined && modelField.refCount != null) {
+                            // 单一引用，在字段前缀后添加"*."
+                            if (modelField.refCount == "REF_ONE") {
+                                prefix = prefix + "*."
+                            } else if (modelField.refCount == "REF_MANY") {
+                                // 多引用，在字段前缀后添加"*[*]."
+                                prefix = prefix + "*[*]."
+                            }
+                        }
+                    }
+                }
+                // 自定义业务类型字段处理
+                if (modelField.bizType == "CUSTOM") {
+                    // 单选用户字段，直接添加到用户数组
+                    if (modelField.fieldType == "USER_SINGLE_CHOICE") {
+                        userArray.push(prefix + modelField.fieldName);
+                    } else if (modelField.fieldType == "USER_MULTIPLE_CHOICE") {
+                        // 多选用户字段，添加时带上数组标记
+                        userArray.push(prefix + modelField.fieldName + "[*]")
+                    }
+                }
+            }
+        }
+
+        // 递归处理子表格信息
+        if (tableInfo.children != null && tableInfo.children.length > 0) {
+            for (let child of tableInfo.children) {
+                this.buildUserArray(userArray, child, prefix)
+            }
+        }
+    }
+
+    private buildOrgArray(orgArray: string[], tableInfo: Model_8_0, prefix: string = "") {
+        // 检查是否有模型字段，如果没有则直接返回
+        if (tableInfo.modelFields != null && tableInfo.modelFields.length > 0) {
+            // 遍历每个模型字段
+            for (let modelField of tableInfo.modelFields) {
+                // 检查关系类型，并根据关系类型设置字段前缀
+                if (modelField.fieldType != undefined && modelField.fieldType != null) {
+                    // 主关系或单引用关系，在字段前缀后添加"*."
+                    if (modelField.fieldType == "RELATION_MS_MASTER" || modelField.fieldType == "RELATION_SINGLE_REF") {
+                        prefix = prefix + "*."
+                    } else if (modelField.fieldType == "RELATION_MS_SLAVE") {
+                        // 从关系，根据引用数量设置字段前缀
+                        if (modelField.refCount != undefined && modelField.refCount != null) {
+                            // 单一引用，在字段前缀后添加"*."
+                            if (modelField.refCount == "REF_ONE") {
+                                prefix = prefix + "*."
+                            } else if (modelField.refCount == "REF_MANY") {
+                                // 多引用，在字段前缀后添加"*[*]."
+                                prefix = prefix + "*[*]."
+                            }
+                        }
+                    }
+                }
+                // 自定义业务类型字段处理
+                if (modelField.bizType == "AUDIT_ORG_BY") {
+                    // 单选用户字段，直接添加到用户数组
+                    if (modelField.fieldType == "DEPT_SINGLE_CHOICE") {
+                        orgArray.push(prefix + modelField.fieldName);
+                    } else if (modelField.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                        // 多选用户字段，添加时带上数组标记
+                        orgArray.push(prefix + modelField.fieldName + "[*]")
+                    }
+                }
+            }
+        }
+
+        // 递归处理子表格信息
+        if (tableInfo.children != null && tableInfo.children.length > 0) {
+            for (let child of tableInfo.children) {
+                this.buildOrgArray(orgArray, child, prefix)
+            }
+        }
+    }
+
+    private buildAuditorArray(auditorArray: string[], tableInfo: Model_8_0, prefix: string = "") {
+        // 检查是否有模型字段，如果没有则直接返回
+        if (tableInfo.modelFields != null && tableInfo.modelFields.length > 0) {
+            // 遍历每个模型字段
+            for (let modelField of tableInfo.modelFields) {
+                // 检查关系类型，并根据关系类型设置字段前缀
+                if (modelField.fieldType != undefined && modelField.fieldType != null) {
+                    // 主关系或单引用关系，在字段前缀后添加"*."
+                    if (modelField.fieldType == "RELATION_MS_MASTER" || modelField.fieldType == "RELATION_SINGLE_REF") {
+                        prefix = prefix + "*."
+                    } else if (modelField.fieldType == "RELATION_MS_SLAVE") {
+                        // 从关系，根据引用数量设置字段前缀
+                        if (modelField.refCount != undefined && modelField.refCount != null) {
+                            // 单一引用，在字段前缀后添加"*."
+                            if (modelField.refCount == "REF_ONE") {
+                                prefix = prefix + "*."
+                            } else if (modelField.refCount == "REF_MANY") {
+                                // 多引用，在字段前缀后添加"*[*]."
+                                prefix = prefix + "*[*]."
+                            }
+                        }
+                    }
+                }
+                // 自定义业务类型字段处理
+                if (modelField.bizType != "CUSTOM") {
+                    // 单选用户字段，直接添加到用户数组
+                    if (modelField.fieldType == "USER_SINGLE_CHOICE") {
+                        auditorArray.push(prefix + modelField.fieldName);
+                    } else if (modelField.fieldType == "USER_MULTIPLE_CHOICE") {
+                        // 多选用户字段，添加时带上数组标记
+                        auditorArray.push(prefix + modelField.fieldName + "[*]")
+                    }
+                }
+            }
+        }
+
+        // 递归处理子表格信息
+        if (tableInfo.children != null && tableInfo.children.length > 0) {
+            for (let child of tableInfo.children) {
+                this.buildUserArray(auditorArray, child, prefix)
+            }
+        }
+    }
+
 
 }

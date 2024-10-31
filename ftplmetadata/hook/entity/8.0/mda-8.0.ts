@@ -39,6 +39,11 @@ export class Model {
      * 模型字段集
      */
     modelFields: ModelField[];
+
+    /**
+     * 模型字段路径
+     */
+    modelFieldPath: ModelFieldPath;
 }
 
 /**
@@ -138,4 +143,20 @@ export class ModelRule {
      * 计算规则
      */
     computedRules: string[];
+}
+
+/**
+ * 模型字段路径
+ */
+export class ModelFieldPath {
+
+    pageListPrefix: string;
+
+    listPrefix: string;
+
+    user: string[];
+
+    org: string[];
+
+    auditor: string[];
 }
