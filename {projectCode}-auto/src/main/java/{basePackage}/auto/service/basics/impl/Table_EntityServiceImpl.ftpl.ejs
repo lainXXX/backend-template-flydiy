@@ -42,7 +42,7 @@ import cn.flydiy.cloud.common.collection.MapUtils;
 import cn.flydiy.cloud.common.utils.SecurityUtils;
 import cn.flydiy.cloud.base.request.PageQuery;
 import cn.flydiy.cloud.base.response.data.PageData;
-<%_ if (config.enableTreeStructure) {-%>
+<%_ if (modelConfig && modelConfig.enableTreeStructure) {-%>
 import cn.flydiy.cloud.data.mybatis.service.impl.SimpleTreeServiceImpl;
 <%_ } else { -%>
 import cn.flydiy.cloud.data.mybatis.service.impl.CrudServiceImpl;
@@ -90,7 +90,7 @@ import java.util.stream.Collectors;
  * @author 飞速低代码平台
  */
 @Service
-<%_ if (config.enableTreeStructure) {-%>
+<%_ if (modelConfig && modelConfig.enableTreeStructure) { -%>
 public class <%- className %>ServiceImpl extends SimpleTreeServiceImpl<<%- pojoPOClassName %>, <%- idType %>, <%- className %>Mapper> implements <%- className %>Service {
 <%_ } else { -%>
 public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClassName %>, <%- idType %>, <%- className %>Mapper> implements <%- className %>Service {
@@ -211,7 +211,11 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
         record = RuntimeDataSocpeFieldFilterUtil.beforeWrite(record);
         <%_ }  -%>
+        <%_ if (modelConfig && modelConfig.enableTreeStructure) { -%>
+        save.insert(record);
+        <%_ } else { -%>
         mapper.insert(record);
+        <%_ } -%>
 
     <%_ if (multiMeta.length > 0) {
         multiMeta.forEach(m => { -%>
@@ -310,6 +314,11 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     <%_ }  -%>
         <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         updateFlag = mapper.logicUpdateById(record);
+        <%_ } else if (modelConfig && modelConfig.enableTreeStructure) { -%>
+        updateById(record);
+        if (updateById(record)) {
+            updateFlag = 1;
+        }
         <%_ } else { -%>
         updateFlag = mapper.updateById(record);
         <%_ } -%>
@@ -463,6 +472,8 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         // 删除主表数据
     <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
         logicRemoveById(id);
+    <%_ } else if (modelConfig && modelConfig.enableTreeStructure) { -%>
+        removeById(id);
     <%_ } else { -%>
         mapper.deleteById(id);
     <%_ } -%>
@@ -3427,7 +3438,11 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                 <%_ } -%>
 
                 // 插入主模型数据
+                <%_ if (modelConfig && modelConfig.enableTreeStructure) { -%>
+                save(masterRecord);
+                <%_ } else { -%>
                 mapper.insert(masterRecord);
+                <%_ } -%>
 
                 // ======================以下是主模型的关联字段的保存======================
                 <%_ if (table.modelFields != null && table.modelFields.length > 0) { -%>
@@ -3501,7 +3516,11 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                             <%_ } -%>
 
                             // 插入从模型数据
+                            <%_ if (child.modelConfig && child.modelConfig.enableTreeStructure) { -%>
+                            <%- util.uncapFirst(child.code) %>Service.save(slaveRecord);
+                            <%_ } else { -%>
                             <%- util.uncapFirst(child.code) %>Service.getMapper().insert(slaveRecord);
+                            <%_ } -%>
 
                             // ======================以下是从模型的关联字段的保存======================
                             <%_ if (child.modelFields != null && child.modelFields.length > 0) { -%>
@@ -3525,6 +3544,18 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                             }
                                     <%_ } -%>
                                 <%_ } -%>
+                            <%_ } -%>
+                            <%_ if (child.extendJson && child.extendJson.enableAuditLog) {  -%>
+                            // 发送审计事件
+                            <%- util.capFirst(child.code) %>PO finalRecord = slaveRecord;
+                            applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+                                // 写审计日志
+                                <%_ if (child.logicEnable) { -%>
+                                dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalRecord.getId()), <%- util.capFirst(child.code) %>PO.class);
+                                <%_ } else { -%>
+                                dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()), <%- util.capFirst(child.code) %>PO.class);
+                                <%_ } -%>
+                                }));
                             <%_ } -%>
                             // ======================以上是从模型的关联字段的保存======================
 
@@ -3576,6 +3607,11 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
 
                                     // 插入孙模型数据
+                                    <%_ if (tertiary.modelConfig && tertiary.modelConfig.enableTreeStructure) { -%>
+                                    <%- util.uncapFirst(tertiary.code) %>Service.save(tertiaryRecord);
+                                    <%_ } else { -%>
+                                    <%- util.uncapFirst(tertiary.code) %>Service.getMapper().insert(tertiaryRecord);
+                                    <%_ } -%>
                                     <%- util.uncapFirst(tertiary.code) %>Service.getMapper().insert(tertiaryRecord);
 
                                     // ======================以下是孙模型的关联字段的保存======================
@@ -3601,6 +3637,18 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                                 <%_ } -%>
                                             <%_ } -%>
                                         <%_ } -%>
+                                    <%_ if (tertiary.extendJson && tertiary.extendJson.enableAuditLog) {  -%>
+                                    // 发送审计事件
+                                    <%- util.capFirst(tertiary.code) %>PO finalRecord = tertiaryRecord;
+                                    applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+                                        // 写审计日志
+                                        <%_ if (tertiary.logicEnable) { -%>
+                                        dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalRecord.getId()), <%- util.capFirst(tertiary.code) %>PO.class);
+                                        <%_ } else { -%>
+                                        dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()), <%- util.capFirst(tertiary.code) %>PO.class);
+                                        <%_ } -%>
+                                        }));
+                                    <%_ } -%>
                                     // ======================以上是从模型的孙模型的保存======================
                                     <%_ } -%>
                                 <%_ } -%>
@@ -3622,6 +3670,19 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                 // 提交事务
                 dataSourceTransactionManager.commit(transactionStatus);
 
+                <%_ if (table.extendJson && table.extendJson.enableAuditLog) {  -%>
+                // 发送审计事件
+                <%- pojoPOClassName %> finalRecord = masterRecord;
+                applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+                    // 写审计日志
+                    <%_ if (table.logicEnable) { -%>
+                    dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalRecord.getId()), <%- pojoPOClassName %>.class);
+                    <%_ } else { -%>
+                    dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()), <%- pojoPOClassName %>.class);
+                    <%_ } -%>
+                    }));
+
+                <%_ } -%>
                 // 记录成功的结果
                 result.getRecords().add(new <%- className %>SaveByModeResultVO.Record(masterRecord.getId(), null));
 
@@ -3698,6 +3759,12 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                 // 更新主模型数据
                 <%_ if (table.modelConfig && table.modelConfig.enableLogicDelete) { -%>
                 int updateFlag = mapper.logicUpdateById(masterRecord);
+                <%_ } else if (modelConfig && modelConfig.enableTreeStructure) { -%>
+                int updateFlag = 0;
+                updateById(record);
+                if (updateById(record)) {
+                    updateFlag = 1;
+                }
                 <%_ } else { -%>
                 int updateFlag = mapper.updateById(masterRecord);
                 <%_ } -%>
@@ -3821,7 +3888,11 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                             if (slaveRecord.getId() == null) {
 
                                 // 插入从模型数据
+                                <%_ if (child.modelConfig && child.modelConfig.enableTreeStructure) { -%>
+                                <%- util.uncapFirst(child.code) %>Service.save(slaveRecord);
+                                <%_ } else { -%>
                                 <%- util.uncapFirst(child.code) %>Service.getMapper().insert(slaveRecord);
+                                <%_ } -%>
 
                                 // ======================以下是从模型的关联字段的保存======================
                                 <%_ if (child.modelFields != null && child.modelFields.length > 0) { -%>
@@ -3892,6 +3963,19 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                     <%_ } -%>
                                 <%_ } -%>
                                 // ======================以上是从模型的关联字段的保存======================
+                                <%_ if (child.extendJson && child.extendJson.enableAuditLog) {  -%>
+                                // 发送审计事件
+                                <%- util.capFirst(child.code) %>PO finalRecord = slaveRecord;
+                                applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+                                    // 写审计日志
+                                    <%_ if (child.logicEnable) { -%>
+                                    dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalRecord.getId()), <%- util.capFirst(child.code) %>PO.class);
+                                    <%_ } else { -%>
+                                    dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()), <%- util.capFirst(child.code) %>PO.class);
+                                    <%_ } -%>
+                                    }));
+
+                                <%_ } -%>
                                 <%_ if (child.children != null && child.children.length > 0) { -%>
                                 // ======================以下是从模型的孙模型的保存======================
                                     <%_ for (let tertiary of child.children) { -%>
@@ -3940,7 +4024,11 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
 
                                             // 插入孙模型数据
+                                            <%_ if (child.modelConfig && child.modelConfig.enableTreeStructure) { -%>
+                                            <%- util.uncapFirst(tertiary.code) %>Service.save(tertiaryRecord);
+                                            <%_ } else { -%>
                                             <%- util.uncapFirst(tertiary.code) %>Service.getMapper().insert(tertiaryRecord);
+                                            <%_ } -%>
 
                                             // ======================以下是从模型的关联字段的保存======================
                                                         <%_ if (tertiary.modelFields != null && tertiary.modelFields.length > 0) { -%>
@@ -3965,6 +4053,19 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                                                 <%_ } -%>
                                                             <%_ } -%>
                                                         <%_ } -%>
+                                            <%_ if (tertiary.extendJson && tertiary.extendJson.enableAuditLog) {  -%>
+                                            // 发送审计事件
+                                            <%- util.capFirst(tertiary.code) %>PO finalRecord = tertiaryRecord;
+                                            applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+                                                // 写审计日志
+                                                <%_ if (tertiary.logicEnable) { -%>
+                                                dataAuditLoggingStorer.onSave(mapper.logicSelectById(finalRecord.getId()), <%- util.capFirst(tertiary.code) %>PO.class);
+                                                <%_ } else { -%>
+                                                dataAuditLoggingStorer.onSave(mapper.selectById(finalRecord.getId()), <%- util.capFirst(tertiary.code) %>PO.class);
+                                                <%_ } -%>
+                                                }));
+
+                                            <%_ } -%>
                                             // ======================以上是从模型的孙模型的保存======================
                                         }
                                     }
@@ -3978,6 +4079,12 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                 // 更新从模型数据
                                 <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
                                 int updateSlaveFlag = <%- util.uncapFirst(child.code) %>Service.getMapper().logicUpdateById(slaveRecord);
+                                <%_ } else if (modelConfig && modelConfig.enableTreeStructure) { -%>
+                                int updateFlag = 0;
+                                <%- util.uncapFirst(child.code) %>Service.updateById(slaveRecord);
+                                if (updateById(record)) {
+                                    updateSlaveFlag = 1;
+                                }
                                 <%_ } else { -%>
                                 int updateSlaveFlag = <%- util.uncapFirst(child.code) %>Service.getMapper().updateById(slaveRecord);
                                 <%_ } -%>
@@ -4051,7 +4158,23 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                         <%_ } -%>
                                     <%_ } -%>
                                     // ======================以上是从模型的关联字段的保存======================
+                                    <%_ if (child.extendJson && child.extendJson.enableAuditLog) {  -%>
+                                    if (updateSlaveFlag > 0) {
+                                        // 发送审计事件，做数据对比
+                                        <%- util.capFirst(child.code) %>PO finalRecord = slaveRecord;
+                                        applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+                                            <%_ if (child.modelConfig && child.modelConfig.enableLogicDelete) { -%>
+                                            <%- util.capFirst(child.code) %>PO nowPo = mapper.logicSelectById(finalRecord.getId());
+                                            <%_ } else { -%>
+                                            <%- util.capFirst(child.code) %>PO nowPo = mapper.selectById(finalRecord.getId());
+                                            <%_ } -%>
+                                            List<<%- defaultChangeClassName %>> changes = t.apply(rawPo, nowPo);
+                                            // 写审计日志
+                                            dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes, <%- util.capFirst(child.code) %>PO.class);
+                                        }));
+                                    }
 
+                                    <%_ } -%>
                                     <%_ if (child.children != null && child.children.length > 0) { -%>
                                     // ======================以下是从模型的孙模型的更新======================
                                         <%_ for (let tertiary of child.children) { -%>
@@ -4101,11 +4224,17 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                                                 // 判断主键，如果主键为空，则插入，否则更新
                                                 if (tertiaryRecord.getId() == null) {
                                                     // 插入孙模型数据
+                                                    <%_ if (tertiary.modelConfig && tertiary.modelConfig.enableTreeStructure) { -%>
+                                                    <%- util.uncapFirst(tertiary.code) %>Service.save(tertiaryRecord);
+                                                    <%_ } else { -%>
                                                     <%- util.uncapFirst(tertiary.code) %>Service.getMapper().insert(tertiaryRecord);
+                                                    <%_ } -%>
                                                 } else {
                                                     // 更新孙模型数据
                                                     <%_ if (tertiary.modelConfig && tertiary.modelConfig.enableLogicDelete) { -%>
                                                     <%- util.uncapFirst(tertiary.code) %>Service.getMapper().logicUpdateById(tertiaryRecord);
+                                                    <%_ } else if (modelConfig && modelConfig.enableTreeStructure) { -%>
+                                                    <%- util.uncapFirst(tertiary.code) %>Service.updateById(tertiaryRecord);
                                                     <%_ } else { -%>
                                                     <%- util.uncapFirst(tertiary.code) %>Service.getMapper().updateById(tertiaryRecord);
                                                     <%_ } -%>
@@ -4219,7 +4348,23 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
                 // 提交事务
                 dataSourceTransactionManager.commit(transactionStatus);
+                <%_ if (table.extendJson && table.extendJson.enableAuditLog) {  -%>
+                if (updateFlag > 0) {
+                    // 发送审计事件，做数据对比
+                    <%- className + 'PO' %> finalRecord = record;
+                    applicationEventPublisher.publishEvent(new DataAuditEvent((t) -> {
+                        <%_ if (modelConfig && modelConfig.enableLogicDelete) { -%>
+                        <%- className + 'PO' %> nowPo = mapper.logicSelectById(finalRecord.getId());
+                        <%_ } else { -%>
+                        <%- className + 'PO' %> nowPo = mapper.selectById(finalRecord.getId());
+                        <%_ } -%>
+                        List<<%- defaultChangeClassName %>> changes = t.apply(rawPo, nowPo);
+                        // 写审计日志
+                        dataAuditLoggingStorer.onUpdate(rawPo, nowPo, changes, <%- pojoPOClassName %>.class);
+                    }));
+                }
 
+                <%_ } -%>
                 // 记录成功的结果
                 result.getRecords().add(new <%- className %>UpdateByModeResultVO.Record(masterRecord.getId(), updateFlag > 0, null));
 
