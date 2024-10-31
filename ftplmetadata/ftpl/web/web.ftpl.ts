@@ -227,7 +227,7 @@ export class WebFtpl extends MainHandler {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.basics.${className}DownloadTemplateVO;`);
                 }
 
-                if (projectInfo.modelVersionType != "OLD") {
+                if (projectInfo.modelVersionType == "1") {
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}SaveByModeForm;`);
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}UpdateByModeForm;`);
                     basicControllerImports.push(`import ${projectInfo.basePackage}.auto.pojo.form.basics.${className}FlowForm;`);
@@ -250,7 +250,7 @@ export class WebFtpl extends MainHandler {
                 let userArray: string[] = [];
                 let orgArray: string[] = [];
                 let auditorArray: string[] = [];
-                if (projectInfo.modelVersionType != "OLD") {
+                if (projectInfo.modelVersionType == "1") {
                     let dataScopeArray: string[] = [];
                     this.buildDataScope(dataScopeArray, tableInfo)
                     if (dataScopeArray != null && dataScopeArray.length > 0) {
