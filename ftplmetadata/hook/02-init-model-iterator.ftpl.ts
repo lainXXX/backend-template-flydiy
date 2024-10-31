@@ -62,11 +62,7 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
         const project: Project = this.in.project;
         const basicConfigs: BasicConfig[] = this.in.basicConfigs;
         const sysModelFieldList: Model_Field_V2[] = this.in.sysModelFieldList;
-        const modelFieldMap: Map<string, Model_Field_8_0[]> = new Map();
-
-        console.log("$$$$$$$$$$$$$$$$$$$$$$$$$$$$")
-        console.log(modelList)
-        console.log("$$$$$$$$$$$$$$$$$$$$$$$$$$$$")
+        const modelFieldRecord: Record<string, Model_Field_8_0[]> = {};
 
 
         if (modelList != null && modelList.length > 0) {
@@ -88,12 +84,12 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
                 }
                 // 排序
                 fieldMetadataList.sort((a, b) => a.sort - b.sort);
-                modelFieldMap.set(model.id, fieldMetadataList);
+                modelFieldRecord[model.id] = fieldMetadataList;
             }
         }
 
         console.log("&&&&&&&&&&&&&&&&&&&&&&&&&&&&&")
-        console.log(modelFieldMap)
+        console.log(modelFieldRecord)
         console.log("&&&&&&&&&&&&&&&&&&&&&&&&&&&&&")
 
         const options: ModelOption = {
@@ -106,7 +102,7 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
             project: project,
             basicConfigs: basicConfigs,
             sysModelFieldList: sysModelFieldList,
-            modelFieldMap: modelFieldMap
+            modelFieldRecord: modelFieldRecord
         }
 
         const itemList = modelList.map((m) => {
@@ -299,5 +295,5 @@ export class ModelOption {
     project: Project;
     basicConfigs: BasicConfig[];
     sysModelFieldList: Model_Field_V2[];
-    modelFieldMap: Map<string, Model_Field_8_0[]>;
+    modelFieldRecord: Record<string, Model_Field_8_0[]>;
 }

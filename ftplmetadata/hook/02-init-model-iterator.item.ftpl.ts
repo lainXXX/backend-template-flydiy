@@ -29,7 +29,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
         const templateCode = options.project.templateCode;
         const basicConfigs: BasicConfig[] = options.basicConfigs;
         const sysModelFieldList: Model_Field_V2[] = options.sysModelFieldList;
-        const modelFieldMap: Map<string, Model_Field_8_0[]> = options.modelFieldMap;
+        const modelFieldRecord: Record<string, Model_Field_8_0[]> = options.modelFieldRecord;
         const modelMetadata: Model_8_0 = new Model_8_0();
         const modelIndexMetadataList: Model_Index_8_0[] = [];
         const modelConfigMetadata: Model_Config_8_0 = new Model_Config_8_0();
@@ -63,10 +63,10 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
         }
 
         console.log("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1")
-        console.log(modelFieldMap)
+        console.log(modelFieldRecord)
         console.log("!!!!!!!!!!!!!!!!!!!!!!!!!!!!!!1")
         // 获取当前模型的字段列表
-        let currentModelFieldList: Model_Field_8_0[] = modelFieldMap.get(model.id);
+        let currentModelFieldList: Model_Field_8_0[] = modelFieldRecord[model.id];
 
         modelMetadata.modelFields = currentModelFieldList;
 
@@ -90,7 +90,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
         if (currentModelFieldList != null && currentModelFieldList.length > 0) {
             const parentModelCodeList: string[] = [];
             parentModelCodeList.push(modelMetadata.code)
-            this.buildRelation(modelMetadata, parentModelCodeList, currentModelFieldList, modelFieldMap, modelList);
+            this.buildRelation(modelMetadata, parentModelCodeList, currentModelFieldList, modelFieldRecord, modelList);
         }
         return {
             "tables": modelMetadata
@@ -111,7 +111,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
         model: Model_8_0,
         parentModelCodeList: string[],
         currentModelFieldList: Model_Field_8_0[],
-        modelFieldMap: Map<string, Model_Field_8_0[]>,
+        modelFieldRecord: Record<string, Model_Field_8_0[]>,
         modelList: Model_V2[],
         depth: number = 0,
         maxDepth: number = 4
@@ -134,12 +134,12 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                 if (refModelList && refModelList.length > 0) {
                     const refModel = refModelList[0];
                     // 根据模型字段列表筛选出引用模型的字段
-                    if (modelFieldMap != null) {
+                    if (modelFieldRecord != null) {
                         console.log("@@@@@@@@@@@@@@@@@@@@@@@@@@@")
-                        console.log(modelFieldMap)
+                        console.log(modelFieldRecord)
                         console.log("@@@@@@@@@@@@@@@@@@@@@@@@@@@")
 
-                        const refModelFieldList = modelFieldMap.get(refModel.id);
+                        const refModelFieldList = modelFieldRecord[refModel.id];
                         if (refModelFieldList && refModelFieldList.length > 0) {
                             const refFieldList = refModelFieldList.filter(fieldItem => fieldItem.fieldName == currentModelField.refModelFieldName);
                             // 填充子模型信息
@@ -157,10 +157,10 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                             }
                             // 递归构建子模型的关系
                             if (depth < maxDepth) {
-                                const childModelFieldList: Model_Field_8_0[] = modelFieldMap.get(child.id);
+                                const childModelFieldList: Model_Field_8_0[] = modelFieldRecord[child.id];
                                 if (childModelFieldList && childModelFieldList.length > 0) {
                                     parentModelCodeList.push(child.code);
-                                    this.buildRelation(child, parentModelCodeList, childModelFieldList, modelFieldMap, modelList, depth + 1, maxDepth);
+                                    this.buildRelation(child, parentModelCodeList, childModelFieldList, modelFieldRecord, modelList, depth + 1, maxDepth);
                                 }
                             }
                         }
