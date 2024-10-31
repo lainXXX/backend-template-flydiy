@@ -54,7 +54,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
     /**
      * <%- field.displayName %>
      */
-    <%_ if (field.codeFieldType === 'Long') { -%>
+    <%_ if (field.codeFieldType === 'Long' && !(field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER")) { -%>
     @JsonSerialize(using = LongJsonSerializer.class)
     <%_ } else if (field.bizType === 'AUDIT_CREATED_BY' || field.bizType === 'AUDIT_LAST_MODIFIED_BY' || field.bizType === 'AUDIT_ORG_BY') { -%>
     @JsonSerialize(using = AuditorByUsernameSerializer.class)
@@ -74,9 +74,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
         <%_ } -%>
     <%_ } -%>
     @ApiModelProperty("<%- field.displayName %>")
-                <%_ if (field.fieldType == "RELATION_MS_SLAVE") {
-                    modelCodeArray.push(field.refModelCode)
-                -%>
+                <%_ if (field.fieldType == "RELATION_MS_SLAVE") { -%>
                     <%_ if (field.refCount == 'REF_MANY') { -%>
     @Valid
     private List<<%- util.capFirst(field.refModelCode)  + 'VO' %>> <%- util.uncapFirst(field.refModelCode) %>s = new ArrayList<>();
@@ -87,14 +85,12 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
 
                     <%_ } -%>
                 <%_ } else if (field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER") {
-                    modelCodeArray.push(field.refModelCode)
                     let refFieldType = util.capFirst(field.refModelCode) + "VO";
                     if (field.refModelCode == table.code) {
                         refFieldType = util.capFirst(apiClassName)
                     }
                 -%>
     @Valid
-    @ApiModelProperty("<%- field.displayName %>")
     private <%- refFieldType %> <%- util.uncapFirst(field.fieldName) %> = new <%- util.capFirst(field.refModelCode) %>VO();
 
                 <%_ } else { -%>
@@ -123,7 +119,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
         /**
          * <%- field.displayName %>
          */
-        <%_ if (field.codeFieldType === 'Long') { -%>
+        <%_ if (field.codeFieldType === 'Long' && !(field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER")) { -%>
         @JsonSerialize(using = LongJsonSerializer.class)
         <%_ } else if (field.bizType === 'AUDIT_CREATED_BY' || field.bizType === 'AUDIT_LAST_MODIFIED_BY' || field.bizType === 'AUDIT_ORG_BY') { -%>
         @JsonSerialize(using = AuditorByUsernameSerializer.class)
@@ -183,7 +179,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
             /**
              * <%- field.displayName %>
              */
-            <%_ if (field.codeFieldType === 'Long') { -%>
+            <%_ if (field.codeFieldType === 'Long' && !(field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER")) { -%>
             @JsonSerialize(using = LongJsonSerializer.class)
             <%_ } else if (field.bizType === 'AUDIT_CREATED_BY' || field.bizType === 'AUDIT_LAST_MODIFIED_BY' || field.bizType === 'AUDIT_ORG_BY') { -%>
             @JsonSerialize(using = AuditorByUsernameSerializer.class)
@@ -243,7 +239,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                 /**
                  * <%- field.displayName %>
                  */
-                <%_ if (field.codeFieldType === 'Long') { -%>
+                <%_ if (field.codeFieldType === 'Long' && !(field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER")) { -%>
                 @JsonSerialize(using = LongJsonSerializer.class)
                 <%_ } else if (field.bizType === 'AUDIT_CREATED_BY' || field.bizType === 'AUDIT_LAST_MODIFIED_BY' || field.bizType === 'AUDIT_ORG_BY') { -%>
                 @JsonSerialize(using = AuditorByUsernameSerializer.class)
@@ -309,7 +305,7 @@ public class <%- util.capFirst(apiClassName) %> extends VO {
                     /**
                      * <%- field.displayName %>
                      */
-                    <%_ if (field.codeFieldType === 'Long') { -%>
+                    <%_ if (field.codeFieldType === 'Long' && !(field.fieldType == 'RELATION_SINGLE_REF' || field.fieldType == "RELATION_MS_MASTER")) { -%>
                     @JsonSerialize(using = LongJsonSerializer.class)
                     <%_ } else if (field.bizType === 'AUDIT_CREATED_BY' || field.bizType === 'AUDIT_LAST_MODIFIED_BY' || field.bizType === 'AUDIT_ORG_BY') { -%>
                     @JsonSerialize(using = AuditorByUsernameSerializer.class)
