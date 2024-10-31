@@ -1,6 +1,7 @@
 import {BasicConfig} from "../entity/project";
 import {DatabaseMetadataHandler} from "../../handler.interface";
 import {
+    Compute_Rule_V2,
     Model_Config_V2,
     Model_Field_Type_Mapping_V2,
     Model_Field_V2,
@@ -246,100 +247,105 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
         /**
          * 模型必填规则校验信息
          */
-        // const requiredRuleList: Array<Required_Rule_V2> = await this.ds.query(
-        //     "SELECT " +
-        //     "t1.id AS id, " +
-        //     "t1.logical_operator AS logicalOperator, " +
-        //     "t1.condition_json AS conditionJson, " +
-        //     "t1.required_json AS requiredJson, " +
-        //     "t1.condition_model_ids AS conditionModelIds, " +
-        //     "t1.required_model_ids AS requiredModelIds " +
-        //     "FROM t2_form_rule_required " +
-        //     "WHERE " +
-        //     "work_id = ? " +
-        //     "AND project_id = ? " +
-        //     "AND is_deleted = '0'",
-        //     [
-        //         workId,
-        //         projectId
-        //     ]
-        // );
-        //
-        // this.out.requiredRuleList = requiredRuleList;
+        const requiredRuleList: Array<Required_Rule_V2> = await this.ds.query(
+            "SELECT " +
+            "t1.id AS id, " +
+            "t1.ref_model_ids AS refModelIds, " +
+            "t1.ref_model_codes AS refModelCodes, " +
+            "t1.ref_model_field_ids AS refModelFieldIds, " +
+            "t1.ref_model_field_names AS refModelFieldNames, " +
+            "t1.logic_operator AS logicOperator, " +
+            "t1.condition_expression AS conditionExpression, " +
+            "t1.action_expression AS actionExpression " +
+            "FROM t2_model_required_rule t1 " +
+            "WHERE " +
+            "work_id = ? " +
+            "AND project_id = ? " +
+            "AND is_deleted = '0'",
+            [
+                workId,
+                projectId
+            ]
+        );
+
+        this.out.requiredRuleList = requiredRuleList;
 
         /**
          * 模型计算规则校验信息
          */
-        // const computeRuleList: Array<Compute_Rule_V2> = await this.ds.query(
-        //     "SELECT " +
-        //     "t1.id AS id, " +
-        //     "t1.model_id AS modelId, " +
-        //     "t1.model_column_id AS modelColumnId, " +
-        //     "t1.formula AS formula, " +
-        //     "t1.formula_translate AS formulaTranslate, " +
-        //     "t1.extend_json AS extendJson " +
-        //     "FROM t2_form_rule_compute " +
-        //     "WHERE " +
-        //     "work_id = ? " +
-        //     "AND project_id = ? " +
-        //     "AND is_deleted = '0'",
-        //     [
-        //         workId,
-        //         projectId
-        //     ]
-        // );
-        // this.out.computeRuleList = computeRuleList;
+        const computeRuleList: Array<Compute_Rule_V2> = await this.ds.query(
+            "SELECT " +
+            "t1.id AS id, " +
+            "t1.ref_model_id AS refModelId, " +
+            "t1.ref_model_code AS refModelCode, " +
+            "t1.ref_model_field_id AS refModelFieldId, " +
+            "t1.ref_model_field_name AS refModelFieldName, " +
+            "t1.formula AS formula, " +
+            "t1.formula_show AS formulaShow, " +
+            "t1.extend_json AS extendJson " +
+            "FROM t2_model_compute_rule t1 " +
+            "WHERE " +
+            "work_id = ? " +
+            "AND project_id = ? " +
+            "AND is_deleted = '0'",
+            [
+                workId,
+                projectId
+            ]
+        );
+        this.out.computeRuleList = computeRuleList;
 
-        // const submitRuleList: Array<Submit_Rule_V2> = await this.ds.query(
-        //     "SELECT " +
-        //     "t1.id AS id, " +
-        //     "t1.model_id AS modelId, " +
-        //     "t1.model_column_id AS modelColumnId, " +
-        //     "t1.verity_type AS verityType, " +
-        //     "t1.verity_error_tip AS verityErrorTip, " +
-        //     "t1.script_content AS scriptContent, " +
-        //     "t1.rule_type AS ruleType, " +
-        //     "t1.rule_json AS ruleJson, " +
-        //     "t1.max_value_type AS maxValueType, " +
-        //     "t1.max_value AS maxValue, " +
-        //     "t1.min_value_type AS minValueType, " +
-        //     "t1.min_value AS minValue, " +
-        //     "t1.extend_json AS extendJson " +
-        //     "FROM t2_form_rule_submit " +
-        //     "WHERE " +
-        //     "work_id = ? " +
-        //     "AND project_id = ? " +
-        //     "AND is_deleted = '0'",
-        //     [
-        //         workId,
-        //         projectId
-        //     ]
-        // );
-        // this.out.submitRuleList = submitRuleList;
+        const submitRuleList: Array<Submit_Rule_V2> = await this.ds.query(
+            "SELECT " +
+            "t1.id AS id, " +
+            "t1.ref_model_id AS refModelId, " +
+            "t1.ref_model_code AS refModelCode, " +
+            "t1.ref_model_field_id AS refModelFieldId, " +
+            "t1.ref_model_field_name AS refModelFieldName, " +
+            // "t1.verity_type AS verityType, " +
+            // "t1.verity_error_tip AS verityErrorTip, " +
+            // "t1.script_content AS scriptContent, " +
+            // "t1.rule_type AS ruleType, " +
+            "t1.rule_json AS ruleJson, " +
+            // "t1.max_value_type AS maxValueType, " +
+            // "t1.max_value AS maxValue, " +
+            // "t1.min_value_type AS minValueType, " +
+            // "t1.min_value AS minValue, " +
+            "t1.extend_json AS extendJson " +
+            "FROM t2_model_submit_check_rule t1 " +
+            "WHERE " +
+            "work_id = ? " +
+            "AND project_id = ? " +
+            "AND is_deleted = '0'",
+            [
+                workId,
+                projectId
+            ]
+        );
+        this.out.submitRuleList = submitRuleList;
 
         /**
          * 模型序列号规则信息
          */
-        // const sequenceRuleList: Array<Sequence_Rule_V2> = await this.ds.query(
-        //     "SELECT " +
-        //     "t1.id AS id, " +
-        //     "t1.model_id AS modelId, " +
-        //     "t1.column_id AS modelColumnId, " +
-        //     "t1.sequence_rule AS sequenceRule, " +
-        //     "t1.rule_demo AS ruleDemo, " +
-        //     "t1.description AS description, " +
-        //     "t1.status AS status, " +
-        //     "t1.extend_json AS extendJson " +
-        //     "FROM t2_form_rule_sequence " +
-        //     "WHERE " +
-        //     "work_id = ? " +
-        //     "AND project_id = ? " +
-        //     "AND is_deleted = '0'",
-        //     [
-        //         workId,
-        //         projectId
-        //     ]
-        // );
-        // this.out.sequenceRuleList = sequenceRuleList;
+        const sequenceRuleList: Array<Sequence_Rule_V2> = await this.ds.query(
+            "SELECT " +
+            "t1.id AS id, " +
+            "t1.model_id AS modelId, " +
+            "t1.field_id AS fieldId, " +
+            "t1.sequence_rule AS sequenceRule, " +
+            "t1.rule_demo AS ruleDemo, " +
+            "t1.description AS description, " +
+            "t1.status AS status, " +
+            "t1.extend_json AS extendJson " +
+            "FROM t2_model_sequence_rule t1 " +
+            "WHERE " +
+            "work_id = ? " +
+            "AND project_id = ? ",
+            [
+                workId,
+                projectId
+            ]
+        );
+        this.out.sequenceRuleList = sequenceRuleList;
     }
 }

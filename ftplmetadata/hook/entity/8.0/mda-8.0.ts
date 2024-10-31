@@ -112,3 +112,30 @@ export class ModelField {
     refCount: string;
 
 }
+
+
+/**
+ * 模型规则
+ */
+export class ModelRule {
+
+    /**
+     * 模型编码
+     */
+    modelCode: String;
+
+    /**
+     * 必填规则
+     */
+    requiredRules: string[];
+
+    /**
+     * 提交校验规则
+     */
+    submitCheckRules: string[];
+
+    /**
+     * 计算规则
+     */
+    computedRules: string[];
+}
