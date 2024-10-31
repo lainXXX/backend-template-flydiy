@@ -55,23 +55,18 @@ export class PluginFtpl extends MainHandler {
 
         let defaultPlugingImports: string[] = [];
 
-        if (tables != null && tables.length > 0) {
-            for (const table of tables) {
-                allPlugins.push(util.capFirst(table.code));
-                defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${util.capFirst(table.code)}Plugin;`);
+        // 只有新版的需要在DefaultPlugin中生成单表的钩子
+        if (projectInfo.modelVersionType == "NEW") {
+            if (tables != null && tables.length > 0) {
+                for (const table of tables) {
+                    allPlugins.push(util.capFirst(table.code));
+                    defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.basics.${util.capFirst(table.code)}Plugin;`);
+                }
             }
         }
 
+        // 旧版的主从Plugin继承了单表的Plugin
         if (projectInfo.modelVersionType != "NEW") {
-
-            // 将SQL逻辑的钩子函数添加到默认钩子函数中
-            for (const apiData of this.in.sqlInfos) {
-                if (!allPlugins.includes(util.capFirst(logicClassNamePrefix) + util.capFirst(apiData.className)) + 'Sql') {
-                    allPlugins.push(util.capFirst(logicClassNamePrefix) + util.capFirst(apiData.className) + 'Sql')
-                    defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.${util.capFirst(logicClassNamePrefix) + util.capFirst(apiData.className)}SqlPlugin;`);
-                }
-            }
-
             // 将主从表模型的钩子函数添加到默认钩子函数中
             for (const tableRelation of tableRelations) {
                 if (!allPlugins.includes(tableRelation.base.className)) {
@@ -79,14 +74,22 @@ export class PluginFtpl extends MainHandler {
                     defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.${util.capFirst(tableRelationClassNamePrefix) + tableRelation.base.className}Plugin;`);
                 }
             }
+        }
 
-            // 将逻辑的钩子函数添加到默认钩子函数中
-            if (apis != null && apis.length > 0) {
-                for (const api of apis) {
-                    const logicPluginType = api.className + 'Logic';
-                    allPlugins.push(util.capFirst(logicClassNamePrefix) + logicPluginType);
-                    defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.logic.${util.capFirst(logicClassNamePrefix) + logicPluginType}Plugin;`);
-                }
+        // 将逻辑的钩子函数添加到默认钩子函数中
+        if (apis != null && apis.length > 0) {
+            for (const api of apis) {
+                const logicPluginType = api.className + 'Logic';
+                allPlugins.push(util.capFirst(logicClassNamePrefix) + logicPluginType);
+                defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.logic.${util.capFirst(logicClassNamePrefix) + logicPluginType}Plugin;`);
+            }
+        }
+
+        // 将SQL逻辑的钩子函数添加到默认钩子函数中
+        for (const apiData of this.in.sqlInfos) {
+            if (!allPlugins.includes(util.capFirst(logicClassNamePrefix) + util.capFirst(apiData.className)) + 'Sql') {
+                allPlugins.push(util.capFirst(logicClassNamePrefix) + util.capFirst(apiData.className) + 'Sql')
+                defaultPlugingImports.push(`import ${projectInfo.basePackage}.auto.plugin.master.${util.capFirst(logicClassNamePrefix) + util.capFirst(apiData.className)}SqlPlugin;`);
             }
         }
 
