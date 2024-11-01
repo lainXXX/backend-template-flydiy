@@ -8,6 +8,7 @@ import cn.flydiy.cloud.core.utils.SpringContext;
 import cn.hutool.core.date.DateUtil;
 import cn.hutool.core.util.RandomUtil;
 import cn.hutool.extra.spring.SpringUtil;
+import cn.flydiy.cloud.runtime.mda.share.MdaStore;
 <%_ sequenceRuleUtilImports.forEach(sequenceRuleUtilImport => { -%>
 <%- sequenceRuleUtilImport %>
 <%_ }) -%>
@@ -74,10 +75,13 @@ public class SequenceRuleUtil {
 
     private static final Pattern COMPILE = Pattern.compile(PATTERN);
 
+    private MdaStore mdaStore;
+
     @PostConstruct
     private void init() {
         distributedLock = SpringUtil.getBean(DistributedLockTemplate.class);
         sequenceRuleApi = SpringUtil.getBean(SequenceRuleApi.class);
+        mdaStore = SpringUtil.getBean(MdaStore.class);
     }
 
     /**
@@ -96,7 +100,7 @@ public class SequenceRuleUtil {
         // 从第三方服务查询序列号规则
         String dbRule = dbRuleCache.get(query.toString());
         if (StringUtils.isBlank(dbRule)) {
-            dbRule = sequenceRuleApi.findSequenceRule(query).getData();
+            dbRule = findSequenceRule(query);
             dbRuleCache.put(query.toString(), dbRule);
         }
 
@@ -136,6 +140,13 @@ public class SequenceRuleUtil {
 
         });
         return sequenceValue;
+    }
+
+    private static String findSequenceRule(FindSequenceQueryRule query) {
+        String modelId = query.getModelId();
+        String columnId = query.getColumnId();
+        String rule = mdaStore.getSequenceRule(modelId, columnId);
+        return rule;
     }
 
     /**

@@ -1,7 +1,7 @@
 import {util} from '@flydiy/sandbox';
 import {Model, ModelField, ModelFieldPath, ModelRule} from "./entity/8.0/mda-8.0";
 import {MainHandler} from "../handler.interface";
-import {Compute_Rule_V2, Model_8_0, Required_Rule_V2, Submit_Rule_V2} from "./entity/8.0/model-8.0";
+import {Compute_Rule_V2, Model_8_0, Required_Rule_V2, Sequence_Rule_V2, Submit_Rule_V2} from "./entity/8.0/model-8.0";
 
 export function register() {
     return new InitMdaComponent();
@@ -15,6 +15,7 @@ export class InitMdaComponent extends MainHandler {
         computeRuleList: any,
         submitRuleList: any,
         requiredRuleList: any,
+        sequenceRulesList: any,
     }
 
     out = {
@@ -28,6 +29,7 @@ export class InitMdaComponent extends MainHandler {
             computeRuleList: MD.computeRuleList,
             submitRuleList: MD.submitRuleList,
             requiredRuleList: MD.requiredRuleList,
+            sequenceRulesList: MD.sequenceRulesList,
         }
     }
 
@@ -41,6 +43,9 @@ export class InitMdaComponent extends MainHandler {
         let daoPackage = this.in.projectInfo.basePackage + ".auto.dao";
         // 基础Service包名
         let basicsServicePackage = this.in.projectInfo.basePackage + ".auto.service.basics";
+
+        // 模型序列号规则
+        let sequenceRulesList: Sequence_Rule_V2[] = this.in.sequenceRulesList;
 
         // 模型+模型字段
         let models: Model[] = [];
@@ -161,7 +166,8 @@ export class InitMdaComponent extends MainHandler {
             "poPackage": poPackage,
             "daoPackage": daoPackage,
             "basicsServicePackage": basicsServicePackage,
-            "modelRules": modelRules
+            "modelRules": modelRules,
+            "sequenceRules": sequenceRulesList
         };
     }
 
