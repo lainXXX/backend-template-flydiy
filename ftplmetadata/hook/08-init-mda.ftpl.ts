@@ -15,7 +15,7 @@ export class InitMdaComponent extends MainHandler {
         computeRuleList: any,
         submitRuleList: any,
         requiredRuleList: any,
-        sequenceRulesList: any,
+        sequenceRuleList: any,
     }
 
     out = {
@@ -29,7 +29,7 @@ export class InitMdaComponent extends MainHandler {
             computeRuleList: MD.computeRuleList,
             submitRuleList: MD.submitRuleList,
             requiredRuleList: MD.requiredRuleList,
-            sequenceRulesList: MD.sequenceRulesList,
+            sequenceRuleList: MD.sequenceRuleList,
         }
     }
 
@@ -45,7 +45,7 @@ export class InitMdaComponent extends MainHandler {
         let basicsServicePackage = this.in.projectInfo.basePackage + ".auto.service.basics";
 
         // 模型序列号规则
-        let sequenceRulesList: Sequence_Rule_V2[] = this.in.sequenceRulesList;
+        let sequenceRuleList: Sequence_Rule_V2[] = this.in.sequenceRuleList;
 
         // 模型+模型字段
         let models: Model[] = [];
@@ -167,7 +167,7 @@ export class InitMdaComponent extends MainHandler {
             "daoPackage": daoPackage,
             "basicsServicePackage": basicsServicePackage,
             "modelRules": modelRules,
-            "sequenceRules": sequenceRulesList
+            "sequenceRules": sequenceRuleList
         };
     }
 
