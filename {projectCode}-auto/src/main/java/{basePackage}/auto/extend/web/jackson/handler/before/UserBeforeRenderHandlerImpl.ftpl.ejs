@@ -54,7 +54,16 @@ public class UserBeforeRenderHandlerImpl implements BeforeRenderHandler {
         // 人员多选
         PlatformSelectEmpUserFindByUserIdQuery query = new PlatformSelectEmpUserFindByUserIdQuery();
         query.setUserIds(new ArrayList<>(input));
-        ResponseInfo<List<EmpUserGetOneVO>> responseInfo = runtimeOrgApi.getEmpByIds(tenantId, query);
+
+        ResponseInfo<List<EmpUserGetOneVO>> responseInfo;
+
+        try {
+            responseInfo = runtimeOrgApi.getEmpByIds(tenantId, query);
+        } catch (Exception e) {
+            log.error(e.getMessage());
+            return;
+        }
+
         List<EmpUserGetOneVO> rspDataList = responseInfo.getData();
         if (CollUtil.isEmpty(rspDataList)) {
             return;
