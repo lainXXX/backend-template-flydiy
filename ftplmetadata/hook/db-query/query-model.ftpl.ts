@@ -8,6 +8,12 @@ import {
     Model_V2,
     ModelIndex_V2, Required_Rule_V2, Sequence_Rule_V2, Submit_Rule_V2
 } from "../entity/8.0/model-8.0";
+import {
+    ExtendJson_7_0,
+    ExtendJsonAnnotation_7_0, ExtendJsonEncryptionConf_7_0,
+    ExtendJsonMapperAnnotation_7_0,
+    Model_7_0, ModelColumn_7_0
+} from "../entity/7.0/model-7.0";
 
 export function register() {
     return new QueryModelFtpl();
@@ -24,8 +30,10 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
 
     out = {
         modelFieldTypeMappingList: undefined,
+        newModels: undefined,
         modelList: undefined,
         modelConfigList: undefined,
+        newModelColumns: undefined,
         modelFieldList: undefined,
         sysModelFieldList: undefined,
         modelIndexList: undefined,
@@ -110,6 +118,67 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
         );
 
         this.out.modelList = modelList;
+
+        /**
+         * (新版模型)获取数据表模型元数据
+         */
+        const newModels: Array<Model_7_0> = await this.ds.query(
+            "SELECT  \n" +
+            "\tt1.id,  \n" +
+            "\tt1.type,  \n" +
+            "\tt1.code,  \n" +
+            "\tt1.name,  \n" +
+            "\tt1.display_name AS displayName,  \n" +
+            "\tt1.description AS description,  \n" +
+            "\tt1.tree_names AS treeNames,  \n" +
+            "\tt1.extend_json AS extendJson,  \n" +
+            "\tt2.enable_workflow AS enableWorkflow,  \n" +
+            "\tt2.enable_tenant AS enableTenant,    \n" +
+            "\tt2.enable_logic_delete AS enableLogicDelete,  \n" +
+            "\tt2.enable_optimistic_lock AS enableOptimisticLock\n" +
+            "FROM t2_model t1  \n" +
+            "\tLEFT JOIN t2_model_config t2  \n" +
+            "\tON t1.id = t2.model_id  \n" +
+            "WHERE t1.work_id = ?  \n" +
+            "\tAND t1.project_id = ?\n" +
+            "\tAND t1.is_deleted = '0'  \n" +
+            "\tAND t1.type = 'MODEL';",
+            [
+                workId,
+                projectId
+            ]
+        );
+
+        if (newModels != null && newModels.length > 0) {
+            newModels.forEach(model => {
+                const extendJson = new ExtendJson_7_0();
+                if (model.extendJson != null && model.extendJson != undefined) {
+                    if (model.extendJson.fill != undefined) {
+                        extendJson.fill = model.extendJson.fill;
+                    }
+                    const extendJsonAnnotation70 = new ExtendJsonAnnotation_7_0();
+                    if (model.extendJson.annotation != null && model.extendJson.annotation != undefined) {
+                        extendJsonAnnotation70.name = model.extendJson.annotation.name;
+                        extendJsonAnnotation70.type = model.extendJson.annotation.type;
+                    }
+                    //Mapper注解添加
+                    const extendJsonMapperAnnotation70 = new ExtendJsonMapperAnnotation_7_0();
+                    if (model.extendJson.mapperAnnotation != null && model.extendJson.mapperAnnotation != undefined) {
+                        extendJsonMapperAnnotation70.name = model.extendJson.mapperAnnotation.name;
+                        extendJsonMapperAnnotation70.type = model.extendJson.mapperAnnotation.type;
+                    }
+                    extendJson.mapperAnnotation = extendJsonMapperAnnotation70;
+                    extendJson.annotation = extendJsonAnnotation70;
+                    extendJson.skipControllers = model.extendJson.skipControllers;
+                    extendJson.omitBasicController = model.extendJson.omitBasicController;
+                    extendJson.enableAuditLog = model.extendJson.enableAuditLog;
+                    extendJson.enableSharding = model.extendJson.enableSharding;
+                }
+                model.extendJson = extendJson;
+            })
+        }
+
+        this.out.newModels = newModels;
 
         /**
          * 获取数据表模型配置信息
@@ -222,6 +291,59 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
         );
 
         this.out.modelFieldList = modelFieldList;
+
+        /**
+         * (新版模型)获取数据表模型表字段信息
+         */
+        const newModelColumns: Array<ModelColumn_7_0> = await this.ds.query(
+            "select \n" +
+            "\tid, \n" +
+            "\tmodel_id as modelId, \n" +
+            "\tfield_name as fieldName, \n" +
+            "\tcolumn_name as name, \n" +
+            "\tbiz_type as bizType, \n" +
+            "\tis_primary_key as isPrimaryKey, \n" +
+            "\tis_sys as isSysColumn, \n" +
+            "\tsort \n" +
+            "from t2_model_field \n" +
+            "WHERE work_id = ?  \n" +
+            "\tAND project_id = ? \n" +
+            "\tAND is_deleted = '0' \n" +
+            "ORDER BY sort;",
+            [
+                workId,
+                projectId
+            ]
+        );
+
+        // 拓展注解对象特殊处理
+        if (newModelColumns != null && newModelColumns.length > 0) {
+            newModelColumns.forEach(column => {
+                const extendJson = new ExtendJson_7_0();
+                if (column.extendJson != null && column.extendJson != undefined) {
+                    if (column.extendJson.fill != undefined) {
+                        extendJson.fill = column.extendJson.fill;
+                    }
+                    const extendJsonAnnotation70 = new ExtendJsonAnnotation_7_0();
+                    if (column.extendJson.annotation != null && column.extendJson.annotation != undefined) {
+                        extendJsonAnnotation70.name = column.extendJson.annotation.name;
+                        extendJsonAnnotation70.type = column.extendJson.annotation.type;
+                    }
+                    // 加密信息赋值
+                    const extendJsonEncryptionConf70 = new ExtendJsonEncryptionConf_7_0();
+                    if (column.extendJson.encryptionConf != null && column.extendJson.encryptionConf != undefined) {
+                        extendJsonEncryptionConf70.value = column.extendJson.encryptionConf.value;
+                        extendJsonEncryptionConf70.type = column.extendJson.encryptionConf.type;
+                        extendJsonEncryptionConf70.showType = column.extendJson.encryptionConf.showType;
+                    }
+                    extendJson.encryptionConf = extendJsonEncryptionConf70;
+                    extendJson.annotation = extendJsonAnnotation70;
+                }
+                column.extendJson = extendJson;
+            })
+        }
+
+        this.out.newModelColumns = newModelColumns;
 
         /**
          * 获取索引信息
