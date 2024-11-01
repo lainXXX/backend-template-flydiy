@@ -8,10 +8,13 @@ import lombok.AllArgsConstructor;
 import lombok.Data;
 import lombok.EqualsAndHashCode;
 import lombok.NoArgsConstructor;
+import cn.hutool.json.JSONArray;
+
 
 import java.io.Serializable;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Map;
 
 /**
  * VO对象
@@ -183,7 +186,42 @@ public class CommonDataVO extends VO {
          * 关联模型
          */
         @ApiModelProperty("关联模型")
-        private List<Model> refModels;
+        private List<Model> relationModels;
+
+        /**
+         * 关联模型
+         */
+        @ApiModelProperty("关联模型")
+        private Map<String, ModelRule> modelRuleMap;
+
+    }
+
+    /**
+     * <p>描述: 模型规则 </p>
+     */
+    @Data
+    public static class ModelRule implements Serializable {
+        private static final long serialVersionUID = -8500891006958402978L;
+
+        /**
+         * 模型编码
+         */
+        private String modelCode;
+
+        /**
+         * 必填规则
+         */
+        private JSONArray requiredRules;
+
+        /**
+         * 提交校验规则
+         */
+        private JSONArray submitCheckRules;
+
+        /**
+         * 计算规则
+         */
+        private JSONArray computedRules;
 
     }
 
