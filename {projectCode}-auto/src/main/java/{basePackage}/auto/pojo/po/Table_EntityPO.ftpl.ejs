@@ -160,6 +160,8 @@ fields.forEach(field =>{
 <%_ }}) -%>
 
 <%_
+    let fill = '';
+    let typeHandler = '';
     let primaryField = null
     fields.forEach(field =>{
         const modelFieldConfig = field.modelFieldConfig;
@@ -226,9 +228,10 @@ fields.forEach(field =>{
         <%_ } else if (field.bizType === 'AUDIT_ORG_BY') { -%>
     @OrganizationBy
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
+        <%_ } else if (field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' || field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
+    @TableField(exist = false)
             <%_ } else { -%>
         <%_
-        let fill = '';
         if (field.extendJson != undefined && field.extendJson != null) {
             if (field.extendJson.fill != undefined
             && field.extendJson.fill != null
@@ -236,7 +239,6 @@ fields.forEach(field =>{
                 fill = ', fill = ' + field.extendJson.fill;
             }
         }
-        let typeHandler = '';
         if (field.fieldType === 'ARRAY') {
             typeHandler = ', typeHandler = StringListTypeHandler.class'
         }
@@ -253,6 +255,7 @@ fields.forEach(field =>{
         }
 
         -%>
+    @TableField(value = "<%- field.columnName %>"<%- fill %><%- typeHandler %>)
         <%_ }
          }
         -%>
@@ -292,14 +295,11 @@ fields.forEach(field =>{
     private <%- field.codeFieldType %> <%- field.fieldName %>;
     <%_ } else if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
     @Transient
-    @TableField(exist = false)
     private <%- field.codeFieldType %> <%- field.fieldName %>;
     <%_ } else if (field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE') { -%>
     @Transient
-    @TableField(exist = false)
     private List<AttachmentFieldInfo> <%- field.fieldName %>;
     <%_ } else { -%>
-    @TableField(value = "<%- field.columnName %>"<%- fill %><%- typeHandler %>)
     private <%- field.codeFieldType %> <%- field.fieldName %>;
     <%_ } -%>
 
