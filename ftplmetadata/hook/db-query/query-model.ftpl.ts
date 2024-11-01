@@ -301,6 +301,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "\tmodel_id as modelId, \n" +
             "\tfield_name as fieldName, \n" +
             "\tcolumn_name as name, \n" +
+            "\tdisplay_name as description, \n" +
             "\tbiz_type as bizType, \n" +
             "\tis_primary_key as isPrimaryKey, \n" +
             "\tis_sys as isSysColumn, \n" +
