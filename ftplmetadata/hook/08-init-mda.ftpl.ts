@@ -131,23 +131,11 @@ export class InitMdaComponent extends MainHandler {
                 // 从 submitRuleList 过滤出与当前模型编码匹配的提交检查规则
                 let submitCheckRules = submitRuleList.filter(submitCheckRule => model.modelCode === submitCheckRule.refModelCode);
 
-                // 如果三个规则都为空，则跳过当前模型
-                if (computedRules.length === 0 && requiredRules.length === 0 && submitCheckRules.length === 0) {
-                    continue;
-                }
-
                 // 设置模型规则的模型代码
                 modelRule.modelCode = model.modelCode;
-                // 仅在对应的规则数组不为空时赋值
-                // if (computeRule.length > 0) {
                 modelRule.computedRules = computedRules; // 赋值计算规则
-                // }
-                // if (requiredRule.length > 0) {
                 modelRule.requiredRules = requiredRules; // 赋值必填规则
-                // }
-                // if (submitRule.length > 0) {
                 modelRule.submitCheckRules = submitCheckRules; // 赋值提交检查规则
-                // }
 
                 // 将组装好的模型规则添加到模型规则列表中
                 modelRules.push(modelRule);
