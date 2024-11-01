@@ -341,7 +341,8 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "FROM t2_model_sequence_rule t1 " +
             "WHERE " +
             "work_id = ? " +
-            "AND project_id = ? ",
+            "AND project_id = ? " +
+            "and sequence_rule is not null and sequence_rule != '' ",
             [
                 workId,
                 projectId
