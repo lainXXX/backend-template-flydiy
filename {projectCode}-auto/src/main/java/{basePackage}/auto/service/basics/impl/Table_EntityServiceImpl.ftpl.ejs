@@ -3741,7 +3741,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                 masterRecord = RuntimeDataSocpeFieldFilterUtil.beforeWrite(masterRecord);
 
                 <%_ if (table.children != null && table.children.length > 0) { -%>
-                // ======================以下是主模型的引用模型跟新校验======================
+                // ======================以下是主模型的引用模型更新校验======================
                 <%_ table.children.forEach(child => { -%>
                     <%_ if (child.relationType == "RELATION_SINGLE_REF" || child.relationType == "RELATION_MS_MASTER") { -%>
                 // 引用模型-<%- child.code %>-校验
@@ -3782,7 +3782,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
                     <%_ for (let field of table.modelFields) { -%>
                         <%_ if (field.fieldType == "USER_MULTIPLE_CHOICE") { -%>
                 if (masterForm.get<%- util.capFirst(field.fieldName) %>() != null) {
-                    if (CollUtil.isNotEmpty(masterForm.get<%- util.capFirst(field.fieldName) %>())) {
+                    if (CollUtil.isEmpty(masterForm.get<%- util.capFirst(field.fieldName) %>())) {
                         // 删除所有人员多选数据
                         multiUserRefMapper.deleteByRefId(<%- classPOName %>.TABLE_NAME, <%- classPOName %>.<%- util.toUpperCase(field.columnName) + '_NAME' %>, String.valueOf(masterForm.getId()));
                     } else {
