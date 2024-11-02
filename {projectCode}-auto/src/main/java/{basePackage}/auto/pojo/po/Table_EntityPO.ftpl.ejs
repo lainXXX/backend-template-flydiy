@@ -93,11 +93,14 @@ if (entityMetadata.extendJson && entityMetadata.extendJson.annotation && entityM
 @Table(appliesTo = "<%- entityMetadata.name %>", comment = "<%- entityMetadata.displayName %>")
 <%_ if (index != null && index.length > 0) { -%>
 @javax.persistence.Table(indexes = {
-    <%_ index.forEach ((item, size) => { -%>
+    <%_ index.forEach ((item, size) => {
+        const columnList = item.columns && item.columns.length > 0
+                ? item.columns.map(column => column.fieldName).join(",")
+                : ""; -%>
         <%_ if (size == index.length - 1) { -%>
-            @Index(name = "<%- item.name %>", columnList = "<%- item.columns %>", unique = false)
+            @Index(name = "<%- item.name %>", columnList = "<%- columnList %>", unique = <%- item.isUnique %>)
         <%_ } else { -%>
-            @Index(name = "<%- item.name %>", columnList = "<%- item.columns %>", unique = false),
+            @Index(name = "<%- item.name %>", columnList = "<%- columnList %>", unique = <%- item.isUnique %>),
         <%_ } -%>
     <%_ }) -%>
     })
@@ -292,10 +295,10 @@ fields.forEach(field =>{
     @Type(type = "org.hibernate.type.TextType")
             <%_ } -%>
         <%_ } -%>
-        <%_ if (field.defaultValue != undefined && field.defaultValue != '' && field.fieldType != 'LONG_TEXT') { -%>
-            <%_ if (field.codeFieldType == 'String') { -%>
+        <%_ if (field.defaultValue != undefined && field.defaultValue != '' && field.dataType != 'LONG_TEXT') { -%>
+            <%_ if (field.dataType == 'VARCHAR') { -%>
     @ColumnDefault("'<%- field.defaultValue %>'")
-            <%_ }else { -%>
+            <%_ } else { -%>
     @ColumnDefault("<%- field.defaultValue %>")
             <%_ } -%>
         <%_ } -%>
