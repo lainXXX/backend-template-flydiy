@@ -1,14 +1,15 @@
 package <%- basePackage %>;
 <%_ let enumType = 'String';
     let interfaceType = 'IStringEnum';
-    if (field.columnConfig && field.columnConfig.enum && field.columnConfig.enum.type) {
-        enumType = field.columnConfig.enum.type;
+    if (field.modelFieldConfig && field.modelFieldConfig.enumConfig && field.modelFieldConfig.enumConfig.type) {
+        enumType = field.modelFieldConfig.enumConfig.type;
     }
     if (enumType === 'Integer') {
         interfaceType = 'IIntegerEnum';
     }
 -%>
 
+import cn.flydiy.cloud.base.data.enums.IEnum;
 import cn.flydiy.cloud.base.data.enums.IIntegerEnum;
 import cn.flydiy.cloud.base.data.enums.IStringEnum;
 import com.baomidou.mybatisplus.annotation.EnumValue;
@@ -23,23 +24,23 @@ import lombok.Getter;
  */
 @Getter
 @AllArgsConstructor
-public enum <%-className %> implements <%-interfaceType %> {
-    <%_ if (field.columnConfig && field.columnConfig.enum) {
-        let enumConfig = field.columnConfig.enum;
+public enum <%-className %> implements <%-interfaceType %>, IEnum {
+    <%_ if (field.modelFieldConfig && field.modelFieldConfig.enumConfig) {
+        let enumConfig = field.modelFieldConfig.enumConfig;
         enumConfig.values.forEach(em => {
-        let enumName = field.propertyName + "_" + em.value -%>
+        let enumName = field.fieldName + "_" + em.value -%>
 <%_ if (enumType == 'Integer') { -%>
 
     /**
      * <%-em.desc %>
      */
-    <%-util.toUpperCase(enumName) %>(<%-em.value %>, "<%-util.toUpperCase(enumName) %>", "<%-em.desc %>"),
+    <%-util.toUpperCase(enumName) %>(<%-em.value %>, "<%-em.desc %>"),
 <%_ } else { -%>
 
     /**
      * <%-em.desc %>
      */
-    <%-util.toUpperCase(enumName) %>("<%-em.value %>", "<%-util.toUpperCase(enumName) %>", "<%-em.desc %>"),
+    <%-util.toUpperCase(enumName) %>("<%-em.value %>", "<%-em.desc %>"),
 <%_ } -%>
         <%_ }) -%>
     <%_ } -%>
@@ -50,11 +51,6 @@ public enum <%-className %> implements <%-interfaceType %> {
      */
     @EnumValue
     private final <%- enumType %> code;
-
-    /**
-     * 名称
-     */
-    private final String name;
 
     /**
      * 描述
@@ -74,6 +70,11 @@ public enum <%-className %> implements <%-interfaceType %> {
             }
         }
         return null;
+    }
+
+    @Override
+    public String enumName() {
+        return "<%- field.modelFieldConfig.enumConfig.name %>";
     }
 
 }

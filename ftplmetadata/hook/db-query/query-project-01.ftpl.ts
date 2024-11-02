@@ -1,5 +1,5 @@
 import {DatabaseMetadataHandler} from "../../handler.interface";
-import {LocalProjectProperties, LowCodeConfig_7_0, ShardingProjectProperties} from "../entity/7.0/project-7.0";
+import {LocalProjectProperties, LowCodeConfig, ShardingProjectProperties} from "../entity/project";
 
 export function register() {
     return new QueryProjectConfigFtpl();
@@ -47,7 +47,7 @@ export class QueryProjectConfigFtpl extends DatabaseMetadataHandler {
         /**
          * 获取低代码相关配置
          */
-        const lowcodeConfigs: Array<LowCodeConfig_7_0> = await this.ds.query(
+        const lowcodeConfigs: Array<LowCodeConfig> = await this.ds.query(
             // k,v
             "SELECT " +
             "REPLACE(k,'template.','') k, v " +

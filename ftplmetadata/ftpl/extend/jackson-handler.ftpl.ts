@@ -30,8 +30,12 @@ export class JacksonHandlerFtpl extends MainHandler {
         let basePackage = projectInfo.basePackage + ".auto.extend.web";
         // Ejs模版文件基础路径
         const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
+        // Ejs模版文件基础路径api包
+        const autoEjsApiBasePath = '{projectCode}-auto-api/src/main/java/{basePackage}/auto';
         // 代码源文件的基础路径
         const autoSourceBasePath = `${this.projectCode}-auto/src/main/java/${this.basePackage}/auto`;
+        // 代码源文件的基础路径api包
+        const autoSourceApiBasePath = `${this.projectCode}-auto-api/src/main/java/${this.basePackage}/auto`;
 
         // 生成包信息文件
         await fs.writeFile(`${autoSourceBasePath}/extend/web/package-info.java`, await ejs.render(
@@ -40,7 +44,7 @@ export class JacksonHandlerFtpl extends MainHandler {
                 basePackage: basePackage
             }));
 
-        basePackage = projectInfo.basePackage + ".auto.extend.web.jackson";
+        basePackage = projectInfo.basePackage + ".auto.extend.web.jackson.handler.toref";
 
         // 生成审计人渲染引用处理器所需导包
         let auditorRefHandlerImports: string[] = [];
@@ -53,8 +57,8 @@ export class JacksonHandlerFtpl extends MainHandler {
             auditorRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.KernelUserVO;`);
         }
         // 生成审计人渲染引用处理器实现类
-        await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/AuditorRenderToRefHandlerImpl.java`, await ejs.render(
-            await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/AuditorRenderToRefHandlerImpl.ftpl.ejs`),
+        await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/handler/toref/AuditorRenderToRefHandlerImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/handler/toref/AuditorRenderToRefHandlerImpl.ftpl.ejs`),
             {
                 templateCode: templateCode,
                 baseDependence: baseDependence,
@@ -62,7 +66,6 @@ export class JacksonHandlerFtpl extends MainHandler {
                 auditorRefHandlerImports: auditorRefHandlerImports,
                 util: util,
             }));
-
 
         if (templateCode === 'server-runtime') {
 
@@ -74,8 +77,8 @@ export class JacksonHandlerFtpl extends MainHandler {
             enumRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.enums.EnumMeta;`);
             enumRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.web.common.EnumController;`);
             // 生成枚举渲染引用处理器实现类
-            await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/EnumRenderToRefHandlerImpl.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/EnumRenderToRefHandlerImpl.ftpl.ejs`),
+            await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/handler/toref/EnumRenderToRefHandlerImpl.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/handler/toref/EnumRenderToRefHandlerImpl.ftpl.ejs`),
                 {
                     templateCode: templateCode,
                     baseDependence: baseDependence,
@@ -89,8 +92,8 @@ export class JacksonHandlerFtpl extends MainHandler {
             dictRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.GetDictByCodesQuery;`);
             dictRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.GetDictByCodesVO;`);
             // 生成字典渲染引用处理器实现类
-            await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/DictRenderToRefHandlerImpl.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/DictRenderToRefHandlerImpl.ftpl.ejs`),
+            await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/handler/toref/DictRenderToRefHandlerImpl.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/handler/toref/DictRenderToRefHandlerImpl.ftpl.ejs`),
                 {
                     templateCode: templateCode,
                     baseDependence: baseDependence,
@@ -106,8 +109,8 @@ export class JacksonHandlerFtpl extends MainHandler {
             empRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.PlatformSelectEmpUserFindByUserIdQuery;`);
             empRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.EmpUserGetOneVO;`);
             // 生成人员多选渲染引用处理器实现类
-            await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/EmpRenderToRefHandlerImpl.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/EmpRenderToRefHandlerImpl.ftpl.ejs`),
+            await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/handler/toref/EmpRenderToRefHandlerImpl.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/handler/toref/EmpRenderToRefHandlerImpl.ftpl.ejs`),
                 {
                     templateCode: templateCode,
                     baseDependence: baseDependence,
@@ -122,8 +125,8 @@ export class JacksonHandlerFtpl extends MainHandler {
             orgRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.PlatformSelectOrgByOrgIdQuery;`);
             orgRefHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.OrgGetOneVO;`);
             // 生成组织（部门）多选渲染引用处理器实现类
-            await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/OrgRenderToRefHandlerImpl.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/OrgRenderToRefHandlerImpl.ftpl.ejs`),
+            await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/handler/toref/OrgRenderToRefHandlerImpl.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/handler/toref/OrgRenderToRefHandlerImpl.ftpl.ejs`),
                 {
                     templateCode: templateCode,
                     baseDependence: baseDependence,
@@ -133,8 +136,8 @@ export class JacksonHandlerFtpl extends MainHandler {
                 }));
 
             // 生成引用渲染引用处理器实现类
-            await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/RefRenderToRefHandlerImpl.java`, await ejs.render(
-                await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/RefRenderToRefHandlerImpl.ftpl.ejs`),
+            await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/handler/toref/RefRenderToRefHandlerImpl.java`, await ejs.render(
+                await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/handler/toref/RefRenderToRefHandlerImpl.ftpl.ejs`),
                 {
                     templateCode: templateCode,
                     baseDependence: baseDependence,
@@ -142,6 +145,106 @@ export class JacksonHandlerFtpl extends MainHandler {
                     util: util,
                 }));
         }
+
+        // 生成审计人渲染前置处理器实现所需导包
+        let auditorBeforeHandlerImports: string[] = [];
+        auditorBeforeHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.EmpByUserNamesQuery;`);
+        auditorBeforeHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.EmpUserListVO;`);
+        auditorBeforeHandlerImports.push(`import ${projectInfo.basePackage}.auto.service.system.RemoteUserApiService;`);
+
+        basePackage = projectInfo.basePackage + ".auto.extend.web.jackson.handler.before";
+
+        await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/handler/before/AuditorBeforeRenderHandlerImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/handler/before/AuditorBeforeRenderHandlerImpl.ftpl.ejs`),
+            {
+                templateCode: templateCode,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                auditorBeforeHandlerImports: auditorBeforeHandlerImports,
+                util: util,
+            }));
+
+        // 生成组织（部门）多选渲染前置处理器实现所需导包
+        let orgBeforeHandlerImports: string[] = [];
+        orgBeforeHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.system.RuntimeOrgApi;`);
+        orgBeforeHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.PlatformSelectOrgByOrgIdQuery;`);
+        orgBeforeHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.OrgGetOneVO;`);
+
+        await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/handler/before/OrgBeforeRenderHandlerImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/handler/before/OrgBeforeRenderHandlerImpl.ftpl.ejs`),
+            {
+                templateCode: templateCode,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                orgBeforeHandlerImports: orgBeforeHandlerImports,
+                util: util,
+            }));
+
+        // 生成人员多选渲染前置处理器实现所需导包
+        let userBeforeHandlerImports: string[] = [];
+        userBeforeHandlerImports.push(`import ${projectInfo.basePackage}.auto.api.system.RuntimeOrgApi;`);
+        userBeforeHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.query.system.PlatformSelectEmpUserFindByUserIdQuery;`);
+        userBeforeHandlerImports.push(`import ${projectInfo.basePackage}.auto.pojo.vo.system.EmpUserGetOneVO;`);
+
+        await fs.writeFile(`${autoSourceBasePath}/extend/web/jackson/handler/before/UserBeforeRenderHandlerImpl.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsBasePath}/extend/web/jackson/handler/before/UserBeforeRenderHandlerImpl.ftpl.ejs`),
+            {
+                templateCode: templateCode,
+                baseDependence: baseDependence,
+                basePackage: basePackage,
+                userBeforeHandlerImports: userBeforeHandlerImports,
+                util: util,
+            }));
+
+        basePackage = projectInfo.basePackage + ".auto.extend";
+
+        await fs.writeFile(`${autoSourceApiBasePath}/extend/package-info.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/extend/package-info.ftpl.ejs`),
+            {basePackage: basePackage}));
+
+        basePackage = projectInfo.basePackage + ".auto.extend.web";
+
+        await fs.writeFile(`${autoSourceApiBasePath}/extend/web/package-info.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/extend/web/package-info.ftpl.ejs`),
+            {basePackage: basePackage}));
+
+        basePackage = projectInfo.basePackage + ".auto.extend.web.jackson";
+
+        await fs.writeFile(`${autoSourceApiBasePath}/extend/web/jackson/package-info.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/extend/web/jackson/package-info.ftpl.ejs`),
+            {basePackage: basePackage}));
+
+        basePackage = projectInfo.basePackage + ".auto.extend.web.jackson.serializer";
+
+        await fs.writeFile(`${autoSourceApiBasePath}/extend/web/jackson/serializer/AuditorByUsernameSerializer.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/extend/web/jackson/serializer/AuditorByUsernameSerializer.ftpl.ejs`),
+            {
+                basePackage: basePackage
+            }));
+
+        await fs.writeFile(`${autoSourceApiBasePath}/extend/web/jackson/serializer/EmpUserByUserIdSerializer.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/extend/web/jackson/serializer/EmpUserByUserIdSerializer.ftpl.ejs`),
+            {
+                basePackage: basePackage
+            }));
+
+        await fs.writeFile(`${autoSourceApiBasePath}/extend/web/jackson/serializer/EmpUsersByUserIdsSerializer.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/extend/web/jackson/serializer/EmpUsersByUserIdsSerializer.ftpl.ejs`),
+            {
+                basePackage: basePackage
+            }));
+
+        await fs.writeFile(`${autoSourceApiBasePath}/extend/web/jackson/serializer/OrgByOrgIdSerializer.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/extend/web/jackson/serializer/OrgByOrgIdSerializer.ftpl.ejs`),
+            {
+                basePackage: basePackage
+            }));
+
+        await fs.writeFile(`${autoSourceApiBasePath}/extend/web/jackson/serializer/OrgByOrgIdsSerializer.java`, await ejs.render(
+            await fs.getFtplEjs(`/${autoEjsApiBasePath}/extend/web/jackson/serializer/OrgByOrgIdsSerializer.ftpl.ejs`),
+            {
+                basePackage: basePackage
+            }));
     }
 
 }

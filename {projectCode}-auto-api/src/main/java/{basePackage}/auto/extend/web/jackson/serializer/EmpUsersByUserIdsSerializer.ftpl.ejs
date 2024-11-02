@@ -1,0 +1,37 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.utils.BaseContextHandler;
+import cn.hutool.core.collection.CollUtil;
+import com.fasterxml.jackson.core.JsonGenerator;
+import com.fasterxml.jackson.databind.JsonSerializer;
+import com.fasterxml.jackson.databind.SerializerProvider;
+
+import java.io.IOException;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * <p>描述: 多个用户（用户Ids）序列化器 </p>
+ *
+ * @author 飞速低代码平台
+ */
+public class EmpUsersByUserIdsSerializer extends JsonSerializer<List<String>> {
+
+    @Override
+    public void serialize(List<String> values, JsonGenerator jsonGenerator, SerializerProvider serializerProvider) throws IOException {
+
+        Map<String, Object> userMap = (Map<String, Object>) BaseContextHandler.get("userMap");
+        if (values != null) {
+            List<Object> users = CollUtil.newArrayList();
+            for (String value : values) {
+                Object empUser = userMap.get(value);
+                if (empUser != null) {
+                    users.add(empUser);
+                }
+            }
+            jsonGenerator.writeObject(users);
+        }
+
+    }
+
+}

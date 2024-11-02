@@ -1,0 +1,329 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.data.pojo.criteria.BaseCriteria;
+import cn.flydiy.cloud.base.data.pojo.criteria.filter.Filter;
+import cn.flydiy.cloud.base.data.pojo.criteria.filter.RangeFilter;
+import cn.flydiy.cloud.base.data.pojo.criteria.filter.StringFilter;
+import cn.flydiy.cloud.base.utils.GenericClassUtil;
+import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.util.StrUtil;
+import com.baomidou.mybatisplus.core.metadata.TableFieldInfo;
+import com.baomidou.mybatisplus.core.metadata.TableInfo;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
+import lombok.extern.slf4j.Slf4j;
+
+import java.lang.reflect.Field;
+import java.lang.reflect.Method;
+import java.util.List;
+
+/**
+ * 模型QueryWrapper构造工具类（抽象）
+ *
+ * @author 飞速低代码平台
+ */
+@Slf4j
+public class AbstractModelSearchUtil {
+
+    protected static final String GET_METHOD_NAME = "get";
+    protected static final String GET_OR_METHOD_NAME = "get_OR_";
+    protected static final String GET_AND_METHOD_NAME = "get_AND_";
+
+    /**
+     * 构建动态查询条件（关联字段专用）
+     */
+    protected static <T> MPJLambdaWrapper<T> buildQueryWrapper(MPJLambdaWrapper<T> queryWrapper,
+                                                               BaseCriteria baseCriteria,
+                                                               Class<?> poClass,
+                                                               String alias) {
+
+        if (null != baseCriteria) {
+
+            // 获取对象及父对象所有字段
+            List<Field> list = GenericClassUtil.getFieldList(baseCriteria.getClass());
+
+            try {
+                for (int i = 0; i < list.size(); ++i) {
+
+                    Field field = list.get(i);
+                    // 字段类型
+                    Class<?> type = field.getType();
+                    // 字段名
+                    String name = field.getName();
+                    // 方法名
+                    String methodName = GET_METHOD_NAME + name.substring(0, 1).toUpperCase() + name.substring(1);
+
+                    if (Filter.class.isAssignableFrom(type)) {
+                        // 字段是Filter类型才会进行条件的拼接
+
+                        Method method = baseCriteria.getClass().getMethod(methodName);
+
+                        // 得到值
+                        Object val = method.invoke(baseCriteria);
+                        if (log.isTraceEnabled()) {
+                            log.trace("loop.i={}, methodName={}, val={}", i, methodName, val);
+                        }
+
+                        if (null != val) {
+                            CriteriaBuilder<T> criteriaBuilder = new CriteriaBuilder<T>(
+                                    (Class<Filter<?>>) type,
+                                    (Filter<?>) val,
+                                    alias + StrUtil.DOT + propertyToColumn(name, poClass)
+                            );
+                            queryWrapper.and(criteriaBuilder::build);
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                GenericClassUtil.rethrow(e);
+            }
+
+        }
+        return queryWrapper;
+    }
+
+    /**
+     * 是否是or动态条件
+     */
+    protected static boolean isOrSpecification(String methodName) {
+        // 判断是否是or条件
+        return GET_OR_METHOD_NAME.equals(methodName);
+    }
+
+    /**
+     * 是否是and动态条件
+     */
+    protected static boolean isAndSpecification(String methodName) {
+        // 判断是否是and条件
+        return GET_AND_METHOD_NAME.equals(methodName);
+    }
+
+    /**
+     * 构建排序规则
+     */
+    protected static <T> MPJLambdaWrapper<T> buildQueryWrapperOrderBy(MPJLambdaWrapper<T> queryWrapper,
+                                                                      String property,
+                                                                      String order,
+                                                                      Class<?> poClass,
+                                                                      String alias) {
+        if ("desc".equalsIgnoreCase(order)) {
+            queryWrapper = queryWrapper.orderByDesc(alias + StrUtil.DOT + propertyToColumn(property, poClass));
+        } else if ("asc".equalsIgnoreCase(order)) {
+            queryWrapper = queryWrapper.orderByAsc(alias + StrUtil.DOT + propertyToColumn(property, poClass));
+        }
+        return queryWrapper;
+    }
+
+    /**
+     * 属性名转字段名
+     *
+     * @param property 属性名
+     * @return 字段名
+     */
+    protected static String propertyToColumn(String property, Class<?> poClass) {
+        TableInfo tableInfo = TableInfoHelper.getTableInfo(poClass);
+        String columnName = null;
+        if (property.equals(tableInfo.getKeyProperty())) {
+            columnName = tableInfo.getKeyColumn();
+        } else {
+            List<TableFieldInfo> fieldList = tableInfo.getFieldList();
+            for (TableFieldInfo fieldInfo : fieldList) {
+                if (property.equals(fieldInfo.getProperty())) {
+                    columnName = fieldInfo.getColumn();
+                    break;
+                }
+            }
+        }
+        return columnName;
+    }
+
+    /**
+     * 属性名转字段名(多个)
+     *
+     * @param propertyList 属性名（集合）
+     * @return 字段名（集合）
+     */
+    protected static List<String> propertyListToColumnList(List<String> propertyList, Class<?> poClass) {
+        List<String> columnList = CollUtil.newArrayList();
+        for (String property : propertyList) {
+            String column = propertyToColumn(property, poClass);
+            if (StrUtil.isNotEmpty(column)) {
+                columnList.add(column);
+            }
+        }
+        return columnList;
+    }
+
+
+    public interface IFilterA<T> {
+
+        void build(MPJLambdaWrapper<T> queryWrapper);
+
+    }
+
+    public static class CriteriaBuilder<T> {
+
+        private IFilterA<T> filterA;
+
+        public CriteriaBuilder(Class<Filter<?>> type, Filter<?> filter, String columnName) {
+            if (RangeFilter.class.isAssignableFrom(type)) {
+                this.filterA = new FilterRange<T>((RangeFilter<?>) filter, columnName);
+            } else if (StringFilter.class.isAssignableFrom(type)) {
+                this.filterA = new FilterString<T>((StringFilter) filter, columnName);
+            } else if (Filter.class.isAssignableFrom(type)) {
+                this.filterA = new FilterBase<T>(filter, columnName);
+            } else {
+                GenericClassUtil.throwBaseRunTimeException("找不到相应的Filter解析器");
+            }
+        }
+
+        public MPJLambdaWrapper<T> build(MPJLambdaWrapper<T> queryWrapper) {
+            this.filterA.build(queryWrapper);
+            return queryWrapper;
+        }
+
+    }
+
+    public static class FilterBase<T> implements IFilterA<T> {
+
+        private final Filter<?> filter;
+        private final String columnName;
+
+        public FilterBase(Filter<?> filter, String columnName) {
+            this.filter = filter;
+            this.columnName = columnName;
+        }
+
+        @Override
+        public void build(MPJLambdaWrapper<T> queryWrapper) {
+
+            this.buildFilter(queryWrapper, this.filter, this.columnName);
+        }
+
+        private <X> void buildFilter(MPJLambdaWrapper<T> queryWrapper, Filter<X> filter,
+                                     String columnName) {
+
+            if (filter.getEq() != null && FilterString.isAppendEmptyCriteria(filter, filter.getEq())) {
+                queryWrapper.eq(columnName, filter.getEq());
+            }
+            if (filter.getNe() != null && FilterString.isAppendEmptyCriteria(filter, filter.getNe())) {
+                queryWrapper.ne(columnName, filter.getNe());
+            }
+            if (filter.getIn() != null && !filter.getIn().isEmpty()) {
+                queryWrapper.in(columnName, filter.getIn());
+            }
+            if (filter.getNotIn() != null && !filter.getNotIn().isEmpty()) {
+                queryWrapper.notIn(columnName, filter.getNotIn());
+            }
+            if (filter.getIsNull() != null) {
+                if (filter.getIsNull()) {
+                    queryWrapper.isNull(columnName);
+                }
+            }
+            if (filter.getIsNotNull() != null) {
+                if (filter.getIsNotNull()) {
+                    queryWrapper.isNotNull(columnName);
+                }
+            }
+        }
+    }
+
+    public static class FilterRange<T> extends FilterBase<T> implements IFilterA<T> {
+
+        private final RangeFilter<?> filter;
+        private final String columnName;
+
+        public FilterRange(RangeFilter<?> filter, String columnName) {
+            super(filter, columnName);
+            this.filter = filter;
+            this.columnName = columnName;
+        }
+
+        @Override
+        public void build(MPJLambdaWrapper<T> queryWrapper) {
+            super.build(queryWrapper);
+
+            this.buildRangeFilter(queryWrapper, this.filter, this.columnName);
+        }
+
+        private <X extends Comparable<? super X>> void buildRangeFilter(MPJLambdaWrapper<T> queryWrapper,
+                                                                        RangeFilter<?> filter,
+                                                                        String column) {
+
+            if (filter.getGt() != null) {
+                queryWrapper.gt(column, filter.getGt());
+            }
+            if (filter.getGe() != null) {
+                queryWrapper.ge(column, filter.getGe());
+            }
+            if (filter.getLt() != null) {
+                queryWrapper.lt(column, filter.getLt());
+            }
+            if (filter.getLe() != null) {
+                queryWrapper.le(column, filter.getLe());
+            }
+        }
+
+    }
+
+    public static class FilterString<T> extends FilterBase<T> implements IFilterA<T> {
+
+        private final StringFilter filter;
+        private final String columnName;
+
+        public FilterString(StringFilter filter, String columnName) {
+            super(filter, columnName);
+            this.filter = filter;
+            this.columnName = columnName;
+        }
+
+        @Override
+        public void build(MPJLambdaWrapper<T> queryWrapper) {
+            super.build(queryWrapper);
+            this.buildStringFilter(queryWrapper, this.filter, this.columnName);
+        }
+
+        private void buildStringFilter(MPJLambdaWrapper<T> queryWrapper, StringFilter filter, String column) {
+
+            if (filter.getEqOrIsNull() != null && isAppendEmptyCriteria(filter, filter.getEqOrIsNull())) {
+                queryWrapper.and(i -> i.isNull(column).or().eq(column, filter.getEqOrIsNull()));
+            }
+            if (filter.getLike() != null && isAppendEmptyCriteria(filter, filter.getLike())) {
+                queryWrapper.like(column, filter.getLike());
+            }
+            if (filter.getLikeRight() != null && isAppendEmptyCriteria(filter, filter.getLikeRight())) {
+                queryWrapper.likeRight(column, filter.getLikeRight());
+            }
+            if (filter.getLikeLeft() != null && isAppendEmptyCriteria(filter, filter.getLikeLeft())) {
+                queryWrapper.likeLeft(column, filter.getLikeLeft());
+            }
+
+        }
+
+        /**
+         * 判断是否需要拼接空字符串的条件
+         *
+         * @param filter 该条件的filter对象
+         * @param str    该条件传递过来的字符串
+         * @return 返回true表示需要拼接该条件，返回false，表示不需要拼接
+         */
+        private static boolean isAppendEmptyCriteria(Filter<?> filter, Object str) {
+
+            if (filter instanceof StringFilter) {
+                StringFilter stringFilter = (StringFilter) filter;
+                if (!stringFilter.isAppendEmptyCriteria()) {
+                    // 如果不需要拼接空字符串时，则判断下该字符串是否为空串，如果为空串，则返回false，表示不需要拼接
+                    if (str instanceof String && StrUtil.isEmpty(((String) str))) {
+                        // 空串返回false，表示不需要拼接
+                        return false;
+                    }
+                }
+            }
+
+            // 返回true表示需要拼接该条件
+            return true;
+
+        }
+    }
+
+}

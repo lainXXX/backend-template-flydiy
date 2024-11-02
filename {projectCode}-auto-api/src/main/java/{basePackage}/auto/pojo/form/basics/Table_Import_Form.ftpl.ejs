@@ -1,15 +1,9 @@
 <%_
-const inputParams = apiDefinition.inputParams
-const className = apiClassName;
-const base = apiDefinition.base
-const tables = [table]
+const fields = table.modelFields;
+const className = inParamType;
 -%>
 package <%- basePackage %>;
 
-<%_ if ((base.apiType == 'IMPORT' || base.apiType == 'NEW_IMPORT') && moduleType == 'ENTITY') { -%>
-import cn.afterturn.easypoi.excel.annotation.Excel;
-import cn.afterturn.easypoi.excel.annotation.ExcelTarget;
-<%_ } -%>
 import com.fasterxml.jackson.databind.JsonNode;
 import com.fasterxml.jackson.annotation.JsonAutoDetect;
 import io.swagger.annotations.ApiModel;
@@ -29,20 +23,20 @@ import lombok.NoArgsConstructor;
 import javax.validation.Valid;
 import javax.validation.constraints.*;
 import java.io.Serializable;
+import cn.afterturn.easypoi.excel.annotation.Excel;
+import cn.afterturn.easypoi.excel.annotation.ExcelTarget;
 import java.util.*;
 <%_ let f = false -%>
-<%_ tables.forEach(entityMetadata => { -%>
-    <%_ entityMetadata.fields.forEach(field => { -%>
-        <%_ if(field.propertyType == "BigDecimal"){ -%>
+<%_ fields.forEach(field => { -%>
+        <%_ if(field.codeFieldType == "BigDecimal"){ -%>
             <%_  f = true -%>
         <%_ }  -%>
-    <%_ }) -%>
 <%_ }) -%>
 <%_ if( f == true){ -%>
 import java.math.BigDecimal;
 <%_ } -%>
-<%_ if (importFormImports != null && importFormImports.length > 0) {
-    importFormImports.forEach(vImport => { -%>
+<%_ if (tableFormImports != null && tableFormImports.length > 0) {
+    tableFormImports.forEach(vImport => { -%>
 <%- vImport %>
     <%_})
 } -%>
@@ -50,6 +44,8 @@ import com.fasterxml.jackson.databind.annotation.JsonDeserialize;
 import cn.flydiy.cloud.web.base.jackson.deserializer.LongJsonDeserializer;
 import cn.flydiy.cloud.web.base.jackson.deserializer.IntegerEnumDeserializer;
 import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.IntegerEnumArrayDeserializer;
+import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumArrayDeserializer;
 
 /**
  * Form对象
@@ -59,178 +55,82 @@ import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumDeserializer;
 @ApiModel
 @Data
 @NoArgsConstructor
-<%_ if ((base.apiType == 'IMPORT' || base.apiType == 'NEW_IMPORT') && moduleType == 'ENTITY') { -%>
 @ExcelTarget(value = "<%- util.capFirst(className) %>")
-<%_ } -%>
 @JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
 public class <%- util.capFirst(className) %> extends FORM implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    <%_ if ((base.apiType == 'IMPORT' || base.apiType == 'NEW_IMPORT') && moduleType == 'ENTITY') { -%>
-        <%_ tables.forEach(entityMetadata => { -%>
-            <%_ if (entityMetadata.table.className == poClassName){ -%>
-                <%_ entityMetadata.fields.forEach(field => { -%>
+    <%_ fields.forEach(field => {
+        if (field.fieldType === 'RELATION_MS_SLAVE') {
+            return true;
+        }
+        let paramType = field.codeFieldType;
+        if (field.bizType === 'AUDIT_CREATED_BY' || field.bizType === 'AUDIT_LAST_MODIFIED_BY' || field.bizType === 'AUDIT_OWNED_BY' || field.bizType === 'AUDIT_ORG_BY') {
+            paramType = 'String'
+        } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") {
+            paramType = poClassName + util.capFirst(field.fieldName) + 'Enum'
+        } -%>
     /**
-     * <%- field.columnDisplayName %>
+     * <%- field.displayName %>
      */
-    @ApiModelProperty("<%- field.columnDisplayName %>")
-                <%_ if (field.propertyType == 'Date') { -%>
-                    <%_ if (field.columnType == 'DATE') { -%>
-    @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd", exportFormat = "yyyy-MM-dd")
-                    <%_ } else if (field.columnType == 'TIME') { -%>
-    @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>", importFormat = "HH:mm:ss", exportFormat = "HH:mm:ss")
-                    <%_ } else if (field.columnType == 'DATETIME') { -%>
-    @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
-                    <%_ } else { -%>
-    @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
-                    <%_ } -%>
-                <%_ } else if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE' || field.dataDomainId === 'ATTACHMENT' || field.dataDomainId === 'JSON') { -%>
-                <%_ } else if (field.dataDomainId == 'DICT' || field.dataDomainId == 'DICT_NUM') { -%>
-    @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>", dict = "<%- field.dictCode %>")
-                <%_ } else if (field.propertyType == 'Enum') { -%>
-    @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>", enumImportMethod = "getCodeByDesc")
-                <%_ } else { -%>
-    @Excel(name = "<%- field.columnDisplayName.replace(/_/g, '-') %>")
-                <%_ } -%>
-    <%_ if (field.propertyType === 'Long') { -%>
-    @JsonDeserialize(using = LongJsonDeserializer.class)
-    <%_ } -%>
-    <%_ if (field.propertyType == 'Enum') {
-        let propType = poClassName + util.capFirst(field.propertyName) + 'Enum' -%>
-        <%_ if (field.enumType == 'Integer') { -%>
+    @ApiModelProperty("<%- field.displayName %>")
+        <%_ if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
+            <%_ if (field.array && field.enumType == 'String') { -%>
+    @JsonDeserialize(using = StringEnumArrayDeserializer.class)
+            <%_ } else if (field.array && field.enumType == 'Integer') { -%>
+    @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
+            <%_ } else if (!field.array && field.enumType == 'Integer') { -%>
     @JsonDeserialize(using = IntegerEnumDeserializer.class)
-        <%_ } else { -%>
+            <%_ } else { -%>
     @JsonDeserialize(using = StringEnumDeserializer.class)
+            <%_ } -%>
         <%_ } -%>
-    private <%- propType %> <%- field.propertyName %>;
-    <%_ } else if (field.dataDomainId === 'ATTACHMENT') { -%>
-    private List<AttachmentFieldInfo> <%- field.propertyName %>;
-    <%_ } else { -%>
-    private <%- field.propertyType %> <%- field.propertyName %>;
-    <%_ } -%>
-
-                <%_ }) -%>
+        <%_ if (field.validateRule != null && field.validateRule != '') { -%>
+    <%- field.validateRule %>
+        <%_ } -%>
+        <%_ if (field.nullable && paramType == 'String') { -%>
+    @NotBlank(message = "<%- field.fieldName %>不能为空")
+        <%_ } else if (field.nullable) { -%>
+    @NotEmpty(message = "<%- field.fieldName %>不能为空")
+        <%_ } -%>
+        <%_ if (field.codeFieldType === 'Long') { -%>
+    @JsonDeserialize(using = LongJsonDeserializer.class)
+        <%_ } -%>
+        <%_ if (field.codeFieldType == 'Date') { -%>
+                <%_ if (field.dataType == 'DATE') { -%>
+    @Excel(name = "<%- field.displayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd", exportFormat = "yyyy-MM-dd")
+                <%_ } else if (field.dataType == 'TIME') { -%>
+    @Excel(name = "<%- field.displayName.replace(/_/g, '-') %>", importFormat = "HH:mm:ss", exportFormat = "HH:mm:ss")
+                <%_ } else if (field.dataType == 'DATETIME') { -%>
+    @Excel(name = "<%- field.displayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
+                <%_ } else { -%>
+    @Excel(name = "<%- field.displayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
                 <%_ } -%>
-            <%_ }) -%>
+        <%_ } else if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' || field.fieldType === 'OBJECT') { -%>
+        <%_ } else if (field.fieldType == 'DICT' || field.fieldType == 'DICT_NUM') { -%>
+    @Excel(name = "<%- field.displayName.replace(/_/g, '-') %>", dict = "<%- field.dictCode %>")
+        <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
+    @Excel(name = "<%- field.displayName.replace(/_/g, '-') %>", enumImportMethod = "getCodeByDesc")
+        <%_ } else { -%>
+    @Excel(name = "<%- field.displayName.replace(/_/g, '-') %>")
+        <%_ } -%>
+        <%_ if (field.codeFieldType === 'USER_MULTIPLE_CHOICE') { -%>
+    private List<String> <%- field.fieldName %> = new ArrayList<>();
+    <%_ } else if (field.fieldType == 'FILE_ATTACHMENT') { -%>
+    private List<AttachmentFieldInfo> <%- util.toCamelCase(field.fieldName, false) %> = new ArrayList<>();
+        <%_ } else { -%>
+    <%_ if (paramType === 'List<String>') { -%>
+    private <%- paramType %> <%- field.fieldName %> = new ArrayList<>();
+    <% } else { -%>
+    private <%- paramType %> <%- field.fieldName %>;
+    <%_ } -%>
+        <%_ } -%>
+
+    <%_ }) -%>
     /**
      * 错误信息
      */
     @ApiModelProperty("错误信息")
     @Excel(name = "错误信息")
     private String errorMessage_System;
-        <%_ } else {-%>
-    <%_ inputParams.forEach(inputParam => { -%>
-        <%_ if(inputParam.buildIn == '0') { -%>
-    @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
-        <%_ } else { -%>
-    @ApiModelProperty(hidden = true)
-        <%_ } -%>
-        <%_ if (inputParam.validateRule != null && inputParam.validateRule != '') { -%>
-    <%- inputParam.validateRule %>
-        <%_ } -%>
-        <%_ if (inputParam.notNull && inputParam.propertyType == 'String' && !inputParam.array) { -%>
-    @NotBlank(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } else if (inputParam.notNull && inputParam.array) { -%>
-    @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
-    @NotNull(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } -%>
-        <%_ if (inputParam.propertyType === 'Long') { -%>
-    @JsonDeserialize(using = LongJsonDeserializer.class)
-        <%_ } -%>
-            <%_ if (inputParam.propertyType == 'Object') { -%>
-                <%_ if (inputParam.notNull) { return true } -%>
-                <%_ let notNullList = [] -%>
-                <%_ let childrens = inputParam.children -%>
-                <%_ childrens.forEach(children => { -%>
-                    <%_ notNullList.push(children.notNull) -%>
-                <%_ }) -%>
-                <%_ if (notNullList.includes(true)) { -%>
-    @NotNull(message = "<%- inputParam.propertyName %>不能为空")
-                <%_ } -%>
-    @Valid
-                <%_ if (inputParam.array) { -%>
-    private List<<%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form> <%- inputParam.propertyName %>;
-                <%_ } else { -%>
-                    <%_ if (inputParam.propertyName == 'slaveDeleteIds') { -%>
-    private <%- util.capFirst(inputParam.propertyName) %> <%- inputParam.propertyName %>;
-                    <%_ } else { -%>
-    private <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form <%- inputParam.propertyName %> = new <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form();
-                    <%_ } -%>
-                <%_ } -%>
-            <%_ } else { -%>
-                <%_ if (field.propertyType == 'Enum') {
-                    let propType = poClassName + util.capFirst(field.propertyName) + 'Enum' -%>
-                    <%_ if (field.enumType == 'Integer') { -%>
-    @JsonDeserialize(using = IntegerEnumDeserializer.class)
-                    <%_ } else { -%>
-    @JsonDeserialize(using = StringEnumDeserializer.class)
-                    <%_ } -%>
-    private <%- propType %> <%- field.propertyName %>;
-                <%_ } else if (field.dataDomainId === 'ATTACHMENT') { -%>
-    private List<AttachmentFieldInfo> <%- field.propertyName %>;
-                <%_ } else { -%>
-    private <%- inputParam.propertyType %> <%- inputParam.propertyName %>;
-                <%_ } -%>
-             <%_ } -%>
-    <%_ }) -%>
-    <%_ } -%>
-
-    <%_ inputParams.forEach(inputParam => { -%>
-        <%_ if(inputParam.propertyType == 'Object') { -%>
-            <%_ if (inputParam.propertyName == 'slaveDeleteIds') { -%>
-    public static class <%- util.capFirst(inputParam.propertyName) %> extends FORM {
-        <%_ const childrens = inputParam.children -%>
-        <%_ childrens.forEach(children => {
-            const slaveTableInfo = fn.getTable(children.slaveClassName);
-            let slaveFieldType = children.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(children.propertyName) + 'Enum') : children.propertyType -%>
-        /**
-         * <%- children.propertyDisplayName %>
-         */
-        @ApiModelProperty("<%- children.propertyDisplayName %>")
-        private List<<%- slaveFieldType %>> <%- children.propertyName %>;
-
-        <%_ }) -%>
-    }
-            <%_ } else { -%>
-    public static class <%- base.relatedClassName %><%- util.capFirst(base.methodName) %><%- util.capFirst(inputParam.propertyName) %>Form extends FORM {
-        <%_
-            const childrens = inputParam.children
-        -%>
-        <%_ childrens.forEach(children => {-%>
-        /**
-         * <%- children.propertyDisplayName %>
-         */
-            <%_ const cTable = fn.getTable(children.slaveClassName);
-            let cFieldType = children.propertyType == 'Enum' ? (cTable.table.className + util.capFirst(children.propertyName) + 'Enum') : children.propertyType -%>
-            <%_ if(children.buildIn == '0') { -%>
-        @ApiModelProperty("<%- children.propertyDisplayName %>")
-            <%_ } else { -%>
-        @ApiModelProperty(hidden = true)
-            <%_ } -%>
-            <%_ if (children.validateRule != null && children.validateRule != '') { -%>
-        <%- children.validateRule %>
-            <%_ } -%>
-            <%_ if (children.notNull && children.propertyType == 'String') { -%>
-        @NotBlank(message = "<%- children.propertyName %>不能为空")
-            <%_ } else if (children.notNull) { -%>
-        @NotNull
-            <%_ } -%>
-            <%_ if (children.propertyType === 'Long') { -%>
-        @JsonDeserialize(using = LongJsonDeserializer.class)
-            <%_ } -%>
-        <%_ if (children.propertyType === 'Enum') { -%>
-            <%_ if (children.enumType == 'Integer') { -%>
-        @JsonDeserialize(using = IntegerEnumDeserializer.class)
-            <%_ } else { -%>
-        @JsonDeserialize(using = StringEnumDeserializer.class)
-            <%_ } -%>
-        <%_ } -%>
-        private <%- cFieldType %> <%- children.propertyName %>;
-
-        <%_ }) -%>
-    }
-            <%_ } -%>
-        <%_ } -%>
-    <%_ }) -%>
 }

@@ -1,0 +1,79 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.response.ResponseInfo;
+import cn.flydiy.cloud.base.utils.BaseContextHandler;
+import cn.flydiy.cloud.common.utils.TenantContext;
+import cn.flydiy.cloud.web.jackson.BeforeRenderHandler;
+import cn.flydiy.cloud.web.jackson.RenderToRefHandler;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
+import cn.hutool.core.util.StrUtil;
+import cn.hutool.extra.spring.SpringUtil;
+<%_ orgBeforeHandlerImports.forEach(orgBeforeHandlerImport => { -%>
+<%- orgBeforeHandlerImport %>
+<%_ }) -%>
+import lombok.extern.slf4j.Slf4j;
+import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+
+/**
+ * 组织（部门）多选渲染前置处理器实现
+ *
+ * @author 飞速低代码平台
+ */
+@Slf4j
+@Component
+public class OrgBeforeRenderHandlerImpl implements BeforeRenderHandler {
+
+    @Override
+    public String type() {
+        return "org";
+    }
+
+    @Override
+    public void handle(Set<String> input) {
+
+        Map<String, Map<String, Object>> orgMap = MapUtil.newHashMap();
+        if (CollUtil.isEmpty(input)) {
+            return;
+        }
+
+        // 获取租户ID
+        String tenantId = TenantContext.getTenantId();
+        if (StrUtil.isBlank(tenantId)) {
+            // 这里前端需要传请求头 x-fly-tenantid
+            log.warn("租户ID为空,无法查询人员多选信息！");
+            return;
+        }
+
+        RuntimeOrgApi runtimeOrgApi = SpringUtil.getBean(RuntimeOrgApi.class);
+
+        // 部门多选
+        PlatformSelectOrgByOrgIdQuery query = new PlatformSelectOrgByOrgIdQuery();
+        query.setOrgIds(new ArrayList<>(input));
+        ResponseInfo<List<OrgGetOneVO>> responseInfo = runtimeOrgApi.getOrgByIds(tenantId, query);
+        List<OrgGetOneVO> rspDataList = responseInfo.getData();
+        if (CollUtil.isEmpty(rspDataList)) {
+            return;
+        }
+
+        for (OrgGetOneVO rspData : rspDataList) {
+            Map<String, Object> deptMap = MapUtil.newHashMap();
+            String id = rspData.getId();
+            deptMap.put("id", id);
+            deptMap.put("origin", rspData.getOrigin());
+            deptMap.put("name", rspData.getName());
+            deptMap.put("treeNames", rspData.getTreeNames());
+            orgMap.putIfAbsent(id, deptMap);
+        }
+
+        // 设置到上下文
+        BaseContextHandler.set("orgMap", orgMap);
+
+    }
+
+}

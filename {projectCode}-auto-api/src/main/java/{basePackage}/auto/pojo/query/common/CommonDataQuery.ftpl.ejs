@@ -1,0 +1,98 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.data.pojo.query.QUERY;
+import com.fasterxml.jackson.annotation.JsonAutoDetect;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.AllArgsConstructor;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+import lombok.NoArgsConstructor;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Query对象
+ *
+ * @author 飞速低代码平台
+ */
+@ApiModel
+@Data
+@EqualsAndHashCode(callSuper = true)
+@NoArgsConstructor
+@JsonAutoDetect(fieldVisibility = JsonAutoDetect.Visibility.ANY, getterVisibility = JsonAutoDetect.Visibility.NONE)
+public class CommonDataQuery extends QUERY {
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 字典查询参数
+     */
+    @ApiModelProperty(value = "字典查询参数", required = false)
+    private DictQuery dictQuery = new DictQuery();
+
+    /**
+     * 枚举查询参数
+     */
+    @ApiModelProperty(value = "枚举查询参数", required = false)
+    private EnumQuery enumQuery = new EnumQuery();
+
+    /**
+     * 模型查询参数
+     */
+    @ApiModelProperty(value = "模型查询参数", required = false)
+    private ModelQuery modelQuery = new ModelQuery();
+
+    /**
+     * 字典查询参数
+     */
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class DictQuery implements Serializable {
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 字典编码集
+         */
+        @ApiModelProperty(value = "字典编码集")
+        private List<String> dictCodes = new ArrayList<>();
+
+    }
+
+    /**
+     * 枚举查询参数
+     */
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class EnumQuery implements Serializable {
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 枚举编码集
+         */
+        @ApiModelProperty(value = "枚举编码集")
+        private List<String> enumCodes = new ArrayList<>();
+
+    }
+
+    /**
+     * 模型查询参数
+     */
+    @Data
+    @NoArgsConstructor
+    @AllArgsConstructor
+    public static class ModelQuery implements Serializable {
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 模型编码集
+         */
+        @ApiModelProperty(value = "模型编码集")
+        private List<String> modelCodes = new ArrayList<>();
+
+    }
+
+}

@@ -1,0 +1,77 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.data.pojo.vo.VO;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.io.Serializable;
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * VO对象
+ *
+ * @author 飞速低代码平台
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@ApiModel(value = "DictVO", description = "字典信息")
+public class DictVO extends VO {
+    private static final long serialVersionUID = 6205014864896120937L;
+
+    /**
+     * 字典类型名称
+     */
+    @ApiModelProperty("字典类型名称")
+    private String dictTypeName;
+
+    /**
+     * 字典类型编码
+     */
+    @ApiModelProperty("字典类型编码")
+    private String dictTypeCode;
+
+    /**
+     * 字典项
+     */
+    @ApiModelProperty("字典项")
+    private List<DictOption> options = new ArrayList<>();
+
+    /**
+     * 字典项
+     */
+    @Data
+    @ApiModel
+    public static class DictOption implements Serializable {
+        private static final long serialVersionUID = 1L;
+
+        /**
+         * 字典项ID
+         */
+        @ApiModelProperty("字典项ID")
+        private String id;
+
+        /**
+         * 字典项值
+         */
+        @ApiModelProperty("字典项值")
+        private String dictCode;
+
+        /**
+         * 字典项名称
+         */
+        @ApiModelProperty("字典项名称")
+        private String dictName;
+
+        /**
+         * 父字典项ID
+         */
+        @ApiModelProperty("父字典项ID")
+        private String parentId;
+
+    }
+
+}
+

@@ -16,6 +16,7 @@ export class InitAlias extends MainHandler {
         packageType: string,
         moduleName: string,
         versionName: string,
+        modelVersionType: string,
     }
 
     out = {
@@ -31,6 +32,7 @@ export class InitAlias extends MainHandler {
             packageType: MD.projectInfo.packageType as string,
             moduleName: MD.projectInfo.moduleName as string,
             versionName: MD.projectInfo.baseDependence.name as string,
+            modelVersionType: MD.projectInfo.modelVersionType as string,
         }
     }
 
@@ -41,6 +43,7 @@ export class InitAlias extends MainHandler {
         const packageType: string = this.in.packageType;
         const moduleName: string = this.in.moduleName;
         const versionName: string = this.in.versionName;
+        const modelVersionType: string = this.in.modelVersionType;
 
 
         if (projectType == 'gradle') {
@@ -50,6 +53,10 @@ export class InitAlias extends MainHandler {
         }
         if (packageType == 'jar' && projectType == 'maven') {
             fs.addAlias('jar', 'true');
+        }
+
+        if (modelVersionType != "OLD") {
+            fs.addAlias("new", 'true')
         }
 
         if (versionName == 'server-gcommon-admin') {

@@ -1,0 +1,76 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.response.ResponseInfo;
+import cn.flydiy.cloud.base.response.data.PageData;
+import cn.flydiy.cloud.core.utils.SpringContext;
+import cn.flydiy.cloud.web.jackson.RenderToRefHandler;
+import cn.hutool.core.collection.CollUtil;
+import cn.hutool.core.map.MapUtil;
+<%_ dictRefHandlerImports.forEach(dictRefHandlerImport => { -%>
+<%- dictRefHandlerImport %>
+<%_ }) -%>
+import org.springframework.stereotype.Component;
+
+import java.util.ArrayList;
+import java.util.List;
+import java.util.Map;
+import java.util.Set;
+import java.util.stream.Collectors;
+
+/**
+ * 字典渲染引用处理器实现
+ *
+ * @author 飞速低代码平台
+ */
+@Component
+public class DictRenderToRefHandlerImpl implements RenderToRefHandler {
+
+    @Override
+    public String type() {
+        return "dict";
+    }
+
+    @Override
+    public Object render(Set<String> dictCodeList) {
+
+        Map<String, Object> dictMap = MapUtil.newHashMap();
+        if (CollUtil.isEmpty(dictCodeList)) {
+            return dictMap;
+        }
+
+        // 字符串和数字字典统一成字符串
+        List<String> dictCodes = new ArrayList<>();
+        for (Object s : dictCodeList) {
+            dictCodes.add(String.valueOf(s));
+        }
+
+        GetDictByCodesQuery query = new GetDictByCodesQuery();
+        query.setAppCode("<%- appCode %>");
+        query.setDataCodes(dictCodes);
+        RuntimeDictApi runtimeDictApi = SpringContext.getBean(RuntimeDictApi.class);
+
+        // 调用运行态接口
+        ResponseInfo<PageData<GetDictByCodesVO>> responseInfo = runtimeDictApi.getByCodes(query);
+        PageData<GetDictByCodesVO> data = responseInfo.getData();
+        List<GetDictByCodesVO> dataRows = data.getRows();
+        if (CollUtil.isNotEmpty(dataRows)) {
+            // 根据typeId分组
+            Map<String, List<GetDictByCodesVO>> typeCodeMap = dataRows.stream().collect(Collectors.groupingBy(GetDictByCodesVO::getDictTypeCode));
+            typeCodeMap.forEach((k, v) -> {
+                Map<String, Map<String, String>> typeMap = MapUtil.newHashMap();
+                for (GetDictByCodesVO dict : v) {
+                    Map<String, String> itemMap = MapUtil.newHashMap();
+                    itemMap.put("id", dict.getId());
+                    itemMap.put("code", dict.getCode());
+                    itemMap.put("name", dict.getName());
+                    itemMap.put("parentId", dict.getParentId());
+                    typeMap.put(dict.getCode(), itemMap);
+                }
+                dictMap.put(k, typeMap);
+            });
+        }
+
+        return dictMap;
+    }
+
+}

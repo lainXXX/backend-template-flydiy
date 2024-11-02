@@ -49,6 +49,7 @@ import {MainIteratorItemHandler} from "../handler.interface";
 import {LogicEdge, LogicManagerUtil, LogicNode} from "./logic-generator";
 import {ConnectorNodeData} from "./entity/7.0/logic-graphic";
 import {TableInfo_6_0} from "./entity/6.0/model-6.0";
+import {Model_8_0} from "./entity/8.0/model-8.0";
 
 
 export function register() {
@@ -72,11 +73,6 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
         const sysFunctionParams: LogicSystemParam_7_0[] = options.sysFunctionParams;
         const dataDomains = options.dataDomains;
         const isHaveModel = options.isHaveModel;
-
-        // const tables: TableInfo_6_0[] = options.tables;
-        // const models: Model_7_0[] = options.models;
-        // const modelColumns: ModelColumn_7_0[] = options.modelColumns;
-        // const logicInfos: LogicInfo_7_0[] = options.logicInfos;
 
         const tableMap: TableMap = options.tableMap;
         const modelMap: ModelMap = options.modelMap;
@@ -149,13 +145,6 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
         const customVariableAllParams = logicVariables.filter(
             m => logicIds.includes(m.logicId) && m.isCustom === '1' && m.refObjectId === '' && ((m.parentId === '00000000000000000000000000000000' && m.dataDomainId === 'OBJECT') || m.parentId !== '00000000000000000000000000000000')
         ).map(m => this.variableParamConvertV7ToVLogic(m));
-        // customVariableAllParams.forEach(variable => {
-        //     console.log("名称" + variable.name + " 数据类型" + variable.codeFieldType + " 系统数据类型" + variable.dataDomainId)
-        // })
-        // console.log('--------------apiDefinition.outParams：' + logicClassName + '----logicInPutAllParams：',
-        //     logicInPutAllParams.map(m => m.name).join(', ') + '----logicOutPutAllParams：',
-        //     logicOutPutAllParams.map(m => m.name).join(', ') + '----logicVariableAllParams：',
-        //     logicVariableAllParams.map(m => m.name).join(', '));
 
         // 数据预先筛选---Sql模型列表
         const sqlAllModels = sqlInfos.filter(m => logicIds.includes(m.logicId));
@@ -166,6 +155,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
         // 设置API接口方法的基本信息、出入参、逻辑图形化中的节点数据
         const apiDefinitions: ApiDefinition_6_0[] = [];
         for (const logic of logicArray) {
+            debugger
             const apiDefinition = new ApiDefinition_6_0();
             apiDefinition.exposeApi = logic.isPublic;
             const apiBase = new ApiDefinitionBase_6_0();
@@ -239,9 +229,6 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
 
             // 入参处理
             const inputParams: InputParam_6_0[] = [];
-            // const inputAllParams = logicInputParams.filter(
-            //     m => m.logicId === logic.id && (m.dataDomainId !== 'REF' && m.dataDomainId !== 'MASTER_SLAVE')
-            // ).map(m => this.inParamConvertV7ToV6(m, models, modelColumns));
             // 将扁平的入参列表转换为树状的列表
             inputAllParams.filter(m => m.logicId === logic.id && m.parentId === root_parentId)
                 .forEach(m => {
@@ -257,13 +244,6 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
 
             // 出参处理
             const outParams: OutParam_6_0[] = [];
-            // const outAllParams = logicOutputParams.filter(
-            //     m => m.logicId === logic.id
-            //         && m.dataDomainId !== 'REF'
-            //         && m.dataDomainId !== 'MASTER_SLAVE'
-            //         && !((m.name === 'message' && m.entityAttrId === null) && logic.subType !== 'CONNECTOR')
-            //         && !((m.name === 'statusCode' && m.entityAttrId === null) && logic.subType !== 'CONNECTOR')
-            // ).map(m => this.outParamConvertV7ToV6(m, models, modelColumns));
             // 将扁平的出参列表转换为树状的列表
             outAllParams.filter(m => m.logicId === logic.id
                 && m.parentId === root_parentId
@@ -296,10 +276,6 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                 });
             apiDefinition.customVariables = customVariables;
 
-            // console.log('--------------apiDefinition.outParams：' + logicClassName + '----inputParams：',
-            //     inputParams.map(m => m.name).join(', ') + '----outParams：',
-            //     outParams.map(m => m.name).join(', '));
-
             // 逻辑图形化中的节点数据：actionNodes、sqlNodes
             if (logic.metadata) {
                 const metadata = logic.metadata;
@@ -322,15 +298,8 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                 if (exportNode && exportNode.length > 0) {
                     apiDefinition.base.isExprot = true;
                 }
-                // if (startNode) {
                 // --------------数据-逻辑出入参数据 --------------
                 const inputParams: LogicInputParamVO[] = []; // 数据-入参列表
-                // const logicInPutAllParams = logicInputParams.filter(
-                //     m => m.logicId === logic.id
-                //         && m.dataDomainId !== 'REF'
-                //         && !(m.name === 'message' && m.entityAttrId === null)
-                //         && !(m.name === 'statusCode' && m.entityAttrId === null)
-                // ).map(m => this.inputParamConvertV7ToVLogic(m));
                 // 将扁平的入参列表转换为树状的列表
                 logicInPutAllParams.filter(m => m.logicId === logic.id && m.parentId === root_parentId)
                     .forEach(m => {
@@ -339,12 +308,6 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
                     });
 
                 const outputParams: LogicOutputParamVO[] = []; // 数据-出参列表
-                // const logicOutPutAllParams = logicOutputParams.filter(
-                //     m => m.logicId === logic.id
-                //         && m.dataDomainId !== 'REF'
-                //         && !(m.name === 'message' && m.entityAttrId === null)
-                //         && !(m.name === 'statusCode' && m.entityAttrId === null)
-                // ).map(m => this.outputParamConvertV7ToVLogic(m));
                 // 将扁平的出参列表转换为树状的列表
                 logicOutPutAllParams.filter(m => m.logicId === logic.id && m.parentId === root_parentId)
                     .forEach(m => {
@@ -354,9 +317,6 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
 
                 // --------------数据-变量列表 --------------
                 const variables: LogicVariableVO[] = [];
-                // const logicVariableAllParams = logicVariables.filter(
-                //     m => m.logicId === logic.id
-                // ).map(m => this.variableParamConvertV7ToVLogic(m));
                 // 将扁平的变量列表转换为树状的列表
                 logicVariableAllParams.filter(m => m.logicId === logic.id && m.parentId === root_parentId)
                     .forEach(m => {
@@ -946,7 +906,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
             }
             result.enumConfig = enumConfig;
             const table = this.fn.getTableById(modelColumn.modelId);
-            result.propertyType = util.capFirst(table.table.className) + util.capFirst(paramV7.name) + 'Enum';
+            result.propertyType = util.capFirst(table.code) + util.capFirst(paramV7.name) + 'Enum';
             result.enumField = true
         } else if (paramV7.dataDomainId == 'DICT' || paramV7.dataDomainId == 'DICT_NUM') {
             // const modelColumn = modelColumns.find(m => m.id === paramV7.entityAttrId);
@@ -1158,8 +1118,7 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
      * @param tableMap
      * @param id
      */
-    private getTableById(tableMap: TableMap, id: string): TableInfo_6_0 {
-        // return FN.getTableById(tables, id);
+    private getTableById(tableMap: TableMap, id: string): Model_8_0 {
         return tableMap[id];
     };
 

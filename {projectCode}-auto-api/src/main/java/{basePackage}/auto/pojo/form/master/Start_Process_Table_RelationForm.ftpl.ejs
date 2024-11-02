@@ -47,7 +47,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 <%# 添加Form对象属性 -%>
 <%_ masterTableInfo.fields.forEach(field => {
     let masterFieldType = field.propertyType == 'Enum' ? (masterClassName + util.capFirst(field.propertyName) + 'Enum') : field.propertyType;
-     masterFieldType = field.dataDomainId === 'ATTACHMENT' ? 'List<AttachmentFieldInfo>' : masterFieldType; -%>
+     masterFieldType = field.dataDomainId === 'FILE_ATTACHMENT' ? 'List<AttachmentFieldInfo>' : masterFieldType; -%>
     /**
      * <%- field.columnDisplayName %>
      */
@@ -62,7 +62,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
         <%_ } -%>
     <%_ } -%>
     @ApiModelProperty("<%- field.columnDisplayName %>")
-    <%_ if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
+    <%_ if (field.dataDomainId === 'USER_MULTIPLE_CHOICE' || field.dataDomainId === 'DEPT_MULTIPLE_CHOICE') { -%>
     private List<String> <%- field.propertyName %> = new ArrayList<>();
     <%_ } else { -%>
     private <%- masterFieldType %> <%- field.propertyName %>;
@@ -103,7 +103,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
 
     <%_ slaveTableInfo.fields.forEach(field => {
         let slaveParamType = field.propertyType == 'Enum' ? (slaveTableInfo.table.className + util.capFirst(field.propertyName) + 'Enum') : field.propertyType;
-         slaveParamType = field.dataDomainId === 'ATTACHMENT' ? 'List<AttachmentFieldInfo>' : slaveParamType;-%>
+         slaveParamType = field.dataDomainId === 'FILE_ATTACHMENT' ? 'List<AttachmentFieldInfo>' : slaveParamType;-%>
         /**
          * <%- field.columnDisplayName %>
          */
@@ -119,7 +119,7 @@ public class <%- util.capFirst(className) + SUFFIX_CLASS_NAME %> extends FORM im
             <%_ } -%>
         <%_ } -%>
         @ApiModelProperty("<%- field.columnDisplayName %>")
-        <%_ if (field.dataDomainId === 'STAFF_MULTIPLE' || field.dataDomainId === 'DEPT_MULTIPLE') { -%>
+        <%_ if (field.dataDomainId === 'USER_MULTIPLE_CHOICE' || field.dataDomainId === 'DEPT_MULTIPLE_CHOICE') { -%>
         private List<String> <%- field.propertyName %> = new ArrayList<>();
         <%_ } else { -%>
         private <%- slaveParamType %> <%- field.propertyName %>;

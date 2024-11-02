@@ -2,12 +2,11 @@
 <%_ const classNameLower = util.uncapFirst(className) -%>
 package <%- basePackage %>;
 
-import cn.afterturn.easypoi.excel.ExcelExportUtil;
 import cn.afterturn.easypoi.excel.ExcelImportUtil;
-import cn.afterturn.easypoi.excel.entity.ImportParams;
+import cn.afterturn.easypoi.excel.ExcelExportUtil;
 import cn.afterturn.easypoi.excel.entity.ExportParams;
+import cn.afterturn.easypoi.excel.entity.ImportParams;
 import cn.afterturn.easypoi.excel.entity.enmus.ExcelType;
-import cn.afterturn.easypoi.excel.entity.params.ExcelExportEntity;
 import cn.afterturn.easypoi.excel.entity.result.ExcelImportResult;
 import cn.afterturn.easypoi.handler.inter.IExcelDictHandler;
 import cn.flydiy.cloud.base.exception.plugin.PoiException;
@@ -45,6 +44,10 @@ import cn.flydiy.cloud.runtime.support.security.inner.annotation.Inner;
 import cn.flydiy.cloud.plugin.authcenter.processor.IPermissionRegistry;
 import cn.flydiy.cloud.security.annotation.Inner;
 <%_ } -%>
+<%_ if (projectInfo.modelVersionType == "1") { -%>
+import cn.flydiy.cloud.web.jackson.annotation.BeforeRender;
+import cn.flydiy.cloud.web.jackson.annotation.BeforeRenders;
+<%_ } -%>
 import cn.flydiy.cloud.web.jackson.annotation.RenderToRef;
 import cn.flydiy.cloud.web.jackson.annotation.RenderToRefs;
 import org.springframework.http.MediaType;
@@ -58,7 +61,7 @@ import java.util.stream.Collectors;
 
 /**
  * Controller控制器
- * 
+ *
  * @author 飞速低代码平台
  */
 @Api(tags = "<%- className %>InnerController")
@@ -66,40 +69,117 @@ import java.util.stream.Collectors;
 public class <%- className %>InnerController {
 
     @Resource
-    private <%- className %>Service <%- classNameLower %>Service;
-
-    @Resource
     private ExcelTemplate excelTemplate;
 
     @Resource
     private IExcelDictHandler excelDictHandler;
-<%# 遍历接口定义，生成对应的控制器方法 %>
-<%_ table.apiDefinitions.forEach(apiDefinition => {
-    const base = apiDefinition.base
-    if (base.status === 'UNFINISH') { return true }
-    const methodName = util.uncapFirst(base.methodName)
-    const methodDisplayName = util.capFirst(base.methodDisplayName)
-    const methodNameUpper = util.capFirst(base.methodName)
-    const pojoClassName = className + methodNameUpper
-    const apiType = base.apiType
-    const httpType = base.httpType
-    const url = base.url
+
+    @Resource
+    private <%- className %>Service <%- classNameLower %>Service;
+
+    <%_ if (skipControllers.indexOf('CREATE') == -1) { -%>
+    /**
+     * 单条新增
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "单条新增", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "CREATE")
+            })
+    })
+    @PostMapping({"/!-inner/!-inner/api/v1/table/<%- className.toLowerCase() %>"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_} -%>
+    public ResponseInfo<<%- idType %>> save(@RequestBody <%- className %>Form form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 验证表单是否完整
+        ParameterSupport.validateForm(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.save(form));
+    }
+
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('UPDATE') == -1) { -%>
+    /**
+     * 单条更新
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "单条更新", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "UPDATE")
+            })
+    })
+    @PutMapping({"/!-inner/!-inner/api/v1/table/<%- className.toLowerCase() %>"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    public ResponseInfo<Boolean> update(@RequestBody <%- className %>Form form) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 验证表单是否完整
+        ParameterSupport.validateForm(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.update(form));
+    }
+
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('DELETE') == -1) { -%>
+    /**
+     * 根据ID删除
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "根据ID删除", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "DELETE")
+            })
+    })
+    @DeleteMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/{id}"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    public ResponseInfo<Boolean> deleteById(@PathVariable("id") <%- idType %> id) {
+
+        // 调用Service
+        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.deleteById(id));
+    }
+
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('FINDONE') == -1) { -%>
+    /**
+     * 根据ID查询
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "根据ID查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "FINDONE")
+            })
+    })
+    @GetMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/{id}"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    <%_
     let auditFields = [];
     let expression = ''
     let dictArr = [];
     let dictExpression = '';
-    if (apiType === 'UNIVERSAL_SELECTION') {
-        return
-    }
     if (auditorFields != null && auditorFields.length > 0) {
         for (const item of auditorFields) {
-            if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
-                auditFields.push('"$.data.' + item + '"')
-            } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
-                auditFields.push('"$.data[*].' + item + '"')
-            } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
-                auditFields.push('"$.data.rows[*].' + item + '"')
-            }
+            auditFields.push('"$.data.' + item + '"')
         }
     }
     if (auditFields != null && auditFields.length > 0) {
@@ -108,30 +188,18 @@ public class <%- className %>InnerController {
     // 运行态生成字典refData
     if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
         for (const item of dictFields) {
-            if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
-                dictArr.push('"$.data.' + item + '"')
-            } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
-                dictArr.push('"$.data[*].' + item + '"')
-            } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
-                dictArr.push('"$.data.rows[*].' + item + '"')
-            }
+            dictArr.push('"$.data.' + item + '"')
         }
     }
     if (dictArr != null && dictArr.length > 0) {
         dictExpression = dictArr.join(', ');
     }
-// 运行态生成枚举refData
+    // 运行态生成枚举refData
     let enumArr = [];
     let enumExpression = '';
     if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
         for (const item of enumFields) {
-            if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
-                enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.' + item + '", tag = "' + className + util.capFirst(item) + '")')
-            } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
-                enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
-            } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
-                enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
-            }
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.' + item + '", tag = "' + className + util.capFirst(item) + '")')
         }
     }
     if (enumArr != null && enumArr.length > 0) {
@@ -142,22 +210,10 @@ public class <%- className %>InnerController {
     let staffExpression = '';
     if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
         for (const item of staffFields) {
-            if (item.dataDomainId == 'STAFF_RADIO') {
-                if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
-                    staffArr.push('"$.data.' + item + '"');
-                } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
-                    staffArr.push('"$.data[*].' + item + '"');
-                } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
-                    staffArr.push('"$.data.rows[*].' + item + '"');
-                }
-            } else {
-                if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
-                    staffArr.push('"$.data.' + item + '[*]"');
-                } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
-                    staffArr.push('"$.data[*].' + item + '[*]"');
-                } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
-                    staffArr.push('"$.data.rows[*].' + item + '[*]"');
-                }
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.' + item.fieldName + '"')
+            } else if (item.fieldName == 'USER_MULTIPLE_CHOICE'){
+                staffArr.push('"$.data.' + item.fieldName + '[*]"')
             }
         }
     }
@@ -169,134 +225,16 @@ public class <%- className %>InnerController {
     let deptExpression = '';
     if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
         for (const item of deptFields) {
-            if (item.dataDomainId == 'DEPT_RADIO') {
-                if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
-                    deptArr.push('"$.data.' + item + '"')
-                } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
-                    deptArr.push('"$.data[*].' + item + '"')
-                } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
-                    deptArr.push('"$.data.rows[*].' + item + '"')
-                }
-            } else {
-                if (apiType === 'FINDONE' || apiType === 'ADVANCE_FINDONE_BY_PARAM' || apiType === 'FINDONE_BY_PARAM') {
-                    deptArr.push('"$.data.' + item + '[*]"')
-                } else if (apiType === 'BATCH_FINDONE' || apiType === 'TREE_LIST' || apiType === 'ADVANCE_FINDALL' || apiType === 'FUZZY_FINDALL' || apiType === 'FINDALL') {
-                    deptArr.push('"$.data[*].' + item + '[*]"')
-                } else if (apiType === 'SEARCH' || apiType === 'FUZZY_SEARCH' || apiType === 'ADVANCE_SEARCH') {
-                    deptArr.push('"$.data.rows[*].' + item + '[*]"')
-                }
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.' + item.fieldName + '"')
+            } else if (item.fieldType == 'DEPT_MULTIPLE_CHOICE') {
+                deptArr.push('"$.data.' + item.fieldName + '[*]"')
             }
         }
     }
     if (deptArr != null && deptArr.length > 0) {
         deptExpression = deptArr.join(', ');
-    }
-    if (skipControllers.indexOf(apiType) >= 0) {
-        return
     } -%>
-    /**
-     * <%- methodDisplayName %>
-     */
-    @Inner(needLoginUser = true, injectLoginUser = true)
-    <%_ if(base.enableLog){ -%>
-    @WebLog(value = "<%- base.logDescription %>", level = Level.<%- base.logLevel %>, body = Body.JSON, inPrint = <%- base.recordInput %>, outPrint = <%- base.recordOutput %>)
-    <%_ } -%>
-    @ApiOperation(value = "<%- methodDisplayName %>", extensions = {
-            @Extension(name = "apiBaseParams", properties = {
-                    @ExtensionProperty(name = "apiType", value = "<%- base.apiType %>")
-            })
-    })
-    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
-    @DataScope(value = {"<%- table.table.className %>"})
-    <%_}
-    if (httpType === 'POST') { -%>
-    @PostMapping({"/!-inner<%- url %>"})
-    <%_ } else if (httpType === 'GET') { -%>
-    @GetMapping({"/!-inner<%- url %>"})
-    <%_ } else if (httpType === 'DELETE') { -%>
-    @DeleteMapping({"/!-inner<%- url %>"})
-    <%_ } else if (httpType === 'PUT') { -%>
-    @PutMapping({"/!-inner<%- url %>"})
-    <%_ }
-    if (apiType === 'CREATE' || apiType === 'SAVE_OR_UPDATE') { -%>
-    public ResponseInfo<<%- idType %>> <%- methodName %>(@RequestBody <%- className %>Form form) {
-
-        // 验证入参
-        ParameterSupport.validateParameter(form);
-
-        // 验证表单是否完整
-        ParameterSupport.validateForm(form);
-
-        // 格式化入参
-        ParameterSupport.formatParameter(form);
-
-        // 调用Service
-        return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
-    }
-
-    <%_ } else if (apiType === 'UPDATE') { -%>
-    public ResponseInfo<Boolean> <%- methodName %>(@RequestBody <%- className %>Form form) {
-
-        // 验证入参
-        ParameterSupport.validateParameter(form);
-
-        // 验证表单是否完整
-        ParameterSupport.validateForm(form);
-
-        // 格式化入参
-        ParameterSupport.formatParameter(form);
-
-        // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
-    }
-
-    <%_ } else if (apiType === 'BATCH_CREATE') { -%>
-    public ResponseInfo<List<<%- idType %>>> <%- methodName %>(@RequestBody List<<%- className %>Form> forms) {
-
-        // 验证入参
-        ParameterSupport.validateParameter(forms);
-
-        // 验证表单是否完整
-        forms.forEach(form -> ParameterSupport.validateForm(form));
-
-        // 格式化入参
-        ParameterSupport.formatParameter(forms);
-
-        // 调用Service
-        return ResponseInfo.<List<<%- idType %>>>success().data(<%- classNameLower %>Service.<%- methodName %>(forms));
-    }
-
-    <%_ } else if (apiType === 'BATCH_UPDATE') { -%>
-    public ResponseInfo<Boolean> <%- methodName %>(@RequestBody List<<%- className %>Form> forms) {
-
-        // 验证入参
-        ParameterSupport.validateParameter(forms);
-
-        // 验证表单是否完整
-        forms.forEach(form -> ParameterSupport.validateForm(form));
-
-        // 格式化入参
-        ParameterSupport.formatParameter(forms);
-
-        // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(forms));
-    }
-
-    <%_ } else if (apiType === 'DELETE') { -%>
-    public ResponseInfo<Boolean> <%- methodName %>(@PathVariable("id") <%- idType %> id) {
-
-        // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.deleteById(id));
-    }
-
-    <%_ } else if (apiType === 'BATCH_DELETE') { -%>
-    public ResponseInfo<Boolean> <%- methodName %>(@RequestBody List<<%- idType %>> ids) {
-
-        // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(ids));
-    }
-
-    <%_ } else if (apiType === 'FINDONE') { -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -308,26 +246,103 @@ public class <%- className %>InnerController {
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
-                <%_ if (dictExpression == '') { %>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
-                <%_ } else { %>
+                <%_ } else { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>}),
                     @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
-                <%_ } %>
+                <%_ } -%>
             }
     )
-    public ResponseInfo<<%- className %>VO> <%- methodName %>(@PathVariable("id") <%- idType %> id) {
+    public ResponseInfo<<%- className %>VO> findById(@PathVariable("id") <%- idType %> id) {
 
         // 调用Service
-        <%- className %>VO result = <%- classNameLower %>Service.<%- methodName %>(id);
+        <%- className %>VO result = <%- classNameLower %>Service.findById(id);
 
         // 格式化出参
         ParameterSupport.formatParameter(result);
 
         return ResponseInfo.<<%- className %>VO>success().data(result);
     }
-    
-    <%_ } else if (apiType === 'BATCH_FINDONE') { -%>
+
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('SEARCH') == -1) { -%>
+    /**
+     * 分页列表查询
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "分页列表查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "SEARCH")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/page-list"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldName == 'USER_MULTIPLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'DEPT_MULTIPLE_CHOICE') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -339,27 +354,15 @@ public class <%- className %>InnerController {
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
-                <%_ if (dictExpression == '') { %>
-                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
-                <%_ } else { %>
-                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
-                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
-                <%_ } %>
+                    <%_ if (dictExpression == '') { -%>
+                        @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                    <%_ } else { -%>
+                        @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                        @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                    <%_ } -%>
             }
     )
-    public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody List<<%- idType %>> ids) {
-
-        // 调用Service
-        List<<%- className %>VO> results = <%- classNameLower %>Service.<%- methodName %>(ids);
-
-        // 格式化出参
-        results.stream().forEach(data -> ParameterSupport.formatParameter(data));
-
-        return ResponseInfo.<List<<%- className %>VO>>success().data(results);
-    }
-
-    <%_ } else if (apiType === 'EXPORT') { -%>
-    public ResponseInfo<ExportResultVO> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- pojoClassName %>Query query) {
+    public ResponseInfo<PageData<<%- className %>VO>> pageList(PageQuery pageDTO, @RequestBody <%- className %>Query query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -367,71 +370,330 @@ public class <%- className %>InnerController {
         // 格式化入参
         ParameterSupport.formatParameter(query);
 
-        ExportResultVO exportResultVO = new ExportResultVO();
+        // 调用Service
+        PageData<<%- className %>VO> pageResult = <%- classNameLower %>Service.pageList(query, pageDTO);
 
-        List<ExcelExportEntity> colList = new ArrayList<>();
+        // 格式化出参
+        pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
 
-        List<<%- pojoClassName %>VO> results = new ArrayList<>();
+        return ResponseInfo.<PageData<<%- className %>VO>>success().data(pageResult);
+    }
 
-        ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
+    <%_ } -%>
+    <%_  if (skipControllers.indexOf('SAVE_OR_UPDATE') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 单条新增或更新
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "单条新增或更新", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "SAVE_OR_UPDATE")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/save-or-update"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_} -%>
+    public ResponseInfo<<%- idType %>> saveOrUpdate(@RequestBody <%- className %>Form form) {
 
-        // 设置字典处理器
-        exportParams.setDictHandler(excelDictHandler);
+        // 验证入参
+        ParameterSupport.validateParameter(form);
+
+        // 验证表单是否完整
+        ParameterSupport.validateForm(form);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(form);
+
+        // 调用Service
+        return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.saveOrUpdate(form));
+    }
+
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('BATCH_CREATE') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 批量新增
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "批量新增", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "BATCH_CREATE")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/save-batch"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_} -%>
+    public ResponseInfo<List<<%- idType %>>> saveBatch(@RequestBody List<<%- className %>Form> forms) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(forms);
+
+        // 验证表单是否完整
+        forms.forEach(form -> ParameterSupport.validateForm(form));
+
+        // 格式化入参
+        ParameterSupport.formatParameter(forms);
+
+        // 调用Service
+        return ResponseInfo.<List<<%- idType %>>>success().data(<%- classNameLower %>Service.saveBatch(forms));
+    }
+
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('BATCH_UPDATE') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 批量更新
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "批量更新", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "BATCH_UPDATE")
+            })
+    })
+    @PutMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/update-batch"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    public ResponseInfo<Boolean> updateBatch(@RequestBody List<<%- className %>Form> forms) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(forms);
+
+        // 验证表单是否完整
+        forms.forEach(form -> ParameterSupport.validateForm(form));
+
+        // 格式化入参
+        ParameterSupport.formatParameter(forms);
+
+        // 调用Service
+        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.updateBatch(forms));
+    }
+
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('BATCH_DELETE') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 根据IDS删除
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "根据IDS删除", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "BATCH_DELETE")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/delete-by-ids"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    public ResponseInfo<Boolean> deleteByIds(@RequestBody List<<%- idType %>> ids) {
+
+        // 调用Service
+        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.deleteByIds(ids));
+    }
+
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('BATCH_FINDONE') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 根据ID批量查询
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "根据ID批量查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "BATCH_FINDONE")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/find-by-ids"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'USER_MULTIPLE_CHOICE') {
+                staffArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'DEPT_MULTIPLE_CHOICE')  {
+                deptArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
+    @RenderToRefs(
+            value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
+            }
+    )
+    public ResponseInfo<List<<%- className %>VO>> findByIds(@RequestBody List<<%- idType %>> ids) {
+
+        // 调用Service
+        List<<%- className %>VO> results = <%- classNameLower %>Service.findByIds(ids);
+
+        // 格式化出参
+        results.stream().forEach(data -> ParameterSupport.formatParameter(data));
+
+        return ResponseInfo.<List<<%- className %>VO>>success().data(results);
+    }
+
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('EXPORT') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 导出
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "导出", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "EXPORT")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/export"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    public void export(@RequestBody <%- className %>ExportQuery query, HttpServletRequest request, HttpServletResponse response) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
 
         // 替换下划线
         if (CollUtil.isNotEmpty(query.getTitleList())) {
             query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
-            colList = ExcelTranslateUtil.createExcelExportEntityList(query.getTitleList(), <%- pojoClassName %>VO.class);
         }
 
         if (CollUtil.isNotEmpty(query.getIds())) {
+
             // idList不为空，直接根据ids查询数据
-            results = <%- classNameLower %>Service.getExportDataByIds(query.getIds());
+            List<<%- pojoClassName %>VO> results = <%- classNameLower %>Service.getExportDataByIds(query.getIds());
+
+            // 导出数据
+            excelTemplate.exportExcel(response, "<%- methodDisplayName %>", query.getTitleList(), results, <%- pojoClassName %>VO.class);
+
         } else {
-            results = <%- classNameLower %>Service.export(query, pageDTO.getPageIndex().intValue(), pageDTO.getPageSize().intValue());
+
+            // 调用Service
+            Long total = <%- classNameLower %>Service.listCount(query);
+
+            // 每页最大条数，默认为10000
+            int pageSize = 10000;
+
+            // 导出数据
+            excelTemplate.exportBigExcel(response, "<%- methodDisplayName %>", null, null, query.getTitleList(), <%- pojoClassName %>VO.class, total, pageSize, (index, size) -> {
+
+                List<<%- pojoClassName %>VO> results = <%- classNameLower %>Service.export(query, index, size);
+
+                // 格式化出参
+                ParameterSupport.formatParameter(results);
+
+                return results;
+            });
         }
-
-        exportResultVO.setExportDataSize(results.size());
-
-        Workbook workbook = null;
-
-        if (CollUtil.isNotEmpty(colList)) {
-            workbook = ExcelExportUtil.exportExcel(exportParams, colList, results);
-        } else {
-            workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>VO.class, results);
-        }
-
-        try {
-            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-            workbook.write(byteArrayOutputStream);
-            byte[] byteArray = byteArrayOutputStream.toByteArray();
-            exportResultVO.setExportExcelData(byteArray);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        } finally {
-            if (workbook != null) {
-                try {
-                    workbook.close();
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
-            }
-        }
-
-        return ResponseInfo.<ExportResultVO>success(exportResultVO);
     }
 
-    <%_ } else if (apiType === 'IMPORT') { -%>
-    public ResponseInfo<Boolean> <%- methodName %>(MultipartFile file) {
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('IMPORT') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 导入
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "导入", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "IMPORT")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/import-excel"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    public ResponseInfo<Boolean> importExcel(MultipartFile file) {
 
         // 导入
         List<<%- pojoClassName %>Form> results = excelTemplate.importExcel(file, 0, 1, <%- pojoClassName %>Form.class);
 
         // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(results));
+        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.importExcel(results));
     }
 
-    <%_ } else if (apiType === 'NEW_IMPORT') { -%>
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('NEW_IMPORT') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 新版导入
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "新版导入", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "NEW_IMPORT")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/import-excel/big-data"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
     public ResponseInfo<ImportResultVO> bigDataImportExcel(@RequestParam MultipartFile file, @RequestParam String importMode) {
 
         ImportResultVO importResultVO = new ImportResultVO();
@@ -476,6 +738,7 @@ public class <%- className %>InnerController {
         return ResponseInfo.<ImportResultVO>success(importResultVO);
     }
 
+    @Inner(needLoginUser = true, injectLoginUser = true)
     @ApiOperation(value = "下载模板", extensions = {
             @Extension(name = "apiBaseParams", properties = {
                     @ExtensionProperty(name = "apiType", value = "DOWNLOAD_TEMPLATE")
@@ -495,7 +758,84 @@ public class <%- className %>InnerController {
         excelTemplate.exportExcel(response, "Excel模板", query.getTitleList(), results, <%- className %>DownloadTemplateVO.class);
     }
 
-    <%_ } else if (apiType === 'SEARCH') { -%>
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('FUZZY_SEARCH') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 分页列表模糊查询
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "分页列表模糊查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "FUZZY_SEARCH")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/fuzzy-page-list"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'USER_MULTIPLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'DEPT_MULTIPLE_CHOICE') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -507,15 +847,15 @@ public class <%- className %>InnerController {
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
-                <%_ if (dictExpression == '') { %>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
-                <%_ } else { %>
+                <%_ } else { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>}),
                     @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
-                <%_ } %>
+                <%_ } -%>
             }
     )
-    public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- className %>Query query) {
+    public ResponseInfo<PageData<<%- className %>VO>> fuzzyPageList(PageQuery pageDTO, @RequestBody <%- className %>FuzzyQuery query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -524,7 +864,7 @@ public class <%- className %>InnerController {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        PageData<<%- className %>VO> pageResult = <%- classNameLower %>Service.<%- methodName %>(query, pageDTO);
+        PageData<<%- className %>VO> pageResult = <%- classNameLower %>Service.fuzzyPageList(query, pageDTO);
 
         // 格式化出参
         pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
@@ -532,7 +872,138 @@ public class <%- className %>InnerController {
         return ResponseInfo.<PageData<<%- className %>VO>>success().data(pageResult);
     }
 
-    <%_ } else if (apiType === 'FUZZY_SEARCH') { -%>
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('COUNT_SEARCH') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 根据条件查询数量
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "根据条件查询数量", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "COUNT_SEARCH")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/list-count"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    public ResponseInfo<Long> listCount(@RequestBody <%- className %>Query query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        return ResponseInfo.<Long>success().data(<%- classNameLower %>Service.listCount(query));
+    }
+
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('DELETE_BY_PARAM') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 根据条件删除
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "根据条件删除", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "DELETE_BY_PARAM")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/delete-by-param"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    public ResponseInfo<Long> deleteByParam(@RequestBody <%- className %>Query query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        // 调用Service
+        return ResponseInfo.<Long>success().data(<%- classNameLower %>Service.deleteByParam(query));
+    }
+
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('FINDONE_BY_PARAM') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 单条记录查询
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "单条记录查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "FINDONE_BY_PARAM")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/list-one"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data.' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data.' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.' + item.fieldName + '"')
+            } else if (item.fieldType == "USER_MULTIPLE_CHOICE") {
+                staffArr.push('"$.data.' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.' + item.fieldName + '"')
+            } else if (item.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                deptArr.push('"$.data.' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -544,15 +1015,15 @@ public class <%- className %>InnerController {
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
-                <%_ if (dictExpression == '') { %>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
-                <%_ } else { %>
+                <%_ } else { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>}),
                     @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
-                <%_ } %>
+                <%_ } -%>
             }
     )
-    public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- className %>FuzzyQuery query) {
+    public ResponseInfo<<%- className %>VO> listOne(@RequestBody <%- className %>Query query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -561,70 +1032,7 @@ public class <%- className %>InnerController {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        PageData<<%- className %>VO> pageResult = <%- classNameLower %>Service.<%- methodName %>(query, pageDTO);
-
-        // 格式化出参
-        pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
-
-        return ResponseInfo.<PageData<<%- className %>VO>>success().data(pageResult);
-    }
-
-    <%_ } else if (apiType === 'COUNT_SEARCH') { -%>
-    public ResponseInfo<Long> <%- methodName %>(@RequestBody <%- className %>Query query) {
-
-        // 验证入参
-        ParameterSupport.validateParameter(query);
-
-        // 格式化入参
-        ParameterSupport.formatParameter(query);
-
-        // 调用Service
-        return ResponseInfo.<Long>success().data(<%- classNameLower %>Service.<%- methodName %>(query));
-    }
-
-    <%_ } else if (apiType === 'DELETE_BY_PARAM') { -%>
-    public ResponseInfo<Long> <%- methodName %>(@RequestBody <%- className %>Query query) {
-
-        // 验证入参
-        ParameterSupport.validateParameter(query);
-
-        // 格式化入参
-        ParameterSupport.formatParameter(query);
-
-        // 调用Service
-        return ResponseInfo.<Long>success().data(<%- classNameLower %>Service.<%- methodName %>(query));
-    }
-
-    <%_ } else if (apiType === 'FINDONE_BY_PARAM') { -%>
-    @RenderToRefs(
-            value = {
-                <%_ if (staffExpression != '') { -%>
-                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
-                <%_ } -%>
-                <%_ if (deptExpression != '') { -%>
-                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
-                <%_ } -%>
-                <%_ if (enumExpression != '') { -%>
-                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
-                <%_ } -%>
-                <%_ if (dictExpression == '') { %>
-                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
-                <%_ } else { %>
-                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
-                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
-                <%_ } %>
-            }
-    )
-    public ResponseInfo<<%- className %>VO> <%- methodName %>(@RequestBody <%- className %>Query query) {
-
-        // 验证入参
-        ParameterSupport.validateParameter(query);
-
-        // 格式化入参
-        ParameterSupport.formatParameter(query);
-
-        // 调用Service
-        <%- className %>VO result = <%- classNameLower %>Service.<%- methodName %>(query);
+        <%- className %>VO result = <%- classNameLower %>Service.listOne(query);
 
         // 格式化出参
         ParameterSupport.formatParameter(result);
@@ -632,7 +1040,82 @@ public class <%- className %>InnerController {
         return ResponseInfo.<<%- className %>VO>success().data(result);
     }
 
-    <%_ } else if (apiType === 'FINDALL') { -%>
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('FINDALL') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 不分页列表查询
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "不分页列表查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "FINDALL")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/list"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "USER_MULTIPLE_CHOICE") {
+                staffArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                deptArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -644,15 +1127,15 @@ public class <%- className %>InnerController {
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
-                <%_ if (dictExpression == '') { %>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
-                <%_ } else { %>
+                <%_ } else { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>}),
                     @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
-                <%_ } %>
+                <%_ } -%>
             }
     )
-    public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody <%- className %>Query query) {
+    public ResponseInfo<List<<%- className %>VO>> list(@RequestBody <%- className %>Query query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -661,7 +1144,7 @@ public class <%- className %>InnerController {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        List<<%- className %>VO> results = <%- classNameLower %>Service.<%- methodName %>(query);
+        List<<%- className %>VO> results = <%- classNameLower %>Service.list(query);
 
         // 格式化出参
         results.stream().forEach(data -> ParameterSupport.formatParameter(data));
@@ -669,7 +1152,82 @@ public class <%- className %>InnerController {
         return ResponseInfo.<List<<%- className %>VO>>success().data(results);
     }
 
-    <%_ } else if (apiType === 'FUZZY_FINDALL') { -%>
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('FUZZY_FINDALL') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 不分页列表模糊查询
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "不分页列表模糊查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "FUZZY_FINDALL")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/fuzzy-list"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+        <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "USER_MULTIPLE_CHOICE") {
+                staffArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                deptArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -681,15 +1239,15 @@ public class <%- className %>InnerController {
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
-                <%_ if (dictExpression == '') { %>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
-                <%_ } else { %>
+                <%_ } else { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>}),
                     @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
-                <%_ } %>
+                <%_ } -%>
             }
     )
-    public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody <%- className %>FuzzyQuery query) {
+    public ResponseInfo<List<<%- className %>VO>> fuzzyList(@RequestBody <%- className %>FuzzyQuery query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -698,7 +1256,7 @@ public class <%- className %>InnerController {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        List<<%- className %>VO> results = <%- classNameLower %>Service.<%- methodName %>(query);
+        List<<%- className %>VO> results = <%- classNameLower %>Service.fuzzyList(query);
 
         // 格式化出参
         results.stream().forEach(data -> ParameterSupport.formatParameter(data));
@@ -706,8 +1264,22 @@ public class <%- className %>InnerController {
         return ResponseInfo.<List<<%- className %>VO>>success().data(results);
     }
 
-    <%_ } else if (apiType === 'START_WORK_FLOW') { -%>
-    public ResponseInfo<Object> <%- methodName %>(@RequestBody <%- className %>DTO dto) {
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('START_WORK_FLOW') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 启动流程
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "启动流程", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "START_WORK_FLOW")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/start-flow"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    public ResponseInfo<Object> startFlow(@RequestBody <%- className %>DTO dto) {
 
         // 验证入参
         ParameterSupport.validateParameter(dto);
@@ -716,11 +1288,25 @@ public class <%- className %>InnerController {
         ParameterSupport.formatParameter(dto);
 
         // 调用Service
-        return <%- classNameLower %>Service.<%- methodName %>(dto);
+        return <%- classNameLower %>Service.startFlow(dto);
     }
 
-    <%_ } else if (apiType === 'WORK_FLOW_APPROVAL') { -%>
-    public ResponseInfo<<%- idType %>> <%- methodName %>(@RequestBody ApprovalForm form) {
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('WORK_FLOW_APPROVAL') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 流程审批
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "流程审批", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "WORK_FLOW_APPROVAL")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/flow-approval"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    public ResponseInfo<<%- idType %>> flowApproval(@RequestBody ApprovalForm form) {
 
         // 验证入参
         ParameterSupport.validateParameter(form);
@@ -729,11 +1315,25 @@ public class <%- className %>InnerController {
         ParameterSupport.formatParameter(form);
 
         // 调用Service
-        return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
-    }
+        return ResponseInfo.<<%- idType %>>success().data(<%- classNameLower %>Service.flowApproval(form));
+}
 
-    <%_ } else if (apiType === 'PROCESS_START') { -%>
-    public ResponseInfo<<%- className %>ProcessStartVO> <%- methodName %>(@RequestBody <%- className %>ProcessStartForm form) {
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('PROCESS_START') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 新版启动流程
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "新版启动流程", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "PROCESS_START")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/process-start"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    public ResponseInfo<<%- className %>ProcessStartVO> processStart(@RequestBody <%- className %>ProcessStartForm form) {
 
         // 验证入参
         ParameterSupport.validateParameter(form);
@@ -742,11 +1342,25 @@ public class <%- className %>InnerController {
         ParameterSupport.formatParameter(form);
 
         // 调用Service
-        return ResponseInfo.<<%- className %>ProcessStartVO>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
+        return ResponseInfo.<<%- className %>ProcessStartVO>success().data(<%- classNameLower %>Service.processStart(form));
     }
 
-    <%_ } else if (apiType === 'PROCESS_TASK_HANDLE') { -%>
-    public ResponseInfo<Boolean> <%- methodName %>(@RequestBody <%- className %>ProcessTaskHandleForm form) {
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('PROCESS_TASK_HANDLE') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 新版流程任务操作
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "新版流程任务操作", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "PROCESS_TASK_HANDLE")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/process-task-handle"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    public ResponseInfo<Boolean> processTaskHandle(@RequestBody <%- className %>ProcessTaskHandleForm form) {
 
         // 验证入参
         ParameterSupport.validateParameter(form);
@@ -755,26 +1369,54 @@ public class <%- className %>InnerController {
         ParameterSupport.formatParameter(form);
 
         // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
+        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.processTaskHandle(form));
     }
 
-     <%_ } else if (apiType === 'PROCESS_TASKS') { -%>
-    public ResponseInfo<List<<%- className %>ProcessTasksVO>> <%- methodName %>(@PathVariable("id") <%- idType %> id) {
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('PROCESS_TASKS') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 新版查询审批任务列表
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "新版查询审批任务列表", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "PROCESS_TASKS")
+            })
+    })
+    @GetMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/process-tasks/{id}"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    public ResponseInfo<List<<%- className %>ProcessTasksVO>> processTasks(@PathVariable("id") <%- idType %> id) {
 
         // 调用Service
-        List<<%- className %>ProcessTasksVO> result = <%- classNameLower %>Service.<%- methodName %>(id);
+        List<<%- className %>ProcessTasksVO> results = <%- classNameLower %>Service.processTasks(id);
 
         // 格式化出参
-        ParameterSupport.formatParameter(result);
+        ParameterSupport.formatParameter(results);
 
-        return ResponseInfo.<List<<%- className %>ProcessTasksVO>>success().data(result);
+        return ResponseInfo.<List<<%- className %>ProcessTasksVO>>success().data(results);
     }
 
-     <%_ } else if (apiType === 'PROCESS_CHART') { -%>
-    public ResponseInfo<<%- className %>ProcessChartVO> <%- methodName %>(@PathVariable("id") <%- idType %> id) {
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('PROCESS_CHART') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 新版查询流程图
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "新版查询流程图", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "PROCESS_CHART")
+            })
+    })
+    @GetMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/process-chart/{id}"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    public ResponseInfo<<%- className %>ProcessChartVO> processChart(@PathVariable("id") <%- idType %> id) {
 
         // 调用Service
-        <%- className %>ProcessChartVO result = <%- classNameLower %>Service.<%- methodName %>(id);
+        <%- className %>ProcessChartVO result = <%- classNameLower %>Service.processChart(id);
 
         // 格式化出参
         ParameterSupport.formatParameter(result);
@@ -782,11 +1424,25 @@ public class <%- className %>InnerController {
         return ResponseInfo.<<%- className %>ProcessChartVO>success().data(result);
     }
 
-     <%_ } else if (apiType === 'PROCESS_STATUS') { -%>
-    public ResponseInfo<<%- className %>ProcessStatusVO> <%- methodName %>(@PathVariable("id") <%- idType %> id) {
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('PROCESS_STATUS') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 查询流程状态
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "查询流程状态", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "PROCESS_STATUS")
+            })
+    })
+    @GetMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/process-status/{id}"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    public ResponseInfo<<%- className %>ProcessStatusVO> processStatus(@PathVariable("id") <%- idType %> id) {
 
         // 调用Service
-        <%- className %>ProcessStatusVO result = <%- classNameLower %>Service.<%- methodName %>(id);
+        <%- className %>ProcessStatusVO result = <%- classNameLower %>Service.processStatus(id);
 
         // 格式化出参
         ParameterSupport.formatParameter(result);
@@ -794,8 +1450,22 @@ public class <%- className %>InnerController {
         return ResponseInfo.<<%- className %>ProcessStatusVO>success().data(result);
     }
 
-    <%_ } else if (apiType === 'PROCESS_PERMS') { -%>
-    public ResponseInfo<<%- className %>ProcessPermsVO> <%- methodName %>(@RequestBody <%- className %>ProcessPermsQuery query) {
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('PROCESS_PERMS') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 获取节点模型字段权限和操作权限
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "获取节点模型字段权限和操作权限", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "PROCESS_PERMS")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/process-perms"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    public ResponseInfo<<%- className %>ProcessPermsVO> processPerms(@RequestBody <%- className %>ProcessPermsQuery query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -804,10 +1474,87 @@ public class <%- className %>InnerController {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        return ResponseInfo.<<%- className %>ProcessPermsVO>success().data(<%- classNameLower %>Service.<%- methodName %>(query));
+        return ResponseInfo.<<%- className %>ProcessPermsVO>success().data(<%- classNameLower %>Service.processPerms(query));
     }
 
-    <%_ } else if (apiType === 'ADVANCE_SEARCH') { -%>
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('ADVANCE_SEARCH') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 高级分页列表查询
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "高级分页列表查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "ADVANCE_SEARCH")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/advance-page-list"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'USER_MULTIPLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'DEPT_MULTIPLE_CHOICE') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -819,15 +1566,15 @@ public class <%- className %>InnerController {
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
-                <%_ if (dictExpression == '') { %>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
-                <%_ } else { %>
+                <%_ } else { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>}),
                     @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
-                <%_ } %>
+                <%_ } -%>
             }
     )
-    public ResponseInfo<PageData<<%- className %>VO>> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- pojoClassName %>Criteria query) {
+    public ResponseInfo<PageData<<%- className %>VO>> advancePageList(PageQuery pageDTO, @RequestBody <%- className %>AdvancePageListCriteria query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -836,7 +1583,7 @@ public class <%- className %>InnerController {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        PageData<<%- className %>VO> pageResult = <%- classNameLower %>Service.<%- methodName %>(query, pageDTO);
+        PageData<<%- className %>VO> pageResult = <%- classNameLower %>Service.advancePageList(query, pageDTO);
 
         // 格式化出参
         pageResult.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
@@ -844,7 +1591,84 @@ public class <%- className %>InnerController {
         return ResponseInfo.<PageData<<%- className %>VO>>success().data(pageResult);
     }
 
-    <%_ } else if (apiType === 'ADVANCE_FINDONE_BY_PARAM') { -%>
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('ADVANCE_FINDONE_BY_PARAM') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 高级单条记录查询
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "高级单条记录查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "ADVANCE_FINDONE_BY_PARAM")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/advance-list-one"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data.' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data.' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.' + item.fieldName + '"')
+            } else if (item.fieldType == "USER_MULTIPLE_CHOICE") {
+                staffArr.push('"$.data.' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.' + item.fieldName + '"')
+            } else if (item.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                deptArr.push('"$.data.' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -856,15 +1680,15 @@ public class <%- className %>InnerController {
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
-                <%_ if (dictExpression == '') { %>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
-                <%_ } else { %>
+                <%_ } else { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>}),
                     @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
-                <%_ } %>
+                <%_ } -%>
             }
     )
-    public ResponseInfo<<%- className %>VO> <%- methodName %>(@RequestBody <%- pojoClassName %>Criteria query) {
+    public ResponseInfo<<%- className %>VO> advanceListOne(@RequestBody <%- className %>AdvanceListOneCriteria query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -873,7 +1697,7 @@ public class <%- className %>InnerController {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        <%- className %>VO result = <%- classNameLower %>Service.<%- methodName %>(query);
+        <%- className %>VO result = <%- classNameLower %>Service.advanceListOne(query);
 
         // 格式化出参
         ParameterSupport.formatParameter(result);
@@ -881,7 +1705,82 @@ public class <%- className %>InnerController {
         return ResponseInfo.<<%- className %>VO>success().data(result);
     }
 
-    <%_ } else if (apiType === 'ADVANCE_FINDALL') { -%>
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('ADVANCE_FINDALL') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 高级不分页查询
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "高级不分页查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "ADVANCE_FINDALL")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/advance-list"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "USER_MULTIPLE_CHOICE") {
+                staffArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                deptArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -893,15 +1792,15 @@ public class <%- className %>InnerController {
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
-                <%_ if (dictExpression == '') { %>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
-                <%_ } else { %>
+                <%_ } else { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>}),
                     @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
-                <%_ } %>
+                <%_ } -%>
             }
     )
-    public ResponseInfo<List<<%- className %>VO>> <%- methodName %>(@RequestBody <%- pojoClassName %>Criteria query) {
+    public ResponseInfo<List<<%- className %>VO>> advanceList(@RequestBody <%- className %>AdvanceListCriteria query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -910,7 +1809,7 @@ public class <%- className %>InnerController {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        List<<%- className %>VO> results = <%- classNameLower %>Service.<%- methodName %>(query);
+        List<<%- className %>VO> results = <%- classNameLower %>Service.advanceList(query);
 
         // 格式化出参
         results.stream().forEach(data -> ParameterSupport.formatParameter(data));
@@ -918,8 +1817,22 @@ public class <%- className %>InnerController {
         return ResponseInfo.<List<<%- className %>VO>>success().data(results);
     }
 
-    <%_ } else if (apiType === 'ADVANCE_COUNT_SEARCH') { -%>
-    public ResponseInfo<Long> <%- methodName %>(@RequestBody <%- pojoClassName %>Criteria query) {
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('ADVANCE_COUNT_SEARCH') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 高级根据条件查询数量
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "高级根据条件查询数量", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "ADVANCE_COUNT_SEARCH")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/advance-list-count"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    public ResponseInfo<Long> advanceListCount(@RequestBody <%- className %>AdvanceListCountCriteria query) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
@@ -928,89 +1841,144 @@ public class <%- className %>InnerController {
         ParameterSupport.formatParameter(query);
 
         // 调用Service
-        return ResponseInfo.<Long>success().data(<%- classNameLower %>Service.<%- methodName %>(query));
+        return ResponseInfo.<Long>success().data(<%- classNameLower %>Service.advanceListCount(query));
     }
 
-    <%_ } else if (apiType === 'ADVANCE_EXPORT') { -%>
-    public ResponseInfo<ExportResultVO> <%- methodName %>(PageQuery pageDTO, @RequestBody <%- pojoClassName %>Criteria query) {
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('ADVANCE_EXPORT') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 高级导出
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "高级导出", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "ADVANCE_EXPORT")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/advance-export"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    public void advanceExport(@RequestBody <%- className %>AdvanceExportCriteria query, HttpServletRequest request, HttpServletResponse response) {
 
         // 验证入参
         ParameterSupport.validateParameter(query);
 
         // 格式化入参
         ParameterSupport.formatParameter(query);
-
-        ExportResultVO exportResultVO = new ExportResultVO();
-
-        List<ExcelExportEntity> colList = new ArrayList<>();
-
-        List<<%- pojoClassName %>VO> results = new ArrayList<>();
-
-        ExportParams exportParams = new ExportParams(null, null, ExcelType.XSSF);
-
-        // 设置字典处理器
-        exportParams.setDictHandler(excelDictHandler);
 
         // 替换下划线
         if (CollUtil.isNotEmpty(query.getTitleList())) {
             query.setTitleList(query.getTitleList().stream().peek(t -> t.setLabel(t.getLabel().replace("_", "-"))).collect(Collectors.toList()));
-            colList = ExcelTranslateUtil.createExcelExportEntityList(query.getTitleList(), <%- pojoClassName %>VO.class);
         }
 
         if (CollUtil.isNotEmpty(query.getIds())) {
+
             // idList不为空，直接根据ids查询数据
-            results = <%- classNameLower %>Service.getAdvanceExportDataByIds(query.getIds());
+            List<<%- pojoClassName %>VO> results = <%- classNameLower %>Service.getAdvanceExportDataByIds(query.getIds());
+
+            // 导出数据
+            excelTemplate.exportExcel(response, "<%- methodDisplayName %>", query.getTitleList(), results, <%- className %>AdvanceExportVO.class);
+
         } else {
-            results = <%- classNameLower %>Service.<%- methodName %>(query, pageDTO.getPageIndex().intValue(), pageDTO.getPageSize().intValue());
+
+            // 调用Service
+            Long total = <%- classNameLower %>Service.getAdvanceExportTotal(query);
+
+            // 每页最大条数，默认为10000
+            int pageSize = 10000;
+
+            // 导出数据
+            excelTemplate.exportBigExcel(response, "高级导出", null, null, query.getTitleList(), <%- className %>AdvanceExportVO.class, total, pageSize, (index, size) -> {
+
+                List<<%- className %>AdvanceExportVO> results = <%- classNameLower %>Service.advanceExport(query, index, size);
+
+                // 格式化出参
+                ParameterSupport.formatParameter(results);
+
+                return results;
+            });
         }
+    }
 
-        exportResultVO.setExportDataSize(results.size());
-
-        Workbook workbook = null;
-
-        if (CollUtil.isNotEmpty(colList)) {
-            workbook = ExcelExportUtil.exportExcel(exportParams, colList, results);
-        } else {
-            workbook = ExcelExportUtil.exportExcel(exportParams, <%- pojoClassName %>VO.class, results);
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('UNIVERSAL_SELECTION') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 通用选择查询
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "通用选择查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "UNIVERSAL_SELECTION")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/universal-selection"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data.rows[*].' + item + '"')
         }
-
-        try {
-            ByteArrayOutputStream byteArrayOutputStream = new ByteArrayOutputStream();
-            workbook.write(byteArrayOutputStream);
-            byte[] byteArray = byteArrayOutputStream.toByteArray();
-            exportResultVO.setExportExcelData(byteArray);
-        } catch (IOException e) {
-            throw new RuntimeException(e);
-        } finally {
-            if (workbook != null) {
-                try {
-                    workbook.close();
-                } catch (IOException e) {
-                    throw new RuntimeException(e);
-                }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of enumFields) {
+            enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data.rows[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+        }
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'USER_MULTIPLE_CHOICE') {
+                staffArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
             }
         }
-
-        return ResponseInfo.<ExportResultVO>success(exportResultVO);
     }
-
-    <%_ } else if (apiType === 'UPDATE_OPTIMIZE') { -%>
-    public ResponseInfo<Boolean> <%- methodName %>(@RequestBody <%- className %>Form form) {
-
-        // 验证入参
-        ParameterSupport.validateParameter(form);
-
-        // 验证表单是否完整
-        ParameterSupport.validateForm(form);
-
-        // 格式化入参
-        ParameterSupport.formatParameter(form);
-
-        // 调用Service
-        return ResponseInfo.<Boolean>success().data(<%- classNameLower %>Service.<%- methodName %>(form));
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
     }
-
-    <%_ } else if (apiType === 'TREE_LIST') {//暂只考虑一个模型只会有一个字段作自我引用，接口路径统一为：/api/v1/table/xxxxx/tree-list-%>
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '"')
+            } else if (item.fieldType == 'DEPT_MULTIPLE_CHOICE') {
+                deptArr.push('"$.data.rows[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
     @RenderToRefs(
             value = {
                 <%_ if (staffExpression != '') { -%>
@@ -1022,12 +1990,143 @@ public class <%- className %>InnerController {
                 <%_ if (enumExpression != '') { -%>
                     @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
                 <%_ } -%>
-                <%_ if (dictExpression == '') { %>
+                <%_ if (dictExpression == '') { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>})
-                <%_ } else { %>
+                <%_ } else { -%>
                     @RenderToRef(type = "auditor", expression = {<%- expression %>}),
                     @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
-                <%_ } %>
+                <%_ } -%>
+            }
+    )
+    public ResponseInfo<PageData<<%- className %>VO>> universalSelection(PageQuery pageDTO, @RequestBody <%- className %>UniversalSelectionQuery query) {
+
+        // 验证入参
+        ParameterSupport.validateParameter(query);
+
+        // 格式化入参
+        ParameterSupport.formatParameter(query);
+
+        PageData<<%- className %>VO> pageResultVO = new PageData<>();
+        if (CollUtil.isNotEmpty(query.getUniques())){
+            List<<%- className %>VO> results = <%- classNameLower %>Service.selectByUniqueKeyArray(query.getUniques(), query.getFieldCode());
+            pageResultVO.setRows(results);
+        <%_ if(enableTreeList) { -%>
+        } else {
+            // 树结构 不懒加载
+            List<<%- className %>VO> treeList = <%- classNameLower %>Service.treeList(query.getQuery());
+            pageResultVO.setRows(treeList);
+        }
+        <%_ } else {-%>
+        } else if (query.getSplitPages()){
+            // 调用分页列表的Service
+            PageData<<%- className %>VO> pageResult = <%- classNameLower %>Service.pageList(query.getQuery(), pageDTO);
+            pageResultVO = pageResult;
+        } else {
+            // 调用不分页列表的Service
+            List<<%- className %>VO> results = <%- classNameLower %>Service.list(query.getQuery());
+            pageResultVO.setRows(results);
+        }
+        <%_ } -%>
+
+        // 格式化出参
+        pageResultVO.getRows().stream().forEach(data -> ParameterSupport.formatParameter(data));
+
+        return ResponseInfo.<PageData<<%- className %>VO>>success().data(pageResultVO);
+    }
+
+    <%_ } -%>
+    <%_ if (skipControllers.indexOf('TREE_LIST') == -1 && projectInfo.modelVersionType != 'NEW') { -%>
+    /**
+     * 树形数据查询
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "树形数据查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "TREE_LIST")
+            })
+    })
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/tree-list"})
+    <%_ if (projectInfo.templateCode === 'server-runtime') { -%>
+    @DataScope(value = {"<%- className %>"})
+    <%_ } -%>
+    <%_
+    let auditFields = [];
+    let expression = ''
+    let dictArr = [];
+    let dictExpression = '';
+    if (auditorFields != null && auditorFields.length > 0) {
+        for (const item of auditorFields) {
+            auditFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (auditFields != null && auditFields.length > 0) {
+        expression = auditFields.join(', ');
+    }
+    // 运行态生成字典refData
+    if (dictFields != null && dictFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of dictFields) {
+            dictArr.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (dictArr != null && dictArr.length > 0) {
+        dictExpression = dictArr.join(', ');
+    }
+    // 运行态生成枚举refData
+    let enumArr = [];
+    let enumExpression = '';
+    if (enumFields != null && enumFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        enumArr.push('@RenderToRef.ExpressionWithTag(expression = "$.data[*].' + item + '", tag = "' + className + util.capFirst(item) + '")')
+    }
+    if (enumArr != null && enumArr.length > 0) {
+        enumExpression = enumArr.join(', ');
+    }
+    // 运行态生成人员多选refData
+    let staffArr = [];
+    let staffExpression = '';
+    if (staffFields != null && staffFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of staffFields) {
+            if (item.fieldType == 'USER_SINGLE_CHOICE') {
+                staffArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "USER_MULTIPLE_CHOICE") {
+                staffArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (staffArr != null && staffArr.length > 0) {
+        staffExpression = staffArr.join(', ');
+    }
+    // 运行态生成部门多选refData
+    let deptArr = [];
+    let deptExpression = '';
+    if (deptFields != null && deptFields.length > 0 && projectInfo.templateCode === 'server-runtime') {
+        for (const item of deptFields) {
+            if (item.fieldType == 'DEPT_SINGLE_CHOICE' || item.fieldName == 'orgBy') {
+                deptArr.push('"$.data[*].' + item.fieldName + '"')
+            } else if (item.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                deptArr.push('"$.data[*].' + item.fieldName + '[*]"')
+            }
+        }
+    }
+    if (deptArr != null && deptArr.length > 0) {
+        deptExpression = deptArr.join(', ');
+    } -%>
+    @RenderToRefs(
+            value = {
+                <%_ if (staffExpression != '') { -%>
+                    @RenderToRef(type = "staff", expression = {<%- staffExpression %>}),
+                <%_ } -%>
+                <%_ if (deptExpression != '') { -%>
+                    @RenderToRef(type = "dept", expression = {<%- deptExpression %>}),
+                <%_ } -%>
+                <%_ if (enumExpression != '') { -%>
+                    @RenderToRef(type = "enum", expressionWithTag = {<%- enumExpression %>}),
+                <%_ } -%>
+                <%_ if (dictExpression == '') { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>})
+                <%_ } else { -%>
+                    @RenderToRef(type = "auditor", expression = {<%- expression %>}),
+                    @RenderToRef(type = "dict", expression = {<%- dictExpression %>})
+                <%_ } -%>
             }
     )
     public ResponseInfo<List<<%- className %>VO>> treeList(@RequestBody <%- className %>Query query) {
@@ -1042,6 +2141,233 @@ public class <%- className %>InnerController {
         return ResponseInfo.<List<<%- className %>VO>>success().data(<%- classNameLower %>Service.treeList(query));
     }
 
-    <%_ }
-     }) -%>
+    <%_ } -%>
+    <%_ if (projectInfo.modelVersionType == "1") { -%>
+    /**
+     * 根据模式新增
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "模型-根据模式新增", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_CREATE")
+            })
+    })
+    @DataScope(value = {<%- dataScopes %>})
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/save-by-mode"})
+    public ResponseInfo<<%- className %>SaveByModeResultVO> saveByMode(@RequestBody <%- className %>SaveByModeForm form) {
+
+        // 调用Service
+        <%- className %>SaveByModeResultVO result = <%- classNameLower %>Service.saveByMode(form);
+
+        // 返回结果
+        return ResponseInfo.<<%- className %>SaveByModeResultVO>success().data(result);
+
+    }
+
+    /**
+     * 根据模式更新
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "模型-根据模式更新", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_UPDATE")
+            })
+    })
+    @DataScope(value = {<%- dataScopes %>})
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/update-by-mode"})
+    public ResponseInfo<<%- className %>UpdateByModeResultVO> updateByMode(@RequestBody <%- className %>UpdateByModeForm form) {
+
+        // 调用Service
+        <%- className %>UpdateByModeResultVO result = <%- classNameLower %>Service.updateByMode(form);
+
+        // 返回结果
+        return ResponseInfo.<<%- className %>UpdateByModeResultVO>success().data(result);
+
+    }
+
+    /**
+     * 根据模式删除
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "模型-根据模式删除", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_DELETE")
+            })
+    })
+    @DataScope(value = {<%- dataScopes %>})
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/delete-by-mode"})
+    public ResponseInfo<Long> delete(@RequestBody <%- className %>DeleteByModeCriteria query) {
+
+        // 调用Service
+        Long count = <%- classNameLower %>Service.deleteByMode(query);
+
+        // 返回结果
+        return ResponseInfo.<Long>success().data(count);
+
+    }
+
+    /**
+     * 模型-根据模式查询
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "模型-根据模式查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_LIST")
+            })
+    })
+    @DataScope(value = {<%- dataScopes %>})
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/list-by-mode"})
+    <%_
+    let userFields = [];
+    let userExpression = '';
+    let orgFields = [];
+    let orgExpression = '';
+    let auditorFields = [];
+    let auditorExpression = '';
+    if (userArray != null && userArray.length > 0) {
+        for (const item of userArray) {
+            userFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (userFields != null && userFields.length > 0) {
+        userExpression = userFields.join(', ');
+    }
+    if (orgArray != null && orgArray.length > 0) {
+        for (const item of orgArray) {
+            orgFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (orgFields != null && orgFields.length > 0) {
+        orgExpression = orgFields.join(', ');
+    }
+    if (auditorArray != null && auditorArray.length > 0) {
+        for (const item of auditorArray) {
+            auditorFields.push('"$.data[*].' + item + '"')
+        }
+    }
+    if (auditorFields != null && auditorFields.length > 0) {
+        auditorExpression = auditorFields.join(', ');
+    }
+    -%>
+    @BeforeRenders(
+            value = {
+                    <%_ if (userExpression != '') { -%>
+                    @BeforeRender(type = "user", expression = {
+                            <%- userExpression %>
+                    }),
+                    <%_ } -%>
+                    <%_ if (orgExpression != '') { -%>
+                    @BeforeRender(type = "org", expression = {
+                            <%- orgExpression %>
+                    }),
+                    <%_ } -%>
+                    <%_ if (auditorExpression != '') { -%>
+                    @BeforeRender(type = "auditor", expression = {
+                            <%- auditorExpression %>
+                    }),
+                    <%_ } -%>
+            }
+    )
+    public ResponseInfo<Object> listByMode(@RequestBody <%- className %>ListByModeCriteria query) {
+
+        // 调用Service
+        Object results = <%- classNameLower %>Service.listByMode(query);
+
+        // 返回结果
+        return ResponseInfo.<Object>success().data(results);
+
+    }
+
+    /**
+     * 模型-根据模式列表信查询
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "模型-根据模式列表信查询", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_PAGE")
+            })
+    })
+    @DataScope(value = {<%- dataScopes %>})
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/page-list-by-mode"})
+    <%_
+    let userPageListFields = [];
+    let userPageListExpression = '';
+    let orgPageListFields = [];
+    let orgPageListExpression = '';
+    let auditorPageListFields = [];
+    let auditorPageListExpression = '';
+    if (userArray != null && userArray.length > 0) {
+        for (const item of userArray) {
+            userPageListFields.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (userPageListFields != null && userPageListFields.length > 0) {
+        userPageListExpression = userPageListFields.join(', ');
+    }
+    if (orgArray != null && orgArray.length > 0) {
+        for (const item of orgArray) {
+            orgPageListFields.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (orgPageListFields != null && orgPageListFields.length > 0) {
+        orgPageListExpression = orgPageListFields.join(', ');
+    }
+    if (auditorArray != null && auditorArray.length > 0) {
+        for (const item of auditorArray) {
+            auditorPageListFields.push('"$.data.rows[*].' + item + '"')
+        }
+    }
+    if (auditorPageListFields != null && auditorPageListFields.length > 0) {
+        auditorPageListExpression = auditorPageListFields.join(', ');
+    }
+    -%>
+    @BeforeRenders(
+            value = {
+                    <%_ if (userPageListExpression != '') { -%>
+                    @BeforeRender(type = "user", expression = {
+                            <%- userPageListExpression %>
+                    }),
+                    <%_ } -%>
+                    <%_ if (orgPageListExpression != '') { -%>
+                    @BeforeRender(type = "org", expression = {
+                            <%- orgPageListExpression %>
+                    }),
+                    <%_ } -%>
+                    <%_ if (auditorPageListExpression != '') { -%>
+                    @BeforeRender(type = "auditor", expression = {
+                            <%- auditorPageListExpression %>
+                    }),
+                    <%_ } -%>
+            }
+    )
+    public ResponseInfo<PageData<<%- className %>PageListByModeVO>> pageListByMode(PageQuery pageQuery, @RequestBody <%- className %>PageListByModeCriteria query) {
+
+        // 调用Service
+        PageData<<%- className %>PageListByModeVO> pageResult = <%- classNameLower %>Service.pageListByMode(query, pageQuery);
+
+        // 返回结果
+        return ResponseInfo.<PageData<<%- className %>PageListByModeVO>>success().data(pageResult);
+
+    }
+
+    /**
+     * 模型-新版流程
+     */
+    @Inner(needLoginUser = true, injectLoginUser = true)
+    @ApiOperation(value = "模型-新版流程", extensions = {
+            @Extension(name = "apiBaseParams", properties = {
+                    @ExtensionProperty(name = "apiType", value = "MODEL_FLOW")
+            })
+    })
+    @DataScope(value = {<%- dataScopes %>})
+    @PostMapping({"/!-inner/api/v1/table/<%- className.toLowerCase() %>/flow"})
+    public ResponseInfo<<%- className %>FlowVO> flow(@RequestBody <%- className %>FlowForm form) {
+
+        // 调用Service
+        <%- className %>FlowVO result = <%- classNameLower %>Service.flow(form);
+
+        // 返回结果
+        return ResponseInfo.<<%- className %>FlowVO>success().data(result);
+    }
+    <%_ } -%>
 }
