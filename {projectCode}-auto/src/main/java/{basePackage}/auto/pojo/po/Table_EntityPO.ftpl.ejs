@@ -22,6 +22,8 @@ import org.springframework.data.annotation.LastModifiedDate;
 import cn.flydiy.cloud.data.mybatis.annotation.OwnedBy;
 import cn.flydiy.cloud.data.mybatis.annotation.OrganizationBy;
 import cn.flydiy.cloud.data.hibernate.type.json.JsonType;
+import cn.flydiy.cloud.data.hibernate.converter.StringListConverter;
+import cn.flydiy.cloud.data.mybatis.typehandler.base.StringListTypeHandler;
 import org.hibernate.annotations.*;
 import org.hibernate.annotations.Type;
 import org.hibernate.annotations.Table;
@@ -293,15 +295,20 @@ fields.forEach(field =>{
     <%_ if (field.fieldType == "ENUM_SINGLE_CHOICE") { -%>
     @Enumerated(EnumType.STRING)
     private <%- field.codeFieldType %> <%- field.fieldName %>;
-    <%_ } else if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'TAG'
-            || field.fieldType === 'ENUM_MULTIPLE_CHOICE' || field.fieldType === 'DICT_MULTIPLE_CHOICE') { -%>
+    <%_ } else if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'TAG') { -%>
     @Transient
     @TableField(exist = false)
     private <%- field.codeFieldType %> <%- field.fieldName %>;
     <%_ } else if (field.fieldType === 'ENUM_MULTIPLE_CHOICE') {-%>
-    @Transient
-    @TableField(exist = false)
+    @TableField(value = "<%- field.columnName %>", typeHandler = StringListTypeHandler.class)
     @Enumerated(EnumType.STRING)
+    @Convert(converter = StringListConverter.class)
+    <%- fn.getColumn(field) %>
+    private <%- field.codeFieldType %> <%- field.fieldName %>;
+    <%_ } else if (field.fieldType === 'DICT_MULTIPLE_CHOICE') {-%>
+    @TableField(value = "<%- field.columnName %>", typeHandler = StringListTypeHandler.class)
+    @Convert(converter = StringListConverter.class)
+    <%- fn.getColumn(field) %>
     private <%- field.codeFieldType %> <%- field.fieldName %>;
     <%_ } else if (field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE') { -%>
     @Transient
