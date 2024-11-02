@@ -1,5 +1,5 @@
 import {LogicSystem_7_0, LogicSystemParam_7_0} from "../entity/7.0/logic-7.0"
-import {BasicConfig_7_0} from "../entity/7.0/project-7.0";
+import {BasicConfig} from "../entity/project";
 import {DataDomainListVO} from "../logic-generator/interface";
 import {DatabaseMetadataHandler} from "../../handler.interface";
 
@@ -13,7 +13,7 @@ export class QueryLogicFunctionFtpl extends DatabaseMetadataHandler {
     in: {
         projectId: string,
         workId: string,
-        basicConfigs: BasicConfig_7_0[],
+        basicConfigs: BasicConfig[],
     }
 
     out = {
@@ -26,7 +26,7 @@ export class QueryLogicFunctionFtpl extends DatabaseMetadataHandler {
         this.in = {
             projectId: MD.projectId as string,
             workId: MD.project[0].workId as string,
-            basicConfigs: MD.basicConfigs as BasicConfig_7_0[],
+            basicConfigs: MD.basicConfigs as BasicConfig[],
         }
     }
 
@@ -46,7 +46,7 @@ export class QueryLogicFunctionFtpl extends DatabaseMetadataHandler {
         // 应用ID
         const workId = this.in.workId;
 
-        const basicConfigs: BasicConfig_7_0[] = this.in.basicConfigs;
+        const basicConfigs: BasicConfig[] = this.in.basicConfigs;
         const basicConfigMap: Map<string, string> = new Map();
         for (const basicConfig of basicConfigs) {
             basicConfigMap.set(basicConfig.k, basicConfig.v);

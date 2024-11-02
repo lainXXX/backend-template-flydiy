@@ -98,7 +98,6 @@ export class LogicPojoFtpl extends MainHandler {
                                     apiDefinition: apiDefinition,
                                     entityName: entityName,
                                     moduleType: moduleType,
-                                    tables: tables,
                                     projectInfo: projectInfo,
                                     baseDependence: baseDependence,
                                     basePackage: basePackage,
@@ -130,7 +129,6 @@ export class LogicPojoFtpl extends MainHandler {
                                         projectInfo: projectInfo,
                                         entityName: entityName,
                                         moduleType: moduleType,
-                                        tables: tables,
                                         baseDependence: baseDependence,
                                         basePackage: basePackage,
                                         apiClassName: inParamType,
@@ -150,7 +148,6 @@ export class LogicPojoFtpl extends MainHandler {
                                             projectInfo: projectInfo,
                                             entityName: entityName,
                                             moduleType: moduleType,
-                                            tables: tables,
                                             baseDependence: baseDependence,
                                             basePackage: basePackage,
                                             apiClassName: apiClassName,
@@ -168,7 +165,6 @@ export class LogicPojoFtpl extends MainHandler {
                                 await ejs.render(
                                     await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/query/logic/Logic_EntityQuery.ftpl.ejs`),
                                     {
-                                        tables: tables,
                                         apiDefinition: apiDefinition,
                                         projectInfo: projectInfo,
                                         baseDependence: baseDependence,
@@ -192,7 +188,6 @@ export class LogicPojoFtpl extends MainHandler {
                                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/domain/ConnectorQuery.ftpl.ejs`),
                                 {
                                     connectorMethodName: connectorAINode.name,
-                                    tables: tables,
                                     apiDefinition: apiDefinition,
                                     projectInfo: projectInfo,
                                     baseDependence: baseDependence,
@@ -212,7 +207,6 @@ export class LogicPojoFtpl extends MainHandler {
                                 await fs.getFtplEjs(`/${autoEjsApiBasePath}/pojo/domain/ConnectorVO.ftpl.ejs`),
                                 {
                                     connectorMethodName: connectorAINode.name,
-                                    tables: tables,
                                     apiDefinition: apiDefinition,
                                     projectInfo: projectInfo,
                                     baseDependence: baseDependence,

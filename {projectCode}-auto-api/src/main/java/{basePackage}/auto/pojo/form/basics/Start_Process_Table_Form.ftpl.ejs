@@ -1,8 +1,6 @@
 <%_
-const inputParams = apiDefinition.inputParams
-const className = apiClassName;
-const base = apiDefinition.base
-const tables = [table]
+const fields = table.modelFields;
+const className = inParamType;
 -%>
 package <%- basePackage %>;
 
@@ -27,12 +25,10 @@ import javax.validation.constraints.*;
 import java.io.Serializable;
 import java.util.*;
 <%_ let f = false -%>
-<%_ tables.forEach(entityMetadata => { -%>
-    <%_ entityMetadata.fields.forEach(field => { -%>
-        <%_ if(field.propertyType == "BigDecimal"){ -%>
-            <%_  f = true -%>
-        <%_ }  -%>
-    <%_ }) -%>
+<%_ fields.forEach(field => { -%>
+    <%_ if(field.codeFieldType == "BigDecimal"){ -%>
+        <%_  f = true -%>
+    <%_ }  -%>
 <%_ }) -%>
 <%_ if( f == true){ -%>
 import java.math.BigDecimal;
@@ -56,7 +52,7 @@ import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumArrayDeserializer
  */
 @ApiModel
 @Data
-<%_ if (inputParams != null && inputParams.length > 0) { -%>
+<%_ if (fields != null && fields.length > 0) { -%>
 @AllArgsConstructor
 <%_ } -%>
 @NoArgsConstructor
@@ -64,42 +60,41 @@ import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumArrayDeserializer
 public class <%- util.capFirst(className) %> extends FORM implements Serializable {
     private static final long serialVersionUID = 1L;
 
-    <%_ inputParams.forEach(inputParam => {-%>
+    <%_ fields.forEach(field => {
+        if (field.fieldType == "RELATION_MS_SLAVE") {
+            return true;
+        }
+    -%>
     /**
-     * <%- inputParam.propertyDisplayName %>
+     * <%- field.displayName %>
      */
-<%_ let paramType = inputParam.propertyType == 'Enum' ? (poClassName + util.capFirst(inputParam.propertyName) + 'Enum') : inputParam.propertyType;
-    paramType = inputParam.dataDomainId === 'ATTACHMENT' ? 'List<AttachmentFieldInfo>' : paramType;
-        if (inputParam.buildIn == '0') { -%>
-    @ApiModelProperty("<%- inputParam.propertyDisplayName %>")
-        <%_ } else { -%>
-    @ApiModelProperty(hidden = true)
-        <%_ } -%>
-        <%_ if (inputParam.propertyType == 'Enum') { -%>
-            <%_ if (inputParam.array && inputParam.enumType == 'String') { -%>
+<%_ let paramType = field.codeFieldType; -%>
+    @ApiModelProperty("<%- field.displayName %>")
+        <%_ if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
+            <%_ if (field.array && field.enumType == 'String') { -%>
     @JsonDeserialize(using = StringEnumArrayDeserializer.class)
-            <%_ } else if (inputParam.array && inputParam.enumType == 'Integer') { -%>
+            <%_ } else if (field.array && field.enumType == 'Integer') { -%>
     @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
-            <%_ } else if (!inputParam.array && inputParam.enumType == 'Integer') { -%>
+            <%_ } else if (!field.array && field.enumType == 'Integer') { -%>
     @JsonDeserialize(using = IntegerEnumDeserializer.class)
             <%_ } else { -%>
     @JsonDeserialize(using = StringEnumDeserializer.class)
             <%_ } -%>
         <%_ } -%>
-        <%_ if (inputParam.validateRule != null && inputParam.validateRule != '') { -%>
-    <%- inputParam.validateRule %>
+        <%_ if (field.validateRule != null && field.validateRule != '') { -%>
+    <%- field.validateRule %>
         <%_ } -%>
-        <%_ if (inputParam.notNull && paramType == 'String' && !inputParam.array) { -%>
-    @NotBlank(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } else if (inputParam.notNull && inputParam.array) { -%>
-    @NotEmpty(message = "<%- inputParam.propertyName %>不能为空")
-        <%_ } else if (inputParam.notNull && !inputParam.array) { -%>
-    @NotNull(message = "<%- inputParam.propertyName %>不能为空")
+        <%_ if (field.nullable && paramType == 'String' && !field.fieldType === 'ARRAY') { -%>
+    @NotBlank(message = "<%- field.fieldName %>不能为空")
+        <%_ } else if (field.nullable && field.array) { -%>
+    @NotEmpty(message = "<%- field.fieldName %>不能为空")
+        <%_ } else if (field.nullable && !field.array) { -%>
+    @NotNull(message = "<%- field.fieldName %>不能为空")
         <%_ } -%>
-        <%_ if (inputParam.propertyType === 'Long') { -%>
+        <%_ if (field.codeFieldType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
         <%_ } -%>
-    private <%- paramType %> <%- inputParam.propertyName %>;
+    private <%- paramType %> <%- field.fieldName %>;
 
     <%_ }) -%>
     /**

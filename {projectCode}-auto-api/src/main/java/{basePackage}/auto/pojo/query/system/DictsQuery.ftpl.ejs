@@ -1,0 +1,36 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.data.pojo.domain.Command;
+import cn.flydiy.cloud.base.data.pojo.query.QUERY;
+import io.swagger.annotations.ApiModel;
+import io.swagger.annotations.ApiModelProperty;
+import lombok.Data;
+import lombok.EqualsAndHashCode;
+
+import java.util.ArrayList;
+import java.util.List;
+
+/**
+ * Query对象
+ *
+ * @author 飞速低代码平台
+ */
+@Data
+@EqualsAndHashCode(callSuper = true)
+@ApiModel(value = "DictsQuery", description = "查询字典数据请求参数")
+public class DictsQuery extends QUERY implements Command<DictsQuery> {
+    private static final long serialVersionUID = 1L;
+
+    /**
+     * 应用编码
+     */
+    @ApiModelProperty(value = "应用编码", required = true)
+    private String appCode;
+
+    /**
+     * 字典类型编码集
+     */
+    @ApiModelProperty(value = "字典类型编码集", required = true)
+    private List<String> dictTypeCodes = new ArrayList<>();
+
+}

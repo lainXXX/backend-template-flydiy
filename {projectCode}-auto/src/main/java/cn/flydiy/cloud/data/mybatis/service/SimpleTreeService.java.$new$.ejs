@@ -1,0 +1,373 @@
+package cn.flydiy.cloud.data.mybatis.service;
+
+import cn.flydiy.cloud.data.mybatis.mapper.BaseMapper;
+import cn.flydiy.cloud.data.mybatis.pojo.po.SimpleTreePO;
+import com.baomidou.mybatisplus.core.conditions.Wrapper;
+
+import java.io.Serializable;
+import java.util.List;
+import java.util.Map;
+
+/**
+ * <p>描述: SimpleTreeService 接口（泛型：T是树型实体, PK是实体主键，M是MybatisMapper对象）
+ * 查找下级子节点（仅一级）： SELECT a.* FROM t_area a WHERE a.parent_id='370000'
+ * 查找所有子节点： SELECT a.* FROM t_area a WHERE (a.parent_id='370000' OR a.parent_ids LIKE '0,370000,%')
+ * 只查找一级和二级节点： SELECT a.* FROM t_area a WHERE a.tree_level <= 1
+ * 排除叶子节点：   SELECT a.* FROM t_area a WHERE a.tree_leaf = '0'
+ * 当前层级排序：   SELECT a.* FROM t_area a WHERE a.parent_id = '0' ORDER BY a.tree_sort ASC
+ * 全部层级排序：   SELECT a.* FROM t_area a WHERE (a.area_id='370000' OR a.parent_ids LIKE '0,370000,%') ORDER BY a.tree_sorts ASC
+ * 显示当前节点的全名称： SELECT a.tree_names FROM t_area a WHERE a.area_id='370000'
+ * <p>
+ * 综合实例：
+ * 查询编号为370000，及所有下级的数据，并只查询2级数据，并按照升序排序
+ * SELECT a.* FROM t_area a WHERE (a.area_id='370000' OR a.parent_ids like '0,370000,%') AND a.tree_level <= 1 ORDER BY a.tree_sorts
+ *
+ * PS: 基于以上的设计，补充左右值，替换对parentIds的查询依赖
+ * 替换综合实例实现方式：
+ * #{treeLeft}和#{treeRight}为id370000的tree_left，tree_right
+ * SELECT a.* FROM t_area a WHERE (a.area_id='370000' OR (a.tree_left > #{treeLeft} AND a.tree_right < #{treeRight})) AND a.tree_level <= 1 ORDER BY a.tree_sorts
+ * </p>
+ *
+ * @author zaki
+ * @version 1.0
+ * @date 2023/7/21 下午4:10
+ */
+public interface SimpleTreeService<T extends SimpleTreePO<T, PK>, PK extends Serializable, M extends BaseMapper<T>> extends CrudService<T, PK, M> {
+
+    /**
+     * 获取单条数据 (带上级节点，只带一级)
+     *
+     * @param id 主键ID
+     */
+    T getByIdWithParent(PK id);
+
+    /**
+     * 获取单条数据 (带下级节点，只带一级)
+     *
+     * @param id 主键ID
+     */
+    T getByIdWithChildList(PK id);
+
+    /**
+     * 获取单条数据 (带上下级节点，只带一级)
+     *
+     * @param id 主键ID
+     */
+    T getByIdWithParentAndChildList(PK id);
+
+    /**
+     * 获取单条数据 (带所有上级节点)
+     *
+     * @param id 主键ID
+     */
+    T getByIdWithParentList(PK id);
+
+    /**
+     * 获取当前节点上的所有父节点数据
+     *
+     * @param id 节点主键ID
+     */
+    List<T> getAllParentListById(PK id);
+
+    /**
+     * 获取当前父节点下的子节点数据（只查一级）
+     *
+     * @param parentId 父节点主键ID
+     */
+    List<T> getChildListByParentId(PK parentId);
+
+    /**
+     * 获取当前父节点下的子节点数据(只查一级，带排序)
+     *
+     * @param parentId 父节点主键ID
+     * @param isAsc 是否升序
+     */
+    List<T> getChildListByParentId(PK parentId, boolean isAsc);
+
+    /**
+     * 获取当前父节点下的所有子节点数据
+     *
+     * @param parentId 父节点主键ID
+     */
+    List<T> getAllChildListByParentId(PK parentId);
+
+    /**
+     * 获取当前父节点下的所有子节点数据
+     *
+     * @param parentId 父节点主键ID
+     */
+    List<T> getAllChildListByParentId(PK parentId, boolean isAsc);
+
+    /**
+     * 根据父节点获取子节点数据最后一条记录 (降序)
+     *
+     * @param parentId 父节点主键ID
+     */
+    T getLastChildByParentIdOrderByDesc(PK parentId);
+
+    /**
+     * 根据父节点获取子节点数据最后一条记录 (升序)
+     *
+     * @param parentId 父节点主键ID
+     */
+    T getLastChildByParentIdOrderByAsc(PK parentId);
+
+    /**
+     * 获取当前父节点下的子节点数量（只查一级）
+     *
+     * @param parentId 父节点主键ID
+     */
+    long getChildCountByParentId(PK parentId);
+
+    /**
+     * 获取当前父节点下的所有子节点数量
+     *
+     * @param parentId 父节点主键ID
+     */
+    long getAllChildCountByParentId(PK parentId);
+
+    /**
+     * 插入一条记录（选择字段，策略插入）
+     * 实现自动保存字段：所有父级编号、所有排序号、是否是叶子节点、节点的层次级别等数据
+     * 实现级联更新所有子节点数据：同父级自动保存字段
+     *
+     * @param po 实体对象
+     */
+    boolean save(T po);
+
+    /**
+     * 根据 ID 删除
+     * 实现根据parentIds进行级联删除
+     *
+     * @param id 主键ID
+     */
+    boolean removeById(PK id);
+
+    /**
+     * 根据 columnMap 条件，删除记录
+     *
+     * @param columnMap 表字段 map 对象
+     */
+    boolean removeByMap(Map<String, Object> columnMap);
+
+    /**
+     * 根据 entity 条件，删除记录
+     *
+     * @param queryWrapper 实体包装类 {@link com.baomidou.mybatisplus.core.conditions.query.QueryWrapper}
+     */
+    boolean remove(Wrapper<T> queryWrapper);
+
+    /**
+     * 根据 ID 选择修改
+     * 实现自动保存字段：所有父级编号、所有排序号、是否是叶子节点、节点的层次级别等数据
+     * 实现级联更新所有子节点数据：同父级自动保存字段
+     *
+     * @param po 实体对象
+     */
+    boolean updateById(T po);
+
+    /**
+     * 根据 whereEntity 条件，更新记录
+     *
+     * @param po        实体对象
+     * @param updateWrapper 实体对象封装操作类 {@link com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper}
+     */
+    boolean update(T po, Wrapper<T> updateWrapper);
+
+    /**
+     * 根据 UpdateWrapper 条件，更新记录 需要设置sqlset
+     *
+     * @param updateWrapper 实体对象封装操作类 {@link com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper}
+     */
+    boolean update(Wrapper<T> updateWrapper);
+
+    /**
+     * 修复
+     * 按父级编码修正树结构的所有父级编号
+     * 包含：数据修复（parentIds、treeLeaf、treeLevel、treeSorts、treeNames）字段
+     *
+     * @param parentId 父节点主键ID
+     */
+    void fix(PK parentId);
+
+    /**
+     * 将不同级别无序的树列表进行排序，前提是sourcelist每一级是有序的<br>
+     * 举例如下：<br>
+     * List<T> targetList = Lists.newArrayList();<br>
+     * List<T> sourceList = service.findList(entity);<br>
+     * service.treeListTreeSort(targetList, sourceList, T.ROOT_CODE);<br>
+     *
+     * @param sourceList 源数据列表
+     * @param targetList 目标数据列表
+     * @param parentId   目标数据列表的顶级节点
+     */
+    void listTreeSort(List<T> sourceList, List<T> targetList, PK parentId);
+
+    /**
+     * 将简单列表code,parentId转换为嵌套列表形式[code,childList[code,childList[...]]]<br>
+     * 举例如下：<br>
+     * List<T> targetList = Lists.newArrayList();<br>
+     * List<T> sourceList = service.findList(entity);<br>
+     * service.convertChildList(targetList, sourceList, T.ROOT_CODE);<br>
+     *
+     * @param sourceList 源数据列表
+     * @param targetList 目标数据列表
+     * @param parentId   目标数据列表的顶级节点
+     */
+    void convertChildList(List<T> sourceList, List<T> targetList, PK parentId);
+
+    /**
+     * 转换为树结构
+     *
+     * @param sourceList 源数据列表
+     * @param parentId   目标数据列表的顶级节点
+     */
+    List<T> convertTreeList(List<T> sourceList, PK parentId);
+
+
+    /* *************************************逻辑方法***************************************** */
+
+    /**
+     * 获取单条数据 (带上级节点，只带一级，带逻辑字段条件)
+     *
+     * @param id 主键ID
+     */
+    T logicGetByIdWithParent(PK id);
+
+    /**
+     * 获取单条数据 (带下级节点，只带一级，带逻辑字段条件)
+     *
+     * @param id 主键ID
+     */
+    T logicGetByIdWithChildList(PK id);
+
+    /**
+     * 获取单条数据 (带上下级节点，带逻辑字段条件)
+     *
+     * @param id 主键ID
+     */
+    T logicGetByIdWithParentAndChildList(PK id);
+
+    /**
+     * 获取单条数据 (带所有上级节点)
+     *
+     * @param id 主键ID
+     */
+    T logicGetByIdWithParentList(PK id);
+
+    /**
+     * 获取当前节点上的所有父节点数据(带逻辑字段条件)
+     *
+     * @param id 节点主键ID
+     */
+    List<T> logicGetAllParentListById(PK id);
+
+    /**
+     * 获取当前父节点下的子节点数据（只查一级，带逻辑字段条件）
+     *
+     * @param parentId 父节点主键ID
+     */
+    List<T> logicGetChildListByParentId(PK parentId);
+
+    /**
+     * 获取当前父节点下的子节点数据(只查一级，带排序，带逻辑字段条件)
+     *
+     * @param parentId 父节点主键ID
+     * @param isAsc 是否升序
+     */
+    List<T> logicGetChildListByParentId(PK parentId, boolean isAsc);
+
+    /**
+     * 获取当前父节点下的所有子节点数据（带逻辑字段条件）
+     * 通过路径查找
+     *
+     * @param parentId 父节点主键ID
+     */
+    List<T> logicGetAllChildListByParentId(PK parentId);
+
+    /**
+     * 获取当前父节点下的所有子节点数据（带逻辑字段条件）
+     * 通过路径查找
+     *
+     * @param parentId 父节点主键ID
+     */
+    List<T> logicGetAllChildListByParentId(PK parentId, boolean isAsc);
+
+    /**
+     * 根据父节点获取子节点数据最后一条记录 (降序，带逻辑字段条件)
+     *
+     * @param parentId 父节点主键ID
+     */
+    T logicGetLastChildByParentIdOrderByDesc(PK parentId);
+
+    /**
+     * 根据父节点获取子节点数据最后一条记录 (升序，带逻辑字段条件)
+     *
+     * @param parentId 父节点主键ID
+     */
+    T logicGetLastChildByParentIdOrderByAsc(PK parentId);
+
+    /**
+     * 获取当前父节点下的子节点数量（只查一级, 带逻辑字段条件）
+     *
+     * @param parentId 父节点主键ID
+     */
+    long logicGetChildCountByParentId(PK parentId);
+
+    /**
+     * 获取当前父节点下的所有子节点数量（带逻辑字段条件）
+     * 通过路径查询
+     *
+     * @param parentId 父节点主键ID
+     */
+    long logicGetAllChildCountByParentId(PK parentId);
+
+    /**
+     * 插入一条记录（选择字段，策略插入，逻辑检查）
+     * 实现自动保存字段：所有父级编号、所有排序号、是否是叶子节点、节点的层次级别等数据
+     * 实现级联更新所有子节点数据：同父级自动保存字段
+     *
+     * @param po 实体对象
+     */
+    boolean logicSave(T po);
+
+    /**
+     * 根据 ID 逻辑删除
+     * 实现根据parentIds进行级联删除
+     *
+     * @param id 主键ID
+     */
+    boolean logicRemoveById(PK id);
+
+    /**
+     * 根据 ID 选择修改 (带逻辑字段条件)
+     *
+     * @param po 实体对象
+     */
+    boolean logicUpdateById(T po);
+
+    /**
+     * 根据 whereEntity 条件，更新记录 (带逻辑字段条件)
+     *
+     * @param po        实体对象
+     * @param updateWrapper 实体对象封装操作类 {@link com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper}
+     */
+    boolean logicUpdate(T po, Wrapper<T> updateWrapper);
+
+    /**
+     * 根据 UpdateWrapper 条件，更新记录 需要设置sqlset (带逻辑字段条件)
+     *
+     * @param updateWrapper 实体对象封装操作类 {@link com.baomidou.mybatisplus.core.conditions.update.UpdateWrapper}
+     */
+    boolean logicUpdate(Wrapper<T> updateWrapper);
+
+    /**
+     * 修复（带逻辑条件）
+     * 按父级编码修正树结构的所有父级编号
+     * 包含：数据修复（parentIds、treeLeaf、treeLevel、treeSorts、treeNames）字段
+     *
+     * @param parentId 父节点主键ID
+     */
+    void logicFix(PK parentId);
+
+}

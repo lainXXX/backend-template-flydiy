@@ -1,14 +1,58 @@
+<%_
+let tableChildrenList = [];
+let masterTableChildren = table.children;
+if (masterTableChildren != null && masterTableChildren.length > 0) {
+    masterTableChildren.forEach(masterTableChildrenOne => {
+        if (masterTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || masterTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
+            tableChildrenList.push(masterTableChildrenOne);
+        }
+        if (masterTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
+            tableChildrenList.push(masterTableChildrenOne);
+            let slaveTable = masterTableChildrenOne;
+            let slaveTableChildren = slaveTable.children;
+            if (slaveTableChildren != null && slaveTableChildren.length > 0) {
+                slaveTableChildren.forEach(slaveTableChildrenOne => {
+                    if (slaveTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || slaveTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
+                        tableChildrenList.push(slaveTableChildrenOne);
+                    }
+                    if (slaveTableChildrenOne.relationType == 'RELATION_MS_SLAVE') {
+                        tableChildrenList.push(slaveTableChildrenOne);
+                        let grandsonTable = slaveTableChildrenOne;
+                        let grandsonTableChildren = grandsonTable.children;
+                        if (grandsonTableChildren != null && grandsonTableChildren.length > 0) {
+                            grandsonTableChildren.forEach(grandsonTableChildrenOne => {
+                                if (grandsonTableChildrenOne.relationType == 'RELATION_SINGLE_REF' || grandsonTableChildrenOne.relationType == 'RELATION_MS_MASTER') {
+                                    tableChildrenList.push(grandsonTableChildrenOne);
+                                }
+                            })
+                        }
+                    }
+                })
+            }
+        }
+    })
+}
+-%>
 package <%- basePackage %>;
 
 import cn.hutool.core.collection.CollUtil;
 import cn.hutool.core.util.ObjectUtil;
 import cn.flydiy.cloud.data.mybatis.wrapper.MPJLambdaWrapper;
+import com.baomidou.mybatisplus.core.metadata.TableInfoHelper;
 <%_ if (searchUtilImprots != null && searchUtilImprots.length > 0) { -%>
     <%_ searchUtilImprots.forEach(searchUtilImprot => { -%>
 <%- searchUtilImprot %>
     <%_ }) -%>
 <%_ } -%>
+<%_ if (projectInfo.modelVersionType == "1") { -%>
+<%_ if (tableChildrenList != null && tableChildrenList.length > 0) {
+    tableChildrenList.forEach(tableOne => { -%>
+import <%- projectInfo.basePackage %>.auto.pojo.po.<%- util.capFirst(tableOne.code) + 'PO;' %>
+<%_ })
+} -%>
+<%_ } -%>
 
+import lombok.extern.slf4j.Slf4j;
 import java.util.ArrayList;
 import java.util.Arrays;
 import java.util.List;
@@ -18,7 +62,262 @@ import java.util.List;
  *
  * @author 飞速低代码平台
  */
-public class <%- className %>SearchUtil {
+@Slf4j
+public class <%- className %>SearchUtil extends AbstractModelSearchUtil {
+
+<%_ if (projectInfo.modelVersionType == "1") { -%>
+    /**
+     * 主模型条件构造
+     *
+     * @param query 查询对象
+     * @return MPJLambdaWrapper
+     */
+    public static MPJLambdaWrapper<<%- poClassName + 'PO' %>> constructWrapper(<%- className %>QueryByModeCriteria query) {
+
+        // 构建查询条件
+        MPJLambdaWrapper<<%- poClassName + 'PO' %>> wrapper = new MPJLambdaWrapper<>();
+
+        // 表别名映射集合
+        Map<Class<?>, String> aliasMap = MapUtil.<Class<?>, String>builder()
+                .put(<%- poClassName + 'PO' %>.class, "t")
+<%_ if (tableChildrenList != null && tableChildrenList.length > 0) { -%>
+    <%_ let count = 0; -%>
+    <%_ tableChildrenList.forEach(tableOne => { -%>
+                .put(<%- util.capFirst(tableOne.code) + 'PO' %>.class, "t<%- count %>")
+    <%_        count++;-%>
+    <%_ }) -%>
+<%_ } -%>
+                .build();
+
+        // 关联字段的表别名映射集合
+        Map<Class<?>, Map<Class<?>, String>> aliasRefMap = MapUtil.<Class<?>, Map<Class<?>, String>>builder()
+                .put(<%- poClassName + 'PO' %>.class, MapUtil.<Class<?>, String>builder()
+<%_ let count = 0;
+table.modelFields.forEach(field => {
+    if (field.fieldType == 'USER_MULTIPLE_CHOICE') { -%>
+                        .put(MultiUserRefPO.class, "r<%- count %>")
+<%_        count++;
+    }
+    if (field.fieldType == 'DEPT_MULTIPLE_CHOICE') { -%>
+                        .put(MultiDeptRefPO.class, "r<%- count %>")
+<%_        count++;
+    }
+}) -%>
+                        .build()
+                )
+                .build();
+
+        // 设置只查询主模型字段
+        wrapper.selectAll(<%- poClassName + 'PO' %>.class, aliasMap.get(<%- poClassName + 'PO' %>.class));
+
+        // 使用分组去重
+        wrapper.groupBy(aliasMap.get(<%- poClassName + 'PO' %>.class) + StrUtil.DOT + "id");
+
+        // 构建模型查询条件（递归）
+        wrapper = buildQueryWrapper(wrapper, query, <%- poClassName + 'PO' %>.class, aliasMap, aliasRefMap);
+
+        // 构建模型排序（这里要保证顺序）
+        List<<%- className %>QueryByModeCriteria.Sort> sorts = query.get_SORT_();
+        for (<%- className %>QueryByModeCriteria.Sort sort : sorts) {
+
+            String modelPoName = sort.getModel() + "PO";
+            String property = sort.getProperty();
+            String order = sort.getOrder();
+
+            if (StrUtil.equals(<%- poClassName + 'PO' %>.class.getSimpleName(), modelPoName)) {
+                wrapper = buildQueryWrapperOrderBy(wrapper, property, order, <%- poClassName + 'PO' %>.class, aliasMap.get(<%- poClassName + 'PO' %>.class));
+            }
+<%_ if (tableChildrenList != null && tableChildrenList.length > 0) {
+    tableChildrenList.forEach(tableOne => { -%>
+            else if (StrUtil.equals(<%- util.capFirst(tableOne.code) + 'PO' %>.class.getSimpleName(), modelPoName)) {
+                wrapper = buildQueryWrapperOrderBy(wrapper, property, order, <%- util.capFirst(tableOne.code) + 'PO' %>.class, aliasMap.get(<%- util.capFirst(tableOne.code) + 'PO' %>.class));
+            }
+<%_ })
+} -%>
+        }
+
+        return wrapper;
+    }
+
+    /**
+     * 构建动态查询条件
+     */
+    protected static <T> MPJLambdaWrapper<T> buildQueryWrapper(MPJLambdaWrapper<T> queryWrapper,
+                                                               BaseCriteria baseCriteria,
+                                                               Class<?> poClass,
+                                                               Map<Class<?>, String> aliasMap,
+                                                               Map<Class<?>, Map<Class<?>, String>> aliasRefMap) {
+
+        List<BaseCriteria> or_ = null;
+        List<BaseCriteria> and_ = null;
+
+        if (null != baseCriteria) {
+
+            // 获取对象及父对象所有字段
+            List<Field> list = GenericClassUtil.getFieldList(baseCriteria.getClass());
+
+            try {
+                for (int i = 0; i < list.size(); ++i) {
+
+                    Field field = list.get(i);
+                    // 字段类型
+                    Class<?> type = field.getType();
+                    // 字段名
+                    String name = field.getName();
+                    // 方法名
+                    String methodName = GET_METHOD_NAME + name.substring(0, 1).toUpperCase() + name.substring(1);
+
+                    if (Filter.class.isAssignableFrom(type)
+                            || BaseCriteria.class.isAssignableFrom(type)
+                            || isOrSpecification(methodName)
+                            || isAndSpecification(methodName)) {
+                        // 字段是Filter类型， || 是BaseCriteria类型 || 是_OR_条件时 || 是_AND_条件时，才会进行条件的拼接
+
+                        Method method = baseCriteria.getClass().getMethod(methodName);
+
+                        // 得到值
+                        Object val = method.invoke(baseCriteria);
+                        if (log.isTraceEnabled()) {
+                            log.trace("loop.i={}, methodName={}, val={}", i, methodName, val);
+                        }
+
+                        if (null != val) {
+                            if (isOrSpecification(methodName)) {
+                                or_ = (List<BaseCriteria>) val;
+                            } else if (isAndSpecification(methodName)) {
+                                and_ = (List<BaseCriteria>) val;
+                            } else if (BaseCriteria.class.isAssignableFrom(type)) {
+
+                                BaseCriteria criteria = (BaseCriteria) val;
+
+<%_ if (table.children != null && table.children.length > 0) {
+    table.children.forEach(tableOne => {
+        if (tableOne.relationType == 'RELATION_SINGLE_REF' || tableOne.relationType == 'RELATION_MS_MASTER') {
+            let masterTableRefClassName = util.capFirst(tableOne.code);
+            let masterRelationField = util.capFirst(tableOne.masterRelationField.fieldName);
+            let relationField = util.capFirst(tableOne.relationField.fieldName); -%>
+                                // 构建主模型的引用模型条件
+                                if (criteria instanceof <%- className %>QueryByModeCriteria.<%- masterTableRefClassName %>Criteria) {
+                                    queryWrapper.leftJoin(<%- masterTableRefClassName %>PO.class, aliasMap.get(<%- masterTableRefClassName %>PO.class), <%- masterTableRefClassName %>PO::get<%- relationField %>, <%- poClassName + 'PO' %>::get<%- masterRelationField %>);
+                                    queryWrapper = buildQueryWrapper(queryWrapper, criteria, <%- masterTableRefClassName %>PO.class, aliasMap, aliasRefMap);
+                                }
+<%_     }
+        if (tableOne.relationType == 'RELATION_MS_SLAVE') {
+            let slaveTableClassName = util.capFirst(tableOne.code);
+            let masterRelationField = util.capFirst(tableOne.relationField.refModelFieldName);
+            let relationField = util.capFirst(tableOne.relationField.fieldName); -%>
+                                // 构建主模型的从模型条件
+                                if (criteria instanceof <%- className %>QueryByModeCriteria.<%- slaveTableClassName %>Criteria) {
+                                    queryWrapper.leftJoin(<%- slaveTableClassName %>PO.class, aliasMap.get(<%- slaveTableClassName %>PO.class), <%- slaveTableClassName %>PO::get<%- relationField %>, <%- poClassName + 'PO' %>::get<%- masterRelationField %>);
+                                    queryWrapper = buildQueryWrapper(queryWrapper, criteria, <%- slaveTableClassName %>PO.class, aliasMap, aliasRefMap);
+                                }
+<%_         let slaveTable = tableOne;
+            if (slaveTable.children != null && slaveTable.children.length > 0) {
+                slaveTable.children.forEach(slaveTableOne => {
+                    if (slaveTableOne.relationType == 'RELATION_SINGLE_REF' || slaveTableOne.relationType == 'RELATION_MS_MASTER') {
+                        let slaveTableRefClassName = util.capFirst(slaveTableOne.code);
+                        let masterRelationField = util.capFirst(slaveTableOne.masterRelationField.fieldName);
+                        let relationField = util.capFirst(slaveTableOne.relationField.fieldName); -%>
+                                // 构建从模型的引用模型条件
+                                if (criteria instanceof <%- className %>QueryByModeCriteria.<%- slaveTableClassName %>Criteria.<%- slaveTableRefClassName %>Criteria) {
+                                    queryWrapper.leftJoin(<%- slaveTableRefClassName %>PO.class, aliasMap.get(<%- slaveTableRefClassName %>PO.class), <%- slaveTableRefClassName %>PO::get<%- relationField %>, <%- slaveTableClassName %>PO::get<%- masterRelationField %>);
+                                    queryWrapper = buildQueryWrapper(queryWrapper, criteria, <%- slaveTableRefClassName %>PO.class, aliasMap, aliasRefMap);
+                                }
+<%_                 }
+                    if (slaveTableOne.relationType == 'RELATION_MS_SLAVE') {
+                        let grandsonTableClassName = util.capFirst(slaveTableOne.code);
+                        let masterRelationField = util.capFirst(slaveTableOne.masterRelationField.fieldName);
+                        let relationField = util.capFirst(slaveTableOne.relationField.fieldName); -%>
+                                // 构建从模型的孙模型条件
+                                if (criteria instanceof <%- className %>QueryByModeCriteria.<%- slaveTableClassName %>Criteria.<%- grandsonTableClassName %>Criteria) {
+                                    queryWrapper.leftJoin(<%- grandsonTableClassName %>PO.class, aliasMap.get(<%- grandsonTableClassName %>PO.class), <%- grandsonTableClassName %>PO::get<%- relationField %>, <%- slaveTableClassName %>PO::get<%- masterRelationField %>);
+                                    queryWrapper = buildQueryWrapper(queryWrapper, criteria, <%- grandsonTableClassName %>PO.class, aliasMap, aliasRefMap);
+                                }
+<%_                 }
+                })
+            }
+        }
+    })
+} -%>
+
+<%_ table.modelFields.forEach(field => {
+    if (field.fieldType == 'USER_MULTIPLE_CHOICE') {
+    let fieldName = util.capFirst(field.fieldName) -%>
+                                // 关联人员多选关联字段
+                                if (criteria instanceof <%- className %>QueryByModeCriteria.<%- fieldName %>Criteria) {
+                                    String alias = aliasRefMap.get(<%- poClassName + 'PO' %>.class).get(MultiUserRefPO.class);
+                                    queryWrapper.leftJoin(TableInfoHelper.getTableInfo(MultiUserRefPO.class).getTableName() + " AS " + alias + " " +
+                                        "ON " + alias + ".ref_id = " + aliasMap.get(<%- poClassName + 'PO' %>.class) + ".id " +
+                                        "AND " + alias + ".table_name LIKE '" + TableInfoHelper.getTableInfo(<%- poClassName + 'PO' %>.class).getTableName() + "%' " +
+                                        "AND " + alias + ".field_name LIKE '" + <%- poClassName + 'PO' %>.<%- util.toUpperCase(field.columnName) + '_NAME' %> + "%'"
+                                    );
+                                    queryWrapper = buildQueryWrapper(queryWrapper, criteria, MultiUserRefPO.class, alias);
+                                }
+<%_ }
+    if (field.fieldType == 'DEPT_MULTIPLE_CHOICE') {
+    let fieldName = util.capFirst(field.fieldName) -%>
+                                // 关联部门多选关联字段
+                                if (criteria instanceof <%- className %>QueryByModeCriteria.<%- fieldName %>Criteria) {
+                                    String alias = aliasRefMap.get(<%- poClassName + 'PO' %>.class).get(MultiDeptRefPO.class);
+                                    queryWrapper.leftJoin(TableInfoHelper.getTableInfo(MultiDeptRefPO.class).getTableName() + " AS " + alias + " " +
+                                        "ON " + alias + ".ref_id = " + aliasMap.get(<%- poClassName + 'PO' %>.class) + ".id " +
+                                        "AND " + alias + ".table_name LIKE '" + TableInfoHelper.getTableInfo(<%- poClassName + 'PO' %>.class).getTableName() + "%' " +
+                                        "AND " + alias + ".field_name LIKE '" + <%- poClassName + 'PO' %>.<%- util.toUpperCase(field.columnName) + '_NAME' %> + "%'"
+                                    );
+                                    queryWrapper = buildQueryWrapper(queryWrapper, criteria, MultiDeptRefPO.class, alias);
+                                }
+<%_ }
+    if (field.fieldType === 'FILE_ATTACHMENT' || field.fieldType == 'FILE_IMAGE') {
+    let fieldName = util.capFirst(field.fieldName) -%>
+                                // 关联附件关联字段
+                                if (criteria instanceof <%- className %>QueryByModeCriteria.<%- fieldName %>Criteria) {
+                                    String alias = aliasRefMap.get(<%- poClassName + 'PO' %>.class).get(MultiFileRefPO.class);
+                                    queryWrapper.leftJoin(TableInfoHelper.getTableInfo(MultiFileRefPO.class).getTableName() + " AS " + alias + " " +
+                                        "ON " + alias + ".ref_id = " + aliasMap.get(<%- poClassName + 'PO' %>.class) + ".id " +
+                                        "AND " + alias + ".table_name LIKE '" + TableInfoHelper.getTableInfo(<%- poClassName + 'PO' %>.class).getTableName() + "%' " +
+                                        "AND " + alias + ".field_name LIKE '" + <%- poClassName + 'PO' %>.<%- util.toUpperCase(field.columnName) + '_NAME' %> + "%'"
+                                    );
+                                    queryWrapper = buildQueryWrapper(queryWrapper, criteria, MultiFileRefPO.class, alias);
+                                }
+<%_ }
+}) -%>
+
+                            } else if (Filter.class.isAssignableFrom(type)) {
+                                CriteriaBuilder<T> criteriaBuilder = new CriteriaBuilder<T>(
+                                        (Class<Filter<?>>) type,
+                                        (Filter<?>) val,
+                                        aliasMap.get(poClass) + StrUtil.DOT + propertyToColumn(name, poClass)
+                                );
+                                queryWrapper.and(criteriaBuilder::build);
+                            }
+                        }
+                    }
+                }
+            } catch (Exception e) {
+                GenericClassUtil.rethrow(e);
+            }
+
+            if (or_ != null && !or_.isEmpty()) {
+                List<BaseCriteria> finalOr_ = or_;
+                queryWrapper = queryWrapper.or(orSpec -> {
+                    for (BaseCriteria base : finalOr_) {
+                        orSpec = orSpec.or(t -> buildQueryWrapper(t, base, poClass, aliasMap, aliasRefMap));
+                    }
+                });
+            }
+            if (and_ != null && !and_.isEmpty()) {
+                List<BaseCriteria> finalAnd_ = and_;
+                queryWrapper = queryWrapper.and(orSpec -> {
+                    for (BaseCriteria base : finalAnd_) {
+                        orSpec = orSpec.and(t -> buildQueryWrapper(t, base, poClass, aliasMap, aliasRefMap));
+                    }
+                });
+            }
+
+        }
+        return queryWrapper;
+    }
+<%_ } -%>
 
     /**
      * 默认接口查询条件构造
@@ -32,8 +331,8 @@ public class <%- className %>SearchUtil {
 
         lambdaQueryWrapper.selectAll(<%- poClassName + 'PO.class' %>, "t");
 
-        <%_ let fields = table.fields
-            let tableName = table.table.tableName;
+        <%_ let fields = table.modelFields
+            let tableName = table.name;
             let haveStaff = false
             let haveDept = false
             let staffs = [];
@@ -44,23 +343,26 @@ public class <%- className %>SearchUtil {
             let i = 1
         -%>
             <%_ for (const field of fields) {
-                if (field.dataDomainId === 'STAFF_MULTIPLE') {
+                if (field.fieldType == "RELATION_MS_SLAVE") {
+                    continue;
+                }
+                if (field.fieldType === 'USER_MULTIPLE_CHOICE') {
                     haveStaff = true;
                     staffs.push(field);-%>
-        if (CollUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>())) {
+        if (CollUtil.isNotEmpty(query.get<%- util.capFirst(field.fieldName) %>())) {
             lambdaQueryWrapper.leftJoin("t_multi_user_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name like \"<%- tableName %>%\" AND t<%- i %>.field_name like \"<%- field.columnName %>%\" ");
-            lambdaQueryWrapper.in("t<%- i -%>.user_id", query.get<%- util.capFirst(field.propertyName) %>());
+            lambdaQueryWrapper.in("t<%- i -%>.user_id", query.get<%- util.capFirst(field.fieldName) %>());
         }
 
                     <%_ i = i +1;
                         continue;
                 }
-                if (field.dataDomainId === 'DEPT_MULTIPLE') {
+                if (field.fieldType === 'DEPT_MULTIPLE_CHOICE') {
                     haveDept = true;
                     depts.push(field);-%>
-        if (CollUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>())) {
+        if (CollUtil.isNotEmpty(query.get<%- util.capFirst(field.fieldName) %>())) {
             lambdaQueryWrapper.leftJoin("t_multi_dept_ref AS t<%- i %> ON t<%- i %>.ref_id = t.id AND t<%- i %>.table_name like \"<%- tableName %>%\" AND t<%- i %>.field_name like \"<%- field.columnName  %>%\" ");
-            lambdaQueryWrapper.in("t<%- i -%>.dept_id", query.get<%- util.capFirst(field.propertyName) %>());
+            lambdaQueryWrapper.in("t<%- i -%>.dept_id", query.get<%- util.capFirst(field.fieldName) %>());
         }
                 <%_ i = i +1;
                     continue;
@@ -68,51 +370,51 @@ public class <%- className %>SearchUtil {
             -%>
                 <%_ if (field.logic) {
                     logicField = field;
-                        if (field.dataDomainId === 'INT' || field.dataDomainId === 'LONG' || field.dataDomainId === 'TIMESTAMP') {-%>
+                        if (field.fieldType === 'INT' || field.fieldType === 'LONG' || field.fieldType === 'TIMESTAMP') {-%>
         lambdaQueryWrapper.eq("t.<%- field.columnName -%>", 0);
-                        <%_ } else if (field.dataDomainId === 'BOOL'){-%>
+                        <%_ } else if (field.fieldType === 'BOOL'){-%>
         lambdaQueryWrapper.eq("t.<%- field.columnName -%>", false);
-                        <%_ } else if (field.dataDomainId === 'TEXT'){-%>
+                        <%_ } else if (field.fieldType === 'TEXT'){-%>
         lambdaQueryWrapper.eq("t.<%- field.columnName -%>", "0");
                         <%_ }-%>
                 <%_ } else if (field.searchType == null || field.searchType == '' || field.searchType == undefined) { -%>
-        lambdaQueryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.fieldName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.fieldName) %>());
 
                 <%_ } else if (field.searchType == 'equals') { -%>
-        lambdaQueryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.fieldName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.fieldName) %>());
 
                 <%_ } else if (field.searchType == 'notEquals') { -%>
-        lambdaQueryWrapper.ne(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.ne(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.fieldName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.fieldName) %>());
 
                 <%_ } else if (field.searchType == 'greaterThan') { -%>
-        lambdaQueryWrapper.gt("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.gt("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.fieldName) %>());
 
                 <%_ } else if (field.searchType == 'greaterOrEqualThan') { -%>
-        lambdaQueryWrapper.ge("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.ge("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.fieldName) %>());
 
                 <%_ } else if (field.searchType == 'lessThan') { -%>
-        lambdaQueryWrapper.lt("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.lt("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.fieldName) %>());
 
                 <%_ } else if (field.searchType == 'lessThanOrEqualThan') { -%>
-        lambdaQueryWrapper.le("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.le("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.fieldName) %>());
 
                 <%_ } else if (field.searchType == 'range') { -%>
-        lambdaQueryWrapper.between("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.between("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.fieldName) %>());
 
                 <%_ } else if (field.searchType == 'notBetween') { -%>
-        lambdaQueryWrapper.notBetween("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.notBetween("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.fieldName) %>());
 
                 <%_ } else if (field.searchType == 'contains') { -%>
-        lambdaQueryWrapper.like(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.like(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.fieldName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.fieldName) %>());
 
                 <%_ } else if (field.searchType == 'notLike') { -%>
-        lambdaQueryWrapper.notLike(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.notLike(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.fieldName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.fieldName) %>());
 
                 <%_ } else if (field.searchType == 'endsWith') { -%>
-        lambdaQueryWrapper.likeLeft(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.likeLeft(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.fieldName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.fieldName) %>());
 
                 <%_ } else if (field.searchType == 'startsWith') { -%>
-        lambdaQueryWrapper.likeRight(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.likeRight(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.fieldName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.fieldName) %>());
 
                 <%_ } else if (field.searchType == 'isNull') { -%>
         lambdaQueryWrapper.isNull("t.<%- field.columnName -%>");
@@ -121,15 +423,15 @@ public class <%- className %>SearchUtil {
         lambdaQueryWrapper.isNotNull("t.<%- field.columnName -%>");
 
                 <%_ } else if (field.searchType == 'equalsOrIsNull') { -%>
-        lambdaQueryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>())
-                .or(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.propertyName) %>())
+        lambdaQueryWrapper.eq(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.fieldName) %>()), "t.<%- field.columnName -%>", query.get<%- util.capFirst(field.fieldName) %>())
+                .or(ObjectUtil.isNotEmpty(query.get<%- util.capFirst(field.fieldName) %>())
                 .isNull("t.<%- field.columnName -%>");
 
                 <%_ } else if (field.searchType == 'in') { -%>
-        lambdaQueryWrapper.in("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.in("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.fieldName) %>());
 
                 <%_ } else if (field.searchType == 'not in') { -%>
-        lambdaQueryWrapper.notIn("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.propertyName) %>());
+        lambdaQueryWrapper.notIn("t.<%- field.columnName -%>", query.get<%- util.capFirst(field.fieldName) %>());
 
                 <%_ } -%>
                 <%_ if (field.orderType == null || field.orderType == '' || field.orderType == undefined) { continue } -%>
@@ -185,11 +487,11 @@ public class <%- className %>SearchUtil {
         } -%>
         <%_ if (logicField != null) { -%>
             if ("<%- logicField.columnName %>".equals(logicQuery.getColumnName())){
-            <%_ if (logicField.dataDomainId === 'INT' || logicField.dataDomainId === 'LONG' || logicField.dataDomainId === 'TIMESTAMP') {-%>
+            <%_ if (logicField.fieldType === 'INT' || logicField.fieldType === 'LONG' || logicField.fieldType === 'TIMESTAMP') {-%>
                 lambdaQueryWrapper.eq("t.<%- logicField.columnName -%>", 0);
-            <%_ } else if (logicField.dataDomainId === 'BOOL'){-%>
+            <%_ } else if (logicField.fieldType === 'BOOL'){-%>
                 lambdaQueryWrapper.eq("t.<%- logicField.columnName -%>", false);
-            <%_ } else if (logicField.dataDomainId === 'TEXT'){-%>
+            <%_ } else if (logicField.fieldType === 'TEXT'){-%>
                 lambdaQueryWrapper.eq("t.<%- logicField.columnName -%>", "0");
             <%_ }-%>
                 continue;
@@ -359,11 +661,11 @@ public class <%- className %>SearchUtil {
         } -%>
         <%_ if (logicField != null) { -%>
             if ("<%- logicField.columnName %>".equals(logicQuery.getColumnName())){
-            <%_ if (logicField.dataDomainId === 'INT' || logicField.dataDomainId === 'LONG' || logicField.dataDomainId === 'TIMESTAMP') {-%>
+            <%_ if (logicField.fieldType === 'INT' || logicField.fieldType === 'LONG' || logicField.fieldType === 'TIMESTAMP') {-%>
                 lambdaQueryWrapper.eq("t.<%- logicField.columnName -%>", 0);
-            <%_ } else if (logicField.dataDomainId === 'BOOL'){-%>
+            <%_ } else if (logicField.fieldType === 'BOOL'){-%>
                 lambdaQueryWrapper.eq("t.<%- logicField.columnName -%>", false);
-            <%_ } else if (logicField.dataDomainId === 'TEXT'){-%>
+            <%_ } else if (logicField.fieldType === 'TEXT'){-%>
                 lambdaQueryWrapper.eq("t.<%- logicField.columnName -%>", "0");
             <%_ }-%>
                 continue;

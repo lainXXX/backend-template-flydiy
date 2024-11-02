@@ -1,24 +1,23 @@
-import {TableInfo_6_0} from "../../hook/entity/6.0/model-6.0";
 import {Iterator, IteratorItem, MainIteratorHandler} from "../../handler.interface";
 import {LogicInfo_7_0} from "../../hook/entity/7.0/logic-7.0";
 import {FN} from "../../function/util/fn.util";
-import {ModelColumn_7_0} from "../../hook/entity/7.0/model-7.0";
+import {Model_8_0, Model_Field_V2} from "../../hook/entity/8.0/model-8.0";
 
 export function register() {
     return new TableServiceIteratorFtpl();
 }
 
-export class TableServiceIteratorFtpl extends MainIteratorHandler<TableInfo_6_0, TableServiceExt, TableServiceOption> {
+export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, TableServiceExt, TableServiceOption> {
 
 
     in: {
         projectInfo: any,
         baseDependence: any,
-        tables: TableInfo_6_0[],
+        tables: Model_8_0[],
         logicInfos: Array<LogicInfo_7_0>,
         projectCode: string,
         basePackage: string,
-        modelColumns: ModelColumn_7_0[],
+        modelColumns: Model_Field_V2[],
     }
 
     fn: {
@@ -29,33 +28,27 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<TableInfo_6_0,
         this.in = {
             projectInfo: MD.projectInfo,
             baseDependence: MD.projectInfo.baseDependence,
-            tables: MD.tables as TableInfo_6_0[],
+            tables: MD.tables as Model_8_0[],
             logicInfos: MD.logicInfos as Array<LogicInfo_7_0>,
             projectCode: MD.projectCode,
             basePackage: MD.basePackage,
-            modelColumns: MD.modelColumns as ModelColumn_7_0[],
+            modelColumns: MD.modelFieldList as Model_Field_V2[],
         }
 
         this.fn = {
-            getPrimaryKey: (className: any) => FN.getPrimaryKey(this.in.tables, className),
+            getPrimaryKey: (className: any) => FN.getPrimaryKey_V8(this.in.tables, className),
         }
 
     }
 
-    prepare(): Iterator<TableInfo_6_0, TableServiceExt, TableServiceOption> {
+    prepare(): Iterator<Model_8_0, TableServiceExt, TableServiceOption> {
         const projectInfo = this.in.projectInfo;
-        const tables: TableInfo_6_0[] = this.in.tables;
+        const tables: Model_8_0[] = this.in.tables;
         const baseDependence = this.in.baseDependence;
         // 数据表模型类名前缀
         const tableClassNamePrefix = projectInfo.tableClassNamePrefix;
         const logicClassNamePrefix = projectInfo.logicClassNamePrefix;
 
-        // 主键id数据类型
-        let idType = null;
-        // 类名
-        let className = null;
-        let poClassName = null;
-        let treeClassName = null;
         // Ejs模版文件基础路径
         const autoEjsBasePath = '{projectCode}-auto/src/main/java/{basePackage}/auto';
         // 代码源文件的基础路径
@@ -80,40 +73,30 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<TableInfo_6_0,
             autoEjsApiBasePath: autoEjsApiBasePath,
         }
 
-
-        const hasTreeListMapping = {}
-        this.in.logicInfos.forEach((api) => {
-            if (api.apiType === 'TREE_LIST') {
-                //是否有创建树形逻辑接口
-                hasTreeListMapping[api.referenceId] = true
-            }
-        })
-
-
         const itemList = tables.map((table) => {
             let associationModelIds: string[] = []
-            associationModelIds.push(table.table.id);
+            associationModelIds.push(table.id);
             for (const modelColumn of this.in.modelColumns) {
-                if (modelColumn.columnConfig
-                    && modelColumn.columnConfig.translate
-                    && modelColumn.columnConfig.translate.modelColumn
-                    && modelColumn.columnConfig.translate.refModel
-                    && modelColumn.columnConfig.translate.refColumn
-                    && modelColumn.columnConfig.translate.refColumnShow) {
-                    associationModelIds.push(modelColumn.columnConfig.translate.refModel)
+                if (modelColumn.modelFieldConfig
+                    && modelColumn.modelFieldConfig.translate
+                    && modelColumn.modelFieldConfig.translate.modelColumn
+                    && modelColumn.modelFieldConfig.translate.refModel
+                    && modelColumn.modelFieldConfig.translate.refColumn
+                    && modelColumn.modelFieldConfig.translate.refColumnShow) {
+                    associationModelIds.push(modelColumn.modelFieldConfig.translate.refModel)
                 }
-                if (modelColumn.refModelId === table.table.id) {
+                if (modelColumn.refModelCode === table.code) {
                     associationModelIds.push(modelColumn.modelId)
-                } else if (modelColumn.modelId === table.table.id && modelColumn.refModelId) {
-                    associationModelIds.push(modelColumn.refModelId)
+                } else if (modelColumn.modelId === table.id && modelColumn.refModelCode) {
+                    associationModelIds.push(modelColumn.modelId)
                 }
             }
-            const associationModels = tables.filter(table => associationModelIds.includes(table.table.id))
+            const associationModels = tables.filter(table => associationModelIds.includes(table.id))
 
             const ext: TableServiceExt = {
-                hasTreeList: !!hasTreeListMapping[table.table.id],
-                primaryKey: this.fn.getPrimaryKey(table.table.className),
-                checkTableExistsEnum: FN.checkTableExistsEnum(table),
+                hasTreeList: false,
+                primaryKey: this.fn.getPrimaryKey(table.code),
+                checkTableExistsEnum: FN.checkTableExistsEnum_V8(table),
                 associationModels: associationModels,
             }
 

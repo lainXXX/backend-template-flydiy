@@ -1,0 +1,67 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.data.mybatis.pojo.po.BasePO;
+import cn.hutool.core.collection.CollUtil;
+
+import java.io.Serializable;
+import java.util.List;
+
+/**
+ * <p>描述: 滚动处理工具 </p>
+ *
+ * @author 飞速低代码平台
+ */
+public class RollHandleUtil {
+
+    /**
+     * 滚动获取并处理
+     *
+     * @param size              批处理的长度
+     * @param fetchDataFuction  数据获取函数
+     * @param handleDataFuction 数据处理函数
+     * @param <PK>              主键
+     * @param <PO>              数据PO
+     */
+    public static <PK extends Serializable, PO extends BasePO<PK>> void handle(
+            int size,
+            FetchDataFuction<PK, PO> fetchDataFuction,
+            HandleDataFuction<PO> handleDataFuction
+    ) {
+        PK lastId = null;
+        while (true) {
+            List<PO> list = fetchDataFuction.fetch(size, lastId);
+            if (CollUtil.isEmpty(list)) {
+                return;
+            }
+            lastId = CollUtil.getLast(list).getId();
+            handleDataFuction.handle(list);
+        }
+    }
+
+    @FunctionalInterface
+    public interface FetchDataFuction<PK, PO> {
+
+        /**
+         * 获取数据
+         *
+         * @param size   批处理的长度
+         * @param lastId 上一个ID
+         * @return 处理返回结果
+         */
+        List<PO> fetch(int size, PK lastId);
+
+    }
+
+    @FunctionalInterface
+    public interface HandleDataFuction<PO> {
+
+        /**
+         * 处理数据
+         *
+         * @param list 数据集合
+         */
+        void handle(List<PO> list);
+
+    }
+
+}

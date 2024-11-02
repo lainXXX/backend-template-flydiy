@@ -1,4 +1,4 @@
-export class Project_7_0 {
+export class Project {
     id: string;
     createdBy: string;
     type: string;
@@ -15,10 +15,11 @@ export class Project_7_0 {
     frameworkVersion: string;
     parentFrameworkVersion: string;
     workId: string;
+    modelVersionType: string;
 }
 
 //平台配置
-export class LowCodeConfig_7_0 {
+export class LowCodeConfig {
     k: string;
     v: string;
 }
@@ -37,14 +38,14 @@ export class ShardingProjectProperties {
     description: string;
 }
 
-export class BasicConfig_7_0 {
+export class BasicConfig {
     k: string;
     v: string;
     name: string;
     type: string;
 }
 
-export class Component_7_0 {
+export class Component {
     namespace: string;
     type: string;
     description: string;
@@ -52,21 +53,21 @@ export class Component_7_0 {
     component: string;
     groupName: string;
     module: string;
-    dependency: Dependency_7_0;
+    dependency: Dependency;
 }
 
-export class Dependency_7_0 {
+export class Dependency {
     groupId: string;
     artifactId: string;
     version: string;
-    exclusions: Exclusion_7_0[];
-}
-
-export class Exclusion_7_0 {
-    exclusion: Exclusion;
+    exclusions: Exclusion[];
 }
 
 export class Exclusion {
+    exclusion: ExclusionDetail;
+}
+
+export class ExclusionDetail {
     groupId: string;
     artifactId: string;
 }

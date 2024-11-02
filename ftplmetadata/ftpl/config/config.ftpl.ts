@@ -1,6 +1,6 @@
 import {ejs, fs, util} from '@flydiy/sandbox';
 import {MainHandler} from "../../handler.interface";
-import {ShardingProjectProperties} from "../../hook/entity/7.0/project-7.0";
+import {ShardingProjectProperties} from "../../hook/entity/project";
 
 export function register() {
     return new ConfigFtpl();

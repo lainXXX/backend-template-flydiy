@@ -1,19 +1,19 @@
-import {
-    Conditions_7_0,
-    ExtendJson_7_0,
-    ExtendJsonAnnotation_7_0,
-    ExtendJsonEncryptionConf_7_0,
-    ExtendJsonMapperAnnotation_7_0,
-    Model_7_0,
-    ModelColumn_7_0,
-    ModelIndex_7_0,
-    ModelSysColumn_7_0,
-    RequiredContents_7_0,
-    RequiredRule_7_0,
-    RequiredRuleStr_7_0
-} from "../entity/7.0/model-7.0";
-import {BasicConfig_7_0} from "../entity/7.0/project-7.0";
+import {BasicConfig} from "../entity/project";
 import {DatabaseMetadataHandler} from "../../handler.interface";
+import {
+    Compute_Rule_V2,
+    Model_Config_V2,
+    Model_Field_Type_Mapping_V2,
+    Model_Field_V2,
+    Model_V2,
+    ModelIndex_V2, Required_Rule_V2, Sequence_Rule_V2, Submit_Rule_V2
+} from "../entity/8.0/model-8.0";
+import {
+    ExtendJson_7_0,
+    ExtendJsonAnnotation_7_0, ExtendJsonEncryptionConf_7_0,
+    ExtendJsonMapperAnnotation_7_0,
+    Model_7_0, ModelColumn_7_0
+} from "../entity/7.0/model-7.0";
 
 export function register() {
     return new QueryModelFtpl();
@@ -25,24 +25,30 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
     in: {
         projectId: string,
         workId: string,
-        basicConfigs: BasicConfig_7_0[],
+        basicConfigs: BasicConfig[],
     }
 
     out = {
-        models: undefined,
-        modelColumns: undefined,
-        modelIndexs: undefined,
-        requiredRules: undefined,
-        numberOfEncry: undefined,
-        modelSysColumns: undefined,
-
+        modelFieldTypeMappingList: undefined,
+        newModels: undefined,
+        modelList: undefined,
+        modelConfigList: undefined,
+        newModelColumns: undefined,
+        modelFieldList: undefined,
+        sysModelFieldList: undefined,
+        modelIndexList: undefined,
+        requiredRuleList: undefined,
+        computeRuleList: undefined,
+        submitRuleList: undefined,
+        sequenceRuleList: undefined,
+        numberOfEncry: 0,
     };
 
     init(MD: any) {
         this.in = {
             projectId: MD.projectId as string,
             workId: MD.project[0].workId as string,
-            basicConfigs: MD.basicConfigs as BasicConfig_7_0[],
+            basicConfigs: MD.basicConfigs as BasicConfig[],
         }
     }
 
@@ -62,42 +68,45 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
         // 应用ID
         const workId = this.in.workId;
 
-        const basicConfigs: BasicConfig_7_0[] = this.in.basicConfigs;
+        const basicConfigs: Array<BasicConfig> = this.in.basicConfigs;
+
         const basicConfigMap: Map<string, string> = new Map();
         for (const basicConfig of basicConfigs) {
             basicConfigMap.set(basicConfig.k, basicConfig.v);
         }
 
+        // 数据库类型
         const databaseType = basicConfigMap.get("databaseType") ? basicConfigMap.get("databaseType").toLowerCase() : 'mysql';
+
+        /**
+         * 查询模型字段类型映射信息
+         */
+        const modelFieldTypeMappingList: Array<Model_Field_Type_Mapping_V2> = await this.ds.query(
+            "SELECT " +
+            "t1.id AS id, " +
+            "t1.field_type AS fieldType, " +
+            "t1.code_type AS codeType, " +
+            "t1.code_field_type AS codeFieldType, " +
+            "t1.db_type AS dbType, " +
+            "t1.data_type AS dataType " +
+            "FROM t2_model_field_type_mapping t1 " +
+            "WHERE t1.is_deleted = '0';"
+        );
+
+        this.out.modelFieldTypeMappingList = modelFieldTypeMappingList;
 
         /**
          * 获取数据表模型元数据
          */
-        const models: Array<Model_7_0> = await this.ds.query(
+        const modelList: Array<Model_V2> = await this.ds.query(
             "SELECT " +
             "t1.id, " +
-            "t1.type, " +
             "t1.code, " +
             "t1.name, " +
             "t1.display_name AS displayName, " +
             "t1.description AS description, " +
-            "t1.tree_names AS treeNames, " +
-            "t1.extend_json AS extendJson, " +
-            "t2.enable_workflow AS enableWorkflow, " +
-            "t2.workflow_code AS workflowCode, " +
-            "t2.workflow_name AS workflowName, " +
-            "t2.enable_tenant AS enableTenant, " +
-            "t2.tenant_column AS tenantColumn, " +
-            "t2.enable_logic_delete AS enableLogicDelete, " +
-            "t2.enable_optimistic_lock AS enableOptimisticLock, " +
-            "t2.inherit_class AS inheritClass, " +
-            "t2.implement_interface AS implementInterface, " +
-            "t2.implement_content AS implementContent, " +
-            "t2.logic_delete_column AS logicDeleteColumn, " +
-            "t2.fuzzy_match_config AS fuzzyMatchConfig " +
-            "FROM t_model t1 " +
-            "LEFT JOIN t_model_config t2 " +
-            "ON t1.id = t2.model_id " +
+            "t1.extend_json AS extendJson " +
+            "FROM t2_model t1 " +
             "WHERE t1.work_id = ? " +
             "AND t1.project_id = ? " +
             "AND t1.is_deleted = '0' " +
@@ -108,8 +117,40 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             ]
         );
 
-        if (models != null && models.length > 0) {
-            models.forEach(model => {
+        this.out.modelList = modelList;
+
+        /**
+         * (新版模型)获取数据表模型元数据
+         */
+        const newModels: Array<Model_7_0> = await this.ds.query(
+            "SELECT  \n" +
+            "\tt1.id,  \n" +
+            "\tt1.type,  \n" +
+            "\tt1.code,  \n" +
+            "\tt1.name,  \n" +
+            "\tt1.display_name AS displayName,  \n" +
+            "\tt1.description AS description,  \n" +
+            "\tt1.tree_names AS treeNames,  \n" +
+            "\tt1.extend_json AS extendJson,  \n" +
+            "\tt2.enable_workflow AS enableWorkflow,  \n" +
+            "\tt2.enable_tenant AS enableTenant,    \n" +
+            "\tt2.enable_logic_delete AS enableLogicDelete,  \n" +
+            "\tt2.enable_optimistic_lock AS enableOptimisticLock\n" +
+            "FROM t2_model t1  \n" +
+            "\tLEFT JOIN t2_model_config t2  \n" +
+            "\tON t1.id = t2.model_id  \n" +
+            "WHERE t1.work_id = ?  \n" +
+            "\tAND t1.project_id = ?\n" +
+            "\tAND t1.is_deleted = '0'  \n" +
+            "\tAND t1.type = 'MODEL';",
+            [
+                workId,
+                projectId
+            ]
+        );
+
+        if (newModels != null && newModels.length > 0) {
+            newModels.forEach(model => {
                 const extendJson = new ExtendJson_7_0();
                 if (model.extendJson != null && model.extendJson != undefined) {
                     if (model.extendJson.fill != undefined) {
@@ -137,91 +178,139 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             })
         }
 
-        this.out.models = models;
+        this.out.newModels = newModels;
 
+        /**
+         * 获取数据表模型配置信息
+         */
+        const modelConfigList: Array<Model_Config_V2> = await this.ds.query(
+            "SELECT " +
+            "t1.id, " +
+            "t1.model_id AS modelId, " +
+            "t1.enable_logic_delete AS enableLogicDelete, " +
+            "t1.enable_tenant AS enableTenant, " +
+            "t1.enable_optimistic_lock AS enableOptimisticLock, " +
+            "t1.enable_tree_structure AS enableTreeStructure, " +
+            "t1.enable_index AS enableIndex, " +
+            "t1.enable_workflow AS enableWorkflow, " +
+            "t1.fuzzy_match_field_names AS fuzzyMatchFieldNames, " +
+            "t1.extend_json AS extendJson " +
+            "FROM t2_model_config t1 " +
+            "WHERE t1.work_id = ? " +
+            "AND t1.project_id = ? " +
+            "AND t1.is_deleted = '0'; ",
+            [
+                workId,
+                projectId
+            ]
+        )
 
-        const modelSysColumns: Array<ModelSysColumn_7_0> = await this.ds.query(
-            "SELECT id,\n" +
-            "       data_domain_id   AS dataDomainId,\n" +
-            "       name,\n" +
-            "       display_name     AS displayName,\n" +
-            "       field_name       AS fieldName,\n" +
-            "       biz_type         AS bizType,\n" +
-            "       is_primary_key   AS isPrimaryKey,\n" +
-            "       datatype,\n" +
-            "       length,\n" +
-            "       number_precision AS numberPrecision,\n" +
-            "       dict_code        AS dictCode\n" +
-            "FROM t_model_sys_column\n" +
-            "WHERE work_id = ?\n" +
-            "  AND project_id = ?\n" +
-            "  AND is_deleted = '0'\n" +
-            "ORDER BY sort;", [
+        this.out.modelConfigList = modelConfigList;
+
+        /**
+         * 获取数据表模型系统字段信息
+         */
+        const sysModelFieldList: Array<Model_Field_V2> = await this.ds.query(
+            "SELECT " +
+            "t1.id, " +
+            "t1.model_id AS modelId, " +
+            "t1.column_name AS columnName, " +
+            "t1.field_name AS fieldName, " +
+            "t1.field_type AS fieldType, " +
+            "t1.biz_type AS bizType, " +
+            "t1.data_type AS dataType, " +
+            "t1.display_name AS displayName, " +
+            "t1.length AS length, " +
+            "t1.precision AS 'precision', " +
+            "t1.nullable AS nullable, " +
+            "t1.default_value AS defaultValue, " +
+            "t1.is_primary_key AS isPrimaryKey, " +
+            "t1.primary_key_policy AS primaryKeyPolicy, " +
+            "t1.is_sys AS isSys, " +
+            "t1.dict_code AS dictCode, " +
+            "t1.model_field_config AS modelFieldConfig, " +
+            "t1.ref_work_id AS refWorkId, " +
+            "t1.ref_project_id AS refProjectId, " +
+            "t1.ref_model_code AS refModelCode, " +
+            "t1.ref_model_field_name AS refModelFieldName, " +
+            "t1.extend_json AS extendJson, " +
+            "t1.sort AS sort, " +
+            "t2.code_field_type AS codeFieldType " +
+            "FROM t2_model_field t1 " +
+            "LEFT JOIN t2_model_field_type_mapping t2 ON t2.field_type = t1.field_type AND (t2.data_type = t1.data_type OR t2.data_type is null) " +
+            "WHERE t1.is_sys = '1' " +
+            "AND t2.db_type = ? " +
+            "AND t1.is_deleted = '0' " +
+            "ORDER BY t1.sort ASC",
+            [
+                databaseType
+            ]
+        );
+
+        this.out.sysModelFieldList = sysModelFieldList;
+
+        /**
+         * 获取数据表模型表字段信息
+         */
+        const modelFieldList: Array<Model_Field_V2> = await this.ds.query(
+            "SELECT " +
+            "t1.id, " +
+            "t1.model_id AS modelId, " +
+            "t1.column_name AS columnName, " +
+            "t1.field_name AS fieldName, " +
+            "t1.field_type AS fieldType, " +
+            "t1.biz_type AS bizType, " +
+            "t1.data_type AS dataType, " +
+            "t1.display_name AS displayName, " +
+            "t1.length AS length, " +
+            "t1.precision AS 'precision', " +
+            "t1.nullable AS nullable, " +
+            "t1.default_value AS defaultValue, " +
+            "t1.is_primary_key AS isPrimaryKey, " +
+            "t1.primary_key_policy AS primaryKeyPolicy, " +
+            "t1.is_sys AS isSys, " +
+            "t1.dict_code AS dictCode, " +
+            "t1.model_field_config AS modelFieldConfig, " +
+            "t1.code_config AS codeConfig, " +
+            "t1.ref_work_id AS refWorkId, " +
+            "t1.ref_project_id AS refProjectId, " +
+            "t1.ref_model_code AS refModelCode, " +
+            "t1.ref_model_field_name AS refModelFieldName, " +
+            "t1.ref_count AS refCount, " +
+            "t1.extend_json AS extendJson, " +
+            "t1.sort AS sort " +
+            "FROM t2_model_field t1 " +
+            "WHERE t1.work_id = ? " +
+            "AND t1.project_id = ? " +
+            "AND t1.is_deleted = '0' " +
+            "ORDER BY t1.sort ASC",
+            [
                 workId,
                 projectId
             ]
         );
 
-        this.out.modelSysColumns = modelSysColumns;
-
+        this.out.modelFieldList = modelFieldList;
 
         /**
-         * 获取数据表模型表字段信息
+         * (新版模型)获取数据表模型表字段信息
          */
-        const modelColumns: Array<ModelColumn_7_0> = await this.ds.query(
-            "SELECT t0.name,\n" +
-            "       t0.id,\n" +
-            "       t0.display_name                                                                                                AS displayName,\n" +
-            "       t0.field_name                                                                                                  AS fieldName,\n" +
-            "       t0.model_id                                                                                                    As modelId,\n" +
-            "       t0.data_domain_id                                                                                              AS dataDomainId,\n" +
-            "       t0.is_primary_key                                                                                              AS isPrimaryKey,\n" +
-            "       t0.primary_key_policy                                                                                          AS primaryKeyPolicy,\n" +
-            "       t0.ui_suggest                                                                                                  AS uiSuggest,\n" +
-            "       IF(t0.data_domain_id = 'REF' || t0.data_domain_id = 'MASTER_SLAVE', tmp2.length,\n" +
-            "          t0.length)                                                                                                  AS length,\n" +
-            "       IF(t0.data_domain_id = 'REF' || t0.data_domain_id = 'MASTER_SLAVE', tmp2.number_precision,\n" +
-            "          t0.number_precision)                                                                                        AS numberPrecision,\n" +
-            "       IF(t0.data_domain_id = 'SEQ', tmp3.sequence_rule, '')                                                          AS sequenceRule,\n" +
-            "       IF(t0.data_domain_id = 'SEQ', tmp3.status, '0')                                                                AS sequenceRuleStatus,\n" +
-            "       t0.nullable                                                                                                    AS nullable,\n" +
-            "       t0.default_value                                                                                               AS defaultValue,\n" +
-            "       t0.dict_code                                                                                                   AS dictCode,\n" +
-            "       t0.ref_model_id                                                                                                AS refModelId,\n" +
-            "       t0.ref_model_column_id                                                                                         AS refModelColumnId,\n" +
-            "       t0.ref_model_display_ids                                                                                         AS refModelDisplayIds,\n" +
-            "       t0.is_sys_column                                                                                               AS isSysColumn,\n" +
-            "       t0.sort                                                                                                        AS sort,\n" +
-            "       t0.biz_type                                                                                                    AS bizType,\n" +
-            "       t0.column_config                                                                                               AS columnConfig,\n" +
-            "       t0.dataType                                                                                                    AS dataType,\n" +
-            "       t0.extend_json                                                                                                 AS extendJson,\n" +
-            "       IF(t0.data_domain_id = 'REF' || t0.data_domain_id = 'MASTER_SLAVE', tmp2.code_field_type,\n" +
-            "          tmp.code_field_type)                                                                                        AS 'codeFieldType',\n" +
-            "       IF(t0.data_domain_id = 'REF' AND t0.ref_model_column_id = tmp2.id AND t0.ref_model_id = tmp2.model_id AND t0.ref_model_id = t0.model_id, '1',\n" +
-            "          '0')                                                                                                        AS 'enableTreeList'\n" +
-            "FROM t_model_column t0\n" +
-            "         LEFT JOIN (SELECT t1.id AS 'data_domain_id', t3.code_field_type, t4.db_datatype\n" +
-            "                    FROM t_data_domain t1\n" +
-            "                             LEFT JOIN t_domain_datatype t2 ON t1.datatype_id = t2.code\n" +
-            "                             LEFT JOIN t_domain_code_fieldtype_ref t3 ON t1.datatype_id = t3.datatype_id\n" +
-            "                             LEFT JOIN t_db_datatype_ref t4 on t1.datatype_id = t4.datatype_id and t4.db_id = '" + `${databaseType}` + "') tmp\n" +
-            "                   ON t0.data_domain_id = tmp.data_domain_id\n" +
-            "         LEFT JOIN (SELECT t5.model_id, t5.id, t5.length, t5.number_precision, tmp.db_datatype, tmp.code_field_type\n" +
-            "                    FROM t_model_column t5\n" +
-            "                             LEFT JOIN (SELECT t1.id AS 'data_domain_id', t3.code_field_type, t4.db_datatype\n" +
-            "                                        FROM t_data_domain t1\n" +
-            "                                                 LEFT JOIN t_domain_datatype t2 ON t1.datatype_id = t2.code\n" +
-            "                                                 LEFT JOIN t_domain_code_fieldtype_ref t3 ON t1.datatype_id = t3.datatype_id\n" +
-            "                                                 LEFT JOIN t_db_datatype_ref t4 ON t1.datatype_id = t4.datatype_id and t4.db_id = '" + `${databaseType}` + "') tmp\n" +
-            "                                       ON t5.data_domain_id = tmp.data_domain_id) tmp2\n" +
-            "                   ON t0.ref_model_column_id = tmp2.id and t0.ref_model_id = tmp2.model_id\n" +
-            "         LEFT JOIN (SELECT t1.column_id, t1.sequence_rule, t1.status FROM t_domain_sequence_rule t1) tmp3\n" +
-            "                   ON t0.id = tmp3.column_id\n" +
-            "WHERE t0.work_id = ?\n" +
-            "  AND t0.project_id = ?\n" +
-            "  AND t0.is_deleted = '0'\n" +
-            "ORDER BY t0.sort;",
+        const newModelColumns: Array<ModelColumn_7_0> = await this.ds.query(
+            "select \n" +
+            "\tid, \n" +
+            "\tmodel_id as modelId, \n" +
+            "\tfield_name as fieldName, \n" +
+            "\tcolumn_name as name, \n" +
+            "\tdisplay_name as description, \n" +
+            "\tbiz_type as bizType, \n" +
+            "\tis_primary_key as isPrimaryKey, \n" +
+            "\tis_sys as isSysColumn, \n" +
+            "\tsort \n" +
+            "from t2_model_field \n" +
+            "WHERE work_id = ?  \n" +
+            "\tAND project_id = ? \n" +
+            "\tAND is_deleted = '0' \n" +
+            "ORDER BY sort;",
             [
                 workId,
                 projectId
@@ -229,8 +318,8 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
         );
 
         // 拓展注解对象特殊处理
-        if (modelColumns != null && modelColumns.length > 0) {
-            modelColumns.forEach(column => {
+        if (newModelColumns != null && newModelColumns.length > 0) {
+            newModelColumns.forEach(column => {
                 const extendJson = new ExtendJson_7_0();
                 if (column.extendJson != null && column.extendJson != undefined) {
                     if (column.extendJson.fill != undefined) {
@@ -255,46 +344,44 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             })
         }
 
-        this.out.modelColumns = modelColumns;
-
+        this.out.newModelColumns = newModelColumns;
 
         /**
          * 获取索引信息
          */
-        const modelIndexs: Array<ModelIndex_7_0> = await this.ds.query(
+        const modelIndexList: Array<ModelIndex_V2> = await this.ds.query(
             "SELECT " +
-            "t2.name AS indexName, " +
-            "t2.model_id AS modelId, " +
-            "t2.index_type AS indexType, " +
-            "t1.name AS columnName, " +
-            "t1.direction AS direction " +
-            "FROM t_model_index_column t1 " +
-            "LEFT JOIN t_model_index_config t2 ON t1.model_index_config_id = t2.id " +
-            "WHERE " +
-            "t1.work_id = ? " +
+            "t1.id AS id, " +
+            "t1.name AS name, " +
+            "t1.model_id AS modelId, " +
+            "t1.is_unique AS isUnique, " +
+            "t1.model_index_fields AS columns " +
+            "FROM t2_model_index t1 " +
+            "WHERE t1.work_id = ? " +
             "AND t1.project_id = ? " +
-            "AND t1.is_deleted = '0' " +
-            "AND t2.is_deleted = '0';",
+            "AND t1.is_deleted = '0'; ",
             [
                 workId,
                 projectId
             ]
         );
 
-        this.out.modelIndexs = modelIndexs;
-
+        this.out.modelIndexList = modelIndexList;
 
         /**
          * 模型必填规则校验信息
          */
-        const requiredRules: Array<RequiredRule_7_0> = await this.ds.query(
+        const requiredRuleList: Array<Required_Rule_V2> = await this.ds.query(
             "SELECT " +
-            "logical_operator AS logicalOperator, " +
-            "condition_json AS conditionJson, " +
-            "required_json AS requiredJson, " +
-            "condition_model_ids AS conditionModelIds, " +
-            "required_model_ids AS requiredModelIds " +
-            "FROM t_form_rule_required " +
+            "t1.id AS id, " +
+            "t1.ref_model_ids AS refModelIds, " +
+            "t1.ref_model_codes AS refModelCodes, " +
+            "t1.ref_model_field_ids AS refModelFieldIds, " +
+            "t1.ref_model_field_names AS refModelFieldNames, " +
+            "t1.logic_operator AS logicOperator, " +
+            "t1.condition_expression AS conditionExpression, " +
+            "t1.action_expression AS actionExpression " +
+            "FROM t2_model_required_rule t1 " +
             "WHERE " +
             "work_id = ? " +
             "AND project_id = ? " +
@@ -305,56 +392,86 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             ]
         );
 
-        // 需要对模型必填规则做特殊处理
-        if (requiredRules.length > 0 && requiredRules != null) {
-            requiredRules.forEach(requiredRule => {
-                const requiredRuleStr = new RequiredRuleStr_7_0();
+        this.out.requiredRuleList = requiredRuleList;
 
-                requiredRuleStr.operator = requiredRule.logicalOperator;
-                const requiredContentList: Array<RequiredContents_7_0> = new Array<RequiredContents_7_0>();
-                if (requiredRule.requiredJson.length > 0 && requiredRule.requiredJson != null) {
-                    const requiredContent = new RequiredContents_7_0();
-                    const requiredJson = JSON.parse(requiredRule.requiredJson)[0];
-                    requiredContent.errorTip = requiredJson.errorTip;
-                    models.forEach(model => {
-                        if (model.id == requiredJson.modelId) {
-                            requiredContent.modelCode = model.code;
-                        }
-                    })
-                    modelColumns.forEach(modelColumn => {
-                        if (modelColumn.id == requiredJson.modelColumnId) {
-                            requiredContent.modelColumnCode = modelColumn.fieldName;
-                        }
-                    })
-                    requiredContentList.push(requiredContent);
-                }
-                requiredRuleStr.requiredContents = requiredContentList;
+        /**
+         * 模型计算规则校验信息
+         */
+        const computeRuleList: Array<Compute_Rule_V2> = await this.ds.query(
+            "SELECT " +
+            "t1.id AS id, " +
+            "t1.ref_model_id AS refModelId, " +
+            "t1.ref_model_code AS refModelCode, " +
+            "t1.ref_model_field_id AS refModelFieldId, " +
+            "t1.ref_model_field_name AS refModelFieldName, " +
+            "t1.formula AS formula, " +
+            "t1.formula_show AS formulaShow, " +
+            "t1.extend_json AS extendJson " +
+            "FROM t2_model_compute_rule t1 " +
+            "WHERE " +
+            "work_id = ? " +
+            "AND project_id = ? " +
+            "AND is_deleted = '0'",
+            [
+                workId,
+                projectId
+            ]
+        );
+        this.out.computeRuleList = computeRuleList;
 
-                const conditionList: Array<Conditions_7_0> = new Array<Conditions_7_0>();
-                if (requiredRule.conditionJson.length > 0 && requiredRule.conditionJson != null) {
-                    const condition = new Conditions_7_0();
-                    const conditionJson = JSON.parse(requiredRule.conditionJson)[0];
-                    models.forEach(model => {
-                        if (model.id == conditionJson.modelId) {
-                            condition.modelCode = model.code;
-                        }
-                    })
-                    modelColumns.forEach(modelColumn => {
-                        if (modelColumn.id == conditionJson.modelColumnId) {
-                            condition.modelColumnCode = modelColumn.fieldName;
-                        }
-                    })
-                    condition.type = conditionJson.type;
-                    condition.value = conditionJson.value;
-                    conditionList.push(condition);
-                }
-                requiredRuleStr.conditions = conditionList;
+        const submitRuleList: Array<Submit_Rule_V2> = await this.ds.query(
+            "SELECT " +
+            "t1.id AS id, " +
+            "t1.ref_model_id AS refModelId, " +
+            "t1.ref_model_code AS refModelCode, " +
+            "t1.ref_model_field_id AS refModelFieldId, " +
+            "t1.ref_model_field_name AS refModelFieldName, " +
+            // "t1.verity_type AS verityType, " +
+            // "t1.verity_error_tip AS verityErrorTip, " +
+            // "t1.script_content AS scriptContent, " +
+            // "t1.rule_type AS ruleType, " +
+            "t1.rule_json AS ruleJson, " +
+            // "t1.max_value_type AS maxValueType, " +
+            // "t1.max_value AS maxValue, " +
+            // "t1.min_value_type AS minValueType, " +
+            // "t1.min_value AS minValue, " +
+            "t1.extend_json AS extendJson " +
+            "FROM t2_model_submit_check_rule t1 " +
+            "WHERE " +
+            "work_id = ? " +
+            "AND project_id = ? " +
+            "AND is_deleted = '0'",
+            [
+                workId,
+                projectId
+            ]
+        );
+        this.out.submitRuleList = submitRuleList;
 
-                requiredRule.requiredRuleStr = JSON.stringify(requiredRuleStr).replace(/"/g, '\\"');
-            })
-        }
-
-        this.out.requiredRules = requiredRules;
+        /**
+         * 模型序列号规则信息
+         */
+        const sequenceRuleList: Array<Sequence_Rule_V2> = await this.ds.query(
+            "SELECT " +
+            "t1.id AS id, " +
+            "t1.model_id AS modelId, " +
+            "t1.field_id AS fieldId, " +
+            "t1.sequence_rule AS sequenceRule, " +
+            "t1.rule_demo AS ruleDemo, " +
+            "t1.description AS description, " +
+            "t1.status AS status, " +
+            "t1.extend_json AS extendJson " +
+            "FROM t2_model_sequence_rule t1 " +
+            "WHERE " +
+            "work_id = ? " +
+            "AND project_id = ? " +
+            "and sequence_rule is not null and sequence_rule != '' ",
+            [
+                workId,
+                projectId
+            ]
+        );
+        this.out.sequenceRuleList = sequenceRuleList;
 
         /**
          * 数据加密信息
@@ -367,6 +484,5 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
         );
 
         this.out.numberOfEncry = count;
-
     }
 }

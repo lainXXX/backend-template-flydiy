@@ -1,0 +1,31 @@
+package <%- basePackage %>;
+
+import cn.flydiy.cloud.base.utils.BaseContextHandler;
+import com.fasterxml.jackson.core.JsonGenerator;
+import com.fasterxml.jackson.databind.JsonSerializer;
+import com.fasterxml.jackson.databind.SerializerProvider;
+
+import java.io.IOException;
+import java.util.Map;
+
+/**
+ * <p>描述: 组织（组织Id）序列化器 </p>
+ *
+ * @author 飞速低代码平台
+ */
+public class OrgByOrgIdSerializer extends JsonSerializer<String> {
+
+    @Override
+    public void serialize(String value, JsonGenerator jsonGenerator, SerializerProvider serializerProvider) throws IOException {
+
+        Map<String, Object> orgMap = (Map<String, Object>) BaseContextHandler.get("orgMap");
+        if (value != null) {
+            Object org = orgMap.get(value);
+            if (org != null) {
+                jsonGenerator.writeObject(org);
+            }
+        }
+
+    }
+
+}

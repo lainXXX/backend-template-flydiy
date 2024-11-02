@@ -243,7 +243,7 @@ export class ApiOrder_6_0 {
  */
 export class StaffDeptMulti_6_0 {
     /**
-     * STAFF_MULTIPLE:人员多选   DEPT_MULTIPLE:部门多选
+     * USER_MULTIPLE_CHOICE:人员多选   DEPT_MULTIPLE_CHOICE:部门多选
      */
     type: string;
 

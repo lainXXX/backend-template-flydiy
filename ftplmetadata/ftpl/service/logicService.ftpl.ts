@@ -47,7 +47,7 @@ export class LogicServiceFtpl extends MainHandler {
         this.fn = {
             isHaveOutputParams: (logicId: string) => FN.isHaveOutputParams(this.in.apis, logicId),
             isHaveInputParams: (logicId: string) => FN.isHaveInputParams(this.in.apis, logicId),
-            getFieldList: (className: string) => FN.getFieldList(this.in.tables, className),
+            getFieldList: (className: string) => FN.getFieldList_V8(this.in.tables, className),
             isInputObjectForm: FN.isInputObjectForm,
             getInputObjectRealType: FN.getInputObjectRealType,
             getOutputObjectRealType: FN.getOutputObjectRealType,
@@ -96,7 +96,6 @@ export class LogicServiceFtpl extends MainHandler {
             moduleType = api.moduleType;
             const logicServiceType = util.capFirst(logicClassNamePrefix) + api.className + 'LogicService';
             const logicPluginType = util.capFirst(logicClassNamePrefix) + api.className + 'LogicPlugin';
-            const hasTableRelation: boolean = tableRelations != null && tableRelations.length > 0;
             const hasWorkflow = api.apiDefinitions.includes(m => m.apiType === 'START_WORK_FLOW');
             const funcNodes: LogicFuncNode_7_0[] = [];
             const actionNodes: LogicActionNode_7_0[] = [];
@@ -249,7 +248,6 @@ export class LogicServiceFtpl extends MainHandler {
                     await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/Logic_EntityService.ftpl.ejs`),
                     {
                         api: api,
-                        tableRelations: tableRelations,
                         projectInfo: projectInfo,
                         apiClassName: className,
                         idType: idType,
@@ -271,7 +269,6 @@ export class LogicServiceFtpl extends MainHandler {
                     await fs.getFtplEjs(`/${autoEjsBasePath}/service/logic/impl/Logic_EntityServiceImpl.ftpl.ejs`),
                     {
                         api: api,
-                        tableRelations: tableRelations,
                         projectInfo: projectInfo,
                         apiClassName: className,
                         logicPluginType: logicPluginType,
@@ -297,7 +294,6 @@ export class LogicServiceFtpl extends MainHandler {
                         {
                             apiDefinition: apiDefinition,
                             api: api,
-                            tableRelations: tableRelations,
                             projectInfo: projectInfo,
                             apiClassName: className,
                             logicPluginType: logicPluginType,
@@ -326,7 +322,6 @@ export class LogicServiceFtpl extends MainHandler {
                 await fs.getFtplEjs(`/${autoEjsBasePath}/plugin/logic/Logic_Plugin.ftpl.ejs`),
                 {
                     api: api,
-                    tableRelations: tableRelations,
                     projectInfo: projectInfo,
                     logicPluginType: logicPluginType,
                     logicServiceType: logicServiceType,
