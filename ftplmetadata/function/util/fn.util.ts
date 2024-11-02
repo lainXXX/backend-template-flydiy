@@ -409,7 +409,7 @@ export class FN {
 
         // 页面没配置则默认为true
         if (field.nullable != undefined && field.nullable != null) {
-            columnDefinition = columnDefinition + ', nullable = ' + !field.nullable;
+            columnDefinition = columnDefinition + ', nullable = ' + field.nullable;
         } else {
             columnDefinition = columnDefinition + ', nullable = true';
         }
