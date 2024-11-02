@@ -232,6 +232,19 @@ fields.forEach(field =>{
         <%_ } else if (field.bizType === 'AUDIT_ORG_BY') { -%>
     @OrganizationBy
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
+        <%_ } else if (field.bizType === 'DELETED') { -%>
+    <%_ if (field.codeFieldType === "Long" && field.fieldType === 'TIMESTAMP') { -%>
+                        <%_ if (databaseType === 'POSTGRESQL') { -%>
+    @TableLogicField(value = "0", delval = "floor(extract(epoch from now())*1000)")
+                        <%_ } else { -%>
+    @TableLogicField(value = "0", delval = "unix_timestamp(now())")
+                        <%_ } -%>
+               <%_ } else if (databaseType === 'POSTGRESQL' && field.codeFieldType === 'Boolean') { -%>
+    @TableLogicField(value = "false", delval = "true")
+                <%_ } else { -%>
+    @TableLogicField(value = "0", delval = "1")
+               <%_ } -%>
+    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
             <%_ } else { -%>
         <%_
         if (field.extendJson != undefined && field.extendJson != null) {
