@@ -86,7 +86,7 @@ export class TablePojoFtpl extends MainHandler {
 
             // Enum
             for (const field of entityMetadata.modelFields) {
-                if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") {
+                if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTIPLE_CHOICE") {
                     let enumClassName = className + util.capFirst(field.fieldName) + 'Enum';
                     await fs.writeFile(`${autoApiSourceBasePath}/enums/${enumClassName}.java`,
                         await ejs.render(
