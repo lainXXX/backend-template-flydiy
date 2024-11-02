@@ -49,7 +49,8 @@ public class <%- util.capFirst(className) %> extends BaseCriteria {
                 <%_ if (util.capFirst(field.codeFieldType) == 'Java.time.Instant') { -%>
     private InstantFilter <%- util.uncapFirst(field.fieldName) %>;
 
-                <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE" || field.fieldType == 'ARRAY') { -%>
+                <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTIPLE_CHOICE"
+                        || field.fieldType == 'ARRAY' || field.fieldType == 'TAG' || field.fieldType == "DICT_MULTIPLE_CHOICE") { -%>
     private StringFilter <%- util.uncapFirst(field.fieldName) %>;
 
                 <%_ } else { -%>
