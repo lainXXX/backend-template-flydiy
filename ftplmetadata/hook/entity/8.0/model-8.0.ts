@@ -285,6 +285,11 @@ export class Model_Field_V2 {
     refCount: string;
 
     /**
+     * 动态赋值json
+     */
+    dynamicConfig: string;
+
+    /**
      * 模型字段扩展信息
      */
     extendJson: ExtendJson_8_0;
@@ -802,6 +807,11 @@ export class Model_Field_8_0 {
      * 关联数量
      */
     refCount: string;
+
+    /**
+     * 动态赋值json
+     */
+    dynamicConfig: string;
 
     /**
      * 模型字段扩展信息

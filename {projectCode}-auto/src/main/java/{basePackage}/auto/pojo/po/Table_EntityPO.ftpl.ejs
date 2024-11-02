@@ -190,7 +190,8 @@ fields.forEach(field =>{
         <%_ }
     } -%>
      <%_
-     if (!annotationCover && field.fieldType !== 'USER_MULTIPLE_CHOICE' && field.fieldType !== 'DEPT_MULTIPLE_CHOICE' && field.fieldType !== 'FILE_ATTACHMENT') {
+     if (!annotationCover && field.fieldType !== 'USER_MULTIPLE_CHOICE' && field.fieldType !== 'DEPT_MULTIPLE_CHOICE'
+             && field.fieldType !== 'FILE_ATTACHMENT' && field.fieldType !== 'FILE_IMAGE') {
          if (field.isPrimaryKey) { -%>
     @Id
             <%_ primaryField = field
@@ -228,8 +229,6 @@ fields.forEach(field =>{
         <%_ } else if (field.bizType === 'AUDIT_ORG_BY') { -%>
     @OrganizationBy
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
-        <%_ } else if (field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' || field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
-    @TableField(exist = false)
             <%_ } else { -%>
         <%_
         if (field.extendJson != undefined && field.extendJson != null) {
@@ -290,14 +289,16 @@ fields.forEach(field =>{
         <%_ } -%>
     <%- fn.getColumn(field) %>
     <%_ } -%>
-    <%_ if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTI_CHOICE") { -%>
+    <%_ if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTIPLE_CHOICE") { -%>
     @Enumerated(EnumType.STRING)
     private <%- field.codeFieldType %> <%- field.fieldName %>;
     <%_ } else if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE') { -%>
     @Transient
+    @TableField(exist = false)
     private <%- field.codeFieldType %> <%- field.fieldName %>;
     <%_ } else if (field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE') { -%>
     @Transient
+    @TableField(exist = false)
     private List<AttachmentFieldInfo> <%- field.fieldName %>;
     <%_ } else { -%>
     private <%- field.codeFieldType %> <%- field.fieldName %>;

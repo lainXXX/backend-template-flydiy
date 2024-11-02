@@ -139,6 +139,7 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
         fieldMetadata.refModelCode = modelField.refModelCode;
         fieldMetadata.refModelFieldName = modelField.refModelFieldName;
         fieldMetadata.refCount = modelField.refCount;
+        fieldMetadata.dynamicConfig = modelField.dynamicConfig;
         fieldMetadata.extendJson = modelField.extendJson;
         fieldMetadata.sort = modelField.sort;
 
@@ -246,7 +247,7 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
             if (modelFieldConfig != null) {
                 const columnConfigEnum = modelFieldConfig.enumConfig;
                 if (columnConfigEnum != null && columnConfigEnum.code != null) {
-                    codeFieldType = "List<" + util.capFirst(model.code) + util.capFirst(columnConfigEnum.code) + "Enum>";
+                    codeFieldType = "List<" + util.capFirst(model.code) + util.capFirst(field.fieldName) + "Enum>";
                 } else {
                     if (field.dataType == "VARCHAR") {
                         codeFieldType = "List<String>";
