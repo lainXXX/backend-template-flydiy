@@ -95,9 +95,9 @@ if (entityMetadata.extendJson && entityMetadata.extendJson.annotation && entityM
 @javax.persistence.Table(indexes = {
     <%_ index.forEach ((item, size) => { -%>
         <%_ if (size == index.length - 1) { -%>
-            @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>", unique = false)
+            @Index(name = "<%- item.name %>", columnList = "<%- item.columns %>", unique = false)
         <%_ } else { -%>
-            @Index(name = "<%- item.indexName %>", columnList = "<%- item.columnName %>", unique = false),
+            @Index(name = "<%- item.name %>", columnList = "<%- item.columns %>", unique = false),
         <%_ } -%>
     <%_ }) -%>
     })
@@ -232,6 +232,19 @@ fields.forEach(field =>{
         <%_ } else if (field.bizType === 'AUDIT_ORG_BY') { -%>
     @OrganizationBy
     @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
+        <%_ } else if (field.bizType === 'DELETED') { -%>
+    <%_ if (field.codeFieldType === "Long" && field.fieldType === 'TIMESTAMP') { -%>
+                        <%_ if (databaseType === 'POSTGRESQL') { -%>
+    @TableLogicField(value = "0", delval = "floor(extract(epoch from now())*1000)")
+                        <%_ } else { -%>
+    @TableLogicField(value = "0", delval = "unix_timestamp(now())")
+                        <%_ } -%>
+               <%_ } else if (databaseType === 'POSTGRESQL' && field.codeFieldType === 'Boolean') { -%>
+    @TableLogicField(value = "false", delval = "true")
+                <%_ } else { -%>
+    @TableLogicField(value = "0", delval = "1")
+               <%_ } -%>
+    @TableField(value = "<%- field.columnName %>", fill = FieldFill.INSERT)
             <%_ } else { -%>
         <%_
         if (field.extendJson != undefined && field.extendJson != null) {
@@ -273,13 +286,13 @@ fields.forEach(field =>{
     @Temporal(TemporalType.TIMESTAMP)
             <%_ } -%>
         <%_ } -%>
-        <%_ if (field.fieldType == 'LONGTEXT' || field.dataType == 'TEXT' || field.dataType == 'LONGTEXT') { -%>
+        <%_ if (field.fieldType == 'LONG_TEXT' || field.dataType == 'TEXT' || field.dataType == 'LONGTEXT') { -%>
     @Lob
             <%_ if (databaseType === 'ORACLE' || databaseType === 'POSTGRESQL') { -%>
     @Type(type = "org.hibernate.type.TextType")
             <%_ } -%>
         <%_ } -%>
-        <%_ if (field.defaultValue != undefined && field.defaultValue != '') { -%>
+        <%_ if (field.defaultValue != undefined && field.defaultValue != '' && field.fieldType != 'LONG_TEXT') { -%>
             <%_ if (field.codeFieldType == 'String') { -%>
     @ColumnDefault("'<%- field.defaultValue %>'")
             <%_ }else { -%>

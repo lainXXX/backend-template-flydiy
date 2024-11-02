@@ -430,11 +430,11 @@ export class FN {
             columnDefinition = columnDefinition + ', columnDefinition = "datetime"';
         }
 
-        if (field.fieldType == 'JSON') {
+        if (field.fieldType == 'OBJECT') {
             columnDefinition = columnDefinition + ', columnDefinition = "json"';
         }
 
-        if (field.fieldType == 'DECIMAL' && (projectInfo.databaseType == 'MYSQL' || projectInfo.databaseType == 'TI')) {
+        if (field.dataType == 'DECIMAL' && (projectInfo.databaseType == 'MYSQL' || projectInfo.databaseType == 'TI')) {
             if (field.length == undefined || field.length == null || field.precision == undefined || field.precision == null) {
                 //防止有脏数据
                 columnDefinition = columnDefinition + ', columnDefinition = "decimal(24,6)"';
