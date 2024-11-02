@@ -70,20 +70,20 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
      */
     @ApiModelProperty("<%- field.displayName %>")
         <%_ if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTIPLE_CHOICE") { -%>
-            <%_ if (field.array && field.enumType == 'String') { -%>
+            <%_ if (field.fieldType == "ENUM_MULTIPLE_CHOICE" && field.enumType == 'String') { -%>
     @JsonDeserialize(using = StringEnumArrayDeserializer.class)
-            <%_ } else if (field.array && field.enumType == 'Integer') { -%>
+            <%_ } else if (field.fieldType == "ENUM_MULTIPLE_CHOICE" && field.enumType == 'Integer') { -%>
     @JsonDeserialize(using = IntegerEnumArrayDeserializer.class)
-            <%_ } else if (!field.array && field.enumType == 'Integer') { -%>
+            <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" && field.enumType == 'Integer') { -%>
     @JsonDeserialize(using = IntegerEnumDeserializer.class)
             <%_ } else { -%>
     @JsonDeserialize(using = StringEnumDeserializer.class)
             <%_ } -%>
         <%_ } -%>
-        <%_ if (field.nullable && paramType == 'String') { -%>
+        <%_ if (!field.nullable && paramType == 'String' && !field.isSys) { -%>
     @NotBlank(message = "<%- field.fieldName %>不能为空")
-        <%_ } else if (field.nullable) { -%>
-    @NotEmpty(message = "<%- field.fieldName %>不能为空")
+        <%_ } else if (!field.nullable && !field.isSys) { -%>
+    @NotNull(message = "<%- field.fieldName %>不能为空")
         <%_ } -%>
         <%_ if (field.codeFieldType === 'Long') { -%>
     @JsonDeserialize(using = LongJsonDeserializer.class)
@@ -99,7 +99,7 @@ public class <%- util.capFirst(className) %> extends FORM implements Serializabl
     @Excel(name = "<%- field.displayName.replace(/_/g, '-') %>", importFormat = "yyyy-MM-dd HH:mm:ss", exportFormat = "yyyy-MM-dd HH:mm:ss")
                 <%_ } -%>
         <%_ } else if (field.fieldType === 'USER_MULTIPLE_CHOICE' || field.fieldType === 'DEPT_MULTIPLE_CHOICE' || field.fieldType === 'FILE_ATTACHMENT' || field.fieldType === 'FILE_IMAGE' || field.fieldType === 'OBJECT') { -%>
-        <%_ } else if (field.fieldType == 'DICT' || field.fieldType == 'DICT_NUM') { -%>
+        <%_ } else if (field.fieldType == 'DICT_SINGLE_CHOICE' || field.fieldType == 'DICT_MULTIPLE_CHOICE') { -%>
     @Excel(name = "<%- field.displayName.replace(/_/g, '-') %>", dict = "<%- field.dictCode %>")
         <%_ } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_MULTIPLE_CHOICE") { -%>
     @Excel(name = "<%- field.displayName.replace(/_/g, '-') %>", enumImportMethod = "getCodeByDesc")
