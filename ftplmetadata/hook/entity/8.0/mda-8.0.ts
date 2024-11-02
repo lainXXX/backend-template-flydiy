@@ -121,6 +121,11 @@ export class ModelField {
      */
     refCount: string;
 
+    /**
+     * 动态赋值json
+     */
+    dynamicConfig: string;
+
 }
 
 
