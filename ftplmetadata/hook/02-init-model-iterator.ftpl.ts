@@ -228,7 +228,7 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
             codeFieldType = "List<AttachmentFieldInfo>";
         } else if (field.fieldType == "OBJECT") {
             codeFieldType = "JsonNode";
-        } else if (field.fieldType == "ENUM_SINGLE_CHOICE" || field.fieldType == "ENUM_SINGLE_CHOICE") {
+        } else if (field.fieldType == "ENUM_SINGLE_CHOICE") {
             const modelFieldConfig = field.modelFieldConfig;
             if (modelFieldConfig != null) {
                 const columnConfigEnum = modelFieldConfig.enumConfig;

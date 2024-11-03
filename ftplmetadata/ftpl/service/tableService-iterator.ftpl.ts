@@ -91,7 +91,7 @@ export class TableServiceIteratorFtpl extends MainIteratorHandler<Model_8_0, Tab
                     associationModelIds.push(modelColumn.modelId)
                 }
             }
-            const associationModels = tables.filter(table => associationModelIds.includes(table.id))
+            const associationModels = tables;
 
             const ext: TableServiceExt = {
                 hasTreeList: false,

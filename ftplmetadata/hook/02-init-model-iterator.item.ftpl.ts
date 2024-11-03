@@ -90,7 +90,7 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                         }
                         const modelIndexColumnMetadata: Model_Index_Column = new Model_Index_Column();
                         modelIndexColumnMetadata.fieldId = indexFieldList[0].id;
-                        modelIndexColumnMetadata.fieldName = indexFieldList[0].fieldName;
+                        modelIndexColumnMetadata.fieldName = indexFieldList[0].columnName;
                         modelIndexColumnMetadata.direction = modelIndexColumn.direction;
                         indexColumnMetadata.push(modelIndexColumnMetadata);
                     }
