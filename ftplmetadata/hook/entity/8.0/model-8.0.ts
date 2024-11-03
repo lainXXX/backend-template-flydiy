@@ -280,6 +280,11 @@ export class Model_Field_V2 {
     refModelFieldName: string;
 
     /**
+     * 关联模型字段属性名称
+     */
+    refModelDisplayFieldNames: string[];
+
+    /**
      * 关联数量
      */
     refCount: string;
@@ -802,6 +807,11 @@ export class Model_Field_8_0 {
      * 关联模型字段名
      */
     refModelFieldName: string;
+
+    /**
+     * 关联模型字段属性名称
+     */
+    refModelDisplayFieldNames: string[];
 
     /**
      * 关联数量
