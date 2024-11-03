@@ -18,7 +18,6 @@ export class WebFtpl extends MainHandler {
         templateConfig: any,
         projectCode: string,
         basePackage: string,
-        fieldSysList: Model_Field_V2[],
     }
 
     fn: {
@@ -40,7 +39,6 @@ export class WebFtpl extends MainHandler {
             templateConfig: MD.templateConfig,
             projectCode: MD.projectCode,
             basePackage: MD.basePackage,
-            fieldSysList: MD.sysModelFieldList,
         }
         this.fn = {
             getPrimaryKey_V8: (className: any) => FN.getPrimaryKey_V8(this.in.tables, className),
@@ -59,7 +57,6 @@ export class WebFtpl extends MainHandler {
         const projectInfo = this.in.projectInfo;
         const baseDependence = this.in.baseDependence;
         const tables: Model_8_0[] = this.in.tables;
-        const fieldSysList: Model_Field_V2[] = this.in.fieldSysList;
         let auditorFields: string[] = [];
 
         // 数据表模型类名前缀
@@ -94,21 +91,26 @@ export class WebFtpl extends MainHandler {
                 util: util,
             }));
 
-
-        if (fieldSysList != null && fieldSysList.length > 0) {
-            for (const item of fieldSysList) {
-                if (item.fieldType === 'USER_SINGLE_CHOICE') {
-                    auditorFields.push(item.fieldName)
-                }
-            }
-        }
-
         if (tables != null && tables.length != 0 && this.in.templateConfig.noneBasicController != true) {
+
             for (const tableInfo of tables) {
 
                 // 如果controller下没有API需要生成，则不生成controller
                 if (tableInfo.extendJson.omitBasicController == true) {
                     continue;
+                }
+
+                const modelFields = tableInfo.modelFields;
+
+                if (modelFields != null && modelFields.length > 0) {
+                    const fieldSysList = modelFields.filter(m => m.fieldType === 'USER_SINGLE_CHOICE' && m.isSys && m.bizType !== "COMMON");
+                    if (fieldSysList != null && fieldSysList.length > 0) {
+                        for (const item of fieldSysList) {
+                            if (item.fieldType === 'USER_SINGLE_CHOICE' && !auditorFields.includes(item.fieldName)) {
+                                auditorFields.push(item.fieldName)
+                            }
+                        }
+                    }
                 }
 
                 // 主键id数据类型

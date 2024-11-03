@@ -8,7 +8,7 @@ import {
     Model_Field_Type_Mapping_V2,
     Model_Field_V2,
     Model_V2, Model_Index_8_0,
-    ModelIndex_V2, Required_Rule_V2, ModelFieldBizTypeEnum
+    ModelIndex_V2, Required_Rule_V2, ModelFieldBizTypeEnum, Model_Index_Column
 } from "./entity/8.0/model-8.0";
 import {BasicConfig} from "./entity/project";
 
@@ -75,8 +75,26 @@ export class InitModelIteratorItem extends MainIteratorItemHandler<Model_V2, any
                     indexMetadata.id = modelIndex.id;
                     indexMetadata.modelId = modelIndex.modelId;
                     indexMetadata.name = modelIndex.name;
-                    indexMetadata.columns = modelIndex.columns;
                     indexMetadata.isUnique = modelIndex.isUnique == "1" ? true : false;
+                    const modelIndexColumns = modelIndex.columns;
+                    if (modelIndexColumns == undefined || modelIndexColumns.length == 0) {
+                        continue;
+                    }
+                    const indexColumnMetadata: Model_Index_Column[] = [];
+                    for (let modelIndexColumn of modelIndexColumns) {
+
+                        const indexFieldList = currentModelFieldList.filter(currentModelField => currentModelField.fieldName === modelIndexColumn.fieldName);
+
+                        if (indexFieldList == undefined || indexFieldList.length == 0) {
+                            continue;
+                        }
+                        const modelIndexColumnMetadata: Model_Index_Column = new Model_Index_Column();
+                        modelIndexColumnMetadata.fieldId = indexFieldList[0].id;
+                        modelIndexColumnMetadata.fieldName = indexFieldList[0].fieldName;
+                        modelIndexColumnMetadata.direction = modelIndexColumn.direction;
+                        indexColumnMetadata.push(modelIndexColumnMetadata);
+                    }
+                    indexMetadata.columns = indexColumnMetadata;
                     modelIndexMetadataList.push(indexMetadata);
                 }
             }

@@ -48,6 +48,13 @@ import cn.flydiy.cloud.web.base.jackson.deserializer.StringEnumArrayDeserializer
 public class <%- util.capFirst(className) %> extends QUERY implements Serializable {
     private static final long serialVersionUID = 1L;
 
+    <%_ if (type === "fuzzy") { -%>
+    @ApiModelProperty("模糊查询关键字")
+    private String keyword;
+
+    private List<String> keyword_List = new ArrayList<>();
+
+    <%_ } else { -%>
     <%_ fields.forEach(field => {
         if (field.fieldType === 'RELATION_MS_SLAVE') {
             return true;
@@ -99,8 +106,9 @@ public class <%- util.capFirst(className) %> extends QUERY implements Serializab
      */
     @ApiModelProperty(value ="<%- field.displayName %>集合(内置参数)", hidden = true)
     private List<AttachmentFieldInfo> <%- util.toCamelCase(field.fieldName, false) %>_List = new ArrayList<>();
+
     <%_ }  -%>
-<%_ }) -%>
+<%_ })} -%>
     /**
      * 最大删除数量(内置参数)
      */

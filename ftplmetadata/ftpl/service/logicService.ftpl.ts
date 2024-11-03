@@ -51,7 +51,7 @@ export class LogicServiceFtpl extends MainHandler {
             isInputObjectForm: FN.isInputObjectForm,
             getInputObjectRealType: FN.getInputObjectRealType,
             getOutputObjectRealType: FN.getOutputObjectRealType,
-            getTreeField: FN.getTreeField,
+            getTreeField: FN.getTreeField_V_8,
         }
 
     }
