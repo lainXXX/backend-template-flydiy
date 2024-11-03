@@ -277,6 +277,7 @@ export class QueryModelFtpl extends DatabaseMetadataHandler {
             "t1.ref_project_id AS refProjectId, " +
             "t1.ref_model_code AS refModelCode, " +
             "t1.ref_model_field_name AS refModelFieldName, " +
+            "t1.ref_model_display_field_names AS refModelDisplayFieldNames, " +
             "t1.ref_count AS refCount, " +
             "t1.dynamic_config AS dynamicConfig, " +
             "t1.extend_json AS extendJson, " +

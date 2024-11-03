@@ -138,6 +138,7 @@ export class InitModelIterator extends MainIteratorHandler<Model_V2, any, ModelO
         fieldMetadata.refProjectId = modelField.refProjectId;
         fieldMetadata.refModelCode = modelField.refModelCode;
         fieldMetadata.refModelFieldName = modelField.refModelFieldName;
+        fieldMetadata.refModelDisplayFieldNames = modelField.refModelDisplayFieldNames;
         fieldMetadata.refCount = modelField.refCount;
         fieldMetadata.dynamicConfig = modelField.dynamicConfig;
         fieldMetadata.extendJson = modelField.extendJson;
