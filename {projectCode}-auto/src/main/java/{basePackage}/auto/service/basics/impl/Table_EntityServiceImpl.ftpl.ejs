@@ -133,7 +133,6 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
     private MultiFileRefMapper multiFileRefMapper;
 
 <%_ } -%>
-<%_ if(projectInfo.modelVersionType != "NEW" && hasWorkFlow) { -%>
     @Resource
     private FlowCenterFeignClient flowCenterFeignClient;
 
@@ -142,7 +141,6 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
 
     private static final String FLOW_STATE_START = "PAUTH";
 
-<%_ } -%>
 <%_ if (projectInfo.modelVersionType == "1") { -%>
     @Resource
     private DataSourceTransactionManager dataSourceTransactionManager;
@@ -629,8 +627,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return count;
     }
 <%_ } -%>
-
-<%_ if (projectInfo.modelVersionType != "NEW") { -%>
 
     @Override
     @Transactional(rollbackFor = Exception.class)
@@ -3384,7 +3380,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     }
 
 <%_ } -%>
-<%_ } -%>
 <%_ if (projectInfo.modelVersionType == "1") { -%>
     @Override
     public <%- className %>SaveByModeResultVO saveByMode(<%- className %>SaveByModeForm form) {
@@ -5366,7 +5361,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 
 <%_ table.modelFields.forEach(field => {
     if  (projectInfo.modelVersionType != "NEW") {
-        if (field.fieldType == "RELATION_SINGLE_REF" || field.fieldType == "RELATION_MS_MASTER" || field.fieldType == "RELATION_MS_SLAVE") {
+        if (field.fieldType == "RELATION_SINGLE_REF" || field.fieldType == "RELATION_MS_MASTER") {
 -%>
     @Override
     public List<<%- exportVOClassName %>> list<%- util.capFirst(field.fieldName) %>By<%- util.capFirst(field.refModelCode) + util.capFirst(field.refModelFieldName) %>s(List<<%- field.codeFieldType %>> <%- util.uncapFirst(field.refModelCode) + util.capFirst(field.refModelFieldName) %>s) {

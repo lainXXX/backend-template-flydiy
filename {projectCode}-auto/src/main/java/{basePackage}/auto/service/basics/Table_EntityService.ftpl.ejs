@@ -92,7 +92,6 @@ public interface <%- className %>Service extends CrudService<<%- pojoPOClassName
      */
     Long listCountByUnique(<%- className %>Query query);
     <%_ } -%>
-<%_ if (projectInfo.modelVersionType != "NEW") {-%>
 
     /**
      * 单条新增或更新
@@ -423,7 +422,7 @@ public interface <%- className %>Service extends CrudService<<%- pojoPOClassName
     List<<%- voClassName %>> lazyTreeList(<%- className %>Query query);
     <%_ } -%>
 <%_ table.modelFields.forEach(field => {
-    if (field.fieldType == "RELATION_SINGLE_REF" || field.fieldType == "RELATION_MS_MASTER" || field.fieldType == "RELATION_MS_SLAVE") {
+    if (field.fieldType == "RELATION_SINGLE_REF" || field.fieldType == "RELATION_MS_MASTER") {
         let refTable = fn.getTableByCode(field.refModelCode)
         let refField = fn.getFieldByTableCodeFieldName(field.refModelCode, field.refModelFieldName)
 -%>
@@ -437,7 +436,6 @@ public interface <%- className %>Service extends CrudService<<%- pojoPOClassName
     List<<%- exportVOClassName %>> list<%- util.capFirst(field.fieldName) %>By<%- util.capFirst(refTable.code) + util.capFirst(refField.fieldName) %>s(List<<%- field.codeFieldType %>> <%- util.uncapFirst(refTable.code) + util.capFirst(refField.fieldName) %>s);
 <%_ }
 }) -%>
-<%_ } -%>
 <%_ if (projectInfo.modelVersionType == "1") {-%>
 
     /**
