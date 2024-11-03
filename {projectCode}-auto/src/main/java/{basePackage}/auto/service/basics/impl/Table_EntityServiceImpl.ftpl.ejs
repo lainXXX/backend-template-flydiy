@@ -938,7 +938,11 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%- classNameLower %>Plugin.beforeOnImportExcelFormList(forms, "importExcelByMode", context);
 
         <%_ if (table.modelFields != null && table.modelFields.length > 0) { -%>
-            <%_ table.modelFields.forEach(field => { -%>
+            <%_ table.modelFields.forEach(field => {
+                if (field.fieldType === 'RELATION_MS_SLAVE') {
+                    return true;
+                }
+            -%>
                 <%_ if (field.nullable && !field.isSys) { -%>
         List<<%- importFormClassName %>> <%- util.uncapFirst(field.fieldName)%>NotNullCollect = forms.stream()
                 .filter(importExcelForm ->
@@ -3062,6 +3066,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return null;
     }
 
+    <%_ if (table.modelConfig && table.modelConfig.enableWorkflow) { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
     public ResponseInfo<<%- defaultObjectClassName %>> startFlow(<%- className %>DTO dto) {
@@ -3230,6 +3235,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     <%_ } -%>
     }
 
+    <%_ } -%>
     @Override
     public List<<%- voClassName %>> selectByUniqueKeyArray(List<<%- defaultObjectClassName %>> uniqueKeyArray, String fieldCode) {
         QueryWrapper<<%- pojoPOClassName %>> queryWrapper = new QueryWrapper<>();
@@ -5360,7 +5366,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 <%_ } -%>
 
 <%_ table.modelFields.forEach(field => {
-    if  (projectInfo.modelVersionType != "NEW") {
         if (field.fieldType == "RELATION_SINGLE_REF" || field.fieldType == "RELATION_MS_MASTER") {
 -%>
     @Override
@@ -5385,6 +5390,5 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return results;
     }
 <%_     }
-    }
 }) -%>
 }
