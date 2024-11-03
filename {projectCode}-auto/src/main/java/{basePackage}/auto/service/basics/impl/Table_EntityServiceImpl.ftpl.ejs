@@ -133,7 +133,6 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
     private MultiFileRefMapper multiFileRefMapper;
 
 <%_ } -%>
-<%_ if(projectInfo.modelVersionType != "NEW" && hasWorkFlow) { -%>
     @Resource
     private FlowCenterFeignClient flowCenterFeignClient;
 
@@ -142,7 +141,6 @@ public class <%- className %>ServiceImpl extends CrudServiceImpl<<%- pojoPOClass
 
     private static final String FLOW_STATE_START = "PAUTH";
 
-<%_ } -%>
 <%_ if (projectInfo.modelVersionType == "1") { -%>
     @Resource
     private DataSourceTransactionManager dataSourceTransactionManager;
@@ -630,8 +628,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     }
 <%_ } -%>
 
-<%_ if (projectInfo.modelVersionType != "NEW") { -%>
-
     @Override
     @Transactional(rollbackFor = Exception.class)
     public <%- idType %> saveOrUpdate(<%- className + 'Form' %> form) {
@@ -942,7 +938,11 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         <%- classNameLower %>Plugin.beforeOnImportExcelFormList(forms, "importExcelByMode", context);
 
         <%_ if (table.modelFields != null && table.modelFields.length > 0) { -%>
-            <%_ table.modelFields.forEach(field => { -%>
+            <%_ table.modelFields.forEach(field => {
+                if (field.fieldType === 'RELATION_MS_SLAVE') {
+                    return true;
+                }
+            -%>
                 <%_ if (field.nullable && !field.isSys) { -%>
         List<<%- importFormClassName %>> <%- util.uncapFirst(field.fieldName)%>NotNullCollect = forms.stream()
                 .filter(importExcelForm ->
@@ -3066,6 +3066,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return null;
     }
 
+    <%_ if (table.modelConfig && table.modelConfig.enableWorkflow) { -%>
     @Override
     @Transactional(rollbackFor = Exception.class)
     public ResponseInfo<<%- defaultObjectClassName %>> startFlow(<%- className %>DTO dto) {
@@ -3234,6 +3235,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
     <%_ } -%>
     }
 
+    <%_ } -%>
     @Override
     public List<<%- voClassName %>> selectByUniqueKeyArray(List<<%- defaultObjectClassName %>> uniqueKeyArray, String fieldCode) {
         QueryWrapper<<%- pojoPOClassName %>> queryWrapper = new QueryWrapper<>();
@@ -3383,7 +3385,6 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return results;
     }
 
-<%_ } -%>
 <%_ } -%>
 <%_ if (projectInfo.modelVersionType == "1") { -%>
     @Override
@@ -5365,8 +5366,7 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
 <%_ } -%>
 
 <%_ table.modelFields.forEach(field => {
-    if  (projectInfo.modelVersionType != "NEW") {
-        if (field.fieldType == "RELATION_SINGLE_REF" || field.fieldType == "RELATION_MS_MASTER" || field.fieldType == "RELATION_MS_SLAVE") {
+        if (field.fieldType == "RELATION_SINGLE_REF" || field.fieldType == "RELATION_MS_MASTER") {
 -%>
     @Override
     public List<<%- exportVOClassName %>> list<%- util.capFirst(field.fieldName) %>By<%- util.capFirst(field.refModelCode) + util.capFirst(field.refModelFieldName) %>s(List<<%- field.codeFieldType %>> <%- util.uncapFirst(field.refModelCode) + util.capFirst(field.refModelFieldName) %>s) {
@@ -5390,6 +5390,5 @@ if (table.modelIndex && table.modelIndex.isUnique) { -%>
         return results;
     }
 <%_     }
-    }
 }) -%>
 }
