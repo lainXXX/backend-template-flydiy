@@ -919,9 +919,14 @@ export class Model_Config_Extend_Json {
 export class Model_Index_Column {
 
     /**
+     * 字段ID
+     */
+    fieldId: string;
+
+    /**
      * 字段名称
      */
-    name: string;
+    fieldName: string;
 
     /**
      * 排序方向
