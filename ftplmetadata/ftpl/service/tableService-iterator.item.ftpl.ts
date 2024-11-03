@@ -808,6 +808,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                         tableQueryImports: commonImports,
                         util: util,
                         table: table,
+                        type: "default"
                     }));
 
             let inParamTypeUniversalSelection = util.capFirst(entityName) + 'UniversalSelectionQuery';
@@ -842,6 +843,7 @@ export class TableServiceIteratorItemFtpl extends MainIteratorItemHandler<Model_
                         inParamType: inParamType,
                         tableQueryImports: commonImports,
                         util: util,
+                        type: "fuzzy"
                     }));
 
             // ExportQuery对象
