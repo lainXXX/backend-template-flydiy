@@ -155,7 +155,6 @@ export class InitLogicIteratorItem extends MainIteratorItemHandler<string, Logic
         // 设置API接口方法的基本信息、出入参、逻辑图形化中的节点数据
         const apiDefinitions: ApiDefinition_6_0[] = [];
         for (const logic of logicArray) {
-            debugger
             const apiDefinition = new ApiDefinition_6_0();
             apiDefinition.exposeApi = logic.isPublic;
             const apiBase = new ApiDefinitionBase_6_0();

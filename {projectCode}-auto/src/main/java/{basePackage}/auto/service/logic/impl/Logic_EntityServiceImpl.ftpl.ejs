@@ -524,7 +524,9 @@ api.apiDefinitions.forEach(apiDefinition => {
         let fieldList = fn.getFieldList(className);
         if (fieldList != null && fieldList.length > 0) {
             let field = fn.getTreeField(fieldList);
-            parentPropertyName = field.propertyName;
+            if (field != null) {
+                parentPropertyName = field.codeFieldType;
+            }
         }
     -%>
 

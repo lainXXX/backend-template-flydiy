@@ -473,6 +473,19 @@ export class FN {
     };
 
     /**
+     * 获取树结构字段
+     * @param field
+     */
+    static getTreeField_V_8 = (fieldList: Model_Field_8_0[]) => {
+        for (let field of fieldList) {
+            if (field.fieldType == 'TREE') {
+                return field;
+            }
+        }
+        return null;
+    };
+
+    /**
      * 根据对象集合转成json集合
      */
     static getVarRawName = (varRawName) => {
