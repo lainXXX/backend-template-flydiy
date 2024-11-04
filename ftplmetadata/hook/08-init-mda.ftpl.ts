@@ -201,7 +201,7 @@ export class InitMdaComponent extends MainHandler {
                     }
                 }
                 // 自定义业务类型字段处理
-                if (modelField.bizType == "CUSTOM") {
+                if (modelField.bizType == "COMMON") {
                     // 单选用户字段，直接添加到用户数组
                     if (modelField.fieldType == "USER_SINGLE_CHOICE") {
                         userArray.push(prefix + modelField.fieldName);
@@ -245,14 +245,12 @@ export class InitMdaComponent extends MainHandler {
                     }
                 }
                 // 自定义业务类型字段处理
-                if (modelField.bizType == "AUDIT_ORG_BY") {
-                    // 单选用户字段，直接添加到用户数组
-                    if (modelField.fieldType == "DEPT_SINGLE_CHOICE") {
-                        orgArray.push(prefix + modelField.fieldName);
-                    } else if (modelField.fieldType == "DEPT_MULTIPLE_CHOICE") {
-                        // 多选用户字段，添加时带上数组标记
-                        orgArray.push(prefix + modelField.fieldName + "[*]")
-                    }
+                // 单选用户字段，直接添加到用户数组
+                if (modelField.fieldType == "DEPT_SINGLE_CHOICE") {
+                    orgArray.push(prefix + modelField.fieldName);
+                } else if (modelField.fieldType == "DEPT_MULTIPLE_CHOICE") {
+                    // 多选用户字段，添加时带上数组标记
+                    orgArray.push(prefix + modelField.fieldName + "[*]")
                 }
             }
         }
@@ -289,7 +287,7 @@ export class InitMdaComponent extends MainHandler {
                     }
                 }
                 // 自定义业务类型字段处理
-                if (modelField.bizType != "CUSTOM") {
+                if (modelField.bizType != "COMMON") {
                     // 单选用户字段，直接添加到用户数组
                     if (modelField.fieldType == "USER_SINGLE_CHOICE") {
                         auditorArray.push(prefix + modelField.fieldName);
